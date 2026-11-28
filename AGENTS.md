@@ -71,6 +71,16 @@ mermaid jobs only for what changed; `.pre-commit-config.yaml` is opt-in (`pre-co
 
 New content follows ADR 0012 (names and layout). Cross-check the layout with `docs/explanation/architecture.md`.
 
+## Code graph
+
+`codebase-memory-mcp` (MCP server, user scope; npm global, registered in chifig) keeps a local graph of the code:
+`trellis/`, `scripts/`, `atlas/app`, `tests/`, the tools under `research/` and the kit runners. `.cbmignore` leaves out the
+study content, and gitignored paths (private material, `research/sysdesign/`) are never read. Use it for "who calls X"
+and "what does changing Y touch" (`trace_path`, `detect_changes`, `search_graph`); grep stays the tool for cards and
+the vault. `trace_path` leaves tests out unless asked. An open MCP session re-indexes on change; after a large move,
+`codebase-memory-mcp cli index_repository --repo-path <repo root>`. Never run its `install` command: it writes into every
+agent's config on the machine and adds hooks to every tool call.
+
 ## Project skills (`.claude/skills/`)
 
 | Skill | Reach for it when |
