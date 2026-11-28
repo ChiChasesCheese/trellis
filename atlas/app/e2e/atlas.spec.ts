@@ -164,7 +164,7 @@ test("dark mode: the toggle flips the tokens and the choice is kept", async ({ p
   expect(await bg()).toBe("rgb(246, 247, 245)");
   await page.getByRole("button", { name: "切换到暗色" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  expect(await bg()).toBe("rgb(18, 20, 22)");
+  await expect.poll(bg).toBe("rgb(18, 20, 22)"); // the reduced-motion rule leaves a 0.01 ms transition: one frame late
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });

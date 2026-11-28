@@ -3,7 +3,7 @@ import type { ComponentType } from "preact";
 import type { IndexDomain, SortKey } from "../contract";
 import { useApp } from "../context";
 import { useAsync, useMedia, type Theme } from "../hooks";
-import { buildTree, hasCardRows, openSet, search, type CardLevel } from "../tree";
+import { ancestors, buildTree, hasCardRows, openSet, search, type CardLevel } from "../tree";
 import { ownCards } from "../cards";
 import { useCardStore } from "../cardstore";
 import { fill, useT } from "../strings";
@@ -44,7 +44,9 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   const view: View = picked ?? (narrow ? "table" : "map");
   const [depth, setDepth] = useState(site.expand_depth);
   const [cardLevel, setCardLevel] = useState(true);
-  const [toggled, setToggled] = useState<Set<string>>(new Set());
+  // what the reader opened or closed by hand, kept as intent (open / closed), not as a flip of the default: a flip
+  // undid itself the moment the default caught up (select a node under a branch opened by hand, and it closed)
+  const [over, setOver] = useState<Map<string, boolean>>(new Map());
   const [MapView, setMapView] = useState<ComponentType<MapProps> | null>(null);
   const [mapErr, setMapErr] = useState<Error | null>(null);
 
@@ -65,10 +67,13 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   }, [tree, depth, selected, found, cardNode]);
   const open = useMemo(() => {
     const o = new Set(base);
-    toggled.forEach((x) => (o.has(x) ? o.delete(x) : o.add(x)));
+    over.forEach((isOpen, x) => (isOpen ? o.add(x) : o.delete(x)));
+    // the selection is always in view: a branch closed by hand reopens when something inside it is selected
+    if (tree && selected) for (const a of ancestors(tree, selected)) if (a.id !== selected) o.add(a.id);
+    if (cardNode) o.add(cardNode);
     return o;
-  }, [base, toggled]);
-  useEffect(() => setToggled(new Set()), [id, depth, query]);
+  }, [base, over, tree, selected, cardNode]);
+  useEffect(() => setOver(new Map()), [id, depth, query]);
 
   useEffect(() => {
     if (view !== "map" || MapView || present) return;
@@ -133,9 +138,9 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   const go = (nodeId: string | null) => goTo(hrefFor({ name: "domain", id, node: nodeId, card: null }));
   const goCard = (cardId: string) => goTo(hrefFor({ name: "domain", id, node: null, card: cardId }));
   const toggle = (nid: string) =>
-    setToggled((x) => {
-      const n = new Set(x);
-      n.has(nid) ? n.delete(nid) : n.add(nid);
+    setOver((m) => {
+      const n = new Map(m);
+      n.set(nid, !open.has(nid));
       return n;
     });
   const depths = DEPTHS.includes(site.expand_depth) ? DEPTHS : [...DEPTHS, site.expand_depth].sort((a, b) => a - b);

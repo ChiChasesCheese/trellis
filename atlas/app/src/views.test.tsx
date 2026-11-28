@@ -280,6 +280,18 @@ describe("cards in the tree", () => {
     expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/basics.jsonl"]);
   });
 
+  it("a branch opened by hand stays open when a node inside it is selected (and its unfolded leaf too)", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    await openLeaf(); // opens 基础 by hand, then 第一课
+    await screen.findByRole("button", { name: "第一课问题 1" });
+    fireEvent.click(screen.getByRole("button", { name: /第二课/ }));
+    await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/basics.two"));
+    // 基础 is now also an ancestor of the selection: a flip of the default would have closed it
+    expect(screen.getByRole("button", { name: "第一课问题 1" })).toBeTruthy();
+  });
+
   it("opens one card whole: path, front, flip, previous and next inside the leaf, back to the leaf", async () => {
     go("#/d/alpha");
     render(<App loader={fixtureLoader()} />);

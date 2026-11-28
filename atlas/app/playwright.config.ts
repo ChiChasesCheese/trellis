@@ -11,7 +11,8 @@ export default defineConfig({
   timeout: 30_000,
   reporter: [["list"]],
   outputDir: "test-results",
-  use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1440, height: 900 }, trace: "off" },
+  // reduced motion: the app drops its 200 ms map transitions, so a slow CI runner never clicks a node mid-flight
+  use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1440, height: 900 }, trace: "off", contextOptions: { reducedMotion: "reduce" } },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: {
     command: `pnpm exec vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
