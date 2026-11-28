@@ -17,6 +17,7 @@ concurrency:
 #   actions/setup-java    b843ebf9b913146b38da2eaa7aeddf76074ae1ad  v6.1.0
 #   actions/setup-node    949feb2413d6458794dcd2491c4babbbce0c15c1  v7.1.0
 #   astral-sh/setup-uv    07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  v10.3.2
+#   actions/cache         55cc8345863c7cc4c66a329aec7e433d2d1c52a9  v6.1.0
 #   actions/upload-artifact cf430e030ddbb5b0abf93d22962f4752f3646cd9  v7.0.2
 
 jobs:
@@ -48,6 +49,13 @@ jobs:
           fi
       - run: python scripts/check_card_format.py
       - run: pytest -q
+      # the build draws every mermaid diagram with headless Chrome (34 min cold); trellis caches each SVG by content
+      # hash in sources/local/mermaid-cache, so restoring the last run's cache leaves only new diagrams to draw
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/local/mermaid-cache
+          key: mermaid-${{ github.run_id }}
+          restore-keys: mermaid-
       - run: trellis --all build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
