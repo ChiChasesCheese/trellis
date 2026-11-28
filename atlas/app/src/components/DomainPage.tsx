@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentType } from "preact";
-import type { IndexDomain, SortKey } from "../contract";
+import type { CardFind, IndexDomain, SortKey } from "../contract";
 import { useApp } from "../context";
 import { useAsync, useMedia, type Theme } from "../hooks";
 import { ancestors, buildTree, hasCardRows, openSet, search, type CardLevel } from "../tree";
@@ -58,7 +58,21 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   const cardObj = card ? store.index.byId.get(card) ?? null : null;
   const cardNode = cardObj && tree?.byId.has(cardObj.node) ? cardObj.node : null;
   const selected = cardNode ?? (node && tree?.byId.has(node) ? node : null);
-  const found = useMemo(() => (tree && query.trim() ? search(tree, query, cardLevel ? store.index : null) : null), [tree, query, cardLevel, store.index]);
+  // the find index (every card's label) is read on the first search in a domain, never before
+  const [findIdx, setFindIdx] = useState<CardFind[] | null>(null);
+  useEffect(() => setFindIdx(null), [id]);
+  useEffect(() => {
+    if (!query.trim() || findIdx || !doc?.card_find || !cardLevel) return;
+    let live = true;
+    loader.find(doc.card_find).then((f) => live && setFindIdx(f), () => undefined);
+    return () => {
+      live = false;
+    };
+  }, [query, findIdx, doc?.card_find, cardLevel, loader]);
+  const found = useMemo(
+    () => (tree && query.trim() ? search(tree, query, cardLevel ? store.index : null, cardLevel ? findIdx : null) : null),
+    [tree, query, cardLevel, store.index, findIdx],
+  );
   const base = useMemo(() => {
     if (!tree) return NONE;
     const o = openSet(tree, depth, selected, found);
@@ -68,12 +82,21 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   const open = useMemo(() => {
     const o = new Set(base);
     over.forEach((isOpen, x) => (isOpen ? o.add(x) : o.delete(x)));
-    // the selection is always in view: a branch closed by hand reopens when something inside it is selected
-    if (tree && selected) for (const a of ancestors(tree, selected)) if (a.id !== selected) o.add(a.id);
-    if (cardNode) o.add(cardNode);
     return o;
-  }, [base, over, tree, selected, cardNode]);
+  }, [base, over]);
   useEffect(() => setOver(new Map()), [id, depth, query]);
+  // a new selection is brought into view: a branch closed by hand reopens when something inside it is selected, and
+  // can be closed again afterwards (the base already holds the selection's path; only a closing intent hides it)
+  useEffect(() => {
+    if (!tree || !selected) return;
+    const path = [...ancestors(tree, selected).map((a) => a.id), ...(cardNode ? [cardNode] : [])];
+    setOver((m) => {
+      if (!path.some((x) => m.get(x) === false)) return m;
+      const n = new Map(m);
+      for (const x of path) if (n.get(x) === false) n.delete(x);
+      return n;
+    });
+  }, [tree, selected, cardNode]);
 
   useEffect(() => {
     if (view !== "map" || MapView || present) return;
@@ -110,17 +133,26 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
       // a link straight to a card on a phone: the card, not the tree above it, is what the reader came for
       if (!narrowPane || !card) return;
       // wait until the card is there and the tree above it has stopped growing (the leaf unfolds once its cards load)
-      let tries = 0, last = NaN, still = 0;
+      // the reader scrolling or leaving first ends the wait: the page never jumps under their finger
+      let tries = 0, last = NaN, still = 0, stop = false, frame = 0;
+      const quit = () => (stop = true);
+      const events = ["wheel", "touchstart", "keydown"] as const;
+      events.forEach((e) => window.addEventListener(e, quit, { passive: true, once: true }));
       const wait = () => {
+        if (stop) return;
         const whole = document.querySelector(".pane .ix--whole");
         const top = whole ? whole.getBoundingClientRect().top + window.scrollY : NaN;
         still = whole && Math.abs(top - last) < 1 ? still + 1 : 0;
         last = top;
         if (still >= 5) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
-        else if (++tries < 180) requestAnimationFrame(wait);
+        else if (++tries < 180) frame = requestAnimationFrame(wait);
       };
-      requestAnimationFrame(wait);
-      return;
+      frame = requestAnimationFrame(wait);
+      return () => {
+        stop = true;
+        cancelAnimationFrame(frame);
+        events.forEach((e) => window.removeEventListener(e, quit));
+      };
     }
     if (narrowPane && (node || card)) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
   }, [node, card]);

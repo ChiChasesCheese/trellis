@@ -1,6 +1,6 @@
-{"schema": "trellis.card/1", "id": "gamma-d10-0", "node": "dep.d10", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d20-0", "node": "dep.d20", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d21-0", "node": "dep.d21", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d40-0", "node": "dep.d40", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d50-0", "node": "dep.d50", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d51-0", "node": "dep.d51", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d10-0", "node": "dep.d10", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d20-0", "node": "dep.d20", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d21-0", "node": "dep.d21", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d40-0", "node": "dep.d40", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d50-0", "node": "dep.d50", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d51-0", "node": "dep.d51", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}

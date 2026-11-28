@@ -59,7 +59,9 @@ async function frame(m: Markmap, el: SVGSVGElement, want: { nid?: string; cid?: 
   await m.fit();
   const k = Number(/scale\(([\d.]+)/.exec(el.querySelector(":scope > g")?.getAttribute("transform") ?? "")?.[1] ?? 1);
   if (k >= MIN_SCALE || (!want.nid && !want.cid)) return;
-  const node = findNode(m.state.data as Found | undefined, want);
+  // the card itself when it is drawn, else the leaf that holds it (a card in a folded or not yet loaded leaf)
+  const data = m.state.data as Found | undefined;
+  const node = (want.cid && findNode(data, { cid: want.cid })) || (want.nid && findNode(data, { nid: want.nid }));
   if (!node) return;
   // set the scale at once (two transitions on the same element would cut each other short), then glide to the node
   m.svg.call(m.zoom.scaleTo, 1);
@@ -148,6 +150,8 @@ export default function MindMap(p: MapProps) {
         };
         mm.current = m;
         fitKey.current = key;
+        // a first draw with something selected (a link to a node or a card) frames it like a refit would
+        if (p.selected || p.selectedCard) void frame(m, svg.current, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined });
       } else {
         const m = mm.current;
         m.setOptions(opts as never);

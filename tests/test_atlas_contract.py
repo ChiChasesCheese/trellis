@@ -94,7 +94,7 @@ def test_site_json_carries_config_thresholds_and_definitions():
     assert site["thresholds"] == {"mature_days": 21, "weak_below": WEAK_BELOW, "seals_at": SEALS_AT, "min_seen": 3}
     assert set(site["definitions"]) == {"reach", "hold", "weak", "ready", "sealed"}
     assert "代理" in site["definitions"]["hold"] and "不是实测" in site["definitions"]["hold"]
-    assert site["schemas"] == {k: 1 for k in ("index", "domain", "card", "card-where", "daily", "history", "site")}
+    assert site["schemas"] == {k: 1 for k in ("index", "domain", "card", "card-where", "card-find", "daily", "history", "site")}
 
 
 def test_site_defaults_apply_without_a_site_block(published, tmp_path):
@@ -237,6 +237,27 @@ def test_where_names_the_branch_file_that_holds_each_card():
     for card, branch in where["cards"].items():
         ids = {json.loads(line)["id"] for line in (DATA / a["card_files"][branch]).read_text().splitlines()}
         assert card in ids
+
+
+def test_find_lists_every_card_with_its_node_and_the_label_its_line_carries():
+    a = load(DATA / "d" / "alpha.json")
+    assert a["card_find"] == "d/alpha/cards/find.json"
+    find = load(DATA / a["card_find"])
+    assert find["schema"] == "trellis.card-find/1"
+    lines = {c["id"]: c for c in map(json.loads, (DATA / "d/alpha/cards.jsonl").read_text().splitlines())}
+    assert {cid for cid, _, _ in find["cards"]} == set(lines)
+    for cid, node, label in find["cards"]:
+        assert (node, label) == (lines[cid]["node"], lines[cid]["label"])
+
+
+def test_card_label_is_the_opening_bold_title_else_the_first_line():
+    from trellis.export import LABEL_MAX, card_label
+    assert card_label("**为什么要分区**\n\n正文", "x") == "为什么要分区"
+    assert card_label("\n\n  第一行 `code` 与 [链接](https://e.x)\n第二行", "x") == "第一行 code 与 链接"
+    assert card_label("{{c1::Raft}} 用任期号防止脑裂", "x") == "Raft 用任期号防止脑裂"
+    long = "长" * 50
+    assert card_label(long, "x") == "长" * (LABEL_MAX - 1) + "…"
+    assert card_label("", "the-id") == "the-id"
 
 
 def test_judged_and_due_are_per_node_aggregates():

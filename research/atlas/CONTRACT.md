@@ -33,6 +33,9 @@ longer writes it), and no node is ever both `ready` and sealed (the export fails
 for the app to fetch a branch at a time; `d/<domain>/cards.jsonl` still holds every card (agents read that one).
 `card_where`: `"d/<domain>/cards/where.json"` (`trellis.card-where/1`, `{"cards": {card id: branch id}}`), so a link to
 one card fetches that card's branch file and nothing else; null when the domain has no branch files.
+`card_find`: `"d/<domain>/cards/find.json"` (`trellis.card-find/1`, `{"cards": [[card id, node id, label], ...]}`), what
+search reads before any card file. Each card line also carries `label` (the bold title it opens with, else its first
+line of text, at most 36 characters), so the app, search and agents name a card the same way.
 
 ## d/<domain>.json `next` (new)
 ```json

@@ -119,6 +119,19 @@ test("table view: cards unfold under a leaf, the toggle hides them, search finds
   await expect(page.getByText("没有找到“没有这个词”。")).toBeVisible();
 });
 
+test("search finds a card nobody has opened yet, reading the find index and that card's branch only", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(new URL(r.url()).pathname));
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "basics")).toBeVisible();
+  await page.getByRole("searchbox").fill("第一课问题 3");
+  const hit = page.locator(".mm .nc.hit", { hasText: "第一课问题 3" });
+  await expect(hit).toBeVisible();
+  const cardFiles = asked.filter((u) => u.includes("/d/alpha/cards"));
+  expect(cardFiles).toEqual(expect.arrayContaining(["/atlas-data/d/alpha/cards/find.json", "/atlas-data/d/alpha/cards/basics.jsonl"]));
+  expect(asked.some((u) => u.endsWith("/d/alpha/cards.jsonl"))).toBe(false);
+});
+
 test("search in the map marks the hit", async ({ page }) => {
   await page.goto("/#/d/alpha");
   await expect(node(page, "basics")).toBeVisible();
@@ -234,6 +247,7 @@ test.describe("phone", () => {
       return { nested: box.scrollHeight > box.clientHeight + 1, cut: getComputedStyle(pick).whiteSpace === "nowrap" };
     });
     expect(m).toEqual({ nested: false, cut: false });
+    await expect(page.locator(".bar .wide-only")).toBeHidden(); // the pane keeps its own link to the slides
   });
 });
 

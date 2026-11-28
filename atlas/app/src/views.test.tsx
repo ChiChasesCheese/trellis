@@ -290,6 +290,10 @@ describe("cards in the tree", () => {
     await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/basics.two"));
     // 基础 is now also an ancestor of the selection: a flip of the default would have closed it
     expect(screen.getByRole("button", { name: "第一课问题 1" })).toBeTruthy();
+    // and the branch holding the selection can still be closed by hand
+    const top = screen.getByRole("button", { name: /^基础/ }).closest('[role="row"]') as HTMLElement;
+    fireEvent.click(within(top).getByRole("button", { name: "收起" }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /第二课/ })).toBeNull());
   });
 
   it("opens one card whole: path, front, flip, previous and next inside the leaf, back to the leaf", async () => {

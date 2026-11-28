@@ -390,5 +390,6 @@
   "basics": "d/alpha/cards/basics.jsonl",
   "hard": "d/alpha/cards/hard.jsonl"
  },
- "card_where": "d/alpha/cards/where.json"
+ "card_where": "d/alpha/cards/where.json",
+ "card_find": "d/alpha/cards/find.json"
 }

@@ -13,7 +13,8 @@ const plain = (s: string): string =>
     .trim();
 
 /** A card's name in the map and the table: the bold title that opens the question, else the first line of plain text. */
-export function cardLabel(card: Pick<CardLine, "id" | "q">): string {
+export function cardLabel(card: Pick<CardLine, "id" | "q" | "label">): string {
+  if (card.label) return card.label; // the export names cards; deriving one is for older data
   const q = card.q ?? "";
   const bold = /^\s*(?:\*\*(.+?)\*\*|__(.+?)__|<(?:b|strong)>(.+?)<\/(?:b|strong)>)/s.exec(q);
   const first = q.split("\n").map(plain).find(Boolean) ?? "";

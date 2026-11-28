@@ -680,5 +680,6 @@
   "start": "d/gamma/cards/start.jsonl",
   "weak": "d/gamma/cards/weak.jsonl"
  },
- "card_where": "d/gamma/cards/where.json"
+ "card_where": "d/gamma/cards/where.json",
+ "card_find": "d/gamma/cards/find.json"
 }

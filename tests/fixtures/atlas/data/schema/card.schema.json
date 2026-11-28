@@ -46,6 +46,10 @@
    "items": {
     "type": "string"
    }
+  },
+  "label": {
+   "type": "string",
+   "description": "the card's short name (the bold title it opens with, else its first line of text, at most 36 characters): what the map, the table and search show"
   }
  }
 }

@@ -28,7 +28,7 @@ SUMMARY = ("Trellis is a skeleton-constrained knowledge base: one mind map per s
            "off a node of that map. Reach is the share of a node's cards that have been studied at least once "
            "(a card counts once it, or the test question built on it, has been reviewed); Hold measures whether "
            "what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node.")
-SCHEMA_KINDS = ("index", "domain", "card", "card-where", "snapshot", "history", "daily", "site")
+SCHEMA_KINDS = ("index", "domain", "card", "card-where", "card-find", "snapshot", "history", "daily", "site")
 
 DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the snapshot date
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
@@ -287,10 +287,11 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
             row.update(due=sum(n["due"] for n in nodes if n["depth"] == 0), weak_count=len(weak),
                        ready_count=nxt.pop("_ready_count"), sealed_count=nxt["sealed"])
         index_rows.append(row)
-        card_files, card_where = _write_cards(files, domain, pub)
+        card_files, card_where, card_find = _write_cards(files, domain, pub)
         files.put_json(f"d/{domain}.json", {"schema": "trellis.domain/1", **{**row, "nodes": nodes},
                                             "next": nxt, "snapshot_date": snap_date if snap is not None else None,
-                                            "card_files": card_files, "card_where": card_where})
+                                            "card_files": card_files, "card_where": card_where,
+                                            "card_find": card_find})
         files[f"d/{domain}.md"] = _md_text(row, nodes)
         counts["domains"] += 1
         counts["nodes"] += len(nodes)
@@ -358,19 +359,44 @@ def _md_text(row: dict, nodes: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> tuple[dict[str, str], str | None]:
+LABEL_MAX = 36  # characters in a card's label: the map, the table and search show a card by it
+
+
+def _plain_text(s: str) -> str:
+    s = re.sub(r"\{\{c\d+::(.*?)(?:::.*?)?\}\}", r"\1", s)  # cloze: the answer text in place
+    s = re.sub(r"<[^>]+>", " ", s)
+    s = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", s)
+    s = re.sub(r"[#*`>_|~]", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def card_label(q: str, card_id: str) -> str:
+    """A card's short name: the bold title it opens with, else its first line of text, at most LABEL_MAX characters.
+    Written into the export so the app and search use one definition."""
+    m = re.match(r"\s*(?:\*\*(.+?)\*\*|__(.+?)__|<(?:b|strong)>(.+?)</(?:b|strong)>)", q, re.S)
+    first = next((t for t in (_plain_text(line) for line in q.split("\n")) if t), "")
+    text = (_plain_text(next(g for g in m.groups() if g is not None)) if m else first) or first
+    return text[:LABEL_MAX - 1] + "…" if len(text) > LABEL_MAX else (text or card_id)
+
+
+def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> tuple[dict[str, str], str | None, str | None]:
     """`d/<domain>/cards.jsonl` (every card, for agents), `d/<domain>/cards/<top-level branch id>.jsonl` (one file per
     top-level branch, for the app) and `d/<domain>/cards/where.json` (card id -> branch, so a link to one card reads one
-    branch file, not the whole domain). Returns ({branch id: path}, the where.json path or None)."""
+    branch file, not the whole domain) and `d/<domain>/cards/find.json` (id, node and label of every card: what search
+    reads before any card file). Returns ({branch id: path}, the where.json path, the find.json path)."""
     show = pub.skeleton.show or ""
     every: list[str] = []
     per_branch: dict[str, list[str]] = {}
     where: dict[str, str] = {}
+    find: list[list[str]] = []
     for card in pub.cards:
         q, a = card.render(show)
+        q_clean = clean_markdown(plain_markdown(q))
+        label = card_label(q_clean, card.id)
         line = {"schema": "trellis.card/1", "id": card.id, "node": card.node, "type": card.type,
-                "step": card.step, "q": clean_markdown(plain_markdown(q)), "a": clean_markdown(plain_markdown(a)),
+                "step": card.step, "label": label, "q": q_clean, "a": clean_markdown(plain_markdown(a)),
                 "tags": clean_tags(card.tags)}
+        find.append([card.id, card.node, label])
         text = json.dumps(line, ensure_ascii=False) + "\n"
         every.append(text)
         branch = pub.skeleton.by_id[card.node].path()[0].id
@@ -383,12 +409,16 @@ def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> tuple[dict[
             raise ValueError(f"{domain}: branch id {branch!r} cannot be a file name")
         paths[branch] = f"d/{domain}/cards/{branch}.jsonl"
         files[paths[branch]] = "".join(lines)
+    find_path = f"d/{domain}/cards/find.json" if find else None
+    if find_path:
+        files[find_path] = json.dumps({"schema": "trellis.card-find/1", "cards": find}, ensure_ascii=False,
+                                      separators=(",", ":")) + "\n"
     if not paths:
-        return paths, None
+        return paths, None, find_path
     where_path = f"d/{domain}/cards/where.json"
     files[where_path] = json.dumps({"schema": "trellis.card-where/1", "cards": dict(sorted(where.items()))},
                                    ensure_ascii=False, separators=(",", ":")) + "\n"  # compact: ~4k ids in the largest
-    return paths, where_path
+    return paths, where_path, find_path
 
 
 def _llms(rows: list[dict]) -> str:

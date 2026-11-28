@@ -1,8 +1,8 @@
-import { DEFAULT_SITE, type CardLine, type DailyDoc, type DomainDoc, type IndexDoc, type Site } from "./contract";
+import { DEFAULT_SITE, type CardFind, type CardLine, type DailyDoc, type DomainDoc, type IndexDoc, type Site } from "./contract";
 import { fill, getStrings, type Strings } from "./strings";
 
 /** The schema majors this build reads. A different major is refused with a message, never half-rendered. */
-export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, "card-where": 1, daily: 1, site: 1 };
+export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, "card-where": 1, "card-find": 1, daily: 1, site: 1 };
 
 const zh = getStrings("zh");
 
@@ -76,6 +76,8 @@ export interface Loader {
   cards(id: string, branch?: string | null, files?: Record<string, string>): Promise<CardLine[]>;
   /** card id -> top-level branch, from the domain doc's `card_where` file */
   where(path: string): Promise<Record<string, string>>;
+  /** every card's id, node and label, from the domain doc's `card_find` file */
+  find(path: string): Promise<CardFind[]>;
 }
 
 export function createLoader(source: DataSource, opts: LoaderOptions = {}): Loader {
@@ -149,6 +151,8 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
       // a branch file the index promised but the host lacks: the whole domain file still answers
       return split ? load.catch((e) => (e instanceof HttpError ? loader.cards(id) : Promise.reject(e))) : load;
     },
+    find: (path) =>
+      once("f:" + path, async () => (await json<{ schema?: unknown; cards: CardFind[] }>(path.split("/").map(encodeURIComponent).join("/"), "card-find")).cards),
     where: (path) =>
       once("w:" + path, async () => (await json<{ schema?: unknown; cards: Record<string, string> }>(path.split("/").map(encodeURIComponent).join("/"), "card-where")).cards),
   };

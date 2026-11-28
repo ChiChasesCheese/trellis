@@ -76,7 +76,12 @@ export interface DomainDoc {
   card_files?: Record<string, string>;
   /** path of the card id -> branch map, so a link to one card reads that card's branch file only */
   card_where?: string | null;
+  /** path of [card id, node id, label] for every card: what search reads before any card file */
+  card_find?: string | null;
 }
+
+/** one entry of find.json */
+export type CardFind = [id: string, node: string, label: string];
 
 export interface IndexDomain {
   id: string;
@@ -118,6 +123,8 @@ export interface CardLine {
   node: string;
   type: "qa" | "cloze";
   step: number | null;
+  /** the card's short name, written by the export (older exports lack it: the app derives one) */
+  label?: string;
   q: string;
   a: string;
   tags: string[];

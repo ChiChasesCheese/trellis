@@ -339,6 +339,13 @@
     "null"
    ],
    "description": "path of d/<id>/cards/where.json (card id -> top-level branch id), so a link to one card reads one branch file; null when no branch files are written"
+  },
+  "card_find": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "path of d/<id>/cards/find.json ([card id, node id, label] for every card), what search reads before any card file; null for a domain with no cards"
   }
  }
 }

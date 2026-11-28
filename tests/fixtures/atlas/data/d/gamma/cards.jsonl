@@ -1,31 +1,31 @@
-{"schema": "trellis.card/1", "id": "gamma-d10-0", "node": "dep.d10", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d20-0", "node": "dep.d20", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d21-0", "node": "dep.d21", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d40-0", "node": "dep.d40", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d50-0", "node": "dep.d50", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-d51-0", "node": "dep.d51", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s0-0", "node": "start.s0", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s1-0", "node": "start.s1", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s2-0", "node": "start.s2", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s3-0", "node": "start.s3", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s4-0", "node": "start.s4", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s5-0", "node": "start.s5", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-s6-0", "node": "start.s6", "type": "qa", "step": null, "q": "问", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w0-0", "node": "weak.w0", "type": "qa", "step": null, "q": "薄弱 0 题 0", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w0-1", "node": "weak.w0", "type": "qa", "step": null, "q": "薄弱 0 题 1", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w0-2", "node": "weak.w0", "type": "qa", "step": null, "q": "薄弱 0 题 2", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w1-0", "node": "weak.w1", "type": "qa", "step": null, "q": "薄弱 1 题 0", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w1-1", "node": "weak.w1", "type": "qa", "step": null, "q": "薄弱 1 题 1", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w1-2", "node": "weak.w1", "type": "qa", "step": null, "q": "薄弱 1 题 2", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w2-0", "node": "weak.w2", "type": "qa", "step": null, "q": "薄弱 2 题 0", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w2-1", "node": "weak.w2", "type": "qa", "step": null, "q": "薄弱 2 题 1", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w2-2", "node": "weak.w2", "type": "qa", "step": null, "q": "薄弱 2 题 2", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w3-0", "node": "weak.w3", "type": "qa", "step": null, "q": "薄弱 3 题 0", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w3-1", "node": "weak.w3", "type": "qa", "step": null, "q": "薄弱 3 题 1", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w3-2", "node": "weak.w3", "type": "qa", "step": null, "q": "薄弱 3 题 2", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w4-0", "node": "weak.w4", "type": "qa", "step": null, "q": "薄弱 4 题 0", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w4-1", "node": "weak.w4", "type": "qa", "step": null, "q": "薄弱 4 题 1", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w4-2", "node": "weak.w4", "type": "qa", "step": null, "q": "薄弱 4 题 2", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w5-0", "node": "weak.w5", "type": "qa", "step": null, "q": "薄弱 5 题 0", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w5-1", "node": "weak.w5", "type": "qa", "step": null, "q": "薄弱 5 题 1", "a": "答", "tags": []}
-{"schema": "trellis.card/1", "id": "gamma-w5-2", "node": "weak.w5", "type": "qa", "step": null, "q": "薄弱 5 题 2", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d10-0", "node": "dep.d10", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d20-0", "node": "dep.d20", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d21-0", "node": "dep.d21", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d40-0", "node": "dep.d40", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d50-0", "node": "dep.d50", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-d51-0", "node": "dep.d51", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s0-0", "node": "start.s0", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s1-0", "node": "start.s1", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s2-0", "node": "start.s2", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s3-0", "node": "start.s3", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s4-0", "node": "start.s4", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s5-0", "node": "start.s5", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-s6-0", "node": "start.s6", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w0-0", "node": "weak.w0", "type": "qa", "step": null, "label": "薄弱 0 题 0", "q": "薄弱 0 题 0", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w0-1", "node": "weak.w0", "type": "qa", "step": null, "label": "薄弱 0 题 1", "q": "薄弱 0 题 1", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w0-2", "node": "weak.w0", "type": "qa", "step": null, "label": "薄弱 0 题 2", "q": "薄弱 0 题 2", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w1-0", "node": "weak.w1", "type": "qa", "step": null, "label": "薄弱 1 题 0", "q": "薄弱 1 题 0", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w1-1", "node": "weak.w1", "type": "qa", "step": null, "label": "薄弱 1 题 1", "q": "薄弱 1 题 1", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w1-2", "node": "weak.w1", "type": "qa", "step": null, "label": "薄弱 1 题 2", "q": "薄弱 1 题 2", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w2-0", "node": "weak.w2", "type": "qa", "step": null, "label": "薄弱 2 题 0", "q": "薄弱 2 题 0", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w2-1", "node": "weak.w2", "type": "qa", "step": null, "label": "薄弱 2 题 1", "q": "薄弱 2 题 1", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w2-2", "node": "weak.w2", "type": "qa", "step": null, "label": "薄弱 2 题 2", "q": "薄弱 2 题 2", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w3-0", "node": "weak.w3", "type": "qa", "step": null, "label": "薄弱 3 题 0", "q": "薄弱 3 题 0", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w3-1", "node": "weak.w3", "type": "qa", "step": null, "label": "薄弱 3 题 1", "q": "薄弱 3 题 1", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w3-2", "node": "weak.w3", "type": "qa", "step": null, "label": "薄弱 3 题 2", "q": "薄弱 3 题 2", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w4-0", "node": "weak.w4", "type": "qa", "step": null, "label": "薄弱 4 题 0", "q": "薄弱 4 题 0", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w4-1", "node": "weak.w4", "type": "qa", "step": null, "label": "薄弱 4 题 1", "q": "薄弱 4 题 1", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w4-2", "node": "weak.w4", "type": "qa", "step": null, "label": "薄弱 4 题 2", "q": "薄弱 4 题 2", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w5-0", "node": "weak.w5", "type": "qa", "step": null, "label": "薄弱 5 题 0", "q": "薄弱 5 题 0", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w5-1", "node": "weak.w5", "type": "qa", "step": null, "label": "薄弱 5 题 1", "q": "薄弱 5 题 1", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "gamma-w5-2", "node": "weak.w5", "type": "qa", "step": null, "label": "薄弱 5 题 2", "q": "薄弱 5 题 2", "a": "答", "tags": []}

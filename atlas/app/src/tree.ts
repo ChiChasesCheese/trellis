@@ -1,5 +1,5 @@
 import { cardLabel, ownCards, type CardIndex } from "./cards";
-import type { CardLine, NodeDoc } from "./contract";
+import type { CardFind, CardLine, NodeDoc } from "./contract";
 
 export interface TNode extends NodeDoc {
   kids: TNode[];
@@ -48,7 +48,8 @@ export interface SearchResult {
 }
 
 /** Node titles, and card titles once cards are loaded (`cards` is null while the card level is hidden). */
-export function search(tree: Tree, query: string, cards?: CardIndex | null): SearchResult {
+/** Nodes by title; cards by label, from the cards loaded so far and from the domain's find index (every card). */
+export function search(tree: Tree, query: string, cards?: CardIndex | null, find?: CardFind[] | null): SearchResult {
   const q = query.trim().toLowerCase();
   const hits = new Set<string>();
   const open = new Set<string>();
@@ -59,13 +60,14 @@ export function search(tree: Tree, query: string, cards?: CardIndex | null): Sea
       for (const a of ancestors(tree, n.id)) open.add(a.id);
     }
   }
+  const hitCard = (id: string, node: string) => {
+    hits.add(id);
+    open.add(node);
+    for (const a of ancestors(tree, node)) open.add(a.id);
+  };
   if (cards)
-    for (const c of cards.byId.values()) {
-      if (!tree.byId.has(c.node) || !cardLabel(c).toLowerCase().includes(q)) continue;
-      hits.add(c.id);
-      open.add(c.node);
-      for (const a of ancestors(tree, c.node)) open.add(a.id);
-    }
+    for (const c of cards.byId.values()) if (tree.byId.has(c.node) && cardLabel(c).toLowerCase().includes(q)) hitCard(c.id, c.node);
+  if (find) for (const [id, node, label] of find) if (tree.byId.has(node) && label.toLowerCase().includes(q)) hitCard(id, node);
   return { hits, open };
 }
 
