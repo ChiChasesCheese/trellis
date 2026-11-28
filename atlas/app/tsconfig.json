@@ -16,5 +16,5 @@
     "types": ["vite/client", "node"],
     "noEmit": true
   },
-  "include": ["src", "scripts/*.d.ts", "vite.config.ts"]
+  "include": ["src", "e2e", "scripts/*.d.ts", "vite.config.ts", "playwright.config.ts"]
 }

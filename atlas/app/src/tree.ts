@@ -1,4 +1,5 @@
-import type { NodeDoc } from "./contract";
+import { cardLabel, ownCards, type CardIndex } from "./cards";
+import type { CardLine, NodeDoc } from "./contract";
 
 export interface TNode extends NodeDoc {
   kids: TNode[];
@@ -46,7 +47,8 @@ export interface SearchResult {
   open: Set<string>;
 }
 
-export function search(tree: Tree, query: string): SearchResult {
+/** Node titles, and card titles once cards are loaded (`cards` is null while the card level is hidden). */
+export function search(tree: Tree, query: string, cards?: CardIndex | null): SearchResult {
   const q = query.trim().toLowerCase();
   const hits = new Set<string>();
   const open = new Set<string>();
@@ -57,6 +59,13 @@ export function search(tree: Tree, query: string): SearchResult {
       for (const a of ancestors(tree, n.id)) open.add(a.id);
     }
   }
+  if (cards)
+    for (const c of cards.byId.values()) {
+      if (!tree.byId.has(c.node) || !cardLabel(c).toLowerCase().includes(q)) continue;
+      hits.add(c.id);
+      open.add(c.node);
+      for (const a of ancestors(tree, c.node)) open.add(a.id);
+    }
   return { hits, open };
 }
 
@@ -69,13 +78,36 @@ export function openSet(tree: Tree, depth: number, selected: string | null, foun
   return out;
 }
 
-/** Rows a tree table would draw, given which nodes are open. */
-export function visibleRows(tree: Tree, open: Set<string>): TNode[] {
-  const rows: TNode[] = [];
+/** What the card level needs to know: whether it is on, the cards loaded so far, and how loading is going. */
+export interface CardLevel {
+  on: boolean;
+  index: CardIndex;
+  state: (nodeId: string) => "idle" | "loading" | "error" | "ok";
+}
+
+export type Row =
+  | { kind: "node"; n: TNode }
+  | { kind: "card"; card: CardLine; level: number; n: TNode }
+  | { kind: "note"; type: "wait" | "fail"; level: number; n: TNode };
+
+/** A node folds open onto cards when the card level is on and cards sit on it. */
+export const hasCardRows = (n: TNode, cl?: CardLevel): boolean => !!cl?.on && ownCards(n) > 0;
+
+/** Rows a tree table would draw, given which nodes are open. A node's own cards come before its child nodes. */
+export function visibleRows(tree: Tree, open: Set<string>, cl?: CardLevel): Row[] {
+  const rows: Row[] = [];
   const walk = (xs: TNode[]) =>
     xs.forEach((x) => {
-      rows.push(x);
-      if (open.has(x.id)) walk(x.kids);
+      rows.push({ kind: "node", n: x });
+      if (!open.has(x.id)) return;
+      if (hasCardRows(x, cl)) {
+        const own = cl!.index.byNode.get(x.id);
+        const st = cl!.state(x.id);
+        if (own?.length) own.forEach((card) => rows.push({ kind: "card", card, level: x.level + 1, n: x }));
+        else if (st === "error") rows.push({ kind: "note", type: "fail", level: x.level + 1, n: x });
+        else if (st !== "ok") rows.push({ kind: "note", type: "wait", level: x.level + 1, n: x });
+      }
+      walk(x.kids);
     });
   walk(tree.roots);
   return rows;

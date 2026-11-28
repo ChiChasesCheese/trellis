@@ -27,8 +27,10 @@ for (const f of seen) total += gz(f);
 console.log("initial route JS (gzip):");
 for (const f of seen) console.log(`  ${f}  ${(gz(f) / 1024).toFixed(1)} kB`);
 console.log(`  total ${(total / 1024).toFixed(1)} kB (limit ${LIMIT / 1024} kB)`);
-console.log("lazy chunks:");
-for (const f of all.filter((f) => !seen.has(f))) console.log(`  ${f}  ${(gz(f) / 1024).toFixed(1)} kB`);
+const lazy = all.filter((f) => !seen.has(f)).map((f) => [f, gz(f)]).sort((x, y) => y[1] - x[1]);
+const lazyTotal = lazy.reduce((a, [, n]) => a + n, 0);
+console.log(`lazy chunks: ${lazy.length}, ${(lazyTotal / 1024).toFixed(0)} kB gzip in all (map, mermaid and its diagram types); largest:`);
+for (const [f, n] of lazy.slice(0, 4)) console.log(`  ${f}  ${(n / 1024).toFixed(1)} kB`);
 if (total > LIMIT) {
   console.error("initial route JS is over budget");
   process.exit(1);

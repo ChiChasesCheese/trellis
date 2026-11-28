@@ -1,3 +1,5 @@
+import { fill, getStrings, type Strings } from "./strings";
+
 /** The strip's maths. Reach level: -1 no cards, 0 none, 1 <1/4, 2 1/4-1/2, 3 1/2-3/4, 4 3/4-all, 5 all. */
 export function reachLevel(studied: number | null | undefined, cards: number): number {
   const r = studied ?? 0;
@@ -26,21 +28,21 @@ export function ticks(studied: number | null | undefined, cards: number, max: nu
   return { n, on, per: cards > max ? Math.round(cards / max) : null };
 }
 
-export function stripLabel(studied: number | null | undefined, cards: number, max: number): string {
-  if (!cards) return "还没有卡";
-  const per = cards > max ? `，每格约 ${Math.round(cards / max)} 张` : "";
-  return `学过 ${studied ?? 0} / ${cards}${per}`;
+export function stripLabel(studied: number | null | undefined, cards: number, max: number, tr: Strings = getStrings("zh")): string {
+  if (!cards) return tr.noCardsYet;
+  const per = cards > max ? fill(tr.stripShare, { per: Math.round(cards / max) }) : "";
+  return fill(tr.stripLabel, { studied: studied ?? 0, cards }) + per;
 }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** The same strip as an HTML string, for markmap node labels. */
-export function stripHtml(studied: number | null | undefined, cards: number, max: number): string {
+export function stripHtml(studied: number | null | undefined, cards: number, max: number, tr: Strings = getStrings("zh")): string {
   if (!cards) return `<span class="strip strip--bare"></span>`;
   const t = ticks(studied, cards, max);
   const lvl = Math.max(1, reachLevel(studied, cards));
   const items = Array.from({ length: t.n }, (_, i) => `<i${i < t.on ? ' class="on"' : ""}></i>`).join("");
-  return `<span class="strip" style="--fill:var(--leaf-${lvl})" title="${esc(stripLabel(studied, cards, max))}">${items}</span>`;
+  return `<span class="strip" style="--fill:var(--leaf-${lvl})" title="${esc(stripLabel(studied, cards, max, tr))}">${items}</span>`;
 }
 
 export const pct = (x: number | null | undefined): string => (x == null ? "–" : Math.round(100 * x) + "%");

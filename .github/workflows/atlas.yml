@@ -4,7 +4,7 @@ name: atlas
 on:
   push:
     branches: [main]
-    paths: ["atlas/**", "atlas.yaml", "snapshots/**", "skeleton/**", "vault/**", "trellis/**", ".github/workflows/atlas.yml"]
+    paths: ["atlas/**", "tests/fixtures/atlas/**", "atlas.yaml", "snapshots/**", "skeleton/**", "vault/**", "trellis/**", ".github/workflows/atlas.yml"]
   workflow_dispatch:
 
 permissions:
@@ -45,8 +45,30 @@ jobs:
         with:
           path: atlas/app/dist
 
+  # the production build, on the committed fixture data, in a real browser; the site is not deployed unless it passes
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: atlas/app/package.json
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: atlas/app/pnpm-lock.yaml
+      - name: Install
+        working-directory: atlas/app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec playwright install --with-deps chromium
+      - name: End-to-end
+        working-directory: atlas/app
+        run: pnpm e2e
+
   deploy:
-    needs: build
+    needs: [build, e2e]
     runs-on: ubuntu-latest
     environment:
       name: github-pages

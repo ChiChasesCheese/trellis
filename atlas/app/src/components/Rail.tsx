@@ -1,23 +1,25 @@
 import type { IndexDomain, SortKey } from "../contract";
 import { shortTitle, sortDomains } from "../catalogue";
+import { fill, useT, type Strings } from "../strings";
 import { Strip } from "./Strip";
 import "./Rail.css";
 
-const OPTIONS: [SortKey, string][] = [
-  ["studied", "学过张数"],
-  ["reach", "学过比例"],
-  ["cards", "卡片总数"],
-  ["leaves", "叶子数"],
-  ["order", "默认顺序"],
+const options = (t: Strings): [SortKey, string][] => [
+  ["studied", t.sortStudied],
+  ["reach", t.sortReach],
+  ["cards", t.sortCards],
+  ["leaves", t.sortLeaves],
+  ["order", t.sortOrder],
 ];
 
 export function Rail({ domains, current, sort, onSort }: { domains: IndexDomain[]; current: string; sort: SortKey; onSort: (k: SortKey) => void }) {
+  const t = useT();
   return (
-    <nav class="rail" aria-label="领域">
+    <nav class="rail" aria-label={t.railNav}>
       <div class="rail-head">
-        <span class="meta">{domains.length} 个领域</span>
-        <select class="select" value={sort} aria-label="领域排序" onChange={(e) => onSort((e.target as HTMLSelectElement).value as SortKey)}>
-          {OPTIONS.map(([k, l]) => (
+        <span class="meta">{fill(t.railCount, { n: domains.length })}</span>
+        <select class="select" value={sort} aria-label={t.railSort} onChange={(e) => onSort((e.target as HTMLSelectElement).value as SortKey)}>
+          {options(t).map(([k, l]) => (
             <option key={k} value={k}>
               {l}
             </option>

@@ -1,14 +1,18 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentType } from "preact";
 import type { IndexDomain, SortKey } from "../contract";
 import { useApp } from "../context";
 import { useAsync, useMedia, type Theme } from "../hooks";
-import { buildTree, openSet, search } from "../tree";
+import { buildTree, hasCardRows, openSet, search, type CardLevel } from "../tree";
+import { ownCards } from "../cards";
+import { useCardStore } from "../cardstore";
+import { fill, useT } from "../strings";
 import { shortTitle } from "../catalogue";
 import { hrefFor } from "../router";
 import { Rail } from "./Rail";
 import { TreeTable } from "./TreeTable";
 import { ReadingPane } from "./ReadingPane";
+import { CardView } from "./CardView";
 import { Present } from "./Present";
 import { Loading, ErrorState } from "./States";
 import { Strip } from "./Strip";
@@ -16,11 +20,13 @@ import type { MapProps } from "./MindMap";
 import "./DomainPage.css";
 
 type View = "map" | "table";
-const DEPTHS: [number, string][] = [[2, "2 层"], [3, "3 层"], [4, "4 层"], [99, "全部"]];
+const DEPTHS = [2, 3, 4, 99];
+const NONE = new Set<string>();
 
 interface Props {
   id: string;
   node: string | null;
+  card: string | null;
   present: boolean;
   domains: IndexDomain[];
   sort: SortKey;
@@ -29,25 +35,37 @@ interface Props {
   theme: Theme;
 }
 
-export function DomainPage({ id, node, present, domains, sort, onSort, query, theme }: Props) {
+export function DomainPage({ id, node, card, present, domains, sort, onSort, query, theme }: Props) {
   const { loader, site, external } = useApp();
+  const t = useT();
   const [dom, retry] = useAsync(() => loader.domain(id), [id]);
   const narrow = useMedia("(max-width: 700px)");
   const [picked, setPicked] = useState<View | null>(null);
   const view: View = picked ?? (narrow ? "table" : "map");
   const [depth, setDepth] = useState(site.expand_depth);
+  const [cardLevel, setCardLevel] = useState(true);
   const [toggled, setToggled] = useState<Set<string>>(new Set());
   const [MapView, setMapView] = useState<ComponentType<MapProps> | null>(null);
   const [mapErr, setMapErr] = useState<Error | null>(null);
 
   const doc = dom.status === "ok" ? dom.data : null;
   const tree = useMemo(() => (doc ? buildTree(doc.nodes) : null), [doc]);
-  const selected = node && tree?.byId.has(node) ? node : null;
-  const found = useMemo(() => (tree && query.trim() ? search(tree, query) : null), [tree, query]);
-  const base = useMemo(() => (tree ? openSet(tree, depth, selected, found) : new Set<string>()), [tree, depth, selected, found]);
+  const store = useCardStore(loader, id, tree, doc?.card_files);
+  const cl = useMemo<CardLevel>(() => ({ on: cardLevel, index: store.index, state: store.state }), [cardLevel, store.index, store.state]);
+
+  const cardObj = card ? store.index.byId.get(card) ?? null : null;
+  const cardNode = cardObj && tree?.byId.has(cardObj.node) ? cardObj.node : null;
+  const selected = cardNode ?? (node && tree?.byId.has(node) ? node : null);
+  const found = useMemo(() => (tree && query.trim() ? search(tree, query, cardLevel ? store.index : null) : null), [tree, query, cardLevel, store.index]);
+  const base = useMemo(() => {
+    if (!tree) return NONE;
+    const o = openSet(tree, depth, selected, found);
+    if (cardNode) o.add(cardNode); // a selected card is seen inside its node
+    return o;
+  }, [tree, depth, selected, found, cardNode]);
   const open = useMemo(() => {
     const o = new Set(base);
-    toggled.forEach((t) => (o.has(t) ? o.delete(t) : o.add(t)));
+    toggled.forEach((x) => (o.has(x) ? o.delete(x) : o.add(x)));
     return o;
   }, [base, toggled]);
   useEffect(() => setToggled(new Set()), [id, depth, query]);
@@ -58,29 +76,65 @@ export function DomainPage({ id, node, present, domains, sort, onSort, query, th
   }, [view, MapView, present]);
 
   const sel = selected && tree ? tree.byId.get(selected)! : null;
-  const needCards = !!sel && sel.cards > 0;
-  const [cards, retryCards] = useAsync(() => (needCards ? loader.cards(id) : Promise.resolve([])), [id, needCards]);
 
-  const go = (nodeId: string | null) => {
-    location.hash = hrefFor({ name: "domain", id, node: nodeId });
+  // Cards are read only when something needs them: an opened node that has cards, the selected node, a card in the link.
+  useEffect(() => {
+    if (card && !cardObj) store.requestAll();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [card, cardObj, store.requestAll]);
+  useEffect(() => {
+    if (!tree || !cardLevel) return;
+    for (const nid of open) {
+      const n = tree.byId.get(nid);
+      if (n && hasCardRows(n, cl)) store.requestNode(nid);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tree, open, cardLevel, store.requestNode]);
+  useEffect(() => {
+    if (sel && ownCards(sel) > 0) store.requestNode(sel.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sel?.id, store.requestNode]);
+
+  // on a narrow screen the reading pane sits under the map: bring it into view when the selection changes
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (window.innerWidth <= 1100 && (node || card)) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
+  }, [node, card]);
+
+  // a link straight to a card: its leaf is unfolded once the card has loaded, and that one change is refitted
+  const linked = useRef(card);
+  const [deepFit, setDeepFit] = useState(false);
+  useEffect(() => {
+    if (linked.current && cardNode && !deepFit) setDeepFit(true);
+  }, [cardNode, deepFit]);
+
+  const goTo = (hash: string) => {
+    location.hash = hash;
   };
+  const go = (nodeId: string | null) => goTo(hrefFor({ name: "domain", id, node: nodeId, card: null }));
+  const goCard = (cardId: string) => goTo(hrefFor({ name: "domain", id, node: null, card: cardId }));
   const toggle = (nid: string) =>
-    setToggled((t) => {
-      const n = new Set(t);
+    setToggled((x) => {
+      const n = new Set(x);
       n.has(nid) ? n.delete(nid) : n.add(nid);
       return n;
     });
+  const depths = DEPTHS.includes(site.expand_depth) ? DEPTHS : [...DEPTHS, site.expand_depth].sort((a, b) => a - b);
 
   if (dom.status === "loading") return <div class="app"><Rail domains={domains} current={id} sort={sort} onSort={onSort} /><Loading /></div>;
   if (dom.status === "error" || !doc || !tree)
     return (
       <div class="app">
         <Rail domains={domains} current={id} sort={sort} onSort={onSort} />
-        <ErrorState error={dom.status === "error" ? dom.error : new Error("空数据")} retry={retry} />
+        <ErrorState error={dom.status === "error" ? dom.error : new Error(t.emptyData)} retry={retry} />
       </div>
     );
 
-  if (present) return <Present domain={doc} tree={tree} exit={() => (location.hash = hrefFor({ name: "domain", id, node: null }))} />;
+  if (present) return <Present domain={doc} tree={tree} exit={() => (location.hash = hrefFor({ name: "domain", id, node: null, card: null }))} />;
 
   const hasSnapshot = doc.snapshot_date != null;
   return (
@@ -89,51 +143,117 @@ export function DomainPage({ id, node, present, domains, sort, onSort, query, th
       <main class="main">
         <div class="bar">
           <h1>{shortTitle(doc.title)}</h1>
-          <div class="seg" role="group" aria-label="视图">
-            <button aria-pressed={view === "map"} onClick={() => setPicked("map")}>地图</button>
-            <button aria-pressed={view === "table"} onClick={() => setPicked("table")}>目录</button>
+          <div class="seg" role="group" aria-label={t.viewLabel}>
+            <button aria-pressed={view === "map"} onClick={() => setPicked("map")}>{t.viewMap}</button>
+            <button aria-pressed={view === "table"} onClick={() => setPicked("table")}>{t.viewTable}</button>
           </div>
           <label class="depth">
-            展开
+            {t.depthLabel}
             <select class="select" value={depth} onChange={(e) => setDepth(Number((e.target as HTMLSelectElement).value))}>
-              {DEPTHS.map(([v, l]) => (
-                <option key={v} value={v}>{l}</option>
+              {depths.map((v) => (
+                <option key={v} value={v}>{v === 99 ? t.depthAll : fill(t.depthN, { n: v })}</option>
               ))}
             </select>
           </label>
-          <a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href={`#/present/${encodeURIComponent(id)}`}>讲解</a>
+          <button class="btn btn--toggle" aria-pressed={cardLevel} title={t.cardLevelHint} onClick={() => setCardLevel(!cardLevel)}>
+            {t.cardLevel}
+          </button>
+          <a class="btn btn--link" href={`#/present/${encodeURIComponent(id)}`}>{t.present}</a>
           {view === "map" && (
             <div class="key" aria-hidden="true">
-                  {[[0, "没学"], [1, "<25%"], [3, "50%+"], [5, "全部"]].map(([l, t]) => (
+                  {([[0, t.keyNone], [1, t.keyLow], [3, t.keyHalf], [5, t.keyAll]] as [number, string][]).map(([l, label]) => (
                     <span key={l}>
                       <span class="strip" style={`--fill:var(--leaf-${l || 1})`}><i class={l ? "on" : ""} /></span>
-                      {t}
+                      {label}
                     </span>
                   ))}
-                  <span><Strip studied={0} cards={0} />无卡</span>
+                  <span><Strip studied={0} cards={0} />{t.keyNoCards}</span>
             </div>
           )}
         </div>
-        {!doc.nodes.length && <p class="empty notice">这个领域还没有节点。</p>}
-        {doc.nodes.length > 0 && !doc.cards && <p class="empty notice">这个领域还没有卡片，只有地图。</p>}
-        {doc.nodes.length > 0 && !hasSnapshot && <p class="empty notice"><b>还没有学习数据。</b>地图照常可看，进度条先显示为空。</p>}
+        {!doc.nodes.length && <p class="empty notice">{t.noNodes}</p>}
+        {doc.nodes.length > 0 && !doc.cards && <p class="empty notice">{t.noCardsDomain}</p>}
+        {doc.nodes.length > 0 && !hasSnapshot && <p class="empty notice"><b>{t.noSnapshotBold}</b>{t.noSnapshotRest}</p>}
+        {found && !found.hits.size && <p class="empty notice" role="status">{fill(t.noMatch, { q: query.trim() })}</p>}
         <div class={`stage stage--${view}`}>
           {view === "map" ? (
             mapErr ? (
-              <p class="empty notice">地图没能加载（{mapErr.message}）。目录视图是同一棵树。</p>
+              <p class="empty notice">{fill(t.mapFailed, { msg: mapErr.message })}</p>
             ) : MapView ? (
               <>
-                <MapView title={doc.title} studied={doc.studied ?? null} cards={doc.cards} tree={tree} open={open} hits={found?.hits ?? new Set()} selected={selected} theme={theme} onSelect={go} />
+                <MapView
+                  title={doc.title}
+                  studied={doc.studied ?? null}
+                  cards={doc.cards}
+                  tree={tree}
+                  open={open}
+                  hits={found?.hits ?? NONE}
+                  selected={selected}
+                  selectedCard={cardNode ? card : null}
+                  fitKey={`${depth}|${deepFit ? 1 : 0}`}
+                  theme={theme}
+                  cl={cl}
+                  onSelect={go}
+                  onSelectCard={goCard}
+                  onToggle={toggle}
+                  onRetryCards={store.retryNode}
+                />
               </>
             ) : (
-              <Loading what="正在加载地图" />
+              <Loading what={t.loadingMap} />
             )
           ) : (
-            <TreeTable tree={tree} open={open} hits={found?.hits ?? new Set()} selected={selected} onSelect={go} onToggle={toggle} />
+            <TreeTable
+              tree={tree}
+              open={open}
+              hits={found?.hits ?? NONE}
+              selected={selected}
+              selectedCard={cardNode ? card : null}
+              cl={cl}
+              onSelect={go}
+              onSelectCard={goCard}
+              onToggle={toggle}
+              onRetryCards={store.retryNode}
+            />
           )}
         </div>
       </main>
-      <ReadingPane domain={doc} tree={tree} site={site} node={sel} cards={needCards ? cards : null} retryCards={retryCards} external={external} hasSnapshot={hasSnapshot} go={go} />
+      {card && cardObj && cardNode ? (
+        <CardView
+          domainId={id}
+          domainTitle={doc.title}
+          tree={tree}
+          node={tree.byId.get(cardNode)!}
+          card={cardObj}
+          siblings={store.index.byNode.get(cardNode) ?? [cardObj]}
+          external={external}
+          go={go}
+          goCard={goCard}
+        />
+      ) : card ? (
+        <aside class="pane" aria-live="polite">
+          {store.complete ? (
+            <>
+              <p class="empty">{t.cardMissing}</p>
+              <p class="sec sec--back"><a href={hrefFor({ name: "domain", id, node: null, card: null })}>{shortTitle(doc.title)}</a></p>
+            </>
+          ) : (
+            <Loading />
+          )}
+        </aside>
+      ) : (
+        <ReadingPane
+          domain={doc}
+          tree={tree}
+          site={site}
+          node={sel}
+          cards={{ own: sel ? store.index.byNode.get(sel.id) ?? [] : [], state: sel ? store.state(sel.id) : "idle", error: sel ? store.error(sel.id) : null }}
+          retryCards={() => sel && store.retryNode(sel.id)}
+          external={external}
+          hasSnapshot={hasSnapshot}
+          go={go}
+        />
+      )}
     </div>
   );
 }

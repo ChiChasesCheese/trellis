@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
-import { fixtureJson, fixtureLoader } from "./testkit";
+import { createLoader } from "./loader";
+import { BASE, SOURCE, fakeFetch, fixtureJson, fixtureLoader } from "./testkit";
 
 // jsdom has no matchMedia: report a narrow screen so the tree table (the phone default) is the first view.
 function media(narrow: boolean) {
@@ -81,7 +82,6 @@ describe("overview", () => {
 
   it("warns loudly when the data is external", async () => {
     const loader = fixtureLoader();
-    loader.source.external = true;
     render(<App loader={{ ...loader, source: { ...loader.source, external: true } }} />);
     expect(await screen.findByText(/正在显示外部数据/)).toBeTruthy();
   });
@@ -127,14 +127,14 @@ describe("domain", () => {
     render(<App loader={fixtureLoader()} />);
     const row = await screen.findByRole("row", { selected: true });
     expect(within(row).getByText("总是忘")).toBeTruthy();
-    expect(await screen.findByText("这里是弱项：卡学过，但没记住。")).toBeTruthy();
+    expect(await screen.findByText("这里是弱项：至少 3 张卡有了结论，记得住低于 55%。")).toBeTruthy();
     await screen.findByText("总是忘 1");
   });
 
   it("shows the sealed reason and what it waits for", async () => {
     go("#/d/alpha/n/hard.sealed");
     render(<App loader={fixtureLoader()} />);
-    expect(await screen.findByText(/被前置挡住：先补 总是忘/)).toBeTruthy();
+    expect(await screen.findByText(/被前置挡住（前置记得住低于 45%）：先补 总是忘/)).toBeTruthy();
   });
 
   it("a node with no cards says so", async () => {
@@ -162,7 +162,7 @@ describe("domain", () => {
     go("#/d/alpha");
     const { rerender } = render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
-    fireEvent.input(screen.getByLabelText("在当前领域里搜索节点"), { target: { value: "总是忘" } });
+    fireEvent.input(screen.getByLabelText("在当前领域里搜索节点和卡片"), { target: { value: "总是忘" } });
     expect((await screen.findAllByRole("button", { name: /总是忘/ })).length).toBeGreaterThan(0);
     expect(document.querySelector(".tt-row--hit")).toBeTruthy();
     rerender(<App loader={fixtureLoader()} />);
@@ -247,6 +247,151 @@ describe("theme", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
     fireEvent.click(screen.getByRole("button", { name: /切换到暗色/ }));
     expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+});
+
+const openLeaf = async (name: RegExp = /第一课/) => {
+  fireEvent.click(screen.getAllByRole("button", { name: "展开" })[0]!);
+  const row = (await screen.findByRole("button", { name })).closest('[role="row"]') as HTMLElement;
+  fireEvent.click(within(row).getByRole("button", { name: "展开" }));
+};
+
+describe("cards in the tree", () => {
+  it("reads no cards until a leaf is opened, then unfolds it into one row per card", async () => {
+    go("#/d/alpha");
+    const f = fakeFetch();
+    render(<App loader={createLoader(SOURCE, { fetchImpl: f, delayMs: 1 })} />);
+    await screen.findByRole("treegrid");
+    expect(f.calls.some((c) => c.includes("cards"))).toBe(false);
+    await openLeaf();
+    for (const n of [1, 2, 3, 4]) expect(await screen.findByRole("button", { name: `第一课问题 ${n}` })).toBeTruthy();
+    expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/basics.jsonl"]);
+  });
+
+  it("opens one card whole: path, front, flip, previous and next inside the leaf, back to the leaf", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    fireEvent.click(await screen.findByRole("button", { name: "第一课问题 1" }));
+    expect(location.hash).toBe("#/d/alpha/c/alpha-one-1");
+    await screen.findByText("1 / 4");
+    const pane = document.querySelector(".pane--card") as HTMLElement;
+    expect(within(pane).getAllByRole("link").map((a) => a.textContent)).toContain("第一课");
+    expect((within(pane).getByRole("button", { name: /上一张/ }) as HTMLButtonElement).disabled).toBe(true);
+    const back = pane.querySelector(".ix-a") as HTMLElement;
+    expect(back.hidden).toBe(true);
+    fireEvent.click(within(pane).getByRole("button", { name: "看背面" }));
+    expect(back.hidden).toBe(false);
+    fireEvent.click(within(pane).getByRole("button", { name: /下一张/ }));
+    expect(location.hash).toBe("#/d/alpha/c/alpha-one-2");
+    await screen.findByText("2 / 4");
+    expect((document.querySelector(".pane--card .ix-a") as HTMLElement).hidden).toBe(true); // a new card starts on its front
+    expect(within(document.querySelector(".pane--card") as HTMLElement).getByRole("link", { name: "回到 第一课" }).getAttribute("href")).toBe("#/d/alpha/n/basics.one");
+  });
+
+  it("a deep link to a card loads it, unfolds its leaf and selects the row", async () => {
+    go("#/d/alpha/c/alpha-one-3");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByText("3 / 4");
+    const row = await screen.findByRole("row", { selected: true });
+    expect(within(row).getByText("第一课问题 3")).toBeTruthy();
+  });
+
+  it("an unknown card id says so", async () => {
+    go("#/d/alpha/c/nope");
+    render(<App loader={fixtureLoader()} />);
+    expect(await screen.findByText("没有找到这张卡。")).toBeTruthy();
+  });
+
+  it("the card toggle hides the card level", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    await screen.findByRole("button", { name: "第一课问题 1" });
+    fireEvent.click(screen.getByRole("button", { name: "卡片" }));
+    expect(screen.queryByRole("button", { name: "第一课问题 1" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "卡片" }));
+    expect(await screen.findByRole("button", { name: "第一课问题 1" })).toBeTruthy();
+  });
+
+  it("search matches card titles once the cards are loaded, and says when nothing matches", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    await screen.findByRole("button", { name: "第一课问题 4" });
+    const box = screen.getByLabelText("在当前领域里搜索节点和卡片");
+    fireEvent.input(box, { target: { value: "问题 4" } });
+    await waitFor(() => expect(document.querySelectorAll(".tt-row--hit").length).toBe(1));
+    expect(document.querySelector(".tt-row--hit")!.textContent).toContain("第一课问题 4");
+    fireEvent.input(box, { target: { value: "完全没有这个词" } });
+    expect(await screen.findByText("没有找到“完全没有这个词”。")).toBeTruthy();
+  });
+
+  it("reads the branch file the domain doc lists, not the whole domain", async () => {
+    go("#/d/alpha");
+    const f = fakeFetch();
+    const calls: string[] = [];
+    const spy = (async (u: RequestInfo | URL) => (calls.push(String(u).replace(BASE, "")), f(u))) as typeof fetch;
+    render(<App loader={createLoader(SOURCE, { fetchImpl: spy, delayMs: 1 })} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    await screen.findByRole("button", { name: "第一课问题 1" });
+    expect(calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/basics.jsonl"]);
+  });
+
+  it("a reading with a javascript: url is text, not a link", async () => {
+    go("#/d/alpha/n/basics.one");
+    const loader = fixtureLoader({
+      "d/alpha.json": (o: any) => ({ ...o, nodes: o.nodes.map((n: any) => (n.id === "basics.one" ? { ...n, readings: [{ title: "坏链接", url: "javascript:alert(1)" }, { title: "好链接", url: "https://ok.example/a" }] } : n)) }),
+    });
+    render(<App loader={loader} />);
+    await screen.findByText("坏链接");
+    expect(screen.queryByRole("link", { name: "坏链接" })).toBeNull();
+    expect(screen.getByRole("link", { name: "好链接" }).getAttribute("href")).toBe("https://ok.example/a");
+  });
+});
+
+describe("site settings and language", () => {
+  it("maps site.sort 'skeleton' to the export order", async () => {
+    render(<App loader={fixtureLoader({ "site.json": (o: any) => ({ ...o, sort: "skeleton" }) })} />);
+    await screen.findByRole("link", { name: /甲 Alpha/ });
+    expect(document.querySelector(".cat tbody tr td a")!.textContent).toContain("甲");
+    expect(document.querySelector('th[aria-sort] button')!.textContent).toMatch(/领域/);
+  });
+
+  it("adds an expand_depth the select does not offer", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader({ "site.json": (o: any) => ({ ...o, expand_depth: 5 }) })} />);
+    await screen.findByRole("treegrid");
+    const opts = [...document.querySelectorAll(".depth option")].map((o) => (o as HTMLOptionElement).value);
+    expect(opts).toEqual(["2", "3", "4", "5", "99"]);
+    expect((document.querySelector(".depth select") as HTMLSelectElement).value).toBe("5");
+  });
+
+  it("speaks English when site.lang is en, with the page title from site.title", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader({ "site.json": (o: any) => ({ ...o, lang: "en", title: "My Atlas" }) })} />);
+    await screen.findByRole("treegrid");
+    expect(screen.getByLabelText("Search nodes and cards in this domain")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Cards" })).toBeTruthy();
+    expect(screen.getByText("My Atlas")).toBeTruthy();
+    expect(document.title).toBe("My Atlas");
+    expect(screen.queryByText("地图")).toBeNull();
+  });
+
+  it("the explanation numbers come from site.thresholds", async () => {
+    go("#/d/alpha/n/hard.weak");
+    render(<App loader={fixtureLoader({ "site.json": (o: any) => ({ ...o, thresholds: { mature_days: 21, weak_below: 0.6, seals_at: 0.45, min_seen: 5 } }) })} />);
+    expect(await screen.findByText("这里是弱项：至少 5 张卡有了结论，记得住低于 60%。")).toBeTruthy();
+  });
+
+  it("a site.json that is a web page stops with a clear message", async () => {
+    const f = (async (u: RequestInfo | URL) => (String(u).endsWith("site.json") ? new Response("<!doctype html>", { status: 200 }) : fakeFetch()(u))) as typeof fetch;
+    render(<App loader={createLoader(SOURCE, { fetchImpl: f, delayMs: 1 })} />);
+    expect(await screen.findByText(/返回的不是 JSON/)).toBeTruthy();
   });
 });
 

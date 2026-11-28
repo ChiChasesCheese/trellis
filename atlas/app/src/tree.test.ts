@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IndexDomain, NodeDoc } from "./contract";
-import { buildTree, ancestors, openByDepth, openSet, search, visibleRows } from "./tree";
+import { buildTree, ancestors, openByDepth, openSet, search, visibleRows as rowsOf, type Row } from "./tree";
 import { sortDomains } from "./catalogue";
 import { fixtureJson } from "./testkit";
 
@@ -9,6 +9,7 @@ const node = (id: string, parent: string | null, title = id): NodeDoc => ({
 });
 
 // ids deliberately share no prefix with their parents
+const visibleRows = (...a: Parameters<typeof rowsOf>) => rowsOf(...a).map((r: Row) => (r.kind === "node" ? { id: r.n.id } : { id: r.kind }));
 const nodes = [node("A", null, "网络"), node("q9", "A", "传输层"), node("zz", "q9", "TCP 拥塞控制"), node("B", null, "存储"), node("k1", "B", "索引")];
 
 describe("tree", () => {

@@ -6,7 +6,8 @@ export interface Site {
   title: string;
   lang: string;
   expand_depth: number;
-  sort: SortKey;
+  /** "skeleton" is the export's name for the skeleton order; the page maps it to `order`. */
+  sort: SortKey | "skeleton";
   show_next: boolean;
   generated_at?: string;
   snapshot_date?: string | null;
@@ -71,6 +72,8 @@ export interface DomainDoc {
   snapshot_date: string | null;
   nodes: NodeDoc[];
   next?: NextDoc | null;
+  /** top-level branch id -> path of that branch's cards, relative to the data folder; every card is also in `cards.jsonl` */
+  card_files?: Record<string, string>;
 }
 
 export interface IndexDomain {
@@ -117,6 +120,8 @@ export interface CardLine {
   a: string;
   tags: string[];
 }
+
+export const normalizeSort = (s: Site["sort"]): SortKey => (s === "skeleton" ? "order" : s);
 
 export const DEFAULT_SITE: Site = {
   title: "Trellis",

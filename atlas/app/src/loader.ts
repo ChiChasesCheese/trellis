@@ -1,13 +1,37 @@
 import { DEFAULT_SITE, type CardLine, type DailyDoc, type DomainDoc, type IndexDoc, type Site } from "./contract";
+import { fill, getStrings, type Strings } from "./strings";
 
 /** The schema majors this build reads. A different major is refused with a message, never half-rendered. */
 export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, daily: 1, site: 1 };
 
-export class SchemaError extends Error {}
-export class HttpError extends Error {
-  constructor(public status: number, url: string) {
-    super(`${url} 返回 ${status}`);
+const zh = getStrings("zh");
+
+/** Errors keep their parts so the page can word them in the site's language (`describeError`); `message` is zh. */
+export class SchemaError extends Error {
+  constructor(public url: string, public kind: string, public schema?: string, public want?: number) {
+    super(schema === undefined ? fill(zh.errNotSchema, { url, kind }) : fill(zh.errMajor, { url, kind, schema, want: want ?? "" }));
   }
+}
+export class HttpError extends Error {
+  constructor(public status: number, public url: string) {
+    super(fill(zh.errHttp, { url, status }));
+  }
+}
+/** A static host answered with its page (wrong content type, or a fallback page) instead of the JSON. Never retried. */
+export class NotJsonError extends Error {
+  constructor(public url: string) {
+    super(fill(zh.errNotJson, { url }));
+  }
+}
+
+export function describeError(e: Error, t: Strings): string {
+  if (e instanceof HttpError) return fill(t.errHttp, { url: e.url, status: e.status });
+  if (e instanceof NotJsonError) return fill(t.errNotJson, { url: e.url });
+  if (e instanceof SchemaError)
+    return e.schema === undefined
+      ? fill(t.errNotSchema, { url: e.url, kind: e.kind })
+      : fill(t.errMajor, { url: e.url, kind: e.kind, schema: e.schema, want: e.want ?? "" });
+  return e.message;
 }
 
 export interface DataSource {
@@ -31,10 +55,9 @@ export function resolveSource(search: string, here: string): DataSource {
 
 export function checkSchema(doc: { schema?: unknown }, kind: string, url: string): void {
   const m = /^trellis\.([a-z]+)\/(\d+)$/.exec(String(doc.schema ?? ""));
-  if (!m || m[1] !== kind) throw new SchemaError(`${url} 不是 trellis.${kind} 数据。`);
+  if (!m || m[1] !== kind) throw new SchemaError(url, kind);
   const want = SUPPORTED[kind];
-  if (Number(m[2]) !== want)
-    throw new SchemaError(`${url} 的版本是 ${doc.schema}，这个页面只读 trellis.${kind}/${want}。请换用匹配的页面版本。`);
+  if (Number(m[2]) !== want) throw new SchemaError(url, kind, String(doc.schema), want);
 }
 
 export interface LoaderOptions {
@@ -49,7 +72,8 @@ export interface Loader {
   index(): Promise<IndexDoc>;
   daily(): Promise<DailyDoc>;
   domain(id: string): Promise<DomainDoc>;
-  cards(id: string): Promise<CardLine[]>;
+  /** One branch's cards when the domain doc lists a file for it (`files`, from `card_files`), else the whole domain. */
+  cards(id: string, branch?: string | null, files?: Record<string, string>): Promise<CardLine[]>;
 }
 
 export function createLoader(source: DataSource, opts: LoaderOptions = {}): Loader {
@@ -66,7 +90,7 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
         if (!res.ok) throw new HttpError(res.status, url);
         return await parse(res);
       } catch (e) {
-        const permanent = e instanceof SchemaError || (e instanceof HttpError && e.status >= 400 && e.status < 500);
+        const permanent = e instanceof SchemaError || e instanceof NotJsonError || (e instanceof HttpError && e.status >= 400 && e.status < 500);
         if (permanent || attempt >= retries) throw e;
         await new Promise((r) => setTimeout(r, delay * (attempt + 1)));
       }
@@ -83,12 +107,17 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
     return p;
   };
   const json = async <T extends { schema?: unknown }>(path: string, kind: string): Promise<T> => {
-    const doc = (await get(path, (r) => r.json())) as T;
+    const text = (await get(path, async (r) => {
+      const body = await r.text();
+      if (/html/i.test(r.headers.get("content-type") ?? "") || body.trimStart().startsWith("<")) throw new NotJsonError(path);
+      return body;
+    })) as string;
+    const doc = JSON.parse(text) as T;
     checkSchema(doc, kind, path);
     return doc;
   };
 
-  return {
+  const loader: Loader = {
     source,
     site: () =>
       once("site", async () => {
@@ -96,21 +125,28 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
           const s = await json<Site>("site.json", "site");
           return { ...DEFAULT_SITE, ...s };
         } catch (e) {
-          // older export: no site.json yet (a static host may answer 404 or its fallback page)
-          if ((e instanceof HttpError && e.status === 404) || e instanceof SyntaxError) return DEFAULT_SITE;
+          // older export: no site.json yet. A host that answers with a web page instead is an error, not a default.
+          if (e instanceof HttpError && e.status === 404) return DEFAULT_SITE;
           throw e;
         }
       }),
     index: () => once("index", () => json<IndexDoc>("index.json", "index")),
     daily: () => once("daily", () => json<DailyDoc>("daily.json", "daily")),
     domain: (id) => once("d:" + id, () => json<DomainDoc>(`d/${encodeURIComponent(id)}.json`, "domain")),
-    cards: (id) =>
-      once("c:" + id, async () => {
-        const text = (await get(`d/${encodeURIComponent(id)}/cards.jsonl`, (r) => r.text())) as string;
-        const lines = text.split("\n").filter((l) => l.trim());
-        const cards = lines.map((l) => JSON.parse(l) as CardLine);
-        for (const c of cards.slice(0, 1)) checkSchema(c, "card", `d/${id}/cards.jsonl`);
+    cards: (id, branch, files) => {
+      const listed = branch ? files?.[branch] : undefined;
+      const split = !!listed;
+      const path = listed ? listed.split("/").map(encodeURIComponent).join("/") : `d/${encodeURIComponent(id)}/cards.jsonl`;
+      const load = once("c:" + path, async () => {
+        const text = (await get(path, (r) => r.text())) as string;
+        if (text.trimStart().startsWith("<")) throw new NotJsonError(path);
+        const cards = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as CardLine);
+        for (const c of cards.slice(0, 1)) checkSchema(c, "card", path);
         return cards;
-      }),
+      });
+      // a branch file the index promised but the host lacks: the whole domain file still answers
+      return split ? load.catch((e) => (e instanceof HttpError ? loader.cards(id) : Promise.reject(e))) : load;
+    },
   };
+  return loader;
 }

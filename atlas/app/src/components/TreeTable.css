@@ -26,3 +26,9 @@
   .tt-exp { width: 36px; height: 44px; line-height: 44px; }
   .tt-pick { min-height: 44px; line-height: 44px; }
 }
+.tt-row--card .tt-pick { font-weight: 400; color: var(--pencil); font-size: 13px; }
+.tt-row--card .tt-pick:hover { color: var(--ink); }
+.tt-row--card[aria-selected="true"] .tt-pick { color: var(--graphite); font-weight: 500; }
+.tt-row--note { grid-template-columns: minmax(0, 1fr); }
+.tt-note { color: var(--faint); font-size: 12.5px; }
+.tt-pick--note { color: var(--blight); font-size: 12.5px; }

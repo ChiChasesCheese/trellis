@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { Tree, TNode } from "../tree";
+import type { CardLevel, Tree, TNode } from "../tree";
+import { hasCardRows } from "../tree";
+import { cardLabel } from "../cards";
 import { reachLevel, stripHtml } from "../strip";
 import { shortTitle } from "../catalogue";
+import { useT, type Strings } from "../strings";
 import "./MindMap.css";
 
 // markmap and its d3 are a separate chunk: this module is itself imported lazily, only for the map view.
@@ -9,7 +12,7 @@ import { Markmap } from "markmap-view";
 
 interface MNode {
   content: string;
-  payload: { lvl: number; fold: number };
+  payload: { lvl: number; fold: number; nid?: string };
   children: MNode[];
 }
 
@@ -23,18 +26,44 @@ export interface MapProps {
   open: Set<string>;
   hits: Set<string>;
   selected: string | null;
+  selectedCard: string | null;
+  /** the map refits when this or the domain changes (fold depth, a deep link finding its card), never on a selection */
+  fitKey: string;
   theme: string;
+  cl: CardLevel;
   onSelect: (id: string) => void;
+  onSelectCard: (id: string) => void;
+  onToggle: (id: string) => void;
+  onRetryCards: (nodeId: string) => void;
 }
 
-export function toMapData(p: Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" | "hits" | "selected">): MNode {
-  const conv = (n: TNode): MNode => ({
-    content:
-      `<span class="nn${p.hits.has(n.id) ? " hit" : ""}${n.id === p.selected ? " sel" : ""}${n.flags.includes("weak") ? " weak" : ""}" data-id="${esc(n.id)}">` +
-      `<span class="t">${esc(n.title)}</span>${stripHtml(n.studied, n.cards, 12)}<span class="c">${n.studied ?? 0}/${n.cards}</span></span>`,
-    payload: { lvl: reachLevel(n.studied, n.cards), fold: n.kids.length && !p.open.has(n.id) ? 1 : 0 },
-    children: n.kids.map(conv),
-  });
+type DataProps = Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" | "hits" | "selected" | "selectedCard" | "cl">;
+
+export function toMapData(p: DataProps, t: Strings): MNode {
+  const cardKids = (n: TNode): MNode[] => {
+    if (!hasCardRows(n, p.cl)) return [];
+    const own = p.cl.index.byNode.get(n.id);
+    if (own?.length)
+      return own.map((c) => ({
+        content: `<span class="nc${p.hits.has(c.id) ? " hit" : ""}${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}">${esc(cardLabel(c))}</span>`,
+        payload: { lvl: -2, fold: 0 },
+        children: [],
+      }));
+    // an unopened leaf still gets one stand-in child so the map draws its fold circle
+    return p.cl.state(n.id) === "error"
+      ? [{ content: `<span class="nc nc--fail" data-retry="${esc(n.id)}">${esc(t.cardsFail)} · ${esc(t.retry)}</span>`, payload: { lvl: -2, fold: 0 }, children: [] }]
+      : [{ content: `<span class="nc nc--wait">${esc(t.cardsWait)}</span>`, payload: { lvl: -2, fold: 0 }, children: [] }];
+  };
+  const conv = (n: TNode): MNode => {
+    const children = [...cardKids(n), ...n.kids.map(conv)];
+    return {
+      content:
+        `<span class="nn${p.hits.has(n.id) ? " hit" : ""}${n.id === p.selected && !p.selectedCard ? " sel" : ""}${n.flags.includes("weak") ? " weak" : ""}" data-id="${esc(n.id)}">` +
+        `<span class="t">${esc(n.title)}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${n.studied ?? 0}/${n.cards}</span></span>`,
+      payload: { lvl: reachLevel(n.studied, n.cards), fold: children.length && !p.open.has(n.id) ? 1 : 0, nid: n.id },
+      children,
+    };
+  };
   return {
     content: `<span class="nn"><span class="t"><b>${esc(shortTitle(p.title))}</b></span></span>`,
     payload: { lvl: reachLevel(p.studied, p.cards), fold: 0 },
@@ -42,9 +71,23 @@ export function toMapData(p: Pick<MapProps, "title" | "studied" | "cards" | "tre
   };
 }
 
+function clipped(svg: SVGSVGElement | null): boolean {
+  const g = svg?.querySelector("g");
+  if (!svg || !g) return false;
+  const a = svg.getBoundingClientRect();
+  const b = g.getBoundingClientRect();
+  return b.left < a.left - 1 || b.right > a.right + 1 || b.top < a.top - 1 || b.bottom > a.bottom + 1;
+}
+
 export default function MindMap(p: MapProps) {
+  const t = useT();
   const svg = useRef<SVGSVGElement>(null);
   const mm = useRef<InstanceType<typeof Markmap> | null>(null);
+  const fitKey = useRef("");
+  const folded = useRef(false);
+  const alive = useRef(true);
+  const latest = useRef(p);
+  latest.current = p;
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -60,30 +103,72 @@ export default function MindMap(p: MapProps) {
       paddingX: 10,
       spacingVertical: 8,
       initialExpandLevel: -1,
+      toggleRecursively: false,
     };
     try {
-      const data = toMapData(p) as never;
-      if (!mm.current) mm.current = Markmap.create(svg.current, opts as never, data);
-      else {
-        mm.current.setOptions(opts as never);
-        void mm.current.setData(data);
+      const data = toMapData(p, t) as never;
+      const key = `${p.title}|${p.fitKey}`;
+      if (!mm.current) {
+        const m = Markmap.create(svg.current, opts as never, data);
+        // markmap folds a node itself when its circle is clicked; the page hears of it, so a redraw keeps the fold
+        const fold = m.toggleNode.bind(m);
+        m.toggleNode = async (node) => {
+          await fold(node, false);
+          folded.current = true;
+          const id = (node as { payload?: { nid?: string } }).payload?.nid;
+          if (id) latest.current.onToggle(id);
+        };
+        mm.current = m;
+        fitKey.current = key;
+      } else {
+        const m = mm.current;
+        m.setOptions(opts as never);
+        const refit = fitKey.current !== key;
+        fitKey.current = key;
+        const afterFold = folded.current;
+        folded.current = false;
+        // markmap measures the svg to fit it: never once the view is gone (a switch to the directory)
+        const live = () => alive.current && !!svg.current?.isConnected;
+        void m
+          .setData(data)
+          .then(async () => {
+            if (refit) return live() ? m.fit() : undefined;
+            // a fold the user made may grow the map past the edge: refit only then, never on a plain selection
+            if (afterFold) {
+              await new Promise((r) => setTimeout(r, 260));
+              if (live() && clipped(svg.current)) await m.fit();
+            }
+          })
+          .catch(() => undefined);
       }
-      void mm.current.fit();
     } catch {
       setFailed(true);
     }
-  }, [p.tree, p.open, p.hits, p.selected, p.theme, p.title]);
+    // t is stable per language; p's parts are listed one by one so a re-render with the same data draws nothing
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [p.tree, p.open, p.hits, p.selected, p.selectedCard, p.theme, p.title, p.fitKey, p.cl, t]);
 
-  useEffect(() => () => mm.current?.destroy(), []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      mm.current?.destroy();
+    };
+  }, []);
 
   const click = (e: MouseEvent) => {
-    const el = (e.target as Element).closest?.(".nn[data-id]");
-    if (el) p.onSelect(el.getAttribute("data-id")!);
+    const el = e.target as Element;
+    const card = el.closest?.(".nc[data-card]");
+    if (card) return p.onSelectCard(card.getAttribute("data-card")!);
+    const retry = el.closest?.(".nc[data-retry]");
+    if (retry) return p.onRetryCards(retry.getAttribute("data-retry")!);
+    const node = el.closest?.(".nn[data-id]");
+    if (node) p.onSelect(node.getAttribute("data-id")!);
   };
   return (
     <div class="mm">
-      <svg ref={svg} role="img" aria-label="思维导图。目录视图是同一棵树的键盘可用版本。" onClick={click} />
-      {failed && <div class="mm-note">地图画不出来，请切到目录视图。</div>}
+      <svg ref={svg} role="img" aria-label={t.mapAria} onClick={click} />
+      {failed && <div class="mm-note">{t.mapDrawFailed}</div>}
     </div>
   );
 }

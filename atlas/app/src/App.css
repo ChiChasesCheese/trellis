@@ -1,1 +1,4 @@
 .page-error { max-width: 560px; margin: var(--s8) auto; padding: 0 var(--s4); }
+.btn--link { display: inline-flex; align-items: center; text-decoration: none; }
+.btn--link:hover { text-decoration: none; }
+.btn--toggle[aria-pressed="true"] { background: var(--card); color: var(--graphite); border-color: var(--rule-strong); }

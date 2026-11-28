@@ -1,0 +1,66 @@
+import type { CardLine } from "./contract";
+import type { Tree, TNode } from "./tree";
+
+export const LABEL_MAX = 36;
+
+const plain = (s: string): string =>
+  s
+    .replace(/\{\{c\d+::(.*?)(?:::.*?)?\}\}/g, "$1") // cloze: show the answer text in place
+    .replace(/<[^>]+>/g, " ")
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+    .replace(/[#*`>_|~]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+
+/** A card's name in the map and the table: the bold title that opens the question, else the first line of plain text. */
+export function cardLabel(card: Pick<CardLine, "id" | "q">): string {
+  const q = card.q ?? "";
+  const bold = /^\s*(?:\*\*(.+?)\*\*|__(.+?)__|<(?:b|strong)>(.+?)<\/(?:b|strong)>)/s.exec(q);
+  const first = q.split("\n").map(plain).find(Boolean) ?? "";
+  const text = plain(bold ? (bold[1] ?? bold[2] ?? bold[3] ?? "") : first) || first;
+  const chars = Array.from(text);
+  return chars.length > LABEL_MAX ? chars.slice(0, LABEL_MAX - 1).join("") + "…" : text || card.id;
+}
+
+/** Cards that sit on this node itself, not on a node below it (the export counts a branch's cards as the sum). */
+export function ownCards(n: TNode): number {
+  return Math.max(0, n.cards - n.kids.reduce((a, k) => a + k.cards, 0));
+}
+
+/** The top-level branch a node belongs to; cards load per branch when the index lists branch files. */
+export function branchOf(tree: Tree, id: string): string {
+  let cur = tree.byId.get(id);
+  const seen = new Set<string>();
+  while (cur?.parent && !seen.has(cur.id)) {
+    seen.add(cur.id);
+    const p = tree.byId.get(cur.parent);
+    if (!p) break;
+    cur = p;
+  }
+  return cur?.id ?? id;
+}
+
+export interface CardIndex {
+  byNode: Map<string, CardLine[]>;
+  byId: Map<string, CardLine>;
+}
+
+const stepOrder = (a: CardLine, b: CardLine) => (a.step ?? 1e9) - (b.step ?? 1e9);
+
+export function indexCards(lists: CardLine[][]): CardIndex {
+  const byNode = new Map<string, CardLine[]>();
+  const byId = new Map<string, CardLine>();
+  for (const list of lists)
+    for (const c of list) {
+      if (byId.has(c.id)) continue;
+      byId.set(c.id, c);
+      const at = byNode.get(c.node);
+      if (at) at.push(c);
+      else byNode.set(c.node, [c]);
+    }
+  // a stable sort keeps file order among cards with the same step
+  for (const list of byNode.values()) list.sort(stepOrder);
+  return { byNode, byId };
+}
+
+export const EMPTY_CARDS: CardIndex = { byNode: new Map(), byId: new Map() };

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
-import type { SortKey } from "./contract";
-import { AppCtx } from "./context";
+import { DEFAULT_SITE, normalizeSort, type SortKey } from "./contract";
+import { getStrings, rich, StringsCtx } from "./strings";
+import { AppCtx, ThemeCtx } from "./context";
 import { useAsync, useRoute, useTheme } from "./hooks";
 import type { Loader } from "./loader";
 import { Header } from "./components/Header";
@@ -29,29 +30,34 @@ export function App({ loader }: { loader: Loader }) {
     [boot, loader],
   );
   useEffect(() => {
-    if (boot.status === "ok") document.title = boot.data.site.title;
+    if (boot.status !== "ok") return;
+    document.title = boot.data.site.title;
+    document.documentElement.lang = boot.data.site.lang === "en" ? "en" : "zh-CN";
   }, [boot]);
 
   if (boot.status !== "ok" || !ctx)
     return (
-      <>
-        <Header title="Trellis" theme={theme} onTheme={toggleTheme} />
+      <StringsCtx.Provider value={getStrings(DEFAULT_SITE.lang)}>
+        <Header theme={theme} onTheme={toggleTheme} />
         {boot.status === "error" ? <ErrorState error={boot.error} retry={retry} /> : <Loading />}
-      </>
+      </StringsCtx.Provider>
     );
   const { site, index, daily } = boot.data;
-  const s = sort ?? site.sort;
+  const t = getStrings(site.lang);
+  const s = sort ?? normalizeSort(site.sort);
   const studied = index.domains.reduce((a, d) => a + (d.studied ?? 0), 0);
   const cards = index.domains.reduce((a, d) => a + d.cards, 0);
 
   return (
+    <StringsCtx.Provider value={t}>
+    <ThemeCtx.Provider value={theme}>
     <AppCtx.Provider value={ctx}>
       {loader.source.external && <ExternalBanner base={loader.source.base} />}
       {route.name !== "present" && (
         <Header title={site.title} theme={theme} onTheme={toggleTheme} query={route.name === "domain" ? query : undefined} onQuery={route.name === "domain" ? setQuery : undefined}>
           {route.name === "domain" && index.snapshot_date ? (
             <>
-              学过 <b>{studied.toLocaleString("en-US")}</b> / {cards.toLocaleString("en-US")} 张卡，截至 {index.snapshot_date}
+              {rich(t.summary, { studied: <b>{studied.toLocaleString("en-US")}</b>, cards: cards.toLocaleString("en-US"), date: index.snapshot_date })}
             </>
           ) : null}
         </Header>
@@ -63,6 +69,7 @@ export function App({ loader }: { loader: Loader }) {
           key={route.id}
           id={route.id}
           node={route.name === "domain" ? route.node : null}
+          card={route.name === "domain" ? route.card : null}
           present={route.name === "present"}
           domains={index.domains}
           sort={s === "studied" || s === "reach" || s === "cards" || s === "leaves" || s === "order" ? s : "studied"}
@@ -72,5 +79,7 @@ export function App({ loader }: { loader: Loader }) {
         />
       )}
     </AppCtx.Provider>
+    </ThemeCtx.Provider>
+    </StringsCtx.Provider>
   );
 }

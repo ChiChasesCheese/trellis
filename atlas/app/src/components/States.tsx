@@ -1,29 +1,35 @@
-export function Loading({ what = "正在读取" }: { what?: string }) {
+import { describeError } from "../loader";
+import { fill, useT } from "../strings";
+
+export function Loading({ what }: { what?: string }) {
+  const t = useT();
   return (
     <p class="loading" role="status">
-      {what}……
+      {what ?? t.loading}
     </p>
   );
 }
 
 export function ErrorState({ error, retry }: { error: Error; retry: () => void }) {
+  const t = useT();
   return (
     <div class="empty" role="alert" style="margin:var(--s4)">
       <p style="margin:0 0 var(--s2)">
-        <b>数据没读到。</b>
-        {error.message}
+        <b>{t.dataFailed}</b>
+        {describeError(error, t)}
       </p>
       <button class="btn" onClick={retry}>
-        重试
+        {t.retry}
       </button>
     </div>
   );
 }
 
 export function ExternalBanner({ base }: { base: string }) {
+  const t = useT();
   return (
     <div class="banner banner--warn" role="alert">
-      正在显示外部数据：{base}。这不是本站自己的内容，标题只按纯文本显示，图片已关闭。
+      {fill(t.externalBanner, { base })}
     </div>
   );
 }

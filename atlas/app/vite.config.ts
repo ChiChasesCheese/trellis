@@ -18,6 +18,6 @@ const csp = (): Plugin => ({
 export default defineConfig({
   base: process.env.VITE_BASE ?? "./",
   plugins: [preact(), csp()],
-  build: { target: "es2022", chunkSizeWarningLimit: 600 },
+  build: { target: "es2022", chunkSizeWarningLimit: 2000 },
   test: { environment: "jsdom", globals: true, include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test-setup.ts"] },
 });

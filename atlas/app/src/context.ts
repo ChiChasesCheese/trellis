@@ -15,3 +15,7 @@ export const useApp = (): Ctx => {
   if (!c) throw new Error("AppCtx missing");
   return c;
 };
+
+/** "light" or "dark", as the page shows it now; diagrams are drawn in the matching colours. */
+export const ThemeCtx = createContext<"light" | "dark">("light");
+export const useThemeName = () => useContext(ThemeCtx);

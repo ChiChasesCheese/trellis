@@ -1,38 +1,62 @@
-import { useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLine } from "../contract";
+import { useThemeName } from "../context";
+import { renderDiagrams } from "../diagrams";
 import { renderCard } from "../sanitize";
+import { fill, useT } from "../strings";
 import "./CardStack.css";
 
 const PAGE = 12;
 
-function Card({ card, external, idx }: { card: CardLine; external: boolean; idx: number }) {
+export const cardHref = (domain: string, card: string) => `#/d/${encodeURIComponent(domain)}/c/${encodeURIComponent(card)}`;
+
+/** One card: the front, and the back on request. `whole` is the single-card page (bigger type, no link to itself). */
+export function Card({ card, external, whole = false, href }: { card: CardLine; external: boolean; whole?: boolean; href?: string }) {
+  const t = useT();
   const [back, setBack] = useState(false);
   const q = useMemo(() => renderCard(card.q, { external }), [card.q, external]);
   const a = useMemo(() => renderCard(card.a, { external }), [card.a, external]);
-  const id = `ix-a-${idx}`;
+  const theme = useThemeName();
+  const qRef = useRef<HTMLDivElement>(null);
+  const aRef = useRef<HTMLDivElement>(null);
+  // mermaid blocks become diagrams: the front at once, the back when it is shown
+  useEffect(() => {
+    if (qRef.current) void renderDiagrams(qRef.current, `${card.id}:q`, theme, t);
+  }, [q, theme, t, card.id]);
+  useEffect(() => {
+    if (back && aRef.current) void renderDiagrams(aRef.current, `${card.id}:a`, theme, t);
+  }, [a, back, theme, t, card.id]);
+  const id = `ix-a-${card.id.replace(/[^\w-]/g, "_")}`;
   return (
-    <article class="ix">
-      <div class="ix-q" dangerouslySetInnerHTML={{ __html: q }} />
-      <div class="ix-a" id={id} hidden={!back} dangerouslySetInnerHTML={{ __html: a }} />
-      <button class="ix-flip" aria-expanded={back} aria-controls={id} onClick={() => setBack(!back)}>
-        {back ? "收起" : "看背面"}
-      </button>
+    <article class={`ix${whole ? " ix--whole" : ""}`}>
+      <div class="ix-q" ref={qRef} dangerouslySetInnerHTML={{ __html: q }} />
+      <div class="ix-a" ref={aRef} id={id} hidden={!back} dangerouslySetInnerHTML={{ __html: a }} />
+      <div class="ix-foot">
+        <button class="ix-flip" aria-expanded={back} aria-controls={id} onClick={() => setBack(!back)}>
+          {back ? t.unflip : t.flip}
+        </button>
+        {href && (
+          <a class="ix-open" href={href}>
+            {t.openCard}
+          </a>
+        )}
+      </div>
     </article>
   );
 }
 
-export function CardStack({ cards, external }: { cards: CardLine[]; external: boolean }) {
+export function CardStack({ cards, external, domainId }: { cards: CardLine[]; external: boolean; domainId: string }) {
+  const t = useT();
   const [shown, setShown] = useState(PAGE);
-  const sorted = useMemo(() => [...cards].sort((a, b) => (a.step ?? 99) - (b.step ?? 99)), [cards]);
-  if (!sorted.length) return <p class="empty">这个节点还没有卡。</p>;
+  if (!cards.length) return <p class="empty">{t.nodeNoCards}</p>;
   return (
     <div>
-      {sorted.slice(0, shown).map((c, i) => (
-        <Card key={c.id} card={c} external={external} idx={i} />
+      {cards.slice(0, shown).map((c) => (
+        <Card key={c.id} card={c} external={external} href={cardHref(domainId, c.id)} />
       ))}
-      {sorted.length > shown && (
+      {cards.length > shown && (
         <button class="btn" onClick={() => setShown(shown + PAGE)}>
-          再看 {Math.min(PAGE, sorted.length - shown)} 张（另有 {sorted.length - shown} 张）
+          {fill(t.moreCards, { n: Math.min(PAGE, cards.length - shown), rest: cards.length - shown })}
         </button>
       )}
     </div>

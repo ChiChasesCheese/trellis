@@ -1,4 +1,5 @@
 import { stripLabel, reachLevel, ticks } from "../strip";
+import { useT } from "../strings";
 import "./Strip.css";
 
 interface Props {
@@ -9,9 +10,10 @@ interface Props {
 }
 
 export function Strip({ studied, cards, max = 24, big = false }: Props) {
-  if (!cards) return <span class="strip strip--bare" role="img" aria-label="还没有卡" title="还没有卡" />;
+  const tr = useT();
+  if (!cards) return <span class="strip strip--bare" role="img" aria-label={tr.noCardsYet} title={tr.noCardsYet} />;
   const t = ticks(studied, cards, max);
-  const label = stripLabel(studied, cards, max);
+  const label = stripLabel(studied, cards, max, tr);
   const lvl = Math.max(1, reachLevel(studied, cards));
   return (
     <span class={`strip${big ? " strip--big" : ""}`} style={`--fill:var(--leaf-${lvl})`} role="img" aria-label={label} title={label}>

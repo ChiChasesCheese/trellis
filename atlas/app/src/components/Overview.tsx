@@ -1,49 +1,53 @@
 import type { DailyDoc, IndexDoc, SortKey } from "../contract";
 import { useApp } from "../context";
+import { rich, useT, type Strings } from "../strings";
 import { CatalogueTable } from "./CatalogueTable";
 import { Heatmap } from "./Heatmap";
 import "./Overview.css";
 
-const DEFS: [string, "reach" | "hold" | "weak" | "ready" | "sealed"][] = [
-  ["学过", "reach"], ["记得住", "hold"], ["弱项", "weak"], ["可开始", "ready"], ["等前置", "sealed"],
+type DefKey = "reach" | "hold" | "weak" | "ready" | "sealed";
+const defs = (t: Strings): [string, DefKey][] => [
+  [t.defReach, "reach"], [t.defHold, "hold"], [t.defWeak, "weak"], [t.defReady, "ready"], [t.defSealed, "sealed"],
 ];
 
 export function Overview({ index, daily, sort, onSort }: { index: IndexDoc; daily: DailyDoc; sort: SortKey; onSort: (k: SortKey) => void }) {
   const { site } = useApp();
+  const t = useT();
   const ds = index.domains;
   const studied = ds.reduce((a, d) => a + (d.studied ?? 0), 0);
   const cards = ds.reduce((a, d) => a + d.cards, 0);
   const has = index.snapshot_date != null;
-  const defs = DEFS.filter(([, k]) => site.definitions?.[k]);
+  const shown = defs(t).filter(([, k]) => site.definitions?.[k]);
   return (
     <div class="ov">
       <p class="ov-total">
-        <b>{ds.length}</b> 个领域，
+        {rich(t.domainsTotal, { n: <b>{ds.length}</b> })}
         {has ? (
           <>
-            学过 <b>{studied.toLocaleString("en-US")}</b> / {cards.toLocaleString("en-US")} 张卡
-            <span class="asof">截至 {index.snapshot_date}</span>
+            {rich(t.learned, { studied: <b>{studied.toLocaleString("en-US")}</b>, cards: cards.toLocaleString("en-US") })}
+            <span class="asof">{rich(t.asOf, { date: index.snapshot_date })}</span>
           </>
         ) : (
           <>
-            共 <b>{cards.toLocaleString("en-US")}</b> 张卡。<span class="asof">还没有学习数据，地图照常可看。</span>
+            {rich(t.cardsOnly, { cards: <b>{cards.toLocaleString("en-US")}</b> })}
+            <span class="asof">{t.noDataMapOk}</span>
           </>
         )}
       </p>
       <CatalogueTable domains={ds} sort={sort} onSort={onSort} />
-      <h2>最近 26 周，每天复习的卡片数</h2>
+      <h2>{t.heatTitle}</h2>
       {has && Object.keys(daily.daily).length ? (
         <Heatmap daily={daily.daily} end={daily.date ?? index.snapshot_date!} />
       ) : (
-        <p class="empty">还没有学习数据。</p>
+        <p class="empty">{t.noData}</p>
       )}
-      {(defs.length > 0 || index.reach_definition) && (
+      {(shown.length > 0 || index.reach_definition) && (
         <details class="defs">
-          <summary>这些数字怎么算</summary>
+          <summary>{t.defsTitle}</summary>
           <dl>
-            <dt>学过</dt>
+            <dt>{t.defReach}</dt>
             <dd>{site.definitions?.reach ?? index.reach_definition}</dd>
-            {defs.filter(([, k]) => k !== "reach").map(([l, k]) => (
+            {shown.filter(([, k]) => k !== "reach").map(([l, k]) => (
               <div key={k}>
                 <dt>{l}</dt>
                 <dd>{site.definitions![k]}</dd>

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { checkSchema, createLoader, resolveSource, SchemaError } from "./loader";
+import { checkSchema, createLoader, describeError, HttpError, NotJsonError, resolveSource, SchemaError } from "./loader";
+import { getStrings } from "./strings";
 import { BASE, SOURCE, fakeFetch, fixtureLoader } from "./testkit";
 
 describe("resolveSource", () => {
@@ -85,5 +86,60 @@ describe("loader", () => {
     await createLoader(SOURCE, { fetchImpl: f }).domain("alpha");
     expect(f.calls).toEqual(["d/alpha.json"]);
     expect(BASE.endsWith("/")).toBe(true);
+  });
+});
+
+describe("html instead of json", () => {
+  const html = (calls: string[]) =>
+    (async (u: RequestInfo | URL) => {
+      calls.push(String(u));
+      return new Response("<!doctype html><title>x</title>", { status: 200, headers: { "content-type": "text/html" } });
+    }) as typeof fetch;
+  it("index.json that is a web page fails at once with a clear message", async () => {
+    const calls: string[] = [];
+    const l = createLoader(SOURCE, { fetchImpl: html(calls), delayMs: 1 });
+    await expect(l.index()).rejects.toThrow(/不是 JSON|JSON/);
+    expect(calls).toHaveLength(1);
+  });
+  it("so does site.json, instead of quietly taking the defaults", async () => {
+    const calls: string[] = [];
+    const l = createLoader(SOURCE, { fetchImpl: html(calls), delayMs: 1 });
+    await expect(l.site()).rejects.toThrow(NotJsonError);
+    expect(calls).toHaveLength(1);
+  });
+  it("a body that starts with < is caught even under a json content type", async () => {
+    const f = (async () => new Response("<html></html>", { status: 200, headers: { "content-type": "application/json" } })) as typeof fetch;
+    await expect(createLoader(SOURCE, { fetchImpl: f, delayMs: 1 }).index()).rejects.toThrow(NotJsonError);
+  });
+  it("describeError words it in the site language", () => {
+    expect(describeError(new NotJsonError("index.json"), getStrings("en"))).toMatch(/did not return JSON/);
+    expect(describeError(new HttpError(500, "u"), getStrings("zh"))).toBe("u 返回 500");
+    expect(describeError(new SchemaError("i", "index", "trellis.index/2", 1), getStrings("en"))).toMatch(/reads only trellis\.index\/1/);
+  });
+});
+
+const FILES = { basics: "d/alpha/cards/basics.jsonl", hard: "d/alpha/cards/hard.jsonl", media: "d/alpha/cards/media.jsonl" };
+describe("cards: per file", () => {
+  const spyFetch = (calls: string[]) =>
+    (async (u: RequestInfo | URL) => (calls.push(String(u).replace(BASE, "")), fakeFetch()(u))) as typeof fetch;
+  it("reads the branch file when the domain doc lists it, and caches per file", async () => {
+    const calls: string[] = [];
+    const l = createLoader(SOURCE, { fetchImpl: spyFetch(calls), delayMs: 1 });
+    const a = await l.cards("alpha", "basics", FILES);
+    await l.cards("alpha", "basics", FILES);
+    expect(a.length).toBe(7);
+    expect(calls).toEqual(["d/alpha/cards/basics.jsonl"]);
+  });
+  it("reads the whole file for a branch the domain doc does not list", async () => {
+    const calls: string[] = [];
+    const l = createLoader(SOURCE, { fetchImpl: spyFetch(calls), delayMs: 1 });
+    expect((await l.cards("alpha", "hard", { basics: FILES.basics! })).length).toBe(14);
+    expect(calls).toEqual(["d/alpha/cards.jsonl"]);
+  });
+  it("falls back to the whole file when a listed branch file is missing", async () => {
+    const calls: string[] = [];
+    const spy = (async (u: RequestInfo | URL) => (calls.push(String(u)), fakeFetch()(u))) as typeof fetch;
+    const l2 = createLoader(SOURCE, { fetchImpl: spy, delayMs: 1 });
+    expect((await l2.cards("alpha", "basics", { basics: "d/alpha/cards/gone.jsonl" })).length).toBe(14);
   });
 });

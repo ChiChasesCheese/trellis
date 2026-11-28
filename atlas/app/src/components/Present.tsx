@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import type { DomainDoc } from "../contract";
 import type { Tree } from "../tree";
 import { shortTitle } from "../catalogue";
+import { fill, useT } from "../strings";
 import { Strip } from "./Strip";
 import "./ReadingPane.css";
 import "./Present.css";
 
 /** Full-screen walk through the top-level branches. Arrows or swipe move, Esc leaves. */
 export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree; exit: () => void }) {
+  const t = useT();
   const [i, setI] = useState(0);
   const slides = tree.roots;
   const last = slides.length - 1;
@@ -29,12 +31,12 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
   const s = slides[i];
   if (!s) {
     return (
-      <div class="pres" role="dialog" aria-label="讲解">
+      <div class="pres" role="dialog" aria-label={t.presentDialog}>
         <div class="pres-top">
           <span class="meta">{shortTitle(domain.title)}</span>
-          <button class="btn" onClick={exit}>退出</button>
+          <button class="btn" onClick={exit}>{t.exit}</button>
         </div>
-        <p class="empty" style="margin:var(--s6)">这张地图还没有分支。</p>
+        <p class="empty" style="margin:var(--s6)">{t.noBranches}</p>
       </div>
     );
   }
@@ -42,7 +44,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
     <div
       class="pres"
       role="dialog"
-      aria-label={`${shortTitle(domain.title)} 讲解`}
+      aria-label={fill(t.presentAria, { title: shortTitle(domain.title) })}
       onTouchStart={(e) => (down.current = e.touches[0]?.clientX ?? null)}
       onTouchEnd={(e) => {
         const x0 = down.current;
@@ -55,7 +57,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
         <span class="meta">
           {shortTitle(domain.title)}　<span class="num">{i + 1} / {slides.length}</span>
         </span>
-        <button class="btn" onClick={exit} aria-label="退出讲解（Esc）">退出</button>
+        <button class="btn" onClick={exit} aria-label={t.exitLabel}>{t.exit}</button>
       </div>
       <div class="pres-body">
         <section class="pres-slide" aria-live="polite">
@@ -63,7 +65,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
           {s.summary && <p class="sum">{s.summary}</p>}
           <div class="figure">
             <b>{s.studied ?? 0}</b>
-            <span>/ {s.cards} 张学过</span>
+            <span>{fill(t.figureStudied, { n: s.cards })}</span>
           </div>
           <Strip studied={s.studied} cards={s.cards} max={32} big />
           {s.kids.length > 0 && (
@@ -80,8 +82,8 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
         </section>
       </div>
       <div class="pres-nav">
-        <button class="btn" onClick={() => go(-1)} disabled={i === 0} aria-label="上一个">←</button>
-        <button class="btn" onClick={() => go(1)} disabled={i === last} aria-label="下一个">→</button>
+        <button class="btn" onClick={() => go(-1)} disabled={i === 0} aria-label={t.prevSlide}>←</button>
+        <button class="btn" onClick={() => go(1)} disabled={i === last} aria-label={t.nextSlide}>→</button>
       </div>
     </div>
   );

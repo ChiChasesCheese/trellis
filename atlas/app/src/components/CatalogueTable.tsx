@@ -1,6 +1,7 @@
 import type { IndexDomain, SortKey } from "../contract";
 import { readyCount, shortTitle, sortDomains, weakCount } from "../catalogue";
 import { pct } from "../strip";
+import { useT, type Strings } from "../strings";
 import { Strip } from "./Strip";
 import "./CatalogueTable.css";
 
@@ -9,23 +10,24 @@ interface Col {
   label: string;
   cls?: string;
 }
-const COLS: Col[] = [
-  { key: "order", label: "领域" },
-  { key: "reach", label: "学过", cls: "strip-cell" },
-  { key: "studied", label: "学过 / 卡片", cls: "r" },
-  { key: "hold", label: "记得住", cls: "r" },
-  { key: "weak", label: "弱项", cls: "r" },
-  { key: "ready", label: "可开始", cls: "r hide-s" },
+const cols = (t: Strings): Col[] => [
+  { key: "order", label: t.colDomain },
+  { key: "reach", label: t.colReach, cls: "strip-cell" },
+  { key: "studied", label: t.colStudiedCards, cls: "r" },
+  { key: "hold", label: t.colHold, cls: "r" },
+  { key: "weak", label: t.colWeak, cls: "r" },
+  { key: "ready", label: t.colReady, cls: "r hide-s" },
 ];
 
 export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain[]; sort: SortKey; onSort: (k: SortKey) => void }) {
+  const t = useT();
   const rows = sortDomains(domains, sort);
   return (
     <table class="cat">
-      <caption class="sr">领域目录，点列名排序</caption>
+      <caption class="sr">{t.catCaption}</caption>
       <thead>
         <tr>
-          {COLS.map((c) => (
+          {cols(t).map((c) => (
             <th key={c.label} class={c.cls} scope="col" aria-sort={c.key === sort ? "descending" : undefined}>
               <button onClick={() => c.key && onSort(c.key)}>
                 {c.label}
