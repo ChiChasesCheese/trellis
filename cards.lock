@@ -27,6 +27,10 @@ adaptive-vs-jit-optimization-scope	python	live
 adaptive-vs-static-plan-tradeoff	snowflake	live	
 adaptive-where-estimates-break	snowflake	live	
 adaptive-why-defer-join-distribution	snowflake	live	
+ai-agent-loop-budgets	low-level-design	live	
+ai-agent-loop-replay-cache	low-level-design	live	
+ai-agent-loop-stop-and-transcript	low-level-design	live	
+ai-agent-loop-tool-failures	low-level-design	live	
 ai-bigger-warehouse-no-help	snowflake	live	
 ai-decomposition-one-defect	low-level-design	live	
 ai-decomposition-pin-what-works	low-level-design	live	
@@ -2812,6 +2816,10 @@ debugging-bisect-builds-nightlies	low-level-design	live
 debugging-bisect-git-bisect-basics	low-level-design	live	
 debugging-bisect-interview-answer	low-level-design	live	
 debugging-bisect-run-script	low-level-design	live	
+debugging-data-repair-dry-run-rollback	low-level-design	live	
+debugging-data-repair-idempotent-rerun	low-level-design	live	
+debugging-data-repair-recompute-counters	low-level-design	live	
+debugging-data-repair-rules-before-constraint	low-level-design	live	
 debugging-heisenbugs-hash-order	low-level-design	live	
 debugging-heisenbugs-make-frequent	low-level-design	live	
 debugging-heisenbugs-observation	low-level-design	live	
@@ -3056,8 +3064,11 @@ fluency-mutability-repetition-copy	low-level-design	live
 fluency-strings-ascii-digits	low-level-design	live	
 fluency-strings-bare-str-config	low-level-design	live	
 fluency-strings-casefold-strip	low-level-design	live	
+fluency-strings-fold-both-sides	low-level-design	live	
 fluency-strings-join-split-cost	low-level-design	live	
 fluency-strings-length-and-order	low-level-design	live	
+fluency-strings-literal-not-pattern	low-level-design	live	
+fluency-strings-no-silent-normalization	low-level-design	live	
 fluency-strings-str-bytes-boundary	low-level-design	live	
 fluency-style-formatter-linter	low-level-design	live	
 fluency-style-lint-real-bugs	low-level-design	live	
@@ -3109,9 +3120,12 @@ fsm-illegal-transitions-check-order	low-level-design	live
 fsm-illegal-transitions-idempotency-key	low-level-design	live	
 fsm-illegal-transitions-no-trace	low-level-design	live	
 fsm-illegal-transitions-three-policies	low-level-design	live	
+fsm-persistence-atomic-file-write	low-level-design	live	
 fsm-persistence-atomic-transition	low-level-design	live	
+fsm-persistence-checkpoint-replay-window	low-level-design	live	
 fsm-persistence-complete-snapshot	low-level-design	live	
 fsm-persistence-replay-side-effects	low-level-design	live	
+fsm-persistence-snapshot-invariants	low-level-design	live	
 fsm-persistence-state-vs-history	low-level-design	live	
 fsm-testing-exhaustive-matrix	low-level-design	live	
 fsm-testing-mutate-table	low-level-design	live	

@@ -5,8 +5,8 @@
  "scheduled-banking": {"point": "定时事件与任意历史时点查询", "leaves": ["problems.marketplaces.bank-account"]},
  "file-deduplication": {"point": "文件遍历、软硬链接与流式 I/O", "leaves": ["amazon.amz-linux-find"]},
  "currency-conversion": {"point": "图上的最优路径", "ids": ["lct-evaluate-division"]},
- "keyword-user-blocklists": {"point": "字符串规范化与匹配", "leaves": ["fluency.strings-bytes"], "todo": "fluency.strings-bytes has no cards yet"},
- "stack-trace-stream": {"point": "流式状态的检查点与续跑", "leaves": ["fsm.persistence"], "todo": "a second checkpoint/resume exercise"},
- "tool-call-agent": {"point": "智能体的模型—工具循环", "leaves": ["ai.agent-loop"], "todo": "proposed leaf ai.agent-loop: write its cards"},
- "reservation-service": {"point": "线上数据原地修复", "leaves": ["debugging.data-repair"], "todo": "proposed leaf debugging.data-repair: write its cards"}
+ "keyword-user-blocklists": {"point": "字符串规范化与匹配", "ids": ["fluency-strings-fold-both-sides", "fluency-strings-no-silent-normalization", "fluency-strings-literal-not-pattern"]},
+ "stack-trace-stream": {"point": "流式状态的检查点与续跑", "ids": ["fsm-persistence-checkpoint-replay-window", "fsm-persistence-atomic-file-write", "fsm-persistence-snapshot-invariants", "fsm-persistence-replay-side-effects"]},
+ "tool-call-agent": {"point": "智能体的模型—工具循环", "ids": ["ai-agent-loop-stop-and-transcript", "ai-agent-loop-budgets", "ai-agent-loop-tool-failures", "ai-agent-loop-replay-cache"]},
+ "reservation-service": {"point": "线上数据原地修复", "ids": ["debugging-data-repair-rules-before-constraint", "debugging-data-repair-dry-run-rollback", "debugging-data-repair-idempotent-rerun", "debugging-data-repair-recompute-counters"]}
 }

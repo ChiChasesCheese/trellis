@@ -998,6 +998,10 @@ nodes:
         title: "防止复发（Prevent Recurrence）"
         summary: "根因修复后加回归测试、断言或类型，并检查同类问题还有没有。"
         requires: [debugging.hypothesis]
+      - id: debugging.data-repair
+        title: "现网数据原地修复（In-Place Data Repair）"
+        summary: "没有重置路径的生产库：先修数据再建约束、预演与正式执行走同一段代码、可重复运行、重算冗余计数、修复后独立核对。"
+        requires: [debugging.hypothesis, debugging.prevent]
       - id: debugging.failure-origins
         title: "追踪失败源头（Tracking Failure Origins）"
         summary: "从错误的值往回找第一个出错的状态：感染链、反向切片和观察点的位置。"
@@ -1126,6 +1130,10 @@ nodes:
       - id: ai.risks
         title: "风险与权限（Risks & Guardrails）"
         summary: "密钥泄露、权限过宽、未经审查的依赖，沙箱和权限的基本做法。"
+      - id: ai.agent-loop
+        title: "工具调用循环（Tool-Calling Agent Loop）"
+        summary: "模型—工具循环：校验模型输出、每个调用 ID 恰好一个结果、工具失败转成错误结果、回合与调用预算、重复调用 ID 重放缓存。"
+        requires: [errors.boundary-validation]
 
       - id: ai.tools-automation
         title: "接入工具与自动化（Tools & Automation）"
