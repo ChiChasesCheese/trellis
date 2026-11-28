@@ -32,7 +32,7 @@ export function Header({ title, query, onQuery, theme, onTheme, children }: Prop
       )}
       {/* the page in English through Google's proxy (translate.ts), or back to the original from there */}
       {(to || back) && (
-        <a class="btn tr" href={(to ?? back)!} rel="noopener" aria-label={to ? t.translateTo : t.translateBack} title={to ? t.translateTo : t.translateBack}>
+        <a class="btn tr" href={(to ?? back)!} rel="noopener" translate={false} aria-label={to ? t.translateTo : t.translateBack} title={to ? t.translateTo : t.translateBack}>
           {to ? "EN" : "中文"}
         </a>
       )}

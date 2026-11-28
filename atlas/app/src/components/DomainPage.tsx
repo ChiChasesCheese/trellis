@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { onProxy } from "../translate";
 import type { ComponentType } from "preact";
 import type { IndexDomain, SortKey } from "../contract";
 import { useApp } from "../context";
@@ -44,7 +45,8 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   const [dom, retry] = useAsync(() => loader.domain(id), [id]);
   const narrow = useMedia("(max-width: 700px)");
   const [picked, setPicked] = useState<View | null>(null);
-  const view: View = picked ?? (narrow ? "table" : "map");
+  // the outline is plain HTML that a translation proxy translates; the map's labels live in SVG, which it skips
+  const view: View = picked ?? (narrow || onProxy(location.hostname) ? "table" : "map");
   const [depth, setDepth] = useState(site.expand_depth);
   const [cardLevel, setCardLevel] = useState(true);
   // what the reader opened or closed by hand, kept as intent (open / closed), not as a flip of the default: a flip
