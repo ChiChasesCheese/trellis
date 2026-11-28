@@ -22,6 +22,15 @@ describe("translate", () => {
     );
   });
 
+  it("from the original host's translate.html (where Google's 'view original' lands) it does not add a second one", () => {
+    expect(translateUrl(at("https://chichasescheese.github.io/trellis/translate.html#/d/sysdesign"))).toBe(
+      "https://chichasescheese-github-io.translate.goog/trellis/translate.html?_x_tr_sl=zh-CN&_x_tr_tl=en&_x_tr_hl=en#/d/sysdesign",
+    );
+    expect(translateUrl(at("https://chichasescheese.github.io/trellis/index.html#/"))).toBe(
+      "https://chichasescheese-github-io.translate.goog/trellis/translate.html?_x_tr_sl=zh-CN&_x_tr_tl=en&_x_tr_hl=en#/",
+    );
+  });
+
   it("offers nothing where the proxy cannot reach", () => {
     for (const h of ["http://example.com/", "https://localhost:4173/", "https://127.0.0.1/", "https://100.107.177.18/", "https://box.tail1.ts.net/"])
       expect(translateUrl(at(h))).toBeNull();

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Trellis</title>
+<script>
+// GitHub Pages serves this for a path the site does not have (an old link such as …/translate.html/translate.html).
+// Back to the app's own page, keeping the place (#…) and, on Google's translation proxy, its parameters.
+(function () {
+  var p = location.pathname;
+  var m = p.match(/^(.*?\/)(?:index|translate)\.html/) || p.match(/^(\/[^\/]+\/)/);
+  if (!m) return;
+  var to = m[1] + (/\.translate\.goog$/.test(location.hostname) ? "translate.html" : "");
+  if (to !== p) location.replace(to + location.search + location.hash);
+})();
+</script>
+</head>
+<body><p>此页不存在。<a href="/">Trellis</a></p></body>
+</html>

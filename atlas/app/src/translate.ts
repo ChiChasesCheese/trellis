@@ -37,7 +37,7 @@ const own = (search: string): string => {
 /** This page in `lang` through the proxy, at the same place; null where the proxy cannot reach (http, a private host). */
 export function translateUrl(loc: Loc, lang = "en"): string | null {
   if (loc.protocol !== "https:" || PRIVATE.test(loc.hostname) || onProxy(loc.hostname)) return null;
-  const path = loc.pathname.replace(/(index\.html)?$/, "").replace(/\/?$/, "/") + "translate.html";
+  const path = loc.pathname.replace(/(index|translate)\.html$/, "").replace(/\/?$/, "/") + "translate.html"; // either page of the app
   return `https://${proxyHost(loc.hostname)}${path}?_x_tr_sl=zh-CN&_x_tr_tl=${lang}&_x_tr_hl=${lang}${own(loc.search)}${loc.hash}`;
 }
 
