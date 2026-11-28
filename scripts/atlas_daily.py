@@ -21,6 +21,30 @@ def sh(*cmd: str, check: bool = True) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, check=check)
 
 
+def continuity() -> str:
+    """Reviewed cards that no longer exist, read from a copy of the collection: a rise since yesterday means a
+    restructure deleted cards with history. Anki keeps daily backups, so caught today it can be undone today."""
+    import json
+    import shutil
+    import sqlite3
+    import tempfile
+    col = Path.home() / "Library/Application Support/Anki2/User 1/collection.anki2"
+    state = ROOT / "sources/local/plan/continuity.json"
+    if not col.exists():
+        return "continuity: no collection here"
+    tmp = Path(tempfile.mkdtemp()) / "c.anki2"
+    shutil.copy2(col, tmp)
+    db = sqlite3.connect(f"file:{tmp}?mode=ro", uri=True)
+    orphans = db.execute("select count(distinct r.cid) from revlog r left join cards c on c.id = r.cid "
+                         "where c.id is null and r.type in (0,1,2,3)").fetchone()[0]
+    before = json.loads(state.read_text())["orphans"] if state.exists() else orphans
+    state.write_text(json.dumps({"date": dt.date.today().isoformat(), "orphans": orphans}))
+    if orphans > before:
+        return (f"continuity: WARNING {orphans - before} reviewed card(s) disappeared since the last run "
+                f"({orphans} in all) — restore from Anki's backups before the history is gone for good")
+    return f"continuity: ok ({orphans} reviewed cards gone before tracking began)"
+
+
 def publish(dry_run: bool = False) -> str:
     day = dt.date.today().isoformat()
     for domain in PROJECTED:

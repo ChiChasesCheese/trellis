@@ -143,7 +143,7 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
   `research/sysdesign/TAP_AGENT.md` and `TAP_VERIFY.md`). Every batch of test cards gets a writer and then a verifier.
 - **LLD and AI are studied through test decks too** (Chi, 2026-11-22): `3 低层设计测验` (1,818 questions, one per card
   of 低层设计（LLD）; it replaced 3 今日低层设计, `lld_deck: false`) and `AI 测验` (868 questions in sub-decks that follow
-  the AI reading order: the ai-literacy, llm-inference and ml-system-design cards in the order the Cerebras sprint deck had them, kept as a snapshot `sources/local/quiz/ai-groups.json` since that deck was released, and AI 应用工程).
+  the AI reading order: the ai-literacy, llm-inference and ml-system-design cards in the order the Cerebras sprint deck had them, kept as a snapshot `research/decks/ai-test/ai-groups.json` since that deck was released, and AI 应用工程).
   Same card design; `scripts/card_tests.py` (`status | todo | review | import-ready | full | chunks`), briefs
   `research/agents/card-test-questions.md` and `card-test-verify.md`. The source decks keep their cards for the backs and
   for reviews and deal no new ones (`caps.zero_under`). `study_plan.py daily` re-copies the source cards onto the backs.
@@ -163,6 +163,9 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
   `research/sysdesign/overview_check.py`, import by section with `overview_import.py`. Briefs `research/sysdesign/OVERVIEW_AGENT.md`, `OVERVIEW_MAP_AGENT.md` (card 1) and `OVERVIEW_EXTRA_AGENT.md` (topics without an article); cards in `cards/premium/overview/<slug>/` (local only);
   `research/sysdesign/gen.py` brings a page that has such cards back as its topic's first leaf.
 - `1 每日测验` is stopped (the scheduled task "Daily quiz" is disabled; its 12 questions stay).
+- **A card's history outlives any restructure (ADR 0016).** Card ids are permanent; a reviewed note is never deleted or
+  re-created (archive it); a replacement card lists `replaces:`; a derived note carries `from::<card id>`. The morning
+  run warns if reviewed cards vanish.
 - **Nothing in Anki is deleted by a script.** Retire cards with `scripts/anki_archive.py` (suspend + move, restorable);
   clear a backlog with `scripts/anki_spread_due.py` (snapshot + restore).
 - **Samples before bulk.** Show 10–20 cards with `scripts/card_gallery.py` and wait for Chi's word. Tell card agents
