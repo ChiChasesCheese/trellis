@@ -47,3 +47,21 @@ export function originalUrl(loc: Loc): string | null {
   const q = own(loc.search).slice(1);
   return `https://${originalHost(loc.hostname)}${loc.pathname.replace(/translate\.html$/, "")}${q ? "?" + q : ""}${loc.hash}`;
 }
+
+/** On the proxy, Google adds `<base href="https://<original host>/…">`, so a link written `#/d/x` resolves to the
+ * original site and a click leaves the translation. The app's own links are followed here instead: a plain click
+ * changes only the hash; a click that asks for a new tab opens this page's address with that hash. */
+export function keepLinksOnProxy(doc: Document = document): void {
+  const follow = (e: MouseEvent) => {
+    if (e.defaultPrevented || e.button > 1) return;
+    const a = (e.target as Element | null)?.closest?.("a[href]");
+    const href = a?.getAttribute("href");
+    if (!a || !href?.startsWith("#") || (a.getAttribute("target") ?? "_self") !== "_self") return;
+    e.preventDefault();
+    const loc = doc.defaultView!.location;
+    if (e.button === 1 || e.metaKey || e.ctrlKey || e.shiftKey) doc.defaultView!.open(loc.href.split("#")[0] + href, "_blank", "noopener");
+    else loc.hash = href;
+  };
+  doc.addEventListener("click", follow);
+  doc.addEventListener("auxclick", follow);
+}

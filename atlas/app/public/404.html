@@ -13,7 +13,8 @@
   var m = p.match(/^(.*?\/)(?:index|translate)\.html/) || p.match(/^(\/[^\/]+\/)/);
   if (!m) return;
   var to = m[1] + (/\.translate\.goog$/.test(location.hostname) ? "translate.html" : "");
-  if (to !== p) location.replace(to + location.search + location.hash);
+  // absolute: on the proxy, Google adds a <base> that would resolve a path against the original site
+  if (to !== p) location.replace(location.protocol + "//" + location.host + to + location.search + location.hash);
 })();
 </script>
 </head>

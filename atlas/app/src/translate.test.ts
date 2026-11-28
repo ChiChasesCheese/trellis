@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { originalHost, originalUrl, proxyHost, translateUrl } from "./translate";
+import { describe, expect, it, vi } from "vitest";
+import { keepLinksOnProxy, originalHost, originalUrl, proxyHost, translateUrl } from "./translate";
 
 const at = (href: string) => {
   const u = new URL(href);
@@ -41,5 +41,32 @@ describe("translate", () => {
       "https://chichasescheese.github.io/trellis/#/d/kafka",
     );
     expect(originalUrl(at("https://chichasescheese.github.io/trellis/"))).toBeNull();
+  });
+});
+
+describe("links on the proxy", () => {
+  it("follows the app's own links by hash, so Google's <base> cannot send the reader to the original site", () => {
+    const base = document.createElement("base");
+    base.href = "https://original.example/trellis/translate.html";
+    document.head.appendChild(base);
+    document.body.innerHTML = '<a id="in" href="#/d/kafka">Kafka</a><a id="out" href="https://example.org/">x</a>';
+    keepLinksOnProxy();
+    const inner = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.getElementById("in")!.dispatchEvent(inner);
+    expect(inner.defaultPrevented).toBe(true);
+    expect(location.hash).toBe("#/d/kafka");
+    const outer = new MouseEvent("click", { bubbles: true, cancelable: true });
+    document.getElementById("out")!.addEventListener("click", (e) => e.preventDefault()); // keep jsdom from navigating
+    document.getElementById("out")!.dispatchEvent(outer);
+    expect(location.hash).toBe("#/d/kafka"); // an outside link is left to the browser
+    base.remove();
+  });
+
+  it("a click asking for a new tab opens this page's address with the link's hash", () => {
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+    document.body.innerHTML = '<a id="in" href="#/d/hft">HFT</a>';
+    document.getElementById("in")!.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, metaKey: true }));
+    expect(open).toHaveBeenCalledWith(location.href.split("#")[0] + "#/d/hft", "_blank", "noopener");
+    open.mockRestore();
   });
 });
