@@ -98,9 +98,12 @@ def run(argv: list[str], only=lambda p: True, allowed: set[str] = frozenset(), q
                 if not quiet:
                     print(f"{p.relative_to(VAULT)}: [[{t}]]")
             for target in MDLINK.findall(text):
-                if target.startswith(("http://", "https://")):
+                if target.startswith(("http://", "https://")) or f"({target})" in allowed:
                     continue
-                if not (p.parent / unquote(target)).resolve().exists():
+                # a path link is dead when its file is missing, or (for --update-local-only) when only an untracked,
+                # local-only file answers it: CI checks out tracked files only
+                to = (p.parent / unquote(target)).resolve()
+                if not to.exists() or not only(to):
                     bad += 1
                     dead.add(f"({target})")
                     if not quiet:
