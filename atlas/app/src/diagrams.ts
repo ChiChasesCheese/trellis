@@ -1,4 +1,6 @@
 import type { Strings } from "./strings";
+import { gloss } from "./gloss";
+import { onProxy } from "./translate";
 
 // Mermaid fences arrive as `<pre><code class="language-mermaid">` (see sanitize.ts). They become diagrams in the browser:
 // the library is its own lazy chunk, loaded the first time a card that has such a block is shown, never before.
@@ -147,7 +149,9 @@ export async function renderDiagrams(root: HTMLElement, key: string, theme: stri
       }
       const el = harden(svg);
       if (!el) throw new Error("bad svg");
-      at.replaceWith(figure(el, src));
+      const fig = figure(el, src);
+      at.replaceWith(fig);
+      if (onProxy(location.hostname)) void translateFigure(fig, src, theme);
     } catch {
       document.getElementById(`dmmd-mmd-${counter}`)?.remove(); // the library leaves its scratch node behind on a parse error
       if (isFig) continue;
@@ -160,8 +164,77 @@ export async function renderDiagrams(root: HTMLElement, key: string, theme: stri
   }
 }
 
+// ---- On Google's translation proxy: the proxy skips SVG, so a diagram's words are translated through a mirror (the
+// same idea as the map's, MindMap.tsx) and the diagram is drawn again from its source with those words in place.
+
+/** Runs of text that start and end in Chinese: a diagram's words, never its syntax (`subgraph`, `-->`, ids). */
+const RUN = /[\u3400-\u9fff](?:[\u3400-\u9fff\u3000-\u303f\uff01-\uff5eA-Za-z0-9 /·+&'.%-]*[\u3400-\u9fff\uff09\u3001\u3002])?/g;
+
+export const cjkRuns = (src: string): string[] => [...new Set(src.match(RUN) ?? [])];
+
+/** `src` with each run replaced by its translation, cleaned of what mermaid would read as syntax. */
+export function translateSource(src: string, tr: Map<string, string>): string {
+  return src.replace(RUN, (run) => {
+    const en = tr.get(run);
+    return en ? en.replace(/["[\]{}()|<>;:#`]/g, " ").replace(/\s+/g, " ").trim() || run : run;
+  });
+}
+
+const words = new Map<string, string>(); // run -> translation, kept for the page's life (theme switches, revisits)
+const CJK = /[\u3400-\u9fff]/;
+
+/** Hand the runs to the proxy on one on-screen pixel and collect what it makes of them (at most `ms`). */
+function viaProxy(runs: string[], ms = 8000): Promise<void> {
+  const todo = runs.filter((r) => !words.has(r));
+  if (!todo.length) return Promise.resolve();
+  const box = document.createElement("div");
+  box.className = "i18n-mirror";
+  box.setAttribute("aria-hidden", "true");
+  for (const r of todo) {
+    const s = document.createElement("span");
+    s.dataset.src = r;
+    s.textContent = gloss(r);
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+  return new Promise((done) => {
+    const finish = () => {
+      seen.disconnect();
+      clearTimeout(stop);
+      box.querySelectorAll<HTMLElement>("[data-src]").forEach((s) => {
+        const txt = (s.textContent ?? "").trim();
+        if (txt && !CJK.test(txt)) words.set(s.dataset.src!, txt);
+      });
+      box.remove();
+      done();
+    };
+    const check = () => {
+      if ([...box.querySelectorAll<HTMLElement>("[data-src]")].every((s) => !CJK.test(s.textContent ?? ""))) finish();
+    };
+    const seen = new MutationObserver(check);
+    seen.observe(box, { subtree: true, childList: true, characterData: true });
+    const stop = window.setTimeout(finish, ms);
+  });
+}
+
+async function translateFigure(fig: HTMLElement, src: string, theme: string): Promise<void> {
+  const runs = cjkRuns(src);
+  if (!runs.length) return;
+  await viaProxy(runs);
+  const en = translateSource(src, words);
+  if (en === src || !fig.isConnected) return;
+  try {
+    const m = await engine(theme);
+    const el = harden((await m.render(`mmd-${++counter}`, en)).svg);
+    if (el && fig.isConnected) fig.querySelector("svg")?.replaceWith(figure(el, src).querySelector("svg")!);
+  } catch {
+    document.getElementById(`dmmd-mmd-${counter}`)?.remove(); // a translation mermaid cannot parse: keep the drawn one
+  }
+}
+
 /** For tests. */
 export function resetDiagrams(): void {
+  words.clear();
   lib = null;
   configured = "";
   cache.clear();

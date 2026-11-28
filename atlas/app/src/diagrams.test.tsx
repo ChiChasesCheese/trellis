@@ -145,3 +145,18 @@ describe("a card with a mermaid fence", () => {
     await waitFor(() => expect(container.querySelector(".ix-a figure.diagram svg")).toBeTruthy());
   });
 });
+
+describe("a diagram's words on a translation proxy", () => {
+  it("finds the runs that start and end in Chinese, never mermaid's syntax", async () => {
+    const { cjkRuns } = await import("./diagrams");
+    const src = 'flowchart TD\n  A["PyTorch 模型"] --> B["图捕获"]\n  subgraph 存储层\n  C -- 写入 --> D[(数据库)]\n  end';
+    expect(cjkRuns(src)).toEqual(["模型", "图捕获", "存储层", "写入", "数据库"]);
+  });
+
+  it("puts translations in place and strips what mermaid would read as syntax", async () => {
+    const { translateSource } = await import("./diagrams");
+    const src = 'flowchart TD\n  A["PyTorch 模型"] --> B["图捕获"]\n  C -- 写入 --> D[(数据库)]';
+    const tr = new Map([["模型", "model"], ["图捕获", 'graph "capture" (FX)'], ["写入", "writes"]]);
+    expect(translateSource(src, tr)).toBe('flowchart TD\n  A["PyTorch model"] --> B["graph capture FX"]\n  C -- writes --> D[(数据库)]');
+  });
+});

@@ -61,3 +61,7 @@ p { text-wrap: pretty; }
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
   .skel i { animation: none; }
 }
+
+/* A translation mirror (diagrams.ts): text for Google's proxy to translate, on screen for it, invisible to people. */
+.i18n-mirror { position: fixed; left: 0; top: 60px; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
+.i18n-mirror span { position: absolute; left: 0; top: 0; white-space: nowrap; }
