@@ -1,0 +1,54 @@
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-500.css";
+
+* { box-sizing: border-box; }
+html { -webkit-font-smoothing: antialiased; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--stock);
+  color: var(--graphite);
+  font: 400 var(--t-body) / 1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+button, select, input { font: inherit; color: inherit; }
+a { color: var(--ink); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+.num { font-family: var(--mono); font-size: 12px; color: var(--pencil); letter-spacing: -0.01em; white-space: nowrap; }
+.r { text-align: right; }
+.meta { font-size: var(--t-meta); color: var(--faint); font-weight: 500; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn {
+  height: 32px; min-width: 32px; padding: 0 var(--s3);
+  border: 1px solid var(--rule); border-radius: var(--r-ctl);
+  background: transparent; color: var(--pencil); cursor: pointer; font-size: 12.5px;
+  transition: border-color 120ms var(--ease), color 120ms var(--ease);
+}
+.btn:hover { border-color: var(--rule-strong); color: var(--graphite); }
+.btn:active { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.select {
+  height: 28px; border: 1px solid var(--rule); border-radius: var(--r-ctl);
+  background: transparent; padding: 0 var(--s1); font-size: 12.5px; color: var(--pencil);
+}
+.empty {
+  font-size: 13px; color: var(--pencil);
+  border: 1px dashed var(--rule-strong); border-radius: var(--r-card); padding: var(--s3) var(--s4);
+}
+.empty b { color: var(--graphite); font-weight: 500; }
+.banner {
+  padding: var(--s2) var(--s4); font-size: 13px; border-bottom: 1px solid var(--rule-strong);
+  background: var(--well);
+}
+.banner--warn { color: var(--blight); border-bottom-color: var(--blight); font-weight: 500; }
+.loading { padding: var(--s6); color: var(--faint); }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}

@@ -42,7 +42,12 @@
      "level",
      "hold",
      "weak",
-     "uncovered"
+     "uncovered",
+     "due",
+     "weak_count",
+     "ready_count",
+     "sealed_count",
+     "uncovered_count"
     ],
     "properties": {
      "id": {
@@ -100,6 +105,33 @@
       "items": {
        "type": "string"
       }
+     },
+     "due": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "weak_count": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "ready_count": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "sealed_count": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "uncovered_count": {
+      "type": "integer"
      }
     }
    }

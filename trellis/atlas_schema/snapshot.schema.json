@@ -52,6 +52,12 @@
         "studied": {
          "type": "integer"
         },
+        "judged": {
+         "type": "integer"
+        },
+        "due": {
+         "type": "integer"
+        },
         "hold": {
          "type": "number"
         },

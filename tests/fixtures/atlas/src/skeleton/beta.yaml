@@ -1,0 +1,13 @@
+domain: beta
+title: 乙 Beta
+vault: domains/beta
+nodes:
+- id: part
+  title: 部分
+  children:
+  - id: part.a
+    title: 甲
+  - id: part.b
+    title: 乙
+  - id: part.c
+    title: 没有卡

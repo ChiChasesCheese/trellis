@@ -1,0 +1,22 @@
+.cat { width: 100%; border-collapse: collapse; }
+.cat th { text-align: left; font-size: var(--t-meta); color: var(--faint); font-weight: 500; padding: 0; border-bottom: 1px solid var(--rule-strong); }
+.cat th button {
+  all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: var(--s2) var(--s2); min-height: 32px;
+}
+.cat th.r button { text-align: right; }
+.cat th button:hover { color: var(--graphite); }
+.cat th button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.cat th[aria-sort] button { color: var(--graphite); }
+.cat td { padding: var(--s2); border-bottom: 1px solid var(--rule); height: 44px; }
+.cat tr:hover td { background: var(--well); }
+.cat th:first-child { width: 220px; }
+.cat td.name a { font-weight: 500; color: var(--graphite); display: block; }
+.cat td.name a:hover { color: var(--ink); text-decoration: none; }
+.cat td.blight .num { color: var(--blight); }
+.cat .zero { color: var(--faint); }
+@media (max-width: 700px) {
+  .cat .hide-s { display: none; }
+  .cat td, .cat th button { padding-left: var(--s1); padding-right: var(--s1); }
+  .cat td.strip-cell { display: none; }
+  .cat th.strip-cell { display: none; }
+}

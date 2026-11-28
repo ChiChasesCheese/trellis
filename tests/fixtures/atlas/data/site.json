@@ -1,0 +1,31 @@
+{
+ "schema": "trellis.site/1",
+ "title": "Trellis 样例",
+ "lang": "zh",
+ "expand_depth": 2,
+ "sort": "studied",
+ "show_next": true,
+ "generated_at": "2026-11-28T00:00:00+00:00",
+ "snapshot_date": "2026-11-28",
+ "thresholds": {
+  "mature_days": 21,
+  "weak_below": 0.55,
+  "seals_at": 0.45,
+  "min_seen": 3
+ },
+ "definitions": {
+  "reach": "学过（Reach）：一个节点下被学过至少一次的卡片占全部卡片的比例；卡片自己或以它为答案的测试题复习过，都算学过。",
+  "hold": "记得牢（Hold）：由复习间隔推算的代理指标，间隔越接近 21 天越高，近期遗忘会扣分；它不是实测的回忆率。",
+  "weak": "薄弱：至少 3 张卡有了结论、其中有卡没记住、且 Hold 低于 0.55 的叶子；按「差多少 × 多少节点依赖它」排序。",
+  "ready": "可以开始：有卡、一张都还没学、前置节点的 Hold 都不低于 0.45 的叶子；没有 Hold 的前置不算学牢。",
+  "sealed": "封住：至少有一个前置节点已有结论、但 Hold 低于 0.45 的叶子，先补前置再学它。"
+ },
+ "schemas": {
+  "index": 1,
+  "domain": 1,
+  "card": 1,
+  "history": 1,
+  "daily": 1,
+  "site": 1
+ }
+}

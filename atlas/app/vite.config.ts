@@ -1,0 +1,23 @@
+import type { Plugin } from "vite";
+import { defineConfig } from "vitest/config";
+import preact from "@preact/preset-vite";
+
+// Content-security policy, written into the built page only (the dev server needs inline HMR).
+// connect-src is wider than default-src on purpose: ?data= may name a foreign https origin, and the page
+// then says so loudly (see ExternalBanner).
+const CSP =
+  "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https:";
+const csp = (): Plugin => ({
+  name: "atlas-csp",
+  apply: "build",
+  transformIndexHtml: () => [
+    { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" },
+  ],
+});
+
+export default defineConfig({
+  base: process.env.VITE_BASE ?? "./",
+  plugins: [preact(), csp()],
+  build: { target: "es2022", chunkSizeWarningLimit: 600 },
+  test: { environment: "jsdom", globals: true, include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test-setup.ts"] },
+});

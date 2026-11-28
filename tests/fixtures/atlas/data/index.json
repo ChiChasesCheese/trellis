@@ -1,0 +1,78 @@
+{
+ "schema": "trellis.index/1",
+ "generated_at": "2026-11-28T00:00:00+00:00",
+ "snapshot_date": "2026-11-28",
+ "reach_definition": "学过（Reach）：一个节点下被学过至少一次的卡片占全部卡片的比例；卡片自己复习过，或者以它为答案的测试题复习过，都算学过。",
+ "domains": [
+  {
+   "id": "alpha",
+   "title": "甲 Alpha",
+   "lang": "zh",
+   "nodes": 13,
+   "leaves": 9,
+   "cards": 14,
+   "studied": 8,
+   "reach": 0.571,
+   "level": 3,
+   "hold": 0.686,
+   "weak": [
+    "hard.weak"
+   ],
+   "uncovered": [
+    "gap.empty"
+   ],
+   "uncovered_count": 1,
+   "due": 1,
+   "weak_count": 1,
+   "ready_count": 4,
+   "sealed_count": 1
+  },
+  {
+   "id": "beta",
+   "title": "乙 Beta",
+   "lang": "zh",
+   "nodes": 4,
+   "leaves": 3,
+   "cards": 2,
+   "studied": null,
+   "reach": null,
+   "level": null,
+   "hold": null,
+   "weak": [],
+   "uncovered": [
+    "part.c"
+   ],
+   "uncovered_count": 1,
+   "due": null,
+   "weak_count": null,
+   "ready_count": null,
+   "sealed_count": null
+  },
+  {
+   "id": "gamma",
+   "title": "丙 Gamma",
+   "lang": "zh",
+   "nodes": 22,
+   "leaves": 19,
+   "cards": 31,
+   "studied": 18,
+   "reach": 0.581,
+   "level": 3,
+   "hold": 0.345,
+   "weak": [
+    "weak.w0",
+    "weak.w1",
+    "weak.w2",
+    "weak.w3",
+    "weak.w4",
+    "weak.w5"
+   ],
+   "uncovered": [],
+   "uncovered_count": 0,
+   "due": 2,
+   "weak_count": 6,
+   "ready_count": 7,
+   "sealed_count": 6
+  }
+ ]
+}

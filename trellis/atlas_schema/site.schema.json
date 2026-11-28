@@ -1,0 +1,94 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "trellis.site/1",
+ "title": "Atlas site settings",
+ "type": "object",
+ "required": [
+  "schema",
+  "title",
+  "lang",
+  "expand_depth",
+  "sort",
+  "show_next",
+  "generated_at",
+  "snapshot_date",
+  "thresholds",
+  "definitions",
+  "schemas"
+ ],
+ "properties": {
+  "schema": {
+   "const": "trellis.site/1"
+  },
+  "title": {
+   "type": "string"
+  },
+  "lang": {
+   "type": "string"
+  },
+  "expand_depth": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "sort": {
+   "enum": [
+    "studied",
+    "skeleton"
+   ]
+  },
+  "show_next": {
+   "type": "boolean"
+  },
+  "generated_at": {
+   "type": "string"
+  },
+  "snapshot_date": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "thresholds": {
+   "type": "object",
+   "required": [
+    "mature_days",
+    "weak_below",
+    "seals_at",
+    "min_seen"
+   ],
+   "properties": {
+    "mature_days": {
+     "type": "integer"
+    },
+    "weak_below": {
+     "type": "number"
+    },
+    "seals_at": {
+     "type": "number"
+    },
+    "min_seen": {
+     "type": "integer"
+    }
+   }
+  },
+  "definitions": {
+   "type": "object",
+   "required": [
+    "reach",
+    "hold",
+    "weak",
+    "ready",
+    "sealed"
+   ],
+   "additionalProperties": {
+    "type": "string"
+   }
+  },
+  "schemas": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "integer"
+   }
+  }
+ }
+}

@@ -22,7 +22,8 @@
    "type": "object",
    "additionalProperties": {
     "type": "integer"
-   }
+   },
+   "maxProperties": 182
   }
  }
 }

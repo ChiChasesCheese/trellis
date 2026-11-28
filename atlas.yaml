@@ -5,6 +5,12 @@
 # left out when its node is, or when its id names a company. Company tags are stripped from every card.
 # Some company words are subject matter, not interview prep: list those node ids (or a whole domain) under `allow`.
 # `trellis export --check` prints every subtree and card left out, so a new company branch shows up before it ships.
+#
+# `site:` is what the page shows besides the maps; it is written to site.json (docs/reference/cli.md, research/atlas/CONTRACT.md):
+#   title         the page title
+#   expand_depth  how many levels of a map are open when it loads
+#   sort          studied (the studied branches first) or skeleton (the author's order)
+#   show_next     show each domain's next (weak, ready, sealed) lists
 
 companies_from: vault/interviews/companies
 aliases:            # words in ids that mean a company without naming its folder
@@ -51,3 +57,9 @@ allow:              # company words that are the subject itself
 
 strip_tags:         # tag prefixes removed from published cards
   - "公司::"
+
+site:
+  title: Trellis
+  expand_depth: 2
+  sort: studied
+  show_next: true

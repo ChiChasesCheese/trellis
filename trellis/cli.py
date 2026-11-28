@@ -880,7 +880,12 @@ def cmd_export(args) -> int:
     head = subprocess.run(["git", "log", "-1", "--format=%cI"], cwd=args.root, capture_output=True, text=True)
     generated = head.stdout.strip() if head.returncode == 0 else ""
     out = args.out if args.out.is_absolute() else args.root / args.out
-    counts = export(published, snapshots, out, generated_at=generated)
+    from .atlas import load_config
+    from .export import PrivateTermError
+    try:
+        counts = export(published, snapshots, out, generated_at=generated, site=load_config(args.root).site)
+    except (PrivateTermError, ValueError) as exc:
+        _fail(str(exc))
     print(f"{counts['domains']} domain(s), {counts['nodes']} node(s), {counts['cards']} card(s) -> {out} "
           f"(snapshot: {snapshots[-1]['date'] if snapshots else 'none yet'})")
     return 0

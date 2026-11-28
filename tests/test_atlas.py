@@ -223,6 +223,9 @@ class AnkiStub:
             by_card = {c: reps for _, (_, cs, reps) in self.notes.items() for c in cs}
             return [row(c, reps=by_card[c], interval=30 if by_card[c] else 0, type=2 if by_card[c] else 0)
                     for c in params["cards"]]
+        if action == "findCards":
+            assert params["query"] == "is:due"
+            return [self.due_card] if getattr(self, "due_card", None) else []
         if action == "getNumCardsReviewedByDay":
             return self.daily
         raise AssertionError(f"the Snapshot must not call {action}")
@@ -355,7 +358,7 @@ def test_export_content_follows_scope_and_snapshot(exported):
     assert by_id["basics"]["studied"] == 3 and by_id["basics"]["level"] == 5
     cards = [json.loads(l) for l in (out / "d/alpha/cards.jsonl").read_text().splitlines()]
     one = next(c for c in cards if c["id"] == "a-one-1")
-    assert one["tags"] == ["keep"]
+    assert one["tags"] == []                                  # `keep` is not on the tag allowlist, `公司::` is stripped
     assert "[[" not in one["q"] and "obsidian://" not in one["q"] and "![[" not in one["q"]
     assert "a-one-1 and y" in one["q"]
     md = (out / "d/alpha.md").read_text()

@@ -1,0 +1,11 @@
+.pres { position: fixed; inset: 0; z-index: 10; background: var(--stock); display: flex; flex-direction: column; touch-action: pan-y; }
+.pres-top { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4); }
+.pres-body { flex: 1; overflow-y: auto; display: flex; }
+.pres-slide { margin: auto; width: min(760px, 100%); padding: var(--s6) var(--s6) var(--s8); }
+.pres-slide h1 { font-size: var(--t-h1); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 var(--s4); }
+.pres-slide .sum { font-size: var(--t-h4); color: var(--pencil); margin: 0 0 var(--s6); }
+.pres-slide .figure { margin-bottom: var(--s3); }
+.pres-slide .kids { margin-top: var(--s6); columns: 2 240px; column-gap: var(--s6); }
+.pres-slide .kids li { break-inside: avoid; }
+.pres-nav { display: flex; align-items: center; justify-content: center; gap: var(--s4); padding: var(--s3) var(--s4) var(--s6); }
+.pres-nav .btn { min-width: 44px; height: 44px; }

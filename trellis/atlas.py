@@ -39,6 +39,7 @@ class AtlasConfig:
     allow_nodes: set[str] = field(default_factory=set)      # "<domain>:<node id>"
     allow_domains: set[str] = field(default_factory=set)    # a bare entry: the whole domain
     strip_tags: list[str] = field(default_factory=list)
+    site: dict = field(default_factory=dict)                # title, expand_depth, sort, show_next -> site.json
 
 
 def load_config(root: str | Path) -> AtlasConfig:
@@ -54,6 +55,7 @@ def load_config(root: str | Path) -> AtlasConfig:
         domains=[str(d) for d in data.get("domains") or []],
         exclude={str(k): [str(x) for x in v or []] for k, v in (data.get("exclude") or {}).items()},
         strip_tags=[str(t) for t in data.get("strip_tags") or []],
+        site=dict(data.get("site") or {}),
     )
     for entry in data.get("allow") or []:
         entry = str(entry)

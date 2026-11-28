@@ -271,6 +271,15 @@ class Assessment:
         return [s for s in self.weaknesses() if s.settling]
 
 
+def _subtree(node: Node) -> list[Node]:
+    """The node and everything under it, by the tree: a merged skeleton's ids need not share a prefix with their
+    parent's (the Atlas's sysdesign projection)."""
+    out = [node]
+    for child in node.children:
+        out += _subtree(child)
+    return out
+
+
 def bearing(skeleton: Skeleton) -> dict[str, int]:
     """How many nodes reach each node through `requires`, transitively.
 
@@ -313,7 +322,7 @@ def bearing(skeleton: Skeleton) -> dict[str, int]:
     # Roll down: a branch bears everything its subtree bears.
     result: dict[str, int] = {}
     for n in nodes:
-        subtree = {n.id} | {m.id for m in nodes if m.id.startswith(n.id + ".")}
+        subtree = {m.id for m in _subtree(n)}
         dependents: set[str] = set()
         for m in subtree:
             dependents |= closure[m]
@@ -364,10 +373,8 @@ def assess(
     # shape's — one leaf with 40 reviews outweighs six with one each.
     node_hold: dict[str, float] = {}
     for node in skeleton.walk():
-        weighted = [(raw[s.node.id], s.judged) for s in standings.values()
-                    if s.node.id in raw
-                    and (s.node.id == node.id
-                         or s.node.id.startswith(node.id + "."))]
+        weighted = [(raw[m.id], standings[m.id].judged) for m in _subtree(node)
+                    if m.is_leaf and m.id in raw]
         if weighted:
             total_w = sum(w for _, w in weighted)
             node_hold[node.id] = sum(h * w for h, w in weighted) / total_w

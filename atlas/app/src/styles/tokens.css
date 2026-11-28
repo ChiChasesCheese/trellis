@@ -1,0 +1,83 @@
+/* Trellis Atlas tokens (.interface-design/system.md). Names come from the world: card stock, graphite, pencil, leaf, ink, blight.
+   Depth: rules only. Base unit 4px. Green means "studied" and nothing else; ink is the only UI accent. */
+:root {
+  --sans: "IBM Plex Sans", -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --t-meta: 11.5px;
+  --t-body: 14px;
+  --t-h4: 17px;
+  --t-h3: 20px;
+  --t-h2: 24px;
+  --t-h1: 29px;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s6: 24px;
+  --s8: 32px;
+  --r-ctl: 4px;
+  --r-card: 6px;
+  --r-sheet: 10px;
+  --header-h: 56px;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:root,
+:root[data-theme="light"] {
+  color-scheme: light;
+  --stock: #f6f7f5;
+  --card: #ffffff;
+  --graphite: #1d2125;
+  --pencil: #5a6169;
+  --faint: #6a7077; /* system.md has #868C93 (3.2:1 on stock); this is 4.66:1 */
+  --rule: rgba(29, 33, 37, 0.1);
+  --rule-strong: rgba(29, 33, 37, 0.2);
+  --well: rgba(29, 33, 37, 0.04);
+  --ink: #2f4b8c;
+  --blight: #b4442f;
+  --leaf-1: #cde6d2;
+  --leaf-2: #97cda7;
+  --leaf-3: #5baa78;
+  --leaf-4: #2c8654;
+  --leaf-5: #13683b;
+  --tick-empty: rgba(29, 33, 37, 0.16);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --stock: #121416;
+    --card: #181b1e;
+    --graphite: #e7eaec;
+    --pencil: #a6adb4;
+    --faint: #8a9198;
+    --rule: rgba(255, 255, 255, 0.08);
+    --rule-strong: rgba(255, 255, 255, 0.16);
+    --well: rgba(0, 0, 0, 0.25);
+    --ink: #93ace8;
+    --blight: #e58268;
+    --leaf-1: #1e3b2a;
+    --leaf-2: #2b5e40;
+    --leaf-3: #3d8a5b;
+    --leaf-4: #5db67f;
+    --leaf-5: #93ddae;
+    --tick-empty: rgba(255, 255, 255, 0.16);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --stock: #121416;
+  --card: #181b1e;
+  --graphite: #e7eaec;
+  --pencil: #a6adb4;
+  --faint: #8a9198;
+  --rule: rgba(255, 255, 255, 0.08);
+  --rule-strong: rgba(255, 255, 255, 0.16);
+  --well: rgba(0, 0, 0, 0.25);
+  --ink: #93ace8;
+  --blight: #e58268;
+  --leaf-1: #1e3b2a;
+  --leaf-2: #2b5e40;
+  --leaf-3: #3d8a5b;
+  --leaf-4: #5db67f;
+  --leaf-5: #93ddae;
+  --tick-empty: rgba(255, 255, 255, 0.16);
+}
