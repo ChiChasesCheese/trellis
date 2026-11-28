@@ -2,15 +2,17 @@
 
 Cards are Markdown with some raw HTML (tables, `<details>`, inline SVG). The Atlas publishes them to a static site, so
 every `q` and `a` goes through `clean_markdown`, and every tag through `clean_tags`. The policy below is data: change
-the sets, not the code. Code fences and inline code are left alone (a renderer shows them as text), which is what keeps
-`Map<K, V>` and mermaid sources intact.
+the sets, not the code. Code is found with a Markdown tokeniser (markdown-it-py), not with patterns: what a renderer shows as code is left
+as written, which keeps `Map<K, V>` and mermaid sources intact, and what it parses as HTML is sanitised.
 """
 
 from __future__ import annotations
 
+import html
 import re
 
 import nh3
+from markdown_it import MarkdownIt
 
 TEXT_TAGS = frozenset("""p br hr div span b i em strong u s del ins sub sup small mark blockquote ul ol li dl dt dd
 h1 h2 h3 h4 h5 h6 a kbd samp var abbr cite q pre code details summary img figure figcaption
@@ -44,23 +46,82 @@ DROP_WITH_CONTENT = {"script", "style", "foreignobject", "foreignObject", "ifram
 # Card tags that survive: topic and list tags. Everything else (deck bookkeeping, ids, sources) is dropped.
 TAG_PREFIXES = ("榜单::", "必读", "trellis::core")
 
-_FENCE = re.compile(r"^(?P<ind> {0,3})(?P<f>`{3,}|~{3,})[^\n]*\n.*?(?:^ {0,3}(?P=f)[`~]*[ \t]*$|\Z)", re.S | re.M)
-_INLINE = re.compile(r"(?<!\\)(?P<t>`+)(?!`)(?P<c>.+?)(?<!`)(?P=t)(?!`)", re.S)
 _OPEN, _CLOSE = chr(0xE000), chr(0xE001)      # private-use marks that stand in for protected code
-_AMP = chr(0xE002)
 _HOLE = _OPEN + "{}" + _CLOSE
 _HOLE_RE = re.compile(_OPEN + r"(\d+)" + _CLOSE)
+_MD = MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"])
 
 
-def _protect(text: str) -> tuple[str, list[str]]:
+def _escaped(text: str, pos: int) -> bool:
+    n = 0
+    while pos - n - 1 >= 0 and text[pos - n - 1] == "\\":
+        n += 1
+    return n % 2 == 1
+
+
+def code_spans(text: str) -> list[tuple[int, int]]:
+    """Character ranges of `text` that a Markdown renderer shows as code: fenced and indented blocks (whole lines) and
+    code spans. The tokeniser decides, so a fence inside an HTML block, which is HTML and not code, is not a range."""
+    lines = text.split("\n")
+    starts = [0]
+    for line in lines[:-1]:
+        starts.append(starts[-1] + len(line) + 1)
+    spans: list[tuple[int, int]] = []
+    cursor: dict[tuple[int, int], int] = {}      # table cells of one row share a line range
+    for tok in _MD.parse(text):
+        if tok.type in ("fence", "code_block") and tok.map:
+            first, last = tok.map[0], min(tok.map[1], len(lines)) - 1
+            spans.append((starts[first], starts[last] + len(lines[last])))
+        elif tok.type == "inline" and tok.map and any(c.type == "code_inline" for c in tok.children or []):
+            key = (tok.map[0], tok.map[1])
+            base = starts[tok.map[0]]
+            last = min(tok.map[1], len(lines)) - 1
+            end = starts[last] + len(lines[last])
+            pos = cursor.get(key, base)
+            for child in tok.children:
+                if child.type != "code_inline":
+                    continue
+                run = re.compile("(?<!`)" + re.escape(child.markup) + "(?!`)")
+                found = None
+                for m in run.finditer(text, pos, end):
+                    if _escaped(text, m.start()):
+                        continue
+                    close = run.search(text, m.end(), end)
+                    if close:
+                        found = (m.start(), close.end())
+                    break
+                if found is None:
+                    break           # cannot place it: what is left of this block is sanitised as HTML (the safe way)
+                spans.append(found)
+                pos = found[1]
+            cursor[key] = pos
+    return sorted(spans)
+
+
+def protect(text: str) -> tuple[str, list[str]]:
+    """`text` with every code range replaced by a private-use placeholder, and the ranges themselves."""
+    text = text.replace("\r\n", "\n").replace(_OPEN, "").replace(_CLOSE, "")
     held: list[str] = []
+    out, last = [], 0
+    for a, b in code_spans(text):
+        if a < last:
+            continue
+        out.append(text[last:a])
+        out.append(_HOLE.format(len(held)))
+        held.append(text[a:b])
+        last = b
+    out.append(text[last:])
+    return "".join(out), held
 
-    def hold(m: re.Match) -> str:
-        held.append(m.group(0))
-        return _HOLE.format(len(held) - 1)
 
-    text = _FENCE.sub(hold, text)
-    return _INLINE.sub(hold, text), held
+def restore(text: str, held: list[str]) -> str:
+    return _HOLE_RE.sub(lambda m: held[int(m.group(1))], text)
+
+
+def outside_code(text: str, fn) -> str:
+    """`fn(text)` applied to everything that is not code."""
+    shielded, held = protect(text)
+    return restore(fn(shielded), held)
 
 
 def _nh3(html: str) -> str:
@@ -68,18 +129,46 @@ def _nh3(html: str) -> str:
                      url_schemes=set(URL_SCHEMES), clean_content_tags=set(DROP_WITH_CONTENT), strip_comments=True)
 
 
+_TAG = re.compile(r"(<[^<>]*>)")
+_AMP = re.compile(r"&amp;(?![A-Za-z0-9#])")
+_LT = re.compile(r"&lt;(?![A-Za-z/!?])")
+
+
+def _plain_text(safe: str) -> str:
+    """nh3 escapes `&`, `<` and `>` in text; Markdown needs `>` (quotes) and reads `a < b` and `a && b` as written.
+    Put back only the ones that cannot start a tag or an entity, and only outside the tags nh3 kept."""
+    parts = _TAG.split(safe)
+    for i in range(0, len(parts), 2):
+        parts[i] = _AMP.sub("&", _LT.sub("<", parts[i].replace("&gt;", ">")))
+    return "".join(parts)
+
+
+_MD_DEST = re.compile(r"(\]\(\s*<?)([^)\s>]*)")
+_MD_DEF = re.compile(r"^( {0,3}\[[^\]\n]+\]:\s*<?)([^\s>]+)", re.M)
+_SCHEME = re.compile(r"^[a-z][a-z0-9+.\-]*:")
+
+
+def unsafe_url(url: str) -> bool:
+    """True when the URL, once a browser has decoded entities and dropped tabs, newlines and spaces, has a scheme that
+    is not allowed (`javascript:`, `data:`, `vbscript:` ...)."""
+    plain = re.sub(r"[\x00-\x20\x7f]+", "", html.unescape(html.unescape(url))).lower()
+    m = _SCHEME.match(plain)
+    return bool(m) and m.group(0)[:-1] not in URL_SCHEMES
+
+
+def _markdown_links(text: str) -> str:
+    """Link destinations written in Markdown (`[x](url)`, `[x]: url`) never meet the HTML sanitiser, and the page's
+    renderer decodes entities in them: a destination with a bad scheme becomes `#`."""
+    def fix(m: re.Match) -> str:
+        return m.group(1) + ("#" if unsafe_url(m.group(2)) else m.group(2))
+    return _MD_DEF.sub(fix, _MD_DEST.sub(fix, text))
+
+
 def clean_markdown(text: str) -> str:
-    """Markdown with its raw HTML reduced to the allowlist. Text characters (`<`, `>`, `&`) come back as written."""
-    text = text.replace(_OPEN, "").replace(_CLOSE, "").replace(_AMP, "")
-    shielded, held = _protect(text)
-    # `&` is shielded so nh3 does not decode entities the author wrote; what it then escapes is only `<` and `>`.
-    safe = _nh3(shielded.replace("&", _AMP))
-    # Put those back, but only when the result is a fixed point of the sanitiser, so plain characters cannot turn
-    # into markup on a second parse. Otherwise keep the escaped form.
-    plain = safe.replace("&lt;", "<").replace("&gt;", ">")
-    if _nh3(plain) == safe:
-        safe = plain
-    return _HOLE_RE.sub(lambda m: held[int(m.group(1))], safe.replace(_AMP, "&"))
+    """Markdown with its raw HTML reduced to the allowlist. Code (fences, indented blocks, code spans) is left as
+    written; entities are decoded by the sanitiser, so `java&#115;cript:` is the scheme it spells."""
+    shielded, held = protect(text)
+    return restore(_plain_text(_nh3(_markdown_links(shielded))), held)
 
 
 def clean_tags(tags: list[str]) -> list[str]:

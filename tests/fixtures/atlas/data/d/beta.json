@@ -117,5 +117,8 @@
  "ready_count": null,
  "sealed_count": null,
  "next": null,
- "snapshot_date": "2026-11-28"
+ "snapshot_date": null,
+ "card_files": {
+  "part": "d/beta/cards/part.jsonl"
+ }
 }

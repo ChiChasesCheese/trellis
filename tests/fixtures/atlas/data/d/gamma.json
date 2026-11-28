@@ -363,7 +363,9 @@
    "sealed_by": [
     "weak.w5"
    ],
-   "flags": [],
+   "flags": [
+    "sealed"
+   ],
    "readings": []
   },
   {
@@ -391,7 +393,9 @@
    "sealed_by": [
     "weak.w5"
    ],
-   "flags": [],
+   "flags": [
+    "sealed"
+   ],
    "readings": []
   },
   {
@@ -670,5 +674,10 @@
   "sealed": 6,
   "uncovered": 0
  },
- "snapshot_date": "2026-11-28"
+ "snapshot_date": "2026-11-28",
+ "card_files": {
+  "dep": "d/gamma/cards/dep.jsonl",
+  "start": "d/gamma/cards/start.jsonl",
+  "weak": "d/gamma/cards/weak.jsonl"
+ }
 }

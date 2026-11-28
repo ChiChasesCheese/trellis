@@ -866,25 +866,29 @@ def _published(args, count_untracked: bool = False):
 def cmd_export(args) -> int:
     """Write the Atlas data contract from tracked files and the Snapshots."""
     import subprocess
-    from .atlas import check_report
-    from .export import export
+    from .atlas import AtlasError, check_report, company_words, denied_words, load_config, tracked_files
+    from .export import DeniedWordError, PrivateTermError, export
     from .snapshot import load_snapshots
     published, notes = _published(args, count_untracked=args.check)
+    try:
+        config = load_config(args.root)
+    except AtlasError as exc:
+        _fail(str(exc))
     if args.check:
-        for line in check_report(published, notes):
+        words = company_words(config, tracked_files(args.root))
+        for line in check_report(published, notes, words=words, deny=config.deny_words):
             print(line)
-        return 0
+        return 1 if denied_words(published, config.deny_words) else 0
     for line in notes:
         print(f"note: {line}")
     snapshots = load_snapshots(args.root)
     head = subprocess.run(["git", "log", "-1", "--format=%cI"], cwd=args.root, capture_output=True, text=True)
     generated = head.stdout.strip() if head.returncode == 0 else ""
     out = args.out if args.out.is_absolute() else args.root / args.out
-    from .atlas import load_config
-    from .export import PrivateTermError
     try:
-        counts = export(published, snapshots, out, generated_at=generated, site=load_config(args.root).site)
-    except (PrivateTermError, ValueError) as exc:
+        counts = export(published, snapshots, out, generated_at=generated, site=config.site,
+                        require_scan=args.require_scan, deny_words=config.deny_words, root=args.root)
+    except (PrivateTermError, DeniedWordError, ValueError) as exc:
         _fail(str(exc))
     print(f"{counts['domains']} domain(s), {counts['nodes']} node(s), {counts['cards']} card(s) -> {out} "
           f"(snapshot: {snapshots[-1]['date'] if snapshots else 'none yet'})")
@@ -1223,7 +1227,12 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_export.add_argument("--out", type=Path, default=Path("atlas-data"))
     p_export.add_argument("--check", action="store_true",
-                          help="print every subtree and card left out, per domain, and write nothing")
+                          help="print every subtree and card left out, per domain, and the company words found in "
+                               "published titles, summaries, cards and reading titles; write nothing "
+                               "(exit 1 when an atlas.yaml `deny_words` entry is found)")
+    p_export.add_argument("--require-scan", action="store_true",
+                          help="fail when there is no private term list to scan the export with "
+                               "(~/.config/trellis/private_terms.txt); CI and scripts/atlas_daily.py use it")
     p_snapshot = _subcommand(
         "snapshot",
         help="read Reach, Hold and daily review counts out of Anki into snapshots/<date>.json "

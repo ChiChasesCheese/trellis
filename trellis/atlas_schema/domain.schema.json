@@ -325,6 +325,13 @@
      "type": "integer"
     }
    }
+  },
+  "card_files": {
+   "type": "object",
+   "description": "top-level branch id -> path of its cards (jsonl), relative to the site root; every card is also in d/<id>/cards.jsonl",
+   "additionalProperties": {
+    "type": "string"
+   }
   }
  }
 }

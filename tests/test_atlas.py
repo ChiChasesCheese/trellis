@@ -198,18 +198,30 @@ def row(card_id, **kw):
 class AnkiStub:
     """A hand-made collection that answers what the Snapshot asks, and nothing else."""
 
-    def __init__(self, own=None, tests=None, daily=None):
+    def __init__(self, own=None, tests=None, reviews=None, froms=None):
+        """own: {card id: reps}; tests: [(set tag, question id, reps)]; froms: {card id: reps} for `from::` notes;
+        reviews: {card id or question id: ["2026-11-27 10:00", ...]}, one review-log row per timestamp."""
         self.notes = {}     # note id -> (tags, [card ids])
         self.cards = {}
-        self.daily = daily if daily is not None else [["2026-11-27", 29], ["2026-11-26", 4]]
+        self.reviews = {}   # anki card id -> [(ms, type)]
         self.calls = []
         n = 0
         for card_id, reps in (own or {}).items():
             n += 1
             self.notes[n] = ([f"id::{card_id}", "alpha::basics::one"], [n * 10], reps)
+            self._log(n * 10, (reviews or {}).get(card_id))
         for tag, qid, reps in (tests or []):
             n += 1
             self.notes[n] = ([tag, f"{tag}::2026-11-01", f"{tag}::id::{qid}"], [n * 10], reps)
+            self._log(n * 10, (reviews or {}).get(qid))
+        for card_id, reps in (froms or {}).items():
+            n += 1
+            self.notes[n] = ([f"from::{card_id}", "quick"], [n * 10], reps)
+            self._log(n * 10, (reviews or {}).get("from:" + card_id))
+
+    def _log(self, anki_card, stamps):
+        import datetime as dt
+        self.reviews[anki_card] = [(int(dt.datetime.fromisoformat(t).timestamp() * 1000), 1) for t in stamps or []]
 
     def __call__(self, action, url=None, **params):
         self.calls.append(action)
@@ -226,8 +238,8 @@ class AnkiStub:
         if action == "findCards":
             assert params["query"] == "is:due"
             return [self.due_card] if getattr(self, "due_card", None) else []
-        if action == "getNumCardsReviewedByDay":
-            return self.daily
+        if action == "getReviewsOfCards":
+            return {str(c): [{"id": ms, "type": t} for ms, t in self.reviews.get(c, [])] for c in params["cards"]}
         raise AssertionError(f"the Snapshot must not call {action}")
 
 
@@ -249,7 +261,9 @@ def test_reach_counts_a_test_question_by_the_sha1_rule(repo):
 
 def test_snapshot_holds_only_aggregates_and_days(repo):
     _, published, _ = published_of(repo)
-    anki = AnkiStub(own={"a-one-1": 3}, daily=[["2026-11-27", 29]])
+    # an Anki card that is not published (a-premium-secret, a deck outside the Atlas) adds nothing to the days
+    anki = AnkiStub(own={"a-one-1": 3, "a-premium-secret": 9},
+                    reviews={"a-one-1": ["2026-11-27 10:00"] * 29, "a-premium-secret": ["2026-11-27 11:00"] * 50})
     snap = build_snapshot({"alpha": published["alpha"]}, anki, date="2026-11-28")
     text = dumps(snap)
     assert json.loads(text) == snap
@@ -317,7 +331,10 @@ def schema(kind):
 def exported(repo, tmp_path_factory):
     _, published, _ = published_of(repo)
     qid = question_id("tlld", "a-two-1")
-    snap = build_snapshot(published, AnkiStub(own={"a-one-1": 3, "a-one-2": 1}, tests=[("tlld", qid, 2)]), date="2026-11-28")
+    stub = AnkiStub(own={"a-one-1": 3, "a-one-2": 1, "a-premium-secret": 4}, tests=[("tlld", qid, 2)],
+                    reviews={"a-one-1": ["2026-11-27 10:00"] * 29, "a-one-2": ["2026-11-26 10:00"] * 4,
+                             qid: ["2026-11-27 12:00"], "a-premium-secret": ["2026-11-27 11:00"] * 50})
+    snap = build_snapshot(published, stub, date="2026-11-28")
     write_snapshot(repo, snap)
     out = tmp_path_factory.mktemp("atlas-data")
     export(published, load_snapshots(repo), out, generated_at="2026-11-28T00:00:00+00:00")
@@ -367,7 +384,7 @@ def test_export_content_follows_scope_and_snapshot(exported):
     assert llms.startswith("# ") and "d/alpha.md" in llms and "d/alpha/cards.jsonl" in llms and "index.json" in llms
     hist = json.loads((out / "history.json").read_text())["domains"]["alpha"]
     assert [(h["date"], h["cards"], h["studied"]) for h in hist] == [("2026-11-28", 5, 3)]
-    assert json.loads((out / "daily.json").read_text())["daily"] == {"2026-11-26": 4, "2026-11-27": 29}
+    assert json.loads((out / "daily.json").read_text())["daily"] == {"2026-11-26": 4, "2026-11-27": 30}
 
 
 def test_export_without_a_snapshot_leaves_reach_empty(repo, tmp_path):
@@ -484,3 +501,46 @@ def test_projection_keeps_a_node_with_no_cards_at_all():
     ids = [n["id"] for n in proj.data["nodes"]]
     assert "d" in ids                                               # a gap the map shows, not local material
     assert [c["id"] for c in proj.data["nodes"][ids.index("d")]["children"]] == ["d.leaf"]
+
+
+# -- reviews per day, replaced cards -------------------------------------------------------------
+
+def test_daily_counts_reviews_of_published_cards_including_their_derived_notes(repo):
+    _, published, _ = published_of(repo)
+    qid = question_id("tlld", "a-two-1")
+    anki = AnkiStub(own={"a-one-1": 3}, tests=[("tlld", qid, 2)], froms={"a-button-1": 2},
+                    reviews={"a-one-1": ["2026-11-27 10:00", "2026-11-27 11:00"], qid: ["2026-11-27 12:00"],
+                             "from:a-button-1": ["2026-11-26 09:00"]})
+    anki.notes[99] = (["id::unrelated-deck-card"], [990], 5)         # reviewed, but not a published card
+    anki._log(990, ["2026-11-27 13:00"] * 40)
+    snap = build_snapshot({"alpha": published["alpha"]}, anki, date="2026-11-28")
+    assert snap["daily"] == {"2026-11-26": 1, "2026-11-27": 3}
+
+
+def test_daily_follows_anki_days_and_skips_manual_entries(repo):
+    import datetime as dt
+    _, published, _ = published_of(repo)
+    anki = AnkiStub(own={"a-one-1": 3}, reviews={"a-one-1": ["2026-11-27 03:59", "2026-11-27 04:00"]})
+    ms = int(dt.datetime.fromisoformat("2026-11-27 12:00").timestamp() * 1000)
+    anki.reviews[10] += [(ms, 4), (ms, 5)]                          # manual and rescheduled: not reviews
+    snap = build_snapshot({"alpha": published["alpha"]}, anki, date="2026-11-28")
+    assert snap["daily"] == {"2026-11-26": 1, "2026-11-27": 1}      # before 4 a.m. still belongs to the day before
+
+
+class FakeCard:
+    def __init__(self, card_id, replaces=()):
+        self.id, self.replaces = card_id, list(replaces)
+
+
+def test_a_replacing_card_inherits_the_old_ids_test_questions_and_due_state():
+    from trellis.snapshot import anki_cards_of, card_traces, due_card_ids
+    from trellis.traces import Trace
+    old_q = question_id("tai", "old-1")
+    reviewed = Trace(card_id=old_q, reps=5, lapses=0, interval=30, type=2)
+    tests = {"ai": {old_q: reviewed}, "lld": {}, "from": {}}
+    new = FakeCard("new-1", replaces=["old-1"])
+    got = card_traces([new, FakeCard("other-1")], {}, tests)
+    assert got["new-1"].reps == 5 and got["new-1"].card_id == "new-1" and "other-1" not in got
+    assert due_card_ids([new, FakeCard("other-1")], {f"ai:{old_q}"}) == {"new-1"}
+    ids = {"own": {"old-1": [1]}, "from": {"old-1": [2], "new-1": [3]}, "ai": {old_q: [4]}, "lld": {}}
+    assert anki_cards_of([new], ids) == {1, 2, 3, 4}

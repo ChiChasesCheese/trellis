@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import subprocess
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -39,6 +40,7 @@ class AtlasConfig:
     allow_nodes: set[str] = field(default_factory=set)      # "<domain>:<node id>"
     allow_domains: set[str] = field(default_factory=set)    # a bare entry: the whole domain
     strip_tags: list[str] = field(default_factory=list)
+    deny_words: list[str] = field(default_factory=list)     # words that fail the export when found in published content
     site: dict = field(default_factory=dict)                # title, expand_depth, sort, show_next -> site.json
 
 
@@ -55,6 +57,7 @@ def load_config(root: str | Path) -> AtlasConfig:
         domains=[str(d) for d in data.get("domains") or []],
         exclude={str(k): [str(x) for x in v or []] for k, v in (data.get("exclude") or {}).items()},
         strip_tags=[str(t) for t in data.get("strip_tags") or []],
+        deny_words=[str(w) for w in data.get("deny_words") or [] if str(w).strip()],
         site=dict(data.get("site") or {}),
     )
     for entry in data.get("allow") or []:
@@ -258,8 +261,58 @@ def load_published(root: str | Path, scope: Scope, tracked: set[str],
     return out, notes
 
 
-def check_report(published: dict[str, PublishedDomain], notes: list[str]) -> list[str]:
-    """The lines `trellis export --check` prints: everything left out, per domain."""
+# -- words in published content ------------------------------------------------------------------
+
+WORD_IDS_SHOWN = 3
+
+
+def content_texts(pub: PublishedDomain):
+    """(id, text) of what a reader sees: node titles and summaries, card questions and answers as the export
+    publishes them (Obsidian links reduced to their text), reading titles."""
+    from .export import plain_markdown
+    show = pub.skeleton.show or ""
+    for node_id in sorted(pub.nodes):
+        node = pub.skeleton.by_id[node_id]
+        yield node_id, f"{node.title}\n{node.summary or ''}"
+    for card in pub.cards:
+        q, a = card.render(show)
+        yield card.id, plain_markdown(f"{q}\n\n{a}")
+    for r in pub.readings:
+        yield f"reading:{r.path.stem}", r.title
+
+
+def _text_tokens(text: str) -> tuple[str, ...]:
+    return tuple(t for t in re.split(r"[\s._-]+", text.lower()) if t)
+
+
+def _word_regex(words: Iterable[tuple[str, ...]]) -> "re.Pattern | None":
+    alts = ["[\\s._-]*".join(re.escape(t) for t in w) for w in sorted(words, key=lambda w: (-len(w), w)) if w]
+    if not alts:
+        return None
+    return re.compile(r"(?<![A-Za-z0-9])(?:" + "|".join(alts) + r")(?![A-Za-z0-9])", re.I)
+
+
+def find_words(pub: PublishedDomain, words: Iterable[tuple[str, ...]]) -> dict[str, dict]:
+    """Whole-word, case-insensitive matches of `words` in the published content of one domain:
+    {word: {"count": n, "ids": [first ids]}}. A word is a token tuple (`("jane", "street")`)."""
+    pattern = _word_regex(words)
+    found: dict[str, dict] = {}
+    if pattern is None:
+        return found
+    for ident, text in content_texts(pub):
+        for m in pattern.finditer(text):
+            word = "-".join(_text_tokens(m.group(0)))
+            hit = found.setdefault(word, {"count": 0, "ids": []})
+            hit["count"] += 1
+            if ident not in hit["ids"] and len(hit["ids"]) < WORD_IDS_SHOWN:
+                hit["ids"].append(ident)
+    return dict(sorted(found.items()))
+
+
+def check_report(published: dict[str, PublishedDomain], notes: list[str],
+                 words: set[tuple[str, ...]] | None = None, deny: Iterable[str] = ()) -> list[str]:
+    """The lines `trellis export --check` prints: everything left out, per domain, and (when `words` is given) the
+    company words and `deny_words` found in what is published. The first is a report; the second fails the export."""
     lines = list(notes)
     for domain, pub in published.items():
         total = sum(n for _, _, n in pub.left_out)
@@ -272,7 +325,22 @@ def check_report(published: dict[str, PublishedDomain], notes: list[str]) -> lis
             lines.append(f"    - {node_id}  [{reason}]  {n} card(s)")
         for card_id in pub.card_ids_left_out:
             lines.append(f"    - card {card_id}  [company word in id]")
+        if words is not None:
+            for word, hit in find_words(pub, words).items():
+                lines.append(f"    ~ company word in content: {word} x{hit['count']} (first: {', '.join(hit['ids'])})")
+        for word, hit in find_words(pub, {_text_tokens(d) for d in deny if _text_tokens(d)}).items():
+            lines.append(f"    ! DENIED word in content: {word} x{hit['count']} (first: {', '.join(hit['ids'])})")
     return lines
+
+
+def denied_words(published: dict[str, PublishedDomain], deny: Iterable[str]) -> list[str]:
+    """One line per `deny_words` entry found in published content (empty when the content is clean)."""
+    deny_t = {_text_tokens(d) for d in deny if _text_tokens(d)}
+    out = []
+    for domain, pub in published.items():
+        for word, hit in find_words(pub, deny_t).items():
+            out.append(f"{domain}: {word} x{hit['count']} (first: {', '.join(hit['ids'])})")
+    return out
 
 
 # -- the projection: a published copy of a local skeleton ----------------------------------------

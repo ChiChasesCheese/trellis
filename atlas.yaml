@@ -6,6 +6,10 @@
 # Some company words are subject matter, not interview prep: list those node ids (or a whole domain) under `allow`.
 # `trellis export --check` prints every subtree and card left out, so a new company branch shows up before it ships.
 #
+# `deny_words:` (optional list) are words that fail the export when they appear in published titles, summaries, card text or
+# reading titles; `export --check` also reports company words found there, as information (a subject such as Snowflake
+# internals is legitimate).
+#
 # `site:` is what the page shows besides the maps; it is written to site.json (docs/reference/cli.md, research/atlas/CONTRACT.md):
 #   title         the page title
 #   expand_depth  how many levels of a map are open when it loads

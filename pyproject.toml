@@ -9,6 +9,7 @@ dependencies = [
     "Markdown>=3.4",
     "pygments>=2.21.0",
     "nh3>=0.3.8",
+    "markdown-it-py>=4.3.0",
 ]
 
 [project.optional-dependencies]

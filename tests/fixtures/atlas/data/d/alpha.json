@@ -384,5 +384,10 @@
   "sealed": 1,
   "uncovered": 1
  },
- "snapshot_date": "2026-11-28"
+ "snapshot_date": "2026-11-28",
+ "card_files": {
+  "media": "d/alpha/cards/media.jsonl",
+  "basics": "d/alpha/cards/basics.jsonl",
+  "hard": "d/alpha/cards/hard.jsonl"
+ }
 }

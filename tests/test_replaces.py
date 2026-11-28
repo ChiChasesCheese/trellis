@@ -57,5 +57,5 @@ def test_from_tag_counts_a_derived_note_with_several_sources():
             return [{"noteId": 1, "tags": ["from::a-one", "from::a-two"], "cards": [10]}]
         return [{"cardId": 10, "reps": 2, "lapses": 0, "interval": 7, "factor": 2500, "type": 2, "due": 0, "mod": 1}]
 
-    traces, _ = _traces(call, "u", "tag:from::*", from_ids)
+    traces, _, _ = _traces(call, "u", "tag:from::*", from_ids)
     assert set(traces) == {"a-one", "a-two"} and traces["a-two"].reps == 2

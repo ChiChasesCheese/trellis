@@ -14,8 +14,8 @@
   - 依赖 2-0 `dep.d20` 0/1 [sealed]
   - 依赖 2-1 `dep.d21` 0/1 [sealed]
   - 依赖 4-0 `dep.d40` 0/1 [sealed]
-  - 依赖 5-0 `dep.d50` 0/1
-  - 依赖 5-1 `dep.d51` 0/1
+  - 依赖 5-0 `dep.d50` 0/1 [sealed]
+  - 依赖 5-1 `dep.d51` 0/1 [sealed]
 - 可以开始 `start` 0/7
   - 起点 0 `start.s0` 0/1
   - 起点 1 `start.s1` 0/1

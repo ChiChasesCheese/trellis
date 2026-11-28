@@ -11,13 +11,14 @@ import json
 import re
 import shutil
 import sys
+from collections.abc import Iterable
 from datetime import date as _date, timedelta
 from importlib import resources
 from pathlib import Path
 
-from .atlas import PublishedDomain
+from .atlas import PublishedDomain, denied_words
 from .hold import MATURE_DAYS, MIN_SEEN, SEALS_AT, WEAK_BELOW, LeafStanding, bearing
-from .sanitize import clean_markdown, clean_tags
+from .sanitize import clean_markdown, clean_tags, outside_code
 from .skeleton import Skeleton
 from .snapshot import level
 
@@ -33,13 +34,14 @@ DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the 
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
 SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True}
 SITE_SORTS = ("studied", "skeleton")
-DEFINITIONS = {
+DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold changes the sentence
     "reach": "学过（Reach）：一个节点下被学过至少一次的卡片占全部卡片的比例；卡片自己或以它为答案的测试题复习过，都算学过。",
-    "hold": "记得牢（Hold）：由复习间隔推算的代理指标，间隔越接近 21 天越高，近期遗忘会扣分；它不是实测的回忆率。",
-    "weak": "薄弱：至少 3 张卡有了结论、其中有卡没记住、且 Hold 低于 0.55 的叶子；按「差多少 × 多少节点依赖它」排序。",
-    "ready": "可以开始：有卡、一张都还没学、前置节点的 Hold 都不低于 0.45 的叶子；没有 Hold 的前置不算学牢。",
-    "sealed": "封住：至少有一个前置节点已有结论、但 Hold 低于 0.45 的叶子，先补前置再学它。",
+    "hold": f"记得牢（Hold）：由复习间隔推算的代理指标，间隔越接近 {MATURE_DAYS} 天越高，近期遗忘会扣分；它不是实测的回忆率。",
+    "weak": f"薄弱：至少 {MIN_SEEN} 张卡有了结论、其中有卡没记住、且 Hold 低于 {WEAK_BELOW:g} 的叶子；按「差多少 × 多少节点依赖它」排序。",
+    "ready": f"可以开始：有卡、一张都还没学、前置节点的 Hold 都不低于 {SEALS_AT:g} 的叶子；没有 Hold 的前置不算学牢。",
+    "sealed": f"封住：至少有一个前置节点已有结论、但 Hold 低于 {SEALS_AT:g} 的叶子，先补前置再学它。",
 }
+FLAG_ORDER = ("weak", "uncovered", "sealed", "settling")
 
 _EMBED = re.compile(r"!\[\[[^\]]*\]\]")
 _WIKI_ALIAS = re.compile(r"\[\[[^\]|]*\|([^\]]*)\]\]")
@@ -48,8 +50,7 @@ _OBS_LINK = re.compile(r"\[([^\]]*)\]\(obsidian://[^)]*\)")
 _OBS_BARE = re.compile(r"<?obsidian://[^\s)>]*>?")
 
 
-def plain_markdown(text: str) -> str:
-    """Obsidian links out, everything else (mermaid fences, HTML) kept: `[[x|y]]` -> `y`, `[[x]]` -> `x`."""
+def _obsidian_out(text: str) -> str:
     text = _EMBED.sub("", text)
     text = _WIKI_ALIAS.sub(r"\1", text)
     text = _WIKI.sub(r"\1", text)
@@ -57,13 +58,21 @@ def plain_markdown(text: str) -> str:
     return _OBS_BARE.sub("", text)
 
 
+def plain_markdown(text: str) -> str:
+    """Obsidian links out, everything else (mermaid fences, HTML) kept: `[[x|y]]` -> `y`, `[[x]]` -> `x`. Code is
+    left alone: `[[nodiscard]]`, `[[ -f x ]]` and `a[[0, 1]]` in a code span or fence are not links."""
+    return outside_code(text, _obsidian_out)
+
+
 def schema_text(kind: str) -> str:
     return (resources.files("trellis") / "atlas_schema" / f"{kind}.schema.json").read_text(encoding="utf-8")
 
 
-def _write(path: Path, data) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+class Files(dict):
+    """The export in memory: published path -> text. Nothing reaches the disk before every file has been scanned."""
+
+    def put_json(self, rel: str, data) -> None:
+        self[rel] = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
 
 
 def _round(x):
@@ -132,28 +141,69 @@ class PrivateTermError(RuntimeError):
     pass
 
 
-def scan_private(out: Path, pattern) -> None:
-    """Fail when a private term appears in any written file. Names the files, never the term."""
+class DeniedWordError(ValueError):
+    pass
+
+
+def scan_private(files: dict[str, str], pattern, require: bool = False) -> None:
+    """Fail when a private term appears in any file about to be written. Names the files, never the term. With
+    `require`, a missing term list is itself a failure (CI and the daily job must not publish unscanned)."""
     if pattern is None:
+        if require:
+            raise PrivateTermError("no private term list to scan with (~/.config/trellis/private_terms.txt): "
+                                   "nothing is written")
         return
-    bad = [p.relative_to(out).as_posix() for p in sorted(out.rglob("*"))
-           if p.is_file() and pattern.search(p.read_text(encoding="utf-8", errors="replace"))]
+    bad = [rel for rel, text in sorted(files.items()) if pattern.search(text)]
     if bad:
-        raise PrivateTermError(f"a private term is in {len(bad)} exported file(s), nothing to publish: "
+        raise PrivateTermError(f"a private term is in {len(bad)} exported file(s), nothing written: "
                                + ", ".join(bad[:10]) + (" ..." if len(bad) > 10 else ""))
+
+
+def prepare_out(out: Path, root: Path | None = None, dry: bool = False) -> None:
+    """Empty `out` for a new export, but only when that is safe: `out` is never the repository, a folder that holds
+    it, the home folder or `/`, and a folder that already has files must be a previous export (it has a site.json)."""
+    out = out.resolve()
+    guarded = {Path(p).resolve() for p in (root, Path.cwd(), Path(__file__).resolve().parent.parent, Path.home(), "/")
+               if p is not None}
+    for g in guarded:
+        if out == g or out in g.parents:
+            raise ValueError(f"refusing to empty {out}: it is, or holds, {g}")
+    if (out / ".git").exists():
+        raise ValueError(f"refusing to empty {out}: it holds a .git")
+    if out.exists():
+        if not out.is_dir():
+            raise ValueError(f"{out} is not a folder")
+        if any(out.iterdir()) and not (out / "site.json").is_file():
+            raise ValueError(f"refusing to empty {out}: it has files and no site.json, so it is not an earlier export")
+    if dry:
+        return
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
 
 
 _AUTO = object()
 
 
+def sealed_by(requires: list[str], holds: dict[str, float | None]) -> list[str]:
+    """The prerequisites that have a Hold below `SEALS_AT`: the one place sealing is decided (a prerequisite with no
+    Hold does not seal)."""
+    return [r for r in requires if holds.get(r) is not None and holds[r] < SEALS_AT]
+
+
 def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: str | Path,
-           generated_at: str = "", site: dict | None = None, private=_AUTO) -> dict:
-    """Write the contract into `out` (emptied first). Returns {file kind: count} for the caller to print.
-    `private`: a compiled pattern to scan the written files with; by default the one from scripts/private_guard.py."""
+           generated_at: str = "", site: dict | None = None, private=_AUTO, require_scan: bool = False,
+           deny_words: Iterable[str] = (), root: str | Path | None = None) -> dict:
+    """Write the contract into `out` (emptied first, see `prepare_out`). Returns {file kind: count}.
+    Everything is built in memory, scanned (`private`: a compiled pattern, by default the one from
+    scripts/private_guard.py; `require_scan`: fail when there is none; `deny_words`: fail on these words in published
+    content) and only then written, so a hit leaves no tainted output behind."""
     out = Path(out)
-    if out.exists():
-        shutil.rmtree(out)
-    out.mkdir(parents=True)
+    denied = denied_words(published, deny_words)
+    if denied:
+        raise DeniedWordError("deny_words found in published content: " + "; ".join(denied))
+    prepare_out(out, Path(root) if root else None, dry=True)      # a bad `out` fails before the work, not after it
+    files = Files()
     latest = snapshots[-1] if snapshots else None
     snap_date = latest["date"] if latest else None
     when = generated_at or snap_date or ""
@@ -192,17 +242,21 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
             studied = reach = hold = judged = due = None
             flags: list[str] = []
             requires = [r for r in node.requires if r in pub.nodes]
-            sealed_by = ready = None
+            sealed = ready = None
             if snap is not None:
                 studied = min(entry.get("studied", 0), cards)
                 reach = round(studied / cards, 3) if cards else None
                 hold = entry.get("hold")
-                flags = list(entry.get("flags", []))
                 judged = entry.get("judged", 0)
                 due = entry.get("due", 0)
-                sealed_by = [r for r in requires if holds.get(r) is not None and holds[r] < SEALS_AT]
-                ready = (node.is_leaf and cards > 0 and studied == 0 and not sealed_by
+                sealed = sealed_by(requires, holds)
+                ready = (node.is_leaf and cards > 0 and studied == 0 and not sealed
                          and all(holds.get(r) is not None and holds[r] >= SEALS_AT for r in requires))
+                # `sealed` is decided here, from the exported holds; a flag the Snapshot carries is not read
+                on = set(entry.get("flags", [])) - {"sealed"}
+                if node.is_leaf and sealed:
+                    on.add("sealed")
+                flags = [f for f in FLAG_ORDER if f in on] + sorted(on - set(FLAG_ORDER))
             lvl = level(studied, cards)
             nodes.append({
                 "id": node.id, "parent": node.parent.id if node.parent else None, "title": node.title,
@@ -211,8 +265,11 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
                 "depth": len(node.path()) - 1, "order": order, "leaf": node.is_leaf,
                 "cards": cards, "studied": studied, "reach": reach, "level": lvl, "hold": hold,
                 "judged": judged, "due": due, "bearing": bear.get(node.id, 0), "ready": ready,
-                "sealed_by": sealed_by, "flags": flags, "readings": readings.get(node.id, []),
+                "sealed_by": sealed, "flags": flags, "readings": readings.get(node.id, []),
             })
+        for n in nodes:
+            if n["ready"] and ("sealed" in n["flags"] or n["sealed_by"]):
+                raise AssertionError(f"{domain}:{n['id']} would be both ready and sealed")
         leaves = [n for n in nodes if n["leaf"]]
         weak = [n["id"] for n in leaves if "weak" in n["flags"]]
         uncovered = [n["id"] for n in leaves if n["cards"] == 0]
@@ -230,10 +287,11 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
             row.update(due=sum(n["due"] for n in nodes if n["depth"] == 0), weak_count=len(weak),
                        ready_count=nxt.pop("_ready_count"), sealed_count=nxt["sealed"])
         index_rows.append(row)
-        _write(out / "d" / f"{domain}.json", {"schema": "trellis.domain/1", **{**row, "nodes": nodes},
-                                              "next": nxt, "snapshot_date": snap_date})
-        _write_md(out / "d" / f"{domain}.md", row, nodes)
-        _write_cards(out / "d" / domain / "cards.jsonl", pub)
+        card_files = _write_cards(files, domain, pub)
+        files.put_json(f"d/{domain}.json", {"schema": "trellis.domain/1", **{**row, "nodes": nodes},
+                                            "next": nxt, "snapshot_date": snap_date if snap is not None else None,
+                                            "card_files": card_files})
+        files[f"d/{domain}.md"] = _md_text(row, nodes)
         counts["domains"] += 1
         counts["nodes"] += len(nodes)
         counts["cards"] += total
@@ -243,18 +301,22 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
         for d, block in s["domains"].items():
             if d in history:
                 history[d].append({"date": s["date"], **{k: block[k] for k in ("cards", "studied", "hold") if k in block}})
-    _write(out / "site.json", site_block(site, snap_date, when))
-    _write(out / "index.json", {"schema": "trellis.index/1", "generated_at": when,
-                                "snapshot_date": snap_date, "reach_definition": REACH_DEFINITION,
-                                "domains": index_rows})
-    _write(out / "history.json", {"schema": "trellis.history/1", "domains": history})
-    _write(out / "daily.json", {"schema": "trellis.daily/1", "date": snap_date,
-                                "daily": last_days((latest or {}).get("daily", {}), snap_date)})
+    files.put_json("site.json", site_block(site, snap_date, when))
+    files.put_json("index.json", {"schema": "trellis.index/1", "generated_at": when,
+                                  "snapshot_date": snap_date, "reach_definition": REACH_DEFINITION,
+                                  "domains": index_rows})
+    files.put_json("history.json", {"schema": "trellis.history/1", "domains": history})
+    files.put_json("daily.json", {"schema": "trellis.daily/1", "date": snap_date,
+                                  "daily": last_days((latest or {}).get("daily", {}), snap_date)})
     for kind in SCHEMA_KINDS:
-        (out / "schema").mkdir(exist_ok=True)
-        (out / "schema" / f"{kind}.schema.json").write_text(schema_text(kind), encoding="utf-8")
-    (out / "llms.txt").write_text(_llms(index_rows), encoding="utf-8")
-    scan_private(out, load_private_pattern() if private is _AUTO else private)
+        files[f"schema/{kind}.schema.json"] = schema_text(kind)
+    files["llms.txt"] = _llms(index_rows)
+    scan_private(files, load_private_pattern() if private is _AUTO else private, require=require_scan)
+    prepare_out(out, Path(root) if root else None)
+    for rel, text in sorted(files.items()):
+        path = out / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
     return counts
 
 
@@ -284,7 +346,7 @@ def _next(sk: Skeleton, pruned: Skeleton, nodes: list[dict], bear: dict[str, int
             "_ready_count": len(ready)}
 
 
-def _write_md(path: Path, row: dict, nodes: list[dict]) -> None:
+def _md_text(row: dict, nodes: list[dict]) -> str:
     lines = [f"# {row['title']} (`{row['id']}`)", "",
              f"{row['cards']} cards, {row['leaves']} leaves"
              + (f", {row['studied']} studied" if row["studied"] is not None else "") + ". "
@@ -293,19 +355,31 @@ def _write_md(path: Path, row: dict, nodes: list[dict]) -> None:
         studied = "?" if n["studied"] is None else n["studied"]
         flags = f" [{', '.join(n['flags'])}]" if n["flags"] else ""
         lines.append(f"{'  ' * n['depth']}- {n['title']} `{n['id']}` {studied}/{n['cards']}{flags}")
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return "\n".join(lines) + "\n"
 
 
-def _write_cards(path: Path, pub: PublishedDomain) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
+def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> dict[str, str]:
+    """`d/<domain>/cards.jsonl` (every card, for agents) and `d/<domain>/cards/<top-level branch id>.jsonl` (one file per
+    top-level branch, for the app). Returns {branch id: path}."""
     show = pub.skeleton.show or ""
-    with path.open("w", encoding="utf-8") as fh:
-        for card in pub.cards:
-            q, a = card.render(show)
-            line = {"schema": "trellis.card/1", "id": card.id, "node": card.node, "type": card.type,
-                    "step": card.step, "q": clean_markdown(plain_markdown(q)), "a": clean_markdown(plain_markdown(a)),
-                    "tags": clean_tags(card.tags)}
-            fh.write(json.dumps(line, ensure_ascii=False) + "\n")
+    every: list[str] = []
+    per_branch: dict[str, list[str]] = {}
+    for card in pub.cards:
+        q, a = card.render(show)
+        line = {"schema": "trellis.card/1", "id": card.id, "node": card.node, "type": card.type,
+                "step": card.step, "q": clean_markdown(plain_markdown(q)), "a": clean_markdown(plain_markdown(a)),
+                "tags": clean_tags(card.tags)}
+        text = json.dumps(line, ensure_ascii=False) + "\n"
+        every.append(text)
+        per_branch.setdefault(pub.skeleton.by_id[card.node].path()[0].id, []).append(text)
+    files[f"d/{domain}/cards.jsonl"] = "".join(every)
+    paths = {}
+    for branch, lines in per_branch.items():
+        if not re.fullmatch(r"[\w.\-]+", branch):
+            raise ValueError(f"{domain}: branch id {branch!r} cannot be a file name")
+        paths[branch] = f"d/{domain}/cards/{branch}.jsonl"
+        files[paths[branch]] = "".join(lines)
+    return paths
 
 
 def _llms(rows: list[dict]) -> str:

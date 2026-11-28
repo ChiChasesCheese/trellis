@@ -161,20 +161,70 @@ def test_next_lists_are_capped_at_five_and_counts_are_complete():
     assert g["due"] == 2
 
 
-def test_sealed_by_uses_the_published_hold_of_each_prerequisite():
-    n = nodes_of("gamma")
-    holds = {i: v["hold"] for i, v in n.items()}
-    for node in n.values():
-        assert node["sealed_by"] == [r for r in node["requires"] if holds[r] is not None and holds[r] < SEALS_AT]
-
-
-def test_sealed_counts_agree_with_the_nodes():
-    for domain in ("alpha", "gamma"):
+def test_sealed_leaves_are_exactly_the_ones_the_fixture_builds_to_be_sealed():
+    """Expected values come from how the fixture is built (scripts/atlas_fixture.py), not from the export's own output:
+    every gamma `dep.d<i><j>` requires the slipped `weak.w<i>`, and alpha's `hard.sealed` requires `hard.weak`."""
+    want_gamma = {f"dep.d{i}{j}": [f"weak.w{i}"] for i in range(6) for j in range(i % 3)}
+    assert len(want_gamma) == 6
+    for domain, want in (("gamma", want_gamma), ("alpha", {"hard.sealed": ["hard.weak"]})):
+        nodes = nodes_of(domain)
+        got = {i: n["sealed_by"] for i, n in nodes.items() if n["sealed_by"]}
+        assert got == want
+        assert {i for i, n in nodes.items() if "sealed" in n["flags"]} == set(want)
         d = load(DATA / "d" / f"{domain}.json")
-        sealed = [n for n in d["nodes"] if n["leaf"] and n["sealed_by"]]
-        assert d["sealed_count"] == d["next"]["sealed"] == len(sealed)
+        assert d["sealed_count"] == d["next"]["sealed"] == len(want)
     index = {r["id"]: r for r in load(DATA / "index.json")["domains"]}
-    assert index["alpha"]["uncovered_count"] == 1 and index["alpha"]["weak_count"] == 1 and index["alpha"]["ready_count"] == 4
+    assert (index["alpha"]["uncovered_count"], index["alpha"]["weak_count"], index["alpha"]["ready_count"]) == (1, 1, 4)
+
+
+def test_no_node_is_both_ready_and_sealed():
+    for path in (DATA / "d").glob("*.json"):
+        for n in load(path)["nodes"]:
+            assert not (n["ready"] and (n["sealed_by"] or "sealed" in n["flags"])), (path.name, n["id"])
+
+
+def test_the_snapshot_writes_no_sealed_flag_and_the_export_ignores_one(published, tmp_path):
+    snap = load(next((SRC / "snapshots").glob("*.json")))
+    flags = {f for d in snap["domains"].values() for e in d["nodes"].values() for f in e.get("flags", [])}
+    assert flags <= {"weak", "uncovered", "settling"} and "weak" in flags
+    snaps = copy.deepcopy(load_snapshots(SRC))
+    nodes = snaps[-1]["domains"]["alpha"]["nodes"]
+    nodes["basics.two"]["flags"] = ["sealed"]               # an old Snapshot says sealed; its prerequisite holds
+    nodes["hard.sealed"]["flags"] = []                       # and one that forgot a seal it should carry
+    run_export(published, tmp_path / "o", snapshots=snaps)
+    n = {x["id"]: x for x in load(tmp_path / "o/d/alpha.json")["nodes"]}
+    assert n["basics.two"]["ready"] is True and "sealed" not in n["basics.two"]["flags"]
+    assert n["hard.sealed"]["flags"] == ["sealed"] and n["hard.sealed"]["ready"] is False
+
+
+def test_a_domain_the_snapshot_lacks_has_no_snapshot_date():
+    assert load(DATA / "d" / "beta.json")["snapshot_date"] is None
+    assert load(DATA / "d" / "alpha.json")["snapshot_date"] == fx.TODAY == load(DATA / "index.json")["snapshot_date"]
+
+
+def test_definitions_are_written_from_the_thresholds():
+    from trellis.hold import MATURE_DAYS, MIN_SEEN
+    d = load(DATA / "site.json")["definitions"]
+    assert f"{MATURE_DAYS} 天" in d["hold"] and f"{MIN_SEEN} 张" in d["weak"]
+    assert f"{WEAK_BELOW:g}" in d["weak"] and d["ready"].count(f"{SEALS_AT:g}") == 1 and f"{SEALS_AT:g}" in d["sealed"]
+    from trellis import export as ex
+    assert ex.DEFINITIONS["weak"] == d["weak"]
+
+
+def test_card_files_split_by_top_level_branch_and_add_up():
+    a = load(DATA / "d" / "alpha.json")
+    assert a["card_files"] == {b: f"d/alpha/cards/{b}.jsonl" for b in ("basics", "hard", "media")}   # `gap` has no card
+    every = (DATA / "d/alpha/cards.jsonl").read_text().splitlines()
+    parts = [line for path in a["card_files"].values() for line in (DATA / path).read_text().splitlines()]
+    assert sorted(parts) == sorted(every) and len(every) == a["cards"]
+    top = {n["id"]: n["parent"] for n in load(DATA / "d/alpha.json")["nodes"]}
+    for branch, path in a["card_files"].items():
+        for line in (DATA / path).read_text().splitlines():
+            node = json.loads(line)["node"]
+            while top[node] is not None:
+                node = top[node]
+            assert node == branch
+    assert load(DATA / "d" / "beta.json")["card_files"] == {"part": "d/beta/cards/part.jsonl"}
 
 
 def test_judged_and_due_are_per_node_aggregates():
@@ -241,15 +291,86 @@ def test_sanitiser_removes(src, gone):
 
 def test_sanitiser_keeps_the_allowed_and_plain_characters():
     assert clean_markdown('<img src="https://x/y.png" alt="a"> <img src="rel/a.png">') == '<img src="https://x/y.png" alt="a"> <img src="rel/a.png">'
-    assert clean_markdown("a < b && c > d\n> quote &amp; &lt;x&gt;") == "a < b && c > d\n> quote &amp; &lt;x&gt;"
+    # text characters come back as written (`>` keeps a quote a quote); an entity is decoded, as a browser would
+    assert clean_markdown("a < b && c > d\n> quote &amp; &lt;x&gt;") == "a < b && c > d\n> quote & &lt;x>"
     assert "<details><summary>s</summary>t</details>" in clean_markdown("<details><summary>s</summary>t</details>")
     assert "<table><tbody><tr><td>1</td></tr></tbody></table>" in clean_markdown("<table><tr><td>1</td></tr></table>")
-    assert clean_markdown("~~~\n<script>x</script>\n~~~") == "~~~\n<script>x</script>\n~~~"     # inert inside a fence
+    assert clean_markdown("~~~\n<script>x</script>\n~~~") == "~~~\n<script>x</script>\n~~~"     # code text, kept as written
+    assert "<script" not in render("~~~\n<script>x</script>\n~~~") and "&lt;script&gt;" in render("~~~\n<script>x</script>\n~~~")
+
+
+def render(markdown: str) -> str:
+    """What a browser gets: the Markdown renderer with raw HTML on (as the page's `marked` has it)."""
+    from markdown_it import MarkdownIt
+    return MarkdownIt("commonmark", {"html": True}).enable(["table", "strikethrough"]).render(markdown)
+
+
+@pytest.mark.parametrize("attr,tag", [("href", "a"), ("src", "img")])
+@pytest.mark.parametrize("url", ["java&#115;cript:alert(1)", "&#x6A;avascript:alert(1)", "jav&#x09;ascript:alert(1)",
+                                 "java&Tab;script:alert(1)", "&#106;&#97;vascript:alert(1)", "&#x6A;&#x61;&#x76;ascript:alert(1)"])
+def test_entity_encoded_schemes_do_not_get_through(attr, tag, url):
+    out = clean_markdown(f'<{tag} {attr}="{url}">x</{tag}>')
+    assert "javascript" not in out.lower() and "script:" not in out.lower() and f"{attr}=" not in out
+    assert "javascript" not in render(out).lower()
+
+
+@pytest.mark.parametrize("url", ["java&#115;cript:alert(1)", "&#x6A;avascript:alert(1)", "jav&#x09;ascript:alert(1)",
+                                 "JaVaScRiPt:alert(1)", "data:text/html;base64,AAAA", "vbscript:x"])
+def test_markdown_link_destinations_are_checked_too(url):
+    for md in (f"[x]({url})", f"![x]({url})", f"[x]: {url}\n\n[x]"):
+        out = clean_markdown(md)
+        assert "script" not in out.lower() and "data:" not in out
+    assert clean_markdown("[a](https://x.org/y_(z)) [b](rel/p.md) [c](mailto:a@b.c) [d](#frag)") == \
+        "[a](https://x.org/y_(z)) [b](rel/p.md) [c](mailto:a@b.c) [d](#frag)"
+
+
+@pytest.mark.parametrize("src", [
+    "<div>\n```\n<script>alert(1)</script>\n```\n</div>",                       # a fence inside an HTML block is HTML
+    "<p>use `<script>alert(1)</script>` here</p>",                                 # inline code inside HTML is HTML
+    "<details><summary>s</summary>\n```js\n<img src=x onerror=alert(1)>\n```\n</details>",
+    "<table><tr><td>\n~~~\n<script>alert(1)</script>\n~~~\n</td></tr></table>",
+])
+def test_code_markers_inside_html_do_not_protect_html(src):
+    out = clean_markdown(src)
+    assert "<script" not in out and "onerror" not in out and "alert(1)" not in render(out).replace("&lt;", "<")
+
+
+@pytest.mark.parametrize("src,kept", [
+    ("```\n<script>alert(1)</script>\n```", "<script>alert(1)</script>"),
+    ("   ```\n<script>alert(1)</script>\n   ```", "<script>alert(1)</script>"),          # an indented fence
+    ("    <script>alert(1)</script>", "<script>alert(1)</script>"),                       # an indented code block
+    ("> ```\n> <script>alert(1)</script>\n> ```", "<script>alert(1)</script>"),            # in a quote
+    ("- item\n  ```\n  <img src=x onerror=alert(1)>\n  ```", "onerror=alert(1)"),         # in a list item
+    ("see `<script>alert(1)</script>` and ``a ` <b>`` too", "`<script>alert(1)</script>`"),
+    ("| a |\n|---|\n| `<img src=x onerror=1>` |", "`<img src=x onerror=1>`"),             # in a table cell
+    ("```\n<script>never closed", "<script>never closed"),
+])
+def test_real_code_survives_as_code_text_only(src, kept):
+    out = clean_markdown(src)
+    assert kept in out and out == src
+    html = render(out)
+    assert "<script" not in html and "<img" not in html and "&lt;" in html
+
+
+def test_a_backtick_that_closes_nothing_is_not_code():
+    out = clean_markdown("a ` b <script>alert(1)</script> c")
+    assert "<script" not in out and "alert(1)" not in out
+
+
+def test_wikilinks_are_rewritten_outside_code_only():
+    from trellis.export import plain_markdown
+    assert plain_markdown("[[a|b]] and [[c]] ![[pic.png]] [d](obsidian://open?x=1)") == "b and c  d"
+    assert plain_markdown("`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`") == "`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`"
+    assert plain_markdown("```cpp\n[[nodiscard]] int f();\n```\n[[x|y]]") == "```cpp\n[[nodiscard]] int f();\n```\ny"
+    assert plain_markdown("    if [[ -f x ]]; then\n\n[[link]]") == "    if [[ -f x ]]; then\n\nlink"
+    assert plain_markdown("| `a[[0]]` | [[t|u]] |\n|--|--|\n| 1 | 2 |").startswith("| `a[[0]]` | u |")
 
 
 def test_sanitiser_is_idempotent():
     once = clean_markdown(cards_of("alpha")["alpha-hostile-1"]["a"])
     assert clean_markdown(once) == once
+    for text in ("a < b && c > d\n> q &amp; &lt;x&gt; &copy; AT&T", "`x<y` and <b>b</b> &#115;", "```\n<a>\n```\n<i>i</i>"):
+        assert clean_markdown(clean_markdown(text)) == clean_markdown(text)
 
 
 def test_tag_allowlist():
@@ -314,3 +435,134 @@ def test_a_branch_whose_leaves_have_holds_has_a_hold_even_when_ids_share_no_pref
     a = assess(skeleton, cards, traces)
     assert a.node_hold["sd.a"] == 1.0 and a.node_hold["s01"] == 1.0
     assert bearing(skeleton)["s01"] == 0 and bearing(skeleton)["sd.a"] == 1
+
+
+# -- the scan, the output folder, words in content -----------------------------------------------
+
+TERM = re.compile(r"(?<![A-Za-z0-9_])(Zorblax)(?![A-Za-z0-9_])")
+
+
+def with_term(published):
+    pub, config = published
+    pub = copy.deepcopy(pub)
+    pub["alpha"].skeleton.by_id["basics.one"].title = "第一课 Zorblax"
+    return pub, config
+
+
+def test_a_hit_leaves_no_tainted_output_and_keeps_the_earlier_export(published, tmp_path):
+    pub, config = with_term(published)
+    with pytest.raises(PrivateTermError):
+        export(pub, [], tmp_path / "new", site=config.site, private=TERM)
+    assert not (tmp_path / "new").exists()                                     # scanned in memory, nothing written
+    run_export(published, tmp_path / "old")
+    before = (tmp_path / "old/index.json").read_bytes()
+    with pytest.raises(PrivateTermError):
+        export(pub, [], tmp_path / "old", site=config.site, private=TERM)
+    assert (tmp_path / "old/index.json").read_bytes() == before                # the earlier export is not emptied
+
+
+def test_require_scan_fails_without_a_term_list_and_writes_nothing(published, tmp_path, monkeypatch):
+    import trellis.export as ex
+    pub, config = published
+    monkeypatch.setattr(ex, "load_private_pattern", lambda: None)
+    export(pub, [], tmp_path / "ok", site=config.site)                       # without the flag a missing list is allowed
+    with pytest.raises(PrivateTermError, match="no private term list"):
+        export(pub, [], tmp_path / "o", site=config.site, require_scan=True)
+    with pytest.raises(PrivateTermError):
+        export(pub, [], tmp_path / "o", site=config.site, private=None, require_scan=True)
+    assert not (tmp_path / "o").exists()
+
+
+def test_the_cli_has_require_scan_and_refuses_the_repository_as_out(tmp_path, monkeypatch, capsys):
+    from trellis import cli
+    import shutil
+    shutil.copytree(SRC, tmp_path / "repo")
+    monkeypatch.chdir(tmp_path / "repo")
+    import subprocess
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path / "repo", check=True)
+    subprocess.run(["git", "add", "-A"], cwd=tmp_path / "repo", check=True)
+    keep = (tmp_path / "repo/atlas.yaml").read_bytes()
+    with pytest.raises(SystemExit):
+        cli.main(["--root", str(tmp_path / "repo"), "export", "--out", "."])
+    assert "refusing to empty" in capsys.readouterr().err
+    assert (tmp_path / "repo/atlas.yaml").read_bytes() == keep and (tmp_path / "repo/skeleton").is_dir()
+    import trellis.export as ex
+    monkeypatch.setattr(ex, "load_private_pattern", lambda: None)
+    with pytest.raises(SystemExit):
+        cli.main(["--root", str(tmp_path / "repo"), "export", "--out", "../o", "--require-scan"])
+    assert "private term list" in capsys.readouterr().err and not (tmp_path / "o").exists()
+    assert cli.main(["--root", str(tmp_path / "repo"), "export", "--out", "../o"]) == 0
+    assert (tmp_path / "o/site.json").is_file()
+
+
+def test_export_refuses_an_out_that_is_or_holds_the_repository(published, tmp_path, monkeypatch):
+    pub, config = published
+    repo = tmp_path / "work" / "repo"
+    repo.mkdir(parents=True)
+    (repo / "keep.txt").write_text("x")
+    monkeypatch.chdir(repo)
+    for out in (repo, ".", tmp_path / "work", tmp_path / "work" / "repo" / ".." / "repo", Path.home(), Path("/")):
+        with pytest.raises(ValueError, match="refusing"):
+            export(pub, [], out, site=config.site, private=None, root=repo)
+    assert (repo / "keep.txt").read_text() == "x"
+
+
+def test_export_empties_only_an_earlier_export(published, tmp_path):
+    pub, config = published
+    stray = tmp_path / "stray"
+    stray.mkdir()
+    (stray / "notes.txt").write_text("mine")
+    with pytest.raises(ValueError, match="no site.json"):
+        export(pub, [], stray, site=config.site, private=None)
+    assert (stray / "notes.txt").read_text() == "mine"
+    (tmp_path / "git").mkdir()
+    (tmp_path / "git" / ".git").mkdir()
+    with pytest.raises(ValueError, match=".git"):
+        export(pub, [], tmp_path / "git", site=config.site, private=None)
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    export(pub, [], empty, site=config.site, private=None)                       # an empty folder is fine
+    (empty / "old.txt").write_text("gone")
+    export(pub, [], empty, site=config.site, private=None)                       # a previous export is replaced
+    assert not (empty / "old.txt").exists() and (empty / "site.json").is_file()
+
+
+def test_company_words_in_content_are_reported_not_failed(published):
+    from trellis.atlas import check_report
+    pub, _ = published
+    pub = copy.deepcopy(pub)
+    pub["alpha"].skeleton.by_id["basics.one"].summary = "Like Snowflake internals, and jane-street style"
+    cards = {c.id: c for c in pub["alpha"].cards}
+    cards["alpha-one-1"].question = "How does [[snowflake-note|Snowflake]] store it? Not snowflakes."
+    words = {("snowflake",), ("jane", "street")}
+    lines = check_report(pub, [], words=words)
+    alpha = [l for l in lines if "company word in content" in l]
+    assert any(l.strip().startswith("~ company word in content: snowflake x2 (first: basics.one, alpha-one-1)") for l in alpha), alpha
+    assert any("jane-street x1 (first: basics.one)" in l for l in alpha)
+    assert not any("DENIED" in l for l in lines)
+
+
+def test_published_text_is_what_is_scanned_for_words(published):
+    """`[[tt-x]]` is published as the text `tt-x`, so that is where the word is found (the raw card hides it behind
+    the link markup in the report of ids)."""
+    from trellis.atlas import find_words
+    pub, _ = published
+    pub = copy.deepcopy(pub)
+    {c.id: c for c in pub["alpha"].cards}["alpha-one-1"].question = "see [[snowflake-per-merchant-limiter]]"
+    assert find_words(pub["alpha"], {("snowflake",)}) == {"snowflake": {"count": 1, "ids": ["alpha-one-1"]}}
+    {c.id: c for c in pub["alpha"].cards}["alpha-one-1"].question = "see [[a-note|the limiter]]"
+    assert find_words(pub["alpha"], {("snowflake",)}) == {}
+
+
+def test_deny_words_fail_the_export_and_write_nothing(published, tmp_path):
+    from trellis.export import DeniedWordError
+    pub, config = published
+    with pytest.raises(DeniedWordError) as err:
+        export(pub, [], tmp_path / "o", site=config.site, private=None, deny_words=["client"])      # in the mermaid card
+    assert "alpha: client x1 (first: alpha-mermaid-1)" in str(err.value) and not (tmp_path / "o").exists()
+    export(pub, [], tmp_path / "o", site=config.site, private=None, deny_words=["clients", "Zzz"])
+
+
+def test_atlas_yaml_lists_deny_words(tmp_path):
+    (tmp_path / "atlas.yaml").write_text("domains: [a]\ndeny_words: [Foo, bar baz, '']\n", encoding="utf-8")
+    assert load_config(tmp_path).deny_words == ["Foo", "bar baz"]
