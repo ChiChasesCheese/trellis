@@ -386,12 +386,23 @@ describe("round 5", () => {
     return d;
   };
 
+  it("a phone slide lists only what fits, then a faint count of the rest", async () => {
+    media(true);
+    go("#/present/alpha");
+    render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />);
+    await screen.findByRole("dialog");
+    await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(7));
+    expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+62 个");
+  });
+
   it("a slide lists 20 children, then a faint count of the rest", async () => {
+    media(false); // a wide screen: the phone cap is tested above
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />); // 3 + 66 = 69 under 基础
     await screen.findByRole("dialog");
     await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(20));
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+49 个");
+    media(true);
   });
 
   it("a slide with 20 children or fewer has no count row", async () => {

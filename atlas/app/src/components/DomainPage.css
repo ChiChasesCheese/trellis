@@ -18,7 +18,11 @@
   .stage { flex: none; height: 64vh; }
   .rail { max-height: 64vh; }
 }
+@media (max-width: 1100px) {
+  .app--card .pane { order: -1; }
+}
 @media (max-width: 700px) {
+  .app.app--card { display: flex; flex-direction: column; } /* beats the .app { display: block } below */
   .app { display: block; }
   .rail { max-height: none; }
   .bar { padding: var(--s2) var(--s3); }

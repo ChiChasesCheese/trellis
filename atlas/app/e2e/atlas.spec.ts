@@ -482,6 +482,36 @@ test.describe("round 5: the approved review's should-fix items", () => {
     expect(m).toEqual({ scrolls: true, visible: true });
   });
 
+  test("390x844: a present slide with 69 children lists what fits and nothing scrolls inside", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await patch(page, "d/alpha.json", (t) => {
+      const d = JSON.parse(t);
+      const kid = d.nodes.find((n: { id: string }) => n.id === "basics.one");
+      for (let i = 0; i < 66; i++) d.nodes.push({ ...kid, id: `basics.extra${i}`, title: `额外 ${i}`, order: 100 + i });
+      return JSON.stringify(d);
+    });
+    await page.goto("/#/present/alpha");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("基础");
+    await expect(page.locator(".pres-slide .kids li")).toHaveCount(7);
+    await expect(page.locator(".pres-slide .more")).toHaveText("+62 个");
+    const inner = await page.evaluate(() => {
+      const body = document.querySelector(".pres-body") as HTMLElement;
+      return body.scrollHeight > body.clientHeight + 1;
+    });
+    expect(inner).toBe(false);
+  });
+
+  test("390x844: a short card opens at the top of the screen, with no blank room below it", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/#/d/alpha/c/alpha-one-1");
+    await expect(page.locator(".pane .ix--whole")).toBeVisible();
+    const m = await page.evaluate(() => {
+      const pane = document.querySelector(".pane")!.getBoundingClientRect();
+      return { top: Math.round(pane.top + scrollY), first: document.querySelector(".app")!.firstElementChild === document.querySelector(".pane") };
+    });
+    expect(m.top).toBeLessThan(120); // the card's pane is laid out first, right under the header
+  });
+
   test("present: a slide with 69 children lists 20 and counts the other 49, and nothing scrolls inside", async ({ page }) => {
     await patch(page, "d/alpha.json", (t) => {
       const d = JSON.parse(t);
@@ -537,8 +567,14 @@ test.describe("round 5: the approved review's should-fix items", () => {
       await page.goto("/#/d/alpha/c/alpha-one-1");
       await expect(page.locator(".pane .ix--whole")).toBeVisible();
       await page.waitForTimeout(600);
-      const left = await page.evaluate(() => document.documentElement.scrollHeight - document.querySelector(".pane")!.getBoundingClientRect().bottom - scrollY);
-      expect(left).toBeLessThan(100);
+      // blank room = the gap between the pane's end and whatever comes next on screen (the tree, now that the card's pane
+      // is laid out first), or the document's end
+      const gap = await page.evaluate(() => {
+        const end = document.querySelector(".pane")!.getBoundingClientRect().bottom;
+        const after = [".rail", ".main"].map((s) => document.querySelector(s)!.getBoundingClientRect().top).filter((t) => t >= end - 1);
+        return Math.round((after.length ? Math.min(...after) : document.documentElement.scrollHeight - scrollY) - end);
+      });
+      expect(gap).toBeLessThan(100);
     });
 
     test("390x844: the card nav is in view without scrolling the page, and 回到地图 returns to the node", async ({ page }) => {

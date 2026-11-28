@@ -210,7 +210,9 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
 
   const hasSnapshot = doc.snapshot_date != null;
   return (
-    <div class="app">
+    // with a card open, a narrow screen puts the reading pane first: the card is what the reader came for, and a short
+    // card then sits at the top without any blank room below it
+    <div class={`app${card ? " app--card" : ""}`}>
       <Rail domains={domains} current={id} sort={sort} onSort={onSort} />
       <main class="main">
         <div class="bar">

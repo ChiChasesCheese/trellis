@@ -5,15 +5,19 @@ import { summaryOf } from "../tree";
 import { shortTitle } from "../catalogue";
 import { fill, useT } from "../strings";
 import { Strip } from "./Strip";
+import { useMedia } from "../hooks";
 import "./ReadingPane.css";
 import "./Present.css";
 
 /** A slide lists this many children; the rest is a count. A slide is read at a glance, not scrolled. */
 export const SLIDE_KIDS = 20;
+/** a phone slide lists only what fits its height (the rest is the "+N 个" line), so nothing scrolls inside a slide */
+export const SLIDE_KIDS_PHONE = 7;
 
 /** Full-screen walk through the top-level branches. Arrows or swipe move, Esc leaves. */
 export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree; exit: () => void }) {
   const t = useT();
+  const cap = useMedia("(max-width: 700px)") ? SLIDE_KIDS_PHONE : SLIDE_KIDS;
   const [i, setI] = useState(0);
   // a branch with no cards has nothing to show: the walk skips it (unless no branch has cards)
   const withCards = tree.roots.filter((n) => n.cards > 0);
@@ -77,7 +81,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
           {s.kids.length > 0 && (
             <>
               <ul class="kids">
-                {s.kids.slice(0, SLIDE_KIDS).map((k) => (
+                {s.kids.slice(0, cap).map((k) => (
                   <li key={k.id}>
                     <span style="font-size:13.5px">{k.title}</span>
                     <span class="num">{k.studied ?? 0}/{k.cards}</span>
@@ -85,7 +89,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
                   </li>
                 ))}
               </ul>
-              {s.kids.length > SLIDE_KIDS && <p class="more">{fill(t.moreKids, { n: s.kids.length - SLIDE_KIDS })}</p>}
+              {s.kids.length > cap && <p class="more">{fill(t.moreKids, { n: s.kids.length - cap })}</p>}
             </>
           )}
         </section>
