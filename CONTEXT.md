@@ -263,6 +263,18 @@ or sealed, together with how many cards were studied that day. Aggregated per no
 it is what leaves the machine; the Traces it is computed from stay local.
 _Avoid_: export, dump, stats, report
 
+**Card ledger**:
+`cards.lock` at the repo root: one line per card id ever built, with its domain and whether it is live, retired or
+replaced. A line is never deleted, so a card that leaves the vault without being retired or replaced shows up as a
+loss in `trellis ids --check`. Kept in git so a diff reads as the history of the deck.
+_Avoid_: manifest, registry, index
+
+**Retired card**:
+A card taken out of the vault on purpose. Its file moves to `research/retired/<domain>/`, its notes in Anki are
+suspended and archived (never deleted, so every review stays attached), and its ledger line says `retired` with the
+reason. A card that a newer card took over from is *replaced* instead, named by that card's `replaces:`.
+_Avoid_: deleted card, removed card, dead card
+
 ### Ingesting a codebase
 
 **Codebase**:

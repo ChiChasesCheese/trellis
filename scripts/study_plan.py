@@ -1100,7 +1100,8 @@ def drop_plan_deck() -> None:
     deleted with it; a deck that still holds anything else is left alone."""
     report = call("findNotes", query=f'"tag:{REPORT_TAG}"')
     if report:
-        call("deleteNotes", notes=report)
+        from trellis.anki import delete_notes  # the one place that deletes notes; refuses any with reviews
+        delete_notes(report, call=lambda action, url=None, **params: call(action, **params))
     names = [d for d in call("deckNames") if d == DECK or d.startswith(DECK + "::")]
     if names and not call("findCards", query=f'"deck:{DECK}"'):
         call("deleteDecks", decks=[DECK], cardsToo=True)

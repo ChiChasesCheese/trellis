@@ -908,7 +908,56 @@ def cmd_snapshot(args) -> int:
     return 0
 
 
+def cmd_ids(args) -> int:
+    """The card ledger (cards.lock): --update adds and re-marks lines, --check fails on a lost or duplicate id."""
+    from . import ledger
+    try:
+        entries = ledger.read_ledger(args.root)
+        cards = ledger.scan(args.root)
+    except (ledger.LedgerError, OSError, __import__("subprocess").CalledProcessError) as exc:
+        _fail(str(exc))
+    if args.update:
+        entries, changes = ledger.update(entries, cards)
+        for line in changes:
+            print(line)
+        path = ledger.write_ledger(args.root, entries)
+        print(f"{len(entries)} line(s) in {path.name}, {len(changes)} change(s)")
+        return 0
+    problems = ledger.check(entries, cards)
+    for line in problems:
+        print(line)
+    print(f"{len(entries)} id(s) in the ledger, {len(cards)} live card file(s), {len(problems)} offence(s)")
+    return 1 if problems else 0
+
+
+def cmd_retire(args) -> int:
+    """Archive cards' Anki notes, move the files to research/retired/<domain>/, mark the ledger."""
+    from .anki import AnkiConnectError
+    from .restructure import RestructureError, retire
+    try:
+        done = retire(args.root, args.cards, args.reason, call=None if args.no_anki else _anki_client(args.anki_url),
+                      dry_run=args.dry_run)
+    except (RestructureError, AnkiConnectError, ValueError) as exc:
+        _fail(str(exc))
+    print(f"{len(done)} card(s) {'would be ' if args.dry_run else ''}retired")
+    return 0
+
+
+def cmd_move(args) -> int:
+    """Move cards (or readings, drills) between leaves and domains; ids never change."""
+    from .anki import AnkiConnectError
+    from .restructure import RestructureError, move
+    try:
+        done = move(args.root, args.items, args.to, kind=args.kind, anki=args.anki,
+                    call=_anki_client(args.anki_url), dry_run=args.dry_run)
+    except (RestructureError, AnkiConnectError, ValueError) as exc:
+        _fail(str(exc))
+    print(f"{len(done)} {args.kind}(s) {'would be ' if args.dry_run else ''}moved")
+    return 0
+
+
 CROSS_DOMAIN = {
+    "ids": cmd_ids, "retire": cmd_retire, "move": cmd_move,
     "export": cmd_export, "snapshot": cmd_snapshot,
     "ingest": cmd_ingest, "seed": cmd_seed, "triage": cmd_triage,
     "accept": cmd_accept, "digest": cmd_digest, "grow": cmd_grow,
@@ -1182,6 +1231,35 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_snapshot.add_argument("--date", help="YYYY-MM-DD (default: today)")
     p_snapshot.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_ids = _subcommand(
+        "ids",
+        help="the card ledger cards.lock: --update records every live card id, --check (CI) fails when a card "
+             "vanished without being retired or replaced, or two live cards share an id (ADR 0016)",
+    )
+    ids_mode = p_ids.add_mutually_exclusive_group(required=True)
+    ids_mode.add_argument("--update", action="store_true")
+    ids_mode.add_argument("--check", action="store_true")
+    p_retire = _subcommand(
+        "retire",
+        help="retire cards without losing their history: archive their Anki notes (suspend, move to "
+             "📦 其他::归档, tag trellis::retired), move the file to research/retired/<domain>/, mark the ledger",
+    )
+    p_retire.add_argument("cards", nargs="+", metavar="ID_OR_GLOB")
+    p_retire.add_argument("--reason", required=True)
+    p_retire.add_argument("--dry-run", action="store_true")
+    p_retire.add_argument("--no-anki", action="store_true", help="the cards were never pushed: skip Anki")
+    p_retire.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_move = _subcommand(
+        "move",
+        help="move cards (or --kind reading|drill) to another leaf or domain, ids unchanged; --anki re-tags "
+             "their notes and moves them to the target's deck",
+    )
+    p_move.add_argument("items", nargs="+", metavar="ID_OR_GLOB")
+    p_move.add_argument("--to", required=True, metavar="DOMAIN[:NODE]")
+    p_move.add_argument("--kind", choices=("card", "reading", "drill"), default="card")
+    p_move.add_argument("--anki", action="store_true")
+    p_move.add_argument("--dry-run", action="store_true")
+    p_move.add_argument("--anki-url", default="http://127.0.0.1:8765")
     from .kit import cli as kit_cli
     kit_cli.add_parser(sub, parents=[after_command])
 

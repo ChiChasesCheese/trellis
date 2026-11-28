@@ -6,6 +6,7 @@ repo root. Use `uv run python` where the script imports `trellis`, plain `python
 | Script | Checks | Run | Notes |
 |---|---|---|---|
 | `uv run trellis --all validate` | skeletons (order vs `requires`), cards, readings, drills | see left | prints errors; 0 errors is the bar |
+| `uv run trellis ids --check` | the card ledger `cards.lock` (ADR 0016): no card that was live is missing from the vault unless a live card's `replaces:` names it or it was retired; no two live cards share an id; no live card is named by `replaces:` (across all domains) | `uv run trellis ids --check` (`--update` records new cards first) | one offence per line; needs git (reads tracked files only); in CI's cheap job and `just test` |
 | `pytest` (`tests/`) | trellis package | `uv run --with pytest python -m pytest -q` | kit suites run from inside the kit |
 | `scripts/check_wikilinks.py` | dead `[[wikilinks]]` (by note name, path suffix, frontmatter `aliases`) and relative `(x.md)` links; ignores code and `*/clippings/*` | `python3 -B scripts/check_wikilinks.py [vault-subpath ...] \| tail -1` | last line `N dead link(s)`; the bar is 0 |
 | `scripts/plain_style.py` | machine half of `proposals/WRITING_RULES.md`: provenance and process words, third-person narration, mermaid size limits | `python3 scripts/plain_style.py [--outline] <file.md \| cards.json> ...` | `--outline` for LP pages (bullets only); also imported as a library by the gates below |

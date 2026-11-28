@@ -66,9 +66,61 @@ class FakeAnki:
         return True
 
     def _findNotes(self, query):
-        prefix = query.removeprefix("tag:").removesuffix("*")
-        return [n["noteId"] for n in self.notes.values()
-                if any(t.startswith(prefix) for t in n["tags"])]
+        prefix = query.removeprefix("tag:")
+        if prefix.endswith("*"):
+            prefix = prefix.removesuffix("*")
+            return [n["noteId"] for n in self.notes.values() if any(t.startswith(prefix) for t in n["tags"])]
+        return [n["noteId"] for n in self.notes.values()      # Anki's tag:x is x and x::children
+                if any(t == prefix or t.startswith(prefix + "::") for t in n["tags"])]
+
+    # -- what retire, move and delete_notes use ---------------------------------------------
+    def add_note(self, card_id: str, tags=(), deck: str = "Demo", reps: int = 0) -> int:
+        """One note (one card) tagged `id::<card_id>` plus `tags`, as a build and an import leave it."""
+        note_id = len(self.notes) + 1
+        self.notes[f"guid-{card_id}"] = {"noteId": note_id, "tags": [f"id::{card_id}", *tags]}
+        cid = note_id * 10
+        self.cards[cid] = {"cardId": cid, "note": note_id, "deckName": deck, "reps": reps, "lapses": 0,
+                           "interval": 0, "factor": 2500, "type": 2 if reps else 0, "queue": 2 if reps else 0,
+                           "due": note_id, "mod": 0}
+        return note_id
+
+    def note(self, card_id: str) -> dict:
+        return next(n for n in self.notes.values() if f"id::{card_id}" in n["tags"])
+
+    def _createDeck(self, deck):
+        return 1
+
+    def _changeDeck(self, cards, deck):
+        for c in cards:
+            self.cards[c]["deckName"] = deck
+        return True
+
+    def _suspend(self, cards):
+        for c in cards:
+            self.cards[c]["queue"] = -1
+        return True
+
+    def _addTags(self, notes, tags):
+        for n in self.notes.values():
+            if n["noteId"] in notes:
+                n["tags"] += [t for t in tags.split() if t not in n["tags"]]
+        return None
+
+    def _removeTags(self, notes, tags):
+        for n in self.notes.values():
+            if n["noteId"] in notes:
+                n["tags"] = [t for t in n["tags"] if t not in tags.split()]
+        return None
+
+    def _exportPackage(self, deck, path, includeSched=False):
+        Path(path).write_bytes(b"apkg")
+        return True
+
+    def _deleteNotes(self, notes):
+        gone = set(notes)
+        self.notes = {g: n for g, n in self.notes.items() if n["noteId"] not in gone}
+        self.cards = {c: r for c, r in self.cards.items() if r["note"] not in gone}
+        return None
 
     def _notesInfo(self, notes):
         wanted = set(notes)

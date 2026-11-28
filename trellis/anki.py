@@ -337,3 +337,45 @@ def push(
     steps.append("pushed to AnkiWeb")
 
     return {"steps": steps, **moved}
+
+
+class ReviewedNotes(AnkiConnectError):
+    """`delete_notes` refused: a note it was asked to delete has been reviewed (ADR 0016)."""
+
+
+def _safe_name(deck: str) -> str:
+    return "".join(c if c.isalnum() or c in "-_" else "_" for c in deck) or "deck"
+
+
+def delete_notes(notes: list[int], call: Callable = invoke, url: str = DEFAULT_URL, *,
+                 lose_history: bool = False, backup: str | Path | None = None) -> dict:
+    """The only place in Trellis that deletes notes (a test greps for any other `deleteNotes`).
+
+    A note with a review on any of its cards is never deleted unless the caller says `lose_history=True` and names a
+    `backup` directory: each deck the notes sit in is then exported there with its scheduling first, so the history
+    can be imported back. Retiring a reviewed note means `trellis retire`, which archives it instead. Returns
+    {'deleted': n, 'reviewed': n, 'exported': [paths]}."""
+    if not notes:
+        return {"deleted": 0, "reviewed": 0, "exported": []}
+    cards: list[int] = []
+    for start in range(0, len(notes), BATCH):
+        for note in call("notesInfo", url, notes=notes[start:start + BATCH]):
+            cards += note.get("cards") or []
+    rows = []
+    for start in range(0, len(cards), BATCH):
+        rows += call("cardsInfo", url, cards=cards[start:start + BATCH])
+    reviewed = {int(r["note"]) for r in rows if int(r.get("reps") or 0) > 0}
+    exported: list[str] = []
+    if reviewed:
+        if not (lose_history and backup):
+            raise ReviewedNotes(f"{len(reviewed)} of {len(notes)} note(s) have reviews; refusing to delete them "
+                                "(ADR 0016: retire them with `trellis retire`, or pass lose_history=True and a backup)")
+        target = Path(backup)
+        target.mkdir(parents=True, exist_ok=True)
+        for deck in sorted({r["deckName"] for r in rows}):
+            path = target / f"{_safe_name(deck)}.apkg"
+            if not call("exportPackage", url, deck=deck, path=str(path.resolve()), includeSched=True):
+                raise AnkiConnectError(f"could not export {deck!r} to {path}; nothing was deleted")
+            exported.append(str(path))
+    call("deleteNotes", url, notes=list(notes))
+    return {"deleted": len(notes), "reviewed": len(reviewed), "exported": exported}

@@ -29,6 +29,7 @@ jobs:
           python-version: "3.12"
       - run: pip install -e .[dev]
       - run: trellis --all validate
+      - run: trellis ids --check
       - run: pytest -q
       - run: trellis --all build
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

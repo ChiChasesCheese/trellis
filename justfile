@@ -6,9 +6,10 @@ set shell := ["bash", "-euo", "pipefail", "-c"]
 default:
     @just --list
 
-# trellis package: validate every skeleton, run tests/, no dead wikilinks
+# trellis package: validate every skeleton, card ledger intact, run tests/, no dead wikilinks
 test:
     uv run trellis --all validate
+    uv run trellis ids --check
     uv run --with pytest python -m pytest -q
     python3 -B scripts/check_wikilinks.py
 
