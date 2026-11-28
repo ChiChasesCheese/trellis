@@ -34,12 +34,13 @@ DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the 
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
 SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True}
 SITE_SORTS = ("studied", "skeleton")
-DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold changes the sentence
-    "reach": "学过（Reach）：一个节点下被学过至少一次的卡片占全部卡片的比例；卡片自己或以它为答案的测试题复习过，都算学过。",
-    "hold": f"记得牢（Hold）：由复习间隔推算的代理指标，间隔越接近 {MATURE_DAYS} 天越高，近期遗忘会扣分；它不是实测的回忆率。",
-    "weak": f"薄弱：至少 {MIN_SEEN} 张卡有了结论、其中有卡没记住、且 Hold 低于 {WEAK_BELOW:g} 的叶子；按「差多少 × 多少节点依赖它」排序。",
-    "ready": f"可以开始：有卡、一张都还没学、前置节点的 Hold 都不低于 {SEALS_AT:g} 的叶子；没有 Hold 的前置不算学牢。",
-    "sealed": f"封住：至少有一个前置节点已有结论、但 Hold 低于 {SEALS_AT:g} 的叶子，先补前置再学它。",
+DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold changes the sentence; the key names the
+                     # term (a page prints its own label above the text, so the text does not repeat the name)
+    "reach": "一个节点下被学过至少一次的卡片占全部卡片的比例；卡片自己或以它为答案的测试题复习过，都算学过。",
+    "hold": f"由复习间隔推算的代理指标，间隔越接近 {MATURE_DAYS} 天越高，近期遗忘会扣分；它不是实测的回忆率。",
+    "weak": f"至少 {MIN_SEEN} 张卡有了结论、其中有卡没记住、且 Hold 低于 {WEAK_BELOW:g} 的叶子；按「差多少 × 多少节点依赖它」排序。",
+    "ready": f"有卡、一张都还没学、前置节点的 Hold 都不低于 {SEALS_AT:g} 的叶子；没有 Hold 的前置不算学牢。",
+    "sealed": f"至少有一个前置节点已有结论、但 Hold 低于 {SEALS_AT:g} 的叶子，先补前置再学它。",
 }
 FLAG_ORDER = ("weak", "uncovered", "sealed", "settling")
 
