@@ -29,6 +29,17 @@ domains:            # Chi's whitelist of 2026-11-28; nothing else is published
   - ai-industry
   - tech-comm
   - career
+  # and these, also maintained (Chi, 2026-11-28); narrative stays out (personal stories)
+  - kafka
+  - cdn-content
+  - llm-inference
+  - ai-literacy
+  - ai-eng
+  - ml-system-design
+  - test-release
+  - sr-craft
+  - under-the-hood
+  - psych
 
 exclude:            # subtrees that are personal or company prep without a company word in their id
   sysdesign: [s08, fix]           # the TikTok branch; Chi's mock-interview fixes
