@@ -177,6 +177,9 @@ nodes:
       - id: sd.in-a-hurry.patterns.beyond
         title: 拓展 · 常见模式速览
         summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: more.nfr-pillars
+      title: 非功能需求三支柱与负载描述（Reliability / Scalability / Maintainability）
+      summary: 补充：非功能需求三支柱与负载描述（Reliability / Scalability / Maintainability）。
   - id: t.numbers
     title: 估算与必须知道的数字
     summary: 估算与必须知道的数字
@@ -265,6 +268,9 @@ nodes:
     - id: sd.core-concepts.networking-essentials.more
       title: 补充 · 网络基础
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.network-details
+      title: 连接池、TLS 会话恢复与 DNS 记录细节（Connection Pool, TLS Resumption, DNS Records）
+      summary: 补充：连接池、TLS 会话恢复与 DNS 记录细节（Connection Pool, TLS Resumption, DNS Records）。
   - id: t.api
     title: API 设计
     summary: API 设计
@@ -284,6 +290,9 @@ nodes:
     - id: sd.core-concepts.api-design.beyond
       title: 拓展 · API 设计
       summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: more.api-grpc-webhook
+      title: gRPC 流模式与 Webhook 对轮询（gRPC Streaming, Webhooks vs Polling）
+      summary: 补充：gRPC 流模式与 Webhook 对轮询（gRPC Streaming, Webhooks vs Polling）。
   - id: t.data-modeling
     title: 数据建模
     summary: 数据建模
@@ -312,6 +321,9 @@ nodes:
     - id: sd.core-concepts.data-modeling.more
       title: 补充 · 数据建模
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.doc-vs-kv
+      title: 文档与键值的取舍、状态词汇冲突（Locality Cost, Vocabulary Collision）
+      summary: 补充：文档与键值的取舍、状态词汇冲突（Locality Cost, Vocabulary Collision）。
   - id: t.indexing
     title: 数据库索引
     summary: 数据库索引
@@ -334,6 +346,9 @@ nodes:
     - id: sd.core-concepts.db-indexing.more
       title: 补充 · 数据库索引
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.storage-engine-internals
+      title: 存储引擎的写前日志、放大三角与 SSTable 有序性（WAL, Amplification, SSTable）
+      summary: 补充：存储引擎的写前日志、放大三角与 SSTable 有序性（WAL, Amplification, SSTable）。
   - id: t.caching
     title: 缓存
     summary: 缓存
@@ -414,6 +429,9 @@ nodes:
     - id: sd.core-concepts.sharding.more
       title: 补充 · 分片（Sharding）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.skew-types
+      title: 数据倾斜与访问倾斜（Data Skew vs Access Skew）
+      summary: 补充：数据倾斜与访问倾斜（Data Skew vs Access Skew）。
   - id: t.consistent-hashing
     title: 一致性哈希
     summary: 一致性哈希
@@ -471,6 +489,15 @@ nodes:
     - id: more.replication
       title: 复制（Replication）
       summary: 补充：复制（Replication）。
+    - id: more.replication-lag-anomalies
+      title: 复制延迟的读异常与新从库搭建（Replication Lag Anomalies, Follower Bootstrap）
+      summary: 补充：复制延迟的读异常与新从库搭建（Replication Lag Anomalies, Follower Bootstrap）。
+    - id: more.consistency-ladder
+      title: 一致性阶梯与 CAP 证明思路（Consistency Ladder, CAP Proof）
+      summary: 补充：一致性阶梯与 CAP 证明思路（Consistency Ladder, CAP Proof）。
+    - id: more.multi-leader-topologies
+      title: 多主复制的拓扑与适用场景（Multi-Leader Topologies）
+      summary: 补充：多主复制的拓扑与适用场景（Multi-Leader Topologies）。
   - id: t.clocks
     title: 时钟、顺序与故障检测
     summary: 时钟、顺序与故障检测
@@ -478,6 +505,9 @@ nodes:
     - id: more.clocks
       title: 时钟、顺序与故障检测
       summary: 补充：时钟、顺序与故障检测。
+    - id: more.failure-detection-pauses
+      title: 超时证明不了死亡：网络排队与进程停顿（Failure Detection, Process Pauses）
+      summary: 补充：超时证明不了死亡：网络排队与进程停顿（Failure Detection, Process Pauses）。
   - id: t.dlock
     title: 分布式锁
     summary: 分布式锁
@@ -561,6 +591,9 @@ nodes:
     - id: b.protect.ha-redundancy
       title: 高可用架构：冗余、容灾、多活与故障转移（RTO/RPO）
       summary: 高可用架构：冗余、故障转移、同城/异地多活与 RTO、RPO。
+    - id: more.sli-symptom-alerts
+      title: 比率型 SLI 与症状告警（Ratio SLI, Symptom Alerts）
+      summary: 补充：比率型 SLI 与症状告警（Ratio SLI, Symptom Alerts）。
   - id: t.observability
     title: 可观测性
     summary: 可观测性
@@ -608,6 +641,9 @@ nodes:
     - id: more.analytics
       title: 分析型系统：OLAP、数仓与批处理
       summary: 补充：分析型系统：OLAP、数仓与批处理。
+    - id: more.batch-join-vectorized
+      title: 批处理 join 策略与向量化执行（Join Strategies, Vectorized Execution）
+      summary: 补充：批处理 join 策略与向量化执行（Join Strategies, Vectorized Execution）。
   - id: t.infra
     title: 平台基础设施：容器、服务网格、发布
     summary: 平台基础设施：容器、服务网格、发布
@@ -751,6 +787,9 @@ nodes:
     - id: sd.patterns.multi-step-processes.more
       title: 补充 · 多步骤流程
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.outbox-ops-2pc
+      title: Outbox 运维与 Spanner 式两阶段提交（Outbox Ops, Spanner-Style 2PC）
+      summary: 补充：Outbox 运维与 Spanner 式两阶段提交（Outbox Ops, Spanner-Style 2PC）。
   - id: t.scaling-reads
     title: 扩展读
     summary: 扩展读
@@ -814,6 +853,9 @@ nodes:
     - id: sd.patterns.large-blobs.more
       title: 补充 · 大文件（Blob）处理
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.object-vs-file
+      title: 对象存储与文件系统、存算分离（Object vs File, Storage-Compute Separation）
+      summary: 补充：对象存储与文件系统、存算分离（Object vs File, Storage-Compute Separation）。
   - id: t.long-tasks
     title: 长时间任务与定时
     summary: 长时间任务与定时
@@ -991,6 +1033,9 @@ nodes:
     - id: sd.deep-dives.kafka.more
       title: 补充 · Kafka
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.queue-vs-log
+      title: 队列还是日志、何时不该异步（Queue vs Log, When Not to Go Async）
+      summary: 补充：队列还是日志、何时不该异步（Queue vs Log, When Not to Go Async）。
   - id: t.rdbms
     title: 关系数据库：MySQL 与 PostgreSQL
     summary: 关系数据库：MySQL 与 PostgreSQL
@@ -1072,6 +1117,9 @@ nodes:
     - id: sd.deep-dives.postgres.more
       title: 补充 · PostgreSQL
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.online-migration-ladder
+      title: 零停机在线迁移与单库扩展梯子（Online Migration, Scaling Ladder）
+      summary: 补充：零停机在线迁移与单库扩展梯子（Online Migration, Scaling Ladder）。
   - id: t.es
     title: Elasticsearch
     summary: Elasticsearch
@@ -1163,6 +1211,9 @@ nodes:
     - id: sd.deep-dives.zookeeper.more
       title: 补充 · ZooKeeper
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-lock-service
+      title: ZooKeeper 与共识：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：ZooKeeper 与共识：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: t.temporal
     title: Temporal
     summary: Temporal
@@ -1416,6 +1467,9 @@ nodes:
     - id: sd.problem-breakdowns.ticketmaster.beyond
       title: 拓展 · 票务预订（Ticketmaster）
       summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: more.fu-ticketmaster
+      title: 票务预订：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：票务预订：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.news-feed
     title: 信息流（News Feed）
     summary: 信息流（News Feed）
@@ -1453,6 +1507,9 @@ nodes:
     - id: sd.problem-breakdowns.fb-news-feed.more
       title: 补充 · Facebook 信息流
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-news-feed
+      title: 信息流：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：信息流：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.chat
     title: 即时通讯（WhatsApp）
     summary: 即时通讯（WhatsApp）
@@ -1487,6 +1544,9 @@ nodes:
     - id: sd.problem-breakdowns.whatsapp.more
       title: 补充 · 即时通讯（WhatsApp）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-chat
+      title: 即时通讯：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：即时通讯：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.rate-limiter
     title: 分布式限流器
     summary: 分布式限流器
@@ -1535,6 +1595,9 @@ nodes:
     - id: sd.problem-breakdowns.distributed-rate-limiter.more
       title: 补充 · 分布式限流器
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-rate-limiter
+      title: 分布式限流器：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：分布式限流器：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.top-k
     title: Top-K 热门榜
     summary: Top-K 热门榜
@@ -1605,6 +1668,9 @@ nodes:
     - id: sd.problem-breakdowns.payment-system.beyond
       title: 拓展 · 支付系统（Stripe）
       summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: more.fu-payment
+      title: 支付系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：支付系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.uber
     title: 网约车（Uber）
     summary: 网约车（Uber）
@@ -1627,6 +1693,9 @@ nodes:
     - id: sd.problem-breakdowns.uber.mock
       title: 模拟面试 · 网约车（Uber）
       summary: 按面试的真实进程一问一答：每一步说什么、白板画到哪。
+    - id: more.fu-uber
+      title: 网约车：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：网约车：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.live-comments
     title: 直播评论
     summary: 直播评论
@@ -1676,6 +1745,9 @@ nodes:
     - id: sd.problem-breakdowns.flash-sale.more
       title: 补充 · 秒杀系统
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-flash-sale
+      title: 秒杀系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：秒杀系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.youtube
     title: 视频平台（YouTube）
     summary: 视频平台（YouTube）
@@ -1701,6 +1773,9 @@ nodes:
     - id: sd.problem-breakdowns.youtube.more
       title: 补充 · 视频平台（YouTube）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-youtube
+      title: 视频平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：视频平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.ad-click
     title: 广告点击聚合
     summary: 广告点击聚合
@@ -1758,6 +1833,9 @@ nodes:
     - id: sd.problem-breakdowns.job-scheduler.beyond
       title: 拓展 · 分布式任务调度（Airflow）
       summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: more.fu-job-scheduler
+      title: 分布式任务调度：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：分布式任务调度：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.notification
     title: 通知系统
     summary: 通知系统
@@ -1791,6 +1869,9 @@ nodes:
     - id: sd.problem-breakdowns.notification-system.more
       title: 补充 · 通知系统
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-notification
+      title: 通知系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：通知系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.web-crawler
     title: 网络爬虫
     summary: 网络爬虫
@@ -1835,6 +1916,9 @@ nodes:
     - id: sd.problem-breakdowns.web-crawler.more
       title: 补充 · 网络爬虫
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-web-crawler
+      title: 网络爬虫：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：网络爬虫：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.metrics
     title: 指标监控与聚合
     summary: 指标监控与聚合
@@ -1982,6 +2066,9 @@ nodes:
     - id: sd.problem-breakdowns.leetcode.more
       title: 补充 · 在线判题平台（LeetCode）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-online-judge
+      title: 在线判题：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：在线判题：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.chess
     title: 在线国际象棋
     summary: 在线国际象棋
@@ -2046,6 +2133,9 @@ nodes:
     - id: sd.problem-breakdowns.chatgpt.more
       title: 补充 · ChatGPT
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-chatgpt
+      title: ChatGPT：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：ChatGPT：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.leaderboard
     title: 游戏排行榜
     summary: 游戏排行榜
@@ -2187,6 +2277,9 @@ nodes:
     - id: sd.problem-breakdowns.fb-post-search.more
       title: 补充 · Facebook 帖子搜索
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-post-search
+      title: 帖子搜索：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：帖子搜索：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.yelp
     title: 商户点评（Yelp）
     summary: 商户点评（Yelp）
@@ -2206,6 +2299,9 @@ nodes:
     - id: sd.problem-breakdowns.yelp.more
       title: 补充 · 商户点评（Yelp）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-yelp
+      title: 商户点评：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：商户点评：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.instagram
     title: 图片分享（Instagram）
     summary: 图片分享（Instagram）
@@ -2266,6 +2362,9 @@ nodes:
     - id: sd.problem-breakdowns.distributed-cache.more
       title: 补充 · 分布式缓存（Redis）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-distributed-cache
+      title: 分布式缓存：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：分布式缓存：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.online-auction
     title: 在线拍卖（eBay）
     summary: 在线拍卖（eBay）
@@ -2288,6 +2387,9 @@ nodes:
     - id: sd.problem-breakdowns.online-auction.beyond
       title: 拓展 · 在线拍卖（eBay）
       summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: more.fu-auction
+      title: 在线拍卖：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：在线拍卖：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.camelcamelcamel
     title: 价格追踪
     summary: 价格追踪
@@ -2599,6 +2701,9 @@ nodes:
     - id: qb.sd.nearby-restaurants-app.more
       title: 补充 · 外卖平台（Uber Eats）
       summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: more.fu-food-delivery
+      title: 外卖平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：外卖平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.delayed-payment-scheduler
     title: 延迟支付调度服务
     summary: 延迟支付调度服务
@@ -2655,6 +2760,9 @@ nodes:
     - id: more.pastebin
       title: 文本分享（Pastebin）
       summary: 补充：文本分享（Pastebin）。
+    - id: more.fu-pastebin
+      title: 文本分享：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：文本分享：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.object-storage
     title: 对象存储（S3）
     summary: 对象存储（S3）
@@ -2662,6 +2770,9 @@ nodes:
     - id: more.object-storage
       title: 对象存储（S3）
       summary: 补充：对象存储（S3）。
+    - id: more.fu-object-storage
+      title: 对象存储：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：对象存储：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.auth-service
     title: 认证与身份服务
     summary: 认证与身份服务
@@ -2676,6 +2787,9 @@ nodes:
     - id: more.reddit
       title: 论坛与楼中楼评论（Reddit）
       summary: 补充：论坛与楼中楼评论（Reddit）。
+    - id: more.fu-reddit
+      title: 论坛与楼中楼评论：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：论坛与楼中楼评论：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.social-graph
     title: 社交图谱与好友搜索
     summary: 社交图谱与好友搜索
@@ -2711,6 +2825,9 @@ nodes:
     - id: more.calendar
       title: 日历与排期（Google Calendar）
       summary: 补充：日历与排期（Google Calendar）。
+    - id: more.fu-calendar
+      title: 日历与排期：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：日历与排期：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.e-commerce
     title: 电商平台（Amazon）
     summary: 电商平台（Amazon）
@@ -2718,6 +2835,9 @@ nodes:
     - id: more.e-commerce
       title: 电商平台（Amazon）
       summary: 补充：电商平台（Amazon）。
+    - id: more.fu-e-commerce
+      title: 电商平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+      summary: 补充：电商平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
   - id: q.error-tracking
     title: 错误追踪与异常聚合（Bugsnag、Sentry）
     summary: 错误追踪与异常聚合（Bugsnag、Sentry）
@@ -4503,6 +4623,9 @@ nodes:
       - id: b.agent.llm-basics
         title: LLM 运行机制：Token、上下文窗口、采样参数与幻觉
         summary: Token、上下文窗口、Temperature/Top-P、幻觉与 Lost in the Middle。
+    - id: more.rag-grounding
+      title: RAG 双管道与引用溯源（RAG Pipelines, Grounding）
+      summary: 补充：RAG 双管道与引用溯源（RAG Pipelines, Grounding）。
   - id: t.ai-systems
     title: AI 系统设计补充
     summary: AI 系统设计补充
@@ -4510,3 +4633,6 @@ nodes:
     - id: more.ai-systems
       title: AI 系统：LLM、RAG、推理服务、评测
       summary: 补充：AI 系统：LLM、RAG、推理服务、评测。
+    - id: more.llm-evals-tracing
+      title: LLM 评测集与管道追踪（Eval Sets, Pipeline Tracing）
+      summary: 补充：LLM 评测集与管道追踪（Eval Sets, Pipeline Tracing）。

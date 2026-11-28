@@ -1,5 +1,5 @@
 ---
-nodes: [infra.delivery, storage.encoding]
+nodes: [t.infra, t.encoding]
 url: https://aws.amazon.com/builders-library/ensuring-rollback-safety-during-deployments/
 tags: [amazon]
 ---

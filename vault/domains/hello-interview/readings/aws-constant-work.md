@@ -1,5 +1,5 @@
 ---
-nodes: [reliability.resilience.containment, reliability.availability]
+nodes: [t.reliability]
 url: https://aws.amazon.com/builders-library/reliability-and-constant-work/
 tags: [amazon]
 ---

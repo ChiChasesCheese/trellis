@@ -1,5 +1,5 @@
 ---
-nodes: [reliability.resilience.containment, traffic.load-balancing]
+nodes: [t.reliability, t.network]
 url: https://aws.amazon.com/builders-library/workload-isolation-using-shuffle-sharding/
 tags: [amazon]
 ---

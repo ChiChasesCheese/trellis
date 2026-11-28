@@ -1,5 +1,5 @@
 ---
-nodes: [async.queues]
+nodes: [t.kafka]
 url: https://aws.amazon.com/builders-library/avoiding-insurmountable-queue-backlogs/
 tags: [canonical, amazon]
 ---

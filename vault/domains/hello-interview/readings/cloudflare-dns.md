@@ -1,5 +1,5 @@
 ---
-nodes: [networking.dns]
+nodes: [t.network]
 url: https://www.cloudflare.com/learning/dns/what-is-dns/
 tags: [intro, reference]
 ---

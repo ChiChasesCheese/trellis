@@ -1,7 +1,5 @@
 ---
-nodes:
-- networking.cdn
-- caching.placement
+nodes: [t.network]
 url: https://developers.cloudflare.com/cache/
 tags:
 - reference
@@ -17,7 +15,7 @@ override hierarchies, tiered caching, and purge mechanics at a real edge.
 - Tiered/hierarchical caching to protect origins from regional misses.
 - Purge-by-tag vs purge-by-URL, and their propagation costs.
 
-Related cards: [[networking-cdn-cache-key]], [[networking-push-vs-pull-cdn]]
+Related cards: [[hi-sdx-cdn-cache-key]], [[hi-sdx-cdn-cold-edge-shield]]
 
 %% trellis:begin %%
 ## Source

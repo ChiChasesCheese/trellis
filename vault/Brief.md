@@ -1,15 +1,15 @@
 %% trellis:begin %%
 # 简报
 
-**先做** [[foundations.method|Interview Method]]：握持 48%。
+**先做** Interview Method：握持 48%。
 → 读 [[hello-interview-in-a-hurry|System Design in a Hurry (Hello Interview)]]
 
 ## 在滑落
 
 | 域 | 话题 | 握持 | 压着 |
 |---|---|---|---|
-| System Design | [[foundations.method|Interview Method]] | `█████░░░░░` 48% | 0 |
-| System Design | [[foundations.numbers|Latency Numbers]] | `█████░░░░░` 54% | 0 |
+| System Design | Interview Method | `█████░░░░░` 48% | 0 |
+| System Design | Latency Numbers | `█████░░░░░` 54% | 0 |
 
 *滑落的话题需要第二条路进去：`trellis grow --next` 会从没握住的卡出发写新卡。*
 

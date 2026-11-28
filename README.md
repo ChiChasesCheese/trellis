@@ -33,8 +33,8 @@ question/solution pair per problem beside them; the raw research behind it
 the flow under [Digesting a corpus](#digesting-a-corpus): ingest the epub,
 seed the skeleton from its outline, triage 140 sections onto 66 leaves, write
 cards leaf by leaf from the text, and read back what the book never reached.
-**System Design** — a 100-node map
-(465 cards, 81 readings) structured against DDIA 2nd edition and spanning the interview canon
+**System Design** — one merged, topic-ordered deck (`sysdesign`: Hello Interview, 八股 and payments), with the
+DDIA-2nd-edition material of the former `system-design` domain folded in as `more.*` leaves, spanning the interview canon
 plus what the 2017-era resources miss: consensus, CRDTs, encoding and schema
 evolution, delivery semantics, idempotency/outbox/saga/ledger, OLAP and
 lakehouse, SLOs, multi-region, AI serving. **Low-Level Design** — a 33-node map
@@ -172,7 +172,7 @@ the four steps in the order that makes them safe, against desktop Anki with the
 [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on:
 
 ```bash
-trellis --domain system-design anki-push --lang zh
+trellis --domain sysdesign anki-push --lang zh
 #   built 391 notes in 71 decks
 #   pulled from AnkiWeb        <- the phone's reviews land first
 #   imported system-design.zh.apkg
@@ -630,7 +630,7 @@ passed through the scaffold prompt that asks for atomicity.
 
 ## Adding a domain
 
-Drop `skeleton/<domain>.yaml` (same shape as `system-design.yaml`), set `vault:` to
+Drop `skeleton/<domain>.yaml` (same shape as `kafka.yaml`), set `vault:` to
 the folder its content lives in — `domains/<subject>` for a subject,
 `interviews/rounds/<round>` for an interview round, `interviews/companies/<co>/deck`
 for a company deck (ADR 0008; the slug itself when omitted) — put content under

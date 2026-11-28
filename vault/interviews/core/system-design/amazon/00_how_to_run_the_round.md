@@ -55,7 +55,7 @@
 2^10 = 1,024 ≈ 10^3 (KB)      2^20 ≈ 10^6 (MB)      2^30 ≈ 10^9 (GB)      2^40 ≈ 10^12 (TB)
 1 天 = 86,400 秒 ≈ 10^5 秒     1 年 ≈ 3×10^7 秒        1 个月 ≈ 2.5×10^6 秒
 ```
-**② 延迟数量级**（见 [[latency-numbers]]、[[foundations-latency-memory-ssd-disk]]）：内存访问 ~100 ns；同机房往返 ~0.5 ms；SSD 随机读 ~0.1 ms；机械盘寻道 ~10 ms；跨区域往返 ~50–150 ms。
+**② 延迟数量级**（见 [[latency-numbers]]、[[hi-c-sd-numbers-to-know-b01-latency-ladder]]）：内存访问 ~100 ns；同机房往返 ~0.5 ms；SSD 随机读 ~0.1 ms；机械盘寻道 ~10 ms；跨区域往返 ~50–150 ms。
 **③ 单机吞吐量级**（经验值）：一台普通服务器每秒可处理 ~1 万–10 万次内存内简单请求；带落盘的 KV 约 ~1 万–5 万次写；SSD 顺序写 ~几百 MB/s；万兆网卡 ~1 GB/s。
 **④ 公开的 AWS 数字**（拿来对照"我估的合理吗"）：
 - S3：每个前缀至少 3,500 写 / 5,500 读每秒；前缀数无限；小对象首字节延迟约 100–200 ms。
@@ -82,7 +82,7 @@
 
 **例 B：存储。** 每天 1 亿条新记录、每条 1 KB、保留 1 年：
 - 原始 = 10^8 × 1 KB × 365 ≈ **36.5 TB**；3 副本 ≈ **110 TB**；再加索引与放大（+50%）≈ 165 TB。
-- 结论接回设计：单机 SSD 几十 TB 上限 → 要分片；110 TB ÷ 每节点 8 TB ≈ 14 个节点，只是**存储下限**，QPS 往往才是约束（参考：[[problems-key-value-store-qps-bound-not-storage-bound]]）。
+- 结论接回设计：单机 SSD 几十 TB 上限 → 要分片；110 TB ÷ 每节点 8 TB ≈ 14 个节点，只是**存储下限**，QPS 往往才是约束（参考：[[hi-sdx-kv-qps-sizing]]）。
 
 **例 C：指标摄取。** 100 万台主机 × 每台 100 个时间序列，每 10 秒上报一次：
 - 数据点速率 = 10^6 × 100 ÷ 10 = **1,000 万点/秒**。
@@ -91,8 +91,8 @@
 
 ### 3.4 估算的"收尾句"
 每次估完都说一句**设计结论**：
-"峰值写 3.5 万 QPS，3 副本后落盘 10 万+ IOPS，单分区上限约 1 万→至少 ~12 个分区，取 64 个留 5 倍余量，因为分区数是单向门（[[distributed-shard-key-one-way-door]]）。"
-- 读 [[foundations-dau-to-qps]]、[[foundations-storage-estimate-method]]、[[foundations-littles-law]]、[[foundations-when-estimates-change-design]]。
+"峰值写 3.5 万 QPS，3 副本后落盘 10 万+ IOPS，单分区上限约 1 万→至少 ~12 个分区，取 64 个留 5 倍余量，因为分区数是单向门（[[hi-sdx-ch-rebalance-strategies]]）。"
+- 读 [[hi-c-sd-numbers-to-know-b02-py-estimator]]、[[hi-c-sd-numbers-to-know-x01-chat-estimate]]、[[hi-c-sd-numbers-to-know-b03-little-law]]、[[hi-sdx-num-estimates-flip-design]]。
 
 ---
 
@@ -102,14 +102,14 @@
 1. **每个有副作用的 API 都要幂等**：创建类 API 带 **client token（幂等令牌）**，同一令牌重试只生效一次。有副作用的 API 除非提供幂等，否则不能安全重试；典型例子是 EC2 `RunInstances` 的 client token。
 2. **控制面 API 与数据面 API 分开**：控制面（创建/删除/修改资源）调用频率低、要强一致、要审计；数据面（读写数据）调用频率高、要低延迟、要弹性扩缩。
    两者的限流策略也不同：数据面按租户限速并弹性扩容，控制面靠批量 API 和配额压低调用量。
-3. **分页**用不透明的 `NextToken`/cursor，不用 offset（[[networking-cursor-vs-offset-pagination]]）。
+3. **分页**用不透明的 `NextToken`/cursor，不用 offset（[[hi-c-sd-api-design-b01-keyset]]）。
 4. **每租户限流与配额**写进 API 契约（返回 429/`ThrottlingException`、`Retry-After`）。
-5. **错误要可重试性分类**（[[reliability-retryable-errors]]）：4xx 一般不重试，5xx/节流可重试。
-6. **版本与兼容**：新增字段只增不删（[[architecture-api-versioning-strategies]]）。
+5. **错误要可重试性分类**（[[bagu-retry-1-what-to-retry]]）：4xx 一般不重试，5xx/节流可重试。
+6. **版本与兼容**：新增字段只增不删（[[hi-sdx-arch-api-evolution]]）。
 
 **数据模型三问：**
-- 分区键是什么？最大的租户/热点 key 会不会压垮单分区？（[[distributed-data-skew-vs-access-skew]]）
-- 哪些访问模式要二级索引？同步还是异步？（[[distributed-secondary-index-partitioning]]）
+- 分区键是什么？最大的租户/热点 key 会不会压垮单分区？（[[hi-sdx-skew-data-vs-access]]）
+- 哪些访问模式要二级索引？同步还是异步？（[[hi-sdx-shard-index-write-amp]]）
 - 元数据（谁在哪个分区）存哪、怎么缓存、冷启动会不会引发缓存雪崩？
   DynamoDB 的教训：路由元数据缓存命中率 ~99.75%，但路由器冷启动时元数据服务流量会飙升 75%，因此造了 MemDS 内存分布式存储以消除"双峰行为"。
 
@@ -135,7 +135,7 @@ graph TD
 - 控制面：低频、强一致、可以慢。数据面：高频、低延迟、弹性，并且要**静态稳定**（控制面挂了照样跑）。
 - **静态稳定（static stability）**：数据面不依赖控制面才能继续服务。以 EC2 为例：控制面是"做变更的机器"，数据面是"每次请求用到的机器"，故障时让数据面继续用已有状态工作。
   DynamoDB 的例子：请求路由器缓存 IAM / KMS 的认证结果，异步刷新；这两个依赖挂了，缓存里的结果在一段时间内仍可用。
-- **常量工作（constant work）**：控制面向数据面下发状态时，**不按变化量触发，而是每隔几秒推送固定大小的完整状态表**（Route 53 的做法），使工作量不随负载或故障规模变化（卡 [[reliability-constant-work]]；阅读 [[aws-constant-work]]）。
+- **常量工作（constant work）**：控制面向数据面下发状态时，**不按变化量触发，而是每隔几秒推送固定大小的完整状态表**（Route 53 的做法），使工作量不随负载或故障规模变化（卡 [[hi-sdx-rel-constant-work]]；阅读 [[aws-constant-work]]）。
 - **事件驱动 + 工作流**：长任务（创建数据库、备份、迁移）用持久化的状态机/工作流，每一步幂等、可重入、可补偿（Saga）。
 
 **画图小抄**：先画一条"请求主路径"（粗线）→ 再补存储 → 再补异步旁路（流、索引、备份）→ 最后补横切关注点（认证、限流、监控）。
@@ -148,12 +148,12 @@ graph TD
 
 | 轴 | 典型问法 | 你的回答骨架 | 复习 |
 |---|---|---|---|
-| 数据分布 | 热 key / 倾斜怎么办？分区怎么扩？ | 检测 → 隔离 → 拆分（按消耗而非中点）→ 代价 | [[distributed-hot-key]] [[distributed-rebalancing-strategy-choice]] |
-| 一致性与复制 | 副本如何同步？故障切换怎么做？ | 谁是 leader、quorum 多大、租约多久、切换时序 | [[distributed-failover-mechanics]] [[distributed-raft-guarantees]] |
-| 正确性 | 重复/丢失/乱序？ | 幂等键 + 版本号 + 对账；说清 exactly-once 的边界 | [[correctness-idempotency-key-design]] [[correctness-reconciliation]] |
-| 多租户公平 | 一个大租户拖垮大家？ | 配额 + 令牌桶 + shuffle sharding + 隔离池 | [[traffic-token-bucket-vs-sliding-window]] [[reliability-shuffle-sharding-mechanism]] |
-| 数据生命周期 | 备份、保留、删除、合规？ | 快照 + 日志 + 校验 + 过期；删除也是写 | [[storage-tombstone-deletes]] |
-| 成本与效率 | 怎么降成本？ | 冷热分层、压缩、列存、合并小文件；Amazon 的 Frugality | [[storage-s3-numbers]] |
+| 数据分布 | 热 key / 倾斜怎么办？分区怎么扩？ | 检测 → 隔离 → 拆分（按消耗而非中点）→ 代价 | [[hi-sdx-shard-salting-read-cost]] [[hi-sdx-ch-rebalance-strategies]] |
+| 一致性与复制 | 副本如何同步？故障切换怎么做？ | 谁是 leader、quorum 多大、租约多久、切换时序 | [[hi-sdx-repl-failover-hazards]] [[hi-sdx-zk-raft-guarantees]] |
+| 正确性 | 重复/丢失/乱序？ | 幂等键 + 版本号 + 对账；说清 exactly-once 的边界 | [[bagu-payment-idempotency-1-key-contract]] [[hi-x-append-only-ledger-2-compare]] |
+| 多租户公平 | 一个大租户拖垮大家？ | 配额 + 令牌桶 + shuffle sharding + 隔离池 | [[bagu-rate-limit-algorithms-1-four-algorithms]] [[hi-sdx-rel-shuffle-sharding]] |
+| 数据生命周期 | 备份、保留、删除、合规？ | 快照 + 日志 + 校验 + 过期；删除也是写 | [[hi-sd-data-modeling-8-sharding-key]] |
+| 成本与效率 | 怎么降成本？ | 冷热分层、压缩、列存、合并小文件；Amazon 的 Frugality | [[hi-sdx-obj-vs-filesystem]] |
 
 ### 6.2 故障：逐层追问的模板（"X 挂了怎么办"）
 
@@ -172,11 +172,11 @@ graph TD
 - **持续校验**：DynamoDB 的 scrub 进程核对三副本一致，并与由归档 WAL 离线重建的副本对比；结论是：对静态数据做持续校验是最可靠的方法。
 - **避免 fallback**：fallback 路径极少被执行，因此是最不可信的代码（[[aws-avoiding-fallback]]）。
 - **队列积压**：见 §7.4 与 [[aws-queue-backlogs]]。
-- **重试风暴**：[[aws-timeouts-retries-jitter]]；卡 [[reliability-retry-storm]]。
+- **重试风暴**：[[aws-timeouts-retries-jitter]]；卡 [[bagu-retry-3-why-not-unlimited]]。
 
 ### 6.3 瓶颈：先找"第一个会坏的东西"
 按顺序检查：单分区/单 key 热度 → 元数据服务 → 协调服务（锁/选主）→ 网络带宽（跨 AZ）→ 磁盘写放大 → 下游依赖限流。
-然后说："10 倍规模时第一个断的是 X，我会用 Y 解决，代价是 Z。"（[[foundations-when-estimates-change-design]]）
+然后说："10 倍规模时第一个断的是 X，我会用 Y 解决，代价是 Z。"（[[hi-sdx-num-estimates-flip-design]]）
 
 ---
 
@@ -205,7 +205,7 @@ graph TD
 - Shuffle sharding：**每个客户分到 8 个 worker 中的 2 个**，8 选 2 共 **28** 种组合 → 一个坏客户的"影响面"约 1/28，比普通分片好 **7 倍**。
 - Route 53：**2048 个虚拟名字服务器**，每个域名分配其中 **4 个** → 约 **7300 亿**种组合；甚至可以保证任何两个域名之间共享的虚拟服务器不超过 2 个。
 - 前提：客户端要会**在自己的 shard 成员间重试**，否则隔离没价值。
-- 适用：队列、负载均衡、多租户控制面、数据库连接池。卡：[[reliability-shuffle-sharding-mechanism]]、[[reliability-shuffle-sharding-blast-radius]]；阅读：[[aws-shuffle-sharding]]。
+- 适用：队列、负载均衡、多租户控制面、数据库连接池。卡：[[hi-sdx-rel-shuffle-sharding]]、[[hi-sdx-rel-shuffle-sharding]]；阅读：[[aws-shuffle-sharding]]。
 
 ### 7.4 过载与公平：load shedding / quotas / backlog
 - **负载脱落（load shedding）**：服务接近过载时**早早拒绝多余请求**，让已接受的请求保持低延迟；"系统因此更可用"。
@@ -222,9 +222,9 @@ graph TD
 - **不要让缓存隐藏本该做的工作**：系统始终要按"没有缓存也扛得住"来配置容量，才能应对意外。
 
 ### 7.6 你要能说出口的"运维五件套"
-1. **指标**：RED（请求率、错误率、耗时）+ USE（利用率、饱和度、错误）；看分位（p99/p99.9），不看平均（[[reliability-red-vs-use]]、[[reliability-percentiles-over-averages]]）。
-2. **告警**：症状告警优先（客户看得到的），原因告警辅助（[[reliability-symptom-vs-cause-alerts]]）；与 SLO/burn rate 挂钩（[[reliability-burn-rate-alerting]]）。
-3. **发布**：one-box → 波次 → bake → 自动回滚；回滚安全（[[infra-rollback-safety]]）。
+1. **指标**：RED（请求率、错误率、耗时）+ USE（利用率、饱和度、错误）；看分位（p99/p99.9），不看平均（[[hi-sdx-ob-red-use]]、[[hi-sdx-slo-ratio-sli]]）。
+2. **告警**：症状告警优先（客户看得到的），原因告警辅助（[[hi-sdx-slo-symptom-vs-cause-alerts]]）；与 SLO/burn rate 挂钩（[[hi-sdx-rel-burn-rate]]）。
+3. **发布**：one-box → 波次 → bake → 自动回滚；回滚安全（[[hi-sdx-infra-rollback-safe]]）。
 4. **容量**：提前留 AZ 冗余（静态稳定），而不是故障后再扩容。
 5. **on-call 与复盘**：值班手册（runbook）、一键回滚、事后复盘（COE：Correction of Error，Amazon 的复盘机制，重大事件后用来找根因并防止复发）。
 
@@ -320,8 +320,8 @@ graph TD
 ## 延伸阅读
 
 - 入口：[[sd-index]]、[[00_ddia_refresh]]
-- 方法论：[[foundations.method]]、[[foundations-driving-the-40-minutes]]、[[foundations-interview-opening-moves]]、[[foundations-clarifying-questions-worth-asking]]、[[hello-interview-in-a-hurry]]
-- 估算：[[latency-numbers]]、[[foundations-dau-to-qps]]、[[foundations-storage-estimate-method]]、[[foundations-littles-law]]
+- 方法论：Interview Method、[[hi-c-sd-delivery-x01-time-slip]]、[[hi-c-sd-delivery-n04-estimation]]、[[hi-c-sd-delivery-n04-estimation]]、[[hello-interview-in-a-hurry]]
+- 估算：[[latency-numbers]]、[[hi-c-sd-numbers-to-know-b02-py-estimator]]、[[hi-c-sd-numbers-to-know-x01-chat-estimate]]、[[hi-c-sd-numbers-to-know-b03-little-law]]
 - 运维文章（AWS Builders' Library 与 Well-Architected）：
   - Automating safe, hands-off deployments：https://aws.amazon.com/builders-library/automating-safe-hands-off-deployments/
   - Static stability using Availability Zones：https://aws.amazon.com/builders-library/static-stability-using-availability-zones/

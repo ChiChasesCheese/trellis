@@ -1,8 +1,8 @@
 # Task — data-intensive system design + LLD layer (senior bar)
 
 Read `AGENT_RULES.md` (especially "Bar: senior") and, when it exists, `catalog/raw/forums.md` (design prompts reported for AWS).
-Reuse before writing: the system-design domain `vault/domains/system-design/` (DDIA-2-structured map, cards, readings,
-47-problem bank in `drills/problems/`) and the LLD bank `vault/domains/low-level-design/problems/` (45 problems incl.
+Reuse before writing: the former system-design domain, now folded into 系统设计 (readings, 49-problem bank and drills in
+`vault/domains/hello-interview/{readings,drills}/problems/`; per-card outcome in `research/domains/system-design/MIGRATION.md`) and the LLD bank `vault/domains/low-level-design/problems/` (45 problems incl.
 `design-amazon-locker.md`, `design-in-memory-file-system.md`, `design-parking-lot.md`). Link them; never copy them.
 
 You own `sd/` and `lld/` in the Amazon kit.

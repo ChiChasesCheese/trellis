@@ -28,8 +28,8 @@
 - 需求要点：离线阅读；多设备同步阅读进度、书签、批注；书库购买/下载；设备 ID；弱网。
 - 数据模型：按用户分区的变更日志 `Change(user_id, seq, device_id, op_id, type, payload, client_ts)`；阅读进度是"每本书一条当前值"，批注是"追加 + 软删除"。
 - 关键决策：
-  1. **客户端操作带 `op_id`**（幂等）；服务端按 `(user_id, op_id)` 去重；同步 API 是"上传本地待发送变更 + 拉取 `seq > cursor` 的远端变更"，游标单调（见 [[networking-cursor-vs-offset-pagination]]）。
-  2. **冲突策略按数据类型区分**（这是 BR 想听到的"客户体验取舍"）：阅读进度——取"最远页"还是"最后阅读的设备"？这是产品选择，两种都合理，可以把选择权交给用户（提示"跳到最远页吗？"）；批注——合并（集合并，删除用墓碑）；用 LWW 时说明设备时钟不可信，改用服务端接收序或版本向量（[[distributed-lww-danger]]、[[distributed-offline-client-writes]]）。
+  1. **客户端操作带 `op_id`**（幂等）；服务端按 `(user_id, op_id)` 去重；同步 API 是"上传本地待发送变更 + 拉取 `seq > cursor` 的远端变更"，游标单调（见 [[hi-c-sd-api-design-b01-keyset]]）。
+  2. **冲突策略按数据类型区分**（这是 BR 想听到的"客户体验取舍"）：阅读进度——取"最远页"还是"最后阅读的设备"？这是产品选择，两种都合理，可以把选择权交给用户（提示"跳到最远页吗？"）；批注——合并（集合并，删除用墓碑）；用 LWW 时说明设备时钟不可信，改用服务端接收序或版本向量（[[hi-sdx-clk-truetime]]、[[hi-sdx-repl-offline-multileader]]）。
   3. **推送**：一个设备改了进度，通过推送通知其他设备"有新变更"，设备再用游标拉取；推送丢了也不影响正确性（下次打开必拉）。
   4. **内容分发**：书文件走 CDN + 预签名 URL + DRM 许可证；元数据小、内容大，分开存储与扩缩。
   5. 冷启动/重装：全量快照 + 增量游标。
@@ -56,13 +56,13 @@
 - 先算数（估算接回设计）：1M 员工 × 约 2 KB ≈ 2 GB——**一台机器就装得下**。所以选 DynamoDB 的理由是运维和可用性而不是容量；说出这一点是 senior 信号。
 - 访问模式（先列出来再设计键）：按 `employee_id` 查；按姓名前缀搜索；列某经理的直接下属；列整个部门；向上追溯管理链（org chart）。
 - 设计：
-  - 主表：分区键 `employee_id`（高基数、均匀）。**不要**用 `department` 当分区键：部门大小悬殊，热分区（[[distributed-data-skew-vs-access-skew]]；DynamoDB 论文 §4 的热分区故事）。
-  - GSI：`manager_id → employee_id`（直接下属）；`department → employee_id`（按需，分区键加盐或限制大小）。GSI 异步更新，**写后读索引可能陈旧**，要在需求里说明（[[distributed-global-index-staleness]]）。
+  - 主表：分区键 `employee_id`（高基数、均匀）。**不要**用 `department` 当分区键：部门大小悬殊，热分区（[[hi-sdx-skew-data-vs-access]]；DynamoDB 论文 §4 的热分区故事）。
+  - GSI：`manager_id → employee_id`（直接下属）；`department → employee_id`（按需，分区键加盐或限制大小）。GSI 异步更新，**写后读索引可能陈旧**，要在需求里说明（[[hi-sdx-shard-global-index-traps]]）。
   - 管理链：向上追溯用迭代 `GetItem` 沿 `manager_id` 走（深度很浅，≤20）；整棵子树用**物化路径**（`/ceo/vp/dir/mgr`）字段 + 前缀查询，或预计算闭包表（写放大换读快）。
   - 姓名搜索：不适合直接放 DynamoDB → 旁挂搜索服务（OpenSearch）通过 **CDC/Streams** 同步（呼应 [[sd08-cdc-replication-pipeline]]）。
   - 读多：DAX/ElastiCache；员工变更少，TTL + 变更事件失效。
 - 追问：谁能看到谁（权限，按字段过滤）；组织重组时批量更新经理字段（批处理幂等）；多区域读。
-- 相邻题目：[[design-key-value-store]]、[[storage-wide-column-modeling]]、[[debrie-single-table-design]]。
+- 相邻题目：[[design-key-value-store]]、[[hi-sd-data-modeling-3-other-models]]、[[debrie-single-table-design]]。
 
 ## S5. 设备管理 / 配置同步 / OTA（"管理成千上万台设备"）
 

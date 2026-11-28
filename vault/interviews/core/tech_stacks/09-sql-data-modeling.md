@@ -11,7 +11,7 @@ stories: [S5, S10, S2]
 
 # 09 · SQL 与数据建模（SQL & Data Modeling）
 
-> 知识层（想更深时去哪）：[[System Design MOC|system-design]]：[[storage.record-modeling]] · [[storage.relational.indexing]] · [[storage.internals.lsm]] · [[analytics.olap]] · [[distributed.partitioning.skew]]；[[Snowflake Internals MOC|snowflake]]：[[storage.clustering-keys]] · [[pruning.min-max-zone-maps]] · [[pruning.partition-elimination]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[系统设计 知识树|system-design]]：Record Modeling · Indexing · LSM-tree Mechanics · OLTP vs OLAP & Columnar · Hot Keys & Skew；[[Snowflake Internals MOC|snowflake]]：[[storage.clustering-keys]] · [[pruning.min-max-zone-maps]] · [[pruning.partition-elimination]] <!-- domain-links -->
 > 适用于：JD 上出现 SQL / data modeling / data warehouse / dbt / analytics engineering；被问"这个查询怎么优化"、"这张表你会怎么设计"。
 > 不适用于：OLTP 数据库的深度调优（锁、事务隔离级别的实现、连接池）——见第 5 节。
 
@@ -58,7 +58,7 @@ stories: [S5, S10, S2]
 
 **B-tree**（Postgres、MySQL InnoDB）：原地更新一棵平衡树。读取路径短且可预测（树高约 3–4 层），但写入要找到位置、可能分裂节点，是随机 I/O。
 
-**LSM-tree**（[[storage.internals.lsm]]，RocksDB、Cassandra）：写入先进内存表，满了顺序刷成不可变文件，后台做 compaction 合并。**写入全是顺序 I/O，所以写吞吐高得多**；代价是读可能要查多层文件（靠 bloom filter 缓解），而且 compaction 会周期性吃 I/O。
+**LSM-tree**（LSM-tree Mechanics，RocksDB、Cassandra）：写入先进内存表，满了顺序刷成不可变文件，后台做 compaction 合并。**写入全是顺序 I/O，所以写吞吐高得多**；代价是读可能要查多层文件（靠 bloom filter 缓解），而且 compaction 会周期性吃 I/O。
 
 选择的判据是**写入密集程度**。但要知道的是：**这两种在数仓里都不是主角** —— 下一节说明为什么。
 
@@ -103,7 +103,7 @@ stories: [S5, S10, S2]
 
 ### 1.6 倾斜：分布式查询的隐形杀手
 
-[[distributed.partitioning.skew]]。分布式执行时数据按某个 key 分到各个 worker 上，如果 key 分布不均，一个 worker 处理 90% 的数据，其余的早早干完在等它。**整个查询的耗时由最慢的那个 worker 决定。**
+Hot Keys & Skew。分布式执行时数据按某个 key 分到各个 worker 上，如果 key 分布不均，一个 worker 处理 90% 的数据，其余的早早干完在等它。**整个查询的耗时由最慢的那个 worker 决定。**
 
 数据倾斜的典型来源：NULL 值（全部哈希到同一个桶）、超级大客户、默认值（`'UNKNOWN'` 这种占了一半的行）。
 
@@ -249,11 +249,11 @@ OA 里 SQL 思维出现得非常频繁——因为大多数题的本质就是"�
 
 | 节点 | 什么时候去读它 |
 |---|---|
-| [[storage.record-modeling]] | 记录建模：存明细还是存聚合、键怎么设计 |
-| [[storage.relational.indexing]] | B-tree 索引、复合索引、覆盖索引（我的 OLTP 补课方向） |
-| [[storage.internals.lsm]] | LSM-tree 与写放大（1.3 的展开） |
-| [[analytics.olap]] | 列存、向量化、OLAP 引擎的完整体系 |
-| [[distributed.partitioning.skew]] | 倾斜的成因与应对（1.6） |
+| Record Modeling | 记录建模：存明细还是存聚合、键怎么设计 |
+| Indexing | B-tree 索引、复合索引、覆盖索引（我的 OLTP 补课方向） |
+| LSM-tree Mechanics | LSM-tree 与写放大（1.3 的展开） |
+| OLTP vs OLAP & Columnar | 列存、向量化、OLAP 引擎的完整体系 |
+| Hot Keys & Skew | 倾斜的成因与应对（1.6） |
 | [[storage.clustering-keys]] | Snowflake clustering 的维护成本与自动 reclustering |
 | [[pruning.min-max-zone-maps]] · [[pruning.partition-elimination]] | 剪枝机制的细节——数仓性能的核心 |
 

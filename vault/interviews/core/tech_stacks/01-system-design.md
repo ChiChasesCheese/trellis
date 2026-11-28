@@ -11,7 +11,7 @@ stories: [S1, S5, S9]
 
 # 01 · 系统设计（System Design）
 
-> 知识层（想更深时去哪）：[[System Design MOC|system-design]]：[[storage.object]] · [[storage.encoding]] · [[distributed.partitioning.schemes]] · [[async.queues]] · [[async.log]] · [[analytics.warehouse]] · [[analytics.derived]] · [[reliability.slo]] · [[infra.delivery]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[系统设计 知识树|system-design]]：Object Storage & Separation · Encoding & Evolution · Hash vs Range · Message Queues · The Log & Kafka · Warehouses & Lakehouses · Derived Data & Materialized Views · SLOs & Error Budgets · CI/CD & Progressive Delivery <!-- domain-links -->
 > 适用于：系统设计轮；被问"讲讲你做过的系统"、"你会怎么设计 X"；以及任何需要在白板上画框和箭头的场合。
 > 不适用于：超大规模 C 端系统的具体数量级（十亿日活、全球多活）——见第 5 节。
 
@@ -75,7 +75,7 @@ stories: [S1, S5, S9]
 
 两个模块之间的边界，实际上是两样东西：
 
-**契约** —— 传什么、什么形状、谁负责校验、加字段时对方会不会崩。这就是 schema 演化问题（[[storage.encoding]]），它决定了两边能不能独立发布。**不能独立发布的两个服务，本质上还是一个服务，只是多了网络故障。**
+**契约** —— 传什么、什么形状、谁负责校验、加字段时对方会不会崩。这就是 schema 演化问题（Encoding & Evolution），它决定了两边能不能独立发布。**不能独立发布的两个服务，本质上还是一个服务，只是多了网络故障。**
 
 **失效隔离** —— 对方挂了我怎么办。同步调用意味着对方的可用性直接乘进我的可用性；异步（队列、日志、文件）意味着对方挂了我还能继续攒，但代价是数据有延迟、要处理堆积、要考虑顺序。
 
@@ -94,7 +94,7 @@ stories: [S1, S5, S9]
 
 ### 1.6 分片与热点：规模上去之后绕不开的一课
 
-数据大到单机装不下时要分片，分片方式只有两大类（[[distributed.partitioning.schemes]]）：
+数据大到单机装不下时要分片，分片方式只有两大类（Hash vs Range）：
 
 - **哈希分片** —— 按 key 的哈希取模。分布均匀，但范围查询要扫所有分片。
 - **范围分片** —— 按 key 的区间切。范围查询快，但容易热点（按时间分片时，今天的分片承担全部写入）。
@@ -137,7 +137,7 @@ stories: [S1, S5, S9]
 
 交易事件从 Gateway 走 Kafka topic `events_entity_transaction_global`，经 Snowflake Kafka Connector（Snowpipe Streaming）落到 `EVENTSTREAM_TRANSACTION_STATUS_EVENTS`，再由 CDC 流 + task 推进到 `TRANSACTIONS` 表。
 
-**为什么是日志而不是同步调用**（[[async.log]] vs [[async.queues]]）：交易发生的速率不由记账系统决定，而且记账慢一点没人会死。用日志隔开之后，snowglobe 的维护窗口、重启、慢查询都不会反压到收单链路。更重要的是**日志可重放**——记账逻辑出了 bug，可以从某个位点重新消费，这在队列语义（消费即删除）下做不到。
+**为什么是日志而不是同步调用**（The Log & Kafka vs Message Queues）：交易发生的速率不由记账系统决定，而且记账慢一点没人会死。用日志隔开之后，snowglobe 的维护窗口、重启、慢查询都不会反压到收单链路。更重要的是**日志可重放**——记账逻辑出了 bug，可以从某个位点重新消费，这在队列语义（消费即删除）下做不到。
 
 **接缝三：snowglobe → funding，S3 上的 CSV 文件（异步，文件形态）**
 
@@ -147,14 +147,14 @@ snowglobe 把 `JOURNAL_ENTRIES` 按 cutoff time 聚合成 `SNOWGLOBE_BALANCES`�
 
 - **业务本身就是按天封口的。** 打款是离散事件（每天/每周期一次），不是连续流。文件的边界天然对应"这一天的账"这个业务概念（1.2 里"必须能封口"那条约束）。
 - **文件是最好的审计单元。** 这是财务数据，出了问题要能回答"当时到底发的是什么"。一个 S3 上不可变的 `.csv.gz` 就是答案本身。换成 gRPC 流，这个能力要额外建。
-- **跨技术栈的最低公共契约。** 一边是 Java + Snowflake SQL，一边是 Ruby on Rails。CSV 两边都不需要额外的序列化框架和版本协商（[[storage.object]] 和 [[storage.encoding]] 的现实解）。
+- **跨技术栈的最低公共契约。** 一边是 Java + Snowflake SQL，一边是 Ruby on Rails。CSV 两边都不需要额外的序列化框架和版本协商（Object Storage & Separation 和 Encoding & Evolution 的现实解）。
 - **隔离彻底。** snowglobe 停一天，funding 用昨天的文件照常运行；funding 停一天，文件在 S3 上等着。
 
 代价也很实在：延迟是小时级；schema 变更靠约定不靠类型系统；文件迟到或缺失要专门的监控去发现（而不是像 RPC 那样立刻报错）。**这是一个明确的取舍，不是将就** —— 面试里讲清楚"我们知道代价是什么，为什么仍然选它"，比讲一个时髦的架构更有说服力。
 
 ### 2.3 从明细到派生：一层一层收敛
 
-值得单独说的是数据的分层形状（[[analytics.derived]] / [[analytics.warehouse]]）：
+值得单独说的是数据的分层形状（Derived Data & Materialized Views / Warehouses & Lakehouses）：
 
 ```
 TRANSACTIONS（交易明细）
@@ -209,7 +209,7 @@ Stripe OA 的经典结构是"第 4 part 引入撤销事件，要求能反向修�
 | pricing 挂了会怎样 | 新商户开不了户，存量交易照常计费——规则已落在 snowglobe 本地 | 2.2 接缝一"传规则不传结果" |
 | 算错账怎么办 | 明细永远在，改逻辑重算即可；余额是派生的不是权威的 | 2.3 的分层 |
 | 为什么用 Kafka 不用队列 | 需要可重放：记账逻辑有 bug 时能从位点重新消费 | 队列消费即删除，日志不删 |
-| **（三层）文件迟到或缺失怎么发现** | **不像 RPC 会立刻报错，必须专门监控。这是选文件付出的代价之一** | 引到 [[reliability.slo]]：对这条链路该定什么 SLI——文件到达时间？余额更新延迟？ |
+| **（三层）文件迟到或缺失怎么发现** | **不像 RPC 会立刻报错，必须专门监控。这是选文件付出的代价之一** | 引到 SLOs & Error Budgets：对这条链路该定什么 SLI——文件到达时间？余额更新延迟？ |
 | **（三层）单个大商户把某个分片打热了怎么办** | **哈希分片救不了倾斜，要么复合 key 打散要么单独隔离** | 1.6，并承认在我们的量级上还没到必须处理的地步 |
 | **（三层）如果让你重新设计，哪条边界会变** | **snowglobe → funding 那条。文件的审计价值我会保留，但会在旁边加一条事件通道做"余额已就绪"的信号，而不是让下游轮询 S3** | 这是把 2.2 接缝三的代价单独拆出来解决，而不是推翻整个选择 |
 
@@ -233,13 +233,13 @@ Stripe OA 的经典结构是"第 4 part 引入撤销事件，要求能反向修�
 
 | 节点 | 什么时候去读它 |
 |---|---|
-| [[storage.object]] | 对象存储作为集成媒介和审计层（2.2 接缝三的理论基础） |
-| [[storage.encoding]] | schema 演化、前后兼容——两个服务能否独立发布的关键 |
-| [[distributed.partitioning.schemes]] | 分片方式与倾斜，1.6 的展开 |
-| [[async.queues]] · [[async.log]] | 队列与日志的分野，以及为什么可重放这么重要 |
-| [[analytics.warehouse]] · [[analytics.derived]] | 数仓分层、物化视图、明细与派生的关系（2.3 的理论） |
-| [[reliability.slo]] | SLI/SLO 怎么定，误差预算怎么用——第 4 节那个三层追问的落点 |
-| [[infra.delivery]] | 部署与发布，接到 [[06-cicd-progressive-delivery]] |
+| Object Storage & Separation | 对象存储作为集成媒介和审计层（2.2 接缝三的理论基础） |
+| Encoding & Evolution | schema 演化、前后兼容——两个服务能否独立发布的关键 |
+| Hash vs Range | 分片方式与倾斜，1.6 的展开 |
+| Message Queues · The Log & Kafka | 队列与日志的分野，以及为什么可重放这么重要 |
+| Warehouses & Lakehouses · Derived Data & Materialized Views | 数仓分层、物化视图、明细与派生的关系（2.3 的理论） |
+| SLOs & Error Budgets | SLI/SLO 怎么定，误差预算怎么用——第 4 节那个三层追问的落点 |
+| CI/CD & Progressive Delivery | 部署与发布，接到 [[06-cicd-progressive-delivery]] |
 
 相邻的几份：[[07-data-pipelines-cdc]]（本文接缝二三的展开）、[[10-correctness-idempotency]]（1.5 失效模式的正面回答）、[[03-snowflake-warehouse]]（2.3 那套分层的实现平台）。
 

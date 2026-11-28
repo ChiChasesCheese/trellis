@@ -3,8 +3,8 @@
 Repo `/Users/chiserver/sessions/trellis`. Never commit, never spawn agents. Scratch in `/tmp/sdx_<group>/`. `git checkout uv.lock`
 whenever uv touches it. **Resume rule:** your ledger is the record; skip every SD card that already has a line in it.
 
-Chi deleted the English `System Design` deck from Anki because he studies in Chinese. Its 856 cards (in
-`vault/domains/system-design/cards/`) hold failure scenarios and details the other decks lack, and a lot they already
+Chi deleted the English `System Design` deck from Anki because he studies in Chinese. Its 856 cards (now only in git history under
+`vault/domains/system-design/cards/`; the domain was retired on 2026-11-28, see `research/domains/system-design/MIGRATION.md`) hold failure scenarios and details the other decks lack, and a lot they already
 have. Your job, for the SD cards in your group: decide card by card whether a deck Chi studies already teaches it, and
 turn what is missing into Chinese cards that pass the Hello Interview deck's standard. A duplicate costs him review
 time every day for months; a missing point costs him a round. Both matter.

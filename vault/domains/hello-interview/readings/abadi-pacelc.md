@@ -1,5 +1,5 @@
 ---
-nodes: [distributed.cap]
+nodes: [t.cap]
 url: https://dbmsmusings.blogspot.com/2010/04/problems-with-cap-and-yahoos-little.html
 tags: [canonical]
 ---

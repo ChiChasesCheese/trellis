@@ -6,7 +6,7 @@ description: Use when the user wants a bank of real interview problems inside a 
 # Building Problem Banks
 
 A problem bank is a branch of a domain whose leaves are *problems* rather than concepts. The
-reference build is `problems` in system-design: 49 problems, `vault/domains/system-design/BUILD.md`,
+reference build is `problems` in system-design: 49 problems, `research/domains/system-design/BUILD.md`,
 PR 36. Everything below was measured on that build. Vocabulary is `CONTEXT.md`; the concept layer of
 a domain is `building-study-domains`; this skill sits on top of it.
 
@@ -21,7 +21,7 @@ the main session has re-run the gate and re-derived the numbers.
    LICENSE); the two or three authoritative prep sites and the canonical book's table of contents;
    everything else (courses, company-tagged question banks, forums). One row per problem: the
    source's title, a canonical name, URL, access (free / paywalled / book), depth. Instructions
-   template: `vault/domains/system-design/survey/SURVEY_AGENT.md`.
+   template: `research/domains/system-design/survey/SURVEY_AGENT.md`.
    *Done when* the raw files exist and a script counts, per canonical name, the independent sources.
 
 2. **Fold and cut.** Agents normalise names differently: fold them with an alias map

@@ -1,5 +1,5 @@
 ---
-nodes: [caching]
+nodes: [t.caching]
 url: https://aws.amazon.com/builders-library/caching-challenges-and-strategies/
 tags: [canonical, amazon]
 ---

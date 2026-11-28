@@ -1,5 +1,5 @@
 ---
-nodes: [networking.api-styles]
+nodes: [t.api]
 url: https://aws.amazon.com/compare/the-difference-between-grpc-and-rest/
 tags: [intro, reference, amazon]
 ---

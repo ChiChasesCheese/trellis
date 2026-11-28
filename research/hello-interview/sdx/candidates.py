@@ -7,6 +7,7 @@ Writes sources/local/hello-interview/sdx/candidates.json (gitignored: it points 
 other_top: the HFT, Kafka, LLD and Snowflake decks.
 Similarity is TF-IDF over Chinese character bigrams and English words of question + answer (Chinese where a card has it).
 """
+# Retired 2026-11-28: the old `system-design` domain is gone (cards in git history only); kept as a record of how the sdx merge was planned.
 from __future__ import annotations
 
 import json

@@ -1,5 +1,5 @@
 ---
-nodes: [distributed.crdt]
+nodes: [t.cap]
 url: https://crdt.tech/
 tags: [canonical, reference]
 ---

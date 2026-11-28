@@ -1,4 +1,5 @@
 """Print the System Design skeleton outline and card counts per leaf (for planning the merge into Hello Interview)."""
+# Retired 2026-11-28: the old `system-design` domain is gone (cards in git history only); kept as a record of how the sdx merge was planned.
 import collections
 from pathlib import Path
 import yaml

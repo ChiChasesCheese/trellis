@@ -25,7 +25,8 @@ ROW = re.compile(r"^\|(.+)\|\s*$")
 
 def rows(domain: str = "system-design"):
     """(source section, canonical name, url, access, depth) for every table row."""
-    folder = Path(__file__).resolve().parents[1] / "vault/domains" / domain / "survey"
+    root = Path(__file__).resolve().parents[1]
+    folder = (root / "research/domains" if domain == "system-design" else root / "vault/domains") / domain / "survey"
     for path in sorted(folder.glob(DOMAINS[domain][0])):
         section = ""
         for line in path.read_text(encoding="utf-8").splitlines():

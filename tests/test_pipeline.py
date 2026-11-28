@@ -217,7 +217,7 @@ def test_all_flag_iterates_domains(project):
 
 
 def test_real_repo_content_validates_and_builds(tmp_path):
-    skeleton = load_skeleton(REPO / "skeleton" / "system-design.yaml")
+    skeleton = load_skeleton(REPO / "skeleton" / "cdn-content.yaml")
     content = REPO / "vault" / skeleton.folder
     cards, errors = load_cards(content / "cards")
     readings, reading_errors = load_readings(content / "readings")

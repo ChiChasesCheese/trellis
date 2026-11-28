@@ -10,7 +10,7 @@ agent instructions: `CLAUDE.md` just imports it (`@AGENTS.md`). Contributor docs
 | Path | What |
 |---|---|
 | `vault/` | the Obsidian vault, **learning area only**: what Chi studies or practises with, nothing about how it was made (ADR 0011) |
-| `vault/domains/<subject>/` | subject domains: system-design, low-level-design, kafka, snowflake, cdn-content, quant-infra, markets, hft, pl, payments, ai-literacy, psych |
+| `vault/domains/<subject>/` | subject domains: low-level-design, kafka, snowflake, cdn-content, quant-infra, markets, hft, pl, payments, ai-literacy, psych |
 | `vault/interviews/core/` | company-agnostic interview material: resume, stories, answers, playbooks, `leetcode/` company tag lists |
 | `vault/interviews/rounds/<round>/` | round-skill domains: `code-core` (coding round, `transfer.<co>` leaves), `narrative` |
 | `vault/interviews/companies/<co>/` | one self-contained kit per company; entry is `README.md`; `stripe/` mirrors `stripeoa` (the reference methodology) with its trellis deck in `deck/` |
@@ -58,7 +58,7 @@ python3 scripts/plain_style.py <learning pages>     # WRITING_RULES, machine-che
 python3 scripts/phone_diagrams.py <file.md | dir>   # text diagrams fit a phone (rule 12)
 python3 scripts/check_sd.py                         # reported system-design write-ups
 python3 scripts/check_ood.py                        # Amazon OOD write-ups
-uv run python scripts/check_design_problems.py --all    # system-design problem bank
+uv run python scripts/check_design_problems.py --all    # system-design problem bank (solution articles + drills)
 uv run python scripts/check_lld_problems.py --all       # LLD problem bank (--branch amazon for the company branch)
 uv run python scripts/check_lld_concepts.py --all       # LLD concept layer
 python3 -B scripts/kit_suites.py --co <co>              # a kit's practice suites (--list: commands; no --co: all kits, ~4 min); `just kits`
@@ -278,7 +278,7 @@ uv run trellis grow --leaf <d>:<leaf> -o p.md      # cards for a leaf no corpus 
 uv run trellis --domain <d> stats                  # cards per branch, leaves without cards
 uv run trellis --all sync && uv run trellis --all build && uv run trellis --all anki-push
 
-# the system-design problem bank (vault/domains/system-design/BUILD.md; agent instructions in proposals/design-problems/AGENT.md)
+# the system-design problem bank (research/domains/system-design/BUILD.md; agent instructions in proposals/design-problems/AGENT.md; its solution articles, drills and sources live in vault/domains/hello-interview/{readings,drills}/problems/)
 uv run python scripts/check_design_problems.py --all     # acceptance gate: 49/49 is the bar
 uv run python scripts/review_design_problem.py <slug>    # what to re-derive before accepting a problem
 uv run python scripts/design_problem_survey.py           # problems x sources, from the survey files

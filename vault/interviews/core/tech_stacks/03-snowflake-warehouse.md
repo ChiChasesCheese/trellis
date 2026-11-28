@@ -12,7 +12,7 @@ stories: [S1, S2, S5, S7]
 
 # 03 · Snowflake / 数据仓库（Snowflake / Data Warehouse）
 
-> 知识层（想更深时去哪）：[[Snowflake Internals MOC|snowflake]]：[[storage.micro-partition-format]] · [[storage.clustering-keys]] · [[storage.table-types]] · [[warehouse.sizing-t-shirt]] · [[warehouse.isolation-workload-separation]] · [[pruning.min-max-zone-maps]] · [[pruning.materialized-views-maintenance]] · [[ingestion.bulk-copy-into]] · [[ingestion.snowpipe-auto-ingest]]；[[System Design MOC|system-design]]：[[analytics.olap]] · [[analytics.warehouse]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[Snowflake Internals MOC|snowflake]]：[[storage.micro-partition-format]] · [[storage.clustering-keys]] · [[storage.table-types]] · [[warehouse.sizing-t-shirt]] · [[warehouse.isolation-workload-separation]] · [[pruning.min-max-zone-maps]] · [[pruning.materialized-views-maintenance]] · [[ingestion.bulk-copy-into]] · [[ingestion.snowpipe-auto-ingest]]；[[系统设计 知识树|system-design]]：OLTP vs OLAP & Columnar · Warehouses & Lakehouses <!-- domain-links -->
 > 适用于：JD 上出现 Snowflake / 数据仓库 / OLAP / ETL 数仓工程 的岗；被问"讲讲你的 Snowflake 经验"、"你们的清结算/费用计算是怎么跑在数仓上的"、"数仓里怎么做增量处理和数据正确性校验"。这是我最深的技术栈——Snowglobe(Braintree 基于 Snowflake 的清结算与费用计算平台)是我过去两年主要在做的系统。
 > 不适用于：Snowflake 账户级管理(账户参数、跨区域复制、Resource Monitor 成本治理这类平台工程侧问题,见第 5 节);流处理框架(Snowpark/Streamlit 这类计算侧新产品线,我们没用到)。
 
@@ -209,6 +209,6 @@ Stripe 的系统设计/机考题里,"数仓/OLAP"这类知识很少被直接问�
 - [[pruning.materialized-views-maintenance]]——想理解"物化视图预计算收益和后台维护成本怎么权衡"时去读,补 §1.3 里"读多写少才划算"这个判断标准。
 - [[ingestion.bulk-copy-into]]——想理解"批量加载怎么防止同一文件被重复加载、并行加载怎么做"时去读,直接对应 §2.2(1) GRRCN 摄入管道里 `COPY INTO` 的真实用法。
 - [[ingestion.snowpipe-auto-ingest]]——想理解"事件通知触发的无服务器微批加载具体怎么工作"时去读,和 `02-kafka-event-streaming.md` 里 Snowpipe Streaming 的用法互为补充。
-- [[analytics.olap]] · [[analytics.warehouse]]——system-design 域里更抽象的版本,想脱离 Snowflake 具体实现、从"OLTP vs OLAP"和"数仓/湖仓"这类通用架构选型的角度重新理解这些权衡时去读。
+- OLTP vs OLAP & Columnar · Warehouses & Lakehouses——system-design 域里更抽象的版本,想脱离 Snowflake 具体实现、从"OLTP vs OLAP"和"数仓/湖仓"这类通用架构选型的角度重新理解这些权衡时去读。
 
 本栈相关的 readings/drills/cards:`vault/domains/snowflake/readings/`、`vault/domains/snowflake/cards/`,以及练习入口见 `vault/domains/snowflake/BUILD.md`。

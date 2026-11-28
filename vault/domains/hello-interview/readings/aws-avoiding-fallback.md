@@ -1,5 +1,5 @@
 ---
-nodes: [reliability.resilience.containment]
+nodes: [t.reliability]
 url: https://aws.amazon.com/builders-library/avoiding-fallback-in-distributed-systems/
 tags: [amazon]
 ---

@@ -1,5 +1,5 @@
 ---
-nodes: [analytics.olap]
+nodes: [t.analytics]
 url: https://www.vldb.org/pvldb/vol17/p3731-schulze.pdf
 tags: [paper]
 ---

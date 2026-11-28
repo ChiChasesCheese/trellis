@@ -24,7 +24,7 @@ FLOOR = 0.25
 NO_DIAGRAMS: set[str] = set()  # domains whose cards carry video instead of diagrams
 # among domains equally far below the floor, the ones he studies most come first
 STUDIED = ["hello-interview", "low-level-design", "leetcode-tree", "python", "code-core", "narrative", "pl", "kafka", "payments",
-           "hft", "snowflake", "cdn-content", "stripe", "headlands", "system-design"]
+           "hft", "snowflake", "cdn-content", "stripe", "headlands"]
 
 
 def index() -> tuple[dict[str, Path], dict[str, list[str]], dict[str, float]]:

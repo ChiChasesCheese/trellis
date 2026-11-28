@@ -1,5 +1,5 @@
 ---
-nodes: [async.delivery.exactly-once]
+nodes: [t.kafka]
 url: https://www.confluent.io/blog/exactly-once-semantics-are-possible-heres-how-apache-kafka-does-it/
 tags: [canonical]
 ---

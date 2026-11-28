@@ -12,7 +12,7 @@ stories: [S3, S4, S8, S9, S2]
 
 # 08 · 可观测性与 On-Call（Observability & On-Call）
 
-> 知识层（想更深时去哪）：[[System Design MOC|system-design]]：[[reliability.observability]] · [[reliability.slo]] · [[reliability.resilience.retries]] · [[reliability.resilience.containment]]；[[Kafka MOC|kafka]]：[[monitoring.lag-e2e]] · [[monitoring.metrics-and-slo]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[系统设计 知识树|system-design]]：Observability · SLOs & Error Budgets · Timeouts & Retries · Failure Containment；[[Kafka MOC|kafka]]：[[monitoring.lag-e2e]] · [[monitoring.metrics-and-slo]] <!-- domain-links -->
 > 适用于：JD 上出现 observability / monitoring / on-call / SRE / incident response；被问"线上出问题你怎么查"、"你们怎么知道系统有问题"。
 > 不适用于：SRE 专职岗位的深度（容量规划、混沌工程、错误预算驱动的发布决策）——见第 5 节。
 
@@ -246,10 +246,10 @@ OA 不考监控，但考**自测纪律**——那是同一种思维的小尺度�
 
 | 节点 | 什么时候去读它 |
 |---|---|
-| [[reliability.observability]] | 三支柱的完整体系、埋点策略、采样 |
-| [[reliability.slo]] | SLI/SLO/误差预算的完整方法论（我承认没跑通的那部分） |
-| [[reliability.resilience.retries]] | 重试、退避、以及重试如何放大故障 |
-| [[reliability.resilience.containment]] | 熔断、隔板、降级——故障如何被围住 |
+| Observability | 三支柱的完整体系、埋点策略、采样 |
+| SLOs & Error Budgets | SLI/SLO/误差预算的完整方法论（我承认没跑通的那部分） |
+| Timeouts & Retries | 重试、退避、以及重试如何放大故障 |
+| Failure Containment | 熔断、隔板、降级——故障如何被围住 |
 | [[monitoring.lag-e2e]] | 消费滞后与端到端延迟监控 |
 | [[monitoring.metrics-and-slo]] | Kafka 侧的指标体系 |
 

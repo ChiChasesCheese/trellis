@@ -11,7 +11,7 @@ stories: [S11, S1]
 
 # 02 · Kafka / 事件流（Kafka / Event Streaming）
 
-> 知识层（想更深时去哪）：[[Kafka MOC|kafka]]：[[core.topics-partitions]] · [[core.offsets]] · [[core.replication-isr]] · [[consumer.groups-rebalance]] · [[consumer.offset-commit]] · [[consumer.seek-and-replay]] · [[eos.idempotent-producer]] · [[eos.transactions]] · [[connect.pipeline-design]] · [[monitoring.lag-e2e]]；[[System Design MOC|system-design]]：[[async.log]] · [[async.delivery.guarantees]] · [[async.delivery.exactly-once]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[Kafka MOC|kafka]]：[[core.topics-partitions]] · [[core.offsets]] · [[core.replication-isr]] · [[consumer.groups-rebalance]] · [[consumer.offset-commit]] · [[consumer.seek-and-replay]] · [[eos.idempotent-producer]] · [[eos.transactions]] · [[connect.pipeline-design]] · [[monitoring.lag-e2e]]；[[系统设计 知识树|system-design]]：The Log & Kafka · Delivery Guarantees · Effectively Exactly-Once <!-- domain-links -->
 > 适用于：JD 上出现 Kafka / 事件驱动架构 / 消息队列 / 流处理 的岗；被问"讲讲你的 Kafka 经验"、"你们怎么保证消息不丢/不重"、"两个系统之间怎么同步数据"。
 > 不适用于：Kafka Streams/ksqlDB 这类流处理框架的调优（我们没用，见第 5 节）；Broker 运维、分区扩容、ZooKeeper/KRaft 迁移这类基础设施侧问题（我们是消费方/管道使用方，不是集群运营方，同样见第 5 节）。
 
@@ -213,6 +213,6 @@ Stripe 的机考/系统设计题里,Kafka 的知识很少被直接考"你说说 
 - [[eos.idempotent-producer]] · [[eos.transactions]]——想搞清楚"Kafka 真正能保证什么、这套系统为什么没用"时去读,直接支撑 §1.3 和 §5 边界二的论证。
 - [[connect.pipeline-design]]——想理解"用 Kafka Connect 搬数据 vs 自己写消费者"该怎么选时去读,对应 §2.1 通路二的 Snowflake Kafka Connector 用法。
 - [[monitoring.lag-e2e]]——想理解"lag 监控该看哪些指标、端到端监控和单点监控的区别"时去读,补 §5 边界四没讲透的部分。
-- [[async.log]] · [[async.delivery.guarantees]] · [[async.delivery.exactly-once]]——system-design 域里更抽象的版本,想脱离 Kafka 具体实现、单纯从"异步系统设计"的角度重新理解这些权衡时去读。
+- The Log & Kafka · Delivery Guarantees · Effectively Exactly-Once——system-design 域里更抽象的版本,想脱离 Kafka 具体实现、单纯从"异步系统设计"的角度重新理解这些权衡时去读。
 
 本栈相关的 readings/drills/cards:`vault/domains/kafka/readings/`、`vault/domains/kafka/cards/`,以及练习入口见 `vault/domains/kafka/BUILD.md`。

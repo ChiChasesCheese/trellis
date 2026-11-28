@@ -40,7 +40,8 @@ def validate(
 
     for note in list(readings or []) + list(drills or []) + list(cases or []):
         for node_id in note.nodes:
-            if node_id not in skeleton.by_id:
+            # a domain that reaches Anki through a merged view may hang its notes on that view's nodes too
+            if node_id not in skeleton.by_id and node_id not in also_nodes:
                 report.errors.append(
                     f"{note.path}: node {node_id!r} not in skeleton"
                 )

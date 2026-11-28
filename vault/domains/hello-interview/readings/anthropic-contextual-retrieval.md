@@ -1,5 +1,5 @@
 ---
-nodes: [ai.rag]
+nodes: [t.ai-systems]
 url: https://www.anthropic.com/news/contextual-retrieval
 tags: [canonical]
 ---

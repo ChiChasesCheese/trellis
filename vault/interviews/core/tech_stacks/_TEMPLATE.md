@@ -1,6 +1,6 @@
 # NN · 栈名（中文 / English）
 
-> 知识层（想更深时去哪）：[[System Design MOC|system-design]]：`[[节点id]]` · `[[节点id]]` <!-- domain-links -->
+> 知识层（想更深时去哪）：[[系统设计 知识树|system-design]]：`[[节点id]]` · `[[节点id]]` <!-- domain-links -->
 > 适用于：JD 上出现 X / Y 的岗；被问"讲讲你的 X 经验"、"你们怎么做 Y"。
 > 不适用于：<这份撑不住的场景，指向第 5 节>
 

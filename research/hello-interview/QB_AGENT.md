@@ -14,7 +14,7 @@ Your questions are slugs in your group file. Source: `sources/local/hello-interv
 candidate report (company, level, month, often the interviewer's twist or scale numbers), and for some questions the
 free problem-breakdown page. Where there is no breakdown, design the answer yourself to the senior bar, using the
 reports' constraints. Concepts you can link: `research/hello-interview/concept_index.md`. Chi's other design material
-(link when it covers the same system): `vault/domains/system-design/problems/` and `vault/domains/low-level-design/problems/`.
+(link when it covers the same system): `vault/domains/hello-interview/{readings,drills}/problems/` and `vault/domains/low-level-design/problems/`.
 
 ## Output 1 — the shared body (one file per question, the single source of truth)
 

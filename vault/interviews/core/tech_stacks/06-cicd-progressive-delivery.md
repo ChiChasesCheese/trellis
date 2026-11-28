@@ -11,7 +11,7 @@ stories: [S5, S1]
 
 # 06 · CI/CD 与渐进式发布（CI/CD / Progressive Delivery）
 
-> 知识层（想更深时去哪）：[[CDN Content MOC|cdn-content]]：[[delivery.cicd]] · [[delivery.canary]] · [[delivery.shadow]] · [[delivery.rollback]] · [[delivery.flags]] · [[delivery.compatibility]]；[[System Design MOC|system-design]]：[[infra.delivery]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[CDN Content MOC|cdn-content]]：[[delivery.cicd]] · [[delivery.canary]] · [[delivery.shadow]] · [[delivery.rollback]] · [[delivery.flags]] · [[delivery.compatibility]]；[[系统设计 知识树|system-design]]：CI/CD & Progressive Delivery <!-- domain-links -->
 > 适用于：JD 上出现"CI/CD"、"progressive delivery"、"feature flag"、"blue-green"、"canary release" 的岗；被问"讲讲你们怎么发布"、"上线出问题怎么办"、"这种改动你怎么灰度"。
 > 不适用于：k8s 流量层金丝雀(按 pod 比例分流)、服务网格(Istio/Linkerd)灰度、A/B test 实验平台——这些我没有一手经验，见第 5 节。
 
@@ -168,6 +168,6 @@ Stripe OA/机考里几乎不会直接问"你会不会做灰度发布"——这�
 - [[delivery.rollback]]——回滚 vs 前滚的判断标准，被问"什么时候该回滚、什么时候该继续推进修复"时去读。
 - [[delivery.flags]]——feature flag 的生命周期管理（何时清理、如何避免永久堆积），对应本文 1.3 节提到的"复杂度上升"问题。
 - [[delivery.compatibility]]——向后/向前兼容的具体判定方法，1.3 节"灰度买不来兼容性"这句话的详细展开。
-- [[infra.delivery]]——system-design domain 里对交付/发布这条主线的通用框架，想把这篇文章的具体案例接回系统设计面通用答法时去读。
+- CI/CD & Progressive Delivery——system-design domain 里对交付/发布这条主线的通用框架，想把这篇文章的具体案例接回系统设计面通用答法时去读。
 
 本栈相关的 readings 见 `vault/domains/cdn-content/readings/delivery-google-canarying.md`、`delivery-kubernetes-deployments.md`；cards 见 `vault/domains/cdn-content/cards/delivery/`（含 `delivery-canary-ramp-guardrail.md`、`delivery-flags-lifecycle.md`、`delivery-shadow-divergence.md` 等）。

@@ -1,7 +1,10 @@
 # Writing one design problem — instructions for one agent
 
-You are given a list of **problem leaves** of the `system-design` domain, e.g.
-`problems.social.news-feed`. For each you produce four things, then pass one gate.
+You are given a list of **problem leaves** of the former `system-design` domain, e.g.
+`problems.social.news-feed`. (The domain was retired on 2026-11-28 and the bank is closed at 49/49: solution
+articles, drills and sources now live in `vault/domains/hello-interview/{readings,drills}/problems/`, the cards in the
+系统设计 deck; `research/domains/system-design/MIGRATION.md` says where each card went. The gate is
+`scripts/check_design_problems.py`, keyed by slug. Read the rest as the history of how the bank was built.) For each you produce four things, then pass one gate.
 Repository root: `/Users/chizhang/Code/trellis`. Run every command from there, one plain
 command at a time. Do not run git. Do not start other agents. Touch only the files named
 below for your own leaves.

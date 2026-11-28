@@ -11,7 +11,7 @@ stories: [S11]
 
 # 05 · Kubernetes / 容器编排（Container Orchestration）
 
-> 知识层（想更深时去哪）：[[CDN Content MOC|cdn-content]]：[[delivery.terraform-kubernetes]]；[[Kafka MOC|kafka]]：[[practice.kubernetes-strimzi]] · [[practice.cloud-deployment]]；[[System Design MOC|system-design]]：[[infra.containers]] · [[infra.mesh]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[CDN Content MOC|cdn-content]]：[[delivery.terraform-kubernetes]]；[[Kafka MOC|kafka]]：[[practice.kubernetes-strimzi]] · [[practice.cloud-deployment]]；[[系统设计 知识树|system-design]]：Containers & Orchestration · Service Mesh <!-- domain-links -->
 > 适用于：JD 上出现 Kubernetes / EKS / GKE / 容器化；被问"你们的服务怎么部署的"。
 > **不适用于：需要集群运维经验的岗位。这是我证据最薄的一个栈，第 5 节写清楚了边界，先读那节再决定要不要用这份。**
 
@@ -251,11 +251,11 @@ K8s 不在 OA 考纲里。间接相关的只有一条思想：
 
 | 节点 | 什么时候去读它 |
 |---|---|
-| [[infra.containers]] | 容器与编排的完整体系——我的主要补课方向 |
+| Containers & Orchestration | 容器与编排的完整体系——我的主要补课方向 |
 | [[delivery.terraform-kubernetes]] | Terraform 管 K8s 资源，两个声明式系统的组合 |
 | [[practice.kubernetes-strimzi]] | Operator 模式与 Kafka on K8s（1.6 的展开） |
 | [[practice.cloud-deployment]] | 托管服务 vs 自建的取舍 |
-| [[infra.mesh]] | Service mesh——我的空白区 |
+| Service Mesh | Service mesh——我的空白区 |
 
 相邻的几份：[[04-terraform-iac]]（同为声明式收敛，思想同源）、[[06-cicd-progressive-delivery]]（部署之后的发布策略）、[[08-observability-oncall]]（2.4 那套 Datadog/Sentry 配置的用途）。
 

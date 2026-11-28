@@ -1,5 +1,5 @@
 ---
-nodes: [networking.protocols]
+nodes: [t.network]
 url: https://blog.cloudflare.com/the-road-to-quic/
 tags: [canonical]
 ---

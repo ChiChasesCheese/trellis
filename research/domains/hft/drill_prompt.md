@@ -8,7 +8,7 @@ the learner *produce* the mechanism, not recall it: predict behaviour ("this ord
 come from?"), debug a symptom ("p99.9 jumps every 4 seconds — list causes in order of likelihood"), or explain a design
 to a peer ("explain to a new teammate why the risk check sits inline").
 
-Format (copy the shape of `vault/domains/system-design/drills/design-rate-limiter.md`, but in Chinese):
+Format (copy the shape of `vault/domains/hello-interview/drills/design-rate-limiter.md`, but in Chinese):
 
 ```
 ---

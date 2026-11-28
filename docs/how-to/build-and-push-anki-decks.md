@@ -10,7 +10,7 @@ sections "Publishing to the phone" and "The order and the mix Anki deals".
 uv run trellis --all validate                 # 0 errors is the bar
 uv run trellis --all sync                     # regenerate Obsidian map notes
 uv run trellis --all build                    # dist/<domain>.apkg (no --lang: a Chinese-native domain aborts --lang zh)
-uv run trellis --domain system-design anki-push --lang zh   # one domain, one language
+uv run trellis --domain sysdesign anki-push --lang zh   # one domain, one language
 uv run trellis --all anki-push                # every domain
 ```
 

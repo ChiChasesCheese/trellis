@@ -1,5 +1,5 @@
 ---
-nodes: [distributed.consensus]
+nodes: [t.zookeeper]
 url: https://aws.amazon.com/builders-library/leader-election-in-distributed-systems/
 tags: [amazon]
 ---

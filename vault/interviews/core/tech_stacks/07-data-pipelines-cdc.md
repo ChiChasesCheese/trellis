@@ -12,7 +12,7 @@ stories: [S1, S5, S11]
 
 # 07 · 数据管道与 CDC（Data Pipelines & Change Data Capture）
 
-> 知识层（想更深时去哪）：[[System Design MOC|system-design]]：[[async.streaming.cdc]] · [[async.streaming.processing]] · [[analytics.batch]] · [[analytics.derived]] · [[correctness.outbox]]；[[Kafka MOC|kafka]]：[[connect.pipeline-design]] · [[connect.connect-basics]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[系统设计 知识树|system-design]]：CDC & Event Sourcing · Stream Processing · Batch Processing · Derived Data & Materialized Views · Dual Writes & Outbox；[[Kafka MOC|kafka]]：[[connect.pipeline-design]] · [[connect.connect-basics]] <!-- domain-links -->
 > 适用于：JD 上出现 data pipeline / ETL / ELT / CDC / Debezium / Kafka Connect / Airflow；被问"你们的数据是怎么从 A 到 B 的"。
 > 不适用于：流式计算引擎本身的深度（Flink 的 watermark、state backend）——见第 5 节。
 
@@ -184,7 +184,7 @@ FORCE = FALSE;
 
 **为什么这条要 MERGE 而不能靠文件去重。** 上游是持续的行级变更，没有"文件"这个天然幂等单元，所以幂等必须落到业务键上。这正好对上 1.3 那张表——log-based CDC 买到了删除捕获和低延迟，代价是你得自己设计幂等。
 
-**JSON payload 与 schema 演化。** CDC 事件是 JSON/variant，UDTF 负责解析成类型化的列。这个中间层不是多余的：它是 schema 演化的缓冲区。上游加一个字段，原始表不用改（variant 装得下），UDTF 和目标表可以晚一点跟上，管道不会因为上游发布而断。这是 [[correctness.outbox]] 和 schema-on-read 思路的现实体现。
+**JSON payload 与 schema 演化。** CDC 事件是 JSON/variant，UDTF 负责解析成类型化的列。这个中间层不是多余的：它是 schema 演化的缓冲区。上游加一个字段，原始表不用改（variant 装得下），UDTF 和目标表可以晚一点跟上，管道不会因为上游发布而断。这是 Dual Writes & Outbox 和 schema-on-read 思路的现实体现。
 
 ### 2.4 我做的部分 `[me]`
 
@@ -243,11 +243,11 @@ OA 里不会直接问 CDC，但管道的**内核**是高频考点，因为一道
 
 | 节点 | 什么时候去读它 |
 |---|---|
-| [[async.streaming.cdc]] | 要讲 CDC 原理、Debezium 实现、log 位点管理时 |
-| [[async.streaming.processing]] | 被问到流式计算、窗口、watermark 时（也是我第 5 节的补课方向） |
-| [[analytics.batch]] | 要讲批处理的重跑、分区、幂等单元时 |
-| [[analytics.derived]] | "表是日志的物化视图"这个视角的展开，以及物化视图的维护成本 |
-| [[correctness.outbox]] | 双写与 outbox 的完整论证 |
+| CDC & Event Sourcing | 要讲 CDC 原理、Debezium 实现、log 位点管理时 |
+| Stream Processing | 被问到流式计算、窗口、watermark 时（也是我第 5 节的补课方向） |
+| Batch Processing | 要讲批处理的重跑、分区、幂等单元时 |
+| Derived Data & Materialized Views | "表是日志的物化视图"这个视角的展开，以及物化视图的维护成本 |
+| Dual Writes & Outbox | 双写与 outbox 的完整论证 |
 | [[connect.pipeline-design]] | Kafka Connect 做管道的设计考量 |
 | [[connect.connect-basics]] | Connect 的架构：worker、connector、task、offset |
 

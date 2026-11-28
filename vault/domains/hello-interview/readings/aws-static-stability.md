@@ -1,5 +1,5 @@
 ---
-nodes: [reliability.multi-region]
+nodes: [t.multi-region]
 url: https://aws.amazon.com/builders-library/static-stability-using-availability-zones/
 tags: [canonical, amazon]
 ---

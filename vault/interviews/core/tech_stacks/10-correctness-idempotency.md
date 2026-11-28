@@ -11,7 +11,7 @@ stories: [S1, S3, S5, S10]
 
 # 10 · 分布式正确性：幂等与对账（Idempotency & Reconciliation）
 
-> 知识层（想更深时去哪）：[[System Design MOC|system-design]]：[[correctness.idempotency]] · [[correctness.ledger]] · [[correctness.outbox]] · [[async.delivery.exactly-once]] · [[distributed.transactions.isolation]]；[[Code Core MOC|code-core]]：[[model.idempotency]] · [[model.reversal]] · [[model.event-stream]] <!-- domain-links -->
+> 知识层（想更深时去哪）：[[系统设计 知识树|system-design]]：[[correctness.idempotency]] · Ledgers & Reconciliation · Dual Writes & Outbox · Effectively Exactly-Once · Isolation Levels & Anomalies；[[Code Core MOC|code-core]]：[[model.idempotency]] · [[model.reversal]] · [[model.event-stream]] <!-- domain-links -->
 > 适用于：JD 上出现"idempotency"、"exactly-once"、"reconciliation"、"ledger" 的岗；被问"怎么保证同一个请求不被重复处理"、"分布式系统怎么保证数据一致"、"讲一个你排查过的数据正确性事故"。
 > 不适用于：分布式事务的严格 ACID 实现（两阶段提交、分布式锁的具体协议）——见第 5 节。
 
@@ -176,10 +176,10 @@ Stripe OA 里幂等/去重几乎是必考点：[[s11-idempotency-dedup|S11 幂�
 ## 6. 往深里看
 
 - [[correctness.idempotency]]——幂等键设计的更多模式（响应重放、payload hash 校验并发重试），本文 1.2/2.2 节讨论的自然键 vs 代理键取舍在这里有更系统的展开。
-- [[correctness.ledger]]——双式记账的不变量设计、多币种账本、热点账户（hot account）问题，本文 1.2 节账本部分的详细版。
-- [[correctness.outbox]]——outbox 模式（如何保证"写业务数据"和"发出对应事件"这两件事的原子性），跟本文提到的 CDC/事件流有直接关系，但本文没有展开,值得单独深入。
-- [[async.delivery.exactly-once]]——消息队列层面的 exactly-once 语义究竟意味着什么（以及为什么大多数系统实际提供的是 at-least-once + 幂等消费者），是 1.4 节提到的"idempotent consumer 模式"的完整背景。
-- [[distributed.transactions.isolation]]——隔离级别与并发异常，想理解"为什么幂等键本身的写入也需要考虑并发场景"时去读。
+- Ledgers & Reconciliation——双式记账的不变量设计、多币种账本、热点账户（hot account）问题，本文 1.2 节账本部分的详细版。
+- Dual Writes & Outbox——outbox 模式（如何保证"写业务数据"和"发出对应事件"这两件事的原子性），跟本文提到的 CDC/事件流有直接关系，但本文没有展开,值得单独深入。
+- Effectively Exactly-Once——消息队列层面的 exactly-once 语义究竟意味着什么（以及为什么大多数系统实际提供的是 at-least-once + 幂等消费者），是 1.4 节提到的"idempotent consumer 模式"的完整背景。
+- Isolation Levels & Anomalies——隔离级别与并发异常，想理解"为什么幂等键本身的写入也需要考虑并发场景"时去读。
 - [[model.idempotency]]（code-core）——把幂等设计变成一道具体编码题该怎么写状态机，练习 OA 场景下的落地。
 - [[model.reversal]]（code-core）——反转/补偿模式在编码题里的具体实现，对应本文 1.2 节的"反转"抽象。
 - [[model.event-stream]]（code-core）——事件流建模的编码练习，配合本文 GRRCN append-only stream 的实际案例理解"为什么要用只增不改的日志模型"。

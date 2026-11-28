@@ -1,5 +1,5 @@
 ---
-nodes: [reliability.resilience]
+nodes: [t.reliability]
 url: https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/
 tags: [canonical, amazon]
 ---
@@ -13,7 +13,7 @@ disciplined clients do instead. The whole Builders' Library is worth mining.
 - Retry budgets / token buckets to cap amplification.
 - Why jitter (not just exponential backoff) breaks synchronized retry waves.
 
-Related cards: [[reliability-retry-storm]], [[reliability-deadline-propagation]]
+Related cards: [[bagu-retry-3-why-not-unlimited]], [[bagu-timeout-1-layered-deadline]]
 
 %% trellis:begin %%
 ## Source

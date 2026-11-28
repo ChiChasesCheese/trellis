@@ -130,9 +130,9 @@
 
 ## 与已有领域的重叠
 
-- `skeleton/system-design.yaml` `infra.containers`（容器与编排，设计面试深度）— link：本领域是它的下钻，设计面试仍用旧叶；A/B/C 各叶标注「回链 infra.containers」。
-- `skeleton/system-design.yaml` `infra.mesh`（服务网格）— link；本领域「服务网格：sidecar 与 ambient」只补 Kubernetes 侧机制（注入、启动顺序）与 Exponea 失败案例，不重讲 mTLS 原理。
-- `skeleton/system-design.yaml` `infra.delivery`（CI/CD 与渐进式发布）— link；本领域只加 Argo Rollouts / Gateway API 权重切分的 Kubernetes 实现。
+- `skeleton/sysdesign.yaml` `more.infra`（原 infra.containers）（容器与编排，设计面试深度）— link：本领域是它的下钻，设计面试仍用旧叶；A/B/C 各叶标注「回链 infra.containers」。
+- `skeleton/sysdesign.yaml` `more.infra`（原 infra.mesh）（服务网格）— link；本领域「服务网格：sidecar 与 ambient」只补 Kubernetes 侧机制（注入、启动顺序）与 Exponea 失败案例，不重讲 mTLS 原理。
+- `skeleton/sysdesign.yaml` `more.infra`（原 infra.delivery）（CI/CD 与渐进式发布）— link；本领域只加 Argo Rollouts / Gateway API 权重切分的 Kubernetes 实现。
 - `skeleton/sysdesign.yaml` `a.linux.k8s-pod`（Pod 起不来或反复重启）— go deeper：旧叶是 kubectl 排查步骤；本领域给 kubelet 同步、探针、OOM、驱逐的机制解释。排查流程不重复。
 - `skeleton/sysdesign.yaml` `t.observability` / `platform.observability` — skip 通用可观测；只留 Kubernetes 与 OpenTelemetry 特有部分。
 - `skeleton/sysdesign.yaml` 的 Raft 叶（共识算法）— link：etcd 一叶只讲 etcd 如何用 Raft（线性一致读、fsync），不重讲算法。
