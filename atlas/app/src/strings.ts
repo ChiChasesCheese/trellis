@@ -77,6 +77,7 @@ const zh = {
   loadingMap: "正在加载地图……",
   emptyData: "空数据",
   noMatch: "没有找到“{q}”。",
+  nodeMissing: "链接里的节点 {id} 不在这张图里（可能改过名），下面是整个领域。",
   // tree table and map
   treeAria: "目录",
   colNode: "节点",
@@ -218,6 +219,7 @@ const en: Strings = {
   loadingMap: "Loading the map...",
   emptyData: "Empty data",
   noMatch: "Nothing found for “{q}”.",
+  nodeMissing: "The linked node {id} is not on this map (it may have been renamed); here is the whole domain.",
   treeAria: "Outline",
   colNode: "Node",
   colCards: "Cards",

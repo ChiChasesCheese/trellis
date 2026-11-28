@@ -226,6 +226,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
         {doc.nodes.length > 0 && !doc.cards && <p class="empty notice">{t.noCardsDomain}</p>}
         {doc.nodes.length > 0 && !hasSnapshot && <p class="empty notice"><b>{t.noSnapshotBold}</b>{t.noSnapshotRest}</p>}
         {found && !found.hits.size && <p class="empty notice" role="status">{fill(t.noMatch, { q: query.trim() })}</p>}
+        {node && tree && !tree.byId.has(node) && <p class="empty notice" role="status">{fill(t.nodeMissing, { id: node })}</p>}
         <div class={`stage stage--${view}`}>
           {view === "map" ? (
             mapErr ? (

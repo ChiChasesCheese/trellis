@@ -336,6 +336,12 @@ describe("cards in the tree", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: /第二课/ })).toBeNull());
   });
 
+  it("a link to a node that is not on the map says so instead of failing silently", async () => {
+    go("#/d/alpha/n/basics.renamed");
+    render(<App loader={fixtureLoader()} />);
+    expect(await screen.findByText(/链接里的节点 basics\.renamed 不在这张图里/)).toBeTruthy();
+  });
+
   it("a branch whose cards all sit on its children shows no card section (and no endless loading line)", async () => {
     go("#/d/alpha/n/basics");
     render(<App loader={fixtureLoader()} />);
