@@ -2,10 +2,10 @@
 id: hi-qb-distributed-file-system
 node: qb.sd.distributed-file-system.answer
 type: qa
-meta: "被报告 32 次 · Databricks · 最近 2026-09 · 先修见：聊天与即时通讯系统、分布式限流器"
+meta: "先修见：聊天与即时通讯系统、分布式限流器"
 ---
 ## Q
-**设计分布式文件系统（不可变文件、可变目录）**｜系统设计｜被报告 32 次 · Databricks · 最近 2026-09 · 先修见：聊天与即时通讯系统、分布式限流器
+**设计分布式文件系统（不可变文件、可变目录）**｜系统设计｜先修见：聊天与即时通讯系统、分布式限流器
 
 设计一个层级式的分布式文件系统：文件一旦写入就不可变（不能修改、不能追加），目录可变（可以增删文件和子目录）。接口为 `getFile(path, offset, length)`、`putFile(path, data)`、`createDirectory(path)`、`listDirectory(path)`、`delete(path)`。存储数百 PB 数据，服务数千个客户，只考虑单区域、单机房；不能直接使用 S3、GFS 这类现成的分布式存储，但可以使用单机文件系统、数据库和键值存储。面试官常追问：大文件和放置服务、复制与版本、数据损坏后怎么恢复、超大目录、删除怎么做。
 

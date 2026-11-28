@@ -7,7 +7,7 @@ slug: filling-bookcase-shelves
 `books[i] = [厚度, 高度]`，必须按给定顺序摆放，每层书的厚度之和不超过 `shelf_width`；每层的高度是该层最高的书。返回书架的最小总高度。
 
 ## A
-**一句话。** `dp[i]` 是摆好前 `i` 本书的最小总高度；枚举最后一层从第几本书开始，只要厚度没超就累计这一层的最大高度。
+**一句话。** `dp[i]` 是摆好前 `i` 册书的最小总高度；枚举最后一层从第几册书开始，只要厚度没超就累计这一层的最大高度。
 
 ```python
 def min_height_shelves(books, shelf_width):

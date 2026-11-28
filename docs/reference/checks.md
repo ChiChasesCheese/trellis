@@ -7,6 +7,7 @@ repo root. Use `uv run python` where the script imports `trellis`, plain `python
 |---|---|---|---|
 | `uv run trellis --all validate` | skeletons (order vs `requires`), cards, readings, drills | see left | prints errors; 0 errors is the bar |
 | `uv run trellis ids --check` | the card ledger `cards.lock` (ADR 0016): no card that was live is missing from the vault unless a live card's `replaces:` names it or it was retired; no two live cards share an id; no live card is named by `replaces:` (across all domains) | `uv run trellis ids --check` (`--update` records new cards first) | one offence per line; needs git (reads tracked files only); in CI's cheap job and `just test` |
+| `scripts/check_card_format.py` | one card format across the domains `atlas.yaml` publishes (tracked cards only): frontmatter keys and id = file name; shown language (`lang: en` without `show: zh`, a card without its zh section); company or interview-frequency framing in the text a learner reads (`被报告 N 次`, `<公司> 变体`, `面试官问……<公司>`; subject-matter companies are fine); unfolded 出处 / 面试官在考什么 (`card_normalize.py fold-source,fold-tail`); `leans_on_source` phrases; empty answer; answer over 700 CJK (`card_len.py`); duplicate question in a domain | `uv run python scripts/check_card_format.py [--list] [--json] [<domain> ...]` | exit 1 when any count is above 0; the bar is 0 on all published domains; in CI's cheap job |
 | `pytest` (`tests/`) | trellis package | `uv run --with pytest python -m pytest -q` | kit suites run from inside the kit |
 | `scripts/check_wikilinks.py` | dead `[[wikilinks]]` (by note name, path suffix, frontmatter `aliases`) and relative `(x.md)` links; ignores code and `*/clippings/*` | `python3 -B scripts/check_wikilinks.py [vault-subpath ...] \| tail -1` | last line `N dead link(s)`; the bar is 0 |
 | `scripts/plain_style.py` | machine half of `proposals/WRITING_RULES.md`: provenance and process words, third-person narration, mermaid size limits | `python3 scripts/plain_style.py [--outline] <file.md \| cards.json> ...` | `--outline` for LP pages (bullets only); also imported as a library by the gates below |
@@ -60,7 +61,7 @@ Whole run: about 4 minutes (headlands ~2 of them).
 
 | Job | Runs | When |
 |---|---|---|
-| `check` | `trellis --all validate`, `pytest -q`, `trellis --all build`, uploads the decks | always |
+| `check` | `trellis --all validate`, `check_card_format.py`, `pytest -q`, `trellis --all build`, uploads the decks | always |
 | `changes` | `dorny/paths-filter`: which kits, vault pages, `.md` files changed | always |
 | `wikilinks` | `python3 -B scripts/check_wikilinks.py` | always |
 | `learning-pages` | `changed_learning_pages.py --base <PR base or previous tip> --check` (`fetch-depth: 0`) | `vault/**/*.md` changed |
