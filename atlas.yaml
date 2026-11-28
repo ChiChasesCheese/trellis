@@ -165,3 +165,4 @@ site:
   expand_depth: 2
   sort: studied
   show_next: true
+  tagline: 我的学习地图：每个学科一棵知识树，叶子上挂着 Anki 卡片；进度取自我在 Anki 里的复习记录，每天早上更新。
