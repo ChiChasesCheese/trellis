@@ -14,12 +14,13 @@ pane) each tick stands for a share and the title says "每格约 N 张". A node 
 It appears in the catalogue, map labels, table rows, pane header and the key.
 
 ## Tokens (names come from the world: card stock, graphite, pencil, leaf, ink, blight)
-Light: stock #F6F7F5 · card #FFFFFF · graphite #1D2125 · pencil #5A6169 · faint #868C93 · rule rgba(29,33,37,.10) ·
+Light: stock #F6F7F5 · card #FFFFFF · graphite #1D2125 · pencil #5A6169 · faint #6A7077 (4.7:1 on stock, 5.0 on card) · rule rgba(29,33,37,.10) ·
 rule-strong rgba(29,33,37,.20) · well rgba(29,33,37,.04) · ink #2F4B8C (the only UI accent: links, focus, selection) ·
 blight #B4442F (weak only) · leaf-1..5 #CDE6D2 #97CDA7 #5BAA78 #2C8654 #13683B · tick-empty rgba(29,33,37,.16).
-Dark: stock #121416 · card #181B1E · graphite #E7EAEC · pencil #A6ADB4 · faint #7E858C · rule rgba(255,255,255,.08) ·
+Dark: stock #121416 · card #181B1E · graphite #E7EAEC · pencil #A6ADB4 · faint #8A9198 · rule rgba(255,255,255,.08) ·
 rule-strong rgba(255,255,255,.16) · well rgba(0,0,0,.25) · ink #93ACE8 · blight #E58268 ·
 leaf-1..5 #1E3B2A #2B5E40 #3D8A5B #5DB67F #93DDAE · tick-empty rgba(255,255,255,.16).
+Map connectors: `--map-line` (light rgba(29,33,37,.52), dark rgba(255,255,255,.42), ≥ 3:1 on the stock in both themes); a studied line never paler than leaf-3.
 Green means studied and nothing else. Reach level: 0 none, 1 <25%, 2 25–49%, 3 50–74%, 4 75–99%, 5 all; −1 no cards.
 
 ## Type
@@ -33,11 +34,12 @@ Depth: rules only, no shadows. Radius 4 controls · 6 cards · 10 sheets. Motion
 revealing a card back; respect reduced motion.
 
 ## Layout
-Desktop: header 56 · catalogue 280 (navigation serves content) · map/table (focal) · reading pane 340.
-≤1100: pane moves under the map. ≤700: catalogue becomes a horizontal shelf, table is the default view.
+Desktop: header 56 · catalogue 280 (navigation serves content) · map/table (focal) · reading pane 340. The toolbar is one line (title, view, depth, cards, slides); the map's legend sits inside the map, bottom-left.
+Search is not a view of the tree: while the box has text the stage is a results list (count "N 处", nodes then cards, match in `<mark>` = bold + underline, path in faint text); choosing a row clears the query and the tree returns with the choice framed (map: the node, its parent and siblings at scale 0.8–1; a card: its leaf and sibling cards). The selected label carries a well, a ring, the underline and weight 600, never colour alone.
+≤1100: pane moves under the map. ≤700: catalogue becomes a horizontal shelf, table is the default view, node rows carry a compact strip under the title, toolbar controls and breadcrumb links are 44 px tall (the title takes the first toolbar line, the controls share the next).
 
 ## Components
-Catalogue (sortable: studied, reach, cards, leaves, order) · Strip · MindMap (markmap, fold depth 2/3/4/all) ·
+Catalogue (sortable: studied, reach, cards, leaves, order; the 可以开始 column in ink; the whole row is one stretched link) · Strip · Results (search list) · Skeleton (three ghost rows while a view loads) · MindMap (markmap, fold depth 2/3/4/all) ·
 TreeTable (details/summary, columns: node, strip, studied/cards, hold) · ReadingPane (path, title, figure, strip,
 hold line, requires / required-by, children, CardStack) · CardStack (front, "看背面" reveals back) · Heatmap (26-week
 SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen walk of top branches).

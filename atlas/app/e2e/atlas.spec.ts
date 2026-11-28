@@ -26,6 +26,28 @@ const fold = async (page: Page, id: string) => {
 };
 const sync = (page: Page) => page.waitForTimeout(350); // markmap animates 200 ms
 
+/** the selection, and a label that must stay whole (its parent), both inside the stage, at a readable scale */
+async function expectFramed(page: Page, selector: string, parent: string) {
+  await expect(page.locator(selector).first()).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        ([sel, par]) => {
+          const box = document.querySelector(".stage")!.getBoundingClientRect();
+          const inside = (el: Element | null) => {
+            if (!el) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom;
+          };
+          const k = Number(/scale\(([\d.]+)/.exec(document.querySelector(".mm svg > g")!.getAttribute("transform") ?? "")?.[1] ?? 0);
+          return inside(document.querySelector(sel!)) && inside(document.querySelector(par!)) && k >= 0.8 && k <= 1.0001;
+        },
+        [selector, parent],
+      ),
+    )
+    .toBe(true);
+}
+
 test("overview: totals, sort by a column, open a domain", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /甲 Alpha/ })).toBeVisible();
@@ -114,10 +136,11 @@ test("table view: cards unfold under a leaf, the toggle hides them, search finds
   await expect(page.getByRole("button", { name: "第一课问题 3" })).toBeVisible();
 
   await page.getByLabel("在当前领域里搜索节点和卡片").fill("问题 3");
-  await expect(page.locator(".tt-row--hit")).toHaveCount(1);
-  await expect(page.locator(".tt-row--hit")).toContainText("第一课问题 3");
+  await expect(page.locator(".res-row")).toHaveCount(1);
+  await expect(page.locator(".res-row")).toContainText("第一课问题 3");
+  await expect(page.getByRole("treegrid")).toHaveCount(0); // the list stands in for the table while there is a query
   await page.getByLabel("在当前领域里搜索节点和卡片").fill("总是忘");
-  await expect(page.locator(".tt-row--hit").first()).toContainText("总是忘");
+  await expect(page.locator(".res-row").first()).toContainText("总是忘");
   await page.getByLabel("在当前领域里搜索节点和卡片").fill("没有这个词");
   await expect(page.getByText("没有找到“没有这个词”。")).toBeVisible();
 });
@@ -128,18 +151,35 @@ test("search finds a card nobody has opened yet, reading the find index and no b
   await page.goto("/#/d/alpha");
   await expect(node(page, "basics")).toBeVisible();
   await page.getByRole("searchbox").fill("第一课问题 3");
-  const hit = page.locator(".mm .nc.hit", { hasText: "第一课问题 3" });
+  const hit = page.locator(".res-row--card", { hasText: "第一课问题 3" });
   await expect(hit).toBeVisible();
   const cardFiles = asked.filter((u) => u.includes("/d/alpha/cards"));
   expect(cardFiles).toEqual(["/atlas-data/d/alpha/cards/find.json"]);
   expect(asked.some((u) => u.endsWith("/d/alpha/cards.jsonl"))).toBe(false);
 });
 
-test("search in the map marks the hit", async ({ page }) => {
+test("search in the map shows a list, not a redrawn tree; opening a hit frames it", async ({ page }) => {
   await page.goto("/#/d/alpha");
   await expect(node(page, "basics")).toBeVisible();
-  await page.getByLabel("在当前领域里搜索节点和卡片").fill("总是忘");
-  await expect(page.locator(".mm .nn.hit").first()).toContainText("总是忘");
+  const box = page.getByLabel("在当前领域里搜索节点和卡片");
+  await box.fill("第一课");
+  await expect(page.locator(".mm")).toHaveCount(0); // the stage is the list
+  await expect(page.locator(".res-count")).toHaveText(/^\d+ 处$/);
+  await expect(page.locator(".res-row--node mark").first()).toHaveText("第一课");
+  // Esc clears; the map comes back
+  await box.press("Escape");
+  await expect(page.locator(".res")).toHaveCount(0);
+  await expect(node(page, "basics")).toBeVisible();
+  // pick the second row with the keyboard
+  await box.fill("第一课");
+  await expect(page.locator(".res-row")).not.toHaveCount(0);
+  await expect(page.locator(".res-row--card").first()).toBeVisible(); // the card rows follow once the find index is read
+  await box.press("ArrowDown");
+  await expect(page.locator(".res-row").nth(1)).toHaveClass(/res-row--on/);
+  await box.press("Enter");
+  await expect(page).toHaveURL(/#\/d\/alpha\/c\/alpha-one-1$/);
+  await expect(box).toHaveValue("");
+  await expectFramed(page, ".mm svg foreignObject .nn.sel, .mm svg foreignObject .nc.sel", ".mm svg foreignObject .nn[data-id='basics.one']");
 });
 
 test("present: arrows walk the top branches, Esc leaves; it works with the card level on", async ({ page }) => {
@@ -173,20 +213,93 @@ test("deep links to a node and to a card survive a reload", async ({ page }) => 
   await expect(page.locator(".pane .line--weak")).toBeVisible();
 });
 
-test("a link to a node draws the map with that node inside the visible map, at a readable scale", async ({ page }) => {
+test("a link to a node or a card draws the map with it and its parent whole inside the stage, at a readable scale", async ({ page }) => {
   await page.goto("/#/d/alpha/n/basics.two");
   // the drawn label; for a frame after the first draw markmap still holds the leaving copy, so wait for one
   await expect(page.locator(".mm svg foreignObject .nn.sel")).toHaveCount(1);
-  await expect
-    .poll(() =>
-      page.evaluate(() => {
-        const s = document.querySelector(".mm svg foreignObject .nn.sel")!.getBoundingClientRect();
-        const box = document.querySelector(".stage")!.getBoundingClientRect();
-        const k = Number(/scale\(([\d.]+)/.exec(document.querySelector(".mm svg > g")!.getAttribute("transform") ?? "")?.[1] ?? 0);
-        return s.left >= box.left && s.right <= box.right && s.top >= box.top && s.bottom <= box.bottom && k >= 0.8;
-      }),
-    )
-    .toBe(true);
+  await expectFramed(page, ".mm svg foreignObject .nn.sel", ".mm svg foreignObject .nn[data-id='basics']");
+  await page.goto("/#/d/alpha/c/alpha-one-3");
+  await expect(page.locator(".mm svg foreignObject .nc.sel")).toHaveCount(1);
+  await expectFramed(page, ".mm svg foreignObject .nc.sel", ".mm svg foreignObject .nn[data-id='basics.one']");
+});
+
+test("previous / next in the card view frames the new card; a click on the map does not move the view", async ({ page }) => {
+  await page.goto("/#/d/alpha/c/alpha-one-1");
+  await expect(page.locator(".mm svg foreignObject .nc.sel")).toHaveCount(1);
+  await page.getByRole("button", { name: /下一张/ }).click();
+  await expect(page).toHaveURL(/alpha-one-2$/);
+  await expect(page.locator(".mm svg foreignObject .nc.sel")).toContainText("第一课问题 2");
+  await expectFramed(page, ".mm svg foreignObject .nc.sel", ".mm svg foreignObject .nn[data-id='basics.one']");
+  await sync(page);
+  const tf = () => page.locator(".mm svg > g").first().getAttribute("transform");
+  const before = await tf();
+  await page.locator(".mm .nc", { hasText: "第一课问题 4" }).first().click();
+  await expect(page).toHaveURL(/alpha-one-4$/);
+  await sync(page);
+  expect(await tf()).toBe(before);
+});
+
+test("the selected node is marked by more than colour; the map's lines keep 3:1 against the stock in both themes", async ({ page }) => {
+  await page.goto("/#/d/alpha/n/basics.two");
+  const mark = page.locator(".mm svg foreignObject .nn.sel .t").first();
+  await expect(mark).toBeVisible();
+  const m = await mark.evaluate((e) => {
+    const c = getComputedStyle(e);
+    return { weight: c.fontWeight, bg: c.backgroundColor, shadow: c.boxShadow };
+  });
+  expect(Number(m.weight)).toBeGreaterThanOrEqual(600);
+  expect(m.bg).not.toBe("rgba(0, 0, 0, 0)");
+  expect(m.shadow).not.toBe("none");
+  const worst = () => page.evaluate(() => {
+    const lum = (r: number, g: number, b: number) => {
+      const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+    };
+    const parse = (s: string) => /rgba?\(([^)]+)\)/.exec(s)?.[1]!.split(/[ ,/]+/).filter(Boolean).map(Number) as number[] | undefined;
+    const bg = parse(getComputedStyle(document.body).backgroundColor)!;
+    let min = 99;
+    for (const p of document.querySelectorAll("path.markmap-link")) {
+      const c = parse(getComputedStyle(p).stroke);
+      if (!c) continue; // a link markmap has just created, not yet coloured
+      const a = c[3] ?? 1;
+      const mix = [0, 1, 2].map((i) => c[i]! * a + bg[i]! * (1 - a)) as [number, number, number];
+      const [l1, l2] = [lum(...mix), lum(bg[0]!, bg[1]!, bg[2]!)];
+      min = Math.min(min, (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05));
+    }
+    return min;
+  });
+  await sync(page);
+  expect(await worst()).toBeGreaterThanOrEqual(3);
+  await page.getByRole("button", { name: "切换到暗色" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await sync(page);
+  expect(await worst()).toBeGreaterThanOrEqual(3);
+});
+
+test("overview: the whole row opens the domain; the ready column is the action", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: /^可以开始/ })).toHaveAttribute("title", /前置都稳了/);
+  expect(await page.locator(".cat tbody tr").first().evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
+  // a click on a number, far from the name, still opens that row's domain
+  const href = await page.locator(".cat tbody tr").first().locator("a").getAttribute("href");
+  const row = await page.locator(".cat tbody tr").first().boundingBox();
+  await page.mouse.click(row!.x + row!.width - 40, row!.y + row!.height / 2);
+  await expect(page).toHaveURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&")}$`));
+});
+
+test("the toolbar stays on one line at 1440 with the pane open; the legend is inside the map", async ({ page }) => {
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "basics")).toBeVisible();
+  const tops = await page.locator(".bar > *").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
+  expect(new Set(tops).size).toBe(1);
+  const inside = await page.evaluate(() => {
+    const k = document.querySelector(".key")!.getBoundingClientRect();
+    const s = document.querySelector(".stage")!.getBoundingClientRect();
+    return k.left >= s.left && k.bottom <= s.bottom && k.top >= s.top;
+  });
+  expect(inside).toBe(true);
+  await expect(page.locator(".key")).toHaveAttribute("aria-hidden", "true");
 });
 
 test("dark mode: the toggle flips the tokens and the choice is kept", async ({ page }) => {
@@ -228,6 +341,46 @@ test.describe("phone", () => {
     await page.getByRole("button", { name: "第一课问题 2" }).click();
     await expect(page.locator(".pane--card .ix-q")).toContainText("第一课问题 2");
     expect(await wide()).toBe(false);
+  });
+
+  test("390x844: toolbar controls and breadcrumb links are 44 px tall, none alone on a line, strips ride in the rows", async ({ page }) => {
+    await page.goto("/#/d/alpha/n/basics.two");
+    await expect(page.getByRole("treegrid")).toBeVisible();
+    const h = await page.evaluate(() => {
+      const ctl = [...document.querySelectorAll(".bar .seg button, .bar .select, .bar .btn--toggle")] as HTMLElement[];
+      const crumbs = [...document.querySelectorAll(".pane .crumb a")] as HTMLElement[];
+      const rows = new Map<number, number>();
+      for (const e of [...document.querySelectorAll(".bar .seg, .bar .depth, .bar .btn--toggle")] as HTMLElement[]) {
+        const r = e.getBoundingClientRect();
+        const t = Math.round((r.top + r.height / 2) / 10);
+        rows.set(t, (rows.get(t) ?? 0) + 1);
+      }
+      return { ctl: ctl.map((e) => Math.round(e.getBoundingClientRect().height)), crumbs: crumbs.map((e) => Math.round(e.getBoundingClientRect().height)), perLine: [...rows.values()] };
+    });
+    expect(h.ctl.length).toBe(4);
+    for (const x of [...h.ctl, ...h.crumbs]) expect(x).toBeGreaterThanOrEqual(44);
+    expect(h.crumbs.length).toBeGreaterThan(0);
+    expect(Math.min(...h.perLine)).toBeGreaterThanOrEqual(2);
+    // the first node row has its strip under its title, not beside it
+    const g = await page.evaluate(() => {
+      const row = document.querySelector(".tt-row:not(.tt-row--head)")!;
+      const t = row.querySelector(".tt-pick")!.getBoundingClientRect();
+      const s = row.querySelector(".tt-strip .strip")!.getBoundingClientRect();
+      return { under: s.top >= t.bottom - 1, shown: s.width > 0 };
+    });
+    expect(g).toEqual({ under: true, shown: true });
+  });
+
+  test("390x844: search lists the hits in the flow of the page, and a result opens the node", async ({ page }) => {
+    await page.goto("/#/d/alpha");
+    await expect(page.getByRole("treegrid")).toBeVisible();
+    await page.getByRole("searchbox").fill("第一课");
+    await expect(page.locator(".res-row").first()).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth)).toBe(false);
+    await page.locator(".res-row--node").first().click();
+    await expect(page).toHaveURL(/\/n\/basics\.one$/);
+    await expect(page.getByRole("treegrid")).toBeVisible();
+    await expect(page.getByRole("searchbox")).toHaveValue("");
   });
 
   test("390x844: a diagram scrolls inside its figure, never the page", async ({ page }) => {

@@ -1,0 +1,21 @@
+.res { padding: var(--s3) var(--s4) var(--s8); max-width: 760px; }
+.res-count { margin: 0 0 var(--s2); font-size: var(--t-meta); color: var(--faint); font-weight: 500; }
+.res-count b { font: 600 var(--t-h4) / 1 var(--mono); color: var(--graphite); letter-spacing: -0.02em; margin-right: 2px; }
+.res-list { list-style: none; margin: 0; padding: 0; }
+.res-list li { border-bottom: 1px solid var(--rule); }
+.res-row { display: flex; flex-direction: column; gap: 2px; padding: var(--s2) var(--s3); min-height: 44px; justify-content: center; color: var(--graphite); border-radius: 0; }
+.res-row:hover { background: var(--well); text-decoration: none; }
+.res-row--on, .res-row--on:hover { background: var(--card); box-shadow: inset 2px 0 0 var(--ink); }
+.res-main { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); min-width: 0; }
+.res-title { min-width: 0; overflow-wrap: anywhere; line-height: 1.35; }
+.res-row--node .res-title { font-weight: 500; }
+.res-row--card .res-title { color: var(--pencil); }
+.res-tail { display: inline-flex; align-items: center; gap: var(--s2); flex: none; }
+.res-path { font-size: var(--t-meta); color: var(--faint); overflow-wrap: anywhere; line-height: 1.35; }
+/* a match is bold and underlined, never a colour alone */
+.res mark { background: transparent; color: inherit; font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.res-note { margin: var(--s3) var(--s3) 0; font-size: 12.5px; color: var(--faint); }
+@media (max-width: 700px) {
+  .res { padding: var(--s1) var(--s2) var(--s8); max-width: none; }
+  .res-row { padding: var(--s2); }
+}

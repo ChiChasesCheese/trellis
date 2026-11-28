@@ -5,6 +5,7 @@ import { cardLabel, rowLabel, sharedLead } from "../cards";
 import { reachLevel, stripHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
+import { frameFor, locate, type MData } from "../framing";
 import "./MindMap.css";
 
 // markmap and its d3 are a separate chunk: this module is itself imported lazily, only for the map view.
@@ -24,7 +25,6 @@ export interface MapProps {
   cards: number;
   tree: Tree;
   open: Set<string>;
-  hits: Set<string>;
   selected: string | null;
   selectedCard: string | null;
   /** the map refits when this or the domain changes (fold depth, a deep link finding its card), never on a selection */
@@ -37,36 +37,24 @@ export interface MapProps {
   onRetryCards: (nodeId: string) => void;
 }
 
-type DataProps = Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" | "hits" | "selected" | "selectedCard" | "cl">;
+type DataProps = Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" | "selected" | "selectedCard" | "cl">;
 
-/** Below this the labels cannot be read: the map is not shrunk further, it centres on what the reader opened. */
-const MIN_SCALE = 0.8;
-type Found = Parameters<Markmap["centerNode"]>[0];
-
-function findNode(n: Found | undefined, want: { nid?: string; cid?: string }): Found | undefined {
-  if (!n) return undefined;
-  const pl = (n as { payload?: { nid?: string; cid?: string } }).payload;
-  if ((want.cid && pl?.cid === want.cid) || (!want.cid && want.nid && pl?.nid === want.nid)) return n;
-  for (const c of (n as { children?: Found[] }).children ?? []) {
-    const hit = findNode(c, want);
-    if (hit) return hit;
-  }
-  return undefined;
-}
-
-/** Fit the whole map; when that would make it unreadable and something is selected, show that at a readable size. */
+/** Show the selection: the whole map when that reads at once, else the node with its parent and siblings (a card: its leaf
+ * and its sibling cards), at a scale between 0.8 and 1 (`framing.ts`). Nothing selected: fit the whole map.
+ * The scale is set first and the point centred second, both at once: a transition on the same element would be cut
+ * short by the next one. */
 async function frame(m: Markmap, el: SVGSVGElement, want: { nid?: string; cid?: string }): Promise<void> {
-  await m.fit();
-  const k = Number(/scale\(([\d.]+)/.exec(el.querySelector(":scope > g")?.getAttribute("transform") ?? "")?.[1] ?? 1);
-  if (k >= MIN_SCALE || (!want.nid && !want.cid)) return;
+  const root = m.state.data as MData | undefined;
   // the card itself when it is drawn, else the leaf that holds it (a card in a folded or not yet loaded leaf)
-  const data = m.state.data as Found | undefined;
-  const node = (want.cid && findNode(data, { cid: want.cid })) || (want.nid && findNode(data, { nid: want.nid }));
-  if (!node) return;
-  // set the scale at once (two transitions on the same element would cut each other short), then glide to the node
-  m.svg.call(m.zoom.scaleTo, 1);
-  // right of centre, so the branch it hangs from stays in view on the left
-  await m.centerNode(node, { left: Math.round(el.clientWidth * 0.4), right: 24 });
+  const g = root && ((want.cid && locate(root, { cid: want.cid })) || (want.nid && locate(root, { nid: want.nid })));
+  if (!g) {
+    await m.fit();
+    return;
+  }
+  const r = m.state.rect;
+  const f = frameFor({ whole: { x: r.x1, y: r.y1, width: r.x2 - r.x1, height: r.y2 - r.y1 }, ...g }, { width: el.clientWidth, height: el.clientHeight });
+  m.svg.call(m.zoom.scaleTo, f.k);
+  m.svg.call(m.zoom.translateTo, f.cx, f.cy);
 }
 
 export function toMapData(p: DataProps, t: Strings): MNode {
@@ -76,7 +64,7 @@ export function toMapData(p: DataProps, t: Strings): MNode {
     if (own?.length) {
       const lead = sharedLead(own.map(cardLabel));
       return own.map((c) => ({
-        content: `<span class="nc${p.hits.has(c.id) ? " hit" : ""}${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}" title="${esc(cardLabel(c))}">${esc(rowLabel(cardLabel(c), lead))}</span>`,
+        content: `<span class="nc${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}" title="${esc(cardLabel(c))}">${esc(rowLabel(cardLabel(c), lead))}</span>`,
         payload: { lvl: -2, fold: 0, cid: c.id },
         children: [],
       }));
@@ -90,7 +78,7 @@ export function toMapData(p: DataProps, t: Strings): MNode {
     const children = [...cardKids(n), ...n.kids.map(conv)];
     return {
       content:
-        `<span class="nn${p.hits.has(n.id) ? " hit" : ""}${n.id === p.selected && !p.selectedCard ? " sel" : ""}${n.flags.includes("weak") ? " weak" : ""}" data-id="${esc(n.id)}">` +
+        `<span class="nn${n.id === p.selected && !p.selectedCard ? " sel" : ""}${n.flags.includes("weak") ? " weak" : ""}" data-id="${esc(n.id)}">` +
         `<span class="t">${esc(n.title)}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${n.studied ?? 0}/${n.cards}</span></span>`,
       payload: { lvl: reachLevel(n.studied, n.cards), fold: children.length && !p.open.has(n.id) ? 1 : 0, nid: n.id },
       children,
@@ -120,6 +108,10 @@ export default function MindMap(p: MapProps) {
   const alive = useRef(true);
   const latest = useRef(p);
   latest.current = p;
+  // the selection the map last drew, and the node the reader last clicked on the map: a selection that was not made by
+  // that click (a link, a search result, a card's way back, previous / next) is brought into view; a click is not
+  const drawn = useRef("");
+  const clicked = useRef<{ id: string; at: number } | null>(null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -128,13 +120,16 @@ export default function MindMap(p: MapProps) {
     const opts = {
       color: (n: { payload?: { lvl?: number } }) => {
         const l = n.payload?.lvl ?? 0;
-        return l <= 0 ? css("--tick-empty") : css(`--leaf-${l}`);
+        // a line must keep 3:1 on the stock: leaf-3 does in dark but not in light (2.6:1), so light starts at leaf-4;
+        // an unstudied line has its own token
+        return l <= 0 ? css("--map-line") : css(`--leaf-${Math.max(p.theme === "dark" ? 3 : 4, l)}`);
       },
       duration: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 200,
       maxWidth: 360,
       paddingX: 10,
       spacingVertical: 8,
       initialExpandLevel: -1,
+      maxInitialScale: 1,
       toggleRecursively: false,
     };
     try {
@@ -145,6 +140,9 @@ export default function MindMap(p: MapProps) {
         // would land after (and undo) the framing of a linked node below
         const m = Markmap.create(svg.current, opts as never);
         const el = svg.current;
+        // d3-zoom would read the svg's width and height attributes (there are none: the CSS sizes it)
+        m.zoom.extent(() => [[0, 0], [el.clientWidth, el.clientHeight]]);
+        drawn.current = p.selectedCard ?? p.selected ?? "";
         const want = { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined };
         void m
           .setData(data)
@@ -165,6 +163,12 @@ export default function MindMap(p: MapProps) {
         m.setOptions(opts as never);
         const refit = fitKey.current !== key;
         fitKey.current = key;
+        const now = p.selectedCard ?? p.selected ?? "";
+        const changed = now !== drawn.current;
+        drawn.current = now;
+        const own = !!clicked.current && clicked.current.id === now && Date.now() - clicked.current.at < 2000;
+        if (changed) clicked.current = null;
+        const show = refit || (changed && !!now && !own);
         const afterFold = folded.current;
         folded.current = false;
         // markmap measures the svg to fit it: never once the view is gone (a switch to the directory)
@@ -172,7 +176,7 @@ export default function MindMap(p: MapProps) {
         void m
           .setData(data)
           .then(async () => {
-            if (refit) return live() ? frame(m, svg.current!, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined }) : undefined;
+            if (show) return live() ? frame(m, svg.current!, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined }) : undefined;
             // a fold the user made may grow the map past the edge: refit only then, never on a plain selection
             if (afterFold) {
               await new Promise((r) => setTimeout(r, 260));
@@ -186,7 +190,7 @@ export default function MindMap(p: MapProps) {
     }
     // t is stable per language; p's parts are listed one by one so a re-render with the same data draws nothing
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [p.tree, p.open, p.hits, p.selected, p.selectedCard, p.theme, p.title, p.fitKey, p.cl, t]);
+  }, [p.tree, p.open, p.selected, p.selectedCard, p.theme, p.title, p.fitKey, p.cl, t]);
 
   useEffect(() => {
     alive.current = true;
@@ -199,11 +203,19 @@ export default function MindMap(p: MapProps) {
   const click = (e: MouseEvent) => {
     const el = e.target as Element;
     const card = el.closest?.(".nc[data-card]");
-    if (card) return p.onSelectCard(card.getAttribute("data-card")!);
+    if (card) {
+      const cid = card.getAttribute("data-card")!;
+      clicked.current = { id: cid, at: Date.now() };
+      return p.onSelectCard(cid);
+    }
     const retry = el.closest?.(".nc[data-retry]");
     if (retry) return p.onRetryCards(retry.getAttribute("data-retry")!);
     const node = el.closest?.(".nn[data-id]");
-    if (node) p.onSelect(node.getAttribute("data-id")!);
+    if (node) {
+      const nid = node.getAttribute("data-id")!;
+      clicked.current = { id: nid, at: Date.now() };
+      p.onSelect(nid);
+    }
   };
   return (
     <div class="mm">

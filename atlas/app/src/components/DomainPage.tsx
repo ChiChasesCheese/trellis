@@ -3,10 +3,11 @@ import type { ComponentType } from "preact";
 import type { IndexDomain, SortKey } from "../contract";
 import { useApp } from "../context";
 import { useAsync, useMedia, type Theme } from "../hooks";
-import { ancestors, buildTree, hasCardRows, openSet, search, type CardLevel } from "../tree";
+import { ancestors, buildTree, hasCardRows, openSet, type CardLevel } from "../tree";
 import { ownCards } from "../cards";
 import { useCardStore } from "../cardstore";
 import { fill, useT } from "../strings";
+import { searchList } from "../results";
 import { shortTitle } from "../catalogue";
 import { hrefFor } from "../router";
 import { Rail } from "./Rail";
@@ -14,7 +15,8 @@ import { TreeTable } from "./TreeTable";
 import { ReadingPane } from "./ReadingPane";
 import { CardView } from "./CardView";
 import { Present } from "./Present";
-import { Loading, ErrorState } from "./States";
+import { Loading, ErrorState, Skeleton } from "./States";
+import { Results } from "./Results";
 import { Strip } from "./Strip";
 import type { MapProps } from "./MindMap";
 import "./DomainPage.css";
@@ -32,10 +34,11 @@ interface Props {
   sort: SortKey;
   onSort: (k: SortKey) => void;
   query: string;
+  onQuery: (q: string) => void;
   theme: Theme;
 }
 
-export function DomainPage({ id, node, card, present, domains, sort, onSort, query, theme }: Props) {
+export function DomainPage({ id, node, card, present, domains, sort, onSort, query, onQuery, theme }: Props) {
   const { loader, site, external } = useApp();
   const t = useT();
   const [dom, retry] = useAsync(() => loader.domain(id), [id]);
@@ -65,22 +68,22 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
     if (query.trim() && cardLevel && doc?.card_find && tree?.roots[0]) store.requestRows(tree.roots[0].id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [query, cardLevel, tree, store.requestRows]);
-  const found = useMemo(
-    () => (tree && query.trim() ? search(tree, query, cardLevel ? store.index : null) : null),
-    [tree, query, cardLevel, store.index],
-  );
+  // a search is a list of its own (Results); it never changes which branches of the tree are open
+  const searching = query.trim().length > 0;
+  const list = useMemo(() => (tree && searching ? searchList(tree, query, cardLevel ? store.index : null) : null), [tree, query, searching, cardLevel, store.index]);
+  const waiting = searching && cardLevel && !!doc && doc.cards > 0 && !!tree?.roots[0] && !["ok", "error"].includes(store.state(tree.roots[0].id));
   const base = useMemo(() => {
     if (!tree) return NONE;
-    const o = openSet(tree, depth, selected, found);
+    const o = openSet(tree, depth, selected, null);
     if (cardNode) o.add(cardNode); // a selected card is seen inside its node
     return o;
-  }, [tree, depth, selected, found, cardNode]);
+  }, [tree, depth, selected, cardNode]);
   const open = useMemo(() => {
     const o = new Set(base);
     over.forEach((isOpen, x) => (isOpen ? o.add(x) : o.delete(x)));
     return o;
   }, [base, over]);
-  useEffect(() => setOver(new Map()), [id, depth, query]);
+  useEffect(() => setOver(new Map()), [id, depth]);
   // a new selection is brought into view: a branch closed by hand reopens when something inside it is selected, and
   // can be closed again afterwards (the base already holds the selection's path; only a closing intent hides it)
   useEffect(() => {
@@ -168,6 +171,9 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   };
   const go = (nodeId: string | null) => goTo(hrefFor({ name: "domain", id, node: nodeId, card: null }));
   const goCard = (cardId: string) => goTo(hrefFor({ name: "domain", id, node: null, card: cardId }));
+  // choosing a result: the query clears so the tree comes back, with the choice selected (and framed)
+  const pickNode = (nodeId: string) => (onQuery(""), go(nodeId));
+  const pickCard = (cardId: string) => (onQuery(""), goCard(cardId));
   const toggle = (nid: string) =>
     setOver((m) => {
       const n = new Map(m);
@@ -176,7 +182,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
     });
   const depths = DEPTHS.includes(site.expand_depth) ? DEPTHS : [...DEPTHS, site.expand_depth].sort((a, b) => a - b);
 
-  if (dom.status === "loading") return <div class="app"><Rail domains={domains} current={id} sort={sort} onSort={onSort} /><Loading /></div>;
+  if (dom.status === "loading") return <div class="app"><Rail domains={domains} current={id} sort={sort} onSort={onSort} /><Skeleton /></div>;
   if (dom.status === "error" || !doc || !tree)
     return (
       <div class="app">
@@ -210,25 +216,16 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
             {t.cardLevel}
           </button>
           <a class="btn btn--link wide-only" href={`#/present/${encodeURIComponent(id)}`}>{t.present}</a>
-          {view === "map" && (
-            <div class="key" aria-hidden="true">
-                  {([[0, t.keyNone], [1, t.keyLow], [3, t.keyHalf], [5, t.keyAll]] as [number, string][]).map(([l, label]) => (
-                    <span key={l}>
-                      <span class="strip" style={`--fill:var(--leaf-${l || 1})`}><i class={l ? "on" : ""} /></span>
-                      {label}
-                    </span>
-                  ))}
-                  <span><Strip studied={0} cards={0} />{t.keyNoCards}</span>
-            </div>
-          )}
         </div>
         {!doc.nodes.length && <p class="empty notice">{t.noNodes}</p>}
         {doc.nodes.length > 0 && !doc.cards && <p class="empty notice">{t.noCardsDomain}</p>}
         {doc.nodes.length > 0 && !hasSnapshot && <p class="empty notice"><b>{t.noSnapshotBold}</b>{t.noSnapshotRest}</p>}
-        {found && !found.hits.size && <p class="empty notice" role="status">{fill(t.noMatch, { q: query.trim() })}</p>}
+        {list && !list.total && !waiting && <p class="empty notice" role="status">{fill(t.noMatch, { q: query.trim() })}</p>}
         {node && tree && !tree.byId.has(node) && <p class="empty notice" role="status">{fill(t.nodeMissing, { id: node })}</p>}
-        <div class={`stage stage--${view}`}>
-          {view === "map" ? (
+        <div class={`stage stage--${searching ? "results" : view}`}>
+          {searching && list ? (
+            <Results domainId={id} query={query} list={list} waiting={waiting} onNode={pickNode} onCard={pickCard} onClear={() => onQuery("")} />
+          ) : view === "map" ? (
             mapErr ? (
               <p class="empty notice">{fill(t.mapFailed, { msg: mapErr.message })}</p>
             ) : MapView ? (
@@ -239,7 +236,6 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
                   cards={doc.cards}
                   tree={tree}
                   open={open}
-                  hits={found?.hits ?? NONE}
                   selected={selected}
                   selectedCard={cardNode ? card : null}
                   fitKey={`${depth}|${deepFit ? 1 : 0}`}
@@ -250,15 +246,23 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
                   onToggle={toggle}
                   onRetryCards={store.retryRows}
                 />
+                <div class="key" aria-hidden="true">
+                  {([[0, t.keyNone], [1, t.keyLow], [3, t.keyHalf], [5, t.keyAll]] as [number, string][]).map(([l, label]) => (
+                    <span key={l}>
+                      <span class="strip" style={`--fill:var(--leaf-${l || 1})`}><i class={l ? "on" : ""} /></span>
+                      {label}
+                    </span>
+                  ))}
+                  <span><Strip studied={0} cards={0} />{t.keyNoCards}</span>
+                </div>
               </>
             ) : (
-              <Loading what={t.loadingMap} />
+              <Skeleton what={t.loadingMap} />
             )
           ) : (
             <TreeTable
               tree={tree}
               open={open}
-              hits={found?.hits ?? NONE}
               selected={selected}
               selectedCard={cardNode ? card : null}
               cl={cl}

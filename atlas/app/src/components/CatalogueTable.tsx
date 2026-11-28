@@ -9,6 +9,7 @@ interface Col {
   key: SortKey | null;
   label: string;
   cls?: string;
+  hint?: string;
 }
 const cols = (t: Strings): Col[] => [
   { key: "order", label: t.colDomain },
@@ -16,7 +17,7 @@ const cols = (t: Strings): Col[] => [
   { key: "studied", label: t.colStudiedCards, cls: "r" },
   { key: "hold", label: t.colHold, cls: "r" },
   { key: "weak", label: t.colWeak, cls: "r" },
-  { key: "ready", label: t.colReady, cls: "r hide-s" },
+  { key: "ready", label: t.colReady, cls: "r hide-s ready", hint: t.colReadyHint },
 ];
 
 export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain[]; sort: SortKey; onSort: (k: SortKey) => void }) {
@@ -32,7 +33,7 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
         <tr>
           {shown.map((c) => (
             <th key={c.label} class={c.cls} scope="col" aria-sort={c.key === sort ? "descending" : undefined}>
-              <button onClick={() => c.key && onSort(c.key)}>
+              <button title={c.hint} onClick={() => c.key && onSort(c.key)}>
                 {c.label}
                 {c.key === sort ? (c.key === "order" ? " ↑" : " ↓") : ""}
               </button>
@@ -68,7 +69,7 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
                   <span class={`num${w ? "" : " zero"}`}>{w || "–"}</span>
                 </td>
               )}
-              <td class="r hide-s">
+              <td class="r hide-s ready">
                 <span class={`num${rdy ? "" : " zero"}`}>{rdy || "–"}</span>
               </td>
             </tr>

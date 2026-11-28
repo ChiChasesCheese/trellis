@@ -10,7 +10,6 @@ import "./TreeTable.css";
 interface Props {
   tree: Tree;
   open: Set<string>;
-  hits: Set<string>;
   selected: string | null;
   selectedCard: string | null;
   cl: CardLevel;
@@ -22,7 +21,7 @@ interface Props {
 
 /** The directory view: the same tree as the map, and the accessible one (treegrid, keyboard-operable buttons).
  * With the card level on, a node that has cards of its own unfolds into one row per card. */
-export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSelect, onSelectCard, onToggle, onRetryCards }: Props) {
+export function TreeTable({ tree, open, selected, selectedCard, cl, onSelect, onSelectCard, onToggle, onRetryCards }: Props) {
   const t = useT();
   const rows = visibleRows(tree, open, cl);
   // one shared lead per node ("必知数字 · " on every card of a leaf): rows drop it, the title keeps the whole label
@@ -77,7 +76,7 @@ export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSele
               role="row"
               aria-level={row.level + 1}
               aria-selected={on}
-              class={`tt-row tt-row--card${hits.has(c.id) ? " tt-row--hit" : ""}`}
+              class="tt-row tt-row--card"
             >
               <span role="gridcell" class="tt-name" style={`padding-left:${row.level * 14 + 28}px`}>
                 <button class="tt-pick" onClick={() => onSelectCard(c.id)} title={cardLabel(c)}>
@@ -103,7 +102,8 @@ export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSele
             aria-level={n.level + 1}
             aria-expanded={branch ? isOpen : undefined}
             aria-selected={on}
-            class={`tt-row${branch ? " tt-row--branch" : ""}${hits.has(n.id) ? " tt-row--hit" : ""}${weak ? " tt-row--weak" : ""}`}
+            class={`tt-row${branch ? " tt-row--branch" : ""}${weak ? " tt-row--weak" : ""}`}
+            style={`--lv:${n.level}`}
           >
             <span role="gridcell" class="tt-name" style={`padding-left:${n.level * 14}px`}>
               <button class={`tt-exp${branch ? "" : " tt-exp--leaf"}`} tabIndex={branch ? 0 : -1} aria-label={isOpen ? t.collapse : t.expand} onClick={() => branch && onToggle(n.id)}>
@@ -117,7 +117,7 @@ export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSele
             <span role="gridcell" class="tt-strip">
               <Strip studied={n.studied} cards={n.cards} max={14} />
             </span>
-            <span role="gridcell" class="num r">
+            <span role="gridcell" class="num r" title={n.cards ? undefined : t.emptyBranch}>
               {n.studied ?? 0}/{n.cards}
             </span>
             <span role="gridcell" class="num r">

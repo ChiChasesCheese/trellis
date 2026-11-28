@@ -9,3 +9,16 @@
 .pres-slide .kids li { break-inside: avoid; }
 .pres-nav { display: flex; align-items: center; justify-content: center; gap: var(--s4); padding: var(--s3) var(--s4) var(--s6); }
 .pres-nav .btn { min-width: 44px; height: 44px; }
+/* on a big screen the walk is read from across a room: type and ticks go up by half */
+@media (min-width: 1200px) {
+  .pres-slide { width: min(1120px, 100%); padding: var(--s8) var(--s8) calc(var(--s8) * 1.5); }
+  .pres-slide h1 { font-size: calc(var(--t-h1) * 1.5); }
+  .pres-slide .sum { font-size: calc(var(--t-h4) * 1.5); }
+  .pres-slide .figure b { font-size: calc(var(--t-h2) * 1.5); }
+  .pres-slide .figure span { font-size: 19.5px; }
+  .pres-slide .kids li span:first-child { font-size: 20px !important; }
+  .pres-slide .num { font-size: 18px; }
+  .pres .strip { gap: 3px; }
+  .pres .strip i { width: 7.5px; height: 13.5px; }
+  .pres .strip--big i { width: 10.5px; height: 19.5px; }
+}

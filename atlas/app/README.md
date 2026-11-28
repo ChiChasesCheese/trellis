@@ -71,6 +71,25 @@ diagram is cached per (card, face, theme); a block that does not parse stays as 
 allows inline `<style>` (`style-src 'self' 'unsafe-inline'`), which mermaid's SVG needs; card HTML itself still has every
 `style` attribute stripped. Flowchart labels use SVG text (`htmlLabels: false`), so no `foreignObject` is drawn.
 
+## Search and framing
+
+**Search is a list, not a redrawn tree.** While the search box has text the stage (map or table, any width) is the results
+list (`Results.tsx`, `results.ts`): a first line "N 处", then one row per hit, nodes first (title with the match in
+`<mark>`, its path in faint text, its strip and studied/cards), then cards (label with `<mark>`, the leaf's path). At most 200
+rows are drawn and the rest is counted ("还有 N 处未列出"). ↑/↓ move, Enter opens, Esc clears (the keys work while the
+search box has focus; a row that has focus is a link and keeps its own Enter). A node row selects the node, a card row
+opens `#/d/<id>/c/<card>`; either clears the query, so the tree comes back with the choice framed. The search no longer
+changes which branches are open, and the card list is read from the find index as before (rows appear when it arrives).
+
+**Framing a selection** (`framing.ts`, pure; applied in `MindMap.tsx`). A selection that was not made by clicking on the
+map itself (a link, a search result, a card's 回到 link, ← → in the card view) is brought into view: the whole map when it
+reads at once (scale 0.8 or more), else the selected node with its parent and siblings (a card: its leaf and sibling
+cards), else the node with its parent, else the node alone, always at a scale between 0.8 and 1 with a 28 px margin so no
+framed label touches the stage edge. The scale is set with the zoom behaviour's `scaleTo`, then `translateTo` centres the
+box, both without a transition. A click on a map label never moves the view. The selected label is marked by a well, a ring,
+the underline and weight 600 (not colour alone); map connectors use `--map-line`, and a studied line is never paler than leaf-3,
+so they keep 3:1 on the dark stock.
+
 ## Language and settings
 
 Every string the page shows is in `src/strings.ts`, keyed by `site.lang` (`zh`, `en`; anything else reads as zh). Numbers
@@ -80,12 +99,12 @@ title is `site.title`; while the data is loading the header has no title. A `sit
 
 ## Components (`src/components/`)
 
-Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers), Strip (the
+Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers; 可以开始 in ink with a title, the whole row is one stretched link), Strip (the
 signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default),
 MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole), NextPanel (先补 / 可以开始 / 等前置 · 待写),
-Present (full-screen walk, arrows or swipe, Esc), States (loading, error with retry, external-data banner),
+Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
 DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major),
-`strip.ts` (levels, tick budget), `tree.ts` (build, fold, search, open set), `catalogue.ts` (sorting), `heat.ts`,
+`strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `catalogue.ts` (sorting), `heat.ts`,
 `sanitize.ts` (marked then DOMPurify), `cards.ts`, `cardstore.ts`, `diagrams.ts`, `strings.ts`, `router.ts` (hash routes: `#/`, `#/d/<id>`, `#/d/<id>/n/<node>`, `#/d/<id>/c/<card>`, `#/present/<id>`).
 
 ## Dependencies

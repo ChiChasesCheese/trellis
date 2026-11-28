@@ -9,12 +9,21 @@
 .cat th button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
 .cat th[aria-sort] button { color: var(--graphite); }
 .cat td { padding: var(--s2); border-bottom: 1px solid var(--rule); height: 44px; }
+.cat tbody tr { position: relative; cursor: pointer; }
 .cat tr:hover td { background: var(--well); }
+/* the whole row is the link: the name's link is stretched over it, so there is one tab stop and a click anywhere opens the domain */
+.cat td.name a::after { content: ""; position: absolute; inset: 0; }
+.cat td.name a:focus-visible { outline: none; }
+.cat tbody tr:has(a:focus-visible) { outline: 2px solid var(--ink); outline-offset: -2px; }
 .cat th:first-child { width: 220px; }
 .cat td.name a { font-weight: 500; color: var(--graphite); display: block; }
 .cat td.name a:hover { color: var(--ink); text-decoration: none; }
 .cat td.blight .num { color: var(--blight); }
 .cat .zero { color: var(--faint); }
+/* 可以开始 is the column that says what to do next: ink, heavier, and its header leads the other numbers */
+.cat td.ready .num { color: var(--ink); font-weight: 500; }
+.cat td.ready .num.zero { color: var(--faint); font-weight: 400; }
+.cat th.ready button { color: var(--ink); }
 .cat .strip-s { display: none; }
 @media (max-width: 700px) {
   .cat .hide-s { display: none; }

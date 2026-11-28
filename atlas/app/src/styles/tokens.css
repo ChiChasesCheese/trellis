@@ -28,7 +28,7 @@
   --card: #ffffff;
   --graphite: #1d2125;
   --pencil: #5a6169;
-  --faint: #6a7077; /* system.md has #868C93 (3.2:1 on stock); this is 4.66:1 */
+  --faint: #6a7077; /* 4.66:1 on stock, 5.0:1 on card (the first draft, #868C93, was 3.2:1) */
   --rule: rgba(29, 33, 37, 0.1);
   --rule-strong: rgba(29, 33, 37, 0.2);
   --well: rgba(29, 33, 37, 0.04);
@@ -40,6 +40,7 @@
   --leaf-4: #2c8654;
   --leaf-5: #13683b;
   --tick-empty: rgba(29, 33, 37, 0.16);
+  --map-line: rgba(29, 33, 37, 0.52); /* ≥ 3:1 on stock (3.3:1): a connector is structure the eye must find */
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -60,6 +61,7 @@
     --leaf-4: #5db67f;
     --leaf-5: #93ddae;
     --tick-empty: rgba(255, 255, 255, 0.16);
+    --map-line: rgba(255, 255, 255, 0.42);
   }
 }
 :root[data-theme="dark"] {
@@ -80,4 +82,5 @@
   --leaf-4: #5db67f;
   --leaf-5: #93ddae;
   --tick-empty: rgba(255, 255, 255, 0.16);
+  --map-line: rgba(255, 255, 255, 0.42);
 }

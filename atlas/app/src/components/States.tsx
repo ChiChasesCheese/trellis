@@ -10,6 +10,18 @@ export function Loading({ what }: { what?: string }) {
   );
 }
 
+/** Three ghost rows where the page will be: the loading state of a whole view (the reading pane keeps its text line). */
+export function Skeleton({ what }: { what?: string }) {
+  const t = useT();
+  return (
+    <div class="skel" role="status" aria-label={what ?? t.loading}>
+      <i />
+      <i />
+      <i />
+    </div>
+  );
+}
+
 export function ErrorState({ error, retry }: { error: Error; retry: () => void }) {
   const t = useT();
   return (

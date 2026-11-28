@@ -7,7 +7,7 @@ import type { Loader } from "./loader";
 import { Header } from "./components/Header";
 import { Overview } from "./components/Overview";
 import { DomainPage } from "./components/DomainPage";
-import { ErrorState, ExternalBanner, Loading } from "./components/States";
+import { ErrorState, ExternalBanner, Skeleton } from "./components/States";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./components/Strip.css";
@@ -39,7 +39,7 @@ export function App({ loader }: { loader: Loader }) {
     return (
       <StringsCtx.Provider value={getStrings(DEFAULT_SITE.lang)}>
         <Header theme={theme} onTheme={toggleTheme} />
-        {boot.status === "error" ? <ErrorState error={boot.error} retry={retry} /> : <Loading />}
+        {boot.status === "error" ? <ErrorState error={boot.error} retry={retry} /> : <Skeleton />}
       </StringsCtx.Provider>
     );
   const { site, index, daily } = boot.data;
@@ -75,6 +75,7 @@ export function App({ loader }: { loader: Loader }) {
           sort={s === "studied" || s === "reach" || s === "cards" || s === "leaves" || s === "order" ? s : "studied"}
           onSort={setSort}
           query={query}
+          onQuery={setQuery}
           theme={theme}
         />
       )}

@@ -19,6 +19,12 @@
 .readings { margin: 0; padding-left: 1.2em; font-size: 13px; }
 .back-link { all: unset; cursor: pointer; color: var(--ink); font-size: 12.5px; }
 .back-link:hover { text-decoration: underline; }
+@media (max-width: 700px) {
+  /* the path is a row of links a thumb has to hit: each is 44 px tall */
+  .crumb { display: flex; flex-wrap: wrap; align-items: center; }
+  .crumb > span { display: inline-flex; align-items: center; }
+  .crumb a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s1); }
+}
 @media (max-width: 1100px) {
   .pane { border-left: 0; border-top: 1px solid var(--rule); grid-column: 1 / -1;
     min-height: 100dvh; } /* room to bring the pane to the top of the screen, however short the card */

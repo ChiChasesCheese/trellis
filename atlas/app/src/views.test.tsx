@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/preact";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import { Results } from "./components/Results";
+import type { ResultList } from "./results";
 import { createLoader } from "./loader";
 import { BASE, SOURCE, fakeFetch, fixtureJson, fixtureLoader } from "./testkit";
 
@@ -38,6 +40,19 @@ describe("overview", () => {
     expect(document.querySelectorAll(".cat tbody tr").length).toBe(3);
     // strips are drawn
     expect(document.querySelector(".cat .strip")).toBeTruthy();
+  });
+
+  it("the ready column leads: its header explains it, and the whole row is one link", async () => {
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("link", { name: /甲 Alpha/ });
+    const head = screen.getByRole("button", { name: /^可以开始/ });
+    expect(head.getAttribute("title")).toMatch(/前置都稳了/);
+    // one tab stop per row; the link is stretched over the row (CSS), so a click anywhere in it opens the domain
+    for (const tr of document.querySelectorAll(".cat tbody tr")) {
+      expect(tr.querySelectorAll("a, button, input, select").length).toBe(1);
+      expect(tr.querySelector("a")!.getAttribute("href")).toMatch(/^#\/d\//);
+    }
+    expect(document.querySelector(".cat td.ready .num")).toBeTruthy();
   });
 
   it("sorts by a header and by the site default", async () => {
@@ -158,14 +173,108 @@ describe("domain", () => {
     expect(document.querySelector(".ix-a svg")).toBeTruthy();
   });
 
-  it("search unfolds the path to a hit", async () => {
+  it("search replaces the tree with a results list: a count, then nodes, then cards, the match marked", async () => {
     go("#/d/alpha");
-    const { rerender } = render(<App loader={fixtureLoader()} />);
+    render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
-    fireEvent.input(screen.getByLabelText("在当前领域里搜索节点和卡片"), { target: { value: "总是忘" } });
-    expect((await screen.findAllByRole("button", { name: /总是忘/ })).length).toBeGreaterThan(0);
-    expect(document.querySelector(".tt-row--hit")).toBeTruthy();
-    rerender(<App loader={fixtureLoader()} />);
+    const before = screen.getAllByRole("row").length;
+    fireEvent.input(screen.getByLabelText("在当前领域里搜索节点和卡片"), { target: { value: "第一课" } });
+    await waitFor(() => expect(document.querySelectorAll(".res-row").length).toBeGreaterThan(1));
+    expect(screen.queryByRole("treegrid")).toBeNull(); // the stage is the list while there is a query
+    const rows = [...document.querySelectorAll(".res-row")] as HTMLElement[];
+    expect(document.querySelector(".res-count")!.textContent).toBe(`${rows.length} 处`);
+    const kinds = rows.map((r) => (r.classList.contains("res-row--node") ? "n" : "c")).join("");
+    expect(kinds).toMatch(/^n+c+$/); // nodes first
+    expect(rows[0]!.querySelector("mark")!.textContent).toBe("第一课");
+    expect(rows[0]!.querySelector(".strip")).toBeTruthy(); // a node row carries its strip and studied / cards
+    expect(rows[0]!.textContent).toMatch(/\d+\/\d+/);
+    expect(document.querySelector(".res-row--card .res-path")!.textContent).toContain("›"); // a card shows its leaf's path
+    // the search did not open anything in the tree: clearing brings the same rows back
+    fireEvent.input(screen.getByLabelText("在当前领域里搜索节点和卡片"), { target: { value: "" } });
+    await screen.findByRole("treegrid");
+    expect(screen.getAllByRole("row").length).toBe(before);
+  });
+
+  it("a node row selects the node and clears the query: the tree comes back with the choice selected", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    const box = screen.getByLabelText("在当前领域里搜索节点和卡片") as HTMLInputElement;
+    fireEvent.input(box, { target: { value: "总是忘" } });
+    const row = await waitFor(() => {
+      const r = document.querySelector(".res-row--node") as HTMLElement;
+      expect(r).toBeTruthy();
+      return r;
+    });
+    fireEvent.click(row);
+    await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/hard.weak"));
+    expect(box.value).toBe("");
+    const sel = await screen.findByRole("row", { selected: true });
+    expect(within(sel).getByText("总是忘")).toBeTruthy();
+    expect(document.querySelector(".res")).toBeNull();
+  });
+
+  it("a card row opens the card and clears the query", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    const box = screen.getByLabelText("在当前领域里搜索节点和卡片") as HTMLInputElement;
+    fireEvent.input(box, { target: { value: "第一课问题 3" } });
+    const row = await waitFor(() => {
+      const r = document.querySelector(".res-row--card") as HTMLElement;
+      expect(r).toBeTruthy();
+      return r;
+    });
+    expect(row.querySelector("mark")!.textContent).toBe("第一课问题 3");
+    fireEvent.click(row);
+    await waitFor(() => expect(location.hash).toBe("#/d/alpha/c/alpha-one-3"));
+    expect(box.value).toBe("");
+    await screen.findByText("3 / 4");
+  });
+
+  it("keyboard: down and up move, Enter opens the highlighted row, Esc clears", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    const box = screen.getByLabelText("在当前领域里搜索节点和卡片") as HTMLInputElement;
+    fireEvent.input(box, { target: { value: "第一课" } });
+    await waitFor(() => expect(document.querySelectorAll(".res-row").length).toBeGreaterThan(1));
+    const on = () => [...document.querySelectorAll(".res-row")].findIndex((r) => r.classList.contains("res-row--on"));
+    expect(on()).toBe(0);
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    await waitFor(() => expect(on()).toBe(1));
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    await waitFor(() => expect(on()).toBe(2));
+    fireEvent.keyDown(box, { key: "ArrowUp" });
+    await waitFor(() => expect(on()).toBe(1));
+    const want = (document.querySelectorAll(".res-row")[1] as HTMLAnchorElement).getAttribute("href");
+    fireEvent.keyDown(box, { key: "Enter" });
+    await waitFor(() => expect(location.hash).toBe(want));
+    expect(box.value).toBe("");
+    // Esc clears a query without choosing anything
+    fireEvent.input(box, { target: { value: "第一课" } });
+    await waitFor(() => expect(document.querySelector(".res")).toBeTruthy());
+    fireEvent.keyDown(box, { key: "Escape" });
+    await waitFor(() => expect(document.querySelector(".res")).toBeNull());
+    expect(box.value).toBe("");
+  });
+
+  it("a branch with no cards says so in a title", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    const zero = [...document.querySelectorAll(".tt-row .num")].find((c) => c.textContent === "0/0");
+    expect(zero?.getAttribute("title")).toBe("这一支还没有卡");
+  });
+
+  it("each node row carries its strip (the phone shows it under the title)", async () => {
+    go("#/d/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    const rows = [...document.querySelectorAll(".tt-row:not(.tt-row--head)")];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) expect(r.querySelector(".tt-strip .strip")).toBeTruthy();
+    expect((rows[0] as HTMLElement).style.getPropertyValue("--lv")).toBe("0");
   });
 
   it("empty domain: no cards still draws the map's tree and says so", async () => {
@@ -211,6 +320,23 @@ describe("domain", () => {
     const btn = await screen.findByRole("button", { name: "地图" });
     expect(btn.getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByRole("treegrid")).toBeNull();
+  });
+});
+
+describe("results list", () => {
+  const rowsOf = (n: number): ResultList => ({
+    total: n + 50,
+    rows: Array.from({ length: n }, (_, i) => ({ kind: "card" as const, card: { schema: "trellis.card/1", id: `k${i}`, node: "x", type: "qa", step: null, label: `卡 ${i}`, q: "", a: "", tags: [] }, n: { id: "x", title: "叶" } as never, path: ["枝", "叶"] })),
+  });
+  it("says how many are not listed when the list is cut", () => {
+    render(<Results domainId="alpha" query="卡" list={rowsOf(200)} waiting={false} onNode={() => undefined} onCard={() => undefined} onClear={() => undefined} />);
+    expect(document.querySelector(".res-count")!.textContent).toBe("250 处");
+    expect(document.querySelectorAll(".res-row").length).toBe(200);
+    expect(screen.getByText("还有 50 处未列出")).toBeTruthy();
+  });
+  it("says the cards are still being read", () => {
+    render(<Results domainId="alpha" query="卡" list={rowsOf(1)} waiting={true} onNode={() => undefined} onCard={() => undefined} onClear={() => undefined} />);
+    expect(screen.getByText("正在读取卡片……")).toBeTruthy();
   });
 });
 
@@ -400,18 +526,17 @@ describe("cards in the tree", () => {
     expect(await screen.findByRole("button", { name: "第一课问题 1" })).toBeTruthy();
   });
 
-  it("search matches card titles once the cards are loaded, and says when nothing matches", async () => {
+  it("search lists card titles from the find index, and says when nothing matches", async () => {
     go("#/d/alpha");
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
-    await openLeaf();
-    await screen.findByRole("button", { name: "第一课问题 4" });
     const box = screen.getByLabelText("在当前领域里搜索节点和卡片");
     fireEvent.input(box, { target: { value: "问题 4" } });
-    await waitFor(() => expect(document.querySelectorAll(".tt-row--hit").length).toBe(1));
-    expect(document.querySelector(".tt-row--hit")!.textContent).toContain("第一课问题 4");
+    await waitFor(() => expect(document.querySelectorAll(".res-row--card").length).toBe(1));
+    expect(document.querySelector(".res-row--card")!.textContent).toContain("第一课问题 4");
     fireEvent.input(box, { target: { value: "完全没有这个词" } });
     expect(await screen.findByText("没有找到“完全没有这个词”。")).toBeTruthy();
+    expect(document.querySelector(".res-row")).toBeNull();
   });
 
   it("reads the find index the domain doc lists, not the whole domain", async () => {

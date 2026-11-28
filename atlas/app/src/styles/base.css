@@ -48,7 +48,14 @@ p { text-wrap: pretty; }
 }
 .banner--warn { color: var(--blight); border-bottom-color: var(--blight); font-weight: 500; }
 .loading { padding: var(--s6); color: var(--faint); }
+/* the loading state of a whole view: three ghost rows, one breath of opacity */
+.skel { display: grid; gap: var(--s3); align-content: start; padding: var(--s6) var(--s4); }
+.skel i { display: block; height: 36px; border-radius: var(--r-ctl); background: var(--rule); animation: skel 1.4s ease-in-out infinite; }
+.skel i:nth-child(2) { width: 82%; animation-delay: 120ms; }
+.skel i:nth-child(3) { width: 64%; animation-delay: 240ms; }
+@keyframes skel { 50% { opacity: 0.45; } }
 
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  .skel i { animation: none; }
 }
