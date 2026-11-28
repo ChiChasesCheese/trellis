@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { DEFAULT_SITE, normalizeSort, type SortKey } from "./contract";
 import { getStrings, rich, StringsCtx } from "./strings";
+import { onProxy } from "./translate";
 import { AppCtx, ThemeCtx } from "./context";
 import { useAsync, useRoute, useTheme } from "./hooks";
 import type { Loader } from "./loader";
@@ -43,7 +44,9 @@ export function App({ loader }: { loader: Loader }) {
       </StringsCtx.Provider>
     );
   const { site, index, daily } = boot.data;
-  const t = getStrings(site.lang);
+  // on Google's translation proxy the interface speaks English itself (better than a machine translation of it); the
+  // content is the proxy's to translate
+  const t = getStrings(onProxy(location.hostname) ? "en" : site.lang);
   const s = sort ?? normalizeSort(site.sort);
   const studied = index.domains.reduce((a, d) => a + (d.studied ?? 0), 0);
   const cards = index.domains.reduce((a, d) => a + d.cards, 0);

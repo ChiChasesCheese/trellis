@@ -10,14 +10,20 @@ const CSP =
 const csp = (): Plugin => ({
   name: "atlas-csp",
   apply: "build",
-  transformIndexHtml: () => [
-    { tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" },
-  ],
+  // translate.html, the page Google's translation proxy loads, goes without it (src/translate.ts says why)
+  transformIndexHtml: (_html, ctx) =>
+    ctx.path.endsWith("translate.html")
+      ? []
+      : [{ tag: "meta", attrs: { "http-equiv": "Content-Security-Policy", content: CSP }, injectTo: "head-prepend" }],
 });
 
 export default defineConfig({
   base: process.env.VITE_BASE ?? "./",
   plugins: [preact(), csp()],
-  build: { target: "es2022", chunkSizeWarningLimit: 2000 },
+  build: {
+    target: "es2022",
+    chunkSizeWarningLimit: 2000,
+    rollupOptions: { input: { index: "index.html", translate: "translate.html" } },
+  },
   test: { environment: "jsdom", globals: true, include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test-setup.ts"] },
 });

@@ -312,6 +312,18 @@ test("the toolbar stays on one line at 1440 with the pane open; the legend is in
   await expect(page.locator(".key")).toHaveAttribute("aria-hidden", "true");
 });
 
+test("translate.html runs the same app without the content-security policy; index.html keeps it", async ({ page, request }) => {
+  const index = await (await request.get("/")).text();
+  const tr = await (await request.get("/translate.html")).text();
+  expect(index).toContain("Content-Security-Policy");
+  expect(tr).not.toContain("Content-Security-Policy");
+  expect(tr).toContain('name="robots" content="noindex"');
+  await page.goto("/translate.html#/d/alpha");
+  await expect(page.getByRole("treegrid").or(page.locator(".mm svg"))).toBeVisible();
+  // a private host (this preview) is out of the proxy's reach: no translate link
+  await expect(page.locator(".hdr .tr")).toHaveCount(0);
+});
+
 test("dark mode: the toggle flips the tokens and the choice is kept", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
