@@ -6,6 +6,12 @@ import { fileURLToPath } from "node:url";
 const DATA = fileURLToPath(new URL("../../../tests/fixtures/atlas/data/", import.meta.url));
 const read = (p: string) => readFileSync(DATA + p, "utf8");
 
+// E2E_CPU=6 pnpm e2e: slow the page's CPU down like a CI runner, to shake out timing that passes only on a fast machine.
+const CPU = Number(process.env.E2E_CPU ?? 0);
+test.beforeEach(async ({ page }) => {
+  if (CPU > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: CPU });
+});
+
 // A page that logs a console error or throws is a failed page (a CSP violation shows up here too).
 test.beforeEach(async ({ page }) => {
   const bad: string[] = [];
@@ -228,7 +234,9 @@ test("previous / next in the card view frames the new card; a click on the map d
   await expect(page.locator(".mm svg foreignObject .nc.sel")).toHaveCount(1);
   await page.getByRole("button", { name: /下一张/ }).click();
   await expect(page).toHaveURL(/alpha-one-2$/);
-  await expect(page.locator(".mm svg foreignObject .nc.sel")).toContainText("第一课问题 2");
+  // markmap keeps the leaving copy of a redrawn label for a moment, and a slow runner redraws more than once:
+  // look for the selected label that shows card 2, whatever else is on its way out
+  await expect(page.locator(".mm svg foreignObject .nc.sel", { hasText: "第一课问题 2" }).first()).toBeVisible();
   await expectFramed(page, ".mm svg foreignObject .nc.sel", ".mm svg foreignObject .nn[data-id='basics.one']");
   await sync(page);
   const tf = () => page.locator(".mm svg > g").first().getAttribute("transform");
@@ -241,15 +249,17 @@ test("previous / next in the card view frames the new card; a click on the map d
 
 test("the selected node is marked by more than colour; the map's lines keep 3:1 against the stock in both themes", async ({ page }) => {
   await page.goto("/#/d/alpha/n/basics.two");
-  const mark = page.locator(".mm svg foreignObject .nn.sel .t").first();
-  await expect(mark).toBeVisible();
-  const m = await mark.evaluate((e) => {
-    const c = getComputedStyle(e);
-    return { weight: c.fontWeight, bg: c.backgroundColor, shadow: c.boxShadow };
-  });
-  expect(Number(m.weight)).toBeGreaterThanOrEqual(600);
-  expect(m.bg).not.toBe("rgba(0, 0, 0, 0)");
-  expect(m.shadow).not.toBe("none");
+  // read in the page each time: a slow runner may redraw between finding the label and reading its style
+  await expect
+    .poll(() =>
+      page.evaluate(() =>
+        [...document.querySelectorAll(".mm svg foreignObject .nn.sel .t")].some((e) => {
+          const c = getComputedStyle(e);
+          return e.isConnected && Number(c.fontWeight) >= 600 && c.backgroundColor !== "rgba(0, 0, 0, 0)" && c.boxShadow !== "none";
+        }),
+      ),
+    )
+    .toBe(true);
   const worst = () => page.evaluate(() => {
     const lum = (r: number, g: number, b: number) => {
       const f = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);

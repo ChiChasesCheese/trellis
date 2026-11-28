@@ -33,7 +33,7 @@ banner. Set `title` and `lang` (`zh` or `en`) in `site.json`; nothing in the cod
 | `pnpm typecheck` | `tsc --noEmit` |
 | `pnpm build` | production build, CSP meta injected |
 | `pnpm size` | fails when the initial route's JS is over 150 kB gzip (the map and mermaid chunks are separate) |
-| `pnpm e2e` | Playwright (chromium) against `pnpm build:e2e` + `vite preview` on the committed fixture (`tests/fixtures/atlas/data`, copied into `dist-e2e/atlas-data` by `scripts/e2e-data.mjs`), `retries: 0`. First run on a machine: `pnpm exec playwright install chromium`. CI runs it as its own job before the deploy |
+| `pnpm e2e` | Playwright (chromium) against `pnpm build:e2e` + `vite preview` on the committed fixture (`tests/fixtures/atlas/data`, copied into `dist-e2e/atlas-data` by `scripts/e2e-data.mjs`), `retries: 0`. First run on a machine: `pnpm exec playwright install chromium`. CI runs it as its own job before the deploy. `E2E_CPU=6 pnpm e2e` slows the page CPU six-fold (CDP) to shake out timing that only fails on a slow runner |
 
 ## Cards at every level
 
