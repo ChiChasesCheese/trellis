@@ -96,14 +96,20 @@ def write_ledger(root: str | Path, entries: dict[str, Entry]) -> Path:
 # -- which domain a folder belongs to -------------------------------------------------------------
 
 def folder_domains(root: str | Path) -> dict[str, str]:
-    """vault folder -> domain slug, from the skeletons' `vault:` (and, for a folder only a merged view lists under
-    `include:`, from that view). Raw YAML: a skeleton that does not validate still names its folder."""
+    """vault folder -> domain slug, from the tracked skeletons' `vault:` (and, for a folder only a merged view lists
+    under `include:`, from that view). Raw YAML: a skeleton that does not validate still names its folder.
+
+    Only tracked skeletons count, so a local-only file (the merged view `skeleton/sysdesign.yaml` is gitignored) can
+    never make this machine's ledger differ from CI's; and a merged view (it has `include:`) never takes a folder
+    from the domain whose own skeleton names it, whatever the file order."""
     root = Path(root)
     own: dict[str, str] = {}
     included: dict[str, str] = {}
-    paths = sorted((root / "skeleton").glob("*.yaml"))
+    tracked = tracked_files(root)
+    paths = [p for p in sorted((root / "skeleton").glob("*.yaml")) if f"skeleton/{p.name}" in tracked]
     seen = {p.stem for p in paths}
-    paths += [p for p in sorted((root / "atlas" / "skeletons").glob("*.yaml")) if p.stem not in seen]
+    paths += [p for p in sorted((root / "atlas" / "skeletons").glob("*.yaml"))
+              if p.stem not in seen and f"atlas/skeletons/{p.name}" in tracked]
     for path in paths:
         try:
             data = yaml.load(path.read_text(encoding="utf-8"), Loader=_LOADER) or {}
@@ -112,7 +118,8 @@ def folder_domains(root: str | Path) -> dict[str, str]:
         if not isinstance(data, dict):
             continue
         domain = str(data.get("domain") or path.stem)
-        own.setdefault(str(data.get("vault") or domain), domain)
+        view = bool(data.get("include"))
+        (included if view else own).setdefault(str(data.get("vault") or domain), domain)
         for extra in data.get("include") or []:
             included.setdefault(str(extra), domain)
     return {**included, **own}

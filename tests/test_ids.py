@@ -479,3 +479,16 @@ def test_move_says_when_the_old_deck_is_unknown(repo):
     restructure.move(repo, ["card-a"], "other:alpha.two", anki=True, call=client(fake), say=out.append, dry_run=True)
     line = next(x for x in out if "re-tag" in x)
     assert "old deck unknown: 1, re-tagged only" in line and "keep their deck" not in line
+
+
+def test_a_folder_belongs_to_its_domain_whatever_views_or_local_files_say(repo):
+    """A merged view naming the same folder (sorted first) and a local-only skeleton must not move a folder's
+    cards to another domain: this machine's ledger has to equal CI's."""
+    from trellis.ledger import folder_domains
+    view = "domain: aaa-view\ntitle: View\nvault: demo\ninclude:\n  - other\nnodes:\n  - id: x\n    title: X\n"
+    (repo / "skeleton" / "aaa-view.yaml").write_text(view, encoding="utf-8")
+    track(repo)
+    local = "domain: aab-local\ntitle: Local\nvault: demo\nnodes:\n  - id: y\n    title: Y\n"
+    (repo / "skeleton" / "aab-local.yaml").write_text(local, encoding="utf-8")  # never tracked
+    m = folder_domains(repo)
+    assert m["demo"] == "demo" and m["other"] == "other"
