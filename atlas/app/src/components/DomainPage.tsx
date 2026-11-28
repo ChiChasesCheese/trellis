@@ -50,7 +50,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
 
   const doc = dom.status === "ok" ? dom.data : null;
   const tree = useMemo(() => (doc ? buildTree(doc.nodes) : null), [doc]);
-  const store = useCardStore(loader, id, tree, doc?.card_files);
+  const store = useCardStore(loader, id, tree, doc?.card_files, doc?.card_where);
   const cl = useMemo<CardLevel>(() => ({ on: cardLevel, index: store.index, state: store.state }), [cardLevel, store.index, store.state]);
 
   const cardObj = card ? store.index.byId.get(card) ?? null : null;
@@ -79,9 +79,10 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
 
   // Cards are read only when something needs them: an opened node that has cards, the selected node, a card in the link.
   useEffect(() => {
-    if (card && !cardObj) store.requestAll();
+    // wait for the domain doc: before it, nobody knows the branch files and the whole domain would be read
+    if (card && !cardObj && doc) store.requestCard(card);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [card, cardObj, store.requestAll]);
+  }, [card, cardObj, doc, store.requestCard]);
   useEffect(() => {
     if (!tree || !cardLevel) return;
     for (const nid of open) {

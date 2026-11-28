@@ -31,6 +31,8 @@ longer writes it), and no node is ever both `ready` and sealed (the export fails
 `snapshot_date` is null for a domain the Snapshot has no entry for (the file-level date of the others).
 `card_files`: `{top-level branch id: "d/<domain>/cards/<branch id>.jsonl"}`, one file per top-level branch that has cards,
 for the app to fetch a branch at a time; `d/<domain>/cards.jsonl` still holds every card (agents read that one).
+`card_where`: `"d/<domain>/cards/where.json"` (`trellis.card-where/1`, `{"cards": {card id: branch id}}`), so a link to
+one card fetches that card's branch file and nothing else; null when the domain has no branch files.
 
 ## d/<domain>.json `next` (new)
 ```json

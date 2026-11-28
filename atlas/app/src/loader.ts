@@ -2,7 +2,7 @@ import { DEFAULT_SITE, type CardLine, type DailyDoc, type DomainDoc, type IndexD
 import { fill, getStrings, type Strings } from "./strings";
 
 /** The schema majors this build reads. A different major is refused with a message, never half-rendered. */
-export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, daily: 1, site: 1 };
+export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, "card-where": 1, daily: 1, site: 1 };
 
 const zh = getStrings("zh");
 
@@ -54,7 +54,7 @@ export function resolveSource(search: string, here: string): DataSource {
 }
 
 export function checkSchema(doc: { schema?: unknown }, kind: string, url: string): void {
-  const m = /^trellis\.([a-z]+)\/(\d+)$/.exec(String(doc.schema ?? ""));
+  const m = /^trellis\.([a-z-]+)\/(\d+)$/.exec(String(doc.schema ?? ""));
   if (!m || m[1] !== kind) throw new SchemaError(url, kind);
   const want = SUPPORTED[kind];
   if (Number(m[2]) !== want) throw new SchemaError(url, kind, String(doc.schema), want);
@@ -74,6 +74,8 @@ export interface Loader {
   domain(id: string): Promise<DomainDoc>;
   /** One branch's cards when the domain doc lists a file for it (`files`, from `card_files`), else the whole domain. */
   cards(id: string, branch?: string | null, files?: Record<string, string>): Promise<CardLine[]>;
+  /** card id -> top-level branch, from the domain doc's `card_where` file */
+  where(path: string): Promise<Record<string, string>>;
 }
 
 export function createLoader(source: DataSource, opts: LoaderOptions = {}): Loader {
@@ -147,6 +149,8 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
       // a branch file the index promised but the host lacks: the whole domain file still answers
       return split ? load.catch((e) => (e instanceof HttpError ? loader.cards(id) : Promise.reject(e))) : load;
     },
+    where: (path) =>
+      once("w:" + path, async () => (await json<{ schema?: unknown; cards: Record<string, string> }>(path.split("/").map(encodeURIComponent).join("/"), "card-where")).cards),
   };
   return loader;
 }

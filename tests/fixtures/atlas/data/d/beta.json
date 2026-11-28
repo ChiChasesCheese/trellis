@@ -120,5 +120,6 @@
  "snapshot_date": null,
  "card_files": {
   "part": "d/beta/cards/part.jsonl"
- }
+ },
+ "card_where": "d/beta/cards/where.json"
 }

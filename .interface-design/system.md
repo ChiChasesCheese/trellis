@@ -8,8 +8,8 @@ dashboard, not a landing page. − redundancy, + hierarchy: words only where a c
 - Verbs: see how far each subject goes → open one → read a node's cards → know what to do next.
 
 ## Signature: the strip
-One tick per card (5×9 px, 2 px gap; 7×13 in the reading pane), studied ticks filled with the node's leaf green, others
-hollow (1 px inset ring). When cards exceed the tick budget (12 on the map, 14 in the table, 24–28 in lists, 40 in the
+One tick per card (5×9 px, 2 px gap; 7×13 in the reading pane), studied ticks filled with the node's leaf green (never
+paler than leaf-3: leaf-1/2 vanish on a 5 px tick), others hollow (1 px inset ring). When cards exceed the tick budget (12 on the map, 14 in the table, 24–28 in lists, 40 in the
 pane) each tick stands for a share and the title says "每格约 N 张". A node with no cards shows a dashed empty slot.
 It appears in the catalogue, map labels, table rows, pane header and the key.
 

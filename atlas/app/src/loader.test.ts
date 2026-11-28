@@ -47,6 +47,13 @@ describe("loader", () => {
     expect((await l.cards("alpha")).length).toBe(14);
     expect((await l.site()).show_next).toBe(true);
   });
+  it("reads where a card lives, so a link to it fetches one branch file", async () => {
+    const l = fixtureLoader();
+    const d = await l.domain("alpha");
+    const where = await l.where(d.card_where!);
+    expect(where["alpha-mermaid-1"]).toBe("media");
+    expect((await l.cards("alpha", where["alpha-mermaid-1"], d.card_files)).some((c) => c.id === "alpha-mermaid-1")).toBe(true);
+  });
   it("retries twice on a server error, then gives up", async () => {
     let n = 0;
     const flaky = (async (u: RequestInfo | URL) => {

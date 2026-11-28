@@ -28,7 +28,7 @@ SUMMARY = ("Trellis is a skeleton-constrained knowledge base: one mind map per s
            "off a node of that map. Reach is the share of a node's cards that have been studied at least once "
            "(a card counts once it, or the test question built on it, has been reviewed); Hold measures whether "
            "what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node.")
-SCHEMA_KINDS = ("index", "domain", "card", "snapshot", "history", "daily", "site")
+SCHEMA_KINDS = ("index", "domain", "card", "card-where", "snapshot", "history", "daily", "site")
 
 DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the snapshot date
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
@@ -287,10 +287,10 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
             row.update(due=sum(n["due"] for n in nodes if n["depth"] == 0), weak_count=len(weak),
                        ready_count=nxt.pop("_ready_count"), sealed_count=nxt["sealed"])
         index_rows.append(row)
-        card_files = _write_cards(files, domain, pub)
+        card_files, card_where = _write_cards(files, domain, pub)
         files.put_json(f"d/{domain}.json", {"schema": "trellis.domain/1", **{**row, "nodes": nodes},
                                             "next": nxt, "snapshot_date": snap_date if snap is not None else None,
-                                            "card_files": card_files})
+                                            "card_files": card_files, "card_where": card_where})
         files[f"d/{domain}.md"] = _md_text(row, nodes)
         counts["domains"] += 1
         counts["nodes"] += len(nodes)
@@ -358,12 +358,14 @@ def _md_text(row: dict, nodes: list[dict]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> dict[str, str]:
-    """`d/<domain>/cards.jsonl` (every card, for agents) and `d/<domain>/cards/<top-level branch id>.jsonl` (one file per
-    top-level branch, for the app). Returns {branch id: path}."""
+def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> tuple[dict[str, str], str | None]:
+    """`d/<domain>/cards.jsonl` (every card, for agents), `d/<domain>/cards/<top-level branch id>.jsonl` (one file per
+    top-level branch, for the app) and `d/<domain>/cards/where.json` (card id -> branch, so a link to one card reads one
+    branch file, not the whole domain). Returns ({branch id: path}, the where.json path or None)."""
     show = pub.skeleton.show or ""
     every: list[str] = []
     per_branch: dict[str, list[str]] = {}
+    where: dict[str, str] = {}
     for card in pub.cards:
         q, a = card.render(show)
         line = {"schema": "trellis.card/1", "id": card.id, "node": card.node, "type": card.type,
@@ -371,7 +373,9 @@ def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> dict[str, s
                 "tags": clean_tags(card.tags)}
         text = json.dumps(line, ensure_ascii=False) + "\n"
         every.append(text)
-        per_branch.setdefault(pub.skeleton.by_id[card.node].path()[0].id, []).append(text)
+        branch = pub.skeleton.by_id[card.node].path()[0].id
+        per_branch.setdefault(branch, []).append(text)
+        where[card.id] = branch
     files[f"d/{domain}/cards.jsonl"] = "".join(every)
     paths = {}
     for branch, lines in per_branch.items():
@@ -379,7 +383,12 @@ def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> dict[str, s
             raise ValueError(f"{domain}: branch id {branch!r} cannot be a file name")
         paths[branch] = f"d/{domain}/cards/{branch}.jsonl"
         files[paths[branch]] = "".join(lines)
-    return paths
+    if not paths:
+        return paths, None
+    where_path = f"d/{domain}/cards/where.json"
+    files[where_path] = json.dumps({"schema": "trellis.card-where/1", "cards": dict(sorted(where.items()))},
+                                   ensure_ascii=False, separators=(",", ":")) + "\n"  # compact: ~4k ids in the largest
+    return paths, where_path
 
 
 def _llms(rows: list[dict]) -> str:

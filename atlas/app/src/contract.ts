@@ -74,6 +74,8 @@ export interface DomainDoc {
   next?: NextDoc | null;
   /** top-level branch id -> path of that branch's cards, relative to the data folder; every card is also in `cards.jsonl` */
   card_files?: Record<string, string>;
+  /** path of the card id -> branch map, so a link to one card reads that card's branch file only */
+  card_where?: string | null;
 }
 
 export interface IndexDomain {

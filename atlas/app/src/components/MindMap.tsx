@@ -12,7 +12,7 @@ import { Markmap } from "markmap-view";
 
 interface MNode {
   content: string;
-  payload: { lvl: number; fold: number; nid?: string };
+  payload: { lvl: number; fold: number; nid?: string; cid?: string };
   children: MNode[];
 }
 
@@ -39,6 +39,34 @@ export interface MapProps {
 
 type DataProps = Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" | "hits" | "selected" | "selectedCard" | "cl">;
 
+/** Below this the labels cannot be read: the map is not shrunk further, it centres on what the reader opened. */
+const MIN_SCALE = 0.8;
+type Found = Parameters<Markmap["centerNode"]>[0];
+
+function findNode(n: Found | undefined, want: { nid?: string; cid?: string }): Found | undefined {
+  if (!n) return undefined;
+  const pl = (n as { payload?: { nid?: string; cid?: string } }).payload;
+  if ((want.cid && pl?.cid === want.cid) || (!want.cid && want.nid && pl?.nid === want.nid)) return n;
+  for (const c of (n as { children?: Found[] }).children ?? []) {
+    const hit = findNode(c, want);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+/** Fit the whole map; when that would make it unreadable and something is selected, show that at a readable size. */
+async function frame(m: Markmap, el: SVGSVGElement, want: { nid?: string; cid?: string }): Promise<void> {
+  await m.fit();
+  const k = Number(/scale\(([\d.]+)/.exec(el.querySelector(":scope > g")?.getAttribute("transform") ?? "")?.[1] ?? 1);
+  if (k >= MIN_SCALE || (!want.nid && !want.cid)) return;
+  const node = findNode(m.state.data as Found | undefined, want);
+  if (!node) return;
+  // set the scale at once (two transitions on the same element would cut each other short), then glide to the node
+  m.svg.call(m.zoom.scaleTo, 1);
+  // right of centre, so the branch it hangs from stays in view on the left
+  await m.centerNode(node, { left: Math.round(el.clientWidth * 0.4), right: 24 });
+}
+
 export function toMapData(p: DataProps, t: Strings): MNode {
   const cardKids = (n: TNode): MNode[] => {
     if (!hasCardRows(n, p.cl)) return [];
@@ -46,7 +74,7 @@ export function toMapData(p: DataProps, t: Strings): MNode {
     if (own?.length)
       return own.map((c) => ({
         content: `<span class="nc${p.hits.has(c.id) ? " hit" : ""}${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}">${esc(cardLabel(c))}</span>`,
-        payload: { lvl: -2, fold: 0 },
+        payload: { lvl: -2, fold: 0, cid: c.id },
         children: [],
       }));
     // an unopened leaf still gets one stand-in child so the map draws its fold circle
@@ -132,7 +160,7 @@ export default function MindMap(p: MapProps) {
         void m
           .setData(data)
           .then(async () => {
-            if (refit) return live() ? m.fit() : undefined;
+            if (refit) return live() ? frame(m, svg.current!, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined }) : undefined;
             // a fold the user made may grow the map past the edge: refit only then, never on a plain selection
             if (afterFold) {
               await new Promise((r) => setTimeout(r, 260));

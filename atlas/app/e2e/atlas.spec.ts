@@ -210,8 +210,13 @@ test.describe("phone", () => {
   });
 
   test("390x844: a link to a card opens with the card at the top, and its diagram is not enlarged", async ({ page }) => {
+    const asked: string[] = [];
+    page.on("request", (r) => asked.push(new URL(r.url()).pathname));
     await page.goto("/#/d/alpha/c/alpha-mermaid-1");
     await expect(page.locator(".pane .ix--whole")).toBeVisible();
+    // the card's own branch file, found through where.json, never the whole domain's cards.jsonl
+    expect(asked.filter((u) => u.includes("/d/alpha/"))).toEqual(expect.arrayContaining(["/atlas-data/d/alpha/cards/where.json", "/atlas-data/d/alpha/cards/media.jsonl"]));
+    expect(asked.some((u) => u.endsWith("/d/alpha/cards.jsonl"))).toBe(false);
     await expect.poll(() => page.evaluate(() => Math.round(document.querySelector(".pane")!.getBoundingClientRect().top))).toBeLessThan(8);
     await page.getByRole("button", { name: "看背面" }).click();
     const svg = page.locator(".ix-a figure.diagram svg");

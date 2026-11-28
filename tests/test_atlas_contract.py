@@ -94,7 +94,7 @@ def test_site_json_carries_config_thresholds_and_definitions():
     assert site["thresholds"] == {"mature_days": 21, "weak_below": WEAK_BELOW, "seals_at": SEALS_AT, "min_seen": 3}
     assert set(site["definitions"]) == {"reach", "hold", "weak", "ready", "sealed"}
     assert "代理" in site["definitions"]["hold"] and "不是实测" in site["definitions"]["hold"]
-    assert site["schemas"] == {k: 1 for k in ("index", "domain", "card", "daily", "history", "site")}
+    assert site["schemas"] == {k: 1 for k in ("index", "domain", "card", "card-where", "daily", "history", "site")}
 
 
 def test_site_defaults_apply_without_a_site_block(published, tmp_path):
@@ -225,6 +225,18 @@ def test_card_files_split_by_top_level_branch_and_add_up():
                 node = top[node]
             assert node == branch
     assert load(DATA / "d" / "beta.json")["card_files"] == {"part": "d/beta/cards/part.jsonl"}
+
+
+def test_where_names_the_branch_file_that_holds_each_card():
+    a = load(DATA / "d" / "alpha.json")
+    assert a["card_where"] == "d/alpha/cards/where.json"
+    where = load(DATA / a["card_where"])
+    assert where["schema"] == "trellis.card-where/1"
+    every = {json.loads(line)["id"] for line in (DATA / "d/alpha/cards.jsonl").read_text().splitlines()}
+    assert set(where["cards"]) == every
+    for card, branch in where["cards"].items():
+        ids = {json.loads(line)["id"] for line in (DATA / a["card_files"][branch]).read_text().splitlines()}
+        assert card in ids
 
 
 def test_judged_and_due_are_per_node_aggregates():

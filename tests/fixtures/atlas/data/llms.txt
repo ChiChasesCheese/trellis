@@ -20,6 +20,7 @@
 - [index](schema/index.schema.json)
 - [domain](schema/domain.schema.json)
 - [card](schema/card.schema.json)
+- [card-where](schema/card-where.schema.json)
 - [snapshot](schema/snapshot.schema.json)
 - [history](schema/history.schema.json)
 - [daily](schema/daily.schema.json)

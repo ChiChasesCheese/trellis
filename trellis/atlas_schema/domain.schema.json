@@ -332,6 +332,13 @@
    "additionalProperties": {
     "type": "string"
    }
+  },
+  "card_where": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "path of d/<id>/cards/where.json (card id -> top-level branch id), so a link to one card reads one branch file; null when no branch files are written"
   }
  }
 }

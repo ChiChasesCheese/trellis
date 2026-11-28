@@ -389,5 +389,6 @@
   "media": "d/alpha/cards/media.jsonl",
   "basics": "d/alpha/cards/basics.jsonl",
   "hard": "d/alpha/cards/hard.jsonl"
- }
+ },
+ "card_where": "d/alpha/cards/where.json"
 }
