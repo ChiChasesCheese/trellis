@@ -40,6 +40,9 @@ class FakeAnki:
             return [cid for name, cards in self.decks.items()
                     if name == deck or name.startswith(deck + "::")
                     for cid in cards]
+        if action == "cardsInfo":
+            return [{"cardId": cid, "deckName": name} for name, cards in self.decks.items()
+                    for cid in cards if cid in params["cards"]]
         if action == "createDeck":
             self.decks.setdefault(params["deck"], [])
             return None

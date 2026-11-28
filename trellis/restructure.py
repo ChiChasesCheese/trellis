@@ -16,6 +16,7 @@ import fnmatch
 import json
 import re
 import shutil
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
@@ -243,14 +244,17 @@ def plan_move(root: Path, kind: str, patterns: list[str], to: str) -> tuple[list
     target, eff, valid = _load_target(root, domain)
     if node and node not in valid:
         raise RestructureError(f"node {node!r} is not in {domain}'s skeleton (nor in its Anki view)")
-    items = items_of(root, kind)
+    folder = f"vault/{target.folder}/{kind}s/"
+    # a rerun after a crash: the files already moved sit untracked at their destination (git sees them as new)
+    out = subprocess.run(["git", "ls-files", "-z", "--others", "--exclude-standard", "--", folder], cwd=root,
+                         capture_output=True, check=True).stdout
+    items = items_of(root, kind, tracked_files(root) | {x for x in out.decode("utf-8").split("\0") if x})
     picked: list[Item] = []
     for pattern in patterns:
         hits = [i for i in items if _match(pattern, i.id)]
         if not hits:
             raise RestructureError(f"no {kind} matches {pattern!r}")
         picked += [h for h in hits if h not in picked]
-    folder = f"vault/{target.folder}/{kind}s/"
     plans = []
     for item in picked:
         if sum(1 for i in items if i.id == item.id) > 1:
@@ -301,6 +305,7 @@ class NoteMove:
     deck: str
     cards: list[int]          # the cards to move to `deck`; the others keep their deck and only the tags change
     kept: list[int]
+    unknown: int = 0          # cards whose old deck could not be determined (they are only re-tagged)
 
 
 def check_anki_targets(plans: list[MovePlan], eff: Skeleton) -> None:
@@ -346,14 +351,19 @@ def plan_anki_moves(root: Path, plans: list[MovePlan], eff: Skeleton, call: Call
                      and old_suffix and t.split("::", 1)[1] == old_suffix]
             cids = note.get("cards") or []
             rows = {r["cardId"]: r["deckName"] for r in call("cardsInfo", url, cards=cids)} if cids else {}
-            go = [c for c in cids if old_deck is not None and rows.get(c) == old_deck]
-            out.append(NoteMove(plan.item.id, note["noteId"], new_tag, stale, deck, go, [c for c in cids if c not in go]))
+            # a rerun after a crash finds the notes already done: no tag or deck call for what is already right
+            go = [c for c in cids if old_deck is not None and rows.get(c) == old_deck and rows.get(c) != deck]
+            kept = [c for c in cids if c not in go]
+            unknown = len(cids) if old_deck is None else 0
+            out.append(NoteMove(plan.item.id, note["noteId"], new_tag if new_tag not in tags else "", stale, deck, go,
+                                [c for c in kept if old_deck is not None], unknown))
     return out
 
 
 def apply_anki_moves(moves: list[NoteMove], call: Callable, url: str = DEFAULT_URL) -> None:
     for m in moves:
-        call("addTags", url, notes=[m.note_id], tags=m.new_tag)
+        if m.new_tag:
+            call("addTags", url, notes=[m.note_id], tags=m.new_tag)
         if m.stale:
             call("removeTags", url, notes=[m.note_id], tags=" ".join(m.stale))
         if m.cards:
@@ -366,7 +376,10 @@ def move(root: str | Path, patterns: list[str], to: str, *, kind: str = "card", 
          say: Callable[[str], None] = print) -> list[str]:
     """Move files (ids unchanged) and, for cards with `anki`, their notes. Everything is computed and checked first
     (the new file texts, each plan's node and deck, Anki's current state by read-only queries); then Anki changes,
-    then the files, then the ledger, then a best-effort sync."""
+    then the files, then the ledger, then a best-effort sync. The file and ledger stage goes card by card and can be
+    rerun with the same arguments after a crash: a card already at its destination skips the move and Anki calls
+    that are already done are not repeated. `trellis anki-align` respects the cards kept in a numbered planner deck
+    (see `anki.planner_owned`), so "keep their deck" holds after the next anki-push too."""
     root = Path(root)
     if anki and kind != "card":
         raise RestructureError("--anki applies to cards; readings and drills are not in Anki")
@@ -383,25 +396,21 @@ def move(root: str | Path, patterns: list[str], to: str, *, kind: str = "card", 
             f"  (node {', '.join(p.to_nodes)})")
     for m in moves:
         say(f"{'would re-tag' if dry_run else 're-tag'} note {m.note_id} ({m.item_id}): "
-            f"-{' -'.join(m.stale) or 'nothing'} +{m.new_tag}; {len(m.cards)} card(s) -> {m.deck}"
-            + (f", {len(m.kept)} keep their deck" if m.kept else ""))
+            f"-{' -'.join(m.stale) or 'nothing'} +{m.new_tag or '(already tagged)'}; {len(m.cards)} card(s) -> {m.deck}"
+            + (f", {len(m.kept)} keep their deck" if m.kept else "")
+            + (f", old deck unknown: {m.unknown}, re-tagged only" if m.unknown else ""))
     if dry_run:
         return [p.item.id for p in plans]
     if moves:
         apply_anki_moves(moves, call, url)
-    for p in plans:
+    for p in plans:                   # one card at a time, so a crash leaves finished cards finished
         dest = root / p.dest
         dest.parent.mkdir(parents=True, exist_ok=True)
-        if dest != root / p.item.path:
+        if dest != root / p.item.path:    # a file already at its destination (a rerun) skips the move
             shutil.move(str(root / p.item.path), str(dest))
         dest.write_text(texts[p.item.id], encoding="utf-8")
-    if kind == "card":
-        entries = ledger.read_ledger(root)
-        for p in plans:
-            entry = entries.get(p.item.id) or ledger.Entry(p.item.id, p.to_domain, ledger.LIVE)
-            entry.domain = p.to_domain
-            entries[p.item.id] = entry
-        ledger.write_ledger(root, entries)
+        if kind == "card":
+            ledger.mark(root, p.item.id, domain=p.to_domain, default_domain=p.to_domain)
     if anki and call is not None:
         try:
             call("sync", url)

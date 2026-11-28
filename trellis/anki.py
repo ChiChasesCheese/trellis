@@ -18,6 +18,7 @@ then sync to AnkiWeb so mobile picks it up.
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.request
 from pathlib import Path
@@ -91,9 +92,20 @@ def _quoted(name: str) -> str:
     return "".join("\\" + ch if ch in '\\"*_' else ch for ch in name)
 
 
+_NUMBERED = re.compile(r"^\d+ ")
+
+
+def planner_owned(current: str, target: str) -> bool:
+    """True when a card sits in a numbered top-level deck (`2 算法模式识别`, `5 系统设计高频题`: the daily and view
+    decks the planners fill) and its target deck is under a different top-level deck. `align` leaves such a card
+    alone; a card moving within one top-level deck is still aligned."""
+    top = current.split("::", 1)[0]
+    return bool(_NUMBERED.match(top)) and top != target.split("::", 1)[0]
+
+
 def align(skeleton: Skeleton, call: Callable = invoke, url: str = DEFAULT_URL) -> dict:
     """Move mis-decked cards and drop empty stale decks. Returns
-    {'moved': int, 'deleted': [names]}."""
+    {'moved': int, 'deleted': [names]}. Cards the planners own (see `planner_owned`) and retired cards stay put."""
     moved = 0
     for node in skeleton.walk():
         deck = skeleton.deck_name(node)
@@ -106,6 +118,9 @@ def align(skeleton: Skeleton, call: Callable = invoke, url: str = DEFAULT_URL) -
         query = (f'tag:{tag} -tag:{tag}::* -tag:{ADOPTED_TAG} -tag:{RETIRED_TAG} '
                  f'-deck:"{_quoted(ARCHIVE_DECK)}" -deck:"{_quoted(deck)}"')
         card_ids = call("findCards", url, query=query)
+        if card_ids:
+            rows = {r["cardId"]: r["deckName"] for r in call("cardsInfo", url, cards=card_ids)}
+            card_ids = [c for c in card_ids if not planner_owned(rows.get(c, ""), deck)]
         if card_ids:
             call("createDeck", url, deck=deck)
             call("changeDeck", url, cards=card_ids, deck=deck)

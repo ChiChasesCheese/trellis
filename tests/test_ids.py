@@ -420,3 +420,62 @@ def test_delete_notes_counts_a_reset_card_as_reviewed(tmp_path):
             anki.delete_notes([note], call=client(fake))
     assert "deleteNotes" not in fake.calls
     assert anki.delete_notes([fresh], call=client(fake))["deleted"] == 1
+
+
+# -- review round 3 ---------------------------------------------------------------------------
+
+def test_align_leaves_planner_decks_alone_but_aligns_within_a_top_level_deck(repo):
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="5 Daily::Day 3")      # a planner's deck: left
+    fake.add_note("card-b", tags=["demo::alpha::two"], deck="Demo::01 Alpha::One")  # wrong leaf, same top: moved
+    fake.add_note("card-c", tags=["demo::alpha::one"], deck="Elsewhere")            # not numbered: moved
+    fake.add_note("card-d", tags=["demo::alpha::one"], deck="9 Demo::Old")          # numbered but the domain's own: moved
+    sk = repo / "skeleton/demo.yaml"
+    sk.write_text(sk.read_text(encoding="utf-8").replace("title: Demo", "title: Demo\ndeck: 9 Demo"), encoding="utf-8")
+    out = anki.align(load_skeleton(sk), call=client(fake))
+    assert fake.card_of("card-a")["deckName"] == "5 Daily::Day 3"
+    assert fake.card_of("card-b")["deckName"].startswith("9 Demo::") and fake.card_of("card-c")["deckName"].startswith("9 Demo::")
+    assert fake.card_of("card-d")["deckName"].startswith("9 Demo::") and fake.card_of("card-d")["deckName"] != "9 Demo::Old"
+    assert out["moved"] == 3
+
+
+def test_move_resumes_after_a_crash_between_cards(repo, monkeypatch):
+    update(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="Demo::01 Alpha::One", reps=2)
+    fake.add_note("card-b", tags=["demo::alpha::two"], deck="Demo::01 Alpha::Two")
+    real = ledger.mark
+    state = {"n": 0}
+
+    def crashy(*a, **k):
+        real(*a, **k)
+        state["n"] += 1
+        if state["n"] == 1:
+            raise OSError("disk gone")
+
+    monkeypatch.setattr(ledger, "mark", crashy)
+    with pytest.raises(OSError):
+        restructure.move(repo, ["card-a", "card-b"], "other:alpha.two", anki=True, call=client(fake), say=lambda _: None)
+    monkeypatch.setattr(ledger, "mark", real)
+    assert (repo / "vault/other/cards/card-a.md").exists() and (repo / "vault/demo/cards/card-b.md").exists()
+    assert ledger.read_ledger(repo)["card-a"].domain == "other" and ledger.read_ledger(repo)["card-b"].domain == "demo"
+    fake.calls.clear()
+    done = restructure.move(repo, ["card-a", "card-b"], "other:alpha.two", anki=True, call=client(fake), say=lambda _: None)
+    assert done == ["card-a", "card-b"]
+    assert fake.calls.count("changeDeck") == 0 and "removeTags" not in fake.calls     # card-a not changed twice; card-b's was done
+    assert {e.domain for e in ledger.read_ledger(repo).values()} == {"other"}
+    assert not (repo / "vault/demo/cards/card-b.md").exists() and (repo / "vault/other/cards/card-b.md").exists()
+    assert fake.card_of("card-a")["deckName"] == "Other::01 Alpha::Two" and fake.card_of("card-a")["reps"] == 2
+    track(repo)
+    assert ledger.check(ledger.read_ledger(repo), ledger.scan(repo)) == []
+
+
+def test_move_says_when_the_old_deck_is_unknown(repo):
+    update(repo)
+    (repo / "skeleton/demo.yaml").unlink()                 # the old skeleton is gone
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="Demo::01 Alpha::One")
+    out = []
+    restructure.move(repo, ["card-a"], "other:alpha.two", anki=True, call=client(fake), say=out.append, dry_run=True)
+    line = next(x for x in out if "re-tag" in x)
+    assert "old deck unknown: 1, re-tagged only" in line and "keep their deck" not in line
