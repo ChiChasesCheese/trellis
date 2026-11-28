@@ -25,3 +25,7 @@
   .mm .nn .c { font-size: 13px; }
   .mm .nc { font-size: 14px; }
 }
+
+/* The translation mirror (MindMap.tsx Mirror): on screen for the proxy, invisible to people. */
+.mm-i18n { position: fixed; left: 0; top: 60px; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
+.mm-i18n span { position: absolute; left: 0; top: 0; white-space: nowrap; }
