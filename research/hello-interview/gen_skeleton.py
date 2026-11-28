@@ -92,7 +92,7 @@ def main() -> None:
     qb_path = ROOT / "research/hello-interview/qb_selection.json"
     # Chi (2026-11-01): each question's prerequisites are a sub-deck of that question. A concept page lives once, under
     # the most-reported question that needs it; the course branches keep only pages no question uses.
-    cards_dir = ROOT / "vault/domains/hello-interview/cards"
+    cards_dir = ROOT / "vault/domains/system-design/cards"
     home_path = ROOT / "research/hello-interview/concept_home.json"
     home = json.loads(home_path.read_text(encoding="utf-8")) if home_path.exists() else {}
     for f in sorted(cards_dir.glob("*/*/*.md")):  # course cards: remember the course leaf each one was written for
@@ -186,7 +186,7 @@ def main() -> None:
             meta = f"被报告 {len(ups)} 次" + (f" · {'、'.join(comp[:5])}" if comp else "") + (f" · 最近 {last}" if last else "")
             prefix = "tt" if tiktok else "qb"
             stub = cards_dir / f"premium/{prefix}/{track}/hi-{prefix}-{q['slug']}.md"
-            if (ROOT / f"vault/domains/hello-interview/premium/bodies/{q['slug']}.md").exists():
+            if (ROOT / f"vault/domains/system-design/premium/bodies/{q['slug']}.md").exists():
                 stub.parent.mkdir(parents=True, exist_ok=True)
                 stub.write_text(f"---\nid: hi-{prefix}-{q['slug']}\nnode: {prefix}.{track}.{q['slug']}.answer\ntype: qa\n"
                                 f"body: domains/hello-interview/premium/bodies/{q['slug']}\nmeta: \"\"\n---\n", encoding="utf-8")
@@ -294,7 +294,7 @@ def main() -> None:
         "# research/hello-interview/gen_skeleton.py from pages.json; re-run after research/hello-interview/fetch.py.\n"
         + yaml.safe_dump(sk, allow_unicode=True, sort_keys=False, width=200), encoding="utf-8")
     # one reading per page: the card footers and Obsidian link back to the original (never clipped: commercial site)
-    rd = ROOT / "vault/domains/hello-interview/readings"
+    rd = ROOT / "vault/domains/system-design/readings"
     rd.mkdir(parents=True, exist_ok=True)
     for p in pages:
         key = p["url"].split("/learn/", 1)[1]

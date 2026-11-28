@@ -15,7 +15,7 @@ says; drop a question from your cards if its body does not support the claim.
 
 ## Output
 
-Folder `vault/domains/hello-interview/cards/cross/<sd|lld>/<pattern-id>/` (`sd` for track sd and both), 3–5 cards:
+Folder `vault/domains/system-design/cards/cross/<sd|lld>/<pattern-id>/` (`sd` for track sd and both), 3–5 cards:
 
 ```
 ---

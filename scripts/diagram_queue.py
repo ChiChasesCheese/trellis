@@ -23,7 +23,7 @@ DIAGRAM = re.compile(r"^```(?:mermaid|svg)\b|^<svg\b|!\[\[[^\]]+\.(?:png|jpe?g|s
 FLOOR = 0.25
 NO_DIAGRAMS: set[str] = set()  # domains whose cards carry video instead of diagrams
 # among domains equally far below the floor, the ones he studies most come first
-STUDIED = ["hello-interview", "low-level-design", "leetcode-tree", "python", "code-core", "narrative", "pl", "kafka", "payments",
+STUDIED = ["system-design", "low-level-design", "leetcode-tree", "python", "code-core", "narrative", "pl", "kafka", "payments",
            "hft", "snowflake", "cdn-content", "stripe", "headlands"]
 
 

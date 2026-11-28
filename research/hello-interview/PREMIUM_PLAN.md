@@ -20,7 +20,7 @@ A problem breakdown's first summary card is the whole answer, the same foldable 
 ## What is public
 
 The repo is public and the site is commercial. Anything written from logged-in pages or the logged-in bank stays out of git:
-`sources/local/hello-interview/premium/`, `vault/domains/hello-interview/cards/premium/`, `vault/domains/hello-interview/premium/`. They reach Chi through the
+`sources/local/hello-interview/premium/`, `vault/domains/system-design/cards/premium/`, `vault/domains/system-design/premium/`. They reach Chi through the
 local vault and Anki. Tracked: tools, agent rules, the skeleton (titles only), and the LLD plan and drills (own statements and code, not based on those pages).
 
 ## Tools

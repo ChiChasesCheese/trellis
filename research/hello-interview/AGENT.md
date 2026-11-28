@@ -15,7 +15,7 @@ where `<track>` is `system-design` or `low-level-design`. Read the whole page fi
 
 ## The cards
 
-Folder `vault/domains/hello-interview/cards/<sd|lld>/<section>/`, one file per card, frontmatter exactly:
+Folder `vault/domains/system-design/cards/<sd|lld>/<section>/`, one file per card, frontmatter exactly:
 
 ```
 ---

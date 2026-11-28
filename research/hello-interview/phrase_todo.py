@@ -12,8 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from trellis import build as B  # noqa: E402
 
-ROOTS = ["vault/domains/python/cards", "vault/domains/bagu/cards", "vault/domains/hello-interview/cards", "vault/interviews/core/design-questions",
-         "vault/domains/hello-interview/premium/bodies"]
+ROOTS = ["vault/domains/python/cards", "vault/domains/bagu/cards", "vault/domains/system-design/cards", "vault/interviews/core/design-questions",
+         "vault/domains/system-design/premium/bodies"]
 
 
 def bullets(path: Path) -> list[str]:

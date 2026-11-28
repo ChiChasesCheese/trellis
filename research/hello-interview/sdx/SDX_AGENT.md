@@ -19,7 +19,7 @@ time every day for months; a missing point costs him a round. Both matter.
   `grep -rl` the key terms (English and Chinese) in `vault/domains/{hello-interview,bagu,payments,hft,kafka,low-level-design,snowflake}/cards`
   and `vault/interviews/core/design-questions`. The English cdn-content and system-design decks do not count as coverage.
 - `research/hello-interview/sdx/map.json`: SD leaf → home (for orientation; the home in candidates.json is the same).
-- The model: `vault/domains/hello-interview/cards/premium/sdx/sd.problem-breakdowns.robinhood.more/hi-sdx-exchange-sequencer-journal.md`
+- The model: `vault/domains/system-design/cards/premium/sdx/sd.problem-breakdowns.robinhood.more/hi-sdx-exchange-sequencer-journal.md`
   (two SD cards merged into one new card) and `sources/local/hello-interview/sdx/model_ledger.jsonl` (that merge plus two
   duplicates). Read both before you start.
 
@@ -44,7 +44,7 @@ time every day for months; a missing point costs him a round. Both matter.
 
 ## The new card (the deck's acceptance standard)
 
-Folder `vault/domains/hello-interview/cards/premium/sdx/<home>/` (gitignored), file `<id>.md`, id `hi-sdx-<short-slug>`,
+Folder `vault/domains/system-design/cards/premium/sdx/<home>/` (gitignored), file `<id>.md`, id `hi-sdx-<short-slug>`,
 unique across all of `cards/premium/sdx/` (ls before choosing). Other groups may share a home folder: read what is
 already there, never duplicate it, never edit another group's card.
 

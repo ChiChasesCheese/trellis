@@ -15,7 +15,7 @@ truth. Take facts only from it (numbers, choices, reasons); do not add claims th
 
 ## Output
 
-Folder `vault/domains/hello-interview/cards/points/<slug>/`, one file per card, 6–12 cards per question:
+Folder `vault/domains/system-design/cards/points/<slug>/`, one file per card, 6–12 cards per question:
 
 ```
 ---

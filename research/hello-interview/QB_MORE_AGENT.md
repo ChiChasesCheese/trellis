@@ -12,7 +12,7 @@ Your slugs are in your group file. The question's text and every report: find it
 
 ## Output 1 — the body
 
-`vault/domains/hello-interview/premium/bodies/<slug>.md` (gitignored). Same format as a tracked body. Read these models first:
+`vault/domains/system-design/premium/bodies/<slug>.md` (gitignored). Same format as a tracked body. Read these models first:
 - system design: `vault/interviews/core/design-questions/payment-batch-processing.md`
 - low-level design: `vault/interviews/core/design-questions/kv-store-eviction.md`
 
@@ -26,7 +26,7 @@ Every number must be derived or a stated assumption; show the arithmetic once. W
 
 ## Output 2 — small cards
 
-`vault/domains/hello-interview/cards/premium/points/<slug>/`, 8–12 cards, format exactly as in `research/hello-interview/POINTS_AGENT.md`, ids `hi-pt-<slug>-<n>-<short-slug>`, node `points.<slug>`. The header line carries the level:
+`vault/domains/system-design/cards/premium/points/<slug>/`, 8–12 cards, format exactly as in `research/hello-interview/POINTS_AGENT.md`, ids `hi-pt-<slug>-<n>-<short-slug>`, node `points.<slug>`. The header line carries the level:
 `**题名 · 要点**｜必会 · 出自：题名 › 部分`. `step:` runs 必会 first, then 追问, then 加分. Facts only from the body.
 
 ## Output 3 — meta

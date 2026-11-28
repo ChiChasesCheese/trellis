@@ -10,7 +10,7 @@ agent instructions: `CLAUDE.md` just imports it (`@AGENTS.md`). Contributor docs
 | Path | What |
 |---|---|
 | `vault/` | the Obsidian vault, **learning area only**: what Chi studies or practises with, nothing about how it was made (ADR 0011) |
-| `vault/domains/<subject>/` | subject domains: low-level-design, kafka, snowflake, cdn-content, quant-infra, markets, hft, pl, payments, ai-literacy, psych |
+| `vault/domains/<subject>/` | subject domains: system-design (Hello Interview material, ex-`hello-interview`; its LLD part is in low-level-design), low-level-design, kafka, snowflake, cdn-content, quant-infra, markets, hft, pl, payments, ai-literacy, psych |
 | `vault/interviews/core/` | company-agnostic interview material: resume, stories, answers, playbooks, `leetcode/` company tag lists |
 | `vault/interviews/rounds/<round>/` | round-skill domains: `code-core` (coding round, `transfer.<co>` leaves), `narrative` |
 | `vault/interviews/companies/<co>/` | one self-contained kit per company; entry is `README.md`; `stripe/` mirrors `stripeoa` (the reference methodology) with its trellis deck in `deck/` |
@@ -281,7 +281,7 @@ uv run trellis grow --leaf <d>:<leaf> -o p.md      # cards for a leaf no corpus 
 uv run trellis --domain <d> stats                  # cards per branch, leaves without cards
 uv run trellis --all sync && uv run trellis --all build && uv run trellis --all anki-push
 
-# the system-design problem bank (research/domains/system-design/BUILD.md; agent instructions in proposals/design-problems/AGENT.md; its solution articles, drills and sources live in vault/domains/hello-interview/{readings,drills}/problems/)
+# the system-design problem bank (research/domains/system-design/BUILD.md; agent instructions in proposals/design-problems/AGENT.md; its solution articles, drills and sources live in vault/domains/system-design/{readings,drills}/problems/)
 uv run python scripts/check_design_problems.py --all     # acceptance gate: 49/49 is the bar
 uv run python scripts/review_design_problem.py <slug>    # what to re-derive before accepting a problem
 uv run python scripts/design_problem_survey.py           # problems x sources, from the survey files

@@ -1,6 +1,6 @@
 # How a large language model is served and how it runs on hardware: transformer inference, serving optimisations,
 # the serving stack and its API, metrics and benchmarking, numerics and correctness, accelerators (GPU and wafer-scale),
-# compilers, runtimes and kernels. Serving-system design questions (ChatGPT, chatbot) stay in hello-interview; tool
+# compilers, runtimes and kernels. Serving-system design questions (ChatGPT, chatbot) stay in system-design; tool
 # internals (tokenizer, sampling, paged KV, prefix cache) in under-the-hood. Study order is top to bottom.
 domain: llm-inference
 title: LLM 推理与 AI 加速器

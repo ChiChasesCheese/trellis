@@ -12,11 +12,11 @@ be missed, and every card must be useful on its own months later on a phone.
 
 Your group file lists pages as `<leaf> <stem>`. Page text: `sources/local/hello-interview/premium/pages/<stem>.md`. Read all
 of it first. Existing cards for the page (do not repeat them, build around them):
-`grep -rl "^node: .*<page>" vault/domains/hello-interview/cards --include=*.md` and `research/hello-interview/concept_home.json`.
+`grep -rl "^node: .*<page>" vault/domains/system-design/cards --include=*.md` and `research/hello-interview/concept_home.json`.
 
 ## Three kinds of cards, one leaf each
 
-Folder `vault/domains/hello-interview/cards/premium/<sd|lld>/<section>/<page>/`, one file per card. This folder is gitignored
+Folder `vault/domains/system-design/cards/premium/<sd|lld>/<section>/<page>/`, one file per card. This folder is gitignored
 and never reaches the public repo. Frontmatter exactly:
 
 ```
@@ -78,7 +78,7 @@ Every `##` and every substantial `###` heading must appear. A skip is only for m
 ```
 uv run python research/hello-interview/check_course.py --group <group file>
 uv run python scripts/plain_style.py <your card files>
-python3 scripts/phone_diagrams.py vault/domains/hello-interview/cards/premium/<...>
+python3 scripts/phone_diagrams.py vault/domains/system-design/cards/premium/<...>
 uv run trellis --domain hello-interview validate
 ```
 

@@ -6,7 +6,7 @@ Selection (80/20 on report counts): the 30 most-reported system design questions
 object-oriented / low-level design question. Each question gets:
 - a source file sources/local/hello-interview/qb/<slug>.md: the question, every report's note (company, level,
   month), and the free problem-breakdown page text when Hello Interview has one (gitignored);
-- a stub card vault/domains/hello-interview/cards/qb/<sd|lld>/hi-qb-<slug>.md over the shared body
+- a stub card vault/domains/system-design/cards/qb/<sd|lld>/hi-qb-<slug>.md over the shared body
   vault/interviews/core/design-questions/<slug>.md (written by the QB card agents), meta = report facts.
 """
 from __future__ import annotations
@@ -39,7 +39,7 @@ def main() -> None:
             (SRC / "qb" / f"{q['slug']}.md").write_text(text, encoding="utf-8")
             levels = sorted({u.get("level") for u in f.get("upvotes") or [] if u.get("level")})
             sel.append({**q, "track": track, "levels": levels})
-            stub = ROOT / f"vault/domains/hello-interview/cards/qb/{track}/hi-qb-{q['slug']}.md"
+            stub = ROOT / f"vault/domains/system-design/cards/qb/{track}/hi-qb-{q['slug']}.md"
             stub.parent.mkdir(parents=True, exist_ok=True)
             comp = "、".join(q["companies"][:5]) + (" 等" if len(q["companies"]) > 5 else "")
             meta = f"被报告 {q['reports']} 次" + (f" · {comp}" if comp else "") + (f" · 最近 {q['last'][:7]}" if q["last"] else "")

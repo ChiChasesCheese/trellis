@@ -8,7 +8,7 @@ real example and an interview answer can use it directly. Reply to Chi in Chines
 
 - `research/agents/sd_points.tsv`: the system-design exam points, heaviest first: `id`, domain, topic, point title, `core`,
   how many interview questions need it, and its prerequisites. This is the map; the work deck hangs on these ids.
-- `vault/domains/hello-interview/系统设计 考点地图.md`: the same points as a mind map.
+- `vault/domains/system-design/系统设计 考点地图.md`: the same points as a mind map.
 - The skill `distilling-work-into-domains` (`.claude/skills/`) holds the older, interview-safe flow for cases; this file
   replaces its "no cards" rule for this deck only, because Chi wants the practice itself to be studied.
 

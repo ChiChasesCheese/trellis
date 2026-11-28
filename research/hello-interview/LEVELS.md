@@ -6,7 +6,7 @@ Repo `/Users/chiserver/sessions/trellis`. Never commit, never spawn agents, writ
 Chi (2026-11-03): the answers read harder than a 60-minute round and lack a sense of what comes first. Each answer must show
 what a candidate actually does in 60 minutes and deepen step by step. **The model to copy:**
 `vault/interviews/core/design-questions/tt-query-condition-parser.md` and its cards in
-`vault/domains/hello-interview/cards/points/tt-query-condition-parser/`. Read them first.
+`vault/domains/system-design/cards/points/tt-query-condition-parser/`. Read them first.
 
 ## The body: `vault/interviews/core/design-questions/<slug>.md`
 
@@ -26,7 +26,7 @@ Keep the facts and numbers; this is reorganising and trimming, not new research.
    run it in your scratch folder (the core alone, then with each step) and make sure the outputs quoted on the card are still real.
 7. Keep the shared-body format, wikilinks and the other sections as they are. Code comments carry the reasoning.
 
-## The small cards: `vault/domains/hello-interview/cards/points/<slug>/`
+## The small cards: `vault/domains/system-design/cards/points/<slug>/`
 
 Keep each file name and `id` (Chi's review history hangs on it). In the header line, put the level first:
 `**题名 · 要点**｜必会 · 出自：题名 › 部分`, with 必会 / 追问 / 加分 matching the tag of what the card covers. Renumber `step:` so 必会 come first,

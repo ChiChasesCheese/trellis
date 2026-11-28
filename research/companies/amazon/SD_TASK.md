@@ -2,7 +2,7 @@
 
 Read `AGENT_RULES.md` (especially "Bar: senior") and, when it exists, `catalog/raw/forums.md` (design prompts reported for AWS).
 Reuse before writing: the former system-design domain, now folded into 系统设计 (readings, 49-problem bank and drills in
-`vault/domains/hello-interview/{readings,drills}/problems/`; per-card outcome in `research/domains/system-design/MIGRATION.md`) and the LLD bank `vault/domains/low-level-design/problems/` (45 problems incl.
+`vault/domains/system-design/{readings,drills}/problems/`; per-card outcome in `research/domains/system-design/MIGRATION.md`) and the LLD bank `vault/domains/low-level-design/problems/` (45 problems incl.
 `design-amazon-locker.md`, `design-in-memory-file-system.md`, `design-parking-lot.md`). Link them; never copy them.
 
 You own `sd/` and `lld/` in the Amazon kit.

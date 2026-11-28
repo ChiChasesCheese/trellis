@@ -5,7 +5,7 @@ What this codebase contributed, by lens.
 27 case(s) accepted.
 
 
-## hello-interview
+## system-design
 - [[qs-content-addressed-intake-with-recorded-rejections|Content-addressed intake, with rejections on the record]] — `t.idempotency`  `decisions:0005-scout-idea-funnel-event-log-agent-triage` @ `4dae805d2955`
 - [[qs-embedded-warehouse-and-a-hand-rolled-commit-log|An embedded warehouse and a hand-rolled commit log]] — `t.analytics`  `decisions:0003-embedded-data-platform-duckdb-dbt-sealed-snapshots` @ `4dae805d2955`
 - [[qs-materialize-the-archive-derive-the-rest|Materialize the archive, derive the rest]] — `t.analytics`  `decisions:0002-data-stages-raw-bars-panel-not-lake-layers` @ `4dae805d2955`

@@ -9,7 +9,7 @@ you work from: per old card a verdict covered/partial/unique and a target node; 
 drills, cases, solution articles with target nodes), `research/sysdesign/gen.py` (builds the local
 `skeleton/sysdesign.yaml`; find how the existing `more.*` and `*.more` 补充 nodes were added — an earlier migration of
 the best old cards — and follow that precedent for nodes and for where cards live), five `more.*` cards and five
-`vault/domains/hello-interview/cards/premium/sd/` cards (the format to copy: bold title line `**主题 · 子题**｜类别`,
+`vault/domains/system-design/cards/premium/sd/` cards (the format to copy: bold title line `**主题 · 子题**｜类别`,
 question, structured answer).
 
 ## Do

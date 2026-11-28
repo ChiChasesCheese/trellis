@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from candidates import tokens  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[3]
-files = sorted((ROOT / "vault/domains/hello-interview/cards/premium/sdx").glob("*/*.md"))
+files = sorted((ROOT / "vault/domains/system-design/cards/premium/sdx").glob("*/*.md"))
 texts = [f.read_text(encoding="utf-8") for f in files]
 m = TfidfVectorizer(analyzer=tokens, sublinear_tf=True).fit_transform(texts)
 s = linear_kernel(m, m)

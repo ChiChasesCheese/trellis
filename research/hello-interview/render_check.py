@@ -17,7 +17,7 @@ from trellis.skeleton import load_skeleton  # noqa: E402
 
 def main() -> None:
     sk = load_skeleton(ROOT / "skeleton/hello-interview.yaml")
-    cards, _ = load_cards(ROOT / "vault/domains/hello-interview/cards")
+    cards, _ = load_cards(ROOT / "vault/domains/system-design/cards")
     links = B._link_index(sk, cards, [], None)
     related = {}
     for folder in sk.examples_from.split(","):

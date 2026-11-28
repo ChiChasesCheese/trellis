@@ -151,6 +151,9 @@ class Skeleton:
     # node id -> the deck for the cards attached to that node itself, not to its subtree: a branch's overview cards
     # can be gathered in a deck of their own, to be read through before the detail below each branch.
     own_decks: dict[str, str] = field(default_factory=dict)
+    # Levels below a `deck_moves` node that still get a deck of their own; deeper nodes file into the last one.
+    # -1 (the default) follows `deck_depth`; 0 files the whole moved subtree into the move's deck.
+    deck_move_depth: int = -1
     # This domain's cards reach Anki only through the named domain, which includes them: pushing it would bring back
     # decks that were merged away.
     anki_via: str = ""
@@ -191,7 +194,10 @@ class Skeleton:
         path = node.path()
         moved = next((i for i, n in enumerate(path) if n.id in self.deck_moves), None)
         if moved is not None:  # this subtree lives in another deck; below the moved node, the same depth rule applies
-            tail = path[moved + 1:self.deck_depth] if self.deck_depth else path[moved + 1:]
+            if self.deck_move_depth >= 0:
+                tail = path[moved + 1:moved + 1 + self.deck_move_depth]
+            else:
+                tail = path[moved + 1:self.deck_depth] if self.deck_depth else path[moved + 1:]
             return "::".join([self.deck_moves[path[moved].id], *(n.title for n in tail)])
         if self.deck_depth:
             path = path[: self.deck_depth]
@@ -318,6 +324,10 @@ def load_skeleton(path: str | Path) -> Skeleton:
     if not isinstance(deck_moves, dict):
         errors.append(f"invalid deck_moves: {deck_moves!r} (want node id -> deck path)")
         deck_moves = {}
+    deck_move_depth = data.get("deck_move_depth", -1)
+    if not isinstance(deck_move_depth, int) or isinstance(deck_move_depth, bool) or deck_move_depth < -1:
+        errors.append(f"invalid deck_move_depth: {deck_move_depth!r} (want -1 or a non-negative integer)")
+        deck_move_depth = -1
     own_decks = data.get("own_decks", {}) or {}
     if not isinstance(own_decks, dict) or not all(isinstance(k, str) and isinstance(v, str) and v.strip() for k, v in own_decks.items()):
         errors.append(f"invalid own_decks: {own_decks!r} (want node id -> deck path)")
@@ -328,7 +338,7 @@ def load_skeleton(path: str | Path) -> Skeleton:
         anki_via = ""
 
     skeleton = Skeleton(domain=domain, title=title.strip(), roots=roots, by_id={},
-                        include=list(include), deck_depth=deck_depth, deck_moves=deck_moves, own_decks=own_decks, anki_via=anki_via,
+                        include=list(include), deck_depth=deck_depth, deck_moves=deck_moves, deck_move_depth=deck_move_depth, own_decks=own_decks, anki_via=anki_via,
                         lang=lang, show=str(data.get("show", "") or ""), folder=folder, deck=deck, examples_from=examples_from, fold=data.get("fold") if data.get("fold") == "bullets" else bool(data.get("fold", False)), fold_code=int(data.get("fold_code", 0) or 0),
                         study=_parse_study(data.get("study"), errors))
     for node in skeleton.walk():

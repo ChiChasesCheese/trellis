@@ -1,7 +1,7 @@
 """Write the local index note of the whole design bank: every question and where it is covered.
 
     python3 research/hello-interview/gen_index.py prepare   # -> sources/local/.../index_todo.json, what a script cannot map
-    python3 research/hello-interview/gen_index.py render    # -> vault/domains/hello-interview/premium/question-bank-index.md
+    python3 research/hello-interview/gen_index.py render    # -> vault/domains/system-design/premium/question-bank-index.md
 
 Mapped by script: a question with a course breakdown, one with an answer in the selection files. The rest are assigned by
 an agent in sources/local/.../index_map.json as {slug: "<target id>"}. The note and its data stay out of git: they come from
@@ -40,7 +40,7 @@ def targets() -> dict[str, str]:
     for f in sorted((ROOT / "vault/interviews/core/design-questions").glob("*.md")):
         m = re.search(r"^\*\*(.+?)\*\*", f.read_text(encoding="utf-8"), re.M)
         out[f"answer:{f.stem}"] = m.group(1) if m else f.stem
-    for f in sorted((ROOT / "vault/domains/hello-interview/premium/bodies").glob("*.md")):
+    for f in sorted((ROOT / "vault/domains/system-design/premium/bodies").glob("*.md")):
         m = re.search(r"^\*\*(.+?)\*\*", f.read_text(encoding="utf-8"), re.M)
         out[f"answer:{f.stem}"] = m.group(1) if m else f.stem
     for f in sorted((ROOT / "vault/domains/low-level-design/problems").glob("*/solution.py")):
@@ -82,7 +82,7 @@ def render() -> None:
     out = ["# 设计题全题库索引", "", "按被报告次数排序。最后一列是复习它时该看的材料。", ""]
     for name, lines in rows.items():
         out += [f"## {name}（{len(lines)} 题）", "", "| 题目 | 次数 | 最近 | 看哪里 |", "|---|---|---|---|", *lines, ""]
-    path = ROOT / "vault/domains/hello-interview/premium/question-bank-index.md"
+    path = ROOT / "vault/domains/system-design/premium/question-bank-index.md"
     path.write_text("\n".join(out), encoding="utf-8")
     print(sum(len(v) for v in rows.values()), "rows;", missing, "without a valid target")
 

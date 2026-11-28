@@ -18,7 +18,7 @@ trellis snapshot [--date YYYY-MM-DD]           # Anki -> snapshots/<date>.json (
 ## Rules that are not negotiable
 
 1. **Only tracked files.** Export reads a card or skeleton only if `git ls-files` lists it. Chi's machine holds
-   gitignored premium and private cards inside published domain folders (e.g. `vault/domains/hello-interview/cards/premium/`,
+   gitignored premium and private cards inside published domain folders (e.g. `vault/domains/system-design/cards/premium/`,
    3,226 files); they must never reach the output. CI and chi-mini must produce identical output from the same commit.
    Implement this once (a function returning the set of tracked paths, with an injectable override for tests).
 2. **Scope comes from `atlas.yaml` only** (format documented in its header). Company words = folder names under

@@ -1,4 +1,4 @@
-> 退役说明（2026-11-28）：旧 `system-design` 域已并入「系统设计」；本文件是题库的建设记录，迁移明细见 [MIGRATION.md](MIGRATION.md)。题解、练习和来源现在在 `vault/domains/hello-interview/{readings,drills}/problems/`，卡片在系统设计牌组。
+> 退役说明（2026-11-28）：旧 `system-design` 域已并入「系统设计」；本文件是题库的建设记录，迁移明细见 [MIGRATION.md](MIGRATION.md)。题解、练习和来源现在在 `vault/domains/system-design/{readings,drills}/problems/`，卡片在系统设计牌组。
 
 # BUILD — system-design：设计题库（`problems` 分支）
 

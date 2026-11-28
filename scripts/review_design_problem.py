@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / "vault/domains/hello-interview"
+BASE = ROOT / "vault/domains/system-design"
 NUMBER = re.compile(r"\d[\d,]*\.?\d*\s?(?:%|[KMGTP]i?B|QPS|ms|TB|GB|MB|KB|亿|万|billion|million)?")
 
 

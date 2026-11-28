@@ -1,7 +1,7 @@
 """Write each domain's knowledge tree as an Obsidian outline note, to be viewed as a mind map (Mindmap NextGen plugin).
 
     uv run python scripts/knowledge_tree.py                 # every domain with a skeleton
-    uv run python scripts/knowledge_tree.py hello-interview  # some domains
+    uv run python scripts/knowledge_tree.py system-design  # some domains
     uv run python scripts/knowledge_tree.py --depth 2 sysdesign   # only the top levels (the merged view holds local-only maps)
     uv run python scripts/knowledge_tree.py --track tracks/ai-infra-sdet.yaml [-o note.md]   # a role track's study map
 

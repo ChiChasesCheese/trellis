@@ -6,7 +6,7 @@ today's card format, with new leaves where needed. Before any card is written we
 
 Read: `skeleton/system-design.yaml`, `vault/domains/system-design/` (cards, readings, drills, cases),
 `skeleton/sysdesign.yaml` (node ids, titles, summaries), and the questions (`## Q` only) of the cards under each
-sysdesign node (cards live in `vault/domains/hello-interview/`, `vault/domains/bagu/`, `vault/domains/payments/`; find a
+sysdesign node (cards live in `vault/domains/system-design/`, `vault/domains/bagu/`, `vault/domains/payments/`; find a
 card's node in its frontmatter). Never read `vault/private/`.
 
 ## Produce `sources/local/audit/ddia-map.md` and `ddia-map.json`

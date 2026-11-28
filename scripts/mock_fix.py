@@ -7,7 +7,7 @@
 The mocks are recorded by the sysdesign-board tool into `mocks_dir` (plan config; default
 ~/Code/trellis/vault/system_design_mocks/<name>/: recap.md, transcript.md, architecture-final.png). The cards are
 written by hand or by an agent following research/sysdesign/MOCK_FIX_DAILY.md, into
-vault/domains/hello-interview/cards/premium/mockfix/<topic>/ (local only), with ids containing -mockfix-: the deep dive
+vault/domains/system-design/cards/premium/mockfix/<topic>/ (local only), with ids containing -mockfix-: the deep dive
 deals them first, as part 0 of the question, and `place` makes the mock's question today's deep dive. Every card must be mapped to the question's exam points in
 sources/local/plan/kp/questions/<topic>.json before `place` imports it.
 """
@@ -27,7 +27,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 PLAN = ROOT / "sources/local/plan"
 KEPT = PLAN / "mocks"
 DONE = KEPT / "processed.json"
-CARDS = ROOT / "vault/domains/hello-interview/cards/premium/mockfix"
+CARDS = ROOT / "vault/domains/system-design/cards/premium/mockfix"
 MARK = "-mockfix-"
 
 

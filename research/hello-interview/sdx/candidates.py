@@ -19,12 +19,12 @@ from sklearn.metrics.pairwise import linear_kernel
 
 ROOT = Path(__file__).resolve().parents[3]
 SD = ROOT / "vault/domains/system-design/cards"
-HI = ROOT / "vault/domains/hello-interview/cards"
+HI = ROOT / "vault/domains/system-design/cards"
 BAGU = ROOT / "vault/domains/bagu/cards"
 PAY = ROOT / "vault/domains/payments/cards"
 # other Chinese decks Chi studies in Anki (Chi, 2026-11-06); cdn-content is English and does not count
 OTHER = [ROOT / f"vault/domains/{d}/cards" for d in ("hft", "kafka", "low-level-design", "snowflake")]
-BODIES = [ROOT / "vault/interviews/core/design-questions", ROOT / "vault/domains/hello-interview/premium/bodies"]
+BODIES = [ROOT / "vault/interviews/core/design-questions", ROOT / "vault/domains/system-design/premium/bodies"]
 OUT = ROOT / "sources/local/hello-interview/sdx/candidates.json"
 
 

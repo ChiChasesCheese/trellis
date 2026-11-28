@@ -6,11 +6,11 @@ Chi practises system design by drawing in Excalidraw, and stalls: 「我自己�
 
 ## Input
 
-Your group file lists `<slug> <source>`: either a course breakdown page `sources/local/hello-interview/premium/pages/system-design__problem-breakdowns__<page>.md` with its cards under `vault/domains/hello-interview/cards/premium/sd/problem-breakdowns/<page>/`, or a question body under `vault/interviews/core/design-questions/` or `vault/domains/hello-interview/premium/bodies/`. Read all of it first. Follow its design, numbers and decisions; you are restaging it as a conversation, not designing something else. Page text is commercial and stays local: write in your own words.
+Your group file lists `<slug> <source>`: either a course breakdown page `sources/local/hello-interview/premium/pages/system-design__problem-breakdowns__<page>.md` with its cards under `vault/domains/system-design/cards/premium/sd/problem-breakdowns/<page>/`, or a question body under `vault/interviews/core/design-questions/` or `vault/domains/system-design/premium/bodies/`. Read all of it first. Follow its design, numbers and decisions; you are restaging it as a conversation, not designing something else. Page text is commercial and stays local: write in your own words.
 
 ## Output
 
-Folder `vault/domains/hello-interview/cards/premium/mock/<slug>/` (gitignored). 8–10 cards, one per moment of the round, in order:
+Folder `vault/domains/system-design/cards/premium/mock/<slug>/` (gitignored). 8–10 cards, one per moment of the round, in order:
 
 1. 开场与澄清：the prompt arrives; the 3–5 questions you ask and why each matters
 2. 功能需求：the 3 you commit to, and what you put out of scope
@@ -64,7 +64,7 @@ Each card:
 - **Every card from step 2 onward has a board figure.** The board grows: each card shows the whole board so far, with what this step adds highlighted, so the series reads like watching someone draw.
 - Inline SVG, the convention in `vault/domains/bagu/cards/cache/bloom-filter/`: ```svg fence, `viewBox` width at most 340 (phone), font size 12, `currentColor` for lines and text, the new parts with `style="fill:var(--chip,rgba(59,111,212,0.12));stroke:var(--accent,#3b6fd4)"`, notes with `style="fill:var(--dim,#6b7280)"`. No fixed colours.
 - Lay architecture out **top to bottom** for a phone: clients at the top, gateway, services, then stores and queues at the bottom. Label arrows with the call (`POST /rides`, `GEOSEARCH`). Requirements, entities and API cards may draw a tidy sticky-note board instead of boxes.
-- Text must fit its box (13 units per Chinese character, 7 per Latin letter at size 12); nothing overlaps. Draw with a small Python helper that checks this, then render each figure in a browser at phone width on a dark background and look at it. Run `python3 research/domains/bagu/check_svg.py vault/domains/hello-interview/cards/premium/mock/<slug>`: none of your figures may appear.
+- Text must fit its box (13 units per Chinese character, 7 per Latin letter at size 12); nothing overlaps. Draw with a small Python helper that checks this, then render each figure in a browser at phone width on a dark background and look at it. Run `python3 research/domains/bagu/check_svg.py vault/domains/system-design/cards/premium/mock/<slug>`: none of your figures may appear.
 
 ## Say it like the round
 

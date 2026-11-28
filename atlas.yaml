@@ -58,6 +58,7 @@ exclude:            # subtrees that are personal or company prep without a compa
 allow:              # company words that are the subject itself
   - snowflake                                            # the domain is Snowflake internals
   - low-level-design:problems.machines.amazon-locker     # a standard LLD problem, asked everywhere
+  - low-level-design:lld.problem-breakdowns.amazon-locker   # the same problem in the Hello Interview breakdowns
 
 strip_tags:         # tag prefixes removed from published cards
   - "公司::"

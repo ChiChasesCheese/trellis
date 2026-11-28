@@ -5,12 +5,12 @@ whenever uv touches it. **Resume rule:** your ledger is the record; skip every c
 
 Chi met the OAuth PKCE card cold: 「完全不会啊 没接触过这部分内容」. The card was correct, but it assumed OAuth basics, and no deck he
 studies taught them. The fix was three foundation cards (OAuth's purpose, the code flow's two channels, public clients)
-placed before PKCE: `vault/domains/hello-interview/cards/premium/sdx/more.security/hi-sdx-sec-oauth-{why,code-flow,public-client}.md`.
+placed before PKCE: `vault/domains/system-design/cards/premium/sdx/more.security/hi-sdx-sec-oauth-{why,code-flow,public-client}.md`.
 Read them: they are the model for what you write. Your job is the same check for every merged card in your folders.
 
 ## Input
 
-`sources/local/hello-interview/sdx/prereq/<G>.txt` lists your folders under `vault/domains/hello-interview/cards/premium/sdx/`.
+`sources/local/hello-interview/sdx/prereq/<G>.txt` lists your folders under `vault/domains/system-design/cards/premium/sdx/`.
 Chi studies these decks, so a concept taught in any of them counts as taught:
 `vault/domains/{hello-interview,bagu,payments,hft,kafka,low-level-design,snowflake}/cards` and `vault/interviews/core/design-questions`.
 The English `system-design` and `cdn-content` decks do not count.

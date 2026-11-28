@@ -31,5 +31,5 @@ Do:
 
 Rules: Anki writes are `addTags` only (no deletes, no field edits, no deck moves). Do not commit or push. Do not spawn
 agents. Other agents own `trellis/export.py`, `trellis/atlas*.py`, `atlas/`, `research/sysdesign/`,
-`vault/domains/hello-interview/` — do not edit those; `trellis/snapshot.py` is shared: change only the counting of test
+`vault/domains/system-design/` — do not edit those; `trellis/snapshot.py` is shared: change only the counting of test
 and derived notes, keep the rest. Report files moved, tag coverage per deck, test count, and anything left local.

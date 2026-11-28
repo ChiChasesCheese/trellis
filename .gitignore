@@ -50,10 +50,10 @@ vault/domains/basketball/media/
 research/domains/basketball/clips.json.lock
 
 # Hello Interview premium cards are public since 2026-11-28 (Chi): our own writing. Kept local: files private_guard refuses.
-/vault/domains/hello-interview/cards/premium/sd/deep-dives/dynamodb/hi-c-sd-dynamodb-y01-ttl-archive.md
-/vault/domains/hello-interview/cards/premium/sd/deep-dives/kafka/hi-c-sd-kafka-n08-scalability.md
-/vault/domains/hello-interview/cards/premium/sd/problem-breakdowns/bitly/hi-c-sd-bitly-n03-entities-api.md
-/vault/domains/hello-interview/cards/premium/sdx/more.email-service/hi-sdx-email-spf-dkim-dmarc.md
+/vault/domains/system-design/cards/premium/sd/deep-dives/dynamodb/hi-c-sd-dynamodb-y01-ttl-archive.md
+/vault/domains/system-design/cards/premium/sd/deep-dives/kafka/hi-c-sd-kafka-n08-scalability.md
+/vault/domains/system-design/cards/premium/sd/problem-breakdowns/bitly/hi-c-sd-bitly-n03-entities-api.md
+/vault/domains/system-design/cards/premium/sdx/more.email-service/hi-sdx-email-spf-dkim-dmarc.md
 
 # LLD study plan: personal attempts and progress
 vault/interviews/core/low-level-design/work/

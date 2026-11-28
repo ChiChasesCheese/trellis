@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import plan_kp  # noqa: E402
 import study_plan as S  # noqa: E402
 
-OUT = ROOT / "vault/domains/hello-interview"
+OUT = ROOT / "vault/domains/system-design"
 FOLD = " <!-- markmap: fold -->"
 PERSONAL = {"s00"}  # weak spots from the learner's own mock interview
 ROLES = ("必讲", "追问", "加分")

@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 LOCAL = ROOT / "sources/local/hello-interview/premium"
-CARDS = ROOT / "vault/domains/hello-interview/cards"
+CARDS = ROOT / "vault/domains/system-design/cards"
 BASE = "https://www.hellointerview.com/learn/"
 MIN_H3 = 1200
 SHORT_PAGE = 5000

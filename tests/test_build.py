@@ -252,6 +252,16 @@ def test_deck_moves_file_a_subtree_into_another_deck(tmp_path):
     assert sk.deck_name(sk.by_id["z"]) == "D::02 Z"
 
 
+def test_deck_move_depth_files_a_moved_subtree_into_the_move_deck(tmp_path):
+    from trellis.skeleton import load_skeleton
+    y = tmp_path / "d.yaml"
+    y.write_text("domain: d\ntitle: D\ndeck_move_depth: 0\ndeck_moves:\n  a: E::11 HI\n  a.b.x: E::11 HI::X\nnodes:\n- id: a\n  title: A\n  children:\n  - id: a.b\n    title: B\n"
+                 "    children:\n    - id: a.b.c\n      title: C\n- id: z\n  title: Z\n", encoding="utf-8")
+    sk = load_skeleton(y)
+    assert sk.deck_name(sk.by_id["a.b.c"]) == "E::11 HI"
+    assert sk.deck_name(sk.by_id["z"]) == "D::02 Z"
+
+
 def test_a_branchs_own_cards_can_file_into_a_deck_of_their_own(tmp_path):
     from trellis.skeleton import SkeletonError, load_skeleton
     y = tmp_path / "d.yaml"

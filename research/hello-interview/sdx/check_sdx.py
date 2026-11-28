@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 LOCAL = ROOT / "sources/local/hello-interview/sdx"
-CARDS = ROOT / "vault/domains/hello-interview/cards/premium/sdx"
+CARDS = ROOT / "vault/domains/system-design/cards/premium/sdx"
 MAX_DROP = 0.2
 TITLE = re.compile(r"^\*\*[^*\n]{2,40}\*\*｜补充 · [^\n]+ · (必会|追问|加分)$")
 NEEDED = ("**结论。**", "**要点。**", "**面试里这样说。**")

@@ -376,11 +376,11 @@ sections:
   - node: ml-system-design:training
 - title: 相关系统设计题
   parts:
-  - node: hello-interview:more.test-platform
-  - node: hello-interview:more.error-tracking
-  - node: hello-interview:qb.sd.github-cicd-workflow
-  - node: hello-interview:sd.problem-breakdowns.metrics-monitoring
-  - node: hello-interview:sd.problem-breakdowns.job-scheduler
+  - node: system-design:more.test-platform
+  - node: system-design:more.error-tracking
+  - node: system-design:qb.sd.github-cicd-workflow
+  - node: system-design:sd.problem-breakdowns.metrics-monitoring
+  - node: system-design:sd.problem-breakdowns.job-scheduler
 - title: Python 与测试工具
   parts:
   - label: pytest 夹具（fixture）
@@ -586,7 +586,7 @@ sections:
     - hi-x-admission-control-queue-1-common
   - label: 容器：namespace、cgroup、镜像
     nodes:
-    - hello-interview:more.infra
+    - system-design:more.infra
     cards:
     - pl-rt-deploy-found-container
     - pl-rt-startup-pitfall-container-heap

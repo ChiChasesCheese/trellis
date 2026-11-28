@@ -94,7 +94,7 @@ def check(project, cards_ids: set[str], slug: str) -> list[str]:
 
 
 def main(argv: list[str]) -> int:
-    project = load_project(ROOT, "hello-interview")
+    project = load_project(ROOT, "system-design")
     card_ids = {c.id for c in project.cards}
     for other in ("bagu", "payments"):
         card_ids |= {c.id for c in load_project(ROOT, other).cards}
