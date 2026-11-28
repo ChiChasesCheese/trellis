@@ -24,7 +24,8 @@
   .tt-row { grid-template-columns: minmax(0, 1fr) 72px 56px; gap: var(--s2); }
   .tt-row .tt-strip { display: none; }
   .tt-exp { width: 36px; height: 44px; line-height: 44px; }
-  .tt-pick { min-height: 44px; line-height: 44px; }
+  .tt-pick { min-height: 44px; line-height: 1.35; padding: 10px 0; white-space: normal; overflow: visible; text-overflow: clip;
+    display: flex; align-items: center; } /* a phone shows the whole title on two lines instead of cutting it */
 }
 .tt-row--card .tt-pick { font-weight: 400; color: var(--pencil); font-size: 13px; }
 .tt-row--card .tt-pick:hover { color: var(--ink); }

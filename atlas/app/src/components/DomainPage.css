@@ -21,5 +21,7 @@
   .rail { max-height: none; }
   .bar { padding: var(--s2) var(--s3); }
   .stage { height: 60vh; }
+  .stage--table { height: auto; overflow: visible; } /* one page scroll on a phone, no scroll box inside it */
   .key { display: none; }
+  .wide-only { display: none; } /* the pane's own link to the slides stays */
 }

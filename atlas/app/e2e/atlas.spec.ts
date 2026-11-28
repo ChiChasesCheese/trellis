@@ -208,6 +208,28 @@ test.describe("phone", () => {
     }));
     expect(m).toEqual({ page: false, fig: true });
   });
+
+  test("390x844: a link to a card opens with the card at the top, and its diagram is not enlarged", async ({ page }) => {
+    await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+    await expect(page.locator(".pane .ix--whole")).toBeVisible();
+    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector(".pane")!.getBoundingClientRect().top))).toBeLessThan(8);
+    await page.getByRole("button", { name: "看背面" }).click();
+    const svg = page.locator(".ix-a figure.diagram svg");
+    await expect(svg).toBeVisible({ timeout: 15_000 });
+    const s = await svg.evaluate((el) => ({ drawn: el.getBoundingClientRect().width, own: Number(el.getAttribute("viewBox")!.split(/[\s,]+/)[2]) }));
+    expect(s.drawn).toBeLessThanOrEqual(s.own + 1);
+  });
+
+  test("390x844: the table flows with the page (no scroll box inside it) and shows whole titles", async ({ page }) => {
+    await page.goto("/#/d/alpha");
+    await expect(page.getByRole("treegrid")).toBeVisible();
+    const m = await page.evaluate(() => {
+      const box = document.querySelector(".stage--table") as HTMLElement;
+      const pick = document.querySelector(".tt-pick") as HTMLElement;
+      return { nested: box.scrollHeight > box.clientHeight + 1, cut: getComputedStyle(pick).whiteSpace === "nowrap" };
+    });
+    expect(m).toEqual({ nested: false, cut: false });
+  });
 });
 
 test("external ?data=: a red banner, no links, no images", async ({ page }) => {

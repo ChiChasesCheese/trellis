@@ -98,11 +98,25 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   // on a narrow screen the reading pane sits under the map: bring it into view when the selection changes
   const first = useRef(true);
   useEffect(() => {
+    const narrowPane = window.innerWidth <= 1100;
     if (first.current) {
       first.current = false;
+      // a link straight to a card on a phone: the card, not the tree above it, is what the reader came for
+      if (!narrowPane || !card) return;
+      // wait until the card is there and the tree above it has stopped growing (the leaf unfolds once its cards load)
+      let tries = 0, last = NaN, still = 0;
+      const wait = () => {
+        const whole = document.querySelector(".pane .ix--whole");
+        const top = whole ? whole.getBoundingClientRect().top + window.scrollY : NaN;
+        still = whole && Math.abs(top - last) < 1 ? still + 1 : 0;
+        last = top;
+        if (still >= 5) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
+        else if (++tries < 180) requestAnimationFrame(wait);
+      };
+      requestAnimationFrame(wait);
       return;
     }
-    if (window.innerWidth <= 1100 && (node || card)) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
+    if (narrowPane && (node || card)) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
   }, [node, card]);
 
   // a link straight to a card: its leaf is unfolded once the card has loaded, and that one change is refitted
@@ -158,7 +172,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           <button class="btn btn--toggle" aria-pressed={cardLevel} title={t.cardLevelHint} onClick={() => setCardLevel(!cardLevel)}>
             {t.cardLevel}
           </button>
-          <a class="btn btn--link" href={`#/present/${encodeURIComponent(id)}`}>{t.present}</a>
+          <a class="btn btn--link wide-only" href={`#/present/${encodeURIComponent(id)}`}>{t.present}</a>
           {view === "map" && (
             <div class="key" aria-hidden="true">
                   {([[0, t.keyNone], [1, t.keyLow], [3, t.keyHalf], [5, t.keyAll]] as [number, string][]).map(([l, label]) => (

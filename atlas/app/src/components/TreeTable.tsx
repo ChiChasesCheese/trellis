@@ -27,7 +27,14 @@ export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSele
   const rows = visibleRows(tree, open, cl);
   const sel = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    sel.current?.scrollIntoView?.({ block: "nearest" });
+    // keep the selected row visible inside the table's own scroll box; where the table flows with the page (a phone)
+    // the page is not scrolled for it, so the reading pane below can come into view instead
+    const row = sel.current;
+    const box = row?.closest(".stage--table") as HTMLElement | null;
+    if (!row || !box || box.scrollHeight <= box.clientHeight) return;
+    const r = row.getBoundingClientRect(), b = box.getBoundingClientRect();
+    if (r.top < b.top + 28) box.scrollTop += r.top - b.top - 28; // below the sticky column heads
+    else if (r.bottom > b.bottom) box.scrollTop += r.bottom - b.bottom;
   }, [selected, selectedCard]);
   return (
     <div class="tt" role="treegrid" aria-label={t.treeAria}>

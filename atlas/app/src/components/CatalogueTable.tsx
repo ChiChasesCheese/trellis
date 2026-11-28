@@ -22,12 +22,15 @@ const cols = (t: Strings): Col[] => [
 export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain[]; sort: SortKey; onSort: (k: SortKey) => void }) {
   const t = useT();
   const rows = sortDomains(domains, sort);
+  // a column of dashes says nothing: 弱项 shows only once some domain has a weak leaf
+  const anyWeak = rows.some((d) => weakCount(d) > 0);
+  const shown = cols(t).filter((c) => c.key !== "weak" || anyWeak);
   return (
     <table class="cat">
       <caption class="sr">{t.catCaption}</caption>
       <thead>
         <tr>
-          {cols(t).map((c) => (
+          {shown.map((c) => (
             <th key={c.label} class={c.cls} scope="col" aria-sort={c.key === sort ? "descending" : undefined}>
               <button onClick={() => c.key && onSort(c.key)}>
                 {c.label}
@@ -45,6 +48,9 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
             <tr key={d.id}>
               <td class="name">
                 <a href={`#/d/${encodeURIComponent(d.id)}`}>{shortTitle(d.title)}</a>
+                <span class="strip-s" aria-hidden="true">
+                  <Strip studied={d.studied} cards={d.cards} max={20} />
+                </span>
               </td>
               <td class="strip-cell">
                 <Strip studied={d.studied} cards={d.cards} max={28} />
@@ -57,9 +63,11 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
               <td class="r">
                 <span class="num">{d.studied ? pct(d.hold) : "–"}</span>
               </td>
-              <td class={`r${w ? " blight" : ""}`}>
-                <span class={`num${w ? "" : " zero"}`}>{w || "–"}</span>
-              </td>
+              {anyWeak && (
+                <td class={`r${w ? " blight" : ""}`}>
+                  <span class={`num${w ? "" : " zero"}`}>{w || "–"}</span>
+                </td>
+              )}
               <td class="r hide-s">
                 <span class={`num${rdy ? "" : " zero"}`}>{rdy || "–"}</span>
               </td>

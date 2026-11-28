@@ -24,7 +24,7 @@ export function Overview({ index, daily, sort, onSort }: { index: IndexDoc; dail
         {rich(t.domainsTotal, { n: <b>{ds.length}</b> })}
         {has ? (
           <>
-            {rich(t.learned, { studied: <b>{studied.toLocaleString("en-US")}</b>, cards: cards.toLocaleString("en-US") })}
+            <span class="nw">{rich(t.learned, { studied: <b>{studied.toLocaleString("en-US")}</b>, cards: cards.toLocaleString("en-US") })}</span>
             <span class="asof">{rich(t.asOf, { date: index.snapshot_date })}</span>
           </>
         ) : (

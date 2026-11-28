@@ -8,3 +8,4 @@
 .defs dt { color: var(--graphite); font-weight: 500; margin-top: var(--s2); }
 .defs dd { margin: 0; }
 @media (max-width: 700px) { .ov-total b { font-size: var(--t-h2); } .ov { padding-top: var(--s4); } }
+.ov-total .nw { white-space: nowrap; } /* "学过 1,768 / 14,474 张卡" never leaves its last character behind */

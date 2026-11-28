@@ -42,6 +42,15 @@ describe("renderDiagrams", () => {
     expect(mm.render).toHaveBeenCalledWith(expect.stringMatching(/^mmd-\d+$/), expect.stringContaining("A --> B"));
   });
 
+  it("draws a diagram at its own width, never enlarged; a wide one may shrink to 70% and then scrolls", async () => {
+    const d = box(BLOCK);
+    await renderDiagrams(d, "c1:q", "light", t);
+    const svg = d.querySelector("figure.diagram svg") as SVGElement;
+    expect(svg.getAttribute("width")).toBe("400");
+    expect(svg.style.maxWidth).toBe("100%");
+    expect(svg.style.minWidth).toBe("280px");
+  });
+
   it("initialises in strict mode with the page's tokens, and again after a theme switch", async () => {
     document.documentElement.style.setProperty("--card", "#ffffff");
     document.documentElement.style.setProperty("--stock", "#f6f7f5");

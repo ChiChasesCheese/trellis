@@ -2,6 +2,7 @@
 .cat th { text-align: left; font-size: var(--t-meta); color: var(--faint); font-weight: 500; padding: 0; border-bottom: 1px solid var(--rule-strong); }
 .cat th button {
   all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: var(--s2) var(--s2); min-height: 32px;
+  white-space: nowrap;
 }
 .cat th.r button { text-align: right; }
 .cat th button:hover { color: var(--graphite); }
@@ -14,9 +15,11 @@
 .cat td.name a:hover { color: var(--ink); text-decoration: none; }
 .cat td.blight .num { color: var(--blight); }
 .cat .zero { color: var(--faint); }
+.cat .strip-s { display: none; }
 @media (max-width: 700px) {
   .cat .hide-s { display: none; }
   .cat td, .cat th button { padding-left: var(--s1); padding-right: var(--s1); }
   .cat td.strip-cell { display: none; }
   .cat th.strip-cell { display: none; }
+  .cat .strip-s { display: block; margin-top: 6px; } /* the strip rides under the name where its column is gone */
 }

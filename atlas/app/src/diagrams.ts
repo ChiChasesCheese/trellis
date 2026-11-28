@@ -85,7 +85,7 @@ async function engine(theme: string): Promise<Mermaid> {
       securityLevel: "strict",
       theme: "base",
       themeVariables: themeVariables(),
-      flowchart: { htmlLabels: false },
+      flowchart: { htmlLabels: false, nodeSpacing: 32, rankSpacing: 34, padding: 10 }, // tighter than the defaults (50, 50, 15): a phone column is narrow and tall diagrams are common
       sequence: {},
     });
     configured = theme;
@@ -107,10 +107,15 @@ function harden(svg: string): SVGElement | null {
 
 function figure(svg: SVGElement, src: string): HTMLElement {
   const w = Number(svg.getAttribute("viewBox")?.split(/[\s,]+/)[2]) || 0;
-  svg.removeAttribute("style"); // the library pins max-width in px; the figure scrolls instead
+  svg.removeAttribute("style");
   svg.removeAttribute("height");
-  svg.setAttribute("width", "100%");
-  if (w) svg.style.minWidth = `min(${Math.round(w)}px, 520px)`;
+  // Drawn at its own size, never enlarged (a small flowchart blown up to the column width turns into a page of boxes);
+  // a wide one may shrink to 70% to fit, and below that the figure scrolls sideways.
+  if (w) {
+    svg.setAttribute("width", String(Math.round(w)));
+    svg.style.maxWidth = "100%";
+    svg.style.minWidth = `${Math.round(w * 0.7)}px`;
+  } else svg.setAttribute("width", "100%");
   const fig = document.createElement("figure");
   fig.className = "diagram";
   fig.dataset.src = src;

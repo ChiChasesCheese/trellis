@@ -61,18 +61,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
         {!hasSnapshot && <p class="line">{t.noDataLine}</p>}
         {!domain.cards && <p class="empty" style="margin-top:var(--s4)">{t.noCardsDomain}</p>}
         {site.show_next && domain.next && <NextPanel domain={domain} tree={tree} />}
-        <p class="sec">{fill(t.paneBranches, { n: tree.roots.length })}</p>
-        <ul class="kids">
-          {tree.roots.map((k) => (
-            <li key={k.id}>
-              <a href={nodeHref(domain.id, k.id)}>{k.title}</a>
-              <span class="num">
-                {k.studied ?? 0}/{k.cards}
-              </span>
-              <Strip studied={k.studied} cards={k.cards} max={24} />
-            </li>
-          ))}
-        </ul>
+        {/* no list of the branches here: they are the map's (and the table's) first ring, right beside this pane */}
         <p class="sec">
           <a href={`#/present/${encodeURIComponent(domain.id)}`}>{t.presentWhole}</a>
         </p>
