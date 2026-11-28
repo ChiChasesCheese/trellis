@@ -77,3 +77,16 @@ describe("mergeCards keeps the list's order", () => {
     expect(after).toEqual(["a", "b", "c"]);
   });
 });
+
+describe("sharedLead", () => {
+  it("drops a lead every sibling repeats, and only then", async () => {
+    const { sharedLead, rowLabel } = await import("./cards");
+    const labels = ["必知数字 · 现代硬件的上限", "必知数字 · 缓存的数字", "必知数字 · 速查表"];
+    expect(sharedLead(labels)).toBe("必知数字 · ");
+    expect(rowLabel(labels[1]!, "必知数字 · ")).toBe("缓存的数字");
+    expect(sharedLead(["必知数字 · 甲", "别的 · 乙"])).toBe("");
+    expect(sharedLead(["单独一张 · 卡"])).toBe("");
+    expect(sharedLead(["Kafka：分区", "Kafka：副本"])).toBe("Kafka：");
+    expect(sharedLead(["没有分隔符的标题", "没有分隔符的标题二"])).toBe("");
+  });
+});

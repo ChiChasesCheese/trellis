@@ -88,3 +88,14 @@ export function mergeCards(find: CardFind[] | null, bodies: CardIndex): CardInde
 }
 
 export const EMPTY_CARDS: CardIndex = { byNode: new Map(), byId: new Map() };
+
+/** Sibling cards that all open with the same short lead ("必知数字 · ", "Kafka：") repeat what their node already says:
+ * a row drops it (the full label stays in the row's title). Empty when the cards do not all share one. */
+export function sharedLead(labels: string[]): string {
+  if (labels.length < 2) return "";
+  const m = /^(.{1,24}?(?: · |：|｜))/.exec(labels[0] ?? "");
+  const lead = m?.[1] ?? "";
+  return lead && labels.every((l) => l.startsWith(lead) && l.length > lead.length) ? lead : "";
+}
+
+export const rowLabel = (label: string, lead: string): string => (lead && label.startsWith(lead) ? label.slice(lead.length) : label);

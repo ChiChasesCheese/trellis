@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { CardLevel, Tree, TNode } from "../tree";
 import { hasCardRows } from "../tree";
-import { cardLabel } from "../cards";
+import { cardLabel, rowLabel, sharedLead } from "../cards";
 import { reachLevel, stripHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
@@ -73,12 +73,14 @@ export function toMapData(p: DataProps, t: Strings): MNode {
   const cardKids = (n: TNode): MNode[] => {
     if (!hasCardRows(n, p.cl)) return [];
     const own = p.cl.index.byNode.get(n.id);
-    if (own?.length)
+    if (own?.length) {
+      const lead = sharedLead(own.map(cardLabel));
       return own.map((c) => ({
-        content: `<span class="nc${p.hits.has(c.id) ? " hit" : ""}${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}">${esc(cardLabel(c))}</span>`,
+        content: `<span class="nc${p.hits.has(c.id) ? " hit" : ""}${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}" title="${esc(cardLabel(c))}">${esc(rowLabel(cardLabel(c), lead))}</span>`,
         payload: { lvl: -2, fold: 0, cid: c.id },
         children: [],
       }));
+    }
     // an unopened leaf still gets one stand-in child so the map draws its fold circle
     return p.cl.state(n.id) === "error"
       ? [{ content: `<span class="nc nc--fail" data-retry="${esc(n.id)}">${esc(t.cardsFail)} · ${esc(t.retry)}</span>`, payload: { lvl: -2, fold: 0 }, children: [] }]

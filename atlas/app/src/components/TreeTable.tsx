@@ -1,7 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { CardLevel, Tree } from "../tree";
 import { hasCardRows, visibleRows } from "../tree";
-import { cardLabel } from "../cards";
+import { cardLabel, rowLabel, sharedLead } from "../cards";
 import { pct } from "../strip";
 import { useT } from "../strings";
 import { Strip } from "./Strip";
@@ -25,6 +25,12 @@ interface Props {
 export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSelect, onSelectCard, onToggle, onRetryCards }: Props) {
   const t = useT();
   const rows = visibleRows(tree, open, cl);
+  // one shared lead per node ("必知数字 · " on every card of a leaf): rows drop it, the title keeps the whole label
+  const leads = new Map<string, string>();
+  const leadOf = (node: string) => {
+    if (!leads.has(node)) leads.set(node, sharedLead((cl.index.byNode.get(node) ?? []).map(cardLabel)));
+    return leads.get(node)!;
+  };
   const sel = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // keep the selected row visible inside the table's own scroll box; where the table flows with the page (a phone)
@@ -74,8 +80,8 @@ export function TreeTable({ tree, open, hits, selected, selectedCard, cl, onSele
               class={`tt-row tt-row--card${hits.has(c.id) ? " tt-row--hit" : ""}`}
             >
               <span role="gridcell" class="tt-name" style={`padding-left:${row.level * 14 + 28}px`}>
-                <button class="tt-pick" onClick={() => onSelectCard(c.id)}>
-                  {cardLabel(c)}
+                <button class="tt-pick" onClick={() => onSelectCard(c.id)} title={cardLabel(c)}>
+                  {rowLabel(cardLabel(c), leadOf(c.node))}
                 </button>
               </span>
               <span role="gridcell" class="tt-strip" />
