@@ -149,6 +149,7 @@ const zh = {
   errNotSchema: "{url} 不是 trellis.{kind} 数据。",
   errMajor: "{url} 的版本是 {schema}，这个页面只读 trellis.{kind}/{want}。请换用匹配的页面版本。",
   errNotJson: "{url} 返回的不是 JSON，像是一个网页。检查数据地址，或服务器给 .json 的内容类型。",
+  errShape: "{url} 缺少字段 {field}，不是一份完整的导出。",
 };
 
 export type Strings = typeof zh;
@@ -285,6 +286,7 @@ const en: Strings = {
   errNotSchema: "{url} is not trellis.{kind} data.",
   errMajor: "{url} is version {schema}; this page reads only trellis.{kind}/{want}. Use the matching page version.",
   errNotJson: "{url} did not return JSON; it looks like a web page. Check the data address, or the content type the server gives .json files.",
+  errShape: "{url} lacks the field {field}; it is not a complete export.",
 };
 
 const TABLE: Record<string, Strings> = { zh, en };

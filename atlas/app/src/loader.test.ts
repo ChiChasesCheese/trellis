@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkSchema, createLoader, describeError, HttpError, NotJsonError, resolveSource, SchemaError } from "./loader";
+import { checkSchema, createLoader, describeError, HttpError, NotJsonError, resolveSource, SchemaError, ShapeError } from "./loader";
 import { getStrings } from "./strings";
 import { BASE, SOURCE, fakeFetch, fixtureLoader } from "./testkit";
 
@@ -148,5 +148,19 @@ describe("cards: per file", () => {
     const spy = (async (u: RequestInfo | URL) => (calls.push(String(u)), fakeFetch()(u))) as typeof fetch;
     const l2 = createLoader(SOURCE, { fetchImpl: spy, delayMs: 1 });
     expect((await l2.cards("alpha", "basics", { basics: "d/alpha/cards/gone.jsonl" })).length).toBe(14);
+  });
+});
+
+describe("shape", () => {
+  it("a document with the right schema id but no field every reader needs fails at once, with the field named", async () => {
+    const l = fixtureLoader({ "index.json": { schema: "trellis.index/1" }, "d/alpha.json": (d: unknown) => ({ ...(d as object), nodes: null }) });
+    await expect(l.index()).rejects.toThrow(ShapeError);
+    await expect(l.domain("alpha")).rejects.toThrow(/nodes/);
+    expect(describeError(new ShapeError("index.json", "domains"), getStrings("en"))).toMatch(/lacks the field domains/);
+  });
+  it("the fixture passes", async () => {
+    const l = fixtureLoader();
+    await expect(l.index()).resolves.toBeTruthy();
+    await expect(l.daily()).resolves.toBeTruthy();
   });
 });

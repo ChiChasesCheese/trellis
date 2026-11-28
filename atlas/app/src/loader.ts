@@ -12,6 +12,29 @@ export class SchemaError extends Error {
     super(schema === undefined ? fill(zh.errNotSchema, { url, kind }) : fill(zh.errMajor, { url, kind, schema, want: want ?? "" }));
   }
 }
+/** A document with the right schema id but without a field every reader needs (the rest is checked by the tests). */
+export class ShapeError extends Error {
+  constructor(public url: string, public field: string) {
+    super(fill(zh.errShape, { url, field }));
+  }
+}
+
+// the fields without which nothing can be drawn, per kind; everything else may be missing and is shown as unknown
+const NEEDS: Record<string, [string, "array" | "object"][]> = {
+  index: [["domains", "array"]],
+  domain: [["nodes", "array"]],
+  daily: [["daily", "object"]],
+  "card-find": [["cards", "array"]],
+  "card-where": [["cards", "object"]],
+};
+
+export function checkShape(doc: Record<string, unknown>, kind: string, url: string): void {
+  for (const [field, type] of NEEDS[kind] ?? []) {
+    const v = doc[field];
+    if (type === "array" ? !Array.isArray(v) : !v || typeof v !== "object" || Array.isArray(v)) throw new ShapeError(url, field);
+  }
+}
+
 export class HttpError extends Error {
   constructor(public status: number, public url: string) {
     super(fill(zh.errHttp, { url, status }));
@@ -27,6 +50,7 @@ export class NotJsonError extends Error {
 export function describeError(e: Error, t: Strings): string {
   if (e instanceof HttpError) return fill(t.errHttp, { url: e.url, status: e.status });
   if (e instanceof NotJsonError) return fill(t.errNotJson, { url: e.url });
+  if (e instanceof ShapeError) return fill(t.errShape, { url: e.url, field: e.field });
   if (e instanceof SchemaError)
     return e.schema === undefined
       ? fill(t.errNotSchema, { url: e.url, kind: e.kind })
@@ -94,7 +118,7 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
         if (!res.ok) throw new HttpError(res.status, url);
         return await parse(res);
       } catch (e) {
-        const permanent = e instanceof SchemaError || e instanceof NotJsonError || (e instanceof HttpError && e.status >= 400 && e.status < 500);
+        const permanent = e instanceof SchemaError || e instanceof ShapeError || e instanceof NotJsonError || (e instanceof HttpError && e.status >= 400 && e.status < 500);
         if (permanent || attempt >= retries) throw e;
         await new Promise((r) => setTimeout(r, delay * (attempt + 1)));
       }
@@ -118,6 +142,7 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
     })) as string;
     const doc = JSON.parse(text) as T;
     checkSchema(doc, kind, path);
+    checkShape(doc as Record<string, unknown>, kind, path);
     return doc;
   };
 

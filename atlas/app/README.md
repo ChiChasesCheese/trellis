@@ -17,6 +17,14 @@ works but shows a red "正在显示外部数据" banner, titles stay plain text,
 (diagrams still draw, with links stripped).
 `VITE_BASE=/trellis/ pnpm build` builds for a sub-path.
 
+### Bring your own data (no Trellis needed)
+
+The app reads files, not a server: anything that writes the contract can feed it. The files and which are required
+are in `research/atlas/CONTRACT.md`; the JSON schemas in `trellis/atlas_schema/` are authoritative; the smallest valid
+export is `tests/fixtures/atlas/data/`. Put your folder at `./atlas-data/` beside the built page, or open the page with
+`?data=<url>`; a folder on another origin must allow cross-origin `GET` (CORS), and the page then shows its external-data
+banner. Set `title` and `lang` (`zh` or `en`) in `site.json`; nothing in the code names this project's subjects.
+
 ## Checks
 
 | command | what |

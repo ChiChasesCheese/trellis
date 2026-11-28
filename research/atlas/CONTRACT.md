@@ -1,7 +1,32 @@
-# Atlas data contract — v1 (additive changes of 2026-11-28, round 2 of the same day)
+# Atlas data contract — v1
 
-The files `trellis export` writes into `atlas-data/`. Today's shapes are in `trellis/atlas_schema/*.schema.json`; this
-page lists what is added now. All additions are additive: majors stay `/1`. ADR 0015 holds the rules.
+The files `trellis export` writes into `atlas-data/`, and the only thing the app reads. **The JSON schemas are
+authoritative**: `trellis/atlas_schema/*.schema.json`, shipped beside the data as `atlas-data/schema/`. This page
+explains them; where it and a schema differ, the schema wins. ADR 0015 holds the rules: changes within a major are
+additive; a breaking change bumps the major, and the app refuses a major it does not know.
+
+## Any producer, not only `trellis export`
+
+Every JSON document carries `"schema": "trellis.<kind>/<major>"` with that literal `trellis.` prefix, and each line
+of a card file does too. The smallest valid export is the committed fixture `tests/fixtures/atlas/data/` (three
+domains); copy its shapes.
+
+| File | Needed | What |
+|---|---|---|
+| `index.json` (`trellis.index/1`) | yes, at start | every domain: id, title, cards, studied, reach, hold, leaves (leaf count), flag counts; `reach_definition` (a sentence, kept for agents that read only this file) |
+| `daily.json` (`trellis.daily/1`) | yes, at start | reviews per day, the last 26 weeks |
+| `site.json` (`trellis.site/1`) | no (404 → defaults) | title, language, display settings, thresholds, definitions |
+| `d/<id>.json` (`trellis.domain/1`) | per domain opened | the tree: each node's `parent` (null at the top), counts, `flags`, `readings` (title + url), plus the fields below |
+| `d/<id>/cards.jsonl` (`trellis.card/1` per line) | when a card is shown, unless the files below exist | every card: id, node, type, `step` (study order in its node, or null), label, q, a, tags |
+| `d/<id>/cards/<branch>.jsonl`, `where.json`, `find.json` | optional | per-branch card files, card → branch, and the list search reads (see below) |
+| `d/<id>.md`, `history.json`, `llms.txt` | no | for agents and people; the app does not read them |
+
+`flags` on a node, in this order when present: `weak`, `uncovered` (a leaf with no card), `sealed`, `settling` (weak,
+but its newest cards are not yet reviewed); a producer may add others, which the app ignores. Definitions of weak,
+sealed and ready are in `site.json`. A data folder on another
+origin (`?data=https://…`) must allow cross-origin `GET` (CORS) for these files.
+
+## What 2026-11-28 added (all additive, majors stay `/1`)
 
 ## site.json (new, `trellis.site/1`)
 ```json
