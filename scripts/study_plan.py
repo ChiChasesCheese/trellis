@@ -1428,6 +1428,11 @@ def main() -> int:
                     card_tests.refresh_full(kind)
             except Exception as exc:
                 print(f"card_tests: {exc}")
+            try:
+                import atlas_daily  # the public Atlas: today's Snapshot, committed by path (ADR 0014)
+                print(atlas_daily.publish())
+            except Exception as exc:
+                print(f"atlas: {exc}")
     return 0
 
 
