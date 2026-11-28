@@ -35,10 +35,20 @@ first line of plain text, at most 36 characters (`cards.ts`). The toolbar's 卡�
 card whole in the reading pane (path, front, 看背面, previous / next inside the node, back to the node); the link is
 `#/d/<id>/c/<card id>`. Search matches card titles once their cards are loaded.
 
-Cards are read only when something needs them: an opened node that has cards, the selected node, or a card in the link.
-`card_files` in the domain doc (`{branch id: path}`, written by `trellis export`) makes that one branch file; a domain
-without it, or a branch it does not list, reads the whole `cards.jsonl`. Each file is fetched once (`cardstore.ts`,
-`loader.cards`).
+Cards come in two layers (`cardstore.ts`). The **list** is the domain's `card_find` file (`find.json`: id, node and label of
+every card), read once per domain the first time a row is needed: a leaf unfolded in the map or the table, a search, or a
+card in the link. Rows and search use only the list, so they never wait for card text. The **bodies** (front and back) are
+the branch files from `card_files`; one is read only when a card's content is shown: the reading pane's card stack for the
+selected node (it shows its loading line meanwhile), or an opened card (`#/d/<id>/c/<card>`, found through `card_where`).
+A body replaces its list entry once read (`mergeCards` in `cards.ts`); `store.index` is the merged rows, `store.bodies` only
+what has been read. A domain without `card_find` (an older export) keeps the old path: rows come from the branch file, or the
+whole `cards.jsonl` when there is no `card_files` either. A card id that is in neither the list nor `card_where` reads the
+whole domain, and `complete` then means that id does not exist. Each file is fetched once (`loader.cards`, `loader.find`).
+
+Measured on a real export (系统设计, 4,169 cards, `vite preview`, bytes on the wire): first load 87 kB (app code), unfold a
+leaf 134 kB (`find.json`), search 幂等 on a cold page 134 kB (the same file; 0 more once it is read), open a card 92 kB
+(`where.json` 37 kB + its branch file 57 kB). Before: unfolding read a whole branch file (1-3 MB decoded) and a common
+search term read every branch, about 8.5 MB.
 
 Card text goes through marked and then a private DOMPurify with an allowlist of tags and attributes (`sanitize.ts`):
 no `image`, `use`, `foreignObject`, form controls, media, `iframe`, `object`, `embed`; no `id`, `name`, `class` or `style`

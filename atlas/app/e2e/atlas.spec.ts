@@ -53,7 +53,7 @@ test("map: unfold a branch, then a leaf into its cards, open a card, flip, next"
   const first = page.locator(".mm .nc", { hasText: "第一课问题 1" });
   await expect(first).toBeVisible();
   await expect(page.locator(".mm .nc", { hasText: "第一课问题 4" })).toBeVisible();
-  expect(calls.filter((c) => c.includes("cards"))).toEqual(["/atlas-data/d/alpha/cards/basics.jsonl"]); // the branch file, not the whole domain
+  expect(calls.filter((c) => c.includes("cards"))).toEqual(["/atlas-data/d/alpha/cards/find.json"]); // rows come from the find index: no branch file yet
 
   // the fold the user made survives a selection that redraws the map
   await node(page, "basics.two").click();
@@ -63,6 +63,9 @@ test("map: unfold a branch, then a leaf into its cards, open a card, flip, next"
   await first.click();
   await expect(page).toHaveURL(/#\/d\/alpha\/c\/alpha-one-1$/);
   const pane = page.locator(".pane--card");
+  await expect(pane.locator(".ix-q")).toContainText("第一课问题 1");
+  expect(calls.filter((c) => c.includes("/cards/basics.jsonl"))).toHaveLength(1); // the card's body: its branch file, once
+  expect(calls.some((c) => c.endsWith("/d/alpha/cards.jsonl"))).toBe(false);
   await expect(pane.locator(".ix-q")).toContainText("第一课问题 1");
   await expect(pane).toContainText("1 / 4");
   await expect(pane.getByRole("button", { name: /上一张/ })).toBeDisabled();
@@ -119,7 +122,7 @@ test("table view: cards unfold under a leaf, the toggle hides them, search finds
   await expect(page.getByText("没有找到“没有这个词”。")).toBeVisible();
 });
 
-test("search finds a card nobody has opened yet, reading the find index and that card's branch only", async ({ page }) => {
+test("search finds a card nobody has opened yet, reading the find index and no branch file", async ({ page }) => {
   const asked: string[] = [];
   page.on("request", (r) => asked.push(new URL(r.url()).pathname));
   await page.goto("/#/d/alpha");
@@ -128,7 +131,7 @@ test("search finds a card nobody has opened yet, reading the find index and that
   const hit = page.locator(".mm .nc.hit", { hasText: "第一课问题 3" });
   await expect(hit).toBeVisible();
   const cardFiles = asked.filter((u) => u.includes("/d/alpha/cards"));
-  expect(cardFiles).toEqual(expect.arrayContaining(["/atlas-data/d/alpha/cards/find.json", "/atlas-data/d/alpha/cards/basics.jsonl"]));
+  expect(cardFiles).toEqual(["/atlas-data/d/alpha/cards/find.json"]);
   expect(asked.some((u) => u.endsWith("/d/alpha/cards.jsonl"))).toBe(false);
 });
 

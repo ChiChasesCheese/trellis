@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { branchOf, cardLabel, indexCards, LABEL_MAX, ownCards } from "./cards";
+import { branchOf, cardLabel, indexCards, LABEL_MAX, mergeCards, ownCards } from "./cards";
 import { buildTree } from "./tree";
 import { fixtureCards, fixtureJson } from "./testkit";
 
@@ -44,5 +44,36 @@ describe("cards and the tree", () => {
     expect(idx.byNode.get("basics.one")!.map((c) => c.id)).toEqual(["alpha-one-1", "alpha-one-2", "alpha-one-3", "alpha-one-4"]);
     const stepped = indexCards([[{ ...cards[2]!, id: "x2", step: 2 }, { ...cards[3]!, id: "x1", step: 1 }].map((c) => ({ ...c, node: "n" }))]);
     expect(stepped.byNode.get("n")!.map((c) => c.id)).toEqual(["x1", "x2"]);
+  });
+});
+
+describe("mergeCards", () => {
+  const find: [string, string, string][] = [["a", "n", "A"], ["b", "n", "B"], ["c", "m", "C"]];
+  const body = { schema: "trellis.card/1", id: "b", node: "n", type: "qa" as const, step: null, label: "B", q: "body q", a: "body a", tags: [] };
+  it("gives a stub for every list entry and no text", () => {
+    const m = mergeCards(find, indexCards([]));
+    expect(m.byNode.get("n")!.map((c) => c.id)).toEqual(["a", "b"]);
+    expect(m.byId.get("a")!.q).toBe("");
+    expect(m.byId.get("c")!.label).toBe("C");
+  });
+  it("a body replaces its stub in place", () => {
+    const m = mergeCards(find, indexCards([[body]]));
+    expect(m.byNode.get("n")!.map((c) => c.q)).toEqual(["", "body q"]);
+  });
+  it("without a list the bodies are the rows", () => {
+    const b = indexCards([[body]]);
+    expect(mergeCards(null, b)).toBe(b);
+  });
+});
+
+describe("mergeCards keeps the list's order", () => {
+  it("a row does not move when its text (with a step) arrives", async () => {
+    const { mergeCards, indexCards } = await import("./cards");
+    const find: [string, string, string][] = [["a", "n", "甲"], ["b", "n", "乙"], ["c", "n", "丙"]];
+    const body = { schema: "trellis.card/1", id: "c", node: "n", type: "qa" as const, step: 1, label: "丙", q: "Q", a: "A", tags: [] }; // sorting by step would lift it first
+    const before = mergeCards(find, indexCards([])).byNode.get("n")!.map((c) => c.id);
+    const after = mergeCards(find, indexCards([[body]])).byNode.get("n")!.map((c) => c.id);
+    expect(before).toEqual(["a", "b", "c"]);
+    expect(after).toEqual(["a", "b", "c"]);
   });
 });

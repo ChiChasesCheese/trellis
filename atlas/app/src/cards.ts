@@ -1,4 +1,4 @@
-import type { CardLine } from "./contract";
+import type { CardFind, CardLine } from "./contract";
 import type { Tree, TNode } from "./tree";
 
 export const LABEL_MAX = 36;
@@ -61,6 +61,29 @@ export function indexCards(lists: CardLine[][]): CardIndex {
     }
   // a stable sort keeps file order among cards with the same step
   for (const list of byNode.values()) list.sort(stepOrder);
+  return { byNode, byId };
+}
+
+/** A row's worth of a card: id, node and label from the find index; no text (`q`, `a` stay empty until the body is read). */
+export const stubOf = ([id, node, label]: CardFind): CardLine => ({ schema: "trellis.card/1", id, node, type: "qa", step: null, label, q: "", a: "", tags: [] });
+
+/** The list (find index) with each entry replaced by its body once that has been read; bodies the list lacks still count. */
+export function mergeCards(find: CardFind[] | null, bodies: CardIndex): CardIndex {
+  if (!find) return bodies;
+  const byNode = new Map<string, CardLine[]>();
+  const byId = new Map<string, CardLine>();
+  const add = (c: CardLine) => {
+    if (byId.has(c.id)) return;
+    byId.set(c.id, c);
+    const at = byNode.get(c.node);
+    if (at) at.push(c);
+    else byNode.set(c.node, [c]);
+  };
+  // find.json is written in study order: its order stands, so a row never moves when its text arrives (a stub has no
+  // step and would sort last); a body the list lacks (an older list) follows in step order
+  for (const f of find) add(bodies.byId.get(f[0]) ?? stubOf(f));
+  const extra = [...bodies.byId.values()].filter((c) => !byId.has(c.id)).sort(stepOrder);
+  for (const c of extra) add(c);
   return { byNode, byId };
 }
 

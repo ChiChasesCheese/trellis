@@ -248,6 +248,13 @@ def test_find_lists_every_card_with_its_node_and_the_label_its_line_carries():
     assert {cid for cid, _, _ in find["cards"]} == set(lines)
     for cid, node, label in find["cards"]:
         assert (node, label) == (lines[cid]["node"], lines[cid]["label"])
+    # study order within a node: steps rise, cards without a step come last
+    by_node: dict = {}
+    for cid, node, _ in find["cards"]:
+        by_node.setdefault(node, []).append(lines[cid]["step"])
+    for steps in by_node.values():
+        keys = [(s is None, s or 0) for s in steps]
+        assert keys == sorted(keys)
 
 
 def test_card_label_is_the_opening_bold_title_else_the_first_line():

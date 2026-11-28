@@ -409,6 +409,10 @@ def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> tuple[dict[
             raise ValueError(f"{domain}: branch id {branch!r} cannot be a file name")
         paths[branch] = f"d/{domain}/cards/{branch}.jsonl"
         files[paths[branch]] = "".join(lines)
+    # in study order within each node (step, cards without one last, else file order): the order the app shows rows in,
+    # so rows read from this list do not move when a card's text arrives later
+    steps = {c.id: c.step for c in pub.cards}
+    find.sort(key=lambda f: (steps.get(f[0]) is None, steps.get(f[0]) or 0))
     find_path = f"d/{domain}/cards/find.json" if find else None
     if find_path:
         files[find_path] = json.dumps({"schema": "trellis.card-find/1", "cards": find}, ensure_ascii=False,

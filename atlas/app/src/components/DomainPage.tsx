@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentType } from "preact";
-import type { CardFind, IndexDomain, SortKey } from "../contract";
+import type { IndexDomain, SortKey } from "../contract";
 import { useApp } from "../context";
 import { useAsync, useMedia, type Theme } from "../hooks";
 import { ancestors, buildTree, hasCardRows, openSet, search, type CardLevel } from "../tree";
@@ -52,26 +52,22 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
 
   const doc = dom.status === "ok" ? dom.data : null;
   const tree = useMemo(() => (doc ? buildTree(doc.nodes) : null), [doc]);
-  const store = useCardStore(loader, id, tree, doc?.card_files, doc?.card_where);
+  const store = useCardStore(loader, id, tree, doc?.card_files, doc?.card_where, doc?.card_find);
   const cl = useMemo<CardLevel>(() => ({ on: cardLevel, index: store.index, state: store.state }), [cardLevel, store.index, store.state]);
 
-  const cardObj = card ? store.index.byId.get(card) ?? null : null;
-  const cardNode = cardObj && tree?.byId.has(cardObj.node) ? cardObj.node : null;
+  // the row (list entry) is enough to place a card in the tree; its body (front and back) is read for the page
+  const cardRow = card ? store.index.byId.get(card) ?? null : null;
+  const cardObj = card ? store.bodies.byId.get(card) ?? null : null;
+  const cardNode = cardRow && tree?.byId.has(cardRow.node) ? cardRow.node : null;
   const selected = cardNode ?? (node && tree?.byId.has(node) ? node : null);
-  // the find index (every card's label) is read on the first search in a domain, never before
-  const [findIdx, setFindIdx] = useState<CardFind[] | null>(null);
-  useEffect(() => setFindIdx(null), [id]);
+  // searching reads the find index (every card's label) once per domain, never before
   useEffect(() => {
-    if (!query.trim() || findIdx || !doc?.card_find || !cardLevel) return;
-    let live = true;
-    loader.find(doc.card_find).then((f) => live && setFindIdx(f), () => undefined);
-    return () => {
-      live = false;
-    };
-  }, [query, findIdx, doc?.card_find, cardLevel, loader]);
+    if (query.trim() && cardLevel && doc?.card_find && tree?.roots[0]) store.requestRows(tree.roots[0].id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, cardLevel, tree, store.requestRows]);
   const found = useMemo(
-    () => (tree && query.trim() ? search(tree, query, cardLevel ? store.index : null, cardLevel ? findIdx : null) : null),
-    [tree, query, cardLevel, store.index, findIdx],
+    () => (tree && query.trim() ? search(tree, query, cardLevel ? store.index : null) : null),
+    [tree, query, cardLevel, store.index],
   );
   const base = useMemo(() => {
     if (!tree) return NONE;
@@ -108,17 +104,20 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   // Cards are read only when something needs them: an opened node that has cards, the selected node, a card in the link.
   useEffect(() => {
     // wait for the domain doc: before it, nobody knows the branch files and the whole domain would be read
-    if (card && !cardObj && doc) store.requestCard(card);
+    if (card && !cardObj && doc) {
+      store.requestCard(card);
+      if (doc.card_find && tree?.roots[0]) store.requestRows(tree.roots[0].id); // its neighbours' rows, read alongside
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [card, cardObj, doc, store.requestCard]);
   useEffect(() => {
     if (!tree || !cardLevel) return;
     for (const nid of open) {
       const n = tree.byId.get(nid);
-      if (n && hasCardRows(n, cl)) store.requestNode(nid);
+      if (n && hasCardRows(n, cl)) store.requestRows(nid);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tree, open, cardLevel, store.requestNode]);
+  }, [tree, open, cardLevel, store.requestRows]);
   useEffect(() => {
     if (sel && ownCards(sel) > 0) store.requestNode(sel.id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -248,7 +247,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
                   onSelect={go}
                   onSelectCard={goCard}
                   onToggle={toggle}
-                  onRetryCards={store.retryNode}
+                  onRetryCards={store.retryRows}
                 />
               </>
             ) : (
@@ -265,7 +264,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
               onSelect={go}
               onSelectCard={goCard}
               onToggle={toggle}
-              onRetryCards={store.retryNode}
+              onRetryCards={store.retryRows}
             />
           )}
         </div>
@@ -277,7 +276,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           tree={tree}
           node={tree.byId.get(cardNode)!}
           card={cardObj}
-          siblings={store.index.byNode.get(cardNode) ?? [cardObj]}
+          siblings={store.bodies.byNode.get(cardNode) ?? [cardObj]}
           external={external}
           go={go}
           goCard={goCard}
@@ -299,7 +298,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           tree={tree}
           site={site}
           node={sel}
-          cards={{ own: sel ? store.index.byNode.get(sel.id) ?? [] : [], state: sel ? store.state(sel.id) : "idle", error: sel ? store.error(sel.id) : null }}
+          cards={{ own: sel ? store.bodies.byNode.get(sel.id) ?? [] : [], state: sel ? store.bodyState(sel.id) : "idle", error: sel ? store.bodyError(sel.id) : null }}
           retryCards={() => sel && store.retryNode(sel.id)}
           external={external}
           hasSnapshot={hasSnapshot}

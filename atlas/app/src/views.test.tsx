@@ -277,6 +277,46 @@ describe("cards in the tree", () => {
     expect(f.calls.some((c) => c.includes("cards"))).toBe(false);
     await openLeaf();
     for (const n of [1, 2, 3, 4]) expect(await screen.findByRole("button", { name: `第一课问题 ${n}` })).toBeTruthy();
+    // rows come from the find index; no branch file is read for them
+    expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/find.json"]);
+  });
+
+  it("opening a card reads its branch file; the body then replaces the row's stub", async () => {
+    go("#/d/alpha");
+    const f = fakeFetch();
+    render(<App loader={createLoader(SOURCE, { fetchImpl: f, delayMs: 1 })} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    fireEvent.click(await screen.findByRole("button", { name: "第一课问题 1" }));
+    await screen.findByText("1 / 4");
+    expect(document.querySelector(".pane--card .ix-q")!.textContent).toContain("第一课问题 1");
+    expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/find.json", "d/alpha/cards/where.json", "d/alpha/cards/basics.jsonl"]);
+  });
+
+  it("selecting a node shows the loading line until its branch file is read, while the rows are already there", async () => {
+    go("#/d/alpha");
+    let release: () => void = () => undefined;
+    const gate = new Promise<void>((r) => (release = r));
+    const f = fakeFetch();
+    const slow = (async (u: RequestInfo | URL) => (String(u).endsWith("basics.jsonl") ? (await gate, f(u)) : f(u))) as typeof fetch;
+    render(<App loader={createLoader(SOURCE, { fetchImpl: slow, delayMs: 1 })} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    fireEvent.click(await screen.findByRole("button", { name: /第一课$/ }));
+    await screen.findByRole("button", { name: "第一课问题 1" });
+    expect(document.querySelector(".pane .ix")).toBeNull();
+    await waitFor(() => expect(document.querySelector(".pane p.loading"), document.querySelector(".pane")?.outerHTML).toBeTruthy());
+    release();
+    await waitFor(() => expect(document.querySelector(".pane .ix")).toBeTruthy());
+  });
+
+  it("an export without card_find still reads the branch file for its rows", async () => {
+    go("#/d/alpha");
+    const f = fakeFetch({ "d/alpha.json": (o: any) => ({ ...o, card_find: null }) });
+    render(<App loader={createLoader(SOURCE, { fetchImpl: f, delayMs: 1 })} />);
+    await screen.findByRole("treegrid");
+    await openLeaf();
+    await screen.findByRole("button", { name: "第一课问题 1" });
     expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/basics.jsonl"]);
   });
 
@@ -358,7 +398,7 @@ describe("cards in the tree", () => {
     expect(await screen.findByText("没有找到“完全没有这个词”。")).toBeTruthy();
   });
 
-  it("reads the branch file the domain doc lists, not the whole domain", async () => {
+  it("reads the find index the domain doc lists, not the whole domain", async () => {
     go("#/d/alpha");
     const f = fakeFetch();
     const calls: string[] = [];
@@ -367,7 +407,7 @@ describe("cards in the tree", () => {
     await screen.findByRole("treegrid");
     await openLeaf();
     await screen.findByRole("button", { name: "第一课问题 1" });
-    expect(calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/basics.jsonl"]);
+    expect(calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/find.json"]);
   });
 
   it("a reading with a javascript: url is text, not a link", async () => {
