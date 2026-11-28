@@ -65,6 +65,90 @@ strip_tags:         # tag prefixes removed from published cards
 
 site:
   title: Trellis
+  # Terms a machine translation gets wrong in these subjects (Google: 副本 -> "dungeon", 熔断 -> "fuse", 灰度 -> "grayscale").
+  # On the English page (Google's proxy) the app writes these terms in English before the proxy translates the rest;
+  # the longest term wins, text inside code is left alone. Only unambiguous terms belong here.
+  glossary:
+    副本: replica
+    首领: leader
+    追随者: follower
+    选主: leader election
+    脑裂: split brain
+    租约: lease
+    主题: topic
+    分片: shard
+    偏移量: offset
+    消费位点: consumer offset
+    位点: offset
+    消费者组: consumer group
+    重平衡: rebalance
+    消息堆积: message backlog
+    积压: backlog
+    高水位: high watermark
+    水位线: watermark
+    落盘: flush to disk
+    刷盘: flush to disk
+    熔断器: circuit breaker
+    熔断: circuit breaking
+    限流: rate limiting
+    降级: graceful degradation
+    兜底: fallback
+    回源: origin fetch
+    削峰填谷: load leveling
+    削峰: peak shaving
+    读扩散: fan-out on read
+    写扩散: fan-out on write
+    扇出: fan-out
+    缓存击穿: cache breakdown
+    缓存穿透: cache penetration
+    缓存雪崩: cache avalanche
+    灰度发布: canary release
+    灰度: canary
+    压测: load testing
+    埋点: event tracking
+    回滚: rollback
+    幂等性: idempotency
+    幂等键: idempotency key
+    幂等: idempotent
+    背压: backpressure
+    令牌桶: token bucket
+    漏桶: leaky bucket
+    时间轮: timing wheel
+    写放大: write amplification
+    读放大: read amplification
+    尾延迟: tail latency
+    冷启动: cold start
+    物化视图: materialized view
+    二级索引: secondary index
+    跳表: skip list
+    布隆过滤器: Bloom filter
+    一致性哈希: consistent hashing
+    预写日志: write-ahead log
+    链路追踪: distributed tracing
+    服务发现: service discovery
+    撮合引擎: matching engine
+    盘口: order book
+    单调栈: monotonic stack
+    单调队列: monotonic queue
+    前缀和: prefix sum
+    差分数组: difference array
+    双指针: two pointers
+    滑动窗口: sliding window
+    滑窗: sliding window
+    回溯: backtracking
+    记忆化搜索: memoized search
+    拓扑排序: topological sort
+    并查集: union-find
+    线段树: segment tree
+    树状数组: Fenwick tree
+    二分查找: binary search
+    二分答案: binary search on the answer
+    二分: binary search
+    状态压缩: bitmask
+    考点: exam point
+    通览: overview
+    快刷: quick drill
+    先修: prerequisite
   expand_depth: 2
   sort: studied
   show_next: true

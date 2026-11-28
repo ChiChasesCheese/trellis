@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "preact/hooks";
 import { DEFAULT_SITE, normalizeSort, type SortKey } from "./contract";
 import { getStrings, rich, StringsCtx } from "./strings";
 import { onProxy } from "./translate";
+import { setGlossary } from "./gloss";
 import { AppCtx, ThemeCtx } from "./context";
 import { useAsync, useRoute, useTheme } from "./hooks";
 import type { Loader } from "./loader";
@@ -33,6 +34,8 @@ export function App({ loader }: { loader: Loader }) {
   useEffect(() => {
     if (boot.status !== "ok") return;
     document.title = boot.data.site.title;
+    // on Google's translation proxy, the terms it would get wrong are handed over in English (gloss.ts)
+    if (onProxy(location.hostname)) setGlossary(boot.data.site.glossary);
     document.documentElement.lang = boot.data.site.lang === "en" ? "en" : "zh-CN";
   }, [boot]);
 

@@ -32,7 +32,7 @@ SCHEMA_KINDS = ("index", "domain", "card", "card-where", "card-find", "snapshot"
 
 DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the snapshot date
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
-SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True, "tagline": ""}
+SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True, "tagline": "", "glossary": {}}
 SITE_SORTS = ("studied", "skeleton")
 DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold changes the sentence; the key names the
                      # term (a page prints its own label above the text, so the text does not repeat the name)
@@ -114,6 +114,12 @@ def site_block(site: dict | None, snapshot_date: str | None, generated_at: str, 
     tagline = str(cfg["tagline"] or "").strip()
     if tagline:                                  # optional: absent unless the owner wrote one
         block["tagline"] = tagline
+    glossary = cfg["glossary"] or {}
+    if not isinstance(glossary, dict) or not all(isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip()
+                                                 for k, v in glossary.items()):
+        raise ValueError("site.glossary must map source terms to their English, both non-empty strings")
+    if glossary:  # terms a machine translation gets wrong here; the app hands them over translated (atlas/app translate.ts)
+        block["glossary"] = {k.strip(): v.strip() for k, v in sorted(glossary.items())}
     return block
 
 

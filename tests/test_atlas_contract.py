@@ -618,3 +618,13 @@ def test_deny_words_fail_the_export_and_write_nothing(published, tmp_path):
 def test_atlas_yaml_lists_deny_words(tmp_path):
     (tmp_path / "atlas.yaml").write_text("domains: [a]\ndeny_words: [Foo, bar baz, '']\n", encoding="utf-8")
     assert load_config(tmp_path).deny_words == ["Foo", "bar baz"]
+
+
+def test_site_glossary_is_optional_checked_and_sorted():
+    from trellis.export import site_block
+    assert "glossary" not in site_block({}, None, "")
+    g = site_block({"glossary": {"限流": "rate limiting", " 副本 ": "replica"}}, None, "")["glossary"]
+    assert list(g.items()) == [("副本", "replica"), ("限流", "rate limiting")]
+    import pytest
+    with pytest.raises(ValueError):
+        site_block({"glossary": {"副本": ""}}, None, "")

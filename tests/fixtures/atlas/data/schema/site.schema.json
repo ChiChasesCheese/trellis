@@ -92,6 +92,13 @@
    "additionalProperties": {
     "type": "integer"
    }
+  },
+  "glossary": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   },
+   "description": "optional: source term -> its English, for terms a machine translation gets wrong in this subject (the app substitutes them before Google's proxy translates a page)"
   }
  }
 }

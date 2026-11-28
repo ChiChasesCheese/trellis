@@ -1,5 +1,6 @@
 import { DEFAULT_SITE, type CardFind, type CardLine, type DailyDoc, type DomainDoc, type IndexDoc, type Site } from "./contract";
 import { fill, getStrings, type Strings } from "./strings";
+import { glossCard, glossDomain, glossFind } from "./gloss";
 
 /** The schema majors this build reads. A different major is refused with a message, never half-rendered. */
 export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, "card-where": 1, "card-find": 1, daily: 1, site: 1 };
@@ -161,7 +162,7 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
       }),
     index: () => once("index", () => json<IndexDoc>("index.json", "index")),
     daily: () => once("daily", () => json<DailyDoc>("daily.json", "daily")),
-    domain: (id) => once("d:" + id, () => json<DomainDoc>(`d/${encodeURIComponent(id)}.json`, "domain")),
+    domain: (id) => once("d:" + id, async () => glossDomain(await json<DomainDoc>(`d/${encodeURIComponent(id)}.json`, "domain"))),
     cards: (id, branch, files) => {
       const listed = branch ? files?.[branch] : undefined;
       const split = !!listed;
@@ -171,13 +172,13 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
         if (text.trimStart().startsWith("<")) throw new NotJsonError(path);
         const cards = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as CardLine);
         for (const c of cards.slice(0, 1)) checkSchema(c, "card", path);
-        return cards;
+        return cards.map(glossCard);
       });
       // a branch file the index promised but the host lacks: the whole domain file still answers
       return split ? load.catch((e) => (e instanceof HttpError ? loader.cards(id) : Promise.reject(e))) : load;
     },
     find: (path) =>
-      once("f:" + path, async () => (await json<{ schema?: unknown; cards: CardFind[] }>(path.split("/").map(encodeURIComponent).join("/"), "card-find")).cards),
+      once("f:" + path, async () => (await json<{ schema?: unknown; cards: CardFind[] }>(path.split("/").map(encodeURIComponent).join("/"), "card-find")).cards.map(glossFind)),
     where: (path) =>
       once("w:" + path, async () => (await json<{ schema?: unknown; cards: Record<string, string> }>(path.split("/").map(encodeURIComponent).join("/"), "card-where")).cards),
   };

@@ -11,6 +11,8 @@ export interface Site {
   show_next: boolean;
   /** one muted sentence under the overview total, written by the owner (optional; absent when there is none) */
   tagline?: string;
+  /** source term -> its English, for terms a machine translation gets wrong; used on Google's translation proxy */
+  glossary?: Record<string, string>;
   generated_at?: string;
   snapshot_date?: string | null;
   thresholds?: { mature_days: number; weak_below: number; seals_at: number; min_seen: number };
