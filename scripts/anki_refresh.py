@@ -13,6 +13,7 @@ trimmed to them, so they keep the package's deal order and a deleted card outsid
 from __future__ import annotations
 
 import json
+import re
 import os
 import shutil
 import sqlite3
@@ -98,6 +99,22 @@ def add_subset(folder: Path, nids: list[int]) -> None:
     call("importPackage", path=str(apkg))
 
 
+KPIDX = re.compile(r'<div class="kpidx">.*?</div>', re.S)
+
+
+def keep_index(old: str, new: str) -> str:
+    """The exam-point index on a card's back (`<div class="kpidx">`, trellis/kp_footer.py) is built from local annotations
+    that another machine may not have, and only for the domain that has exam points. A refresh that builds no index for a
+    card keeps the one the note already shows, in its place before the sources line, instead of deleting it."""
+    if 'class="kpidx"' in new:
+        return new
+    m = KPIDX.search(old)
+    if not m:
+        return new
+    at = new.find('<div class="sources">')
+    return new + m.group(0) if at < 0 else new[:at] + m.group(0) + new[at:]
+
+
 def refresh(domain: str, dry: bool, add: str | None = None) -> None:
     from trellis.build import NOTE_FIELDS
     from trellis.skeleton import load_skeleton
@@ -124,6 +141,7 @@ def refresh(domain: str, dry: bool, add: str | None = None) -> None:
         names = sorted(note["fields"], key=lambda k: note["fields"][k]["order"])
         if len(names) != len(new):
             continue
+        new = [keep_index(note["fields"][k]["value"], v) for k, v in zip(names, new)]
         fields = {k: v for k, v in zip(names, new) if k not in NOTE_FIELDS and note["fields"][k]["value"] != v}  # Chi's notes stay
         if fields:
             changes.append({"id": note["noteId"], "fields": fields})
