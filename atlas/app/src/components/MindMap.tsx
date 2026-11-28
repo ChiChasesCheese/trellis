@@ -141,7 +141,15 @@ export default function MindMap(p: MapProps) {
       const data = toMapData(p, t) as never;
       const key = `${p.title}|${p.fitKey}`;
       if (!mm.current) {
-        const m = Markmap.create(svg.current, opts as never, data);
+        // created empty and drawn here: Markmap.create(svg, opts, data) fits on its own after the first draw, which
+        // would land after (and undo) the framing of a linked node below
+        const m = Markmap.create(svg.current, opts as never);
+        const el = svg.current;
+        const want = { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined };
+        void m
+          .setData(data)
+          .then(() => (alive.current && el.isConnected ? (want.nid || want.cid ? frame(m, el, want) : m.fit()) : undefined))
+          .catch(() => undefined);
         // markmap folds a node itself when its circle is clicked; the page hears of it, so a redraw keeps the fold
         const fold = m.toggleNode.bind(m);
         m.toggleNode = async (node) => {
@@ -152,8 +160,6 @@ export default function MindMap(p: MapProps) {
         };
         mm.current = m;
         fitKey.current = key;
-        // a first draw with something selected (a link to a node or a card) frames it like a refit would
-        if (p.selected || p.selectedCard) void frame(m, svg.current, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined });
       } else {
         const m = mm.current;
         m.setOptions(opts as never);

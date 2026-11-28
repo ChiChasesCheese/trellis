@@ -173,6 +173,22 @@ test("deep links to a node and to a card survive a reload", async ({ page }) => 
   await expect(page.locator(".pane .line--weak")).toBeVisible();
 });
 
+test("a link to a node draws the map with that node inside the visible map, at a readable scale", async ({ page }) => {
+  await page.goto("/#/d/alpha/n/basics.two");
+  // the drawn label; for a frame after the first draw markmap still holds the leaving copy, so wait for one
+  await expect(page.locator(".mm svg foreignObject .nn.sel")).toHaveCount(1);
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const s = document.querySelector(".mm svg foreignObject .nn.sel")!.getBoundingClientRect();
+        const box = document.querySelector(".stage")!.getBoundingClientRect();
+        const k = Number(/scale\(([\d.]+)/.exec(document.querySelector(".mm svg > g")!.getAttribute("transform") ?? "")?.[1] ?? 0);
+        return s.left >= box.left && s.right <= box.right && s.top >= box.top && s.bottom <= box.bottom && k >= 0.8;
+      }),
+    )
+    .toBe(true);
+});
+
 test("dark mode: the toggle flips the tokens and the choice is kept", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
