@@ -1,6 +1,7 @@
 import type { CardLine, DomainDoc, Site } from "../contract";
 import type { Tree, TNode } from "../tree";
 import { ancestors, summaryOf } from "../tree";
+import { ownCards } from "../cards";
 import { shortTitle } from "../catalogue";
 import { pct } from "../strip";
 import { safeHttpUrl } from "../sanitize";
@@ -74,7 +75,8 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
   const sealedBy = (node.sealed_by ?? []).map((id) => tree.byId.get(id)?.title ?? id);
   const own = cards.own;
   const isLeaf = node.kids.length === 0;
-  const cardSection = !node.cards ? (
+  // the node's own cards, not its subtree's: a branch whose cards all sit on its children has no stack of its own
+  const cardSection = ownCards(node) === 0 ? (
     isLeaf ? (
       <>
         <p class="sec">{t.secCards}</p>

@@ -336,6 +336,16 @@ describe("cards in the tree", () => {
     await waitFor(() => expect(screen.queryByRole("button", { name: /第二课/ })).toBeNull());
   });
 
+  it("a branch whose cards all sit on its children shows no card section (and no endless loading line)", async () => {
+    go("#/d/alpha/n/basics");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("treegrid");
+    const pane = await waitFor(() => document.querySelector(".pane") as HTMLElement);
+    await waitFor(() => expect(pane.textContent).toContain("基础"));
+    expect(pane.textContent).not.toContain("正在读取");
+    expect(pane.textContent).not.toContain("卡片正在");
+  });
+
   it("opens one card whole: path, front, flip, previous and next inside the leaf, back to the leaf", async () => {
     go("#/d/alpha");
     render(<App loader={fixtureLoader()} />);
