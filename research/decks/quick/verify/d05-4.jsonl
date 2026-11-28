@@ -1,0 +1,20 @@
+{"kp": "reads.derived-rebuild", "verdict": "ok"}
+{"kp": "leet.fresh-sandbox", "verdict": "fix", "card": {"fmt": "mc", "q": "不同用户的提交要互不影响，又要启动快，容器怎么用？", "opts": ["预热容器池，用完即销毁补新", "复用同一容器，跑前清空文件", "每个提交都现场冷启动容器"], "why": "复用的容器会留下进程、环境变量，运行时还可能被改写。", "based_on": ["hi-c-sd-leetcode-b02-fresh-sandbox"], "kp": "leet.fresh-sandbox"}, "note": "stem did not say different users; source allows reuse within one user, so option 2 was arguable. Stem now fixes cross-user isolation."}
+{"kp": "leet.judge-time-limit", "verdict": "fix", "card": {"fmt": "mc", "q": "判定要与负载无关，又要回收睡眠卡住的沙箱。超时怎么设？", "opts": ["CPU 时间判超时，另设宽松墙钟", "只按墙钟时间，上限很紧", "只按 CPU 时间，无墙钟上限"], "why": "墙钟随负载变；睡眠不耗 CPU，会一直占着槽位。", "based_on": ["hi-sdx-judge-cpu-time-limit"], "kp": "leet.judge-time-limit"}, "note": "option 3 '别无上限' was ambiguous (could read as no CPU limit); reworded to 'no wall-clock cap'."}
+{"kp": "os.page-cache-fsync", "verdict": "ok"}
+{"kp": "vec.ann-approx", "verdict": "ok"}
+{"kp": "contention.occ-retry-loop", "verdict": "fix", "card": {"fmt": "mc", "q": "抢最后一件库存，SERIALIZABLE 事务被拒（40001），怎么办？", "opts": ["重读库存，整个事务重做，限次数", "沿用旧读数，只重试那条 UPDATE", "把 40001 当缺货告诉用户"], "why": "失败只是并发冲突，不是缺货；重读才能看到最新库存。", "based_on": ["hi-c-sd-gopuff-x11-serializable-retry"], "kp": "contention.occ-retry-loop"}, "note": "options mention 库存/缺货 but the stem gave no inventory context (dangling)."}
+{"kp": "recon.daily-flow", "verdict": "ok"}
+{"kp": "pay.batch-settlement-tradeoff", "verdict": "fix", "card": {"fmt": "mc", "q": "处理器把扣款攒成每日批量结算，商户的主要代价是？", "opts": ["资金 T+1 到账，已批准单可能被拒", "逐笔对账变复杂，要人工核对", "网络费率比逐笔实时更高"], "why": "攒批换来费率更低、对账更简单、净额电汇。", "based_on": ["hi-pt-payment-batch-processing-10-security-batch-tradeoff"], "kp": "pay.batch-settlement-tradeoff"}, "note": "right option was clumsy ('批准后被拒的自担'); reworded."}
+{"kp": "pay.webhook-delivery-retry", "verdict": "ok"}
+{"kp": "mr.async-rpo", "verdict": "ok"}
+{"kp": "dm.kv-store", "verdict": "ok"}
+{"kp": "cache.write-patterns", "verdict": "ok"}
+{"kp": "sw.lsm-write-path", "verdict": "ok"}
+{"kp": "overview.derived-data-sync", "verdict": "fix", "card": {"fmt": "flaw", "q": "商品写进主库后，应用再顺手写一次搜索索引，两边就能保持一致。", "a": "双写中途失败或请求交错会悄悄不一致；改用 CDC 或 outbox 发事件，幂等更新索引。", "based_on": ["hi-c-sd-key-technologies-b02-search-sync", "hi-c-sd-core-concepts-b02-cdc-lag"], "kp": "overview.derived-data-sync"}, "note": "'应用 CDC' read as 'the application CDC'; reworded to '改用'."}
+{"kp": "yt.abr-manifest-segments", "verdict": "fix", "card": {"fmt": "mc", "q": "要秒开，且网速在播放中变差也不卡，观看怎么设计？", "opts": ["清单列各码率片段，每段按网速选", "按片段下载，整场固定选 1080p", "整片下载完再开始播放"], "why": "整片要等下完；固定格式的片段，网速变差就卡。", "based_on": ["hi-c-sd-youtube-n07-watch"], "kp": "yt.abr-manifest-segments"}, "note": "third option was straw (waiting for whole file mid-playback); options now are the source's three watch designs, deciding conditions in the stem."}
+{"kp": "yt.segmented-multiformat-storage", "verdict": "ok"}
+{"kp": "yt.transcode-dag-keyframe-split", "verdict": "fix", "card": {"fmt": "match", "q": "转码流水线的三步，配它在 DAG 里的角色。", "pairs": [["切原片", "一个变许多片段"], ["转码各片段", "互不依赖，可并行"], ["生成清单", "等全部片段完成"]], "why": "切片是扇出，清单是扇入。", "based_on": ["hi-c-sd-youtube-n08-pipeline", "hi-sd-youtube-7-pipeline-dag"], "kp": "yt.transcode-dag-keyframe-split"}, "note": "qa 'wait for what' was guessable by common sense; match tests the fan-out / parallel / fan-in shape stated in the source."}
+{"kp": "yt.bandwidth-dominates-estimate", "verdict": "ok"}
+{"kp": "yt.tiered-transcode-ladder", "verdict": "ok"}
+{"kp": "ms.durable-execution", "verdict": "ok"}

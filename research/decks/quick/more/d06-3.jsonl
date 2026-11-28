@@ -1,0 +1,20 @@
+{"kp": "rt.webrtc", "more": "信令服务器自己也是实时更新系统，对端要靠 WebSocket、SSE 之类才能找到彼此。"}
+{"kp": "sec.password-hashing", "more": "密码侧：Argon2id 的 OWASP 基线是内存 19 MiB、迭代 2、并行 1，校验耗时调到几百毫秒以内。"}
+{"kp": "rdbms.phantom", "more": "要防住它，就用加锁读（如 `SELECT … FOR UPDATE`），next-key lock 会锁住范围，不让别人插入。"}
+{"kp": "rdbms.explain-slow", "more": "慢日志里 Rows_examined 远大于 Rows_sent，说明索引没起到过滤作用；Lock_time 占大头则是锁等待。"}
+{"kp": "rel.server-retry-control", "more": "多层调用链会放大重试：每层最多重试 3 次（共 4 次尝试），三层时最底层最坏承受 4³ = 64 倍流量。"}
+{"kp": "rdbms.pg-indexes", "more": "需要分面搜索或边输入边搜索时，内置全文满足不了，才值得引入 Elasticsearch。"}
+{"kp": "rt.long-polling", "more": "例：单程延迟 100 毫秒时，10 毫秒内连发两个更新，第二个最长约 290 毫秒才到。"}
+{"kp": "rt.observer-pubsub", "more": "发布订阅只是加速手段：走快而不可靠的通道时，丢了要靠持久化兜底。"}
+{"kp": "prox.two-approaches", "more": "不管哪条路线，索引都只给出候选，最后还要用精确距离或几何计算过滤。"}
+{"kp": "redis.streams-queue", "more": "流条目的耐久性只取决于持久化配置，默认设置下崩溃可能丢最近的条目。"}
+{"kp": "rt.aqs-juc", "more": "具体同步器只需实现 tryAcquire / tryRelease，排队、挂起、唤醒由 AQS 统一完成。"}
+{"kp": "cache.stale-directives", "more": "只适合不怕旧的内容，如首页、榜单；余额、库存这类不能用。"}
+{"kp": "redis.data-structures", "more": "对照：独立访客若可接受约 1% 误差，HyperLogLog 约 12 KB，而 50 万成员的集合要几十 MB。"}
+{"kp": "api.rpc-grpc", "more": "一份 .proto 定义可生成多种语言的客户端和服务端代码，跨语言也有编译期类型安全。"}
+{"kp": "rel.spike-postmortem", "more": "取拐点的约 70% 之外，容量规划还要再留 2 到 3 倍峰值余量。"}
+{"kp": "rel.burn-rate-alert", "more": "14.4 倍的含义：1 小时烧掉约 2% 的月预算，照此速度约 50 小时烧光。"}
+{"kp": "rel.slo-dependency-ceiling", "more": "经验法则：每个关键依赖的可用性，要比你承诺的 SLO 多一个九。"}
+{"kp": "rel.gray-failure", "more": "另一招是让健康检查走真实路径，执行一次真读写，而不只是看端口。"}
+{"kp": "rel.chaos-fault", "more": "区分：故障是某个组件偏离规格，失效是整个系统对用户停止服务；容错就是不让前者升级成后者。"}
+{"kp": "pplat.async-accept", "more": "受理后返回 processing，前端轮询或等推送，并提示用户处理中、请勿重复提交。"}

@@ -1,0 +1,908 @@
+[
+ {
+  "source": "parsing-io-streams-external-sort",
+  "title": "超大文本文件的按行排序",
+  "statement": "文本文件 100 GB，内存 8 GB，要按行排好序输出；sorted(f) 会把所有行读进内存。",
+  "question": "内存装不下时，怎么排序？",
+  "point": "分块排序再多路归并",
+  "options": [
+   "分块排好存临时文件，再 k 路归并，每段只留一行",
+   "分块排好存临时文件，再把各文件首尾拼接成输出文件",
+   "分块排好存临时文件，归并时每段整个读进内存"
+  ],
+  "correct": 0,
+  "why": "每段只在内存留一行，内存与总大小无关；只拼接各块得不到全局有序。",
+  "topic": "lld::parsing-io-streams-external-sort"
+ },
+ {
+  "source": "parsing-io-streams-cheap-first",
+  "title": "找重复文件：比较的顺序",
+  "statement": "目录树有几十万个文件，要找出内容完全相同的并删掉多余的；全部算哈希太慢。",
+  "question": "比较应该怎样排顺序，才能让多数文件不用被读？",
+  "point": "便宜的判据先行",
+  "options": [
+   "先比大小，再抽样头尾，再全量哈希，最后逐字节确认",
+   "先全量哈希分组，再比大小，最后逐字节确认",
+   "先比大小，再抽样头尾，再全量哈希，哈希一致就删掉重复"
+  ],
+  "correct": 0,
+  "why": "便宜的判据先淘汰一批；删除不可逆，哈希相等不等于内容相等，要逐字节比。",
+  "topic": "lld::parsing-io-streams-cheap-first"
+ },
+ {
+  "source": "parsing-io-parse-errors-exact-segments",
+  "title": "汇率记录：拆分与校验",
+  "statement": "记录形如 USD:EUR:1.25，多条用逗号连接；缺段、多冒号、空段、首尾多余逗号、整串为空都要报错。",
+  "question": "拆分与校验怎么写？",
+  "point": "拆完先数段数",
+  "options": [
+   "逗号拆开不过滤，每条按冒号拆后要求恰好 3 段且非空",
+   "每条 a, b, c = s.split(':')，解包失败就报错",
+   "逗号拆开后用 if x 滤掉空记录，再逐条检查"
+  ],
+  "correct": 0,
+  "why": "USD::1 解包成功却含空串，过滤空记录会悄悄放过尾逗号；要数段数并要求非空。",
+  "topic": "lld::parsing-io-parse-errors-exact-segments"
+ },
+ {
+  "source": "parsing-io-parse-errors-two-layers",
+  "title": "退货请求：两类错误的分工",
+  "statement": "每行一个 JSON 请求，rating 合法范围 1 到 5。行 1 是 {\"rating\": 9, 行 2 是 {\"rating\": 9}",
+  "question": "两行应该分别报什么错误码？",
+  "point": "语法先于策略",
+  "options": [
+   "首行 invalid_json，次行 invalid_request",
+   "两行都 invalid_request，越界检查排在解析之前",
+   "两行都 invalid_json，越界值也算不合法 JSON"
+  ],
+  "correct": 0,
+  "why": "先解析再评估：截断行在语法层就失败，评估没机会运行；完整但越界的行才是策略错。",
+  "topic": "lld::parsing-io-parse-errors-two-layers"
+ },
+ {
+  "source": "parsing-io-parse-errors-wrap-library",
+  "title": "库异常不能直接交给调用方",
+  "statement": "InvalidJson 继承 ValueError，约定一切语法错都以 invalid_json 报给调用方。解码用 raw.decode(\"ascii\")，遇到坏字节。",
+  "question": "直接让 UnicodeDecodeError 抛出去，`except InvalidJson` 接得住吗？",
+  "point": "边界上翻译库异常",
+  "options": [
+   "接不住：它是 ValueError，不是 InvalidJson",
+   "接得住：InvalidJson 也是 ValueError，是同一类",
+   "接不住：它根本不是 ValueError 的子类，要另抓"
+  ],
+  "correct": 0,
+  "why": "它是 ValueError 的子类，但不是 InvalidJson；要在边界翻译成 invalid_json。",
+  "topic": "lld::parsing-io-parse-errors-wrap-library"
+ },
+ {
+  "source": "parsing-io-parse-errors-trailing-input",
+  "title": "raw_decode 只解析前缀",
+  "statement": "用 JSONDecoder.raw_decode 读一行请求，合同允许尾部有空白。三种输入：{\"a\":1} x、{\"a\":、{\"a\":1} （尾部一个空格）。",
+  "question": "三种输入应分别怎么处理？",
+  "point": "解析完要查剩余",
+  "options": [
+   "前两种报 invalid_json，第三种通过",
+   "只有截断的报错，其余两种通过",
+   "三种都报错，因为 raw_decode 不跳过空白",
+   "第一种报错，截断的返回已读到的 {}，第三种通过"
+  ],
+  "correct": 0,
+  "why": "raw_decode 只取前缀，x 会被悄悄丢掉，要查 text[end:] 只剩允许的空白；截断本身解析失败。",
+  "topic": "lld::parsing-io-parse-errors-trailing-input"
+ },
+ {
+  "source": "parsing-io-parse-errors-position",
+  "title": "解析错误：由偏移换算行列",
+  "statement": "解析器只记字符偏移 pos（从 0 数）。多行配置里换行符在偏移 9，出错处偏移 16，行列都从 1 起。",
+  "question": "错误应报在第几行第几列？",
+  "point": "行列由偏移换算",
+  "options": [
+   "第 2 行第 7 列",
+   "第 2 行第 17 列",
+   "第 1 行第 17 列",
+   "第 2 行第 6 列"
+  ],
+  "correct": 0,
+  "why": "行 = 之前换行数 + 1 = 2；列 = 16 减去最近换行后的位置 10 再加 1 = 7。",
+  "topic": "lld::parsing-io-parse-errors-position"
+ },
+ {
+  "source": "parsing-io-parse-errors-fail-or-collect",
+  "title": "遇错立刻停，还是收集继续",
+  "statement": "两件事：批量导入一个 CSV，其中几行有错；解析一份配置文件，中间有一处语法错。",
+  "question": "各自该遇错就停，还是记下错误继续？",
+  "point": "独立行收集，单文档就停",
+  "options": [
+   "CSV 收集全部错误并带行号，配置遇第一个错就停",
+   "CSV 遇第一个错就停，配置也遇第一个错就停",
+   "CSV 收集全部错误，配置也记下后继续往下解析"
+  ],
+  "correct": 0,
+  "why": "CSV 各行独立，一次报全；同一份文档里一处语法错会改变后面的含义，继续只冒出假错误。",
+  "topic": "lld::parsing-io-parse-errors-fail-or-collect"
+ },
+ {
+  "source": "parsing-io-tokenizer-scanner",
+  "title": "tokenizer 遇到不认识的字符",
+  "statement": "tokenizer 用 re.finditer，模式只有数字、运算符、空白三个分支，输入 \"1 $ 2\"。",
+  "question": "$ 会怎样，该如何补救？",
+  "point": "兜底分支报错",
+  "options": [
+   "被悄悄跳过；补一个匹配任意单字符的分支并报错",
+   "finditer 会抛 ValueError，不需要补救",
+   "被当成运算符 token，留给语法分析器去拒绝"
+  ],
+  "correct": 0,
+  "why": "finditer 只返回匹配到的片段，没分支覆盖的字符直接略过；兜底分支才能带位置报错。",
+  "topic": "lld::parsing-io-tokenizer-scanner"
+ },
+ {
+  "source": "parsing-io-tokenizer-whitespace",
+  "title": "跳空白：用 isspace 实现",
+  "statement": "格式规定空白只有空格、制表、回车、换行四种。跳空白用 s[i].isspace()，输入以换页符 \\x0c 开头。",
+  "question": "会发生什么，正确做法是什么？",
+  "point": "空白集合要显式写",
+  "options": [
+   "换页符被当空白跳过，比合同宽松；改用显式的四字符集合",
+   "换页符不算空白，下一步按语法报错，已符合合同",
+   "只有全角空格这类非 ASCII 空白被放过，换页符不会"
+  ],
+  "correct": 0,
+  "why": "isspace() 认换页符等 Unicode 空白，规则外的输入被悄悄放过；集合要写成常量。",
+  "topic": "lld::parsing-io-tokenizer-whitespace"
+ },
+ {
+  "source": "parsing-io-tokenizer-string-escapes",
+  "title": "字符串 token：范围检查换成 isprintable",
+  "statement": "字符串 token 只收可打印 ASCII（32 到 126）。有人把范围检查改成 c.isprintable()。",
+  "question": "这个改动实际上改变了什么？",
+  "point": "isprintable 会放宽",
+  "options": [
+   "非 ASCII 可打印字符如 é 被收下",
+   "原始的制表符、换行等控制字符被收下了",
+   "用转义写出的 \\n 换行也不再被接受"
+  ],
+  "correct": 0,
+  "why": "isprintable() 接受非 ASCII 可打印字符，而合同只收 32 到 126；原始制表符在两种写法下都拒绝。",
+  "topic": "lld::parsing-io-tokenizer-string-escapes"
+ },
+ {
+  "source": "parsing-io-tokenizer-integer",
+  "title": "数字 token：匹配成功为什么不够",
+  "statement": "整数语法 -?(0|[1-9][0-9]*)，01、1.5、+1 必须拒绝。读 token 用 INT.match(s, i)，输入 01。",
+  "question": "只看匹配是否成功，会出什么问题？",
+  "point": "匹配后看后继字符",
+  "options": [
+   "只吃下前缀 0，剩下的 1 被悄悄截成另一段，要再查后一个字符",
+   "整个 01 匹配成功，转换后值为 1，所以要在转换之后再拒绝",
+   "01 匹配失败，所以直接被拒绝，不会出问题"
+  ],
+  "correct": 0,
+  "why": "正则只匹配到前缀 0（1.5 同理只吃 1）；要看紧跟的字符是不是数字、点、e、E。",
+  "topic": "lld::parsing-io-tokenizer-integer"
+ },
+ {
+  "source": "parsing-io-recursive-descent-grammar-to-functions",
+  "title": "递归下降算 2+3*4",
+  "statement": "递归下降算 2+3*4：expr 处理加减，term 处理乘除，factor 读数字或括号；结果要是 14。",
+  "question": "这几个函数之间该怎么调用？",
+  "point": "优先级就是调用深度",
+  "options": [
+   "入口 expr，expr 调 term，term 调 factor",
+   "入口是乘除层，它调用加减层，加减层再调用 factor",
+   "加减乘除放在同一个 while，按出现的顺序依次算"
+  ],
+  "correct": 0,
+  "why": "最里层最先算完，乘除放在 term 层才有 3*4 先于加法；后两种都会得到 20。",
+  "topic": "lld::parsing-io-recursive-descent-grammar-to-functions"
+ },
+ {
+  "source": "parsing-io-recursive-descent-left-recursion",
+  "title": "左结合减法怎么写成函数",
+  "statement": "文法 expr = expr \"-\" term 照写会栈溢出；改成 expr = term \"-\" expr 会让 8-3-2 得 7，应得 3。",
+  "question": "expr 该怎么实现？",
+  "point": "左递归改循环",
+  "options": [
+   "先读一个 term，循环中遇到 - 就合并下一个 term",
+   "保持左递归的写法，把递归深度上限调大",
+   "保持左递归，但递归前先判断 token 是否读完"
+  ],
+  "correct": 0,
+  "why": "左递归第一步就调用自己且没吃 token，必然 RecursionError；循环从左往右折叠天然左结合。",
+  "topic": "lld::parsing-io-recursive-descent-left-recursion"
+ },
+ {
+  "source": "parsing-io-recursive-descent-power",
+  "title": "乘方与一元负号的文法分层",
+  "statement": "表达式要支持 ** 和一元负号，与 Python 一致：2**3**2 得 512，-2**2 得 -4。",
+  "question": "文法该怎么分层？",
+  "point": "右结合递归自己的层",
+  "options": [
+   "负号层在上，** 之后递归回到负号层",
+   "** 在循环里从左往右折叠，负号层在上",
+   "负号放在 ** 下面，贴着数字一起读"
+  ],
+  "correct": 0,
+  "why": "右结合要递归自己所在的层；循环折叠得 64，负号贴数字得 (-2)**2 = 4。",
+  "topic": "lld::parsing-io-recursive-descent-power"
+ },
+ {
+  "source": "parsing-io-recursive-descent-object",
+  "title": "解析 JSON 对象：尾逗号怎么挡",
+  "statement": "递归下降解析 JSON 对象，{\"a\":1,\"b\":2} 合法，{\"a\":1,} 必须被拒绝，且不为尾逗号另写规则。",
+  "question": "逗号应该怎么处理？",
+  "point": "逗号后必须是键",
+  "options": [
+   "第二项起先核对逗号，之后必须读键，读到 } 就被拒绝",
+   "每读完一个条目，有逗号就吃掉，再检查是不是 }",
+   "每个条目之后都要核对逗号，最后一项也不例外"
+  ],
+  "correct": 0,
+  "why": "逗号只放在条目之间，之后下一个必须是键；先吃逗号再看 } 会放过尾逗号。",
+  "topic": "lld::parsing-io-recursive-descent-object"
+ },
+ {
+  "source": "reading-mindiff-smallest",
+  "title": "顺手整理与最小改动",
+  "statement": "运费函数对 pro 之外多收了 1 元。你在同一个函数里顺手改了变量名、换成三元表达式、调整了缩进。",
+  "question": "这次提交应该怎么处理？",
+  "point": "一个提交只做一件事",
+  "options": [
+   "修复只含必要的那一行，整理另开提交",
+   "一个提交全做，说明里逐项列出改了什么",
+   "只提交整理后的新写法，修复包含在重写里"
+  ],
+  "correct": 0,
+  "why": "评审成本随 diff 行数增长，一行修复会淹没在改写里；整理另提交也方便单独回退。",
+  "topic": "lld::reading-mindiff-smallest"
+ },
+ {
+  "source": "reading-mindiff-follow-existing",
+  "title": "给片单服务加 rename",
+  "statement": "片单服务里所有已有方法都先走同一个内部 helper 取片单。现在要加 rename(pid, user, name)。",
+  "question": "rename 里的所有者检查怎么写？",
+  "point": "沿用已有约定",
+  "options": [
+   "同样先走那个 helper，再改名",
+   "自己写一个更简洁的所有者比较，不经 helper",
+   "顺手改写 helper，同时改动全部已有方法"
+  ],
+  "correct": 0,
+  "why": "helper 里藏着存在检查和所有权检查，绕开可能漏一条；想改约定要单独提出。",
+  "topic": "lld::reading-mindiff-follow-existing"
+ },
+ {
+  "source": "reading-mindiff-where-to-add",
+  "title": "新导出格式加在哪里",
+  "statement": "导出模块用 EXPORTERS 表按格式分派，已有 csv 和 json，现在要加 ndjson。",
+  "question": "新代码放在哪里，对旧代码打扰最小？",
+  "point": "优先添加，其次修改",
+  "options": [
+   "新写独立函数 to_ndjson，再在表里加一行",
+   "把分派改成 if/elif 链，再加 ndjson 分支",
+   "把 csv、json 重写成基类，再把 ndjson 做成子类",
+   "改 to_json，让它按参数输出 json 或 ndjson"
+  ],
+  "correct": 0,
+  "why": "表就是留好的扩展点，加一行旧代码一行不动；改旧函数或重组都会碰到旧行为。",
+  "topic": "lld::reading-mindiff-where-to-add"
+ },
+ {
+  "source": "reading-mindiff-refactor-first",
+  "title": "先重构还是直接改三处",
+  "statement": "价格格式化的代码复制在三个地方，现在要加币种符号。已有测试可用，漏改一处会出错。",
+  "question": "该怎么安排？",
+  "point": "先让改动变容易",
+  "options": [
+   "先把重复抽成一处，行为不变并单独提交，再加符号",
+   "直接在三处各加符号，靠测试兜底",
+   "先在三处加符号，再回头合并重复，一次提交完成"
+  ],
+  "correct": 0,
+  "why": "要改 N 处且易漏时先收成一处；重构提交只需确认行为没变，功能提交只改一处。",
+  "topic": "lld::reading-mindiff-refactor-first"
+ },
+ {
+  "source": "reading-char-pin-current",
+  "title": "没有测试的遗留代码，先写什么",
+  "statement": "接手没有测试的运费代码要加功能，不确定负重量等输入下它应该返回什么。",
+  "question": "动手改之前，测试的期望值怎么定？",
+  "point": "把现状原样钉住",
+  "options": [
+   "跑现有代码，把输出写成断言，可疑的标注",
+   "按自己认为合理的值手写期望，不符的先改代码再测",
+   "只钉住确信正确的值，拿不准的暂时不写"
+  ],
+  "correct": 0,
+  "why": "目的是知道自己改了什么，不是证明对；可疑值照样钉住并标注，修复另开一次改动。",
+  "topic": "lld::reading-char-pin-current"
+ },
+ {
+  "source": "reading-char-golden-master",
+  "title": "几十种输入组合，要重构它",
+  "statement": "一个函数有几十种输入组合，要重构它，逐条手写断言太慢；其中一部分输入是随机生成的。",
+  "question": "怎样用一批输入把现有行为整体钉住？",
+  "point": "黄金快照",
+  "options": [
+   "随机输入用固定种子，存下全部输出，重构后逐字比较",
+   "每次换新种子扩大覆盖，输出只比较是否报错，不存快照",
+   "重构后重新生成快照，再拿它和重构后的输出比较"
+  ],
+  "correct": 0,
+  "why": "种子固定才能重放同一批输入；快照记的是现在是什么，重构后要拿旧快照逐字比。",
+  "topic": "lld::reading-char-golden-master"
+ },
+ {
+  "source": "reading-char-protect-what-works",
+  "title": "修“全大写喊叫”缺陷，先做什么",
+  "statement": "moderate 先 text.lower() 再交给 classify；classify 自己也 lower() 后匹配屏蔽词，所以大写 SPAM 现在能命中。",
+  "question": "要修“全大写喊叫识别不出”，怎么做最稳？",
+  "point": "先钉住没坏的行为",
+  "options": [
+   "先钉住屏蔽词匹配，再只删 moderate 的 lower()",
+   "删掉 moderate 和 classify 里的 lower()",
+   "只写针对喊叫的新测试，从红变绿就提交"
+  ],
+  "correct": 0,
+  "why": "classify 里的 lower() 是对的，删掉会漏掉 SPAM；先钉住没坏的，修后仍绿才说明没误伤。",
+  "topic": "lld::reading-char-protect-what-works"
+ },
+ {
+  "source": "reading-char-stacked-defects",
+  "title": "一个函数里叠着两个缺陷",
+  "statement": "一个函数里叠着两个缺陷：违规计数漏掉了第一条，阈值比较把 >= 写成了 >。",
+  "question": "怎么修，才能解释每个测试的变化？",
+  "point": "一次只修一个缺陷",
+  "options": [
+   "先钉住现状，一次只修一个，每次只有相关输入的值变化",
+   "两个缺陷一起修，再对着新输出逐个解释每处变化",
+   "先修阈值，再按规格重写全部期望，最后修计数"
+  ],
+  "correct": 0,
+  "why": "一次修一个，变化清单才对得上；同时修会让一个输入的变化说不清是谁的功劳。",
+  "topic": "lld::reading-char-stacked-defects"
+ },
+ {
+  "source": "reading-predict-aliasing",
+  "title": "预测输出：别名与列表乘法",
+  "statement": "grid = [[0]*2]*2; grid[0][0] = 1; a = [1, 2]; b = a; b.append(3); print(grid, a)",
+  "question": "最后打印什么？",
+  "point": "名字指向哪个对象",
+  "options": [
+   "[[1, 0], [1, 0]] [1, 2, 3]",
+   "[[1, 0], [0, 0]] [1, 2]",
+   "[[1, 0], [0, 0]] [1, 2, 3]",
+   "[[1, 0], [1, 0]] [1, 2]"
+  ],
+  "correct": 0,
+  "why": "[x]*2 复制的是引用，两行是同一个列表；b = a 不复制，b.append 就是改 a。",
+  "topic": "lld::reading-predict-aliasing"
+ },
+ {
+  "source": "reading-predict-default-arg",
+  "title": "预测输出：可变默认参数",
+  "statement": "def add(item, bucket=[]): bucket.append(item); return bucket。依次调用 add(1)、add(2)、add(3)，都不传 bucket。",
+  "question": "print(add(1), add(2), add(3)) 输出什么？",
+  "point": "默认值只求值一次",
+  "options": [
+   "三次都显示 [1, 2, 3]",
+   "依次显示 [1]、[2]、[3]",
+   "依次显示 [1]、[1, 2]、[1, 2, 3]"
+  ],
+  "correct": 0,
+  "why": "默认列表在 def 时只建一次，三次返回同一个对象；print 在三次调用之后才输出。",
+  "topic": "lld::reading-predict-default-arg"
+ },
+ {
+  "source": "reading-predict-dict-order",
+  "title": "预测顺序：删除再插入",
+  "statement": "cart = {\"apple\": 1, \"pear\": 2, \"fig\": 3}。更新 apple 的数量：一种写法先 del 再赋值，另一种直接 cart[\"apple\"] = 5。",
+  "question": "两种写法之后，遍历顺序各是什么？",
+  "point": "先删后设会排到末尾",
+  "options": [
+   "先删后设移到末尾，直接赋值不变",
+   "两种写法 apple 都仍留在原来的第一位",
+   "两种写法 apple 都被移到最后一位"
+  ],
+  "correct": 0,
+  "why": "字典按键第一次插入的顺序遍历：覆盖只换值，删后重设等于新键，追加到末尾。",
+  "topic": "lld::reading-predict-dict-order"
+ },
+ {
+  "source": "reading-predict-late-binding",
+  "title": "预测输出：循环里的 lambda",
+  "statement": "funcs = [lambda: i for i in range(3)]，循环结束后依次调用每个函数。",
+  "question": "[f() for f in funcs] 得到什么？",
+  "point": "闭包晚绑定",
+  "options": [
+   "[2, 2, 2]",
+   "[0, 1, 2]",
+   "[3, 3, 3]",
+   "NameError"
+  ],
+  "correct": 0,
+  "why": "闭包捕获的是变量 i，不是当时的值；调用时循环已结束，i 停在最后的 2。",
+  "topic": "lld::reading-predict-late-binding"
+ },
+ {
+  "source": "debugging-hypothesis-loop",
+  "title": "工单只写“有人被重复扣款”",
+  "statement": "工单只写了“有人被重复扣款”，没有别的线索。",
+  "question": "拿到工单，第一步做什么？",
+  "point": "症状先翻成假设",
+  "options": [
+   "写出一个会错的假设和它的预测，再用日志查预测是否成立",
+   "直接翻扣款代码，找到可疑的地方先改了再说",
+   "记下“可能是并发问题”，加锁后看投诉是否消失"
+  ],
+  "correct": 0,
+  "why": "好假设带预测，没看到就是错了；“可能是并发”什么结果都圆得回来，推不动。",
+  "topic": "lld::debugging-hypothesis-loop"
+ },
+ {
+  "source": "debugging-hypothesis-falsify-logs",
+  "title": "用日志推翻一个“所有”假设",
+  "statement": "假设：所有重复扣款都由客户端超时重试引起。完整的请求日志已经在手。",
+  "question": "怎么检验这个假设？",
+  "point": "找反例",
+  "options": [
+   "对全部重复扣款的请求号查有无 timeout，找反例",
+   "挑一批有 timeout 的重复扣款，确认它们都符合",
+   "全量统计，超过多半有 timeout 就认为成立"
+  ],
+  "correct": 0,
+  "why": "“所有”只需一个反例就推翻；挑支持的样本或只看比例都无法证伪。",
+  "topic": "lld::debugging-hypothesis-falsify-logs"
+ },
+ {
+  "source": "debugging-hypothesis-one-change",
+  "title": "同时改了三处，失败不见了",
+  "statement": "接口在测试环境偶尔失败。你同时升级了依赖、打开了调试日志、加了重试，然后失败不见了。",
+  "question": "这个结果说明了什么？",
+  "point": "一次只改一个变量",
+  "options": [
+   "只知道三处合起来有效，无法归因到某一处",
+   "说明升级依赖是根因，另外两处可以撤销掉",
+   "说明加重试起了作用，缺陷已经定位"
+  ],
+  "correct": 0,
+  "why": "同时改三处，结果无法归因；一次只改一处，变化才能算在它头上。",
+  "topic": "lld::debugging-hypothesis-one-change"
+ },
+ {
+  "source": "debugging-hypothesis-read-only-first",
+  "title": "线上数据异常：先怎么看数据",
+  "statement": "线上有一批预约状态不对，要设计修复。",
+  "question": "动手改之前，怎么看生产数据？",
+  "point": "只读验证假设",
+  "options": [
+   "用只读连接做查询，先数清影响范围和起始时间",
+   "用读写账号连接，只发 SELECT，靠自己小心",
+   "先在线上小批量跑修复脚本，看结果再确定范围"
+  ],
+  "correct": 0,
+  "why": "让写操作在权限上做不到，比靠小心可靠；范围数字直接决定修复怎么设计。",
+  "topic": "lld::debugging-hypothesis-read-only-first"
+ },
+ {
+  "source": "debugging-memory-reachable-leak",
+  "title": "有垃圾回收，内存为什么还在涨",
+  "statement": "服务把每个请求对象追加到模块级列表 seen，说是以后调试用。几天后内存越来越大。",
+  "question": "Python 有垃圾回收，为什么内存还是涨？",
+  "point": "泄漏是仍被引用",
+  "options": [
+   "列表仍引用着这些对象，从模块变量可达，不会被回收",
+   "对象之间有循环引用，gc 来不及清理",
+   "gc 只在内存吃紧时才回收，涨到一定程度会回落"
+  ],
+  "correct": 0,
+  "why": "泄漏是“仍被引用但没人用”；该问谁还拿着引用，清掉持有者后才会被回收。",
+  "topic": "lld::debugging-memory-reachable-leak"
+ },
+ {
+  "source": "debugging-memory-tracemalloc-diff",
+  "title": "不重启，找出分配内存的那一行",
+  "statement": "服务内存在慢慢涨，不能重启，也不想装第三方工具。",
+  "question": "怎么找到持续分配内存的那一行？",
+  "point": "两张快照比增量",
+  "options": [
+   "稳定运行的两个时间点各拍快照，按行号比增长",
+   "内存已经涨得很大时拍一张快照，看占用最大的那行",
+   "拍两张快照，但按文件名比较，看哪个文件增长最多"
+  ],
+  "correct": 0,
+  "why": "要看增长就得比两张快照的增量，按行号比才能落到具体代码行。",
+  "topic": "lld::debugging-memory-tracemalloc-diff"
+ },
+ {
+  "source": "debugging-memory-lru-cache-self",
+  "title": "lru_cache 装饰方法后对象不释放",
+  "statement": "服务类的方法加了 @lru_cache(maxsize=None)，对象用完 del 了，内存却没降。",
+  "question": "怎么改才能让对象被释放？",
+  "point": "self 也是缓存的键",
+  "options": [
+   "把缓存的纯计算提到模块级函数，键里不含 self",
+   "del 之后手动调一次 gc.collect()",
+   "把 lru_cache 换成 functools.cache"
+  ],
+  "correct": 0,
+  "why": "self 是缓存的键，缓存强引用每个实例；gc.collect() 或换成 cache，实例仍被持有。",
+  "topic": "lld::debugging-memory-lru-cache-self"
+ },
+ {
+  "source": "debugging-memory-bounded-state",
+  "title": "惰性删除留下的残骸",
+  "statement": "调度器用堆存任务，取消只从 live 字典里删，堆里条目留着，弹出时再跳过。任务反复提交又取消，到期都在很久以后。",
+  "question": "怎样让内存只跟活跃任务数成正比？",
+  "point": "重建或限量",
+  "options": [
+   "堆里残留条目超过活跃数的某个倍数时，用 live 重建堆",
+   "给堆设固定长度，超出时丢弃最老的条目",
+   "取消只改 live，堆里残留条目等到期弹出时自然清理"
+  ],
+  "correct": 0,
+  "why": "残留条目没有上限，反复提交取消会越积越多；用 live 定期重建才有上限。",
+  "topic": "lld::debugging-memory-bounded-state"
+ },
+ {
+  "source": "debugging-reproduce-failing-test",
+  "title": "用户反馈：移除一部，其他都没了",
+  "statement": "用户反馈“从片单里移除一部电影，其他电影都没了”。你写好了一个复现测试。",
+  "question": "怎么确认它抓的就是这个缺陷？",
+  "point": "红得有理由",
+  "options": [
+   "在原代码上跑，红的信息正好是其他电影不见了",
+   "在原代码上跑，只要测试变红就说明它抓到了缺陷",
+   "断言删除条件应该写成 =，红了就行"
+  ],
+  "correct": 0,
+  "why": "红在别处（建表出错、拼写错）什么也证明不了；断言只描述症状，不预设原因。",
+  "topic": "lld::debugging-reproduce-failing-test"
+ },
+ {
+  "source": "debugging-reproduce-pin-clock",
+  "title": "优惠券最后一秒被拒绝",
+  "statement": "优惠券“23:59:59 之前有效”，用户反馈偶尔在最后一秒被拒绝；valid() 里直接调用 datetime.now()。",
+  "question": "怎么在测试里稳定复现？",
+  "point": "时间是输入",
+  "options": [
+   "注入取当前时间的函数，测试里钉在到点那一刻和前后一秒",
+   "保留 now()，测试里循环调用，直到恰好碰上最后一秒",
+   "给过期时间加一秒余量，让最后一秒也算有效"
+  ],
+  "correct": 0,
+  "why": "时间是隐藏的输入，注入后边界变成一行输入；加余量只是掩盖，并没有复现。",
+  "topic": "lld::debugging-reproduce-pin-clock"
+ },
+ {
+  "source": "debugging-reproduce-pin-random",
+  "title": "随机测试跑一百次才红一次",
+  "statement": "随机生成输入的测试，跑一百次才红一次，下次再跑又绿了。",
+  "question": "怎么让这次失败可以重放？",
+  "point": "显式种子，失败时打印",
+  "options": [
+   "每例用 random.Random(seed)，失败时打印 seed",
+   "把 PYTHONHASHSEED 设成 0，随机输入就能重放",
+   "失败后把测试重跑一百次，直到同样的失败再出现"
+  ],
+  "correct": 0,
+  "why": "独立的带种子生成器不受别的代码影响，打出 seed 就能重放；PYTHONHASHSEED 只管字符串哈希。",
+  "topic": "lld::debugging-reproduce-pin-random"
+ },
+ {
+  "source": "debugging-reproduce-two-instances",
+  "title": "“重启就丢数据”，测试却全绿",
+  "statement": "用户说“保存以后，服务重启就丢数据”，但单元测试写完立刻读，全是绿的。",
+  "question": "测试该怎么写才能复现？",
+  "point": "新实例等价于重启",
+  "options": [
+   "写完关闭连接，再新开一个实例读同一个文件",
+   "写完用同一个实例再读一遍，多断言一次行数",
+   "写完清空对象里的内存缓存，再用同一个连接读"
+  ],
+  "correct": 0,
+  "why": "同一个连接读得到自己没提交的写入；新实例才等价于重启，不带任何内存状态。",
+  "topic": "lld::debugging-reproduce-two-instances"
+ },
+ {
+  "source": "debugging-origins-infection-chain",
+  "title": "即将开演列表里有一周前的场次",
+  "statement": "“即将开演”列表里出现了一周前就演完的场次；upcoming 先算每场距今的天数，再留下不超过 7 天的。",
+  "question": "应该先盯哪里？",
+  "point": "倒着找第一个错值",
+  "options": [
+   "把那一场的天数值倒着查，看这个值算得对不对",
+   "盯 <= 7 的过滤，再加一个“场次不早于今天”的条件",
+   "盯渲染列表的那一行，看多显示了什么"
+  ],
+  "correct": 0,
+  "why": "失败处的过滤可能没错，只是收到错值；在失败处打补丁，缺陷还在，别的调用者照样中招。",
+  "topic": "lld::debugging-origins-infection-chain"
+ },
+ {
+  "source": "debugging-origins-watchpoint",
+  "title": "合计出现负数，谁写的",
+  "statement": "购物车合计在结算时出现负数，但代码里有十几处会改 total。",
+  "question": "怎样让程序自己指出谁第一个写错？",
+  "point": "在写入点设观察点",
+  "options": [
+   "total 用 property，setter 里发现负数就抛异常",
+   "在结算函数里读 total 时发现负数就抛异常，看栈",
+   "给 total 标注类型 int，写入负数时类型检查会报错"
+  ],
+  "correct": 0,
+  "why": "setter 在写入点抛异常，栈里就是写入者；读取处的检查只能看到下游。",
+  "topic": "lld::debugging-origins-watchpoint"
+ },
+ {
+  "source": "debugging-origins-bisect-stages",
+  "title": "八个阶段的流水线：定位出错阶段",
+  "statement": "流水线八个阶段，已知最终输出是错的。判定函数能检查任一阶段输出对不对，错一旦出现就一路传下去。",
+  "question": "定位第一个出错阶段，对半查找最坏要检查几个阶段的输出？",
+  "point": "对半查找",
+  "options": [
+   "3 个",
+   "4 个",
+   "7 个",
+   "8 个"
+  ],
+  "correct": 0,
+  "why": "八个候选，每查一个砍掉一半：3 次；逐个查要 7 或 8 次，4 是只算了一半。",
+  "topic": "lld::debugging-origins-bisect-stages"
+ },
+ {
+  "source": "debugging-origins-common-ancestor",
+  "title": "三个方法都越权，改几处",
+  "statement": "片单服务里，用户 B 能看到、往里加片、删除用户 A 的片单；三个方法都先调同一个内部取片单函数。",
+  "question": "怎么修？",
+  "point": "修共同的祖先",
+  "options": [
+   "在那个共同的取片单函数里加所有者比较，改一处",
+   "给 view、add、remove 各补一次所有者检查",
+   "先修危害最大的 remove，view 和 add 排到后面再修"
+  ],
+  "correct": 0,
+  "why": "三个方法只是受害者，缺陷在共同祖先；逐个补检查，漏掉第五处缺陷就还活着。",
+  "topic": "lld::debugging-origins-common-ancestor"
+ },
+ {
+  "source": "debugging-prevent-three-layers",
+  "title": "拼错状态字符串之后，防同一类",
+  "statement": "订单状态字符串 \"cancelled\" 被拼成了 \"canceled\"，根因已修好。要防这一类拼写错再次出现。",
+  "question": "哪种手段能让这类错误暴露得最早？",
+  "point": "越靠近源头越便宜",
+  "options": [
+   "用枚举，写错成员名一执行到就抛错",
+   "回归测试：钉住 canceled 这一个输入",
+   "线上监控：订单状态出现异常值后再报警"
+  ],
+  "correct": 0,
+  "why": "枚举让错值构造不出来；回归测试只挡这一处，监控最晚才发现。",
+  "topic": "lld::debugging-prevent-three-layers"
+ },
+ {
+  "source": "debugging-prevent-sibling-hunt",
+  "title": "修好一个缺陷之后还差哪一步",
+  "statement": "你刚修好一个缺陷：用 abs(a - b) 算距离开演的天数，把已经过去的演出也算进了“即将开演”。",
+  "question": "提交之前还应该做哪一步？",
+  "point": "按形状搜同类",
+  "options": [
+   "按“对时间差取绝对值”的形状搜全仓库，逐个看是否同类",
+   "只搜 abs(show - today) 这一行文本，命中的全部替换",
+   "不用再搜，缺陷是孤立的，修好就提交"
+  ],
+  "correct": 0,
+  "why": "同类缺陷常成批出现；但有的 abs 是对的（如求误差），要逐个看，不能批量替换。",
+  "topic": "lld::debugging-prevent-sibling-hunt"
+ },
+ {
+  "source": "debugging-prevent-expected-by-hand",
+  "title": "回归测试的期望值从哪里来",
+  "statement": "规格：先查金额格式，再查余额。一笔贷款申请既违反金额格式，又超过余额。",
+  "question": "写回归测试，输入和期望值怎么定？",
+  "point": "期望值由规格手写",
+  "options": [
+   "用这笔同时违反两条的申请，期望按规格手写成金额错",
+   "用这笔同时违反两条的申请，期望抄当前代码的输出",
+   "两条规则各用一个只违反它的申请，期望按规格手写"
+  ],
+  "correct": 0,
+  "why": "只违反一条的输入测不出顺序；抄当前输出等于让缺陷给自己出答案。",
+  "topic": "lld::debugging-prevent-expected-by-hand"
+ },
+ {
+  "source": "debugging-prevent-safe-data-fix",
+  "title": "修线上坏数据的脚本怎么写",
+  "statement": "缺陷已把几十条线上订单的状态写坏了，要写脚本修数据。",
+  "question": "怎么保证这次修复本身不闯新祸？",
+  "point": "预演、记旧值、再验证",
+  "options": [
+   "默认只预演，事务里先记旧值再改，改完用独立查询验证",
+   "直接执行 UPDATE，出了问题再用备份还原",
+   "事务里改完，看 UPDATE 返回的行数对上就算修对"
+  ],
+  "correct": 0,
+  "why": "预演先看清会改几行；旧值先落审计表才能还原；行数对上不等于没改错行，要独立查询验证。",
+  "topic": "lld::debugging-prevent-safe-data-fix"
+ },
+ {
+  "source": "refactoring-cond-guard-clauses",
+  "title": "if 嵌了四层，怎么整理",
+  "statement": "一个函数里 if 嵌了四层，真正干活的代码缩进在最里面。",
+  "question": "怎么整理？",
+  "point": "卫语句",
+  "options": [
+   "不满足条件就先 return 或 raise，主流程留在最外层",
+   "把每层 if 的内容抽成嵌套的内部函数",
+   "把所有 if/else 一律改成卫语句，包括对等的两个分支"
+  ],
+  "correct": 0,
+  "why": "卫语句适合例外情况；两个对等分支用 if/else 更清楚，不必全改。",
+  "topic": "lld::refactoring-cond-guard-clauses"
+ },
+ {
+  "source": "refactoring-cond-named-predicates",
+  "title": "循环里写 matched = rule(x)",
+  "statement": "rules 是 x>0、x%2==0、x<10 三条；all_of 在循环里写 matched = rule(x)，最后 return matched。",
+  "question": "all_of(-4) 返回什么，该怎么改？",
+  "point": "用 all / any",
+  "options": [
+   "True；改用 all(r(x) for r in rules)",
+   "False，已经正确，不用改",
+   "True；改用 any(r(x) for r in rules)"
+  ],
+  "correct": 0,
+  "why": "后一次赋值覆盖前一次，只剩 x<10 的结果；any 对 -4 仍是 True，要用 all。",
+  "topic": "lld::refactoring-cond-named-predicates"
+ },
+ {
+  "source": "refactoring-cond-lookup-table",
+  "title": "if/elif 链什么时候换成字典",
+  "statement": "两条 if/elif 链：一条按套餐名 basic、pro 返回单价；另一条按 n 的阈值（>=100、>=10、其余）返回 large、medium、small。",
+  "question": "各自该怎么整理？",
+  "point": "映射用表，顺序用列表",
+  "options": [
+   "单价换成字典查表；分级用有序列表按顺序扫描",
+   "两条都换成字典，用 d[k] 直接查表",
+   "单价查表用 .get(k, 0) 兜底；分级用有序列表"
+  ],
+  "correct": 0,
+  "why": "只是键到值的映射才换字典，未知键要报错；靠第一个满足的决定的分级要用有序列表。",
+  "topic": "lld::refactoring-cond-lookup-table"
+ },
+ {
+  "source": "refactoring-cond-polymorphism",
+  "title": "重复的 isinstance 判断怎么办",
+  "statement": "area、perimeter、draw 三个函数都有同一组 isinstance 判断，每个分支是多行逻辑；现在要加 Triangle。",
+  "question": "怎么组织，加新形状才不会漏改？",
+  "point": "重复的类型判断用多态",
+  "options": [
+   "每个形状类自己实现这三个方法，新增只写一个类",
+   "每个函数里再加一个 elif Triangle，评审时盯着别漏",
+   "把三套分支合成字典，每个值是一个 lambda"
+  ],
+  "correct": 0,
+  "why": "同一组类型判断在多处重复，新增类型要改全部函数，漏一个就是隐蔽缺陷。",
+  "topic": "lld::refactoring-cond-polymorphism"
+ },
+ {
+  "source": "refactoring-abs-wrong-abstraction",
+  "title": "合并出四个开关的 export",
+  "statement": "两个报表函数有六行很像，被合并成带 csv、total、mask、title 四个开关的 export。",
+  "question": "“重复三次再抽象”的道理是什么？",
+  "point": "三次才看清共同点",
+  "options": [
+   "第三次才同时看到三个真实用例，能分清共同的和各自的",
+   "第一次出现重复就该立刻合并，没用到的开关以后再裁掉",
+   "两份重复的维护成本已经很高，三次只是习惯"
+  ],
+  "correct": 0,
+  "why": "抽象押注差异不再分化，押错比重复更贵；重复的代价有上限，错误的抽象每次改动都要穿过它。",
+  "topic": "lld::refactoring-abs-wrong-abstraction"
+ },
+ {
+  "source": "refactoring-abs-single-impl",
+  "title": "只有 SQLite，要不要加接口和缓存",
+  "statement": "片单服务只用 SQLite。评审有人建议加 WatchlistRepository 接口，再包一层缓存，以后换库方便。",
+  "question": "现在应该怎么处理这个建议？",
+  "point": "一个实现不需要接口",
+  "options": [
+   "不加，直接用 SQLite，第二个实现出现再补",
+   "加接口，测试里用内存假实现替换真正的库",
+   "加接口和缓存，这样以后换库调用方才不用改"
+  ],
+  "correct": 0,
+  "why": "只有一个实现时接口没有顾客；Protocol 是结构化的，之后补上调用方也不用改。",
+  "topic": "lld::refactoring-abs-single-impl"
+ },
+ {
+  "source": "refactoring-abs-straight-line",
+  "title": "固定的三级匹配，用什么写",
+  "statement": "对账要分三级匹配付款：先按引用号，再按金额加日期，最后按付款人名；顺序固定，只有这一处使用。",
+  "question": "这个匹配流程怎么写？",
+  "point": "固定步骤写直线代码",
+  "options": [
+   "按顺序写三段直线代码，必要时拆成小函数",
+   "一个策略基类加三个子类，用责任链串起来",
+   "一个通用匹配引擎，三级规则放进配置表读取"
+  ],
+  "correct": 0,
+  "why": "顺序固定、没有运行时换策略的需求，直线代码一眼读完；模式只增加跳转成本。",
+  "topic": "lld::refactoring-abs-straight-line"
+ },
+ {
+  "source": "refactoring-abs-unwind",
+  "title": "把四个开关的 send 拆回去",
+  "statement": "send(msg, via, html, retry) 的四个开关互相牵制，每个调用方只用其中一两种组合，想把它拆回去。",
+  "question": "怎么拆才不引入新缺陷？",
+  "point": "先内联，再提共同部分",
+  "options": [
+   "逐个调用点内联、测试、提交，再提取共同部分",
+   "一次改完所有调用点，最后统一跑一遍测试",
+   "保留 send，每个开关拆成一个函数再串起来"
+  ],
+  "correct": 0,
+  "why": "内联后每个调用点用到的组合是确定的，删掉走不到的分支，再提真正共同的几行。",
+  "topic": "lld::refactoring-abs-unwind"
+ },
+ {
+  "source": "review-risk-error-path",
+  "title": "评审：抛异常那一行",
+  "statement": "评审 diff：新函数打开连接、取数据、没有数据就抛异常、最后 close()。主路径测试都过了。",
+  "question": "为什么要盯着抛异常那一行，该怎么要求？",
+  "point": "提前退出的资源释放",
+  "options": [
+   "它跳过 close()，要求用 with 或 try/finally",
+   "在 raise 前补一句 conn.close()，别的不用改",
+   "只在 except 里 close()，就覆盖了所有退出路径"
+  ],
+  "correct": 0,
+  "why": "raise、return 和取数据时抛的异常都会跳过后面的清理；只在 raise 前或 except 里关都挡不全。",
+  "topic": "lld::review-risk-error-path"
+ },
+ {
+  "source": "review-risk-check-then-act",
+  "title": "评审：先检查再扣库存",
+  "statement": "if stock > 0: stock -= 1，单线程测试都通过。库存为 1 时两个线程同时下单。",
+  "question": "怎么改才对？",
+  "point": "检查与动作放同一临界区",
+  "options": [
+   "把检查和扣减放进同一个 with lock 临界区",
+   "只给 stock -= 1 加锁，检查仍在锁外",
+   "不用改：有 GIL 保护，检查和扣减这两步不会被别的线程打断"
+  ],
+  "correct": 0,
+  "why": "窗口在检查与扣减之间；只锁扣减时两个线程仍都通过检查，库存变成 -1。",
+  "topic": "lld::review-risk-check-then-act"
+ },
+ {
+  "source": "review-risk-check-order",
+  "title": "评审：检查顺序泄露了什么",
+  "statement": "预约读取的检查顺序是：不存在、已取消、不是本人。评审要求先验所有权。用户 bob 读 ann 的一条已取消预约。",
+  "question": "调整顺序后，bob 应该收到什么？",
+  "point": "别人的等于不存在",
+  "options": [
+   "和读一个不存在的 id 完全相同的 404",
+   "409 已取消，因为状态是客观事实",
+   "403 无权限，让他知道这条存在但不是他的"
+  ],
+  "correct": 0,
+  "why": "别人的资源要和不存在的一模一样，否则能靠枚举 id 探测；先验所有权，再谈状态。",
+  "topic": "lld::review-risk-check-order"
+ },
+ {
+  "source": "review-risk-bypass-path",
+  "title": "评审：新写入路径与被删的守卫",
+  "statement": "一个 diff 新增批量修复脚本直接写数据库，还删掉了测试夹具里“禁止连接生产库”的检查，理由是它让测试跑不起来。",
+  "question": "两处该怎么要求？",
+  "point": "走统一入口，保留守卫",
+  "options": [
+   "脚本改走统一入口；守卫保留，改测试别连生产",
+   "脚本继续直接写库，补一次手工审计；守卫保留",
+   "脚本改走统一写入入口；守卫直接删掉不要了"
+  ],
+  "correct": 0,
+  "why": "绕开入口就没有审计；守卫让测试跑不起来，说明测试在碰生产，该修的是测试。",
+  "topic": "lld::review-risk-bypass-path"
+ }
+]

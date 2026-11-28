@@ -1,0 +1,20 @@
+{"kp": "contention.admission-control-queue", "verdict": "ok"}
+{"kp": "gfmock.entities-state", "verdict": "ok"}
+{"kp": "gfmock.status-polling", "verdict": "ok"}
+{"kp": "rt.sse", "verdict": "ok"}
+{"kp": "rt.hop2-choice", "verdict": "fix", "card": {"kp": "rt.hop2-choice", "fmt": "match", "q": "更新要送到持有用户连接的那台服务器，三种方式各配特点。", "pairs": [["发布订阅", "默认，服务器可互换"], ["一致性哈希", "连接状态很重"], ["轮询拉取", "最简单"]], "why": "默认发布订阅；每连接状态重才用哈希路由；拉取靠客户端轮询触发。", "based_on": ["hi-c-sd-online-chess-n08-routing-options", "hi-c-sd-realtime-updates-n11-hop2-triggers"]}, "note": "main session: stem was not self-contained"}
+{"kp": "once.absolute-write", "verdict": "fix", "card": {"kp": "once.absolute-write", "fmt": "flaw", "q": "Flink 从检查点重放后，窗口点击数仍用 `clicks = clicks + x` 写库。", "a": "重放会多算；改写窗口的绝对值，ON CONFLICT DO UPDATE 覆盖。", "why": "重放写出同一个值，结果不变。", "based_on": ["hi-fix-apply-once-05-ad-click", "hi-pt-metrics-aggregator-5-idempotent-overwrite"]}, "note": "原 cloze 的空“绝对值”被“不写增量”对比出来，语法可猜；改成 flaw，让读者自己说出增量写法的问题"}
+{"kp": "net.circuit-breaker", "verdict": "ok"}
+{"kp": "contention.hot-key-sharded-counter", "verdict": "ok"}
+{"kp": "reads.read-bottleneck", "verdict": "ok"}
+{"kp": "redis.cluster-slots", "verdict": "ok"}
+{"kp": "rank.approx-vs-exact", "verdict": "ok"}
+{"kp": "rank.derived-index", "verdict": "ok"}
+{"kp": "ms.outbox", "verdict": "ok"}
+{"kp": "shard.key-criteria", "verdict": "ok"}
+{"kp": "once.applied-record", "verdict": "fix", "card": {"kp": "once.applied-record", "fmt": "flaw", "q": "更新计数和写已应用记录分成两个事务，重放时靠记录判断，不会重复。", "a": "两个事务之间崩溃就会重复；先 INSERT 唯一键记录，与更新同一事务，冲突即返回。", "based_on": ["hi-c-sd-online-auction-x04-idempotent-consumer", "hi-pt-tt-live-gift-coin-settlement-6-exactly-once"]}, "note": "原句同时含“顺序”和“分事务”两处，且答案混着讲；只留分事务这一个缺陷"}
+{"kp": "redis.tx-lua-pipeline", "verdict": "fix", "card": {"kp": "redis.tx-lua-pipeline", "fmt": "flaw", "q": "扣库存的读剩余、判断、扣减放进一个 pipeline 发给 Redis，就是原子的。", "a": "pipeline 只省往返，不保证原子；读-判断-写要放进 Lua 脚本。", "based_on": ["hi-pt-crowdfunding-share-purchase-3-atomic-reserve", "hi-pt-tt-flash-sale-ticketing-5-redis-gate"], "why": "Lua 在单线程内原子执行。"}, "note": "原答案“读后写仍有竞态”是写卡人的推断，输入只说 MULTI/EXEC 无回滚、pipeline 不保证原子；改成输入明说的 pipeline 缺陷"}
+{"kp": "scope.unit-chain", "verdict": "fix", "card": {"kp": "scope.unit-chain", "fmt": "cloze", "text": "估存储的公式：条数 × 单条大小 × {{c1::保留期}}；每行都写数、单位、结果。", "why": "速率 = 用户数 × 频率 ÷ 时间；算完回算一遍再下结论。", "based_on": ["hi-fix-scope-math-07-wallet-units", "hi-fix-scope-math-08-invoices"]}, "note": "main session: answer was an arithmetic result; now the formula"}
+{"kp": "lt.why-async", "verdict": "fix", "card": {"kp": "lt.why-async", "fmt": "flaw", "q": "个人资料页只查一次库，不到 100 ms，我也先入队，让前端轮询结果。", "a": "一次查询级的操作同步就够，入队是过度设计；超过几秒才入队。", "based_on": ["hi-c-sd-long-running-tasks-n01-problem"]}, "note": "原 mc 的错项“查个人资料”没有人会选，一眼可猜；改成考“别过度设计”这一边的 flaw"}
+{"kp": "lt.decouple-flow", "verdict": "ok"}
+{"kp": "api.pagination", "verdict": "ok"}

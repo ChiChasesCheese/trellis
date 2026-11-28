@@ -1,0 +1,20 @@
+{"kp": "sw.async-ack", "more": "重试可能重复投递，所以落库要按请求 ID 去重，否则同一条写入会落两次。"}
+{"kp": "pplat.failover-double-charge", "more": "换到 B 是同一支付单下的新尝试；若渠道硬拒绝则不换，直接结束。"}
+{"kp": "ms.2pc", "more": "对照：saga 放弃原子，每步独立提交并靠补偿回退，所以能跨长流程和外部系统。"}
+{"kp": "rdbms.default-choice", "more": "说“够用”要带数字：先给数据量和读写量，再说到哪个量级才需要分区或分片。"}
+{"kp": "shard.stable-hash", "more": "加盐本是为防哈希碰撞攻击，只保证进程内一致；路由哈希不求安全，只求跨进程、跨语言稳定。"}
+{"kp": "idx.index-cost", "more": "判断办法：看索引使用统计，从未被用到、或只是某个复合索引前缀的索引可以删。"}
+{"kp": "risk.pci-scope-reduction", "more": "托管输入框商户可调字体颜色；要合规负担最轻，则整页跳转托管页，但定制最少。"}
+{"kp": "bd.cms-topk-lfu", "more": "Redis 自己的 LFU 不用 CMS，而是复用键对象头里的 24 位字段存近似频率。"}
+{"kp": "cache.multilevel", "more": "本地层没有网络开销、不受 Redis 吞吐限制，才能挡热 key；TTL 一般取几秒到一分钟。"}
+{"kp": "ddb.hot-partition", "more": "分片数至少 5（5000÷1000），实际取 8 到 10 个留余量。"}
+{"kp": "cache.down-recovery", "more": "如 5 万 QPS、99% 命中时库只见约 500；清空后全落库，是 2000 QPS 上限的 25 倍。"}
+{"kp": "cc.geo-ephemeral", "more": "单实例按每秒 10 万次估（假设值，需压测），20 万次至少 2 个，按地理格分片。"}
+{"kp": "rt.skip-realtime", "more": "轮询的读流量随用户数线性增长，提议时要把 QPS 算出来，并留好升级到 SSE 的后路。"}
+{"kp": "contention.zero-rows-trap", "more": "纯 SQL 的另一种修法：用 WITH 包住 UPDATE … RETURNING 再 INSERT … SELECT，没改到行就无数据可插。"}
+{"kp": "es.inverted-index", "more": "代价是存储开销大、文档一改要更新其所含每个词的列表；查询前还要先分词、转小写、词干化。"}
+{"kp": "blob.direct-vs-proxy", "more": "10MB 只是痛点开始显现的经验值，随基础设施而变；走代理时仍要分块上传。"}
+{"kp": "rel.deploy-strategies", "more": "金丝雀要逐级放量（如 1%、5%、25%、100%），并配自动指标对比和自动回滚，否则只是走流程。"}
+{"kp": "num.cost-awareness", "more": "反向也扣分：用户只要几百毫秒内拿到数据，却搭一排内存缓存，同样显得没有成本直觉。"}
+{"kp": "kafka.replication-isr-acks", "more": "副本越多，复制流量越大；云上跨可用区复制要收流量费（AWS 约 0.02 美元/GiB）。"}
+{"kp": "rel.spike-diagnose", "more": "先挡再扩：扩容有冷启动，救不了秒级突发，所以判断完先在入口限流、保核心接口。"}

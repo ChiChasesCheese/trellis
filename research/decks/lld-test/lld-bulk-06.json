@@ -1,0 +1,917 @@
+[
+ {
+  "source": "problems-linkedin-profile-structured-not-dict",
+  "title": "LinkedIn：档案经历的表示方式",
+  "statement": "档案里有工作经历和教育经历，招聘方会按技能搜人，也会按日期给经历排序。",
+  "question": "经历该怎么表示，才能让拼写和类型错误在写入时就被拦下？",
+  "point": "结构化而非字典",
+  "options": [
+   "frozen dataclass，字段类型由定义强制",
+   "dict[str, Any]，靠命名约定保持一致",
+   "dict 存数据，读取时再逐项检查类型"
+  ],
+  "correct": 0,
+  "why": "dict 的灵活没有强制力，错误只在读取时悄悄发生；真要自定义栏位，另加 custom_fields。",
+  "topic": "lld::problems-linkedin-profile-structured-not-dict"
+ },
+ {
+  "source": "problems-linkedin-connection-undirected-graph",
+  "title": "LinkedIn：一度人脉的存法",
+  "statement": "接受连接请求后，A 和 B 必须互相看到对方，不能出现 A 认为已连接、B 不认为的状态。",
+  "question": "怎样让这种对称性不依赖调用者自觉？",
+  "point": "一个方法写双向",
+  "options": [
+   "connect(a, b) 单方法里写两个方向",
+   "每人一个集合，接受请求时双方各自往对方集合加 id",
+   "每人一个集合，接受请求之后再检查两边是否一致"
+  ],
+  "correct": 0,
+  "why": "两次独立写入全靠约定，一次失败或绕过就不对称；单方法让只执行一半物理上不可能。",
+  "topic": "lld::problems-linkedin-connection-undirected-graph"
+ },
+ {
+  "source": "problems-linkedin-request-directed-connection-undirected",
+  "title": "LinkedIn：请求与连接的方向",
+  "statement": "连接请求记录了谁发给谁，而连接本身是一度人脉。",
+  "question": "这两件事的方向性应该怎么分配给对象？",
+  "point": "过程有向结果无向",
+  "options": [
+   "请求对象记方向，图里的边不分方向",
+   "图里的边也存方向，用 directed 参数切换",
+   "请求也做成无向，双方都能接受它"
+  ],
+  "correct": 0,
+  "why": "请求是过程，只有接收方能接受；边是结果状态，没有方向。两条不变量分给两个类守。",
+  "topic": "lld::problems-linkedin-request-directed-connection-undirected"
+ },
+ {
+  "source": "problems-linkedin-degrees-bidirectional-bfs-cost",
+  "title": "LinkedIn：几度人脉的查询",
+  "statement": "平均连接数为 b，两人真实距离为 d，产品只展示精确的 1 到 3 度。",
+  "question": "双向 BFS 比从起点单向展开省在哪？",
+  "point": "指数减半",
+  "options": [
+   "两端各展开约 d/2 层，代价 O(b^(d/2))",
+   "底数减半，代价变成了 O((b/2)^d) 的量级",
+   "指数仍是 d，只是省掉常数倍的节点数量"
+  ],
+  "correct": 0,
+  "why": "底数不变、指数减半，是指数级节省；再用 limit 封顶，远距离精确值不会被展示。",
+  "topic": "lld::problems-linkedin-degrees-bidirectional-bfs-cost"
+ },
+ {
+  "source": "problems-linkedin-skill-reverse-index",
+  "title": "LinkedIn：按技能搜候选人",
+  "statement": "一个人一生加技能的次数是个位数，而招聘方搜某项技能会被反复触发。",
+  "question": "技能索引的成本放哪一侧？这要求多守什么？",
+  "point": "成本移到写侧",
+  "options": [
+   "放写侧，索引须与技能列表保持一致",
+   "放读侧，每次搜索时扫描全部档案",
+   "放写侧，之后技能列表可以不再保存"
+  ],
+  "correct": 0,
+  "why": "读远多于写，成本放在低频的 add_skill；代价是索引与技能列表须一致，所以只留 add_skill 一个写入口。",
+  "topic": "lld::problems-linkedin-skill-reverse-index"
+ },
+ {
+  "source": "problems-linkedin-application-transition-table",
+  "title": "LinkedIn：申请状态的流转规则",
+  "statement": "职位申请有提交、审核中、已录用、被拒绝、已撤回五个状态。",
+  "question": "“哪个状态能转到哪个”这份规则应该放在哪里？",
+  "point": "规则做成数据",
+  "options": [
+   "放进一张转移表，检查只看目标在不在集合里",
+   "写在推进方法的 if 链里，每条规则一个分支",
+   "分散到各状态的处理函数里，各自判断去向"
+  ],
+  "correct": 0,
+  "why": "if 链把规则和检查混在一起，要读完整个方法才知道状态图；表让加规则只改数据。",
+  "topic": "lld::problems-linkedin-application-transition-table"
+ },
+ {
+  "source": "problems-linkedin-endorsement-proves-decoupling",
+  "title": "LinkedIn：新增背书功能的改动面",
+  "statement": "第 4 关要求加背书功能，且只有一度人脉之间才能互相背书。",
+  "question": "为实现它，ConnectionGraph 需要怎么改？",
+  "point": "零改动复用接口",
+  "options": [
+   "不改，endorse_skill 直接调 are_connected",
+   "在图里为背书加一个专用的连接判断方法再调用",
+   "让图记录背书关系，endorse_skill 全部委托给它"
+  ],
+  "correct": 0,
+  "why": "图只回答连没连接，不知道任何业务；新功能复用公开只读接口，正说明当初的解耦成立。",
+  "topic": "lld::problems-linkedin-endorsement-proves-decoupling"
+ },
+ {
+  "source": "problems-linkedin-single-lock-rationale",
+  "title": "LinkedIn：服务层的加锁粒度",
+  "statement": "LinkedInService 的复合操作只有几十次字典和集合操作，比如 setdefault(skill, set()).add(id)。",
+  "question": "该怎么加锁，GIL 在这里能提供多少保护？",
+  "point": "一把锁，GIL 不够",
+  "options": [
+   "一把锁：操作很短，GIL 管不住跨语句竞态",
+   "按模块分锁：并发度更高，GIL 兜住单步操作",
+   "一把锁：GIL 已让 setdefault 链式调用原子"
+  ],
+  "correct": 0,
+  "why": "拆锁换不到并发度，还在判断与落地之间开出竞态窗口；GIL 只保证单条字节码不被切开。",
+  "topic": "lld::problems-linkedin-single-lock-rationale"
+ },
+ {
+  "source": "problems-stack-overflow-comment-no-parent-type",
+  "title": "问答社区：评论挂在哪种帖子上",
+  "statement": "评论既可挂在问题下也可挂在回答下，以后还会出现 Article。",
+  "question": "怎样做到每加一种帖子都不用改评论读写代码？",
+  "point": "多态代替类型字段",
+  "options": [
+   "共享 Post 基类，各帖子自己 add_comment",
+   "Comment 加 parent_type 字段，读写时分支",
+   "每种帖子各写一套评论存取函数"
+  ],
+  "correct": 0,
+  "why": "parent_type 与对象之间没有类型系统对齐，传错只在运行时出错，且每加一类都要加分支。",
+  "topic": "lld::problems-stack-overflow-comment-no-parent-type"
+ },
+ {
+  "source": "problems-stack-overflow-reputation-event-fold",
+  "title": "问答社区：声望怎么记账",
+  "statement": "一个人可以把对同一回答的投票从反对改成赞成。",
+  "question": "声望怎么记，才不会和真实投票历史对不上？",
+  "point": "事件日志的折叠",
+  "options": [
+   "记不可变事件，声望是事件日志的折叠",
+   "User.reputation 整数，收到事件就 +=",
+   "整数字段，改票时只加新方向的分数"
+  ],
+  "correct": 0,
+  "why": "只加新分数则旧反对的扣分永不撤销，声望漂移；折叠还可从零重算来验证增量缓存。",
+  "topic": "lld::problems-stack-overflow-reputation-event-fold"
+ },
+ {
+  "source": "problems-stack-overflow-vote-change-net-delta",
+  "title": "问答社区：改票时账本落多少",
+  "statement": "反对一个回答给作者 −2 分，赞成给 +10 分。",
+  "question": "一个人把投票从反对改成赞成，声望账本该记多少？",
+  "point": "记净差值",
+  "options": [
+   "+12，即新效果减旧效果",
+   "+10，只记新方向的效果",
+   "+8，新旧两个效果相加"
+  ],
+  "correct": 0,
+  "why": "10 − (−2) = 12，旧的扣分被撤销；记 +10 会让之前的 −2 一直留在账上。",
+  "topic": "lld::problems-stack-overflow-vote-change-net-delta"
+ },
+ {
+  "source": "problems-stack-overflow-privilege-table",
+  "title": "问答社区：声望门槛的实现",
+  "statement": "评论需要 50 声望，降票需要 125，编辑他人帖子需要 2000，三项判断都只是数值比较。",
+  "question": "权限判断该怎么实现？",
+  "point": "数据差异用查表",
+  "options": [
+   "一张门槛表加一个 can()，差别只是数字",
+   "每项权限一个 Policy 接口和实现类",
+   "每项权限一个子类，各自覆盖 check 方法"
+  ],
+  "correct": 0,
+  "why": "子类的理由是行为不同而不是参数不同；用表，加权限只需往字典和枚举各加一行。",
+  "topic": "lld::problems-stack-overflow-privilege-table"
+ },
+ {
+  "source": "problems-stack-overflow-tag-reverse-index",
+  "title": "问答社区：按标签找问题",
+  "statement": "按标签查问题是被反复触发的高频查询，开一个问题则相对少得多。",
+  "question": "检索成本应该放在读的一侧还是写的一侧？",
+  "point": "成本移到写侧",
+  "options": [
+   "写侧：开问题时往各标签集合里加 id",
+   "读侧：每次查询扫描全部问题过滤标签",
+   "读侧：每次查询扫描后缓存本次的结果"
+  ],
+  "correct": 0,
+  "why": "扫全表随问题总数线性增长；倒排索引把一次性写成本换成每次 O(1) 命中，和外键索引同理。",
+  "topic": "lld::problems-stack-overflow-tag-reverse-index"
+ },
+ {
+  "source": "problems-stack-overflow-single-lock-rationale",
+  "title": "问答社区：权限检查与落账的锁",
+  "statement": "降票前要先查权限，再写一条声望事件，整个复合操作本身很短。",
+  "question": "检查权限和落账应该怎么加锁？",
+  "point": "检查加执行同锁",
+  "options": [
+   "一把锁，检查加执行成为一个原子操作",
+   "投票与声望各一把锁，检查和落账分属两锁",
+   "不加锁，GIL 已保证检查加落账不被切开"
+  ],
+  "correct": 0,
+  "why": "分属两锁时，检查后声望可能被另一线程改到门槛以下，检查形同虚设；GIL 不管跨语句。",
+  "topic": "lld::problems-stack-overflow-single-lock-rationale"
+ },
+ {
+  "source": "problems-stack-overflow-accept-move-atomic",
+  "title": "问答社区：把采纳改指到另一个回答",
+  "statement": "提问者把采纳从回答 A 改到回答 B，提问者有固定的采纳奖励。",
+  "question": "账本上这件事该怎么记？",
+  "point": "一次动作一次账",
+  "options": [
+   "一次 apply_accept，只记一条事件",
+   "先取消采纳 A，再采纳 B，各自记一条事件",
+   "先采纳 B 再取消 A，各自持锁各记事件"
+  ],
+  "correct": 0,
+  "why": "分两次会让问题经过无采纳的中间态，奖励先扣再加，日志多出两条不该存在的记录。",
+  "topic": "lld::problems-stack-overflow-accept-move-atomic"
+ },
+ {
+  "source": "problems-stack-overflow-article-proves-extension",
+  "title": "问答社区：新增帖子类型的改动面",
+  "statement": "第 4 关要加一种独立发帖类型 Article，它不隶属任何问题。",
+  "question": "cast_vote 和 Post.add_comment 这些核心代码需要改什么？",
+  "point": "只加数据不改核心",
+  "options": [
+   "不改，Article 继承 Post，声望表加两行数值",
+   "在 cast_vote 里加一个按类型的分支",
+   "给 Comment 的 parent_type 增加新的取值"
+  ],
+  "correct": 0,
+  "why": "核心只依赖 Post.kind 和多态方法；若用 parent_type 或类型分支，就必须回头改核心代码。",
+  "topic": "lld::problems-stack-overflow-article-proves-extension"
+ },
+ {
+  "source": "problems-music-streaming-playlist-reference-not-copy",
+  "title": "Spotify：播放列表里放什么",
+  "statement": "一首歌下架后，所有引用过它的播放列表都要摘掉它，而系统里可能有成千上万份列表。",
+  "question": "播放列表该存什么，才能高效找到受影响的列表？",
+  "point": "存 id 加反向索引",
+  "options": [
+   "只存曲目 id，另维护 id 到列表的反向索引",
+   "持有 Track 对象，下架时靠引用自动失效",
+   "存一份曲目副本，下架时扫描所有播放列表"
+  ],
+  "correct": 0,
+  "why": "对象依然在内存里，不会自动发现下架；id 加反向索引才能直接查到受影响的播放列表。",
+  "topic": "lld::problems-music-streaming-playlist-reference-not-copy"
+ },
+ {
+  "source": "problems-music-streaming-referenced-track-count-shrinks",
+  "title": "Spotify：怎样验证引用确实收缩",
+  "statement": "要验证“一首歌下架后，播放列表存储层的引用确实收缩了”这条不变量。",
+  "question": "测试应该怎么写，才不是靠肉眼看代码？",
+  "point": "不变量暴露为属性",
+  "options": [
+   "把反向索引大小做成只读属性，直接断言前后",
+   "测试里读私有字典，比较下架前后的内容",
+   "靠代码审阅确认摘除逻辑写在下架方法里"
+  ],
+  "correct": 0,
+  "why": "反向索引的 key 数做成只读属性，下架一首后可直接断言它变小（如 2 变 1），不必读私有属性。",
+  "topic": "lld::problems-music-streaming-referenced-track-count-shrinks"
+ },
+ {
+  "source": "problems-music-streaming-shuffle-splits-history-upcoming",
+  "title": "Spotify：洗牌时的上一首",
+  "statement": "用户先听完两首歌，然后才打开洗牌，再按“上一首”。",
+  "question": "“上一首”应该回到哪一首？",
+  "point": "历史与待播分开",
+  "options": [
+   "真实听过的上一首，只读 history",
+   "洗牌后来源列表里排在当前曲目前的那首",
+   "洗牌开着读 upcoming，关着读 history"
+  ],
+  "correct": 0,
+  "why": "history 只追加和弹出，previous 从不读洗牌标志；来源列表的洗牌顺序是随机结果，与真实播放无关。",
+  "topic": "lld::problems-music-streaming-shuffle-splits-history-upcoming"
+ },
+ {
+  "source": "problems-music-streaming-add-track-random-insert-when-shuffled",
+  "title": "Spotify：洗牌时中途加歌",
+  "statement": "洗牌开着，播放到一半用户又往队列里加了一首歌。",
+  "question": "这首新歌应该放进队列的哪里？",
+  "point": "洗牌也管新歌",
+  "options": [
+   "剩余队列里的随机位置，用注入的随机数",
+   "追加到队列末尾，和不洗牌时一样",
+   "插到当前曲目后面，作为下一首播放"
+  ],
+  "correct": 0,
+  "why": "总排最后是可预测的顺序，让“洗过的”名不副实；随机插入使新歌和其它待播曲目一样。",
+  "topic": "lld::problems-music-streaming-add-track-random-insert-when-shuffled"
+ },
+ {
+  "source": "problems-music-streaming-repeat-all-regenerate-not-extend",
+  "title": "Spotify：列表循环用完一轮",
+  "statement": "repeat=all 加洗牌，播完一轮后队列耗尽，而队列不能随播放轮数无限变长。",
+  "question": "耗尽的那一刻应该怎么处理待播队列？",
+  "point": "重新生成并替换",
+  "options": [
+   "用来源重新生成待播并替换，重新洗牌",
+   "用 extend 把来源拼接进现有队列",
+   "把已播 history 搬回待播，沿用上轮顺序"
+  ],
+  "correct": 0,
+  "why": "替换使待播长度不超过来源长度；拼接让容器随轮数线性增长；搬回 history 则每轮顺序相同。",
+  "topic": "lld::problems-music-streaming-repeat-all-regenerate-not-extend"
+ },
+ {
+  "source": "problems-music-streaming-player-enum-table-small-diff",
+  "title": "Spotify：播放器状态要不要建类",
+  "statement": "“播放”从停止态触发要推进队列，从暂停态触发则不推进，其余行为一致。",
+  "question": "要不要给停止/播放/暂停各建一个状态类？判据是什么？",
+  "point": "判据是差异的规模",
+  "options": [
+   "看差异的规模：只有一处分支，用布尔量",
+   "看有没有行为差异：有差异就该建类",
+   "看状态数量：三个状态就各建一个类"
+  ],
+  "correct": 0,
+  "why": "为一行分支建类，是把它换成维持多个类签名一致的复杂度；差异大且分散才值得建类。",
+  "topic": "lld::problems-music-streaming-player-enum-table-small-diff"
+ },
+ {
+  "source": "problems-music-streaming-stats-derived-not-counters",
+  "title": "Spotify：最常播放与最近播放",
+  "statement": "统计要正确处理取消收藏、曲目下架、单曲循环反复触发同一首等情形。",
+  "question": "这两项统计应该怎么得到？",
+  "point": "现场统计不另存",
+  "options": [
+   "对有界事件日志现场统计，不另存计数",
+   "另存两个计数字段，各处事件里同步更新",
+   "另存计数字段，在取消收藏等处补做同步"
+  ],
+  "correct": 0,
+  "why": "计数字段漏同步一处就漂移；日志用带 maxlen 的 deque 淘汰旧事件，统计永远反映日志内容。",
+  "topic": "lld::problems-music-streaming-stats-derived-not-counters"
+ },
+ {
+  "source": "problems-music-streaming-collaborative-playlist-proves-extension",
+  "title": "Spotify：新增协作编辑的改动面",
+  "statement": "第 4 关要求播放列表支持多人协作编辑，有所有者和协作者之分。",
+  "question": "代码改动应该落在哪里，才说明原设计是干净的？",
+  "point": "只改播放列表类",
+  "options": [
+   "只改播放列表类，播放器和队列不用动",
+   "播放队列要记录每首歌是谁加进来的",
+   "播放器读取列表前要先校验协作权限"
+  ],
+  "correct": 0,
+  "why": "权限是播放列表自己的数据和校验；播放器只关心有哪些曲目 id，内容管理与消费分得清。",
+  "topic": "lld::problems-music-streaming-collaborative-playlist-proves-extension"
+ },
+ {
+  "source": "problems-atm-two-authorities",
+  "title": "ATM：余额的权威与机器的假设",
+  "statement": "账户余额在银行，机器钞箱在 ATM 里，两者靠网络通信。",
+  "question": "谁是余额的权威，网络一侧应该暴露什么给 ATM？",
+  "point": "银行是余额权威",
+  "options": [
+   "银行是权威，只暴露动作，不给账户对象",
+   "ATM 缓存余额，断网时先给钱事后对账",
+   "银行是权威，但 ATM 持有可写的账户对象"
+  ],
+  "correct": 0,
+  "why": "拿不到账户对象，“机器偷偷改余额”在类型层面就不可能；断网时只能拒单，不能先给钱。",
+  "topic": "lld::problems-atm-two-authorities"
+ },
+ {
+  "source": "problems-atm-pin-counter-owner",
+  "title": "ATM：错误次数与吞卡的归属",
+  "statement": "规则是密码连错三次吞卡，同一次“第三次输错”会产生两个效果。",
+  "question": "错误计数和吞卡动作分别归谁？",
+  "point": "计数归银行",
+  "options": [
+   "计数归发卡行，吞卡这个物理动作归机器",
+   "计数和吞卡都归机器，每台各记各自的次数",
+   "计数归机器，达到三次后冻结卡号归发卡行",
+   "计数和吞卡都归发卡行，机器只负责转发"
+  ],
+  "correct": 0,
+  "why": "计数放机器可被绕开：每台试两次永不触发；吞卡是机器才能做的物理动作，各归其主。",
+  "topic": "lld::problems-atm-pin-counter-owner"
+ },
+ {
+  "source": "problems-atm-enumeration-oracle",
+  "title": "ATM：不存在的卡与错误的密码",
+  "statement": "一张系统里根本不存在的卡，和一张存在的卡输错密码，攻击者都可以反复尝试。",
+  "question": "ATM 对这两种情况应该怎样表现？",
+  "point": "失败原因不泄露",
+  "options": [
+   "同一异常、同一消息、同一错误计数",
+   "不存在的卡立即退卡并提示未识别",
+   "插卡即验证卡号，密码错再另报错误",
+   "消息相同，但不存在的卡不计错误次数"
+  ],
+  "correct": 0,
+  "why": "否则机器就成了卡号枚举器；连已作废的卡也走同一出口，认不认识要等密码来了才知道。",
+  "topic": "lld::problems-atm-enumeration-oracle"
+ },
+ {
+  "source": "problems-atm-order-of-operations",
+  "title": "ATM：扣账与吐钞的先后",
+  "statement": "取款要同时改银行余额和机器钞箱，而两者之间没有事务可用。",
+  "question": "这几步应该按什么顺序做？",
+  "point": "不可逆的放最后",
+  "options": [
+   "先留钞，再请银行扣账，扣成了才交钞",
+   "先扣账，再吐钞，失败时用 try 兜底回滚",
+   "先交钞到出钞口，再请银行扣账",
+   "先查钞箱够不够，再扣账，扣成了再取钞"
+  ],
+  "correct": 0,
+  "why": "钞票离开机器收不回，所以交钞最后；查和取分开会留出被掏空的竞态窗口，扣账后 try 兜不住。",
+  "topic": "lld::problems-atm-order-of-operations"
+ },
+ {
+  "source": "problems-atm-reversal-not-rollback",
+  "title": "ATM：扣了账却没出钞",
+  "statement": "账已经扣了，但卡钞了，钞票没到客户手上。",
+  "question": "机器该怎么处理账和流水？",
+  "point": "冲正而非回滚",
+  "options": [
+   "向银行发冲正，流水里新增一条 REVERSED 记录",
+   "在 except 里把余额加回去，原流水改为失败",
+   "向银行发冲正，并把原流水改为已冲正",
+   "自己把余额加回去，再新增一条 REVERSED 流水"
+  ],
+  "correct": 0,
+  "why": "扣款真实发生过，自己加回是伪造账目；原记录保持原样，事后要同时看到“发生过”和“被抵消”。",
+  "topic": "lld::problems-atm-reversal-not-rollback"
+ },
+ {
+  "source": "problems-atm-three-dispense-failures",
+  "title": "ATM：取不出钱的三种原因",
+  "statement": "金额不是最小面额的倍数、库存凑不出、需要张数超过一次出钞上限，三者常被合并成一句失败。",
+  "question": "为让客户有可执行的下一步，三者各该怎么提示？",
+  "point": "三种原因三种指示",
+  "options": [
+   "不可表示：改倍数；凑不出：换金额或换机器；超张数：分两次取",
+   "不可表示：分两次取；凑不出：改倍数；超张数：换金额或换机器",
+   "不可表示：换金额或换机器；凑不出：分两次取；超张数：改倍数",
+   "不可表示：改倍数；凑不出：分两次取；超张数：换金额或换机器"
+  ],
+  "correct": 0,
+  "why": "三者互不相干：123 不是 10 的倍数与库存无关；凑不出看库存组合；张数超限看送钞上限。",
+  "topic": "lld::problems-atm-three-dispense-failures"
+ },
+ {
+  "source": "problems-atm-note-selection-no-chain",
+  "title": "ATM：选钞的结构",
+  "statement": "选钞要从钞箱现有面额里凑出金额，常被写成责任链：一个处理器管一种面额，余额往下传。",
+  "question": "这个结构的致命问题是什么，该换成什么？",
+  "point": "链把贪心焊死",
+  "options": [
+   "链把贪心焊死在结构里；换成可替换的纯函数",
+   "链多了类的仪式；换成每面额一个策略类",
+   "链处理器太多；合并成一个贪心 for 循环"
+  ],
+  "correct": 0,
+  "why": "链就是从大到小依次决定，即贪心，想换算法得拆整条链；纯函数默认用张数最少的有界背包 DP。",
+  "topic": "lld::problems-atm-note-selection-no-chain"
+ },
+ {
+  "source": "problems-atm-cash-conservation-invariant",
+  "title": "ATM：证明没有吞客户的钱",
+  "statement": "出钞口、回收箱、存钞箱和钞箱用同一个“数钞票”的类。",
+  "question": "对账时用哪条等式证明机器没吞钱？",
+  "point": "钞票守恒",
+  "options": [
+   "装钞总额 = 钞箱 + 出钞口 + 回收箱 + 已取走",
+   "装钞总额 = 钞箱 + 出钞口 + 已取走",
+   "装钞总额 = 钞箱 + 回收箱 + 已取走",
+   "装钞总额 = 钞箱 + 客户已取走，其余不计"
+  ],
+  "correct": 0,
+  "why": "任何路径漏一步（留钞忘放回、回收没入箱、扣账没记已取走）等式当场崩；同一个类让它成为一个加法。",
+  "topic": "lld::problems-atm-cash-conservation-invariant"
+ },
+ {
+  "source": "problems-atm-refuse-transaction-hierarchy",
+  "title": "ATM：交易要不要建类层级",
+  "statement": "现有取款、存款、查询三种交易，没有离线排队、重放或撤销的需求。",
+  "question": "这时交易应该怎么建模？",
+  "point": "流水是数据",
+  "options": [
+   "三个方法加一条不可变的流水记录",
+   "抽象 Transaction，三个子类各实现 execute()",
+   "Command 对象入队，由工厂装配后执行"
+  ],
+  "correct": 0,
+  "why": "三个只有 execute() 的子类只是把五行方法搬进文件；交易的真需求是事后查、对账、冲正引用，全是数据。",
+  "topic": "lld::problems-atm-refuse-transaction-hierarchy"
+ },
+ {
+  "source": "problems-atm-account-lock-and-gil",
+  "title": "ATM：同账户并发取款的锁",
+  "statement": "几台 ATM 同时对同一个账户取款，余额检查后再扣减，中间可能被别的线程插进来。",
+  "question": "锁加在哪里，GIL 能不能代替它？",
+  "point": "锁在账户上",
+  "options": [
+   "加在账户上，检查与扣减同锁，GIL 代替不了",
+   "加在每台 ATM 上，每台机器各一把",
+   "加在账户上，GIL 已让 if 加 -= 不被打断",
+   "每台 ATM 一把粗锁，已能保护账户余额"
+  ],
+  "correct": 0,
+  "why": "if 之后再 -= 是多条字节码，两线程可同时通过检查，余额变负；各 ATM 的锁互不相干。",
+  "topic": "lld::problems-atm-account-lock-and-gil"
+ },
+ {
+  "source": "problems-atm-network-timeout-idempotency",
+  "title": "ATM：扣款请求超时之后",
+  "statement": "ATM 向银行发出扣款请求，网络超时，没有收到任何回复。",
+  "question": "应该怎么对待这次超时？",
+  "point": "超时不等于失败",
+  "options": [
+   "超时是不知道，重试带同一 ref 让银行幂等",
+   "超时等于没扣，换一个新的 ref 重新发请求",
+   "超时就是已扣，直接发一笔冲正了事",
+   "超时当失败，退还钞票后让客户重新操作"
+  ],
+  "correct": 0,
+  "why": "超时是“不知道扣没扣”，当失败就可能重复扣款；同一 ref 让重复请求只认第一次，仍不确定再冲正。",
+  "topic": "lld::problems-atm-network-timeout-idempotency"
+ },
+ {
+  "source": "problems-atm-second-bank-adapter",
+  "title": "ATM：接入跨行转接",
+  "statement": "ATM 要接受另一家银行的卡并收手续费，同时不许改动会话状态机。",
+  "question": "路由信息放在哪里？",
+  "point": "路由键藏在返回值",
+  "options": [
+   "藏在 authenticate 返回的不透明标识里",
+   "ATM 内按卡号前缀选择银行，再分别调用各家网络",
+   "在会话状态机里加一个专用于跨行取款的状态"
+  ],
+  "correct": 0,
+  "why": "ATM 每次原样递回标识即可路由，不必知道有几家银行，状态枚举、钞箱、对账一行都不用改。",
+  "topic": "lld::problems-atm-second-bank-adapter"
+ },
+ {
+  "source": "problems-traffic-signal-conflict-graph-not-directions",
+  "title": "信号灯：「安全」的定义",
+  "statement": "路口以后还会加左转箭头等新相位，安全判据不能因此失效。",
+  "question": "“安全”该怎么定义？",
+  "point": "冲突图是数据",
+  "options": [
+   "任意两个冲突流向不能同时放行",
+   "南北绿的时候，东西方向必须是红灯",
+   "每个状态处理函数里负责把另一方向设成红灯"
+  ],
+  "correct": 0,
+  "why": "“南北绿东西红”是结论且散落在各处；冲突图是数据，判据只有一处，还能启动时校验相位。",
+  "topic": "lld::problems-traffic-signal-conflict-graph-not-directions"
+ },
+ {
+  "source": "problems-traffic-signal-tick-driven-no-sleep",
+  "title": "信号灯：控制器怎么走时间",
+  "statement": "要验证“紧急车辆抢占之后确实经过了全红”，还要跑一万个 tick 的随机演练。",
+  "question": "控制器应该怎样推进绿灯时长？",
+  "point": "按 tick 推进",
+  "options": [
+   "step() 按 tick 推进，时钟外部注入",
+   "后台线程里 time.sleep(绿灯时长)",
+   "用 threading.Timer 到点回调来切换相位"
+  ],
+  "correct": 0,
+  "why": "sleep 让设计不可测，要真等几秒甚至几小时；按 tick 则期望可精确到格，且无线程也不需要锁。",
+  "topic": "lld::problems-traffic-signal-tick-driven-no-sleep"
+ },
+ {
+  "source": "problems-traffic-signal-all-red-clearance",
+  "title": "信号灯：相位切换的间隔",
+  "statement": "南北绿切到东西绿，中间依次是黄灯清空段和全红段。",
+  "question": "黄灯算放行吗？省掉全红段会怎样？",
+  "point": "黄不是放行",
+  "options": [
+   "黄不算放行；省全红则末车与东西绿冲突",
+   "黄算放行，全红只是多留的一点余量",
+   "黄不算放行；省全红只是少一点余量",
+   "黄算放行，所以省掉全红也不会冲突"
+  ],
+  "correct": 0,
+  "why": "最后一辆车正开到路口中央，停不下也驶不出；不变式在代码里成立、物理上破了。",
+  "topic": "lld::problems-traffic-signal-all-red-clearance"
+ },
+ {
+  "source": "problems-traffic-signal-timing-plan-strategy",
+  "title": "信号灯：感应式配时的两个界",
+  "statement": "感应式配时的策略只回答一个布尔问题：绿灯还要不要再保持一个 tick。",
+  "question": "最短绿和最长绿各守什么？",
+  "point": "安全与公平",
+  "options": [
+   "最短绿守安全，最长绿防饿死支路",
+   "最短绿防饿死支路，最长绿守安全",
+   "两者都是调优参数，按车流量微调",
+   "最短绿保证周期不变，最长绿提高吞吐"
+  ],
+  "correct": 0,
+  "why": "刚亮一格就跳黄，起步的司机没有停车距离；没有上限，“有车就延长”会在早高峰饿死支路。",
+  "topic": "lld::problems-traffic-signal-timing-plan-strategy"
+ },
+ {
+  "source": "problems-traffic-signal-preemption-three-rules",
+  "title": "信号灯：紧急车辆抢占的规则",
+  "statement": "救护车到来时，控制器要抢占当前相位，并在结束后恢复。",
+  "question": "下面哪一组做法是对的？",
+  "point": "抢占的三条规则",
+  "options": [
+   "仍经清空与全红，设上限，沿环继续",
+   "红灯直接改绿，设上限，沿环继续",
+   "仍经清空与全红，不设上限，沿环继续",
+   "仍经清空与全红，设上限，跳回被打断相位补完"
+  ],
+  "correct": 0,
+  "why": "抢占只改下一个相位是谁，不能跳过间隔；无上限则忘释放就饿死横向；被打断的相位刚拿过最短绿。",
+  "topic": "lld::problems-traffic-signal-preemption-three-rules"
+ },
+ {
+  "source": "problems-traffic-signal-movement-go-clear-stop",
+  "title": "信号灯：加行人相位怎么不改引擎",
+  "statement": "要加行人相位（走 / 闪烁禁止通行 / 禁止通行）和保护左转箭头。",
+  "question": "怎样做到不改动相位引擎？",
+  "point": "流向自带三问",
+  "options": [
+   "流向自带 go/clear/stop，新增只加数据",
+   "引擎里按车辆或行人类型分支去设置显示颜色",
+   "每出现一种新流向就写一个新的相位子类型"
+  ],
+  "correct": 0,
+  "why": "引擎只问流向 go / clear / stop，不关心车还是人；加流向、冲突表、相位全是数据。",
+  "topic": "lld::problems-traffic-signal-movement-go-clear-stop"
+ },
+ {
+  "source": "problems-traffic-signal-refuse-state-class-per-color",
+  "title": "信号灯：状态类与控制器的个数",
+  "statement": "三个阶段（绿 / 清空 / 全红）的差异只有“设哪个显示”和“倒计时多少格”。",
+  "question": "状态和控制器分别该怎么建模？",
+  "point": "不必为状态建类",
+  "options": [
+   "枚举加三个分支，控制器是普通类",
+   "每种颜色一个状态类，控制器做成单例",
+   "枚举加三个分支，控制器做成单例",
+   "每个相位一个状态类，控制器是普通类"
+  ],
+  "correct": 0,
+  "why": "状态类要等副作用成套不同才值；单例会让一个进程里跑不了两个路口，而测试正需要第二个。",
+  "topic": "lld::problems-traffic-signal-refuse-state-class-per-color"
+ },
+ {
+  "source": "problems-traffic-signal-property-test-and-assert",
+  "title": "信号灯：「不会饿死」的证据",
+  "statement": "性质测试在多个种子上随机跑几百个 tick，每 tick 要断言安全和公平两件事。",
+  "question": "公平的间隔上界怎么得到，安全不变式怎么写？",
+  "point": "上界推导，显式检查",
+  "options": [
+   "由控制器参数推导；用显式检查加自定义异常",
+   "跑多个种子取观察到的最大间隔；用 assert",
+   "由控制器参数推导；用 assert 语句",
+   "跑多个种子取观察到的最大间隔；用显式检查"
+  ],
+  "correct": 0,
+  "why": "观察值换种子就翻车且回答不了“凭什么永不饿死”；python -O 会删掉 assert，撞死人的不变式不能消失。",
+  "topic": "lld::problems-traffic-signal-property-test-and-assert"
+ },
+ {
+  "source": "problems-parking-lot-spot-owns-state",
+  "title": "停车场：占用状态放在哪里",
+  "statement": "ParkingLot 有时需要一张空闲车位表，车位数在几百到几千的量级。",
+  "question": "车位的占用状态应该放哪里？",
+  "point": "状态只留一份",
+  "options": [
+   "放车位自身，空闲表需要时现场遍历",
+   "ParkingLot 另存一个 occupied 集合当缓存",
+   "车位和 occupied 集合都存，靠双写保持一致"
+  ],
+  "correct": 0,
+  "why": "集合是两份要手动保持一致的状态，park / unpark 少改一处就对不上，且常只在并发下暴露。",
+  "topic": "lld::problems-parking-lot-spot-owns-state"
+ },
+ {
+  "source": "problems-parking-lot-size-as-ordinal",
+  "title": "停车场：车位能否停下这辆车",
+  "statement": "各车型之间除了占地大小不同，没有任何行为差异。",
+  "question": "“这个车位停得下这辆车”该怎么判断与建模？",
+  "point": "尺寸是个数值",
+  "options": [
+   "IntEnum 尺寸等级，比较 size 大小",
+   "每种车型一个 Vehicle 子类，各自实现 fits()",
+   "按车型分支，摩托、小车、大车逐一判断是否停得下"
+  ],
+  "correct": 0,
+  "why": "子类没有多态收益，只多一层查找；新增车型只需在尺寸标尺上加一个更大的值。",
+  "topic": "lld::problems-parking-lot-size-as-ordinal"
+ },
+ {
+  "source": "problems-parking-lot-allocation-function-not-class",
+  "title": "停车场：车位分配规则的形态",
+  "statement": "“离入口最近优先”和“把车流分摊到各层”两种规则，都只是根据车辆和空闲车位表算出选哪个。",
+  "question": "这两种规则该写成什么？",
+  "point": "无状态用函数",
+  "options": [
+   "两个普通函数，签名本身就是接口",
+   "AllocationStrategy 抽象基类加两个实现类",
+   "写成两个类，各自记住上一次分配到的位置"
+  ],
+  "correct": 0,
+  "why": "规则不跨调用记任何东西；抽象类只在多实现且共享状态或需要额外方法时才值得。",
+  "topic": "lld::problems-parking-lot-allocation-function-not-class"
+ },
+ {
+  "source": "problems-parking-lot-tiered-needs-class",
+  "title": "停车场：何时计价策略要写成类",
+  "statement": "按小时计费和一口价都用闭包函数，只返回一个价格数字。",
+  "question": "为什么阶梯计价值得写成 TieredRate 类？",
+  "point": "判据是多个入口",
+  "options": [
+   "还要暴露 breakdown 明细，闭包只返回总价",
+   "阶梯算法更复杂，闭包函数里根本写不下",
+   "阶梯计价需要保存上一次计费用过的状态，闭包记不住"
+  ],
+  "correct": 0,
+  "why": "判据不是算得复杂，而是要对外暴露不止一个相关方法，收银台要核对每一档的小时和金额。",
+  "topic": "lld::problems-parking-lot-tiered-needs-class"
+ },
+ {
+  "source": "problems-parking-lot-no-singleton",
+  "title": "停车场：现实中唯一的停车场",
+  "statement": "现实中一栋楼只有一个停车场，有人想用 __new__ 拦截构造。",
+  "question": "ParkingLot 应该做成 Singleton 吗？",
+  "point": "唯一是业务事实",
+  "options": [
+   "不用，在组合根里创建一次再往下传",
+   "用，__new__ 拦截构造以保证全局唯一实例",
+   "用，每个测试用例结束后重置全局的实例"
+  ],
+  "correct": 0,
+  "why": "Singleton 让测试造不出两座互不干扰的停车场，还把唯一性藏在构造里，调用方看不出来。",
+  "topic": "lld::problems-parking-lot-no-singleton"
+ },
+ {
+  "source": "problems-parking-lot-lock-scope",
+  "title": "停车场：park 的锁范围",
+  "statement": "多个入口闸机并发 park，park 末尾还要通知订阅者刷新展示牌。",
+  "question": "锁该包住哪些部分，GIL 能省掉它吗？",
+  "point": "锁只盖必须原子的",
+  "options": [
+   "只包选位并标记占用，通知放锁外，GIL 省不掉",
+   "包住整个 park 含通知，GIL 省不掉",
+   "只包选位并标记占用，GIL 已经足够",
+   "包住整个 park 含通知，通知放锁内更安全"
+  ],
+  "correct": 0,
+  "why": "读表选位写占用是多条字节码，GIL 保不住；通知放锁内，一个慢订阅者会拖慢所有 park / unpark。",
+  "topic": "lld::problems-parking-lot-lock-scope"
+ },
+ {
+  "source": "problems-parking-lot-display-board-zero-touch",
+  "title": "停车场：新增展示牌的改动面",
+  "statement": "ParkingLot 从一开始就有 subscribe(observer) 挂钩，现在要新增按楼层显示空闲数的展示牌。",
+  "question": "ParkingLot 需要改代码吗，这说明什么？",
+  "point": "挂钩带来零改动",
+  "options": [
+   "不用改，既有挂钩让扩展成为纯新增",
+   "要在 park 里手动加刷新展示牌的调用",
+   "不用改，但 DisplayBoard 必须继承 ParkingLot"
+  ],
+  "correct": 0,
+  "why": "展示牌构造时 subscribe 自己即可；提前把通知谁做成订阅者列表，才能对扩展开放、对修改关闭。",
+  "topic": "lld::problems-parking-lot-display-board-zero-touch"
+ },
+ {
+  "source": "problems-parking-lot-ceiling-hours-mistake",
+  "title": "停车场：停了 40 分钟的计费",
+  "statement": "计费函数写 hours = int(seconds / 3600)，规则是不足一小时按一小时；一辆车只停了 40 分钟。",
+  "question": "这个计费错在哪里，该怎么改？",
+  "point": "向上取整且最少 1",
+  "options": [
+   "忘了向上取整，要向上取整且至少 1 小时",
+   "该四舍五入，让 40 分钟算 1 小时",
+   "该用小数小时，按约 0.67 小时计费"
+  ],
+  "correct": 0,
+  "why": "不足一小时算 0 小时几乎肯定是错的；-(-seconds // 3600) 加至少 1 小时，边界也是隐藏测试的重点。",
+  "topic": "lld::problems-parking-lot-ceiling-hours-mistake"
+ },
+ {
+  "source": "problems-coffee-machine-all-or-nothing",
+  "title": "咖啡机：一杯拿铁怎么扣料",
+  "statement": "拿铁要扣 30 毫升浓缩和 180 毫升牛奶，循环扣到牛奶才发现不够，浓缩已经扣了。",
+  "question": "正确的两段式是怎样的？",
+  "point": "先全部校验再扣",
+  "options": [
+   "先算出所有原料缺口，为空才进入扣减循环",
+   "边查边扣，不够时抛异常，让调用方重试",
+   "每种原料各一把锁，逐种检查并扣减"
+  ],
+  "correct": 0,
+  "why": "半杯账在单线程下就会发生，和并发无关；先校验还能一次说清全部缺口。",
+  "topic": "lld::problems-coffee-machine-all-or-nothing"
+ },
+ {
+  "source": "problems-coffee-machine-critical-section",
+  "title": "咖啡机：库存锁的临界区",
+  "statement": "多出口咖啡机的各出口共用一份原料库存，冲煮要几十秒。",
+  "question": "锁的临界区该包住哪几步？",
+  "point": "只锁共享数据",
+  "options": [
+   "算缺口、扣库存、查警戒线，冲煮在锁外",
+   "从取料到冲煮完成，整杯都在锁内",
+   "只包扣库存一步，缺口计算放锁外"
+  ],
+  "correct": 0,
+  "why": "冲煮不碰共享数据；圈进锁内，多出口退化成单出口，补货和查库存也要陪着等一杯咖啡。",
+  "topic": "lld::problems-coffee-machine-critical-section"
+ },
+ {
+  "source": "problems-coffee-machine-one-lock-at-a-time",
+  "title": "咖啡机：三把锁怎样不死锁",
+  "statement": "咖啡机有库存、菜单、计数三把锁；有人建议把库存锁拆成每种原料一把。",
+  "question": "怎样才能不靠加锁顺序的约定就不会死锁？",
+  "point": "最多持一把",
+  "options": [
+   "任何时刻最多持一把锁，用完立即释放",
+   "每种原料一把锁，各配方随意顺序依次加锁",
+   "三把锁可以同时持有，但每把都持得很短"
+  ],
+  "correct": 0,
+  "why": "同时持两把锁才会死锁；拆原料锁则一份配方动多把，顺序一乱就死锁，且库存锁只持微秒，拆了没吞吐。",
+  "topic": "lld::problems-coffee-machine-one-lock-at-a-time"
+ },
+ {
+  "source": "problems-coffee-machine-counter-not-atomic",
+  "title": "咖啡机：并发下的成功杯数",
+  "statement": "多个出口并发执行 self._served += 1 来统计做成功的杯数。",
+  "question": "GIL 能保证这一行安全吗，该怎么办？",
+  "point": "GIL 不保证读改写",
+  "options": [
+   "不能，读加写三步，要给计数器一把小锁",
+   "能，+= 1 是单条字节码，不会被线程切开",
+   "能，GIL 保证整个表达式不被线程切开"
+  ],
+  "correct": 0,
+  "why": "两线程可读到同一旧值各加一次，只增 1；GIL 只保证单条字节码，先查后改都不是原子的。",
+  "topic": "lld::problems-coffee-machine-counter-not-atomic"
+ },
+ {
+  "source": "problems-coffee-machine-release-after-failed-brew",
+  "title": "咖啡机：冲煮失败后的原料",
+  "statement": "原料已经扣掉，冲煮中途水泵坏了，这一杯没有做成。",
+  "question": "原料怎么处理，退回时要不要一直持着库存锁？",
+  "point": "退回但不持长锁",
+  "options": [
+   "作为独立加法退回库存，不为它持长锁",
+   "退回，并且从扣料到退回全程持库存锁",
+   "不退回，记为损耗，等补货时再对账"
+  ],
+  "correct": 0,
+  "why": "库存不变式是余量不为负，不是等于预期值；长事务等于把冲煮塞回临界区，多出口再退化。",
+  "topic": "lld::problems-coffee-machine-release-after-failed-brew"
+ },
+ {
+  "source": "problems-coffee-machine-outlets-as-resource-pool",
+  "title": "咖啡机：三个出口的表示",
+  "statement": "咖啡机有三个出口，同时最多做三杯；调用方就是站在机器前按按钮的人。",
+  "question": "出口怎么表示，需要订单队列加工作线程吗？",
+  "point": "资源池而非任务队列",
+  "options": [
+   "出口编号放进 Queue 当资源池，无需订单队列",
+   "订单队列加三个工作线程，调用方异步取杯",
+   "出口编号放 Queue 池，另配一条订单队列削峰"
+  ],
+  "correct": 0,
+  "why": "队列削峰是给异步调用方用的；这里调用方要的是做好了给我，异步下单反而凭空长出取单号、超时。",
+  "topic": "lld::problems-coffee-machine-outlets-as-resource-pool"
+ },
+ {
+  "source": "problems-coffee-machine-event-carries-what-happened",
+  "title": "咖啡机：缺料告警事件的内容",
+  "statement": "缺料告警要通知订阅者，事件做成 frozen dataclass。",
+  "question": "事件里应该放什么？",
+  "point": "事件自带全部字段",
+  "options": [
+   "原料、剩余量、警戒线，订阅者不必回查",
+   "只放原料名，订阅者自己去查库存",
+   "原料名加库存对象的引用，订阅者读取"
+  ],
+  "correct": 0,
+  "why": "事后回查是没有持锁保护的读取，数字可能已不是触发告警那刻的；事件携带发生了什么就不用反向查询。",
+  "topic": "lld::problems-coffee-machine-event-carries-what-happened"
+ },
+ {
+  "source": "problems-coffee-machine-publish-outside-lock",
+  "title": "咖啡机：告警事件在哪投递",
+  "statement": "缺料订阅者最自然的做法是回调 inventory.refill() 自动补货。",
+  "question": "事件该在哪里生成和投递？",
+  "point": "锁内算，锁外投",
+  "options": [
+   "锁内生成并返回，锁外投递，refill 才不死锁",
+   "锁内投递，改用 RLock 避免重入死锁",
+   "锁内投递，refill 会排队等锁释放",
+   "锁外生成，投递时重新读取库存"
+  ],
+  "correct": 0,
+  "why": "锁内投递会当场死锁；RLock 只是把崩溃换成更坏的安静 bug，订阅者持锁运行，它慢全机陪等。",
+  "topic": "lld::problems-coffee-machine-publish-outside-lock"
+ }
+]

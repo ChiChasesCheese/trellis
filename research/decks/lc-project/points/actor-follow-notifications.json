@@ -1,0 +1,620 @@
+[
+ {
+  "kp": "actor-follow-notifications.read-story",
+  "title": "题目背景：CastWatch 是什么、坏在哪、要交什么",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-readme-api",
+  "title": "README：场景、文件与接口",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-readme-input",
+  "title": "README：输入校验与空白字符表",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-readme-follow",
+  "title": "README：关注、取关与新片通知",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-readme-conflict",
+  "title": "README：重复导入与冲突",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-readme-inbox",
+  "title": "README：收件箱顺序与快照",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-readme-concurrency",
+  "title": "README：并发、示例、清单与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-service",
+  "title": "notification_service.py：起始代码与它的缺陷",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-tests",
+  "title": "test_client.py：3 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-reflection",
+  "title": "REFLECTION.essay：三道题与好答案",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-mode",
+  "title": "项目类型：修复已有服务",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-files",
+  "title": "能改的文件：服务文件与 REFLECTION",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-api",
+  "title": "四个方法的返回：None、None、bool、列表",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-notice",
+  "title": "Notice 只有 movie_id 与 title，且不可变",
+  "kind": "recall",
+  "leaves": [
+   "data.defensive-copy",
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-example-readme",
+  "title": "README 例子：同一部电影登记两次，收件箱一条",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-starter-symptoms",
+  "title": "起始代码的症状：哪四条是真的",
+  "kind": "recall",
+  "leaves": [
+   "ai.failure-modes",
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-thinking-order",
+  "title": "开工顺序：读合同、对照代码、修并补测试、写反思",
+  "kind": "recall",
+  "leaves": [
+   "ai.verification",
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-time",
+  "title": "预计用时 60 分钟",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-source-of-truth",
+  "title": "公开测试全绿后以 README 为准",
+  "kind": "recall",
+  "leaves": [
+   "ai.verification",
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-public-tests",
+  "title": "公开测试检查什么、不检查什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-reflection",
+  "title": "REFLECTION 三题问什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-out-of-scope",
+  "title": "持久化、消息队列、推送只讨论",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-inbox-return",
+  "title": "inbox 返回可变副本或只读快照都行",
+  "kind": "recall",
+  "leaves": [
+   "data.defensive-copy",
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.recall-no-registration",
+  "title": "用户与演员不用先注册",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-actor-follow-notifications"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.audience-any",
+  "title": "受众是关注卡司任一演员的用户",
+  "kind": "rule",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.fanout-union",
+  "title": "给受众发通知：先并集再追加",
+  "kind": "mechanism",
+  "leaves": [
+   "patterns.observer",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.dup-cast",
+  "title": "卡司里重复的演员 id 只算一次",
+  "kind": "rule",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.empty-cast",
+  "title": "空卡司合法但不通知任何人",
+  "kind": "rule",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.no-backfill",
+  "title": "关注不回填登记之前的电影",
+  "kind": "rule",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.unfollow-keeps-history",
+  "title": "取关只删这一条关系，不删历史通知",
+  "kind": "rule",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.unfollow-one-edge",
+  "title": "取关只删（用户，演员）这一条关系",
+  "kind": "rule",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.noop-follow",
+  "title": "重复关注与取关不存在的关系都是无操作",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.three-outcomes",
+  "title": "导入的三种结果：True、False、冲突",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.repeat-false",
+  "title": "相同重复导入返回 False 且不通知，哪怕关注者变了",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.cast-set-equality",
+  "title": "卡司按集合比较，顺序和重复不影响相等",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.conflict-raise",
+  "title": "同 id 不同内容抛 movie_conflict",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.title-exact",
+  "title": "片名逐字比较，区分大小写与首尾空白",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.error-precedence",
+  "title": "校验先于冲突检查",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.invalid-before-state",
+  "title": "非法输入在拿锁之前、改状态之前抛出",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.blank-count",
+  "title": "合同的空白字符表共 25 个",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.blank-table",
+  "title": "空白判定用合同字符表，不用 strip",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.lookalike-valid",
+  "title": "U+00A0 等外观像空白的字符是合法 id",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.id-types",
+  "title": "空串是空白；None、数字、bool、bytes 都非法",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.actors-list",
+  "title": "actors 只收 list，元素逐个合法",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.cast-snapshot",
+  "title": "入参卡司在调用时复制，之后改列表不影响",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.copy-then-validate",
+  "title": "先复制 actors，再校验同一份副本",
+  "kind": "mechanism",
+  "leaves": [
+   "data.defensive-copy",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.inbox-order",
+  "title": "收件箱按登记顺序，不按 id 排序",
+  "kind": "pitfall",
+  "leaves": [
+   "performance.data-structures",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.inbox-copy",
+  "title": "inbox 返回副本，之后的变化不影响已拿到的结果",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.notice-frozen",
+  "title": "Notice 冻结，浅拷贝列表就够独立",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.unknown-user-read",
+  "title": "读未知用户不创建条目",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.reverse-index",
+  "title": "按演员建反向索引，登记不扫全部用户",
+  "kind": "mechanism",
+  "leaves": [
+   "patterns.observer",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.no-empty-sets",
+  "title": "取关到没人关注时删除空集合",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.unfollow-bug",
+  "title": "取关被写成了再关注",
+  "kind": "pitfall",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.subset-bug",
+  "title": "受众判断要用交集，不用子集",
+  "kind": "pitfall",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.starter-defects",
+  "title": "原服务的缺陷清单",
+  "kind": "pitfall",
+  "leaves": [
+   "patterns.observer",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.check-then-act",
+  "title": "查与写分在两个临界区，会有两个 True",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.one-critical-section",
+  "title": "判重、算受众、写电影、写收件箱同在一个临界区",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.two-locks",
+  "title": "登记表与收件箱各一把锁，结果不对应串行顺序",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.lock-type",
+  "title": "用 Lock 而不用 RLock",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.unfollow-race",
+  "title": "取关与登记同时发生，收件箱 0 或 1 条都合法",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.barrier-test",
+  "title": "用 Barrier 让线程同时起跑，断言不变量",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.instances-independent",
+  "title": "不同实例互相独立：状态放实例属性",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.conflict-before-write",
+  "title": "冲突检查在所有写入之前，所以不需要回滚",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.compute-before-write",
+  "title": "先算后写，用重排代替回滚日志",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.agent-opening",
+  "title": "给智能体的开场顺序",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.agent-diff",
+  "title": "智能体改完测试全绿，仍要读 diff",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.agent-own-decisions",
+  "title": "锁范围、校验先后、受众算法自己定",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.agent-edits-tests",
+  "title": "智能体想改测试时，先判断谁错",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.read-cursor",
+  "title": "已读与分页：下标是稳定游标，水位只增不减",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.channels-observer",
+  "title": "按渠道发送时，观察者才有位置",
+  "kind": "decision",
+  "leaves": [
+   "patterns.observer"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.outbox-order",
+  "title": "事务发件箱：同事务写入，先投递后标记",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.outbox-dedupe",
+  "title": "至少一次投递，接收端用 (用户, 电影 id) 去重",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.fanout-lock",
+  "title": "一千万关注者：持锁时间随关注者数增长",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.parallel-scaling"
+  ]
+ },
+ {
+  "kp": "actor-follow-notifications.push-pull",
+  "title": "大 V 读扩散，靠关注区间保住不回填",
+  "kind": "decision",
+  "leaves": [
+   "patterns.observer",
+   "concurrency-depth.parallel-scaling"
+  ]
+ }
+]

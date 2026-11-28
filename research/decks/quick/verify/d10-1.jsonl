@@ -1,0 +1,20 @@
+{"kp": "donations.triple-guard", "verdict": "ok"}
+{"kp": "donations.processing-unknown-states", "verdict": "fix", "card": {"fmt": "match", "q": "把 PSP 返回的结果，配上捐款的处理方式。", "pairs": [["PSP 明确拒绝", "FAILED，换卡"], ["超时或 5xx", "UNKNOWN，等对账"], ["对账查到已扣款", "补成 SUCCEEDED"]], "why": "明确拒绝没扣款，可换卡；结果未知时直接重试可能扣两次。", "more": "UNKNOWN 期间页面提示“处理中，请勿重复付款”，结果通过邮件告知用户。", "based_on": ["hi-pt-donations-website-charities-4-donation-state"], "kp": "donations.processing-unknown-states"}, "note": "q was ungrammatical ('配对应'); why said unknown-result retry is the same as a rejected one being safe to retry, now says a clear decline means no charge so the user can switch cards"}
+{"kp": "chat.channel-per-user-vs-chat", "verdict": "ok"}
+{"kp": "chat.last-seen-on-disconnect", "verdict": "ok"}
+{"kp": "chat.presence-subscribe-on-open", "verdict": "ok"}
+{"kp": "donations.cancel-before-failed", "verdict": "ok"}
+{"kp": "prox.dispatch-flow", "verdict": "ok"}
+{"kp": "vmod.pipeline-nature", "verdict": "ok"}
+{"kp": "vmod.review-timing", "verdict": "ok"}
+{"kp": "vmod.missing-score", "verdict": "ok"}
+{"kp": "vmod.rules-as-data", "verdict": "ok"}
+{"kp": "vmod.backtest", "verdict": "ok"}
+{"kp": "vmod.action-reliability", "verdict": "ok"}
+{"kp": "ledger.account-journal-posting", "verdict": "ok"}
+{"kp": "risk.sync-decision-path", "verdict": "ok"}
+{"kp": "chat.e2ee-architecture", "verdict": "fix", "card": {"fmt": "qa", "q": "端到端加密下，同一收件人的手机和平板，服务器为什么要各存一个收件箱？", "a": "每台设备密钥不同，发送者要为每台各加密一份。", "why": "所以收件箱按设备划分是必然，不只为了送达进度。", "more": "群聊逐成员逐设备各加密一份开销太大：常见做法是发送者密钥，加密一次再扇出，成员变动时换密钥。", "based_on": ["hi-c-sd-whatsapp-b04-e2ee-impact", "hi-pt-messenger-chat-system-11-history-delete"], "kp": "chat.e2ee-architecture"}, "note": "mc third option (plaintext stored then encrypted) was a straw contradicting E2EE and the remaining wrong option was the only real alternative (rule 14); now qa asking for the mechanism (per-device keys); more reworded (sender key facts are in the point's own card b04)"}
+{"kp": "chat.history-tiers-delete", "verdict": "ok"}
+{"kp": "chat.10x-evolution", "verdict": "fix", "card": {"fmt": "mc", "q": "聊天系统连接数涨到 10 倍，下面哪一项不用改结构，加机器就行？", "opts": ["长连接网关层", "全局会话目录", "在线状态推给联系人"], "why": "网关无共享，随连接数线性扩；目录和在线状态推送原本是全局的，要改结构。", "more": "例：按单台网关约 10 万连接算，4.5 亿连接约 4500 台，加约 30% 余量约 6000 台。", "based_on": ["hi-sdx-chat-10x-evolution"], "kp": "chat.10x-evolution"}, "note": "wrong options used giveaway wording ('单个全局', '全部联系人'); reworded; more now states the assumption behind 4500/6000 (100k connections per gateway) and labels it as an example"}
+{"kp": "dropbox.conflict-copy", "verdict": "ok"}
+{"kp": "donations.campaign-variant", "verdict": "ok"}

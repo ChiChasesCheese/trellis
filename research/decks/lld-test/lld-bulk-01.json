@@ -1,0 +1,958 @@
+[
+ {
+  "source": "method-sequence-before-classes",
+  "title": "画类图之前先走一遍场景",
+  "statement": "停车场题目，你打算先把“车辆到达→分配车位→发票据→…”走一遍，再画类图。",
+  "question": "先走一遍场景的主要好处是什么？",
+  "point": "先走流程暴露缺口",
+  "options": [
+   "每一步都落到具体对象，暴露漏掉的对象和错放的职责",
+   "能一次画出完整类图，之后基本不用返工",
+   "先把所有字段的类型定下来，编码时不再纠结",
+   "可以跳过方法签名的设计，直接写实现"
+  ],
+  "correct": 0,
+  "why": "类图先行容易画出只有字段没有动词的容器，编码到一半才发现职责缺口，修复代价最高。",
+  "topic": "lld::method-sequence-before-classes"
+ },
+ {
+  "source": "method-splitting-one-entity",
+  "title": "一个类里藏着第二个实体的信号",
+  "statement": "Order 类里 shipped_at、carrier、tracking_id 在大部分生命周期里都是 None。",
+  "question": "这说明什么，该怎么重构？",
+  "point": "阶段性字段拆成对象",
+  "options": [
+   "藏着第二个实体，收进嵌套的 Shipment 对象",
+   "保持原样，给这些字段加注释说明阶段",
+   "创建订单时给这些字段填占位值，避免 None",
+   "把这些字段挪到 Customer 对象上"
+  ],
+  "correct": 0,
+  "why": "只在某阶段后才有值的字段是第二个对象；一单拆多包裹时它们还会变成列表。Order 只留可空的 shipment。",
+  "topic": "lld::method-splitting-one-entity"
+ },
+ {
+  "source": "method-noun-verb-extraction",
+  "title": "名词-动词抽取：约束句变成什么",
+  "statement": "需求陈述里有一句：“一个车位最多停一辆车。”",
+  "question": "做名词-动词抽取时，这句约束该变成什么？",
+  "point": "约束句变不变式",
+  "options": [
+   "某个类必须执行的不变式",
+   "一个新的候选类 Constraint",
+   "Vehicle 上的一个字段",
+   "直接丢弃，只保留名词和动词"
+  ],
+  "correct": 0,
+  "why": "名词变候选类，动词变职责，约束句变不变式；同义词和“车牌号”这类属性型名词应被拒绝。",
+  "topic": "lld::method-noun-verb-extraction"
+ },
+ {
+  "source": "method-cross-object-invariant",
+  "title": "跨对象的规则该由谁执行",
+  "statement": "规则：一辆车最多同时持有一张有效停车票，Vehicle 和 Ticket 各自都看不全。",
+  "question": "这条规则应该由谁来执行？",
+  "point": "放在能看全的聚合根",
+  "options": [
+   "ParkingLot，能同时看到并原子检查票据索引",
+   "Vehicle，在创建 Ticket 前自己检查",
+   "Ticket，在构造函数里查是否已有票",
+   "调用方的 Service，每次发票前检查"
+  ],
+  "correct": 0,
+  "why": "两个对象都不是这条规则的所有者，要找包含它们的聚合根；它也是以后并发的加锁边界。",
+  "topic": "lld::method-cross-object-invariant"
+ },
+ {
+  "source": "method-invariant-ownership",
+  "title": "车位唯一占用规则放哪一层",
+  "statement": "需求：一个车位最多停一辆车。ParkingService 负责编排停车流程。",
+  "question": "这条规则放在哪里执行最稳妥？",
+  "point": "所有者保护自己",
+  "options": [
+   "Spot.park 在车位已占用时直接拒绝",
+   "ParkingService 在停车前统一校验",
+   "每个调用方各自检查车位状态",
+   "Vehicle 记录自己的车位并校验"
+  ],
+  "correct": 0,
+  "why": "放在 service 里，其他调用路径可以绕过检查；所有者自己拒绝，非法状态从哪都到不了。",
+  "topic": "lld::method-invariant-ownership"
+ },
+ {
+  "source": "method-design-pitch-before-coding",
+  "title": "编码前三分钟的设计讲解",
+  "statement": "类草图已画好，接下来是 60 分钟编码，你要用约 3 分钟把设计讲清楚。",
+  "question": "怎样讲，才能让面试官在你写代码前纠偏？",
+  "point": "走流程并主动求纠偏",
+  "options": [
+   "沿主流程串核心类型，点出变化点，再问是否调整",
+   "按类逐个念出字段和方法清单，讲完再开始写",
+   "只讲类名和继承关系，不提主流程和变化点",
+   "直接开写，边写边向面试官解释设计思路"
+  ],
+  "correct": 0,
+  "why": "写代码前纠正约 30 秒，写出来后纠正要 20 分钟；“念目录”给不出可供纠偏的信息。",
+  "topic": "lld::method-design-pitch-before-coding"
+ },
+ {
+  "source": "method-running-out-of-time",
+  "title": "还剩 30 分钟功能只做一半",
+  "statement": "机器编码轮还剩 30 分钟，功能只完成了一半。",
+  "question": "怎么取舍最稳妥？",
+  "point": "砍广度不砍跑通",
+  "options": [
+   "保住核心流程端到端跑通，次要功能打桩并明说",
+   "两个功能都继续写，争取在最后补齐并跑通",
+   "先补全所有功能的代码，最后留时间再试跑",
+   "停止编码，把剩下的时间用来讲设计权衡"
+  ],
+  "correct": 0,
+  "why": "跑得起来是其余评分项的门槛；窄而真实的演示胜过一大摊不能运行的代码。",
+  "topic": "lld::method-running-out-of-time"
+ },
+ {
+  "source": "method-final-twenty-minutes",
+  "title": "最后 20 分钟的操作顺序",
+  "statement": "只剩 20 分钟，两个功能各写了一半，还没端到端跑通过。",
+  "question": "最合理的操作顺序是什么？",
+  "point": "冻结、打桩、跑通",
+  "options": [
+   "冻结范围，删或打桩半成品，先跑通再演示讲解",
+   "继续补完两个功能，剩 5 分钟时再试跑",
+   "先写好讲解稿，代码保持现状提交",
+   "保留半成品分支，用 try 吞掉运行异常"
+  ],
+  "correct": 0,
+  "why": "跑不起来的代码比缺功能扣分更多；打桩的占位按“范围内的取舍”计分。",
+  "topic": "lld::method-final-twenty-minutes"
+ },
+ {
+  "source": "method-time-budget",
+  "title": "90 分钟机器编码轮的设计阶段预算",
+  "statement": "一场 90 分钟的机器编码轮，需求已经明确。",
+  "question": "对象模型草图阶段大致该给多少时间？",
+  "point": "草图 10~15 分钟",
+  "options": [
+   "10~15 分钟，只画职责和关键接口",
+   "25~30 分钟，画出完整 UML 类图",
+   "5 分钟以内，直接开始编码",
+   "40 分钟，把设计和演示一起做完"
+  ],
+  "correct": 0,
+  "why": "最容易超时的正是纠结完整 UML；能跑起来的代码才是交付物，草图只需讲清职责。",
+  "topic": "lld::method-time-budget"
+ },
+ {
+  "source": "method-scope-first-move",
+  "title": "只有一句“设计一个停车场”",
+  "statement": "面试提示只有一句：“设计一个停车场。”",
+  "question": "动手画对象模型之前，第一步必须做什么？",
+  "point": "先大声钉住范围",
+  "options": [
+   "大声钉住范围：核心流程、可选变体、明确排除项",
+   "直接画类图，缺的需求边写边补",
+   "按最常见的停车场默默假设，省下提问时间",
+   "先确定支付和持久化的方案"
+  ],
+  "correct": 0,
+  "why": "范围本身就是评分项；静默地假设需求是这一轮最常见的失败模式。",
+  "topic": "lld::method-scope-first-move"
+ },
+ {
+  "source": "method-diagram-scope",
+  "title": "白板上用得上的 UML 子集",
+  "statement": "机器编码面试只有 60~90 分钟，白板上只能画规范的一小部分。",
+  "question": "应该画哪几类图？",
+  "point": "类图、时序图、状态图",
+  "options": [
+   "粗粒度类图，主流程时序图，有状态对象的状态图",
+   "完整类图、对象图和部署图，覆盖所有细节",
+   "只要类图，时序图留到编码结束后再补",
+   "带可见性和参数类型的完整规范类图"
+  ],
+  "correct": 0,
+  "why": "目的是对齐职责和调用顺序，不是产出合规 UML；可见性符号和 getter/setter 可以省。",
+  "topic": "lld::method-diagram-scope"
+ },
+ {
+  "source": "method-class-diagram-grain",
+  "title": "白板类图画到多细",
+  "statement": "你在白板上给停车场题画类图。",
+  "question": "每个类应该画到什么程度？",
+  "point": "只画关键成员",
+  "options": [
+   "类名、2~4 个关键字段、改变行为的方法",
+   "所有字段和方法，含 getter/setter",
+   "只画类名和继承箭头，不写任何成员",
+   "每个方法都标上参数类型和返回类型"
+  ],
+  "correct": 0,
+  "why": "类型和访问修饰符是编码阶段才要精确的东西，设计阶段抠它们会挤占编码时间。",
+  "topic": "lld::method-class-diagram-grain"
+ },
+ {
+  "source": "method-sequence-diagram-notation",
+  "title": "时序图的线型记号",
+  "statement": "时序图里，Gate 调用 Lot 的 reserve 方法，Lot 把车位交回给 Gate。",
+  "question": "“把车位交回”这一下用哪种线画？",
+  "point": "虚线箭头表示返回",
+  "options": [
+   "虚线箭头",
+   "实线箭头，标上方法名",
+   "竖线上的窄条",
+   "生命线本身"
+  ],
+  "correct": 0,
+  "why": "实线箭头是调用并标方法名，虚线是返回；窄条表示正在执行，竖线表示对象随时间存在。",
+  "topic": "lld::method-sequence-diagram-notation"
+ },
+ {
+  "source": "method-state-diagram-when",
+  "title": "什么时候要补状态图",
+  "statement": "你在设计一台售货机，流程是投币、选货、出货。",
+  "question": "为什么值得在类图和时序图之外补一张状态图？",
+  "point": "行为取决于所处阶段",
+  "options": [
+   "行为取决于所处阶段，不只看字段",
+   "涉及的类很多，类图一张纸画不下",
+   "它涉及多个对象之间的先后调用顺序",
+   "需要展示数据存储的表结构和索引"
+  ],
+  "correct": 0,
+  "why": "状态图把“当前状态决定能做什么”画成显式转移；只画类图，状态容易藏进纠缠的布尔字段。",
+  "topic": "lld::method-state-diagram-when"
+ },
+ {
+  "source": "method-diagram-time-cost",
+  "title": "把 UML 画到标准合规的代价",
+  "statement": "你花了二十分钟，把类图的箭头样式和每个字段的类型都画得合规。",
+  "question": "这在评分上主要付出什么代价？",
+  "point": "挤占编码和演示时间",
+  "options": [
+   "挤占编码时间，核心流程可能跑不起来",
+   "图不够标准，面试官会因此扣掉设计分数",
+   "图画得太细，面试官反而无法对齐职责",
+   "没有代价，图画得好会被单独加分计入"
+  ],
+  "correct": 0,
+  "why": "画图从不单独计分，计分的是代码；核心流程跑不起来，其余维度都无从谈起。",
+  "topic": "lld::method-diagram-time-cost"
+ },
+ {
+  "source": "method-rubric-dimensions",
+  "title": "机器编码轮的评分维度",
+  "statement": "核心流程能跑通只是门槛。",
+  "question": "标准评分表通常还会看哪四个维度？",
+  "point": "扩展、可读、可测、主导",
+  "options": [
+   "可扩展性、可读性、可测试性、主导会话的能力",
+   "类图合规度、图面美观、字段类型、箭头样式",
+   "可扩展性、性能、并发安全、持久化",
+   "可读性、算法复杂度、命名、注释量"
+  ],
+  "correct": 0,
+  "why": "这四个维度把“合格”和“强 hire”分开：新需求落在一处、名字表意、依赖可注入、讲得出取舍。",
+  "topic": "lld::method-rubric-dimensions"
+ },
+ {
+  "source": "method-extension-live-change",
+  "title": "面试官现场要求加周末定价",
+  "statement": "面试官不再口头追问，直接说：“现在加上周末定价，给你 10 分钟。”",
+  "question": "哪种做法最能拿到高分？",
+  "point": "先声明，纯加法，重跑",
+  "options": [
+   "先声明，再新增 WeekendFare 并注册，重跑",
+   "在计算器里加一个 if 判断周末，改完再重跑一遍",
+   "直接改已有计费类，让它同时支持周末，再重跑",
+   "改完立即宣布完成，把剩下的时间留给讲解"
+  ],
+  "correct": 0,
+  "why": "塞 if 说明接口只是装饰；还要证明核心流程没被改坏，并先声明改动方案供对方对照。",
+  "topic": "lld::method-extension-live-change"
+ },
+ {
+  "source": "method-extension-probe",
+  "title": "口头追问扩展性的强答案",
+  "statement": "面试官口头追问：“要新增一种折扣规则，你怎么改？”",
+  "question": "什么样的回答算强答案？",
+  "point": "改动是纯加法",
+  "options": [
+   "纯加法：新增实现类，在一处注册，不碰已有分支",
+   "准确说出要改哪几个文件、哪几处 if",
+   "说当前设计很稳定，不会遇到这个需求",
+   "先在已有 if 里加一支，之后再重构"
+  ],
+  "correct": 0,
+  "why": "及格只是说出改哪里；强答案是改动本身不需要碰任何已有条件分支。",
+  "topic": "lld::method-extension-probe"
+ },
+ {
+  "source": "method-testability-signals",
+  "title": "30 秒扫代码判断可测试性",
+  "statement": "面试官只花 30 秒扫一眼你的代码，判断它“可测试”。",
+  "question": "他主要在看什么？",
+  "point": "规则可单独验证",
+  "options": [
+   "规则能否单独验证，依赖能否替换",
+   "有没有测试文件，覆盖率是否达标",
+   "类是否都用了单例，保证全局唯一",
+   "方法是否都很短，有没有写注释"
+  ],
+  "correct": 0,
+  "why": "写死 Singleton.instance()、datetime.now() 都无法替换；接受 clock 参数才说明你想过。",
+  "topic": "lld::method-testability-signals"
+ },
+ {
+  "source": "python-protocol-runtime-checkable-limits",
+  "title": "runtime_checkable 的 isinstance 检查什么",
+  "statement": "@runtime_checkable 的 Protocol 要求有 charge(amount: int) 方法，某个类的方法是 charge(a, b, c)。",
+  "question": "对它做 isinstance 检查，结果会是什么？",
+  "point": "只查名字不查签名",
+  "options": [
+   "通过，只检查同名成员是否存在",
+   "失败，参数个数对不上",
+   "失败，返回类型没有声明",
+   "抛 TypeError，方法不能被检查"
+  ],
+  "correct": 0,
+  "why": "只验证名字，不看签名、参数和返回类型；它只是“形状对得上”的弱保证。",
+  "topic": "lld::python-protocol-runtime-checkable-limits"
+ },
+ {
+  "source": "python-protocol-neither",
+  "title": "什么时候不需要 Protocol 或 ABC",
+  "statement": "某个 Notifier 只有一个调用点，也只有一种实现。",
+  "question": "要不要为它声明 Protocol 或 ABC？",
+  "point": "一个实现不抽接口",
+  "options": [
+   "不用，直接调用，出现第二个实现再提炼",
+   "要，先抽接口方便以后替换实现",
+   "要，没有声明的接口 Python 就无法调用它",
+   "不用声明，但调用前先 isinstance 检查（LBYL）"
+  ],
+  "correct": 0,
+  "why": "单实现的接口是在为将来的第二个实现预付利息；鸭子类型本身够用，这是 YAGNI。",
+  "topic": "lld::python-protocol-neither"
+ },
+ {
+  "source": "python-dataclass-shallow-frozen",
+  "title": "frozen 的不可变是浅的",
+  "statement": "@dataclass(frozen=True) class Order: items: list。执行 o = Order([])。",
+  "question": "之后 o.items.append(1) 会怎样？",
+  "point": "frozen 只拦重新赋值",
+  "options": [
+   "成功，frozen 只拦截对字段的重新赋值",
+   "抛 FrozenInstanceError",
+   "抛 TypeError，因为 list 不可哈希",
+   "成功，但 o.items 变成了一个新列表"
+  ],
+  "correct": 0,
+  "why": "frozen 没碰过列表本身；真不可变要把字段也换成不可变类型，如 tuple 或 frozen 对象。",
+  "topic": "lld::python-dataclass-shallow-frozen"
+ },
+ {
+  "source": "python-dataclass-slots-cost",
+  "title": "slots=True 买到什么",
+  "statement": "@dataclass(slots=True) 的类有字段 name，你对实例写了 obj.nmae = 1（拼错了）。",
+  "question": "这行赋值会怎样？",
+  "point": "拼错属性当场报错",
+  "options": [
+   "抛 AttributeError，当场报错",
+   "静默创建新属性，存进实例的 __dict__",
+   "抛 TypeError，因为整个类被冻结了",
+   "成功，新属性存进弱引用槽里面"
+  ],
+  "correct": 0,
+  "why": "slots 去掉实例 __dict__，省内存、访问更快；代价是返回新类，默认没有 weakref 槽。",
+  "topic": "lld::python-dataclass-slots-cost"
+ },
+ {
+  "source": "python-dataclass-enum-behavior",
+  "title": "Enum 成员带方法的价值",
+  "statement": "订单状态可以用 is_paid / is_shipped 两个布尔，也可以用 Enum。",
+  "question": "Enum 比布尔组合多提供了什么？",
+  "point": "一次只处于一种状态",
+  "options": [
+   "类型本身保证只处于一种状态，行为可挂在枚举上",
+   "运行时自动校验状态转移是否合法",
+   "成员可以被修改，比布尔更灵活",
+   "比较时按值比较，拼写不同的字符串也会相等"
+  ],
+  "correct": 0,
+  "why": "两个布尔能同时为真，要靠 if 防守；Enum 成员是单例，== 退化成 is，状态行为也不散落。",
+  "topic": "lld::python-dataclass-enum-behavior"
+ },
+ {
+  "source": "python-functions-closure-late-binding",
+  "title": "循环里的 lambda 全都打印 2",
+  "statement": "funcs = [lambda: i for i in range(3)]，之后依次调用并打印，结果全是 2。",
+  "question": "怎样改才能打印 0, 1, 2？",
+  "point": "默认参数冻结当前值",
+  "options": [
+   "改成 lambda i=i: i，用默认参数在定义时冻结",
+   "把 range(3) 换成 list(range(3))",
+   "改成 lambda: int(i)",
+   "循环结束后把 i 重置为 0"
+  ],
+  "correct": 0,
+  "why": "闭包按引用捕获变量 i，循环结束时 i 是 2；默认参数在定义那一刻求值并绑定。",
+  "topic": "lld::python-functions-closure-late-binding"
+ },
+ {
+  "source": "python-functions-template-method",
+  "title": "用函数代替模板方法",
+  "statement": "算法骨架固定为“先校验再扣费”，两步只靠参数传递，不共享状态。",
+  "question": "在 Python 里最轻的写法是什么？",
+  "point": "钩子作为参数传入",
+  "options": [
+   "骨架写成函数，钩子作为参数传入",
+   "抽象基类定义骨架，子类覆盖钩子方法",
+   "用元类在类创建时拼出整个骨架",
+   "每种场景各复制一份完整的函数"
+  ],
+  "correct": 0,
+  "why": "顺序固定在函数体里，钩子注入，无需基类和子类；共享大量状态时继承才更自然。",
+  "topic": "lld::python-functions-template-method"
+ },
+ {
+  "source": "python-functions-when-class",
+  "title": "Strategy 什么时候仍用类",
+  "statement": "一个定价策略要在多次调用间累计统计数据，还暴露多个协作方法。",
+  "question": "用闭包还是用类实现更合适？",
+  "point": "带状态用类",
+  "options": [
+   "用类，状态是显式的实例属性",
+   "用闭包，自由变量保存状态更简洁",
+   "用 lambda，每次重新计算统计",
+   "用全局变量保存统计，函数保持无状态"
+  ],
+  "correct": 0,
+  "why": "需要携带状态、多个协作方法时，类比藏在嵌套函数自由变量里的状态更清楚。",
+  "topic": "lld::python-functions-when-class"
+ },
+ {
+  "source": "python-context-generator-iterator",
+  "title": "生成器函数为何能直接当迭代器",
+  "statement": "def gen(): yield 1; yield 2。执行 g = gen() 后直接写 for x in g。",
+  "question": "为什么 g 不需要手写 __iter__ / __next__ 就能遍历？",
+  "point": "生成器对象自带协议",
+  "options": [
+   "自动实现迭代协议，从上次 yield 处恢复",
+   "调用时函数体已经跑完，结果存进了列表",
+   "解释器把 yield 改写成 return 逐个返回",
+   "g 是 list 的子类，已缓存了全部的值"
+  ],
+  "correct": 0,
+  "why": "调用只创建生成器对象，不执行函数体；“记住位置、从 yield 继续”的状态机由 Python 生成。",
+  "topic": "lld::python-context-generator-iterator"
+ },
+ {
+  "source": "python-context-class-vs-generator",
+  "title": "何时必须写带 __iter__ 的类",
+  "statement": "有人把一个生成器对象当作“容器”，用 for 遍历了两次。",
+  "question": "第二次遍历会得到什么？",
+  "point": "生成器对象只能消费一次",
+  "options": [
+   "空结果，生成器对象已耗尽，不会重置",
+   "与第一次相同，每次 for 都会重新开始",
+   "抛 StopIteration 给调用方",
+   "只得到最后一个元素"
+  ],
+  "correct": 0,
+  "why": "要支持反复遍历，__iter__ 必须每次返回一个新的生成器，所以容器类仍要写 __iter__。",
+  "topic": "lld::python-context-class-vs-generator"
+ },
+ {
+  "source": "python-context-exit-suppress",
+  "title": "__exit__ 的返回值与异常",
+  "statement": "with 块里抛出了 KeyError，而 __exit__ 返回了 True。",
+  "question": "之后程序会怎样？",
+  "point": "返回 True 吞掉异常",
+  "options": [
+   "异常被吞掉，with 之后的代码继续",
+   "异常没有被处理，照常向 with 外层传播",
+   "异常被吞掉，但 with 之后的代码被跳过",
+   "解释器抛出 RuntimeError，提示重复处理"
+  ],
+  "correct": 0,
+  "why": "真值表示“已处理”；返回 False 或 None（缺省）表示未处理，异常照常传播。",
+  "topic": "lld::python-context-exit-suppress"
+ },
+ {
+  "source": "python-data-model-mutable-hash-trap",
+  "title": "可变对象放进 set 后被修改",
+  "statement": "可变对象 p 放进 set 后，修改了参与 __hash__ 的字段。",
+  "question": "再用 p in s 查找会怎样？",
+  "point": "可变对象不要可哈希",
+  "options": [
+   "查不到，对象还在容器里却不可达",
+   "仍能找到，set 会自动重新哈希",
+   "抛 RuntimeError，提示集合被修改",
+   "能找到，但返回的是修改前的副本"
+  ],
+  "correct": 0,
+  "why": "插入时按当时的哈希入桶；可变类应保留身份哈希或设 __hash__ 为 None，不可变后才可哈希。",
+  "topic": "lld::python-data-model-mutable-hash-trap"
+ },
+ {
+  "source": "python-data-model-total-ordering",
+  "title": "total_ordering 在堆排序场景里省了什么",
+  "statement": "Task 要放进 heapq 按优先级排序，别处还要用 <=、>、>= 比较。",
+  "question": "@functools.total_ordering 在这里省了什么？",
+  "point": "补全其余比较方法",
+  "options": [
+   "只写 __eq__ 和 __lt__，其余自动补全",
+   "让 heapq 能够使用 __lt__ 来排序",
+   "让比较的速度和手写完整方法一样快速",
+   "自动生成 __hash__，让对象能入堆"
+  ],
+  "correct": 0,
+  "why": "heapq 只要 __lt__ 就够；补全其余比较靠 total_ordering，代价是组合调用稍慢。",
+  "topic": "lld::python-data-model-total-ordering"
+ },
+ {
+  "source": "python-data-model-repr-contract",
+  "title": "给自定义类写 __repr__ 的目标",
+  "statement": "你在评审里看到一个自定义类没有 __repr__。",
+  "question": "好的 __repr__ 应该追求什么？",
+  "point": "无歧义、面向开发者",
+  "options": [
+   "无歧义，面向开发者，一眼看出关键字段",
+   "面向终端用户的友好文本，越简短越好",
+   "返回对象的内存地址，方便定位",
+   "只在显式调用 repr() 时才会用到"
+  ],
+  "correct": 0,
+  "why": "REPL、调试器、日志和 pytest 断言失败都会自动用它；默认的 <obj at 0x…> 只是噪音。",
+  "topic": "lld::python-data-model-repr-contract"
+ },
+ {
+  "source": "python-modules-init-contents",
+  "title": "__init__.py 该放什么",
+  "statement": "有人把订单的业务逻辑直接写进了包的 __init__.py。",
+  "question": "__init__.py 里应该放什么？",
+  "point": "只放公共入口",
+  "options": [
+   "公共入口：重新导出名字，可选 __all__",
+   "包的主要业务逻辑，import 时就地初始化",
+   "所有子模块的完整实现，减少文件数量",
+   "数据库连接等启动时的初始化副作用"
+  ],
+  "correct": 0,
+  "why": "import pkg 会立即完整执行它；逻辑越多，副作用越大，也越容易在导入时触发循环导入。",
+  "topic": "lld::python-modules-init-contents"
+ },
+ {
+  "source": "python-modules-dependency-direction",
+  "title": "低层模块 import 高层模块",
+  "statement": "pkg.utils 里的函数偷偷 import 了 pkg.orders 的一个具体类，但没有形成 import 环。",
+  "question": "Python 会报错吗？该怎么防止？",
+  "point": "靠工具强制依赖方向",
+  "options": [
+   "不报错，靠评审或 import-linter 检查",
+   "会报 ImportError，并指出这是层级倒挂",
+   "不报错，也无需处理，只要没有环就行",
+   "会给出循环导入警告，运行时自动修正"
+  ],
+  "correct": 0,
+  "why": "单向倒挂能正常运行，Python 只在真形成 import 环时报错；依赖应是低层不依赖高层的 DAG。",
+  "topic": "lld::python-modules-dependency-direction"
+ },
+ {
+  "source": "python-modules-type-checking-guard",
+  "title": "TYPE_CHECKING 守卫的 import",
+  "statement": "a.py 只在类型注解里用到 b.Order，而 b 又 import 了 a。",
+  "question": "if TYPE_CHECKING: import b 解决了什么？",
+  "point": "仅给类型检查器看",
+  "options": [
+   "运行时不执行该 import，打破循环",
+   "把 import b 推迟到函数第一次被调用时",
+   "让 b 在运行时和类型检查时都被导入",
+   "让类型检查器忽略对 b 的所有引用"
+  ],
+  "correct": 0,
+  "why": "TYPE_CHECKING 运行时恒为 False；函数内延迟 import 是运行时真要用 b，只是推迟加载。",
+  "topic": "lld::python-modules-type-checking-guard"
+ },
+ {
+  "source": "python-typing-newtype",
+  "title": "NewType 与直接用 int 的区别",
+  "statement": "UserId = NewType('UserId', int)，函数签名是 f(uid: UserId)，你调用 f(3)。",
+  "question": "类型检查器和运行时分别是什么表现？",
+  "point": "只在检查器里是新类型",
+  "options": [
+   "检查器标红；运行时是恒等函数，无开销",
+   "检查器放行；运行时多一次装箱",
+   "检查器标红；运行时 isinstance 可校验",
+   "检查器放行；因为 UserId 是 int 的子类"
+  ],
+  "correct": 0,
+  "why": "NewType 只在检查器眼里是不兼容的新类型，用来防止把 product_id 误传成 user_id。",
+  "topic": "lld::python-typing-newtype"
+ },
+ {
+  "source": "python-typing-optional-vs-sentinel",
+  "title": "None 既是默认值又是合法取值",
+  "statement": "update(name=None) 中，None 也是合法取值，表示“清空名字”。",
+  "question": "怎样区分“不修改”和“清空”？",
+  "point": "用哨兵对象做默认值",
+  "options": [
+   "用独立哨兵对象当默认值，原样保留才算没传",
+   "默认值保持 None，传 None 也当作不改",
+   "默认值设为空字符串，空串表示没传",
+   "默认值设为 None，再用 isinstance 区分两种传法"
+  ],
+  "correct": 0,
+  "why": "None 同时表示“没传”和“设为空”有歧义；哨兵对象与任何合法取值都不同。",
+  "topic": "lld::python-typing-optional-vs-sentinel"
+ },
+ {
+  "source": "python-typing-design-review-signal",
+  "title": "类型注解在设计评审里的作用",
+  "statement": "面试官只看你的方法签名，不读实现。",
+  "question": "类型注解帮他验证了什么？",
+  "point": "签名即契约",
+  "options": [
+   "能否为 None，返回快照还是共享集合",
+   "方法内部算法的时间复杂度是否最优",
+   "方法在运行时是否一定不会抛异常",
+   "代码的测试覆盖率是否已经达标"
+  ],
+  "correct": 0,
+  "why": "签名把接口该怎么正确使用写在纸面上，评审能在读实现前判断设计，也能定位没想清的边界。",
+  "topic": "lld::python-typing-design-review-signal"
+ },
+ {
+  "source": "oop-encapsulation-anemic-model",
+  "title": "直接赋值状态字段的坏味道",
+  "statement": "ticket.status = 'PAID'; ticket.paid_at = now; wallet.balance = wallet.balance - fee",
+  "question": "最合理的重构是什么？",
+  "point": "操作搬到所有者上",
+  "options": [
+   "操作搬到所有者：mark_paid、debit 内部校验",
+   "给三个字段各加 getter/setter，调用方照旧赋值",
+   "抽出 PaymentService 类，由它统一赋值三个字段",
+   "给每个字段加类型注解，防止赋错值"
+  ],
+  "correct": 0,
+  "why": "直接赋值让不变量（已支付则有 paid_at、余额不为负）由每个调用方重复实现，漏一行就非法。",
+  "topic": "lld::oop-encapsulation-anemic-model"
+ },
+ {
+  "source": "oop-getter-collection-leak",
+  "title": "property 返回内部 list 的后果",
+  "statement": "Floor 的 property 直接返回内部 list，调用方能 append/clear；构造函数也直接存下传入的 list。",
+  "question": "按优先级从高到低，三种修法的顺序是？",
+  "point": "先不暴露再快照",
+  "options": [
+   "暴露操作 > tuple 快照加拷贝 > 只读迭代器",
+   "tuple 快照加拷贝 > 暴露操作 > 只读迭代器",
+   "只读迭代器 > tuple 快照加拷贝 > 暴露操作"
+  ],
+  "correct": 0,
+  "why": "能不暴露就不暴露；其次返回 tuple 并在构造函数里拷贝；调用方确需遍历才给只读迭代器。",
+  "topic": "lld::oop-getter-collection-leak"
+ },
+ {
+  "source": "oop-inheritance-price",
+  "title": "为复用而继承的代价",
+  "statement": "你为了复用几行代码，让子类继承了一个基类。",
+  "question": "继承比组合多收了什么代价？",
+  "point": "强耦合与 is-a 承诺",
+  "options": [
+   "子类依赖基类内部，改基类就可能打断子类",
+   "每次方法调用都要多一层运行时开销",
+   "子类不能再添加新的字段和方法",
+   "多态失效，只能按具体类型去调用"
+  ],
+  "correct": 0,
+  "why": "还要永久承担 is-a 契约（Liskov）；多继承的 MRO 会悄悄改变无关子类行为。为 is-a 继承，为复用组合。",
+  "topic": "lld::oop-inheritance-price"
+ },
+ {
+  "source": "oop-self-use-override-trap",
+  "title": "继承 list 并覆盖 append 计数",
+  "statement": "CountingList 继承 list，覆盖 append 让 added 加一。执行 CountingList().extend([1, 2, 3])。",
+  "question": "added 的值是多少，原因是什么？",
+  "point": "内置类型不保证 self-use",
+  "options": [
+   "0，C 层 extend 不回调 self.append",
+   "3，extend 会对每个元素调用 append",
+   "1，extend 只触发一次 append",
+   "抛 AttributeError，added 此时还未定义"
+  ],
+  "correct": 0,
+  "why": "内置 list/dict/set 不承诺 self-use；要全路径生效，继承 UserList，或组合并自己转发。",
+  "topic": "lld::oop-self-use-override-trap"
+ },
+ {
+  "source": "oop-polymorphism-vs-switch",
+  "title": "什么时候该保留 match 分支",
+  "statement": "代码里只有一处对封闭 Enum 的穷尽 match，变体集合不会再增加。",
+  "question": "要不要换成每个变体一个类的多态？",
+  "point": "先数分支处数和变体数",
+  "options": [
+   "不用，保留 match，建类层次是过度设计",
+   "要，开闭原则要求把所有分支都换成多态实现",
+   "要，match 无法检查是否穷尽",
+   "要，类层次总是比分支更好测试"
+  ],
+  "correct": 0,
+  "why": "该换的是同一判断在多处重复、新变体不断加入；动手前先数分支出现几处、预期多少变体。",
+  "topic": "lld::oop-polymorphism-vs-switch"
+ },
+ {
+  "source": "oop-primitive-obsession-fix",
+  "title": "issue(plate, spot_id, amount, ...) 的坏味道",
+  "statement": "def issue(plate: str, spot_id: str, amount: float, entered_at: int) -> Ticket",
+  "question": "最可能出的故障和修法是什么？",
+  "point": "跨边界的原始类型包起来",
+  "options": [
+   "同类型参数传反无报错；改用 frozen 值对象",
+   "加类型标注，传反的参数 mypy 就会报错",
+   "每个调用点各写一遍 if 校验长度"
+  ],
+  "correct": 0,
+  "why": "跨边界或带规则的基本类型才值得包成值类型；只在局部计算里用的标量和循环下标不值得。",
+  "topic": "lld::oop-primitive-obsession-fix"
+ },
+ {
+  "source": "oop-enum-with-behavior",
+  "title": "带行为的 Enum 何时不够用",
+  "statement": "VehicleType 的各个变体需要各自的可变状态，还要允许别人不改源码就新增变体。",
+  "question": "这时该用什么来表达变体？",
+  "point": "开放扩展升级为策略",
+  "options": [
+   "Protocol 或 ABC，每个变体一个类",
+   "继续用带方法的 Enum，新成员加进枚举",
+   "Enum 加 match，靠 mypy 保证穷尽",
+   "用 dict 把成员映射到 lambda"
+  ],
+  "correct": 0,
+  "why": "Enum 适合小而封闭、行为是变体纯函数的场景；有可变状态或需开放扩展就升级成 strategy。",
+  "topic": "lld::oop-enum-with-behavior"
+ },
+ {
+  "source": "oop-interface-vs-abstract-class",
+  "title": "Protocol 与 ABC 的取舍",
+  "statement": "国际象棋的 Piece 都持有 position，各自实现 possible_moves；FareStrategy 与 Notifiable 互不相关。",
+  "question": "这两组各该用 ABC 还是 Protocol？",
+  "point": "有共享状态用 ABC",
+  "options": [
+   "Piece 用 ABC，策略类用 Protocol",
+   "Piece 用 Protocol，策略类用 ABC",
+   "两者都用 ABC，名义继承更严格",
+   "两者都用 Protocol，承诺更弱更易改口"
+  ],
+  "correct": 0,
+  "why": "有共享字段或想给默认实现用 ABC；纯能力契约用 Protocol，承诺更弱、更易改口。",
+  "topic": "lld::oop-interface-vs-abstract-class"
+ },
+ {
+  "source": "oop-default-methods",
+  "title": "Python 里的 default 方法等价物",
+  "statement": "Java 接口的 default 方法让接口发布后还能安全加方法。你想在 Python 里让子类不覆盖就继承默认实现。",
+  "question": "最接近的做法是什么？",
+  "point": "默认实现靠 ABC",
+  "options": [
+   "在 abc.ABC 里写非抽象的具体方法",
+   "把默认实现写进 Protocol，结构匹配的类自动获得",
+   "用 @abstractmethod 写函数体，指望子类继承"
+  ],
+  "correct": 0,
+  "why": "ABC 的具体方法被子类继承；Protocol 只描述结构，没继承它的类拿不到方法体。",
+  "topic": "lld::oop-default-methods"
+ },
+ {
+  "source": "oop-abstract-partial-implementation-cost",
+  "title": "ABC 基类加钩子的代价",
+  "statement": "你把共享逻辑放进 abc.ABC 基类，用受保护的钩子方法实现模板方法模式。",
+  "question": "这份复用的代价和替代方案是什么？",
+  "point": "继承耦合最强",
+  "options": [
+   "耦合最强且难单测；改组合，变化步骤传入",
+   "耦合最弱且易单测；替代是再加一层基类",
+   "耦合强但易单测；替代是 mixin 多继承"
+  ],
+  "correct": 0,
+  "why": "钩子调用顺序是隐藏契约，改了就打断所有子类；Python 的下划线也挡不住子类读写内部方法。",
+  "topic": "lld::oop-abstract-partial-implementation-cost"
+ },
+ {
+  "source": "oop-program-to-interface-scope",
+  "title": "面向接口编程在机考里加在哪",
+  "statement": "你在设计停车场题，想给每个类都配一个 Protocol，其中大多只有一个实现。",
+  "question": "接口应该加在哪些地方？",
+  "point": "只在变化点和边界",
+  "options": [
+   "变化点和边界：策略、通知渠道、存储",
+   "每个类都加，方便以后随时替换所有实现",
+   "只在测试要用时加，需求里的变体暗示不算",
+   "只给存储和通知类加，定价策略直接写死"
+  ],
+  "correct": 0,
+  "why": "每类一个单实现接口是投机泛化；等第二个实现或测试接缝出现，或需求暗示变体时再抽。",
+  "topic": "lld::oop-program-to-interface-scope"
+ },
+ {
+  "source": "oop-interface-width-by-client",
+  "title": "接口要不要拆小",
+  "statement": "一个四方法的 Protocol，每个调用方都用满全部四个方法。",
+  "question": "要不要把它拆成更小的 Protocol？",
+  "point": "按调用方拆",
+  "options": [
+   "不拆，内聚的接口拆开只会多出文件",
+   "拆成 4 个单方法 Protocol，越细越灵活",
+   "按读写拆成两个，这是接口隔离原则的要求",
+   "拆开，但让实现类同时继承全部四个"
+  ],
+  "correct": 0,
+  "why": "按调用方拆而不是按方法数；拆对的信号是某个调用方的构造函数变窄、测试 fake 变短。",
+  "topic": "lld::oop-interface-width-by-client"
+ },
+ {
+  "source": "oop-composition-vs-aggregation",
+  "title": "composition 与 aggregation 的判别",
+  "statement": "ParkingLot 有多个 Floor；Course 有多个 Student。",
+  "question": "哪个是 composition，靠什么判定？",
+  "point": "所有权加生命周期",
+  "options": [
+   "ParkingLot–Floor，部件随整体消亡且被独占",
+   "Course–Student，学生属于课程就是组合",
+   "ParkingLot–Floor，整体持有部件的引用",
+   "Course–Student，部件能否被单独访问"
+  ],
+  "correct": 0,
+  "why": "Student 比课程活得久，还属于多门课，是 aggregation；两者都是 has-a，判别是所有权加生命周期。",
+  "topic": "lld::oop-composition-vs-aggregation"
+ },
+ {
+  "source": "oop-uml-arrows",
+  "title": "UML 类图四种关系的记号",
+  "statement": "类图里要用四种记号区分继承、组合、聚合、依赖。",
+  "question": "这四种关系依次用什么记号？",
+  "point": "四种关系的 UML 记号",
+  "options": [
+   "空心三角、实心菱形、空心菱形、虚线箭头",
+   "空心三角、空心菱形、实心菱形、虚线箭头",
+   "空心三角、实心菱形、空心菱形、实线箭头",
+   "实心三角、实心菱形、空心菱形、虚线箭头"
+  ],
+  "correct": 0,
+  "why": "空心三角在父类处；菱形都在整体处，实心是组合、空心是聚合；依赖是指向被使用者的虚线箭头。",
+  "topic": "lld::oop-uml-arrows"
+ },
+ {
+  "source": "principles-unwinding-wrong-abstraction",
+  "title": "发现抽象是错的之后怎么办",
+  "statement": "一个共享抽象越来越难用，每个新需求都要在里面加一支特例分支。",
+  "question": "最合理的做法是什么？",
+  "point": "先解开，再重新提取",
+  "options": [
+   "把代码复制回各调用点，稳定后再提取",
+   "继续在上面加参数，兼容新需求",
+   "保留抽象，新场景另写一份并行实现",
+   "立刻重写成一个更通用的新抽象"
+  ],
+  "correct": 0,
+  "why": "错的抽象比重复代码更糟，重复至少诚实地暴露差异；稳定后再提取贴合实际的抽象。",
+  "topic": "lld::principles-unwinding-wrong-abstraction"
+ },
+ {
+  "source": "principles-solid-acronym",
+  "title": "SOLID 五个字母各管什么",
+  "statement": "子类对象传给只认识父类型的调用方，调用方的假设不能被破坏。",
+  "question": "这条要求是 SOLID 里的哪一个字母？",
+  "point": "L 是里氏替换",
+  "options": [
+   "L：里氏替换原则",
+   "O：开闭原则",
+   "I：接口隔离原则",
+   "D：依赖倒置原则"
+  ],
+  "correct": 0,
+  "why": "O 靠新增代码支持变化；I 不被迫依赖用不到的方法；D 让高低层都依赖抽象。",
+  "topic": "lld::principles-solid-acronym"
+ },
+ {
+  "source": "principles-srp-trigger",
+  "title": "Invoice 算总额又渲染又存库",
+  "statement": "Invoice 既计算总额，又把自己渲染成 PDF，又把自己存进数据库。",
+  "question": "判断它违反 SRP 的实际标准是什么？",
+  "point": "看改变的理由数量",
+  "options": [
+   "有几个不相关的利益相关者会让它改变",
+   "类里方法的数量是否超过阈值",
+   "类是否只做一件事，能用一句话把它说完整",
+   "类的代码行数是否过长"
+  ],
+  "correct": 0,
+  "why": "会计、设计师、DBA 各有改变它的理由；重构为 Invoice、InvoicePrinter、InvoiceRepository。",
+  "topic": "lld::principles-srp-trigger"
+ },
+ {
+  "source": "principles-ocp-trigger",
+  "title": "违反开闭原则的信号与解法",
+  "statement": "每新增一种支付方式，都要回去改已有 PaymentProcessor 里的 if/elif。",
+  "question": "通常怎么修？",
+  "point": "变化点变成多态",
+  "options": [
+   "每种支付方式实现同一接口，新增只加类并注册",
+   "把 if/elif 换成 match，写法更整齐",
+   "把所有分支提取到一个新的工具函数里",
+   "给每个分支补单元测试，降低回归风险"
+  ],
+  "correct": 0,
+  "why": "把会变的那一步变成多态调用点；换写法或搬位置，每加一种类型仍要编辑既有分支。",
+  "topic": "lld::principles-ocp-trigger"
+ },
+ {
+  "source": "principles-lsp-signals",
+  "title": "识别子类违反里氏替换",
+  "statement": "ReadOnlyCache 继承 Cache，却悄悄让 refresh() 不生效，而调用方期望拿到最新值。",
+  "question": "这违反了哪条原则，问题出在哪里？",
+  "point": "子类须满足调用方预期",
+  "options": [
+   "里氏替换，子类没满足调用方对基类的预期",
+   "开闭原则，子类修改了基类的代码",
+   "单一职责，缓存同时负责读取和刷新",
+   "接口隔离，子类实现了用不到的方法"
+  ],
+  "correct": 0,
+  "why": "承诺是“传入子类实例，代码照常工作”；另一类信号是调用方得先 isinstance 判断类型。",
+  "topic": "lld::principles-lsp-signals"
+ },
+ {
+  "source": "principles-isp-trigger",
+  "title": "接口隔离的触发信号",
+  "statement": "给一个实现类写 fake 时，要为用不到的方法硬编造实现，还要做多余的 setup。",
+  "question": "这最直接说明什么，该怎么办？",
+  "point": "接口过宽就按调用方拆",
+  "options": [
+   "接口过宽，按调用方用到的子集拆分",
+   "实现类过多，应合并成一个类",
+   "接口过窄，应补充更多方法",
+   "fake 写得不对，应改用真实依赖"
+  ],
+  "correct": 0,
+  "why": "症状还包括每个调用方只用接口的一部分，或接口名里塞了不相关概念，如 ReadWriteLock。",
+  "topic": "lld::principles-isp-trigger"
+ },
+ {
+  "source": "principles-dip-trigger",
+  "title": "需要依赖倒置的信号",
+  "statement": "给 OrderService 写测试，必须起真实数据库连接、真的调外部 API。",
+  "question": "应该怎么改？",
+  "point": "依赖自己定义的抽象",
+  "options": [
+   "让它依赖自己定义的抽象，实现去实现它",
+   "把测试挪到集成环境，代码保持不变",
+   "在服务里 import 数据库客户端并加缓存",
+   "把客户端改成全局单例，测试时替换"
+  ],
+  "correct": 0,
+  "why": "高层直接 import 低层，低层改动会沿 import 链传播；倒转后依赖都指向高层定义的抽象。",
+  "topic": "lld::principles-dip-trigger"
+ }
+]

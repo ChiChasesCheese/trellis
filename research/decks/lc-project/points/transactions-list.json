@@ -1,0 +1,518 @@
+[
+ {
+  "kp": "transactions-list.read-story",
+  "title": "题目背景：交易历史视图，补一个类",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-readme-api",
+  "title": "README 一：接口与记录（models.py）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-readme-rules",
+  "title": "README 二：要求 1–3，构造、筛选、展示项",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-readme-replace",
+  "title": "README 三：要求 4–6 与输入范围",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-readme-example",
+  "title": "README 四：例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-template",
+  "title": "transactions.py：要补的空壳",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-server",
+  "title": "server.py：HTTP 适配器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-web",
+  "title": "web/：页面（读过，没运行）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-tests",
+  "title": "test_client.py：公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.read-reflection",
+  "title": "REFLECTION.essay：两道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-editable",
+  "title": "要改的是哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-records",
+  "title": "models.py 里的记录",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-example-steps",
+  "title": "README 例子三步的结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-tests-gaps",
+  "title": "公开测试没查到什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-test-client-facts",
+  "title": "test_client.py 是什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-adapter-numbers",
+  "title": "适配器接受哪些数字",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-time",
+  "title": "建议时间",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-port",
+  "title": "预览服务器端口",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-ui-buttons",
+  "title": "三个筛选按钮从哪来",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-ui-load",
+  "title": "Load updated records 做什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-stub-symptom",
+  "title": "补全前适配器的表现",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.recall-reflection",
+  "title": "REFLECTION 的两题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-transactions-list"
+  ]
+ },
+ {
+  "kp": "transactions-list.snapshot-shape",
+  "title": "filters 恰好三项，顺序 all、credit、debit",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "transactions-list.default-all",
+  "title": "构造后默认选 all，第一次快照就完整",
+  "kind": "rule",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.one-active",
+  "title": "恰好一项 active，且与 activeFilter 同名",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "transactions-list.active-real-bool",
+  "title": "active 是真布尔，不是 0/1",
+  "kind": "pitfall",
+  "leaves": [
+   "api.returns",
+   "data.primitive-obsession"
+  ]
+ },
+ {
+  "kp": "transactions-list.filter-by-txntype",
+  "title": "credit、debit 只比 txnType，all 不过滤",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "transactions-list.all-is-special",
+  "title": "all 是特例：visible_under 用 or",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.state-machines",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.repeat-select",
+  "title": "重复选择同一筛选是赋值，不是切换",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.empty-match-stays",
+  "title": "没有匹配时筛选仍生效，items 为空",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "transactions-list.empty-list-valid",
+  "title": "初始或替换的列表可以为空",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "transactions-list.input-order-kept",
+  "title": "展示项顺序就是输入顺序：不排序不分组",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "transactions-list.item-fields",
+  "title": "展示项五个字段各自的来源",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.primitive-obsession"
+  ]
+ },
+ {
+  "kp": "transactions-list.item-id-is-txn-id",
+  "title": "展示项 id 取交易的 id，不是 location.id",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "data.primitive-obsession"
+  ]
+ },
+ {
+  "kp": "transactions-list.display-verbatim",
+  "title": "金额与日期是展示文本，原样搬运",
+  "kind": "rule",
+  "leaves": [
+   "lcproject.lcp-transactions-list",
+   "api.specs",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "transactions-list.replace-wholesale",
+  "title": "换列表是整体替换：不追加、不合并",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.replace-keeps-filter",
+  "title": "换列表保留筛选并立刻作用在新列表上",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "transactions-list.input-limits",
+  "title": "输入范围：条数、id 唯一、可负、适配器先校验",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.no-mutate-inputs",
+  "title": "不改传入的列表、交易与地点",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.ref-saved-empties",
+  "title": "模板 __init__ 保存调用方的列表：清空即空",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "transactions-list.shallow-leaks-nested",
+  "title": "浅拷贝：容器独立，嵌套的交易与地点仍共享",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "transactions-list.deepcopy-vs-row",
+  "title": "进口读成冻结行，而不是 deepcopy",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "transactions-list.state-two-fields",
+  "title": "内部状态只有两个字段：筛选名与冻结行元组",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.state-machines",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "transactions-list.filter-list-separate",
+  "title": "筛选与列表各写各的：保留是结构保证",
+  "kind": "decision",
+  "leaves": [
+   "structure.state-machines",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "transactions-list.snapshot-edits-isolated",
+  "title": "调用方改取到的快照，视图不受影响",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "transactions-list.snapshot-fresh",
+  "title": "快照每次现造，不缓存",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "transactions-list.old-snapshot-stable",
+  "title": "旧快照在之后的选择与替换后保持原样",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "transactions-list.instances-independent",
+  "title": "实例互不影响：没有类级或模块级可变状态",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "transactions-list.mutable-snapshot-choice",
+  "title": "快照可变不可变都合格：本实现选可变 dataclass",
+  "kind": "decision",
+  "leaves": [
+   "api.returns",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "transactions-list.no-strategy-class",
+  "title": "筛选用元组常量加一行判断，不建策略类",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.unknown-filter",
+  "title": "未知筛选名合同不要求处理，要拒绝加一行",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.filter-name-shadow",
+  "title": "参数名 filter 遮住内置 filter",
+  "kind": "pitfall",
+  "leaves": [
+   "lcproject.lcp-transactions-list",
+   "fluency.functions",
+   "fluency.style"
+  ]
+ },
+ {
+  "kp": "transactions-list.concurrency-out",
+  "title": "并发不在合同内：要加，筛选与行合成冻结状态",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "oop.values",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "transactions-list.test-isolation-order",
+  "title": "隔离测试：先拍期望，再破坏，再整份比较",
+  "kind": "test",
+  "leaves": [
+   "testing.test-first",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "transactions-list.test-fails-on-bad-impls",
+  "title": "隔离测试必须在保存引用与浅拷贝上变红",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "transactions-list.test-client-attacks",
+  "title": "公开客户端每步的三个方向的破坏",
+  "kind": "test",
+  "leaves": [
+   "testing.test-first",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "transactions-list.test-shuffled-ids",
+  "title": "示例三步逐字写成测试，id 用乱序",
+  "kind": "test",
+  "leaves": [
+   "testing.test-first",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "transactions-list.agent-thinking-order",
+  "title": "指挥智能体的顺序：断言清单、数据形状、一次一个测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "transactions-list.agent-common-errors",
+  "title": "智能体常犯的错：存引用、浅拷贝、返回内部列表、重置筛选",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ }
+]

@@ -1,0 +1,906 @@
+[
+ {
+  "source": "errors-bug-vs-failure-invariant-raise",
+  "title": "分摊后和不等于总额",
+  "statement": "按权重分摊一笔钱，入口已拦掉负总额和非正权重；算完发现各份之和不等于总额。服务可能以 python -O 运行。",
+  "question": "这个检查失败时，该怎么处理？",
+  "point": "守恒破坏显式 raise",
+  "options": [
+   "显式 raise RuntimeError",
+   "返回「分摊失败」错误码给调用方",
+   "写成 assert，失败时让程序崩",
+   "抛 ValueError，当作调用方的错"
+  ],
+  "correct": 0,
+  "why": "入口都拦过还对不上就是算法的缺陷；assert 在 -O 下消失，错账会悄悄入库。",
+  "topic": "lld::errors-bug-vs-failure-invariant-raise"
+ },
+ {
+  "source": "errors-bug-vs-failure-who-is-at-fault",
+  "title": "审核器超时怎么办",
+  "statement": "内容审核服务调用远程审核器检查评论，调用超时，没有返回结论。",
+  "question": "这条评论该怎么处理？",
+  "point": "依赖不可用是 503",
+  "options": [
+   "503，评论和违规数都不改，稍后重试",
+   "422 拒绝，并给该用户记上一次违规处罚",
+   "当作通过，评论照常发布出去，用户无感",
+   "500，按我们自己的缺陷记录上报"
+  ],
+  "correct": 0,
+  "why": "依赖出错不是用户的错：当违规会误封好人，当通过则宕机期间等于没有审核。",
+  "topic": "lld::errors-bug-vs-failure-who-is-at-fault"
+ },
+ {
+  "source": "errors-bug-vs-failure-batch-scope",
+  "title": "批量里坏记录的收法",
+  "statement": "一千条记录逐条解析，第 7 条格式有问题；另有一条因代码改坏而抛 TypeError。",
+  "question": "批量处理该怎么对待这两类异常？",
+  "point": "只收预期的失败",
+  "options": [
+   "只收 ValueError，其他异常上抛",
+   "所有异常都记进该条，批量一定跑完",
+   "第 7 条出错就整批失败，不返回结果",
+   "第 7 条直接跳过，结果里不留它"
+  ],
+  "correct": 0,
+  "why": "预期失败收进该条结果，缺陷一旦被收下，监控只看到无效率飙高，没人知道代码改坏了。",
+  "topic": "lld::errors-bug-vs-failure-batch-scope"
+ },
+ {
+  "source": "errors-boundary-type-before-range",
+  "title": "None 进了范围校验",
+  "statement": "校验写成 if limit < 1 or limit > 50: raise BadInput；请求里 limit 传了 None。",
+  "question": "会得到什么结果，修正后各检查按什么顺序？",
+  "point": "先类型再范围",
+  "options": [
+   "TypeError 变 500；类型先于范围",
+   "BadInput 变 400；类型先于范围",
+   "TypeError 变 500；范围先于类型"
+  ],
+  "correct": 0,
+  "why": "None < 1 抛 TypeError，漏到上层成 500；后面的检查默认前面成立，类型必须先查。",
+  "topic": "lld::errors-boundary-type-before-range"
+ },
+ {
+  "source": "errors-boundary-validate-before-mutate",
+  "title": "校验放在哪一步",
+  "statement": "add(body) 要校验 body、拿锁、分配 ID、写入列表；ID 要保持连续，非法输入不能留下痕迹。",
+  "question": "校验放在哪一步？",
+  "point": "校验在改状态之前",
+  "options": [
+   "最先，拿锁和分配 ID 之前",
+   "分配 ID 之后、写入之前",
+   "写入之后，失败时再删掉这一行"
+  ],
+  "correct": 0,
+  "why": "先分配再校验，失败的请求会烧掉一个 ID；校验不碰共享数据，放锁外还能缩短持锁时间。",
+  "topic": "lld::errors-boundary-validate-before-mutate"
+ },
+ {
+  "source": "errors-boundary-assert-vs-raise",
+  "title": "校验用 assert 还是 raise",
+  "statement": "服务既要校验调用方传来的 age，又要保证内部 top(stack) 的栈非空。",
+  "question": "这两处各用什么？",
+  "point": "输入用 raise",
+  "options": [
+   "age 用 raise，栈非空用 assert",
+   "age 用 assert，栈非空用 raise",
+   "两处都用 assert，调用方传错就让它崩"
+  ],
+  "correct": 0,
+  "why": "-O 会删掉所有 assert，用它校验输入等于放行非法数据；内部契约被破坏才是我们的 bug。",
+  "topic": "lld::errors-boundary-assert-vs-raise"
+ },
+ {
+  "source": "errors-boundary-bare-str-config",
+  "title": "误传单个字符串的配置",
+  "statement": "构造函数收关键词列表并保存。调用方误传了 \"spam\"，逐个元素校验没报错；也可能传迭代器、或事后改原列表。",
+  "question": "构造函数该怎么做？",
+  "point": "先拒绝 str 再快照",
+  "options": [
+   "先拒绝 str/bytes，再 list() 快照后逐个校验",
+   "先 list() 成快照，再逐个校验每一个元素的类型",
+   "拒绝 str 和 bytes，直接迭代原对象校验"
+  ],
+  "correct": 0,
+  "why": "list(\"spam\") 是四个合法单字符，不先拒绝就放过；不快照，校验与保存的就不是同一份。",
+  "topic": "lld::errors-boundary-bare-str-config"
+ },
+ {
+  "source": "errors-boundary-check-order",
+  "title": "坏输入与不存在的用户",
+  "statement": "recommend(user, limit)：某请求里 user 不存在，limit=0 也不合法。",
+  "question": "返回什么，理由是什么？",
+  "point": "格式先于存在",
+  "options": [
+   "400；校验不依赖存储，排在查找之前",
+   "404；先确认用户存在，其余检查才有意义",
+   "400 和 404 一起返回，调用方自行取舍"
+  ],
+  "correct": 0,
+  "why": "否则同一个坏输入先报 404，改完又收到 400；合同写明的顺序就是上下排列的 if。",
+  "topic": "lld::errors-boundary-check-order"
+ },
+ {
+  "source": "errors-retry-which-errors",
+  "title": "哪些错误值得重试",
+  "question": "调用远程服务的重试包装，该怎么选重试哪些异常？",
+  "point": "只重试瞬时错误",
+  "options": [
+   "白名单：TimeoutError、ConnectionError",
+   "except OSError，所有 I/O 错误都重试",
+   "except Exception，最多重试 3 次",
+   "只要不是 ValueError 就重试"
+  ],
+  "correct": 0,
+  "why": "OSError 也含 FileNotFoundError，永久错误重试只会放大负载；白名单让新异常默认不重试。",
+  "topic": "lld::errors-retry-which-errors"
+ },
+ {
+  "source": "errors-retry-backoff-jitter",
+  "title": "固定 1 秒间隔的重试",
+  "statement": "下游刚恢复，一千个失败过的客户端都固定等 1 秒再重试。",
+  "question": "会发生什么，怎么改？",
+  "point": "指数退避加抖动",
+  "options": [
+   "同秒齐回再压垮；指数增长加随机抖动并封顶",
+   "同秒齐回再压垮；指数增长，但是不加随机抖动",
+   "同秒齐回再压垮；把固定间隔改成 10 秒"
+  ],
+  "correct": 0,
+  "why": "没有随机性，所有客户端的第 n 次重试仍在同一时刻；抖动把它们错开，封顶防等太久。",
+  "topic": "lld::errors-retry-backoff-jitter"
+ },
+ {
+  "source": "errors-retry-budget",
+  "title": "三层服务各重试三次",
+  "statement": "客户端调 A，A 调 B，B 调 C，每一跳最多 3 次调用（含首次）；C 因过载而失败。",
+  "question": "C 最坏收到多少次请求，怎么改？",
+  "point": "只在一层重试",
+  "options": [
+   "27 次；只在一层重试，其余直接上抛",
+   "9 次；三跳各自的重试次数保持不变",
+   "27 次；每一跳的重试次数都降到 2 次"
+  ],
+  "correct": 0,
+  "why": "3×3×3=27，层层相乘；每跳降到 2 次仍是 8 倍；只在最靠近调用方的一层重试才行。",
+  "topic": "lld::errors-retry-budget"
+ },
+ {
+  "source": "errors-retry-needs-idempotency",
+  "title": "扣款超时后的重发",
+  "statement": "扣款请求超时，客户端重发了同一笔；两次请求可能同时到达服务端。",
+  "question": "服务端必须怎么做？",
+  "point": "幂等键加同一事务",
+  "options": [
+   "请求号设唯一约束，登记与扣款同一事务",
+   "按请求号登记，但登记和扣款分两个事务",
+   "让客户端等足够久，确认上次失败再重发",
+   "进程内用 dict 记请求号，先查再扣"
+  ],
+  "correct": 0,
+  "why": "超时只说明没收到回复；登记与扣款分开，或先查再扣，两个并发重试仍会各扣一次。",
+  "topic": "lld::errors-retry-needs-idempotency"
+ },
+ {
+  "source": "errors-retry-failure-leaves-no-trace",
+  "title": "重置码的清除时机",
+  "statement": "重置密码要校验重置码、写入新密码、让码失效；写库可能失败，用户会重试。",
+  "question": "这几步该怎么排？",
+  "point": "成功后才消耗凭据",
+  "options": [
+   "先写密码，成功后清码；失败时码仍有效",
+   "先清码再写密码；码绝不能被用两次",
+   "先写密码，成功后清码；失败时作废码防滥用"
+  ],
+  "correct": 0,
+  "why": "先清码再写库，写库失败时码没了、密码也没改；失败要留着码，重试才看到同样的世界。",
+  "topic": "lld::errors-retry-failure-leaves-no-trace"
+ },
+ {
+  "source": "errors-retry-at-least-once",
+  "title": "崩在投递与标记之间",
+  "statement": "新片上映要通知用户：发件箱里一行 pending；要做两件事：投递给下游、把这行标记为已发。进程可能恰好崩在两步之间。",
+  "question": "两步怎么排？重启后会怎样，接收端要做什么？",
+  "point": "至少一次，接收端去重",
+  "options": [
+   "先投递再标记；会重发，接收端按（用户，电影）去重",
+   "先标记再投递；崩了不重发，接收端不必去重",
+   "先投递再标记；会重发，接收端按发送次数去重"
+  ],
+  "correct": 0,
+  "why": "先投递后标记宁可重复也不丢；反过来崩了就永久丢一条；去重键必须是业务含义。",
+  "topic": "lld::errors-retry-at-least-once"
+ },
+ {
+  "source": "errors-taxonomy-by-caller-action",
+  "title": "预约服务的异常设计",
+  "statement": "预约服务要设计自己的异常类，并把它们映射成 HTTP 状态码。",
+  "question": "怎么分类，映射放在哪里？",
+  "point": "按调用方反应分",
+  "options": [
+   "按调用方的反应分；路由层一张映射表",
+   "按抛出的模块分；路由层一张映射表",
+   "按调用方的反应分；异常类各带 status 字段"
+  ],
+  "correct": 0,
+  "why": "调用方的动作才是分类依据；领域层不认识 HTTP，换成命令行或队列时才不用动。",
+  "topic": "lld::errors-taxonomy-by-caller-action"
+ },
+ {
+  "source": "errors-taxonomy-granularity",
+  "title": "三种找不到要不要三个类",
+  "statement": "帖子不存在、评论不存在、评论属于别的帖子，调用方的处理都是回 404。",
+  "question": "异常层次怎么设计？",
+  "point": "一个分支一个子类",
+  "options": [
+   "一个 NotFound，what 字段区分三种",
+   "三个子类，各对应一种找不到的情形",
+   "一个 NotFound，三种靠解析消息文本来区分"
+  ],
+  "correct": 0,
+  "why": "没有调用方会为它们写不同的 except 就不新建类；只靠消息文本，措辞一改调用方就坏。",
+  "topic": "lld::errors-taxonomy-granularity"
+ },
+ {
+  "source": "errors-taxonomy-two-layers",
+  "title": "读不懂与政策不允许",
+  "statement": "退货政策服务一行一个请求：abc 读不懂，超过上限的数字读得懂但政策不允许；运维要分别统计这两种拒绝。",
+  "question": "异常怎么设计，先检查哪个？",
+  "point": "语法错与策略错分层",
+  "options": [
+   "两个类，先读懂格式，再按政策判断",
+   "两个类，先按政策判断，再回头看格式",
+   "一个类，靠消息文本区分两种拒绝情况"
+  ],
+  "correct": 0,
+  "why": "连请求是什么都没读懂，谈不上按政策判断；混成一个类，语法错与拒绝率两件事都看不清。",
+  "topic": "lld::errors-taxonomy-two-layers"
+ },
+ {
+  "source": "errors-taxonomy-structured-fields",
+  "title": "异常拼成一句话后被 pickle",
+  "statement": "自定义异常 __init__(self, account, short) 里调用 super().__init__(f\"{account}:{short}\")，异常在进程池里回传。",
+  "question": "回传时会出什么问题？",
+  "point": "args 要是构造参数",
+  "options": [
+   "还原时参数个数对不上，抛 TypeError",
+   "还原成功，只是 short 字段变成 None",
+   "pickle 在序列化时就拒绝这个异常"
+  ],
+  "correct": 0,
+  "why": "pickle 用 类(*args) 还原，args 只剩一句话，参数个数对不上，真正的错误被 TypeError 盖住。",
+  "topic": "lld::errors-taxonomy-structured-fields"
+ },
+ {
+  "source": "testing-pytest-tools-parametrize",
+  "title": "八组边界输入怎么测",
+  "statement": "for 循环在一个测试里逐个断言八组边界输入，其中第 2 组和第 5 组其实都错。",
+  "question": "报告会是什么样，怎么改？",
+  "point": "参数化，每行一个用例",
+  "options": [
+   "只报第 2 组；改成 parametrize",
+   "两组都报失败并带参数；原写法已够",
+   "只报第 2 组，第 5 组没跑；失败时自己拼消息"
+  ],
+  "correct": 0,
+  "why": "循环里第一个断言失败后面就不跑了；拼消息只能认出哪一行，parametrize 每行各自通过或失败。",
+  "topic": "lld::testing-pytest-tools-parametrize"
+ },
+ {
+  "source": "testing-pytest-tools-isolation",
+  "title": "用例互不影响",
+  "statement": "测试要读环境变量 REGION、写文件，还需要每个用例都全新的服务对象；用例间互不影响，测完不留痕迹。",
+  "question": "对象、环境变量、文件三处各用什么？",
+  "point": "对象环境文件分开管",
+  "options": [
+   "fixture / monkeypatch / tmp_path",
+   "fixture / 手改 os.environ / tmp_path",
+   "fixture / monkeypatch / /tmp 固定名"
+  ],
+  "correct": 0,
+  "why": "monkeypatch 结束时自动还原，手动改 os.environ 忘了还原就影响下一个测试；tmp_path 每个测试一个新目录。",
+  "topic": "lld::testing-pytest-tools-isolation"
+ },
+ {
+  "source": "testing-pytest-tools-raises-match",
+  "title": "raises 太宽，测试仍绿",
+  "statement": "测试「超长数字应报 invalid_json」写成 with pytest.raises(ValueError)；实现漏了长度检查，测试仍为绿。",
+  "question": "怎么写才抓得住？",
+  "point": "raises 要收窄",
+  "options": [
+   "match 用锚定正则，或改用专用的异常类",
+   "as info 后断言 info.type 是 ValueError",
+   "另补一条合法输入不抛异常的测试"
+  ],
+  "correct": 0,
+  "why": "漏检查时 int() 对超长数字自己抛 ValueError，类型相同；锚定的 match 或专用类才分得出来源。",
+  "topic": "lld::testing-pytest-tools-raises-match"
+ },
+ {
+  "source": "testing-pytest-tools-input-unchanged",
+  "title": "测输入没被改动",
+  "statement": "分配函数可能原地改动嵌套输入 [[3, 1], [2]] 的内层列表。测试写 before = data，调用后断言 data == before。",
+  "question": "这个测试的结果和正确写法？",
+  "point": "调用前取副本，不是别名",
+  "options": [
+   "恒为绿；调用前 deepcopy 取独立快照",
+   "会变红，能抓到原地修改；写法已够用",
+   "恒为绿；调用前用 data[:] 浅拷贝当快照"
+  ],
+  "correct": 0,
+  "why": "before 是同一对象的别名，自己比自己；浅拷贝与原列表共享内层，内层被改仍然比不出。",
+  "topic": "lld::testing-pytest-tools-input-unchanged"
+ },
+ {
+  "source": "testing-flaky-barrier-invariant",
+  "title": "并发申请 ID 的测试",
+  "statement": "测「8 个线程同时申请 ID，不重复」：线程一个个 start，先起的早已跑完，根本没有竞争。",
+  "question": "怎么写才既有竞争又稳定？",
+  "point": "同时起跑，断言不变量",
+  "options": [
+   "所有线程同时放行，断言排序后恰为 1 到 8",
+   "所有线程同时放行，断言线程 3 拿到 4",
+   "每个线程先睡一小会儿，断言排序后恰为 1 到 8"
+  ],
+  "correct": 0,
+  "why": "谁拿几号由调度决定，不能写进断言；靠睡眠错开不保证重叠，要让线程凑齐再一起放行。",
+  "topic": "lld::testing-flaky-barrier-invariant"
+ },
+ {
+  "source": "testing-flaky-lock-less-passes",
+  "title": "去掉锁测试仍通过",
+  "statement": "一个对象要把两个标志同时置为已付或未付。去掉锁之后，测试仍然常常通过。",
+  "question": "怎样让测试稳定地暴露撕裂？",
+  "point": "放大窗口再读",
+  "options": [
+   "切换间隔调到极小，读线程收集所有状态",
+   "写线程和读线程各跑一次，读完立刻断言",
+   "读线程里自己加锁，读完断言状态合法"
+  ],
+  "correct": 0,
+  "why": "切换默认约 5 毫秒，两次赋值之间被切走的概率很小；读线程自己加锁拦不住无锁的写线程。",
+  "topic": "lld::testing-flaky-lock-less-passes"
+ },
+ {
+  "source": "testing-flaky-event-not-sleep",
+  "title": "让 A 比 B 晚完成",
+  "statement": "要测任务 A 晚于 B 完成时结果顺序仍对，且顺序在任何调度下都确定。让 A 先 sleep(0.1) 偶尔变红。",
+  "question": "怎么造出确定的顺序？",
+  "point": "等谁，不赌多久",
+  "options": [
+   "A 等 Event，B 完成后 set，带超时",
+   "把 A 的 sleep 加到 1 秒，多留余量",
+   "让 B 先 start，A 后 start，不加别的同步"
+  ],
+  "correct": 0,
+  "why": "sleep 是在赌 B 在限时内先跑完，繁忙时会输；启动顺序同理；Event 让顺序由因果保证。",
+  "topic": "lld::testing-flaky-event-not-sleep"
+ },
+ {
+  "source": "testing-flaky-root-cause",
+  "title": "每十次红一次的测试",
+  "statement": "一个测试每十次红一次，同事建议给它包上 retry(3)。",
+  "question": "更合适的做法是什么？",
+  "point": "先复现再按根因修",
+  "options": [
+   "反复、单独、换顺序地复现，按根因分类再修",
+   "包上 retry(3)，红灯少了再慢慢排查",
+   "固定随机种子重跑一遍，绿了就算修好"
+  ],
+  "correct": 0,
+  "why": "重试只让红变少，真 bug 也被吞掉，套件变慢后没人再信红灯；能稳定复现就已修好一半。",
+  "topic": "lld::testing-flaky-root-cause"
+ },
+ {
+  "source": "testing-test-first-red-first",
+  "title": "改 >= 之前先做什么",
+  "statement": "bug：购买后第 30 天的退货被判过期，合同说第 30 天仍在窗口内；已定位到 >=。",
+  "question": "改代码之前先做什么，为什么？",
+  "point": "先红再改",
+  "options": [
+   "先写测试，看它在旧代码上变红，证明抓得住",
+   "先把 >= 改成 >，再补一个测试确认变绿",
+   "手工复现第 30 天的请求，改完再手工验证"
+  ],
+  "correct": 0,
+  "why": "一上来就绿说明测试没碰到缺陷；先改再补绿测试或只手工验证，没人知道它抓不抓得到这个 bug。",
+  "topic": "lld::testing-test-first-red-first"
+ },
+ {
+  "source": "testing-test-first-contract-example",
+  "title": "例子在旧代码上本来就绿",
+  "statement": "运费文档：首 500 克 400 分，之后每 100 克加 50 分，不足按 100 克算，附几组例子。逐字写成测试后，其中一个在旧代码上就是绿的。",
+  "question": "这说明什么，下一步做什么？",
+  "point": "绿了不等于没缺陷",
+  "options": [
+   "例子没碰到缺陷；回头对照合同找例子外的规则",
+   "旧代码在这条规则上没问题；转去写下一个例子",
+   "期望抄错了；按旧代码的输出改期望"
+  ],
+  "correct": 0,
+  "why": "例子只是抽样；把期望改成实现的输出，等于让代码给自己判卷。",
+  "topic": "lld::testing-test-first-contract-example"
+ },
+ {
+  "source": "testing-test-first-one-red-per-defect",
+  "title": "接手好几处缺陷的代码",
+  "statement": "接手一份有好几处缺陷的代码（解析器、规则、驱动都有问题），合同有十几条。",
+  "question": "第一步该做什么？",
+  "point": "清单先于改动",
+  "options": [
+   "读完合同列差异清单，一缺陷一红测试",
+   "从解析器读起，一边读一边改，读到哪错就改哪",
+   "把所有缺陷写进一个大测试，全绿再提交"
+  ],
+  "correct": 0,
+  "why": "一边读一边改会漏条目，也分不清哪处改动修了哪个现象；一个测试里多个断言，第一个失败后其余不再执行。",
+  "topic": "lld::testing-test-first-one-red-per-defect"
+ },
+ {
+  "source": "testing-test-first-independent-oracle",
+  "title": "税额测试的期望值来源",
+  "statement": "税额规则：金额的 5%，四舍五入，恰好一半进位。实现是 round(cents*5/100)，几个手写例子都通过。",
+  "question": "怎样让期望值不依赖实现，又能发现问题？",
+  "point": "独立参照加对拍",
+  "options": [
+   "另写只看规则的整数参照，固定种子对拍",
+   "把实现的公式换个写法当参照，固定种子对拍",
+   "把实现当前的输出存下来当期望值，固定种子对拍"
+  ],
+  "correct": 0,
+  "why": "round 对恰好一半取偶数，46.5 得 46；换个写法的同一公式会和实现犯同一个错。",
+  "topic": "lld::testing-test-first-independent-oracle"
+ },
+ {
+  "source": "testing-test-first-check-order",
+  "title": "给检查顺序写测试",
+  "statement": "合同：先校验正文，再校验用户。已有「正文为空」「用户不存在」两个测试，各只让一项出错。",
+  "question": "还要补什么，才能钉住这个顺序？",
+  "point": "测顺序要双错输入",
+  "options": [
+   "正文为空且用户不存在，断言报正文的错",
+   "正文合法且用户存在，断言返回 ok",
+   "正文为空且用户不存在，断言两个错都报"
+  ],
+  "correct": 0,
+  "why": "单错的测试看不出顺序，两种顺序的实现都通过；双错的输入只会得到排在前面的那个错。",
+  "topic": "lld::testing-test-first-check-order"
+ },
+ {
+  "source": "testing-test-first-public-tests-gap",
+  "title": "起始工程的公开测试全绿",
+  "statement": "起始工程自带的公开测试和冒烟测试全绿；合同里还有格式、顺序等规则。你改代码时有一个测试变红了。",
+  "question": "全绿能说明代码正确吗，红了怎么办？",
+  "point": "红了以合同为准",
+  "options": [
+   "不能，只覆盖主路径；红了以合同判是非",
+   "能，隐藏测试也只考主路径；红了改期望",
+   "不能；红了先把期望改成实现的输出"
+  ],
+  "correct": 0,
+  "why": "冒烟测试只证明主路径能走通，永远返回 True 的实现也过；改期望等于让代码给自己判卷。",
+  "topic": "lld::testing-test-first-public-tests-gap"
+ },
+ {
+  "source": "testing-testable-design-inject-clock",
+  "title": "测令牌的 60 秒过期",
+  "statement": "令牌 60 秒后过期，要验证第 59.9 秒有效、第 60 秒失效；类里直接调用 time.time()。",
+  "question": "测试怎么写？",
+  "point": "时钟当参数注入",
+  "options": [
+   "构造函数注入时钟，测试里改假时钟变量",
+   "time.sleep(59.9) 后断言，再睡 0.1 秒断言",
+   "换成 time.monotonic，测试仍然 sleep"
+  ],
+  "correct": 0,
+  "why": "sleep 要跑一分钟，忙时睡眠有误差，边界断言时对时错；注入后设成几，现在就是几。",
+  "topic": "lld::testing-testable-design-inject-clock"
+ },
+ {
+  "source": "testing-testable-design-time-in-context",
+  "title": "校验里写死当前年份",
+  "statement": "校验函数里用 date.today().year + 20 作有效期上限，测试里写死了年份，今年通过。",
+  "question": "怎么改，测试怎么证明注入生效？",
+  "point": "非默认值证明注入",
+  "options": [
+   "today 作参数传入；测试传非真实年份的日期",
+   "today 作参数传入；测试只用默认的真实年份",
+   "年份写进测试常量；每年元旦手动更新它"
+  ],
+  "correct": 0,
+  "why": "默认值恰好等于真实年份时，写死年份的实现也能通过；传不同的年份才证明被用到了。",
+  "topic": "lld::testing-testable-design-time-in-context"
+ },
+ {
+  "source": "testing-testable-design-pure-core",
+  "title": "难测的限流器怎么拆",
+  "statement": "限流器要「每个窗口内最多放行 N 个」，判断逻辑和线程、锁、时钟写在一个类里，边界很难测。",
+  "question": "怎么拆？",
+  "point": "纯逻辑核心加薄外壳",
+  "options": [
+   "核心纯逻辑 admit(now)，锁时钟在外",
+   "核心里直接读时钟，仅把锁放到外壳去",
+   "不拆，测试里开大量线程反复地跑很多遍"
+  ],
+  "correct": 0,
+  "why": "核心只靠入参和状态，一串时间戳进、一串 True/False 出；核心还读时钟，边界就仍然难测。",
+  "topic": "lld::testing-testable-design-pure-core"
+ },
+ {
+  "source": "testing-testable-design-random-seam",
+  "title": "测随机码的撞车重试",
+  "statement": "短链接服务用随机码当短码，撞到已有码就重新生成；真实的随机码几乎不撞车。",
+  "question": "怎样稳定地测到撞车重试这条分支？",
+  "point": "随机源做成钩子",
+  "options": [
+   "生成器做成可传入的钩子，第二个值重复第一个",
+   "固定随机种子，让每次生成同一串码",
+   "不测这条分支，靠代码评审保证它正确"
+  ],
+  "correct": 0,
+  "why": "钩子让测试按预设顺序吐值，必撞；固定种子只让整串码可复现，相邻两码仍不同，撞不到。",
+  "topic": "lld::testing-testable-design-random-seam"
+ },
+ {
+  "source": "testing-testable-design-none-default",
+  "title": "空字典被换成真实环境",
+  "statement": "region(environment=None) 里写成 env = environment or os.environ；测试传入 {} 想模拟没有任何变量。",
+  "question": "测试读到了什么，怎么改？",
+  "point": "缺省判断用 is None",
+  "options": [
+   "读到真实环境；用 is None 判断缺省",
+   "读到空环境；这个写法没有问题",
+   "读到真实环境；把 os.environ 写成默认参数"
+  ],
+  "correct": 0,
+  "why": "{} 是假值，or 把它换成了 os.environ；默认参数在定义时只求值一次，不能在函数外读环境。",
+  "topic": "lld::testing-testable-design-none-default"
+ },
+ {
+  "source": "testing-testable-design-observe-state",
+  "title": "看见删除用户后的孤儿行",
+  "statement": "删除用户应同时删掉他的收藏行；查询方法对已删用户总是返回空。",
+  "question": "测试怎么看到这个泄漏？",
+  "point": "注入存储来观察",
+  "options": [
+   "构造时注入存储，测试自己持有并数行",
+   "测试直接读服务的私有属性 _entries",
+   "多写几个通过查询方法的断言"
+  ],
+  "correct": 0,
+  "why": "孤儿行被查询按用户存在过滤掉了，从外面看一切正常；私有属性一改名测试就坏。",
+  "topic": "lld::testing-testable-design-observe-state"
+ },
+ {
+  "source": "testing-doubles-fake-over-mock",
+  "title": "重命名键该用哪种替身",
+  "statement": "rename(store, old, new) 把一个键的值搬到新键；以后可能把内部调用改成批量写，行为不变。",
+  "question": "测试用什么替身？",
+  "point": "优先 fake，测结果",
+  "options": [
+   "内存字典做的 fake，断言 get(new)",
+   "Mock，断言 put 以 (new, 值) 调了一次",
+   "只返回预设值的 stub，断言没抛错"
+  ],
+  "correct": 0,
+  "why": "改成批量写后行为没变，断言调用的 mock 测试会全红；fake 真能存取，断言结果不受影响。",
+  "topic": "lld::testing-doubles-fake-over-mock"
+ },
+ {
+  "source": "testing-doubles-recording-spy",
+  "title": "数出实际发了几条查询",
+  "statement": "报表接口要求查询次数不随行数增长，防 N+1；用真实的 sqlite，不 mock 数据库。",
+  "question": "怎么数查询、怎么断言？",
+  "point": "记录器加比较两种规模",
+  "options": [
+   "trace 回调记语句，3 行和 300 行比条数",
+   "只跑 3 行，断言条数不超过写死的 4",
+   "统计 SQL 总耗时，断言小于 10 毫秒"
+  ],
+  "correct": 0,
+  "why": "随行数增长的才是 N+1，要比两种规模；只在 3 行上卡 4，N+1 的 3 条也过。",
+  "topic": "lld::testing-doubles-recording-spy"
+ },
+ {
+  "source": "testing-doubles-fault-injection",
+  "title": "测批量写入的回滚",
+  "statement": "批量写入要「全写或全不写」；真实的存储很难在第三次写入时恰好失败。",
+  "question": "怎么验证失败时的回滚？",
+  "point": "故障注入，逐点试",
+  "options": [
+   "替身在指定处抛 OSError，逐处试，断言存储为空",
+   "只在中间一项注入失败，断言存储为空",
+   "替身在指定处抛 OSError，断言 delete 调了三次"
+  ],
+  "correct": 0,
+  "why": "每个失败位置都要回滚干净，只测中间会漏掉首尾；断言最终状态，不断言调用了几次。",
+  "topic": "lld::testing-doubles-fault-injection"
+ },
+ {
+  "source": "testing-doubles-force-collision",
+  "title": "测桶内逐字节确认",
+  "statement": "去重程序先按哈希分桶，再在桶内逐字节确认；真实数据几乎碰不到哈希碰撞。",
+  "question": "这段确认代码怎么测？",
+  "point": "注入常量哈希人造碰撞",
+  "options": [
+   "摘要函数做参数，传常量函数让内容同桶",
+   "自己写一个哈希，再去找一对碰撞内容",
+   "只测内容全不同的输入，确认分成不同组"
+  ],
+  "correct": 0,
+  "why": "常量函数让所有内容落进同一个桶，确认步骤才被走到；去掉它，这个测试会变红。",
+  "topic": "lld::testing-doubles-force-collision"
+ },
+ {
+  "source": "parsing-io-formats-csv-quoting",
+  "title": "备注里有逗号和换行",
+  "statement": "导出的 CSV 里有备注 \"hello, world\" 和跨两行的备注，line.split(\",\") 解析出错。",
+  "question": "怎么读，打开文件要注意什么？",
+  "point": "csv 加 newline",
+  "options": [
+   "csv 模块读，open 时加 newline=\"\"",
+   "csv 模块读，open 时用默认 newline",
+   "逐行读，再用正则切掉引号内的逗号"
+  ],
+  "correct": 0,
+  "why": "跨行字段要 csv.reader 从整个文件对象读；不加 newline=\"\"，文本层会改写引号里的换行。",
+  "topic": "lld::parsing-io-formats-csv-quoting"
+ },
+ {
+  "source": "parsing-io-formats-json-strict",
+  "title": "严格 JSON 子集的校验",
+  "statement": "接口要求请求体是只含整数、布尔、字符串的扁平 JSON 对象，不许重复键。",
+  "question": "json.loads 之后怎么保证合规？",
+  "point": "库管词法，规则自补",
+  "options": [
+   "用库解析，钩子拒重复键和小数，再查类型",
+   "直接 json.loads，它已拒绝重复键和嵌套",
+   "手写一个解析器，完全不用 json 库"
+  ],
+  "correct": 0,
+  "why": "json 接受重复键、NaN、小数和嵌套；词法交给库更不易出洞，子集规则要自己补。",
+  "topic": "lld::parsing-io-formats-json-strict"
+ },
+ {
+  "source": "parsing-io-formats-split-limit",
+  "title": "自由文本备注里的逗号",
+  "statement": "付款记录是 付款号, 金额, 备注；备注是自由文本，可能含逗号或缺失，没有引号规则。",
+  "question": "怎么拆？",
+  "point": "限定拆分次数",
+  "options": [
+   "最多切两刀，缺备注当空备注",
+   "逐字段全切开，要求恰好三段",
+   "当 CSV 用 csv 模块逐行读"
+  ],
+  "correct": 0,
+  "why": "最后一段保留所有逗号；全切开会把备注切碎，缺备注又被拒；没有引号规则，csv 模块也切不对。",
+  "topic": "lld::parsing-io-formats-split-limit"
+ },
+ {
+  "source": "parsing-io-formats-decimal-money",
+  "title": "JSON 金额不丢精度",
+  "statement": "JSON 里 {\"amount\": 0.10, \"tip\": 0.20}，默认 json.loads 累加得 0.30000000000000004。",
+  "question": "怎么读才不丢精度？",
+  "point": "小数读成 Decimal",
+  "options": [
+   "用 parse_float=Decimal 读小数",
+   "先读成 float，再用 Decimal(x) 转换",
+   "用 parse_int=Decimal 读数字"
+  ],
+  "correct": 0,
+  "why": "parse_float 用小数原文构造 Decimal；Decimal(float) 带着二进制误差，parse_int 管不到小数。",
+  "topic": "lld::parsing-io-formats-decimal-money"
+ },
+ {
+  "source": "parsing-io-diagnostics-stdout-results",
+  "title": "print 调试让下游崩了",
+  "statement": "命令行工具读一行写一行，下游管道逐行解析 stdout；开发时在中间 print(\"bad row 3\")，下游崩了。",
+  "question": "诊断信息该写到哪里？",
+  "point": "诊断走 stderr",
+  "options": [
+   "写到 stderr，如 logging 默认处理器",
+   "写到 stdout 的最后一行，结果之后",
+   "用 logging，但把处理器指向 stdout"
+  ],
+  "correct": 0,
+  "why": "stdout 会被管道读，诊断混进去就成了一条垃圾结果；logging 默认写 stderr，指向 stdout 等于没改。",
+  "topic": "lld::parsing-io-diagnostics-stdout-results"
+ },
+ {
+  "source": "parsing-io-diagnostics-library-logging",
+  "title": "库里怎么打日志",
+  "statement": "你写一个会被别人引用的库，要在里面记日志。",
+  "question": "怎么写才对？",
+  "point": "库只发日志不配置",
+  "options": [
+   "%s 参数延迟格式化，不调 basicConfig",
+   "f-string 先拼好消息，不调 basicConfig",
+   "%s 参数延迟格式化，入口调 basicConfig"
+  ],
+  "correct": 0,
+  "why": "f-string 在级别不够时仍先格式化；库里调 basicConfig 会抢走应用的配置。",
+  "topic": "lld::parsing-io-diagnostics-library-logging"
+ },
+ {
+  "source": "parsing-io-diagnostics-no-secrets",
+  "title": "日志里出现了密码",
+  "statement": "logger.info(\"login %s\", request)，request 是含用户名和密码的 dataclass，日志里出现了密码。",
+  "question": "怎么既保留诊断价值又不泄露？",
+  "point": "敏感字段排出 repr",
+  "options": [
+   "密码 field(repr=False)，留痕只留尾号",
+   "把 %s 改成 %r，让对象按 repr 输出",
+   "这条日志只在开发环境开，生产里关掉"
+  ],
+  "correct": 0,
+  "why": "dataclass 的 repr 含全部字段，%s、%r 都会展开；关掉日志又丢了诊断，所以要排除字段。",
+  "topic": "lld::parsing-io-diagnostics-no-secrets"
+ },
+ {
+  "source": "parsing-io-diagnostics-visible-fallback",
+  "title": "让兜底看得见",
+  "statement": "推荐器依次试几级规则，都没命中就退回热门列表，仍要保证永远有结果；某级规则的数据坏了没人发现。",
+  "question": "怎样让兜底看得见？",
+  "point": "结果带来源，按来源计数",
+  "options": [
+   "结果带上命中的来源，按来源计数看兜底率",
+   "每次兜底都打一行 WARNING 日志",
+   "上线前测试里断言每级规则都能命中"
+  ],
+  "correct": 0,
+  "why": "兜底率突然升高多半是某条规则坏了；每次 WARNING 会淹没日志；上线前的测试看不到线上数据变坏。",
+  "topic": "lld::parsing-io-diagnostics-visible-fallback"
+ },
+ {
+  "source": "parsing-io-regex-fullmatch",
+  "title": "货币码校验放过了换行",
+  "statement": "校验货币码用 re.match(r\"[A-Z]{3}$\", s)，传入 \"USD\\n\" 竟通过了。",
+  "question": "为什么，该怎么写？",
+  "point": "整串校验用 fullmatch",
+  "options": [
+   "$ 也匹配结尾换行之前；改用 re.fullmatch",
+   "match 不要求到结尾；给模式加 ^ 就够",
+   "match 把 \\n 当空白忽略；先 strip()"
+  ],
+  "correct": 0,
+  "why": "$ 匹配结尾，也匹配结尾换行符之前；fullmatch 要求整串被吃完，多出的换行被拒绝。",
+  "topic": "lld::parsing-io-regex-fullmatch"
+ },
+ {
+  "source": "parsing-io-regex-unicode-digits",
+  "title": "订单号里混进了别国数字",
+  "statement": "订单号只允许十进制数字，校验 re.fullmatch(r\"\\d+\", s)，\"٣４\"（阿拉伯-印度数字加全角数字）通过了。",
+  "question": "为什么通过，该怎么写？",
+  "point": "\\d 要换成 [0-9]",
+  "options": [
+   "\\d 含所有 Unicode 数字；改用 [0-9]",
+   "\\d 含所有 Unicode 数字；改用 \\w 加长度限制",
+   "\\d 含所有 Unicode 数字；先 int(s) 转换成功再放行"
+  ],
+  "correct": 0,
+  "why": "int(\"٣４\") 能得到 34，转换成功不能挡住它；\\w 更宽，连中文字母都收。",
+  "topic": "lld::parsing-io-regex-unicode-digits"
+ },
+ {
+  "source": "parsing-io-regex-grammar-before-float",
+  "title": "汇率字段直接 float()",
+  "statement": "汇率字段只允许 1、1.、.5、+2.5e-1 这类写法，直接 float(s) 解析。",
+  "question": "float 会放过什么，怎么排顺序？",
+  "point": "先正则卡语法再转换",
+  "options": [
+   "比语法宽（1_0、nan）；先 fullmatch 再 float",
+   "比语法宽；转换后 try/except ValueError 兜住",
+   "比语法宽；先 float，再用 isfinite 和范围检查"
+  ],
+  "correct": 0,
+  "why": "1_0 得 10.0，nan 也合法，float 不抛错；isfinite 只挡 nan 和 inf，挡不住 1_0；应先卡语法。",
+  "topic": "lld::parsing-io-regex-grammar-before-float"
+ },
+ {
+  "source": "parsing-io-regex-backtracking",
+  "title": "正则每多一个 a 耗时翻倍",
+  "statement": "校验正则 (a+)+$ 在输入 \"aaaa…ab\" 上，每多一个 a 耗时翻一倍，几十个字符就卡死服务。",
+  "question": "原因和改法是什么？",
+  "point": "嵌套量词指数回溯",
+  "options": [
+   "嵌套量词有指数种切分且都失败；改成 a+$",
+   "贪婪匹配一次吃光再失败；改成 (a+?)+$",
+   "末尾的 b 让 $ 反复检查；把 $ 换成 \\Z"
+  ],
+  "correct": 0,
+  "why": "(a+)+ 把 n 个 a 切成 2^(n-1) 种，末尾 b 让每种都失败；非贪婪仍嵌套，一样指数。",
+  "topic": "lld::parsing-io-regex-backtracking"
+ },
+ {
+  "source": "parsing-io-regex-marker-scan",
+  "title": "在备注里找带标记的发票号",
+  "statement": "付款备注里找 paying for: 或 paying off: 后面的发票号：不分大小写，İ 和 ı 也当 i，号取到下一个逗号。",
+  "question": "怎么写？",
+  "point": "原串匹配，用 [^,]*",
+  "options": [
+   "原串上 re.IGNORECASE，用 [^,]* 取号",
+   "先 memo.lower() 再找，用 [^,]* 取号",
+   "原串上 re.IGNORECASE，用 .* 取号"
+  ],
+  "correct": 0,
+  "why": "\"İ\".lower() 变成两个字符，位置对不上原串；.* 贪婪，会越过逗号吃掉后面的话。",
+  "topic": "lld::parsing-io-regex-marker-scan"
+ },
+ {
+  "source": "parsing-io-regex-shape-vs-meaning",
+  "title": "校验真实存在的日期",
+  "statement": "到期日必须是真实存在的 YYYY-MM-DD，要拒绝 2023-02-30，也要拒绝 20230115。",
+  "question": "怎么校验？",
+  "point": "正则卡形状，再解析",
+  "options": [
+   "正则卡定宽形状，再 date.fromisoformat",
+   "只用 fromisoformat，它只认 YYYY-MM-DD",
+   "只用正则，月日范围收紧到 01-12、01-31"
+  ],
+  "correct": 0,
+  "why": "fromisoformat 也接受 20230115 这类写法，所以先卡形状；02-30 形状合法，正则管不了日历。",
+  "topic": "lld::parsing-io-regex-shape-vs-meaning"
+ },
+ {
+  "source": "parsing-io-streams-generator-pipeline",
+  "title": "统计 20 GB 日志的出错行数",
+  "statement": "统计 20 GB 访问日志的出错行数，写成 len([l for l in f.readlines() if \"ERROR\" in l])，内存撑爆。",
+  "question": "哪里撑爆，怎么改？",
+  "point": "逐行迭代，不建列表",
+  "options": [
+   "readlines 整个装入；改逐行迭代加累加",
+   "只有列表推导有问题；改成生成器表达式",
+   "readlines 整个装入；改 read() 后 split 数"
+  ],
+  "correct": 0,
+  "why": "readlines 和 read 都先把整个文件装进内存；换成逐行迭代，内存只留一行。",
+  "topic": "lld::parsing-io-streams-generator-pipeline"
+ },
+ {
+  "source": "parsing-io-streams-chunked-hash",
+  "title": "给大文件算 SHA-256",
+  "statement": "给几个 GB 的文件算 SHA-256，不想一次读进内存；块大小可能选 64 KB，也可能选 1 MB。",
+  "question": "怎么读，不同块大小摘要会变吗？",
+  "point": "逐块 update，摘要不变",
+  "options": [
+   "以 rb 读，逐块 update；摘要与分块无关",
+   "以 rb 读，逐块 update；摘要随块大小而变",
+   "以文本模式读，逐块 update；摘要与分块无关"
+  ],
+  "correct": 0,
+  "why": "update 可调用任意多次，结果等于对全部字节一次计算；文本模式会做换行和编码转换。",
+  "topic": "lld::parsing-io-streams-chunked-hash"
+ },
+ {
+  "source": "parsing-io-streams-bad-line",
+  "title": "坏行、空行和非法字节",
+  "statement": "命令行工具每行读一个 JSON 请求、每行输出一个结果；第 3 行格式坏，另有一行为空，一行含非法字节。",
+  "question": "怎么设计，才能让坏行不影响其他行？",
+  "point": "每行独立，每行必有输出",
+  "options": [
+   "按行读字节，逐行解码解析，坏行和空行各出一行错误",
+   "空行直接跳过，坏行输出一行错误",
+   "整个流用 UTF-8 严格解码，坏字节处停止"
+  ],
+  "correct": 0,
+  "why": "空行也是一个请求，跳过会让第 n 行输出对应第 n+1 行输入；整流严格解码，一个坏字节让后面都读不出。",
+  "topic": "lld::parsing-io-streams-bad-line"
+ },
+ {
+  "source": "parsing-io-streams-bounded-state",
+  "title": "永不结束的采样流",
+  "statement": "采样流永不结束，依次到来 5、1、1、1、2；要实时输出每步「最近 3 个值的最大值」。",
+  "question": "流式处理器该保留什么状态？",
+  "point": "只留下一步需要的",
+  "options": [
+   "只留最近 3 个值，满了就挤掉最老的",
+   "留全部历史，每次取最后 3 个再求最大",
+   "只留当前最大值，新值来了就比较更新"
+  ],
+  "correct": 0,
+  "why": "只留最大值会一直输出 5，而第 4 步应是 1：5 滑出窗口后无从得知次大的值。",
+  "topic": "lld::parsing-io-streams-bounded-state"
+ }
+]

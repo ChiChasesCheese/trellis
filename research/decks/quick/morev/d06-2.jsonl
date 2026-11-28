@@ -1,0 +1,20 @@
+{"kp": "foodrev.milestone-payout-ledger", "verdict": "ok"}
+{"kp": "foodrev.one-vote-upsert-delta", "verdict": "ok"}
+{"kp": "contention.choose-tool-order", "verdict": "ok"}
+{"kp": "contention.dont-overcomplicate", "verdict": "ok"}
+{"kp": "tsdb.retention", "verdict": "ok"}
+{"kp": "topk.massive-data", "verdict": "ok"}
+{"kp": "metrics.series-churn", "verdict": "fix", "more": "另一招是别把易变标识（Pod 名、实例 ID）放进标签，改用服务名、部署组这类稳定标签，实例信息留给日志或链路。", "note": "'更根本' was the extender's judgement; source lists it as one of four measures"}
+{"kp": "metrics.catchup-lag", "verdict": "ok"}
+{"kp": "metrics.freshness-open-bucket", "verdict": "fix", "more": "约 1 分钟 = 桶长 10 秒 + 等迟到点的宽限 60 秒 + 处理时间，桶关闭后才落库。", "note": "'watermark' is not in the input; replaced with the source's 10 s bucket + 60 s grace + processing"}
+{"kp": "agent.multi-agent", "verdict": "ok"}
+{"kp": "rdbms.page-split", "verdict": "ok"}
+{"kp": "bd.when-probabilistic", "verdict": "fix", "more": "数字对照：数亿用户的 set 要几十 GB，单机放不下；Redis 的 HyperLogLog 一个键最多约 12 KB，误差约 1%。", "note": "half the line repeated the why (measure first, tolerate error); replaced with the source's anchoring numbers"}
+{"kp": "bd.hll", "verdict": "ok"}
+{"kp": "cap.nfr-first-question", "verdict": "ok"}
+{"kp": "cache.fill-race", "verdict": "fix", "more": "删缓存还要想清楚涉及哪几层（应用缓存、CDN），以及删除请求失败怎么办，靠 TTL 兜底。", "note": "browser cache cannot be deleted by the server (a senior would dispute); dropped it, added TTL fallback from source"}
+{"kp": "ecom.buy-box-event-recompute", "verdict": "ok"}
+{"kp": "ecom.cart-merge-once", "verdict": "fix", "more": "只在登录时合并一次：此后只有登录车一个写者，不必处理两个车持续同步的并发冲突和删除传播。", "note": "storage tiering is a side topic of the merge-rule card; replaced with why merge only once (single writer)"}
+{"kp": "ms.when-workflow", "verdict": "ok"}
+{"kp": "mr.three-region-quorum", "verdict": "ok"}
+{"kp": "prox.rtree", "verdict": "ok"}

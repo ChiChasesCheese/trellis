@@ -3,8 +3,10 @@
 The only thing that leaves the machine of what Anki knows. It holds per-node aggregates and per-day review counts,
 never a card id with a time, never a timestamp finer than a day. The Traces it is computed from stay local.
 
-Reach counts a card as studied when its own Anki card has been reviewed, or when the test question built on it has:
-a test question's back is the card itself (CONTEXT.md, "Reach").
+Reach counts a card as studied when its own Anki card has been reviewed, or when a derived note built on it has:
+a test question's back is the card itself (CONTEXT.md, "Reach"). A derived note (a test question, a quick card, a
+recognition question, an LC Project quick card) carries one tag `from::<card id>` per vault card it is built on; the
+older LLD and AI test notes are also found by the sha1 rule below.
 """
 
 from __future__ import annotations
@@ -24,12 +26,15 @@ SCHEMA = "trellis.snapshot/1"
 SNAPSHOTS_DIRNAME = "snapshots"
 
 # The test sets (scripts/card_tests.py SETS): a question per source card, tagged `<tag>::id::<tag>-<sha1[:10]>` with
-# the sha1 of the source card's id. scripts/daily_quiz.py's `recog` set is not here: its question id hashes the
-# question text and not a source card id, so no rule maps it back to a card (it is listed as unmapped).
+# the sha1 of the source card's id. scripts/daily_quiz.py's `recog` set has no such id (its question id hashes the
+# question text); it, the quick deck and the LC Project quick cards are found by their `from::` tags instead.
 TEST_SETS: dict[str, dict] = {
     "lld": {"tag": "tlld"},
     "ai": {"tag": "tai"},
 }
+# Derived notes of every deck name their source cards directly: tag `from::<card id>`, one per card.
+FROM_TAG = "from::"
+FROM_SET = "from"
 
 BATCH = 500
 
@@ -54,29 +59,33 @@ def level(studied: int | None, cards: int) -> int | None:
     return 1
 
 
-def _traces(call: Callable, url: str, query: str, key_of: Callable[[list[str]], str | None],
+def from_ids(tags: list[str]) -> list[str]:
+    """The vault card ids a derived note is built on."""
+    return [t[len(FROM_TAG):] for t in tags if t.startswith(FROM_TAG) and len(t) > len(FROM_TAG)]
+
+
+def _traces(call: Callable, url: str, query: str, key_of: Callable[[list[str]], str | list[str] | None],
             due_cards: set[int] | None = None) -> tuple[dict[str, Trace], set[str]]:
     """(Trace per key, keys with a card due) for the notes a query finds; a note's cards fold into one, as
     `anki.pull` does. `due_cards` are the Anki card ids that are due today or overdue."""
     note_ids = call("findNotes", url, query=query)
-    owners: dict[int, str] = {}
+    owners: dict[int, list[str]] = {}
     for i in range(0, len(note_ids), BATCH):
         for note in call("notesInfo", url, notes=note_ids[i:i + BATCH]):
             key = key_of(note.get("tags") or [])
-            if key is None:
+            keys = [key] if isinstance(key, str) else list(key or [])
+            if not keys:
                 continue
             for cid in note.get("cards") or []:
-                owners[cid] = key
+                owners[cid] = keys
     traces: dict[str, Trace] = {}
-    due = {owner for cid, owner in owners.items() if due_cards and cid in due_cards}
+    due = {owner for cid, keys in owners.items() if due_cards and cid in due_cards for owner in keys}
     ids = list(owners)
     for i in range(0, len(ids), BATCH):
         for row in call("cardsInfo", url, cards=ids[i:i + BATCH]):
-            owner = owners.get(row.get("cardId"))
-            if owner is None:
-                continue
-            trace = trace_from_row(owner, row)
-            traces[owner] = trace if owner not in traces else _weakest(traces[owner], trace)
+            for owner in owners.get(row.get("cardId")) or []:
+                trace = trace_from_row(owner, row)
+                traces[owner] = trace if owner not in traces else _weakest(traces[owner], trace)
     return traces, due
 
 
@@ -94,6 +103,8 @@ def read_anki(call: Callable, url: str = DEFAULT_URL) -> tuple[dict[str, Trace],
                                         lambda tags, p=prefix: next((t[len(p):] for t in tags if t.startswith(p)), None),
                                         due_cards)
         due |= {f"{name}:{q}" for q in test_due}
+    tests[FROM_SET], from_due = _traces(call, url, f"tag:{FROM_TAG}*", from_ids, due_cards)
+    due |= {f"{FROM_SET}:{c}" for c in from_due}
     raw = call("getNumCardsReviewedByDay", url)
     pairs = raw.items() if isinstance(raw, dict) else raw
     daily = {str(d): int(n) for d, n in pairs}
@@ -115,8 +126,24 @@ def card_traces(cards, own: dict[str, Trace], tests: dict[str, dict[str, Trace]]
                                      ease=t.ease, type=t.type, due=t.due)
                 break
         else:
-            if mine is not None:
+            t = tests.get(FROM_SET, {}).get(card.id)
+            if t is not None and t.reps > 0:
+                out[card.id] = Trace(card_id=card.id, reps=t.reps, lapses=t.lapses, interval=t.interval,
+                                     ease=t.ease, type=t.type, due=t.due)
+            elif mine is not None:
                 out[card.id] = mine
+    # a restructured card inherits the reviews of the cards it replaces: their own notes and the notes built on them
+    for card in cards:
+        got = out.get(card.id)
+        for old in getattr(card, "replaces", None) or []:
+            for t in (own.get(old), tests.get(FROM_SET, {}).get(old)):
+                if t is None or t.reps <= 0:
+                    continue
+                t = Trace(card_id=card.id, reps=t.reps, lapses=t.lapses, interval=t.interval, ease=t.ease,
+                          type=t.type, due=t.due, last_review=t.last_review)
+                got = t if got is None or got.reps <= 0 else _weakest(got, t)
+        if got is not None:
+            out[card.id] = got
     return out
 
 
@@ -124,7 +151,9 @@ def due_card_ids(cards, due: set[str]) -> set[str]:
     """The published cards with a due Anki card: their own, or the test question built on them."""
     out = set()
     for card in cards:
-        if card.id in due or any(f"{name}:{question_id(cfg['tag'], card.id)}" in due for name, cfg in TEST_SETS.items()):
+        ids = [card.id, *(getattr(card, "replaces", None) or [])]
+        if (any(i in due or f"{FROM_SET}:{i}" in due for i in ids)
+                or any(f"{name}:{question_id(cfg['tag'], card.id)}" in due for name, cfg in TEST_SETS.items())):
             out.add(card.id)
     return out
 

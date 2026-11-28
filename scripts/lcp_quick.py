@@ -11,7 +11,7 @@ under ten seconds, a few longer synthesis cards (those stay in the vault, tag �
 note types are the quick deck's (scripts/quick_deck.py), plus `multi` (pick every right option) and `bug` (tap the
 wrong line of a short code excerpt).
 
-Everything here is local: the cards restate LeetCode Premium workspaces. Per project, in sources/local/lc-project/quick/:
+The authored data is in git, research/decks/lc-project/ (pushed.json stays in sources/local/lc-project/quick/). Per project:
 points/<slug>.json   [{"kp": "<slug>.<point>", "title": "...", "kind": "...", "leaves": ["<lld leaf id>", ...]}]
 cards/<slug>.jsonl   one card per point, quick-deck schema, `based_on` from SOURCES
 verify/<slug>.jsonl  the verifier's verdicts (ok / fix / drop, as in the quick deck)
@@ -21,10 +21,13 @@ Agents write them following proposals/lld/LCP_QUICK_AGENT.md. In Anki a card's h
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import sys
 import tempfile
 from collections import Counter
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +36,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import quick_deck as qd  # noqa: E402
 
-HOME = ROOT / "sources/local/lc-project/quick"
+HOME = ROOT / "sources/local/lc-project/quick"   # local: pushed.json
+# points/ cards/ verify/ are in git (one source of truth); env LCP_QUICK_SRC moves them.
+SRC = Path(os.environ.get("LCP_QUICK_SRC") or ROOT / "research/decks/lc-project")
+CARD_DIR = ROOT / "vault/domains/low-level-design/cards/lcproject"
 TAG = "lcpq"
 ROOT_DECK = "低层设计（LLD）::28 LeetCode Project（实战项目）"
 SOURCES = ("readme", "overview", "template", "tests", "solution", "article", "reflection", "bank")
@@ -41,8 +47,36 @@ KINDS = ("rule", "mechanism", "pitfall", "decision", "number", "agent", "test", 
 # file: a reading card for one workspace file (题目); recall: a question on the problem itself, asked after the files (题目理解)
 
 
+@lru_cache(maxsize=None)
+def vault_cards(slug: str) -> dict[str, str]:
+    """The project's vault cards (node lcproject.lcp-<slug>) by role: contract, state, reflection. A quick card gets
+    a `from::` tag for the one that fits its point's kind best; `first` is the fallback (lowest step)."""
+    found = []
+    for f in sorted(CARD_DIR.glob(f"lcp-{slug}-*.md")):
+        head = f.read_text(encoding="utf-8").split("---")[1] if f.read_text(encoding="utf-8").startswith("---") else ""
+        node = re.search(r"^node:\s*(\S+)", head, flags=re.M)
+        step = re.search(r"^step:\s*(\d+)", head, flags=re.M)
+        if node and node.group(1) == f"lcproject.lcp-{slug}":
+            found.append((int(step.group(1)) if step else 99, f.stem))
+    found.sort()
+    ids = [i for _, i in found]
+    pick = lambda word: next((i for i in ids if word in i), "")   # noqa: E731
+    first = ids[0] if ids else ""
+    return {"first": first, "contract": pick("contract") or first, "state": pick("state") or pick("concurrent") or first,
+            "reflection": pick("reflection") or first}
+
+
+FROM_ROLE = {"rule": "contract", "number": "contract", "file": "contract", "recall": "contract", "test": "contract",
+             "mechanism": "state", "decision": "state", "pitfall": "reflection", "agent": "reflection"}
+
+
+def from_tag(slug: str, kind: str) -> list[str]:
+    card = vault_cards(slug)[FROM_ROLE.get(kind, "first")]
+    return [f"from::{card}"] if card else []
+
+
 def slugs(args: list[str]) -> list[str]:
-    return args or sorted(f.stem for f in (HOME / "points").glob("*.json") if "." not in f.stem)  # skip <slug>.read side files
+    return args or sorted(f.stem for f in (SRC / "points").glob("*.json") if "." not in f.stem)  # skip <slug>.read side files
 
 
 def titles() -> dict[str, str]:
@@ -53,12 +87,12 @@ def titles() -> dict[str, str]:
 
 
 def points(slug: str) -> list[dict]:
-    f = HOME / "points" / f"{slug}.json"
+    f = SRC / "points" / f"{slug}.json"
     return json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
 
 
 def rows(folder: str, slug: str) -> tuple[list[dict], list[str]]:
-    f = HOME / folder / f"{slug}.jsonl"
+    f = SRC / folder / f"{slug}.jsonl"
     return qd.read_rows(f) if f.exists() else ([], [])
 
 
@@ -132,7 +166,8 @@ def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str,
         deck = decks.setdefault(name, genanki.Deck(_stable_id(f"trellis:deck:{name}"), name))
         key, vals = qd.fields(c, {"topic_title": name.rsplit("::", 1)[-1], "title": c["_point"]["title"]})
         ident = f"{TAG}.{c['kp']}"
-        tags = [TAG, f"{TAG}::{slug}", "lcproject", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}"]
+        tags = [TAG, f"{TAG}::{slug}", "lcproject", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}",
+                *from_tag(slug, c["_point"].get("kind", ""))]
         deck.add_note(genanki.Note(model=models[key], fields=vals + [""] * len(note_fields()), guid=genanki.guid_for(f"trellis:{ident}"),
                                    tags=tags, due=n + 1))
         built[ident] = {"fields": dict(zip(qd.MODELS[key][1], vals)), "model": qd.MODELS[key][0], "tags": tags}
@@ -183,6 +218,11 @@ def push(args: list[str]) -> int:
         return 0
     for i in range(0, len(changes), 50):
         call("multi", actions=[{"action": "updateNoteFields", "params": {"note": c}} for c in changes[i:i + 50]])
+    for ident, b in built.items():   # the trace back to the vault (addTags only)
+        note = present.get(ident)
+        missing = [t for t in b["tags"] if t.startswith("from::") and t not in note["tags"]] if note else []
+        if missing:
+            call("addTags", notes=[note["noteId"]], tags=" ".join(missing))
     if fresh:
         package(fresh, deck_of, folder / "fresh.apkg")
         call("importPackage", path=str(folder / "fresh.apkg"))
@@ -213,7 +253,7 @@ def apply_adds(slug: str) -> str:
     adds = [v for v in rows("verify", slug)[0] if v.get("verdict") == "add"]
     pts = points(slug)
     have = {p["kp"] for p in pts}
-    cards_file = HOME / "cards" / f"{slug}.jsonl"
+    cards_file = SRC / "cards" / f"{slug}.jsonl"
     lines = [l for l in cards_file.read_text(encoding="utf-8").splitlines() if l.strip()]
     card_kps = {json.loads(l)["kp"] for l in lines}
     done = 0
@@ -229,10 +269,10 @@ def apply_adds(slug: str) -> str:
         if a["kp"] not in card_kps:
             lines.append(json.dumps({**a["card"], "kp": a["kp"]}, ensure_ascii=False))
             card_kps.add(a["kp"])
-    (HOME / "points" / f"{slug}.json").write_text(json.dumps(pts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    (SRC / "points" / f"{slug}.json").write_text(json.dumps(pts, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     cards_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
     judged = {v.get("kp") for v in rows("verify", slug)[0] if v.get("verdict") in ("ok", "fix")}
-    with (HOME / "verify" / f"{slug}.jsonl").open("a", encoding="utf-8") as f:
+    with (SRC / "verify" / f"{slug}.jsonl").open("a", encoding="utf-8") as f:
         for a in adds:
             if a["kp"] not in judged:
                 f.write(json.dumps({"kp": a["kp"], "verdict": "ok", "note": "added by the verifier"}, ensure_ascii=False) + "\n")

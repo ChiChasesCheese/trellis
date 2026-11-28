@@ -1,0 +1,594 @@
+[
+ {
+  "kp": "comments-replies.read-story",
+  "title": "题目背景：给讨论区加评论与回复",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-readme-contract",
+  "title": "README 一：校验规则与两个写方法",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-readme-semantics",
+  "title": "README 二：取评论、语义与顺序",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-readme-concurrency",
+  "title": "README 三：要求清单、并发与复杂度",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-readme-examples",
+  "title": "README 四：官方例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-template",
+  "title": "comment_service.py：要补的骨架",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-server",
+  "title": "post_store.py 与 server.py：写好的两个文件",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-tests",
+  "title": "test_client.py：冒烟测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-reflection",
+  "title": "REFLECTION.essay：三道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-comments-replies"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-editable",
+  "title": "要改的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-time",
+  "title": "建议用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-posts",
+  "title": "两个帖子",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-reply-args",
+  "title": "add_reply 的参数顺序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-routes",
+  "title": "服务器的三条业务路由",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-server-body",
+  "title": "服务器怎么处理 body",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-server-500",
+  "title": "路径里的 id 不是数字",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-skeleton",
+  "title": "骨架现状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-smoke-fail",
+  "title": "骨架上的冒烟测试",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-smoke-gaps",
+  "title": "冒烟测试没测的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-hidden",
+  "title": "隐藏测试覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-reflection-topics",
+  "title": "REFLECTION 三问",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-reflection-lock",
+  "title": "Q1 要比较的锁",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "concurrency-depth.selection"
+  ]
+ },
+ {
+  "kp": "comments-replies.recall-complexity",
+  "title": "取评论的复杂度要求",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-comments-replies",
+   "concurrency-depth.parallel-scaling"
+  ]
+ },
+ {
+  "kp": "comments-replies.two-levels",
+  "title": "回复只挂在评论下，没有回复的回复",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "comments-replies.return-shapes",
+  "title": "三个返回形状：评论有 replies，回复有 comment_id",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.http-status",
+  "title": "HTTP 状态：成功 201、文本非法 400、不存在 404",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "comments-replies.text-valid-inputs",
+  "title": "文本合法：必须是 str，strip 后非空",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "comments-replies.text-stored-raw",
+  "title": "strip 只用来判空，存的是原值",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.isinstance-before-strip",
+  "title": "先 isinstance 再 strip",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "comments-replies.text-before-post",
+  "title": "先校验文本，再查帖子",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "comments-replies.reply-sequence",
+  "title": "add_reply 的步骤：文本、帖子、评论，最后取号",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "comments-replies.not-found-cases",
+  "title": "三种 NotFound：帖子缺、评论缺、评论属别的帖子",
+  "kind": "rule",
+  "leaves": [
+   "errors.taxonomy",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "comments-replies.bool-not-id",
+  "title": "True 不是 ID",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "python.data-model"
+  ]
+ },
+ {
+  "kp": "comments-replies.ids-independent",
+  "title": "评论 ID 与回复 ID 是两条序列",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "comments-replies.ids-global",
+  "title": "ID 全站递增，不按帖子分",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "comments-replies.failed-call-no-id",
+  "title": "失败的调用不烧 ID",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "comments-replies.commit-order",
+  "title": "顺序是提交顺序，不是 created_at",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "comments-replies.created-at-seconds",
+  "title": "created_at 是 epoch 秒的浮点数",
+  "kind": "number",
+  "leaves": [
+   "api.specs",
+   "testing.testable-design"
+  ]
+ },
+ {
+  "kp": "comments-replies.fake-clock",
+  "title": "时钟注入：测试里不 sleep",
+  "kind": "mechanism",
+  "leaves": [
+   "testing.testable-design",
+   "testing.doubles"
+  ]
+ },
+ {
+  "kp": "comments-replies.empty-post",
+  "title": "没有评论的帖子返回 []",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "comments-replies.empty-fresh-list",
+  "title": "空结果也是每次新建的列表",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "comments-replies.thread-per-post",
+  "title": "每帖一个 Thread：归属由结构保证",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "comments-replies.read-cost-count",
+  "title": "一次读取新建 1 + 2n + m 个容器",
+  "kind": "number",
+  "leaves": [
+   "data.defensive-copy",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "comments-replies.frozen-reply",
+  "title": "Reply 设成 frozen：快照可共享",
+  "kind": "decision",
+  "leaves": [
+   "oop.values",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "comments-replies.or-falsy",
+  "title": "get(...) or Thread() 的陷阱",
+  "kind": "pitfall",
+  "leaves": [
+   "python.data-model",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "comments-replies.add-comment-steps",
+  "title": "add_comment 持锁后的步骤",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "comments-replies.replies-key-bug",
+  "title": "to_dict 的 replies 必须新建",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "comments-replies.reply-no-thread-bug",
+  "title": "没有 Thread 的帖子上回复",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "comments-replies.lock-compound",
+  "title": "next 原子，不等于顺序一致",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.memory-model"
+  ]
+ },
+ {
+  "kp": "comments-replies.gil-not-invariant",
+  "title": "GIL 保护的是解释器，不是你的不变量",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.memory-model",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "comments-replies.checks-outside-lock",
+  "title": "文本与帖子检查放在锁外",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "comments-replies.global-lock-enough",
+  "title": "一把全局锁够用",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "concurrency-depth.selection"
+  ]
+ },
+ {
+  "kp": "comments-replies.per-post-lock-cost",
+  "title": "每帖一把锁的代价",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "comments-replies.return-copy",
+  "title": "返回快照：内部对象不出门",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "comments-replies.internal-return-harms",
+  "title": "直接返回内部对象的后果",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "comments-replies.snapshot-in-lock",
+  "title": "快照要在锁里生成",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.memory-model",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "comments-replies.no-idgen-class",
+  "title": "不写 IdGenerator 类",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "comments-replies.barrier-test",
+  "title": "并发测试：Barrier 起跑，断言 ID 集合",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "comments-replies.reader-prefix-test",
+  "title": "读线程断言：评论 ID 是 1 开头的连续前缀",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "comments-replies.gil-test-weak",
+  "title": "没有锁的读，测试常常仍通过",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "comments-replies.order-test-both-bad",
+  "title": "测检查顺序：两个输入都要错",
+  "kind": "test",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "comments-replies.multi-instance-ids",
+  "title": "多实例：ID 交给共享存储",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.selection"
+  ]
+ },
+ {
+  "kp": "comments-replies.multi-instance-snapshot",
+  "title": "多实例：快照靠一个读事务",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.memory-model",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "comments-replies.agent-first-prompt",
+  "title": "给智能体的第一条指令",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "comments-replies.agent-check-yourself",
+  "title": "智能体交来的代码，哪几处自己核",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "comments-replies.agent-test-edit",
+  "title": "不接受把失败的测试改成通过",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "comments-replies.agent-order-of-thinking",
+  "title": "开工顺序：规则、结构、分关做、并发与短文",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.specs"
+  ]
+ }
+]

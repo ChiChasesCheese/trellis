@@ -1,0 +1,923 @@
+[
+ {
+  "source": "principles-when-inherit",
+  "title": "继承什么时候是对的选择",
+  "question": "在什么情况下该选继承而不是组合？",
+  "point": "继承要有稳定 IS-A",
+  "options": [
+   "能说清 B 为何是一种 A，且关系稳定",
+   "只想复用基类里已有的那几个方法，省得重写",
+   "想让两个类型共享一部分实现代码",
+   "两个类型本质不同但接口有重叠"
+  ],
+  "correct": 0,
+  "why": "继承表达 IS-A，只为复用方法会把无关接口一并带进来，这时应改用组合。",
+  "topic": "lld::principles-when-inherit"
+ },
+ {
+  "source": "principles-hierarchy-explosion",
+  "title": "咖啡配料的建模方式",
+  "statement": "咖啡有牛奶、糖、豆奶等互相独立的配料，每种组合都建成一个子类。",
+  "question": "配料继续增加时，更好的建模是什么？",
+  "point": "独立变化轴用组合",
+  "options": [
+   "配料做成对象，用 decorator 或 AddOn 列表组合",
+   "只给常见组合建子类，其余的组合在代码里用 if 判断配料",
+   "配料各建一个子类，组合时用多重继承",
+   "保持现状，但抽出公共基类减少重复代码"
+  ],
+  "correct": 0,
+  "why": "n 个独立配料最多 2^n 个子类，且改基类会波及整棵树；组合让各维度独立变化。",
+  "topic": "lld::principles-hierarchy-explosion"
+ },
+ {
+  "source": "principles-stack-extends-arraylist",
+  "title": "Stack 继承 list 的问题",
+  "question": "要实现 LIFO 的 Stack，哪种设计更好？",
+  "point": "组合并收窄接口",
+  "options": [
+   "内部持有 list，只暴露 push、pop、peek",
+   "继承 list，再把不想要的方法重写成抛异常",
+   "继承 deque，因为两端操作都是 O(1)",
+   "继承 list，文档里注明只应使用 push 和 pop"
+  ],
+  "correct": 0,
+  "why": "继承会让 stack[0]、insert、sort 都成公开 API，违反里氏替换；组合只露三个方法。",
+  "topic": "lld::principles-stack-extends-arraylist"
+ },
+ {
+  "source": "principles-delegation-boilerplate",
+  "title": "Extract Class 何时只剩样板",
+  "question": "Extract Class 在什么情况下只是徒增样板代码？",
+  "point": "拆类要带行为",
+  "options": [
+   "新类只存搬来的字段，原类靠纯转发方法访问",
+   "新类自带行为，原类只保留一个对它的引用并调用",
+   "新类被多个原类共享，改动要同步到各处",
+   "新类的字段比原类还多，初始化更长"
+  ],
+  "correct": 0,
+  "why": "只搬字段没有新行为，转发方法也没增加封装收益，徒增间接层。",
+  "topic": "lld::principles-delegation-boilerplate"
+ },
+ {
+  "source": "principles-mixins-vs-delegation",
+  "title": "Python mixin 适用范围",
+  "question": "哪种复用可以放心交给 mixin？",
+  "point": "mixin 只给无状态能力",
+  "options": [
+   "无状态的能力，各使用方无差异，如比较排序",
+   "带连接状态的复用，如数据库访问和连接管理能力",
+   "带生命周期的复用，如定时刷新缓存",
+   "各使用方要覆盖行为细节的复用"
+  ],
+  "correct": 0,
+  "why": "mixin 绑定 MRO 且方法并入公开接口，带状态或生命周期的复用应委托给协作者。",
+  "topic": "lld::principles-mixins-vs-delegation"
+ },
+ {
+  "source": "principles-cohesion-signal",
+  "title": "类内低内聚的重构",
+  "statement": "一个类的字段分成互不相交的两组，每组只被其中一部分方法用到。",
+  "question": "标准的重构手法是什么？",
+  "point": "按字段聚类拆类",
+  "options": [
+   "沿字段使用聚类做 Extract Class",
+   "给全部字段加 getter，统一对外访问并保持类不变",
+   "把相关方法合并成一个大方法",
+   "让它继承一个公共基类来共享字段"
+  ],
+  "correct": 0,
+  "why": "拆出的每个类应使用自己大部分字段；类内高内聚是类间低耦合的前提。",
+  "topic": "lld::principles-cohesion-signal"
+ },
+ {
+  "source": "principles-demeter-train-wreck",
+  "title": "链式调用的核心隐患",
+  "statement": "代码里写着 a.get_b().get_c().get_d().do_it()。",
+  "question": "这种写法最核心的问题是什么？",
+  "point": "调用链暴露内部结构",
+  "options": [
+   "调用方依赖每层中间对象的内部结构",
+   "每个点号多一次函数调用，拖慢性能",
+   "调用了传进来的参数对象上的方法",
+   "每层都是单独的类，违反单一职责原则"
+  ],
+  "correct": 0,
+  "why": "调用方得知道 b 有 c、c 有 d，中间任何一层换实现，末端调用方都要跟着改。",
+  "topic": "lld::principles-demeter-train-wreck"
+ },
+ {
+  "source": "principles-temporal-coupling",
+  "title": "必须先 init 才能 run",
+  "statement": "svc = ReportService(); svc.store = store; svc.init(); svc.run()，少一步就报错。",
+  "question": "怎样从根上消除这种顺序依赖？",
+  "point": "不完整对象造不出来",
+  "options": [
+   "必需协作者放进构造函数，init() 并入构造",
+   "在 run() 开头检查 _initialized，没做就抛异常",
+   "在文档里写明调用顺序，init() 里加日志",
+   "把 ReportService 改成单例，只初始化一次"
+  ],
+  "correct": 0,
+  "why": "检查标志只是症状的信号，让不完整对象无法构造才消除问题。",
+  "topic": "lld::principles-temporal-coupling"
+ },
+ {
+  "source": "principles-stable-dependencies",
+  "title": "依赖方向指反了怎么修",
+  "statement": "稳定的高层模块被迫 import 一个经常改动的具体实现。",
+  "question": "按稳定依赖原则，该怎么修？",
+  "point": "稳定方定义抽象",
+  "options": [
+   "稳定的高层定义抽象接口，易变实现反过来依赖它",
+   "易变的实现定义接口，稳定的高层去实现它",
+   "给高层多加几个依赖（加大 Ce）来摊薄变化"
+  ],
+  "correct": 0,
+  "why": "依赖要指向更稳定的一方，由高层定义接口，易变的实现去实现它。",
+  "topic": "lld::principles-stable-dependencies"
+ },
+ {
+  "source": "principles-di-seam",
+  "title": "哪种取依赖方式是接缝",
+  "question": "要让依赖在签名里一眼可见，测试时直接换假对象，该怎么拿依赖？",
+  "point": "DI 让依赖显式",
+  "options": [
+   "构造函数接收依赖，测试时直接传假对象",
+   "从全局定位器查依赖，测试时改注册项",
+   "调用工厂函数拿依赖，由工厂内部决定造谁"
+  ],
+  "correct": 0,
+  "why": "定位器和工厂都把依赖获取藏在调用内部，签名里看不出来；DI 是显式接收。",
+  "topic": "lld::principles-di-seam"
+ },
+ {
+  "source": "patterns-memento-what",
+  "title": "Memento 快照的约束",
+  "question": "Memento 里负责保存快照的 caretaker 能对快照做什么？",
+  "point": "快照对外不透明",
+  "options": [
+   "只保存并原样传回，由 originator 自己解读",
+   "读取字段做差异比较，只存变化的部分以节省内存",
+   "修改快照里的字段后再交回 originator",
+   "把内部字典复制一份对外暴露"
+  ],
+  "correct": 0,
+  "why": "快照一旦可读，外部会依赖其字段，originator 就不能再自由改内部表示。",
+  "topic": "lld::patterns-memento-what"
+ },
+ {
+  "source": "patterns-template-method-vs-strategy",
+  "title": "Template Method 何时值得",
+  "question": "什么情况下用继承做 Template Method，比直接传函数更值？",
+  "point": "多钩子且共享状态",
+  "options": [
+   "钩子不止一个，且要共享 self 上的状态",
+   "只有一个钩子要变，各变体不需要共享状态",
+   "流程步骤固定，想避免写 if/elif 分支",
+   "变体很多，想给每个变体起一个类名"
+  ],
+  "correct": 0,
+  "why": "单钩子无共享状态时传回调更简单；多钩子共享状态时传参会让签名爆炸。",
+  "topic": "lld::patterns-template-method-vs-strategy"
+ },
+ {
+  "source": "patterns-visitor-tradeoff",
+  "title": "Visitor 翻转了哪条扩展轴",
+  "statement": "AST 的节点类型稳定，类型检查、格式化、求值等操作越加越多。",
+  "question": "用 Visitor 后，哪种改动变容易，哪种变难？",
+  "point": "易加操作难加类型",
+  "options": [
+   "加操作新增 visitor；加元素类型改所有 visitor",
+   "加元素类型只新增一个类；加操作要改所有元素类",
+   "两种改动都只新增一个类，互不影响",
+   "两种改动都要改所有已有的元素类和 visitor"
+  ],
+  "correct": 0,
+  "why": "新元素迫使每个 visitor 补一个 visit 方法；所以元素层次必须稳定。",
+  "topic": "lld::patterns-visitor-tradeoff"
+ },
+ {
+  "source": "patterns-visitor-python-alternative",
+  "title": "singledispatch 代替 Visitor",
+  "question": "用 singledispatch 或 match 代替 Visitor 后，哪个麻烦仍然存在？",
+  "point": "加类型仍要补分支",
+  "options": [
+   "新增元素类型时，已有的分派分支都要补一支",
+   "新增操作时必须改每个元素类，加 accept 方法",
+   "每个元素类仍要写 accept 回调 visitor",
+   "分派只能按值而不能按类型，需要先转成字符串"
+  ],
+  "correct": 0,
+  "why": "它们免去了 accept，但新增类型要补全每个分支，取舍和经典 Visitor 相同。",
+  "topic": "lld::patterns-visitor-python-alternative"
+ },
+ {
+  "source": "patterns-creational-cues",
+  "title": "创建型模式怎么选",
+  "statement": "要造按钮、输入框、菜单一整套控件，暗色主题下必须全是暗色的。",
+  "question": "该选哪种创建型模式？",
+  "point": "配套对象用抽象工厂",
+  "options": [
+   "Abstract Factory，一套配套对象出自同一变体",
+   "Builder，分步校验后一次产出一个配置完整的对象",
+   "Factory Method，由子类决定造哪个类",
+   "Prototype，拷贝配置好的样板"
+  ],
+  "correct": 0,
+  "why": "Abstract Factory 保证一整套相关对象来自同一变体，其余几种不管配套。",
+  "topic": "lld::patterns-creational-cues"
+ },
+ {
+  "source": "patterns-simple-factory-enough",
+  "title": "按字符串创建对象的写法",
+  "statement": "按 kind 字符串创建 Circle 或 Square，类型集合基本固定，构造签名一致。",
+  "question": "Python 里最合适的写法是什么？",
+  "point": "类是一等对象",
+  "options": [
+   "类作字典的值，查表后直接调用",
+   "专门写一个工厂类，里面一串 if/elif",
+   "每种类型一个工厂子类，各自覆写 create",
+   "用 __new__ 按字符串返回不同类的实例"
+  ],
+  "correct": 0,
+  "why": "类本身是一等对象，查表比 if/elif 或工厂类更短，也便于运行时注册新类型。",
+  "topic": "lld::patterns-simple-factory-enough"
+ },
+ {
+  "source": "patterns-factory-method-vs-abstract-factory",
+  "title": "只想让配置决定造哪一个",
+  "question": "只想让配置决定造哪个 Shape，Python 里最常见的最小形式是？",
+  "point": "Factory Method 够用",
+  "options": [
+   "classmethod（from_config）或字典查表",
+   "Abstract Factory，每种形状配一个独立工厂类",
+   "Builder，分步设置后调用 build()",
+   "Prototype，复制一个现成的形状"
+  ],
+  "correct": 0,
+  "why": "只造一种产品用 Factory Method；Abstract Factory 要保证一整套对象风格一致才需要。",
+  "topic": "lld::patterns-factory-method-vs-abstract-factory"
+ },
+ {
+  "source": "patterns-builder-when",
+  "title": "Builder 在 Python 里何时还值",
+  "statement": "查询构造器每调用一次 .where() 都要校验列名，build() 前半成品不能被外部拿到。",
+  "question": "这种构造适合用什么？",
+  "point": "过程带规则才用 Builder",
+  "options": [
+   "Builder，因为构造过程本身带规则",
+   "关键字参数，参数多时用它即可",
+   "dataclasses.replace 基于已有实例改字段",
+   "Prototype，复制模板后再改"
+  ],
+  "correct": 0,
+  "why": "关键字参数和 replace 只解决参数多的问题，替代不了分步校验的构造。",
+  "topic": "lld::patterns-builder-when"
+ },
+ {
+  "source": "patterns-prototype-when",
+  "title": "Prototype 克隆样板的陷阱",
+  "statement": "配置样板里有嵌套列表，用 copy.copy 克隆出副本，再往副本的嵌套列表里追加元素。",
+  "question": "原样板的嵌套列表会怎样？",
+  "point": "copy.copy 只拷一层",
+  "options": [
+   "跟着变，因为只拷了一层，嵌套对象仍共享",
+   "不受影响，copy.copy 会递归拷贝嵌套对象",
+   "不受影响，克隆出的副本默认就是 deepcopy"
+  ],
+  "correct": 0,
+  "why": "要连嵌套一起复制得用 copy.deepcopy，或自定义 __deepcopy__。",
+  "topic": "lld::patterns-prototype-when"
+ },
+ {
+  "source": "patterns-singleton-costs",
+  "title": "进程唯一实例的写法",
+  "question": "整个进程只需要一个实例，Python 里更诚实的做法是？",
+  "point": "用模块而非 __new__",
+  "options": [
+   "状态放模块级变量；要可注入就在组合根创建后传下去",
+   "类里用 __new__ 拦截，多次实例化返回同一对象",
+   "模块每次 import 都重新求值，所以得用类"
+  ],
+  "correct": 0,
+  "why": "__new__ 拦截把唯一性藏进构造过程，签名看不出来，测试间还共享无法重置的状态。",
+  "topic": "lld::patterns-singleton-costs"
+ },
+ {
+  "source": "patterns-command-macro",
+  "title": "宏命令怎么撤销",
+  "question": "宏命令（持有 list[Command]）的 undo() 应该怎么执行内部命令？",
+  "point": "逆序撤销",
+  "options": [
+   "按相反顺序逐个调用 undo()",
+   "按原顺序逐个调用 undo()",
+   "只调用最后一个命令的 undo()",
+   "重新执行一遍所有命令再反转结果"
+  ],
+  "correct": 0,
+  "why": "后做的操作依赖先做的结果，必须先撤销后做的；原顺序撤销会把状态弄乱。",
+  "topic": "lld::patterns-command-macro"
+ },
+ {
+  "source": "patterns-command-text-editor",
+  "title": "撤销栈里存什么",
+  "question": "文本编辑器的撤销栈里存什么，redo 靠什么实现？",
+  "point": "存命令，另设 redo 栈",
+  "options": [
+   "存命令对象；被撤销的命令放进另一个栈给 redo",
+   "存每次操作后的整篇文本快照；redo 靠重放快照",
+   "存命令对象；redo 直接弹同一个栈的下一项",
+   "只存被删除的文本；redo 靠重新输入"
+  ],
+  "correct": 0,
+  "why": "每个操作可表达成做与撤销一对；undo 弹出命令并执行其逆操作，redo 需要接住它。",
+  "topic": "lld::patterns-command-text-editor"
+ },
+ {
+  "source": "patterns-command-cost",
+  "title": "Command 撤销栈的成本",
+  "question": "基于 Command 的撤销栈有哪两个成本？",
+  "point": "内存增长与撤销不全",
+  "options": [
+   "撤销栈无限增长，内存持续上涨",
+   "undo 漏复原某项副作用，状态悄悄漂移",
+   "每次撤销要重放全部历史命令，越撤越慢",
+   "每条命令都存整篇文本快照，体积同文档"
+  ],
+  "correct": [
+   0,
+   1
+  ],
+  "why": "栈要设上限或折叠成快照；undo 必须精确复原 execute 的全部副作用，如光标位置。",
+  "topic": "lld::patterns-command-cost"
+ },
+ {
+  "source": "patterns-state-mechanism",
+  "title": "State 比 if/elif 好在哪",
+  "question": "新增一个状态时，State 模式比大段 if/elif 好在哪？",
+  "point": "加状态不改旧分支",
+  "options": [
+   "只加一个状态类或一行转移规则，不改已有分支",
+   "代码总行数更少，因为 if 判断全被消掉了",
+   "转移更快，省掉了分支判断的开销",
+   "上下文不再需要保存当前状态"
+  ],
+  "correct": 0,
+  "why": "好处不是代码更短，而是新增状态不用动已有状态的分支。",
+  "topic": "lld::patterns-state-mechanism"
+ },
+ {
+  "source": "patterns-state-enum-table",
+  "title": "转移表里查不到的事件",
+  "statement": "TRANSITIONS 是 {(状态, 事件): 新状态} 的字典，当前状态是 HAS_COIN，收到事件 insert_coin。",
+  "question": "表里查不到这个组合时，该怎么处理？",
+  "point": "查不到就拒绝",
+  "options": [
+   "视为非法转移，直接拒绝",
+   "保持当前状态，静默忽略这个事件",
+   "沿用最近一次转移的目标状态",
+   "退回 IDLE 并重置状态"
+  ],
+  "correct": 0,
+  "why": "显式拒绝才能暴露不该发生的事件；静默处理会悄悄破坏不变量。",
+  "topic": "lld::patterns-state-enum-table"
+ },
+ {
+  "source": "patterns-state-class-form",
+  "title": "何时把状态写成类",
+  "question": "什么时候该把每个状态写成类，而不是停在 Enum 加转移表？",
+  "point": "状态自带行为就用类",
+  "options": [
+   "进入或退出状态要执行副作用，如驱动电机",
+   "状态数超过十个，字典写起来太长",
+   "要把状态持久化，Enum 不能序列化",
+   "事件种类多于状态种类，表会变稀疏"
+  ],
+  "correct": 0,
+  "why": "转移表只回答能不能转，回答不了转移时要做什么；有行为就让它住在状态类里。",
+  "topic": "lld::patterns-state-class-form"
+ },
+ {
+  "source": "patterns-state-vending",
+  "title": "售货机的「选择」按钮",
+  "statement": "没投币时按「选择」被拒绝，投币后按才出货，出货中再投币要拒绝或退回。",
+  "question": "同一个按钮在不同阶段行为不同，该怎么建模？",
+  "point": "行为交给当前状态",
+  "options": [
+   "把行为交给当前状态，由它决定响应和下一状态",
+   "按钮里写 if/elif，没列到的阶段走默认分支",
+   "用 Strategy 按金额挑选出货算法"
+  ],
+  "correct": 0,
+  "why": "同一调用在不同状态必须做不同的事、有些动作非法，正是 State 解决的问题。",
+  "topic": "lld::patterns-state-vending"
+ },
+ {
+  "source": "patterns-state-illegal-transition",
+  "title": "手写状态机最易出错处",
+  "statement": "手写 if/elif 状态机，在出货过程中又收到一次投币事件。",
+  "question": "最容易发生什么？",
+  "point": "漏掉非法事件",
+  "options": [
+   "落入最后一个 elif 的默认逻辑，悄悄多扣钱",
+   "直接抛 KeyError，因为没有对应的分支可走",
+   "状态自动回到 IDLE，出货被取消",
+   "该事件被排队，出货完成后再处理它"
+  ],
+  "correct": 0,
+  "why": "手写分支往往默认沿用最后的 elif 而不显式拒绝，表和 State 类则会在查不到时报错。",
+  "topic": "lld::patterns-state-illegal-transition"
+ },
+ {
+  "source": "patterns-state-explosion",
+  "title": "状态与事件组合暴增",
+  "statement": "电梯要同时建模楼层、运行方向、门的开关三个维度。",
+  "question": "组合暴增时，更好的建模方式是什么？",
+  "point": "拆正交维度",
+  "options": [
+   "按正交维度拆开建模，或用守卫查关键不变量",
+   "把三个维度合成一个枚举，逐个列全所有组合",
+   "给每个组合写一个状态类，保证穷举",
+   "用一个更大的转移表集中管理所有组合"
+  ],
+  "correct": 0,
+  "why": "状态数乘事件数指数膨胀，类和表都很难审查完整性；拆维度或查守卫才可控。",
+  "topic": "lld::patterns-state-explosion"
+ },
+ {
+  "source": "patterns-strategy-parking-lot",
+  "title": "停车场新增计费规则",
+  "question": "停车场新增一种计费规则，应该改哪里？",
+  "point": "加策略不改核心",
+  "options": [
+   "新写一个策略并注册，park() 不动",
+   "在 checkout() 里再加一个 elif 分支来处理新规则",
+   "为每种车型派生一个 ParkingLot 子类",
+   "修改所有车位类，让它们各自带上计价逻辑"
+  ],
+  "correct": 0,
+  "why": "计费输入契约不变而算法会变，做成可替换策略后核心流程无需因新规则而改。",
+  "topic": "lld::patterns-strategy-parking-lot"
+ },
+ {
+  "source": "patterns-strategy-misuse",
+  "title": "只有一种实现却包成 Strategy",
+  "question": "方法只有过一种实现，却包进 Strategy 接口，代价是什么？",
+  "point": "没变化就别抽象",
+  "options": [
+   "多一层间接，读代码多跳一次，却没换来可替换性",
+   "运行时性能明显下降，每次调用都要查表分派",
+   "子类必须覆盖更多方法，接口变脆弱",
+   "没有额外代价，反正以后迟早要换实现"
+  ],
+  "correct": 0,
+  "why": "Strategy 为已出现或明确将出现的多种算法而存在；只有一种时直接写函数体，第二种出现再抽。",
+  "topic": "lld::patterns-strategy-misuse"
+ },
+ {
+  "source": "patterns-adapter-vs-facade",
+  "title": "Adapter 与 Facade 的取舍",
+  "statement": "第三方 SlackClient 的接口和项目里已定义的 Notifier 协议不兼容。",
+  "question": "该用哪种包装，依据是什么？",
+  "point": "目标接口已存在用 Adapter",
+  "options": [
+   "Adapter：目标接口已存在，把不兼容的类适配上去",
+   "Facade：目标接口已存在，把它简化成更少的方法",
+   "Facade：给 SlackClient 另造一个更简单的新接口",
+   "Adapter：给整个子系统发明一个更简单的新接口"
+  ],
+  "correct": 0,
+  "why": "Adapter 改接口的形状以匹配既有目标；Facade 才是在子系统上新造简化接口。",
+  "topic": "lld::patterns-adapter-vs-facade"
+ },
+ {
+  "source": "patterns-decorator-vs-proxy",
+  "title": "缓存层是 Decorator 还是 Proxy",
+  "question": "团队想把缓存表达成「一层可堆叠的增强」，该选哪种包装？",
+  "point": "叠加行为用 Decorator",
+  "options": [
+   "Decorator：给现有对象添加行为，接口不变",
+   "Proxy：代表对象并隐藏创建或访问细节",
+   "Facade：为一整个子系统另造简化接口"
+  ],
+  "correct": 0,
+  "why": "缓存当成可堆叠增强是 Decorator；当成对底层调用的隐藏保护才是 Proxy，选择反映意图。",
+  "topic": "lld::patterns-decorator-vs-proxy"
+ },
+ {
+  "source": "patterns-decorator-syntax-vs-pattern",
+  "title": "@ 语法与 Decorator 模式",
+  "question": "@dataclass 这样的 @ 语法算 Decorator 设计模式吗？",
+  "point": "语法糖不等于模式",
+  "options": [
+   "不算：它改变被包装的类，不是运行时叠加行为",
+   "算：所有 @ 语法都是 Decorator 模式的实现",
+   "算：只要包了一层函数就是 Decorator 模式",
+   "不算：Decorator 模式必须用类实现，不能用 @"
+  ],
+  "correct": 0,
+  "why": "模式指运行时用同一接口层层包装；@ 只是定义时包装的语法糖，也可用来实现该模式。",
+  "topic": "lld::patterns-decorator-syntax-vs-pattern"
+ },
+ {
+  "source": "patterns-flyweight-when",
+  "title": "Flyweight 怎么拆状态",
+  "question": "Flyweight 把对象状态拆成哪两部分，各怎么处理？",
+  "point": "共享不可变的部分",
+  "options": [
+   "共享不可变的 intrinsic，各自保存可变的 extrinsic",
+   "共享可变的 intrinsic，各自保存不可变的 extrinsic",
+   "全部状态都共享，对象只用 key 查缓存",
+   "全部状态都分开存，只共享类型信息"
+  ],
+  "correct": 0,
+  "why": "字形这类不可变状态存一份并按 key 复用，位置这类独有状态各自保存。",
+  "topic": "lld::patterns-flyweight-when"
+ },
+ {
+  "source": "patterns-observer-mediator-pubsub",
+  "title": "表单字段互相影响的连接方式",
+  "statement": "表单里五个字段互相影响，一个变了其他几个要跟着调整。",
+  "question": "哪种模式更适合协调它们？",
+  "point": "多对多协调用 Mediator",
+  "options": [
+   "Mediator：多个对象通过一个中介协调",
+   "Observer：subject 直接广播给注册的观察者",
+   "PubSub：中间件投递，发布者不知道有哪些订阅者"
+  ],
+  "correct": 0,
+  "why": "对象间协调关系复杂时用 Mediator 集中到一个类；PubSub 是跨进程、跨服务才需要。",
+  "topic": "lld::patterns-observer-mediator-pubsub"
+ },
+ {
+  "source": "patterns-observer-notification-service",
+  "title": "通知服务里 subject 怎么通知",
+  "statement": "通知服务有短信、邮件、推送三个订阅渠道，subject 同步按顺序逐个调用。",
+  "question": "生产里 subject 的「通知」更合理的做法是？",
+  "point": "通知只做入队",
+  "options": [
+   "只做快速入队，各渠道在自己的队列里异步发送",
+   "并行调用各渠道，等全部返回再响应",
+   "在 subject 里直接发送，渠道失败由它重试"
+  ],
+  "correct": 0,
+  "why": "同步调用会让最慢渠道拖慢整个请求；入队后 subject 不等待发送结果。",
+  "topic": "lld::patterns-observer-notification-service"
+ },
+ {
+  "source": "patterns-misuse-factory",
+  "title": "给每个类都配 Factory",
+  "question": "给只有一种实现的类也配一个 Factory，问题出在哪？",
+  "point": "没有变化就不需要",
+  "options": [
+   "没有变化可解耦，只多一层无信息的间接",
+   "工厂会让对象无法被单元测试替换",
+   "多一层间接，但已为将来换实现留好接口",
+   "工厂创建对象比直接调用构造函数慢很多"
+  ],
+  "correct": 0,
+  "why": "工厂解耦的是「造哪个类」，前提是它会变；构造函数已够用，第二种实现出现再抽。",
+  "topic": "lld::patterns-misuse-factory"
+ },
+ {
+  "source": "patterns-misuse-decorator-as-strategy",
+  "title": "三选一算法该用什么",
+  "question": "三种互斥算法选一种执行，该用什么建模？",
+  "point": "互斥选择用 Strategy",
+  "options": [
+   "Strategy：选哪个变成一次赋值，一眼可见",
+   "Decorator 嵌套，靠层级决定激活哪个算法",
+   "Proxy，把三种算法藏在一个代理后面"
+  ],
+  "correct": 0,
+  "why": "Decorator 每层是叠加，互斥选择硬套它会变成用嵌套模拟分支，读的人得逐层猜。",
+  "topic": "lld::patterns-misuse-decorator-as-strategy"
+ },
+ {
+  "source": "patterns-when-to-refuse",
+  "title": "被要求加模式时的回应",
+  "statement": "有人要给只会创建一次、也无需全局访问的配置类加 Singleton，理由是「图个规范」。",
+  "question": "该怎么回应？",
+  "point": "没有问题就不加模式",
+  "options": [
+   "拒绝：它在解决不存在的问题，直接写已足够",
+   "同意：Singleton 能防止以后误创建多个实例",
+   "同意，但改用 __new__ 实现以避免全局变量",
+   "折中：先加上，等重构时再决定是否删除"
+  ],
+  "correct": 0,
+  "why": "模式是应对已出现的重复变化的重构方向，不是预设骨架；加了只多文件和间接层。",
+  "topic": "lld::patterns-when-to-refuse"
+ },
+ {
+  "source": "quality-mutable-default-argument",
+  "title": "cart=[] 默认参数的残留",
+  "statement": "def add_item(item, cart=[]) 连续两次不传 cart 调用，第二次结果含第一次的 item。",
+  "question": "根因和修法是什么？",
+  "point": "默认值只求值一次",
+  "options": [
+   "默认值定义时只求值一次；用 None 哨兵并在函数内新建",
+   "默认值每次调用重新求值，是 append 改了全局变量",
+   "把默认值改成 cart=list()，每次调用都会新建",
+   "列表按引用传递，调用时总传 cart.copy() 即可"
+  ],
+  "correct": 0,
+  "why": "cart=list() 同样只在定义时求值一次，bug 照旧；可变默认值要用 None 哨兵。",
+  "topic": "lld::quality-mutable-default-argument"
+ },
+ {
+  "source": "quality-couplers-refactorings",
+  "title": "一个方法偏爱别的类的数据",
+  "statement": "InvoicePrinter 里的方法用 Address 的数据比用自己的还多。",
+  "question": "这是哪种坏味道，该怎么修？",
+  "point": "行为跟着数据走",
+  "options": [
+   "Feature Envy：把方法搬到数据所在的类",
+   "Message Chains：移除中间人，让调用方直接找目标",
+   "Middle Man：隐藏委托，加一层转发方法",
+   "Inappropriate Intimacy：把共享字段抽成第三个类"
+  ],
+  "correct": 0,
+  "why": "行为应跟着状态走，所以用 move method；其余几种对应的是链、转发壳和互翻内部字段。",
+  "topic": "lld::quality-couplers-refactorings"
+ },
+ {
+  "source": "quality-divergent-vs-shotgun",
+  "title": "新增货币要改 12 个文件",
+  "statement": "新增一种货币，要同时改 12 个文件里各一小段逻辑。",
+  "question": "这是哪种味道，修法是什么？",
+  "point": "一因多改是霰弹",
+  "options": [
+   "Shotgun Surgery：搬移方法，把行为收进一个类",
+   "Divergent Change：按原因 Extract Class",
+   "Shotgun Surgery：按原因 Extract Class",
+   "Divergent Change：搬移字段，收拢到一个类"
+  ],
+  "correct": 0,
+  "why": "一个变更原因喷向多个类是霰弹式修改，要收拢；一个类因多种原因被改才是发散式，要拆。",
+  "topic": "lld::quality-divergent-vs-shotgun"
+ },
+ {
+  "source": "quality-replace-conditional-polymorphism",
+  "title": "重复的 isinstance 阶梯",
+  "statement": "pay、in_report、annual_review 三处都有同一组 isinstance(emp, ...) 分支。",
+  "question": "该怎么重构？",
+  "point": "重复分支改多态",
+  "options": [
+   "每个分支搬进对应子类的同名方法，用多态分派",
+   "把三处分支合并成一个带 type 参数的大函数",
+   "把 isinstance 换成对 type 字符串的比较",
+   "保留分支，在代码里加注释写明新增类型要改的位置"
+  ],
+  "correct": 0,
+  "why": "同一组分支散在多处，每加一种类型就改多处；多态把变化收进新类。只出现一次则不值。",
+  "topic": "lld::quality-replace-conditional-polymorphism"
+ },
+ {
+  "source": "quality-fitness-function-positive-control",
+  "title": "为什么要给检查写正向对照",
+  "statement": "检查「domain 不能 import infrastructure」的适应度函数一直通过。",
+  "question": "为什么还要写一个正向对照测试？",
+  "point": "证明检查能亮红灯",
+  "options": [
+   "检查可能写错而永不报错，需证明它能抓到已知违规",
+   "证明 domain 目前确实没有任何违规 import",
+   "让检查函数的每一行都被覆盖率统计到",
+   "因为检查只能在 CI 里跑，本地要另一套验证"
+  ],
+  "correct": 0,
+  "why": "拼错包名或 glob 没匹配到文件，检查会永远通过却什么都没查；喂已知违规并断言报错。",
+  "topic": "lld::quality-fitness-function-positive-control"
+ },
+ {
+  "source": "quality-null-returns",
+  "title": "None 既是值又是缺失",
+  "statement": "store.get(key) 的合法值可能就是 None，调用方用 if store.get(key) is None 判断不存在。",
+  "question": "会出什么问题，怎么修？",
+  "point": "哨兵不能是合法值",
+  "options": [
+   "分不清缺失和值为 None；用专用的哨兵对象表示缺失",
+   "抛 KeyError；改用 try/except 捕获",
+   "分不清二者；改用 0 表示缺失"
+  ],
+  "correct": 0,
+  "why": "None 同时表示「不存在」和「存在但为 None」；0 也可能是合法值，要用只此一处用的 object()。",
+  "topic": "lld::quality-null-returns"
+ },
+ {
+  "source": "quality-validate-boundary",
+  "title": "parse, don't validate",
+  "question": "按 parse, don't validate，Email 的校验应该放在哪里？",
+  "point": "构造时就拒绝非法值",
+  "options": [
+   "构造函数里，非法输入当场抛异常",
+   "每个用到邮箱的业务函数开头各查一遍",
+   "只在 API 入口查一次，之后仍传裸 str",
+   "单独写 is_valid_email()，调用方自觉先调用"
+  ],
+  "correct": 0,
+  "why": "实例不可能以非法状态存在，类型把「已合法」的证明带到每处；裸 str 加口头约定做不到。",
+  "topic": "lld::quality-validate-boundary"
+ },
+ {
+  "source": "quality-raise-from",
+  "title": "包装异常时丢了什么",
+  "statement": "except ValueError: raise RowFormatError(line)，把底层 ValueError 包装成业务异常。",
+  "question": "这样写丢了什么，怎么补？",
+  "point": "用 from 保留根因",
+  "options": [
+   "丢了根因，写 raise ... from exc",
+   "丢了出错的 line，把它拼进 traceback",
+   "丢了根因，用 from None 保留原异常",
+   "丢了异常类型，改用裸 raise 重抛原异常"
+  ],
+  "correct": 0,
+  "why": "from exc 把原异常挂到 __cause__，traceback 显示两段；from None 恰恰是故意隐藏。",
+  "topic": "lld::quality-raise-from"
+ },
+ {
+  "source": "concurrency-asyncio-event-loop",
+  "title": "asyncio 与 threading 的切换方式",
+  "question": "asyncio 和 threading 在任务切换上的根本区别是什么？",
+  "point": "await 处显式切换",
+  "options": [
+   "asyncio 只在 await 处切换，线程由 OS 抢占",
+   "asyncio 由 OS 抢占切换，线程在 await 处让出",
+   "两者都靠 OS 抢占，只是 asyncio 限制在单线程内",
+   "asyncio 每个任务占一个线程，靠锁切换"
+  ],
+  "correct": 0,
+  "why": "切换点显式可预测，纯协程里许多竞态天然不存在；代价是某协程不 await 会拖住全部。",
+  "topic": "lld::concurrency-asyncio-event-loop"
+ },
+ {
+  "source": "concurrency-asyncio-await-yield-points",
+  "title": "协程里读改写需要同步吗",
+  "statement": "协程先读一个共享值，await 一次网络调用，再把结果写回共享状态。",
+  "question": "需要额外同步吗？",
+  "point": "await 是让出点",
+  "options": [
+   "需要：await 是让出点，别的协程可能在期间改了状态",
+   "不需要：协程在单线程里跑，读改写总是原子的",
+   "不需要：await 期间事件循环会锁住共享状态",
+   "需要，但只因为 GIL 不保证 += 是原子的"
+  ],
+  "correct": 0,
+  "why": "两个 await 之间才是原子的；一旦中间 await，另一个协程就能插进来改状态。",
+  "topic": "lld::concurrency-asyncio-await-yield-points"
+ },
+ {
+  "source": "concurrency-asyncio-lock",
+  "title": "检查后 await 再写入的竞态",
+  "statement": "reserve(key) 先检查 key not in taken，再 await 通知外部服务，最后 taken.add(key)。",
+  "question": "两个协程都通过了检查，该怎么修？",
+  "point": "用 asyncio.Lock",
+  "options": [
+   "用 asyncio.Lock 包住检查、await 和写入整段",
+   "用 threading.Lock 包住检查、await 和写入整段",
+   "把 taken 换成线程安全的 set 类型",
+   "检查后加 await asyncio.sleep(0) 让对方先跑"
+  ],
+  "correct": 0,
+  "why": "竞态出在检查与写入之间的 await；协程要用 asyncio.Lock，等锁时也是让出点，不堵事件循环。",
+  "topic": "lld::concurrency-asyncio-lock"
+ },
+ {
+  "source": "concurrency-asyncio-never-block-loop",
+  "title": "async 函数里调用 time.sleep",
+  "question": "在 async def 里直接调用 time.sleep(2)，会有什么后果？",
+  "point": "阻塞调用卡住整个循环",
+  "options": [
+   "占住唯一线程，所有就绪的协程都被拖延",
+   "只挂起当前协程，别的协程照常运行",
+   "事件循环自动把它放进线程池执行",
+   "抛 RuntimeError，asyncio 禁止阻塞调用"
+  ],
+  "correct": 0,
+  "why": "整个 asyncio 只有一个线程；阻塞调用要用 asyncio.to_thread 丢进线程池。",
+  "topic": "lld::concurrency-asyncio-never-block-loop"
+ },
+ {
+  "source": "concurrency-asyncio-vs-threads-choice",
+  "title": "什么时候选 asyncio",
+  "question": "一道 LLD 题要同时处理上万个下游请求，什么时候选 asyncio 而不是线程池？",
+  "point": "海量 I/O 等待用 asyncio",
+  "options": [
+   "任务多、大半在等 I/O，且库有 async 版",
+   "任务多且计算密集，想用单线程避开 GIL",
+   "任务不多，但用到的库只有同步阻塞版本",
+   "想要抢占式切换，避免某任务独占 CPU"
+  ],
+  "correct": 0,
+  "why": "协程比线程轻得多；库只有阻塞版本或任务不多时，ThreadPoolExecutor 更省事。",
+  "topic": "lld::concurrency-asyncio-vs-threads-choice"
+ },
+ {
+  "source": "concurrency-event",
+  "title": "Event 比 sleep 轮询好在哪",
+  "question": "一个线程要等另一个线程完成初始化，Event.wait() 比 sleep 轮询好在哪？",
+  "point": "阻塞等待不占 CPU",
+  "options": [
+   "真正阻塞，不占 CPU，也没有轮询间隔的延迟",
+   "能把初始化结果作为数据传给等待方",
+   "每次 set() 只唤醒一个等待的线程",
+   "可以反复表达「每来一条新数据」的信号"
+  ],
+  "correct": 0,
+  "why": "Event 只是一个开关，不带数据，set() 唤醒所有等待者；反复带数据的信号要用 Condition。",
+  "topic": "lld::concurrency-event"
+ },
+ {
+  "source": "concurrency-queue-vs-deque",
+  "title": "deque 的线程安全边界",
+  "statement": "多个线程共用一个 deque，代码先检查 len(dq) 再决定要不要 popleft()。",
+  "question": "这样还安全吗？",
+  "point": "单次原子不等于整体安全",
+  "options": [
+   "不安全：单次操作原子，但检查再操作是复合的，deque 不保护",
+   "安全：len() 和 popleft() 各自原子，所以组合也原子",
+   "不安全：deque 只能单线程使用，多线程一律不安全"
+  ],
+  "correct": 0,
+  "why": "append、popleft 单次原子；先检查后操作是 check-then-act，要自己加锁或改用 queue.Queue。",
+  "topic": "lld::concurrency-queue-vs-deque"
+ },
+ {
+  "source": "concurrency-lock-timeout",
+  "title": "acquire(timeout) 打破哪个条件",
+  "question": "Lock.acquire(timeout=...) 打破死锁的哪个必要条件？",
+  "point": "超时打破持有并等待",
+  "options": [
+   "持有并等待：不会攥着旧锁无限期等新锁",
+   "循环等待：它让所有线程按统一顺序加锁",
+   "互斥：同一时刻允许多个线程持有这把锁"
+  ],
+  "correct": 0,
+  "why": "统一加锁顺序打破循环等待；超时让线程主动放弃，且要检查返回的 False 并处理退避。",
+  "topic": "lld::concurrency-lock-timeout"
+ },
+ {
+  "source": "concurrency-livelock-vs-starvation",
+  "title": "活锁的标志性修法",
+  "statement": "两个线程检测到冲突就都退让，然后同时重试，反复如此，CPU 一直在忙却没有进展。",
+  "question": "标志性的修法是什么？",
+  "point": "随机退避错开重试",
+  "options": [
+   "重试前随机睡眠，错开重试时间",
+   "换成公平锁，保证等待时间有上限",
+   "统一加锁顺序，彻底打破循环等待",
+   "加大线程池，让更多线程同时重试"
+  ],
+  "correct": 0,
+  "why": "公平锁是饥饿的修法，加锁顺序针对死锁；活锁的问题是重试同步，随机退避让它们错开。",
+  "topic": "lld::concurrency-livelock-vs-starvation"
+ },
+ {
+  "source": "concurrency-lock-while-calling-out",
+  "title": "持锁时调用外部回调",
+  "question": "持锁期间要调用用户传入的回调，最稳妥的做法是什么？",
+  "point": "外部调用挪出锁外",
+  "options": [
+   "锁内拷出所需数据，回调和网络调用挪到锁外",
+   "把 Lock 换成 RLock，回调再入也不会自锁",
+   "给回调设超时，超时后强制释放这把锁",
+   "保持原样，只要没有循环等待就是安全的"
+  ],
+  "correct": 0,
+  "why": "RLock 只是把立刻暴露的死锁换成不变量写到一半被重入的悄悄数据错误。",
+  "topic": "lld::concurrency-lock-while-calling-out"
+ },
+ {
+  "source": "concurrency-gil-myth-invariants",
+  "title": "有 GIL 就不用加锁？",
+  "statement": "转账时 a.balance -= n 和 b.balance += n 两句，要求两个账户之和不变，且没有加锁。",
+  "question": "有 GIL 时这样写会怎样？",
+  "point": "GIL 不保护业务不变量",
+  "options": [
+   "两句之间可能切线程，别人读到和不对的中间态",
+   "安全：GIL 保证这两条语句作为整体不被打断",
+   "安全：每个赋值原子，所以两者之和必然守恒",
+   "不安全，但只因为引用计数没被 GIL 保护"
+  ],
+  "correct": 0,
+  "why": "GIL 只保证单条字节码不被打断，跨两个对象的不变量要自己用锁划临界区。",
+  "topic": "lld::concurrency-gil-myth-invariants"
+ },
+ {
+  "source": "concurrency-cpu-vs-io-bound-choice",
+  "title": "CPU 密集任务的并发手段",
+  "question": "纯 Python 的 CPU 密集计算要提速，该用什么？",
+  "point": "CPU 密集用多进程",
+  "options": [
+   "multiprocessing，多个解释器进程绕开 GIL",
+   "threading，线程数开到 CPU 核数，并行计算",
+   "asyncio，单线程协作调度，开销更小更省",
+   "threading，计算时线程会主动释放 GIL"
+  ],
+  "correct": 0,
+  "why": "GIL 在 I/O 等待时才释放；纯 Python 计算时线程互抢 GIL，几乎不提速。",
+  "topic": "lld::concurrency-cpu-vs-io-bound-choice"
+ }
+]

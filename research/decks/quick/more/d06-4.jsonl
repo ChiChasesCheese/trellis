@@ -1,0 +1,20 @@
+{"kp": "recon.settlement-batch-net", "more": "批次层还要和内部账本对：账本对 PSP 证明交易都在，PSP 批次对银行才证明钱真到了。"}
+{"kp": "olap.lakehouse", "more": "提交越频繁，小文件越多，要靠后台 compaction 合并，否则查询要为每个文件付固定开销。"}
+{"kp": "kafka.append-log-offset", "more": "所以消费端要做幂等（如按业务 ID 去重），被重复处理的消息才无害。"}
+{"kp": "bd.structure-pick", "more": "反例：要求绝对不能重复发的优惠券，不能用布隆（假阳性会误拒），要用数据库唯一约束。"}
+{"kp": "agent.rag-eval", "more": "生成侧另看正确性、完整性、忠实度（回答有无资料依据）和拒答。"}
+{"kp": "cap.three-properties", "more": "CAP 的 C 指各副本读到最近一次写，和 ACID 里事务不破坏约束的 C 不是一回事。"}
+{"kp": "redis.when-not", "more": "要长保留、可回放、多个独立消费者的持久流，该用 Kafka，而不是 Redis。"}
+{"kp": "idx.latch", "more": "B 树让闩锁便宜靠闩锁蟹行：拿到子页闩锁、确认子页不会分裂或合并，就放开父页。"}
+{"kp": "idx.quadtree-rtree", "more": "代价：R 树的矩形会重叠，一次搜索可能要走多个分支，所以实现要权衡重叠和树深。"}
+{"kp": "idx.clustered-vs-heap", "more": "所以 InnoDB 主键宜短：主键越长二级索引越胖；UUIDv4 这类随机主键还让页分裂变多。"}
+{"kp": "chess.undo-race", "more": "要不要对手同意是产品决策：需同意就多一个 pending_undo 状态，对手回应前不能走子，并设超时。"}
+{"kp": "chess.disconnect-grace", "more": "池大小按基础用时的比例设并有下限，如基础 10 分钟给 60 秒、30 秒给 5 秒（示例值）。"}
+{"kp": "kafka.consumer-count-vs-partitions", "more": "不直接给原 topic 加分区：哈希(键)%分区数会变，同一键的新旧消息落到不同分区，按键顺序被打破。"}
+{"kp": "rdbms.shard-ops", "more": "分片算法的差别：取模分片扩容要全量迁移数据，预分逻辑片只需搬整片。"}
+{"kp": "rl.sliding-counter-error", "more": "误差上界是上一窗口的计数，不会像固定窗口那样在边界放过两倍额度。"}
+{"kp": "rl.leaky-vs-token-bucket", "more": "代价：突发请求要在队列里排队变慢，或者被丢弃。"}
+{"kp": "rl.lua-token-bucket-script", "more": "键的过期取从空桶补满所需时间的约两倍，再久没访问的桶必已回满，删了不影响结果。"}
+{"kp": "rl.multi-rule-same-shard", "more": "超限返回 429 加 Retry-After，让客户端指数退避，避免重试风暴。"}
+{"kp": "rl.layered-failure-policy", "more": "如全局上限 30 万/秒、20 台网关，每台先按 1.5 万/秒封顶；流量不均时会多拒一些。"}
+{"kp": "rl.banlist-local-cache", "more": "公司 NAT、公共 Wi-Fi 下多人共用一个 IP，所以 IP 限额要放宽，主要靠登录用户的限额。"}

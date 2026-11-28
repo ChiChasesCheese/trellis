@@ -1,0 +1,20 @@
+{"kp": "idem.db-last-line", "verdict": "ok"}
+{"kp": "idem.claim-before-execute", "verdict": "ok"}
+{"kp": "api.idempotency-key", "verdict": "ok"}
+{"kp": "flink.watermarks", "verdict": "fix", "card": {"kp": "flink.watermarks", "fmt": "mc", "q": "按事件时间统计订单量，多数事件只晚几秒，偶尔有晚 3 小时的。水位线怎么配？", "opts": ["等 10 到 30 秒，极晚的走侧输出", "等满 3 小时再触发", "不设水位线，到了就处理"], "why": "等得越久越准，但窗口结果延迟越大；极晚数据走侧输出或离线补算。", "based_on": ["hi-c-sd-flink-x03-watermark-delay"]}, "note": "cloze on a bare constant (10-30 s) tests an example number, not the mechanism; recast as a tradeoff mc with two real wrong configs (wait 3 h, no watermark)"}
+{"kp": "rel.config-change-risk", "verdict": "ok"}
+{"kp": "cache.consistency-window", "verdict": "ok"}
+{"kp": "gfm.checkout-attempt-key", "verdict": "ok"}
+{"kp": "idem.same-key-safe-retry", "verdict": "ok"}
+{"kp": "book.fanout-exactly-once", "verdict": "ok"}
+{"kp": "book.order-ref-per-attempt", "verdict": "ok"}
+{"kp": "rdbms.keyset", "verdict": "ok"}
+{"kp": "jobsched.job-vs-run", "verdict": "ok"}
+{"kp": "jobsched.delay-queue-two-tier", "verdict": "fix", "card": {"kp": "jobsched.delay-queue-two-tier", "fmt": "mc", "q": "作业每秒 1 万个，要求 2 秒精度触发。怎么调度？", "opts": ["数据库粗筛，推进延迟队列", "每 2 秒查一次数据库", "每 2 分钟查一次数据库"], "why": "精度由队列保证；2 秒一查每次要取约 2 万条，数据库顶不住，2 分钟一查误差近 2 分钟。", "based_on": ["hi-c-sd-job-scheduler-n07-two-layer", "hi-c-sd-job-scheduler-n08-delay-queue"]}, "note": "stem said only '待执行记录很多', so polling every 2 s was arguable for small load; the deciding condition (1 万 jobs/s) now stated"}
+{"kp": "jobsched.time-bucket-schema", "verdict": "ok"}
+{"kp": "jobsched.claim-enqueue-recovery", "verdict": "fix", "card": {"kp": "jobsched.claim-enqueue-recovery", "fmt": "order", "q": "扫描器捞到一条到期的 PENDING 记录，之后的处理顺序？", "lines": ["条件更新为 ENQUEUED（认领）", "认领成功者才入延迟队列", "ENQUEUED 超时则退回 PENDING"], "why": "先入队再改状态，两个扫描器可能都在对方改状态前入队。", "based_on": ["hi-c-sd-job-scheduler-x02-double-enqueue"]}, "note": "first step (scan) was obvious and gave a free guess; replaced it with the recovery step so the order covers claim-before-enqueue and the stuck-record recovery from the summary"}
+{"kp": "jobsched.retry-as-later-due", "verdict": "ok"}
+{"kp": "jobsched.hot-history-split", "verdict": "ok"}
+{"kp": "tsdb.cardinality", "verdict": "ok"}
+{"kp": "bd.quantile-merge", "verdict": "ok"}
+{"kp": "kafka.durability-config", "verdict": "fix", "card": {"kp": "kafka.durability-config", "fmt": "mc", "q": "3 副本、acks=all、min.insync.replicas=2，挂了 2 个 broker，写入会怎样？", "opts": ["写入被拒绝", "照常写，只剩 leader 一份", "自动降成 acks=1"], "why": "同步副本只剩 1 个，低于 2；宁可拒写也不丢数据。", "based_on": ["hi-c-sd-kafka-n10-fault-tolerance", "bagu-no-loss-2-producer"]}, "note": "cloze blank was a bare 2 guessable from 3 replicas (1/2/3 only) and did not test why; the summary's point is the 3-replicas-lose-2 rejection, now a tapped mc with two real wrong beliefs (stays available, silently downgrades)"}

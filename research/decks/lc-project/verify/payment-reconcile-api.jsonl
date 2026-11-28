@@ -1,0 +1,75 @@
+{"kp": "payment-reconcile-api.split-three-parts", "verdict": "ok"}
+{"kp": "payment-reconcile-api.id-length", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.date-strict", "verdict": "ok"}
+{"kp": "payment-reconcile-api.amount-ascii", "verdict": "ok"}
+{"kp": "payment-reconcile-api.isdigit-not-ascii", "verdict": "ok"}
+{"kp": "payment-reconcile-api.amount-digit-limit", "verdict": "ok"}
+{"kp": "payment-reconcile-api.register-error-order", "verdict": "ok"}
+{"kp": "payment-reconcile-api.register-all-or-nothing", "verdict": "ok"}
+{"kp": "payment-reconcile-api.memo-keeps-commas", "verdict": "ok"}
+{"kp": "payment-reconcile-api.payment-forms", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.forgiveness-key-valid", "verdict": "ok"}
+{"kp": "payment-reconcile-api.result-status-codes", "verdict": "ok"}
+{"kp": "payment-reconcile-api.tier-priority-id", "verdict": "ok"}
+{"kp": "payment-reconcile-api.exact-beats-fuzzy", "verdict": "ok"}
+{"kp": "payment-reconcile-api.marker-two-words", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.marker-ignorecase", "verdict": "ok"}
+{"kp": "payment-reconcile-api.marker-variants", "verdict": "ok", "more": "大小写不符的号不报错，只是掉到 exact；金额也对不上，结果就是 UNMATCHED。", "note": "old more said `这笔 7 分` about data the reader cannot see"}
+{"kp": "payment-reconcile-api.id-ends-at-comma", "verdict": "ok"}
+{"kp": "payment-reconcile-api.markers-left-to-right", "verdict": "ok", "more": "所有标记都落空才进 exact：只写 `paying for: P` 而 P 已付清，就按金额在 Q、R 里按到期日挑。", "note": "old more said it settles Q, but the stem gives no due dates: with R due earlier (run) R is settled"}
+{"kp": "payment-reconcile-api.fuzzy-closed", "verdict": "ok"}
+{"kp": "payment-reconcile-api.tiebreak-order", "verdict": "ok"}
+{"kp": "payment-reconcile-api.tiebreak-apply", "verdict": "ok"}
+{"kp": "payment-reconcile-api.message-amount-parsed", "verdict": "ok"}
+{"kp": "payment-reconcile-api.no-key-reevaluates", "verdict": "ok"}
+{"kp": "payment-reconcile-api.validate-before-key", "verdict": "ok"}
+{"kp": "payment-reconcile-api.fingerprint", "verdict": "ok"}
+{"kp": "payment-reconcile-api.replay-frozen", "verdict": "ok"}
+{"kp": "payment-reconcile-api.replay-copy-bug", "verdict": "ok"}
+{"kp": "payment-reconcile-api.unmatched-cached", "verdict": "ok"}
+{"kp": "payment-reconcile-api.critical-section", "verdict": "ok"}
+{"kp": "payment-reconcile-api.one-lock", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.status-derived", "verdict": "ok"}
+{"kp": "payment-reconcile-api.list-order", "verdict": "ok"}
+{"kp": "payment-reconcile-api.snapshots-detached", "verdict": "ok"}
+{"kp": "payment-reconcile-api.batch-shape", "verdict": "ok"}
+{"kp": "payment-reconcile-api.batch-first-error", "verdict": "ok"}
+{"kp": "payment-reconcile-api.batch-rows-see-earlier", "verdict": "ok"}
+{"kp": "payment-reconcile-api.batch-unmatched-ok", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.batch-rollback", "verdict": "ok"}
+{"kp": "payment-reconcile-api.rollback-sequence", "verdict": "ok"}
+{"kp": "payment-reconcile-api.lock-covers-rollback", "verdict": "ok"}
+{"kp": "payment-reconcile-api.undo-log-count", "verdict": "ok"}
+{"kp": "payment-reconcile-api.linear-scan", "verdict": "ok"}
+{"kp": "payment-reconcile-api.no-strategy-tiers", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.http-routes", "verdict": "ok"}
+{"kp": "payment-reconcile-api.test-half-batch", "verdict": "ok"}
+{"kp": "payment-reconcile-api.multi-instance", "verdict": "ok", "more": "SQLite 里写锁被占时，第二个 `BEGIN IMMEDIATE` 等到超时才报 `database is locked`，重试要有上限。", "note": "old more said it errors at once; sqlite3 waits for its timeout (5 s default, run: ~12 s with retries) before raising"}
+{"kp": "payment-reconcile-api.key-expiry", "verdict": "ok"}
+{"kp": "payment-reconcile-api.agent-order", "verdict": "ok"}
+{"kp": "payment-reconcile-api.agent-public-tests-partial", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "payment-reconcile-api.agent-mistakes", "verdict": "ok"}
+{"kp": "payment-reconcile-api.read-story", "verdict": "fix", "card": {"kp": "payment-reconcile-api.read-story", "fmt": "read", "title": "题目背景：ReconcileHub 付款对账服务", "body": "ReconcileHub 把进账的付款对到未付的发票上。客户会电汇、重试付款、同时提交，所以账必须对得上：同一张发票不能被结算两次，重试不能重复扣账，一批付款要么全进要么全不进。\n\nHTTP 适配层（`app.py`、`server.py`）已经写好，它背后的对账服务是空的，这就是你要补的。\n\n**你要交**\n1. `service.py`：`ReconciliationService` 的四个方法\n2. `REFLECTION.essay`：三道问答\n\n**服务要做到**（README 的清单）\n1. 批量登记发票，原子\n2. 付款按三级匹配：备注里的发票号，金额完全相等，金额在容差内；平局有确定的次序\n3. 结算过的发票变 `\"PAID\"`，不再参与匹配\n4. 同一个幂等键的重试：重放原结果；内容对不上就拒绝\n5. 付款批次全有或全无，连幂等记录一起回滚\n6. 每个方法线程安全；列表顺序确定\n\n**给你的**：`models.py`（`ServiceError`）；`service.py` 骨架；固定的 `app.py`、`server.py`；6 个公开测试（骨架上全部报 `NotImplementedError`）\n\n**怎么判**：README：可见（公开）测试只覆盖部分合同，你的实现要满足上面每条规则；其余怎么判，README 没写。OVERVIEW 列的考点：输入解析、分级匹配与平局、幂等、原子事务与回滚、并发、HTTP 状态码。\n\n**怎么跑**：模式 Completion；Python 3.11 加标准库，公开测试不用 pip 安装；估计 60 分钟，含调查、实现、回归测试和反思答案；点 IDE 的 Run 跑公开测试，不需要起服务。可选：`python3 server.py`，听 `127.0.0.1:8080`。测试有时限，用临时状态。\n\n| 文件 | 角色 | 改？ |\n|---|---|---|\n| `README.md` | 完整合同 | 否 |\n| `OVERVIEW.md` | 一页概述 | 否 |\n| `service.py` | 服务骨架 | **改** |\n| `models.py` | `ServiceError` | 不改（推断：README 只点名两个可改） |\n| `app.py` | 路由与参数检查 | 固定 |\n| `server.py` | 标准库 HTTP 服务 | 固定 |\n| `test_client.py` | 6 个公开测试 | 没点名 |\n| `REFLECTION.essay` | 三道问答 | **改** |\n| `requirements.txt` | pytest 等 | 没点名 |", "key": "补全题：服务是空的，适配层和测试是现成的", "based_on": ["readme", "overview", "template", "tests"]}, "note": "models.py was labelled 固定 as fact; README only says 'Edit service.py and REFLECTION.essay' and calls the adapter (app/server) fixed, so models.py is an inference. 'Hidden tests' is not a README word: reworded to what README says (visible tests cover part of the contract)."}
+{"kp": "payment-reconcile-api.read-skeleton", "verdict": "ok", "note": "models.py and service.py blocks verbatim (diffed against the files); all four methods raise NotImplementedError, 6/6 public tests error with it on the skeleton."}
+{"kp": "payment-reconcile-api.read-readme-invoices", "verdict": "ok", "note": "all 8 table rows re-run on the reference: 409/400/400/409/201/400/400/201 and stored values as stated; every rule is README text."}
+{"kp": "payment-reconcile-api.read-readme-payment-parse", "verdict": "ok", "note": "all table rows re-run: only-one-part, p 0, forgiveness -1/True/1.0, key ''/65 chars/5 -> 400; key ' ' and no-memo accepted; int payment -> 400."}
+{"kp": "payment-reconcile-api.read-readme-tiers", "verdict": "ok", "note": "8 marker rows and the paid-marker skip and I1/I2/I3 exact-before-fuzzy case re-run; marker-case paragraph is README text (end of Running the tests). No open choice stated as contract."}
+{"kp": "payment-reconcile-api.read-readme-ties", "verdict": "ok", "note": "3 tie rows and B-before-a re-run: E, G, a, B as stated."}
+{"kp": "payment-reconcile-api.read-readme-settle-idem", "verdict": "ok", "note": "table re-run (201, 200 same payload, strip 200, 409, 409, 201 no key, 400 bad, UNMATCHED twice); 0100 shows 100; example dicts have the README's shape."}
+{"kp": "payment-reconcile-api.read-readme-list-http", "verdict": "ok"}
+{"kp": "payment-reconcile-api.read-readme-batch", "verdict": "ok", "note": "README example gives [201,200,201] on INV A, INV A, INV B; the new-key follow-up gives 201 after the rollback."}
+{"kp": "payment-reconcile-api.read-adapter", "verdict": "ok", "note": "Run through dispatch: the empty skeleton's NotImplementedError escapes dispatch for all four routes (not caught); a stub raising ValueError/TypeError gives 400 invalid_input (AttributeError/KeyError also escape, not claimed). Excerpts are verbatim lines of app.py/server.py and labelled 节选. Server claims re-run on a throwaway port: replay 200, batch results, extra key 400, GET /nope 404, PUT /invoices 405, empty Idempotency-Key 400, NaN 400 invalid_json, header ignored on batches."}
+{"kp": "payment-reconcile-api.read-tests", "verdict": "ok", "note": "The 17 没测到 items were each built as a mutant of the reference and run against the 6 public tests: all 17 stay green (marker ASCII-only i, tie by due date only, unmatched not cached, fingerprint without forgiveness, no 409 on key conflict, replay re-matches, isdigit-only, forgiveness accepts bool, key unvalidated, no date existence check, leading zeros rejected, no lock, list sorted by due date only, id hits a paid invoice, first marker only, batch accepts extra keys, unmatched row fails the batch); each mutant also changes behaviour on a probe. 'Tested' side: fuzzy endpoint exclusive, rollback leaving the key, rollback leaving the settlement all turn a test red. Batch test block verbatim."}
+{"kp": "payment-reconcile-api.read-reflection", "verdict": "ok", "note": "questions match REFLECTION.essay; the 'strong answer' bullets are labelled 自拟要点."}
+{"kp": "payment-reconcile-api.recall-editable", "verdict": "fix", "card": {"kp": "payment-reconcile-api.recall-editable", "fmt": "multi", "q": "付款对账项目，README 要你改动的文件是：", "opts": ["`service.py`", "`REFLECTION.essay`", "`app.py`", "`server.py`", "`models.py`"], "ok": [0, 1], "why": "README 只点名这两个；app 和 server 是它说的固定适配层。", "more": "辅助模块和自己的回归测试可以另外加。", "based_on": ["readme"]}, "note": "why called models.py a fixed file; README never says so (it only names the two files to edit). Reworded to what README states."}
+{"kp": "payment-reconcile-api.recall-error-meaning", "verdict": "ok"}
+{"kp": "payment-reconcile-api.recall-return-batch", "verdict": "ok"}
+{"kp": "payment-reconcile-api.recall-starter-judge", "verdict": "ok", "note": "all five rows re-checked against the files and a dispatch run."}
+{"kp": "payment-reconcile-api.recall-run-judge", "verdict": "ok"}
+{"kp": "payment-reconcile-api.recall-time", "verdict": "ok", "more": "README 的小节叫 Estimated time，是估计值。", "note": "more claimed 'not a hard limit', which no file says; replaced with the README heading."}
+{"kp": "payment-reconcile-api.recall-http-judge", "verdict": "ok", "note": "rows re-run over a real throwaway server."}
+{"kp": "payment-reconcile-api.recall-batch-example", "verdict": "ok"}
+{"kp": "payment-reconcile-api.recall-marker-note", "verdict": "fix", "card": {"kp": "payment-reconcile-api.recall-marker-note", "fmt": "mc", "q": "备注里写 `PAYİNG FOR:INV A`，算不算 Tier 1 标记？", "opts": ["算：`i`、`I`、`İ`、`ı` 等价", "不算：只认 ASCII 字母", "不算：整条备注小写化后对不上"], "why": "README：按 Python 正则的大小写规则；整条小写化不够。", "more": "只管标记；发票号仍区分大小写。", "based_on": ["readme", "solution"]}, "note": "third option said 算 (via lowercasing) so it agreed with the right answer on yes/no and differed only in an unreferenced mechanism; now a real wrong path (README: lowercasing the whole memo is insufficient), one right option."}
+{"kp": "payment-reconcile-api.recall-tests-gaps", "verdict": "ok", "note": "first three options are green mutants; fuzzy-exclusive and rollback-keeps-key were run and turn a public test red."}
+{"kp": "payment-reconcile-api.recall-test-batch", "verdict": "ok"}
+{"kp": "payment-reconcile-api.recall-reflection-topics", "verdict": "ok"}

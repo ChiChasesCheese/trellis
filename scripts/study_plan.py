@@ -1208,7 +1208,7 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
     # the quick deck (碎片速刷) is planned from the same answers: its order and number, and the points missed there,
     # whose full cards come next here. It is local material, so a checkout without it skips the step.
     quick, deep = {}, []
-    if model and (quick_plan.qd.HOME / "points.json").exists():
+    if model and (quick_plan.qd.SRC / "points.json").exists():
         try:
             quick = quick_plan.plan(call, apply_to_anki and not deep_only, model, now)
             unseen_rank = {c.id: c.rank for c in cards if c.id in anki and c.id not in set(carried) | set(weak)
@@ -1430,6 +1430,7 @@ def main() -> int:
                 print(f"card_tests: {exc}")
             try:
                 import atlas_daily  # the public Atlas: today's Snapshot, committed by path (ADR 0014)
+                print(atlas_daily.continuity())  # reviewed cards must never vanish (ADR 0016)
                 print(atlas_daily.publish())
             except Exception as exc:
                 print(f"atlas: {exc}")

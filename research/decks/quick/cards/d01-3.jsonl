@@ -1,0 +1,20 @@
+{"kp":"rel.timeout-deadline","fmt":"mc","q":"网关调订单服务、订单再调库存，三层调用的超时怎么配？","opts":["逐层递减，外层最长","每层配同一个值","内层更长，留时间重试"],"why":"内层比外层长，外层放弃后内层还在白干；剩余截止时间要往下传。","based_on":["bagu-timeout-1-layered-deadline"]}
+{"kp":"lt.worker-crash","fmt":"flaw","q":"任务心跳间隔设成 3 秒，越短越快发现崩溃，所以越短越好。","a":"太短会把 GC 暂停误判成崩溃，造成重复执行；一般 10–30 秒起步，任务要幂等。","based_on":["hi-c-sd-long-running-tasks-x04-heartbeat-interval"]}
+{"kp":"redis.leaderboard-zset","fmt":"qa","q":"Redis 有序集合里，查某玩家从高分往低数的名次，用哪个命令？","a":"`ZREVRANK`（从 0 开始）","why":"前 N 名用 `ZREVRANGE`。","based_on":["hi-pt-realtime-game-leaderboard-2-zset-ops"]}
+{"kp":"cache.aside","fmt":"cloze","text":"应用自己先查缓存，未命中读库再回填，缓存挂了仍能回源，这个默认模式叫 {{c1::cache-aside}}。","why":"只缓存被读过的数据；代价是未命中多一次往返。","based_on":["hi-c-sd-caching-n05-cache-aside"]}
+{"kp":"blob.byte-meta-split","fmt":"mc","q":"照片服务里，照片原图和用户、相册信息各存哪？","opts":["原图进对象存储，信息进数据库","原图和信息都存关系数据库","原图存应用服务器磁盘"],"why":"字节大、不可变、读多，直传直读；元数据靠存储键关联。","based_on":["hi-pt-photo-storage-sharing-1-bytes-metadata"]}
+{"kp":"dm.facts-vs-views","fmt":"mc","q":"点赞系统里，「谁赞了什么」和「总点赞数」哪个是真相？","opts":["谁赞了什么，总数可重建","总点赞数，记录可丢弃","两者各自独立，都是真相"],"why":"总数是读优化视图；只存计数无法去重，也无法重建。","based_on":["hi-pt-like-unlike-system-1-four-patterns"]}
+{"kp":"idem.unknown-outcome","fmt":"flaw","q":"调用扣款接口超时了，说明没扣成，直接把库存放回去。","a":"超时只是没收到响应，钱可能已扣；进入未知状态，用同一幂等键查询确认。","based_on":["hi-pt-crowdfunding-share-purchase-5-unknown-withdraw"]}
+{"kp":"lt.due-lookup","fmt":"cloze","text":"亿级待定任务里找到期的，任务表按（分片，{{c1::到期时间}}）建索引，调度器范围扫描未来一小段。","why":"再用内存最小堆精筛；堆只是缓存，数据库是真相。","based_on":["hi-pt-job-scheduler-cron-history-5-coarse-fine"]}
+{"kp":"lt.fire-once","fmt":"flaw","q":"任务触发后 worker 崩了会被重新分发，所以执行逻辑不必考虑幂等。","a":"重跑会重复副作用；触发要幂等，或用租约加围栏令牌挡旧执行者。","based_on":["hi-pt-delayed-payment-scheduler-4-claim-lease","hi-c-sd-notification-system-x11-ha-cron"]}
+{"kp":"num.db-limits","fmt":"cloze","text":"多数引擎的单个数据库实例，数据量可到约 {{c1::64 TiB}}（Aurora 256 TiB），没到这量级不必先谈分片。","why":"单实例也要有主库加读副本，复制不等于分片。","based_on":["hi-c-sd-numbers-to-know-n04-db-nums"]}
+{"kp":"cache.hot-key","fmt":"flaw","q":"某个爆款商品的键流量压垮了一个缓存分片，往集群里加节点就能分担。","a":"单个键只落在一个分片，加节点没用；用本地缓存，或把热 key 拆成多个副本。","based_on":["hi-c-sd-distributed-cache-n10-hot-reads","hi-c-sd-redis-n17-hotkey"]}
+{"kp":"rt.two-hops","fmt":"qa","q":"实时更新类题目，设计要拆成哪两跳来讨论？","a":"来源到服务器怎么触发，服务器到客户端用什么协议","why":"先从最简单方案起步，需求逼着才升级。","based_on":["hi-c-sd-fb-live-comments-n01-whole-answer"]}
+{"kp":"bext.freshness-window","fmt":"cloze","text":"用户读会触发外部调用时，外部调用上限 = pending 笔数 ÷ {{c1::窗口秒数}}，与用户刷新多勤无关。","why":"交易行记 last_vendor_check_at；窗口内返回本地状态，过期只入队刷新。","based_on":["hi-fix-bound-external-01-freshness-window"]}
+{"kp":"bext.claim-one-refresh","fmt":"cloze","text":"多台服务器同时发现同一笔交易过期，入队前用条件 UPDATE 抢占，影响 {{c1::1 行}}的请求才入队。","why":"影响 0 行的直接返回 pending；队列只放 ID，worker 重读行。","based_on":["hi-fix-bound-external-02-one-refresh-per-key"]}
+{"kp":"bext.global-qps-cap","fmt":"cloze","text":"全局令牌桶上限 50 次/秒（供应商额度的一半），一万笔同时到期，刷完一轮要 {{c1::200 秒}}。","why":"所有 worker 共用一个桶，重试也占令牌；期间用户读不受影响。","based_on":["hi-fix-bound-external-03-global-qps-cap"]}
+{"kp":"dlock.fencing-token","fmt":"cloze","text":"fencing token 的校验必须在{{c1::资源端}}做：它记住见过的最大号，拒绝更小的。","why":"旧持有者长 GC 醒来不知道自己已过期，只能靠数据所在处挡写。","based_on":["bagu-lock-watchdog-4-fencing"]}
+{"kp":"dlv.hld","fmt":"flaw","q":"高层设计阶段就该把缓存、分片、消息队列全画上，显得考虑周全。","a":"先按端点搭出满足功能的最简设计；缓存、分片口头点到，留到深入探讨。","based_on":["hi-c-sd-ad-click-aggregator-n01-whole-answer","hi-c-sd-dropbox-n01-whole-answer"]}
+{"kp":"redis.pubsub","fmt":"mc","q":"订阅者下线期间的消息也必须能补收，用哪个？","opts":["Redis Streams 或 Kafka","Redis Pub/Sub","Pub/Sub 开 AOF"],"why":"Pub/Sub 至多一次，离线即丢，不持久也不能回放。","based_on":["hi-c-sd-redis-n15-pubsub"]}
+{"kp":"bound.rebuild","fmt":"qa","q":"榜单放在 Redis，重启后为空，以什么为准重建？","a":"以数据库为准，按上限批量写回","why":"榜单是派生缓存；再从队列位点补回增量。","based_on":["bagu-like-leaderboard-4-persist-recover"]}
+{"kp":"rel.bulkhead","fmt":"mc","q":"要隔离某个下游，且调用必须能被超时中断，用哪种舱壁？","opts":["该下游独立线程池","该下游信号量","全局共享线程池"],"why":"线程池开销大但可超时；信号量轻，却不能超时中断。","based_on":["hi-pt-book-seller-platform-3-vendor-isolation"]}

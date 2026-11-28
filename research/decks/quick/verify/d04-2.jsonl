@@ -1,0 +1,20 @@
+{"kp": "obs.exemplars", "verdict": "ok"}
+{"kp": "cap.conflict-resolution", "verdict": "ok"}
+{"kp": "leet.sandbox-hardening", "verdict": "fix", "card": {"kp": "leet.sandbox-hardening", "fmt": "match", "q": "不可信代码的沙箱手段，配它的作用。", "pairs": [["cgroup", "限 CPU、内存、进程数"], ["seccomp", "只放行少量系统调用"], ["gVisor 或 Firecracker", "容器之上再隔离内核"]], "why": "容器共享内核有逃逸风险，公开平台才再加一层；其余还有只读目录、超时、关网络。", "based_on": ["hi-pt-coding-contest-platform-4-sandbox"]}, "note": "pairs (篡改目录->只读, 联网->禁网络) were solvable by common sense and skipped the 'extra isolation layer' half of the point; now mechanisms matched to what they do, same format"}
+{"kp": "leet.code-exec-options", "verdict": "ok"}
+{"kp": "leet.test-harness", "verdict": "ok"}
+{"kp": "leet.rank-key", "verdict": "ok"}
+{"kp": "book.vendor-adapter-three-tiers", "verdict": "ok"}
+{"kp": "book.external-stock-no-promise", "verdict": "ok"}
+{"kp": "book.who-collects-payment", "verdict": "ok"}
+{"kp": "cap.consistency-spectrum", "verdict": "ok"}
+{"kp": "api.rbac-ratelimit", "verdict": "ok"}
+{"kp": "shard.cross-shard-query", "verdict": "ok"}
+{"kp": "idx.compaction", "verdict": "fix", "card": {"kp": "idx.compaction", "fmt": "qa", "q": "LSM 的压实速度跟不上写入，会发生什么？", "a": "文件堆积，被迫限速甚至停写，造成延迟尖刺", "why": "size-tiered 写放大低、读放大高；leveled 读省、写放大高。", "based_on": ["hi-sd-discord-messages-scylladb-3-compaction-gc"]}, "note": "why said 'leveled 反之', implying low space amplification for leveled which the summary does not state; replaced with the summary's wording"}
+{"kp": "bd.bloom-sizing", "verdict": "ok"}
+{"kp": "paycor.atomic-boundary", "verdict": "ok"}
+{"kp": "prox.candidate-filter", "verdict": "ok"}
+{"kp": "net.latency-physics", "verdict": "fix", "card": {"kp": "net.latency-physics", "fmt": "cloze", "text": "光纤里光速约 20 万 km/s，纽约到伦敦的往返延迟下限约 {{c1::56 ms}}。", "why": "纽约到伦敦约 5600 km；只能让数据靠近用户：CDN 缓存静态内容，区域分区各持本区数据。", "based_on": ["hi-c-sd-networking-essentials-n21-latency", "hi-c-sd-networking-essentials-n22-cdn"]}, "note": "blank was computable from the 5600 km and 20 万 km/s shown in the same sentence (arithmetic, not recall); distance moved to why so 56 ms must be recalled"}
+{"kp": "ch.rebalance-strategies", "verdict": "ok"}
+{"kp": "num.app-server-numbers", "verdict": "ok"}
+{"kp": "prox.geohash-precision", "verdict": "ok"}

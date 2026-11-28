@@ -1,0 +1,287 @@
+[
+ {
+  "source": "ai-verification-red-first",
+  "title": "修复周末判断后的回归测试",
+  "statement": "周末判断漏了周六。合同示例用的是周日，修复前后这条示例都通过。",
+  "question": "要证明周六这个缺陷真的修好了，测试怎么留？",
+  "point": "测试先在旧代码上变红",
+  "options": [
+   "补周六的测试，先在旧代码上跑到失败，再修复",
+   "只保留合同示例，修复后跑绿就算证明",
+   "补周六的测试，修复之后再写，跑绿就留下",
+   "给每个投诉写一个测试，旧代码上都跑绿才留"
+  ],
+  "correct": 0,
+  "why": "旧代码上不红的测试分不出新旧；先红再绿，失败原因正是要修的缺陷，才证明修复有效。",
+  "topic": "lld::ai-verification-red-first"
+ },
+ {
+  "source": "ai-verification-threshold-three-points",
+  "title": "风控阈值改完后的补测",
+  "statement": "总分低于 30 通过，30 到 59 转人工，60 及以上拒绝。智能体改完，两个合同示例的分数都离阈值很远，都对。",
+  "question": "你自己再补哪些测试，才能抓住 > 与 >= 写错？",
+  "point": "阈值测前一格恰好后一格",
+  "options": [
+   "每个阈值测前一格、恰好、后一格，期望值按合同手写",
+   "每个区间的中间各补一个分数，如 15、45、80",
+   "0 和满分各一个，再加几个非法输入",
+   "29 到 61 每个分数先跑实现，把输出记作期望值"
+  ],
+  "correct": 0,
+  "why": "缺陷只出现在恰好的那一点；区间中间和两端分不出 > 与 >=，实现的输出当期望等于没测。",
+  "topic": "lld::ai-verification-threshold-three-points"
+ },
+ {
+  "source": "bank-linear-max-stack",
+  "title": "辅助栈维护栈内最大值",
+  "statement": "max 栈用辅助栈：x 严格大于当前最大才入辅助栈，弹出时 x 等于辅助栈顶才弹。先后压入 5、5。",
+  "question": "弹出一个 5 之后，栈里还剩一个 5，调用 max() 会怎样，怎么修？",
+  "point": "相等的最大值也要入栈",
+  "options": [
+   "辅助栈已空，max() 抛 IndexError；相等也入辅助栈",
+   "辅助栈已空，max() 抛 IndexError；弹出时永不弹辅助栈",
+   "返回 5，辅助栈保留了重复值；不用修",
+   "返回 5；相等也入辅助栈，让重复的 5 留在栈里"
+  ],
+  "correct": 0,
+  "why": "两个 5 辅助栈只存一个，弹一次就空；永不弹辅助栈会让最大值在弹出后过期。",
+  "topic": "lld::bank-linear-max-stack"
+ },
+ {
+  "source": "bank-linear-ring-buffer",
+  "title": "固定容量的环形队列判满",
+  "statement": "容量 3 的环形队列只存 head 和 tail 两个下标，写入 3 个元素后 head 与 tail 重合。要求 3 个槽位都能存数据，满了拒绝写入。",
+  "question": "怎样区分此时是满还是空？",
+  "point": "head 加 size 消除歧义",
+  "options": [
+   "改存 head 和 size，size 等于容量就是满",
+   "满的条件写成 (tail + 1) % n == head",
+   "换成 deque(maxlen=3)，满了让它自己处理",
+   "head 与 tail 重合一律判空，写入时不查满"
+  ],
+  "correct": 0,
+  "why": "head 加 size 不浪费槽位，空满无歧义；少用一格违反要求，deque 满了是覆盖最旧而不是拒绝。",
+  "topic": "lld::bank-linear-ring-buffer"
+ },
+ {
+  "source": "bank-linear-trie",
+  "title": "字典树里的前缀与词",
+  "statement": "嵌套字典实现的字典树，依次加入 apple 和 app。",
+  "question": "has_word(\"app\") 应该怎么判断？",
+  "point": "词尾要有标记",
+  "options": [
+   "走到末尾节点，且这个节点带词尾标记",
+   "走到末尾节点即可，路径存在就是词存在",
+   "走到末尾节点，且这个节点没有子节点"
+  ],
+  "correct": 0,
+  "why": "路径存在不等于词存在；app 节点下还有 l，按叶子判会把已加入的 app 当成不存在。",
+  "topic": "lld::bank-linear-trie"
+ },
+ {
+  "source": "bank-linear-multi-pattern-automaton",
+  "title": "百万关键词的内容审核",
+  "statement": "拦截服务的关键词表从一百个涨到一百万个，每次检查在锁里写 any(w in text for w in words)。",
+  "question": "换成什么结构，才能让文本每个字符只处理一次？",
+  "point": "字典树加失败转移",
+  "options": [
+   "字典树加失败转移，按当前状态逐字符走一步",
+   "只用字典树，文本的每个起点各走一遍",
+   "关键词放进 set，对文本每个子串查一次",
+   "关键词按首字母分桶，每桶再逐词 in 检查"
+  ],
+  "correct": 0,
+  "why": "状态是仍为关键词前缀的最长后缀，不回头重读；只有字典树，每个起点仍要重走。",
+  "topic": "lld::bank-linear-multi-pattern-automaton"
+ },
+ {
+  "source": "bank-iterators-state-and-resume",
+  "title": "遍历到一半存档并换进程续跑",
+  "statement": "一个遍历要在中途存档，换个进程接着走。",
+  "question": "怎么实现，才能存档并续跑？",
+  "point": "状态放进字段而非帧",
+  "options": [
+   "写迭代器类，位置放字段，存档读出它再重新构造",
+   "写成生成器，用 pickle 存下这个生成器对象",
+   "写成生成器，用 copy.copy 或 deepcopy 留副本"
+  ],
+  "correct": 0,
+  "why": "生成器的位置藏在帧里，pickle、copy 都拒绝它；类把位置放在字段里，读出整数即存档。",
+  "topic": "lld::bank-iterators-state-and-resume"
+ },
+ {
+  "source": "bank-iterators-flatten",
+  "title": "嵌套列表的惰性展开",
+  "statement": "flatten 对每个元素用 isinstance(item, Iterable) 判断要不要 yield from 展开。输入 [1, [2, [3, \"ab\"]], (4,)]。",
+  "question": "list(flatten(...)) 会得到什么？",
+  "point": "str 的元素仍是 str",
+  "options": [
+   "RecursionError：\"a\" 还是 Iterable，展不完",
+   "[1, 2, 3, \"ab\", 4]：str 不会被展开",
+   "[1, 2, 3, \"a\", \"b\", 4]：str 被拆成字符",
+   "TypeError：str 不能用 yield from 展开"
+  ],
+  "correct": 0,
+  "why": "长度为 1 的 str 的元素还是它自己，递归没有终点；要明写展开 (list, tuple) 或先排除 str。",
+  "topic": "lld::bank-iterators-flatten"
+ },
+ {
+  "source": "bank-iterators-peek-filter",
+  "title": "带 has_next 的迭代器何时预读",
+  "statement": "数据源每读一个元素就会产生副作用（比如消费一条网络事件）。要给它做一个 has_next()。",
+  "question": "预读那一个元素，什么时候读最合适？",
+  "point": "被问到才预读",
+  "options": [
+   "第一次被问 peek 或 has_next 才读，存进缓存",
+   "构造时先读一个存着，之后总让缓存保持是满的",
+   "构造时把全部元素读进列表，再在这个列表上判断",
+   "每被问一次 has_next 就读一个，不留缓存"
+  ],
+  "correct": 0,
+  "why": "has_next 只有读一个才答得出，但构造时就读是提前消费；被问到才读，只多占一个元素的内存。",
+  "topic": "lld::bank-iterators-peek-filter"
+ },
+ {
+  "source": "bank-iterators-pull-order",
+  "title": "采样转换器的读取时机",
+  "statement": "转换器对每个采样产出 end、start 两个事件；源每读一个采样就打印 read n。写成生成器函数，对转换器连续 next 3 次并打印返回值。",
+  "question": "打印出的 read 行与事件，顺序是什么？",
+  "point": "取走才往下读",
+  "options": [
+   "read 1、end 1、start 1、read 2、end 2",
+   "read 1、read 2、read 3、end 1、start 1",
+   "read 1、read 2、end 1、start 1、end 2",
+   "read 1、end 1、read 2、start 1、end 2"
+  ],
+  "correct": 0,
+  "why": "当前采样的事件取完，循环才推进去读下一个；先读多个再产出，就是预读或先转成列表。",
+  "topic": "lld::bank-iterators-pull-order"
+ },
+ {
+  "source": "bank-rule-engine-rules-as-data",
+  "title": "运营自配的定向规则",
+  "statement": "运营要自己配「国家在美国或加拿大、而且年龄大于 17」这类规则，改配置不发版；规则要能存，校验和求值读同一份名单。",
+  "question": "规则和操作符该怎么放？",
+  "point": "规则是数据加操作符表",
+  "options": [
+   "条件存成三元组，操作符是名字到函数的 dict",
+   "每种条件写成一个 if 分支，改规则就改代码",
+   "每个操作符一个类，规则里直接存类的实例",
+   "条件存成三元组，每个操作符写一段 if 分支"
+  ],
+  "correct": 0,
+  "why": "三元组是纯数据，操作符表同时是合法名单，校验与求值读同一份；if 分支每次改规则都要发版。",
+  "topic": "lld::bank-rule-engine-rules-as-data"
+ },
+ {
+  "source": "bank-rule-engine-eval-order",
+  "title": "功能开关的规则顺序",
+  "statement": "开关已启用，规则按顺序是：国家为 US 给 on；国家为 US 且套餐 pro 给 beta。兜底给 off。",
+  "question": "US 的 pro 用户得到什么，怎么调整才让他拿到 beta？",
+  "point": "首中即胜，具体的在前",
+  "options": [
+   "得到 on；把具体的规则排到宽泛的前面",
+   "得到 beta；规则按具体程度自动排序，与位置无关",
+   "得到 beta；收集所有命中的规则，最后一条生效",
+   "得到 off；两条都命中时走兜底"
+  ],
+  "correct": 0,
+  "why": "规则自上而下首中即返回，顺序就是优先级；用户先撞上宽泛的一条，后面的不再看。",
+  "topic": "lld::bank-rule-engine-eval-order"
+ },
+ {
+  "source": "bank-rule-engine-empty-missing",
+  "title": "规则引擎的三种边界输入",
+  "statement": "所有条件之间是 AND。三种输入：规则的 conditions 为空列表；用户缺了条件要看的属性；属性类型和配置对不上。",
+  "question": "三种情况的求值结果分别是什么？",
+  "point": "空全中，缺失错型不中",
+  "options": [
+   "空条件命中；缺属性不命中；错型不命中",
+   "空条件不命中；缺属性不命中；错型不命中",
+   "空条件命中；缺属性按 neq 命中；错型不命中",
+   "空条件命中；缺属性不命中；错型抛 TypeError"
+  ],
+  "correct": 0,
+  "why": "all([]) 为 True；没填国家不等于国家不是美国；一个用户的脏属性不该让整次求值失败。",
+  "topic": "lld::bank-rule-engine-empty-missing"
+ },
+ {
+  "source": "bank-rule-engine-composite-stateless",
+  "title": "票务推荐的组合规则",
+  "statement": "Near(40) 把结果按城市缓存在规则对象里。先问 Tacoma 的一位客户（35 英里），再问同城另一位客户（50 英里）。",
+  "question": "第二位客户的缓存答案对吗？缓存该放哪里？",
+  "point": "规则无状态",
+  "options": [
+   "不对，应为 False；缓存放在一次调用范围内",
+   "对，同城答案相同；缓存继续放在规则对象里",
+   "不对，应为 False；规则对象里给缓存加把锁"
+  ],
+  "correct": 0,
+  "why": "答案取决于收到的 event 和 ctx，不同客户距离不同；同一次调用内客户和出发点才固定。",
+  "topic": "lld::bank-rule-engine-composite-stateless"
+ },
+ {
+  "source": "bank-log-processing-stream-pipeline",
+  "title": "20 GB 日志的级别计数",
+  "statement": "要在 20 GB 的日志里数各个级别的条数，f.readlines() 会把内存撑爆。",
+  "question": "写成什么形状，内存才和文件大小无关？",
+  "point": "流过生成器链",
+  "options": [
+   "文件逐行流过生成器链，末端只留一个 Counter",
+   "解析环节先 list 成列表，再交给过滤环节",
+   "先 sorted 把记录按级别排好，再分组去数",
+   "读成一整个字符串，再用 splitlines 逐行处理"
+  ],
+  "correct": 0,
+  "why": "一行走完全程才读下一行，常驻的只有聚合；中途 list 或 sorted 把流装成列表，内存又随文件增长。",
+  "topic": "lld::bank-log-processing-stream-pipeline"
+ },
+ {
+  "source": "bank-log-processing-bad-lines",
+  "title": "日志解析遇到坏行",
+  "statement": "日志混着空行和时间戳不是数字的行。合同：坏行不能让整批作废，事后要能查到是哪一行，解析代码自身的错也不能被当成坏行。",
+  "question": "解析时怎样处理才算对？",
+  "point": "坏行留痕再继续",
+  "options": [
+   "try 里只放解析，只接 ValueError，记行号和原文再继续",
+   "except Exception 包住整个解析，跳过并计数",
+   "只接 ValueError，跳过并累加一个坏行总数",
+   "except 里不写类型，记下行号和原文再继续"
+  ],
+  "correct": 0,
+  "why": "只计总数留不下线索，上游改格式也没人知道；宽 except 会把解析自己的 bug 当坏行吞掉。",
+  "topic": "lld::bank-log-processing-bad-lines"
+ },
+ {
+  "source": "bank-log-processing-adjacent-runs",
+  "title": "相邻采样合并成一段",
+  "statement": "把相邻且相同的采样合并成 (开始, 结束, 栈, 次数)。输入四个采样：栈依次为 (a)、(a)、空栈、(a)。",
+  "question": "正确的结果有几段，各段次数是多少？",
+  "point": "只合并相邻并冲出末段",
+  "options": [
+   "三段，次数 2、1、1",
+   "两段，(a) 次数 3，空栈次数 1",
+   "两段，次数 2、1，最后一段漏冲出",
+   "三段，次数 1、1、1，相同的也不合并"
+  ],
+  "correct": 0,
+  "why": "不相邻的 (a) 不合并；循环结束手里还有一段，要冲出；按内容计数会丢掉顺序和分段。",
+  "topic": "lld::bank-log-processing-adjacent-runs"
+ },
+ {
+  "source": "bank-log-processing-out-of-order",
+  "title": "乱序日志进有序处理器",
+  "statement": "采样最多晚到 K 个时间单位，下游要求时间戳递增，内存又不能随流无限增长。",
+  "question": "在下游前面加什么缓冲？",
+  "point": "小顶堆加水位线",
+  "options": [
+   "小顶堆，不超过已见最大时间戳减 K 的放行",
+   "读入全部采样排好序，再依次交给下游",
+   "小顶堆，不超过已见最大时间戳加 K 的放行",
+   "采样一到就放行，晚到的由下游去插回去"
+  ],
+  "correct": 0,
+  "why": "水位线之下不会再有更早的，堆里最多 K 个时间单位的记录；加 K 会放行还可能被超过的记录。",
+  "topic": "lld::bank-log-processing-out-of-order"
+ }
+]

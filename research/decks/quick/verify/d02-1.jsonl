@@ -1,0 +1,20 @@
+{"kp": "cache.stampede", "verdict": "ok"}
+{"kp": "redis.rate-limit", "verdict": "ok"}
+{"kp": "paycor.unknown-flow", "verdict": "ok"}
+{"kp": "rt.polling", "verdict": "ok"}
+{"kp": "rt.reconnect-storm", "verdict": "ok"}
+{"kp": "sw.hierarchical-aggregation", "verdict": "ok"}
+{"kp": "lt.time-semantics", "verdict": "fix", "card": {"kp": "lt.time-semantics", "fmt": "mc", "q": "每天用户本地 02:30 跑的作业，定义里存什么来算下一次触发？", "opts": ["cron 加 IANA 时区名", "cron 加固定偏移 -05:00", "cron 加服务器本地时间"], "why": "偏移会随夏令时变；春季 02:30 不存在，秋季 01:30 出现两次。", "based_on": ["hi-c-sd-job-scheduler-x07-dst"]}, "note": "Blank 'IANA 时区名' was guessable as plain '时区' from the DST hint; the real test is name vs fixed offset, so an mc with real alternatives."}
+{"kp": "blob.why-object-storage", "verdict": "ok"}
+{"kp": "bound.rank-window", "verdict": "ok"}
+{"kp": "dm.pick-db", "verdict": "ok"}
+{"kp": "rel.availability-math", "verdict": "ok"}
+{"kp": "infra.canary-release", "verdict": "ok"}
+{"kp": "kafka.model", "verdict": "ok"}
+{"kp": "rank.funnel-fallback", "verdict": "fix", "card": {"kp": "rank.funnel-fallback", "fmt": "flaw", "q": "推荐的精排模型一超时，接口就返回错误，让客户端稍后重试。", "a": "首页会白屏；逐级降级：粗排，再缓存的热门与关注内容，最后预生成兜底列表。", "based_on": ["hi-pt-tt-for-you-feed-7-rank-latency", "hi-pt-tt-for-you-feed-2-scale-latency"]}, "note": "Blank '粗排' was solved by complement from '精排' (rule 9). Flaw card tests the core: no white screen, degrade in tiers."}
+{"kp": "rt.pubsub-fanout", "verdict": "ok"}
+{"kp": "bound.score-cursor", "verdict": "fix", "card": {"kp": "bound.score-cursor", "fmt": "flaw", "q": "榜单翻页用下标，第二页就取第 11 到 20 名，简单又稳。", "a": "新数据插入会让条目重复；游标改记上一页最后的分数，用 BYSCORE 取。", "why": "分数是双精度，整数须小于 2^53。", "based_on": ["hi-pt-nearby-restaurants-app-7-cursor-paging", "hi-pt-social-feed-generation-2-cursor"]}, "note": "Cloze blank '分数' was guessable from '榜单'; the sentence did not test why index paging fails. Flaw tests the core."}
+{"kp": "cache.layers", "verdict": "fix", "card": {"kp": "cache.layers", "fmt": "mc", "q": "商品图片、视频这类静态媒体，缓存放哪一层？", "opts": ["CDN", "外部 Redis", "每台服务器的进程内缓存"], "why": "静态媒体放 CDN；共享数据放 Redis，小而热的放进程内。", "based_on": ["hi-pt-typeahead-search-system-5-cache-layers", "hi-c-sd-bitly-n08-fast-redirect"]}, "note": "'全站共用' made the Redis option (shared data) arguably right; removed it."}
+{"kp": "num.latency-ladder", "verdict": "fix", "card": {"kp": "num.latency-ladder", "fmt": "cloze", "text": "同一数据中心内，一次网络往返约 {{c1::0.5 ms}}。", "why": "内存读约 100 ns，SSD 随机读约 100 µs，跨洲约 150 ms；看数量级即可。", "based_on": ["hi-c-sd-numbers-to-know-b01-latency-ladder"]}, "note": "Neighbouring rungs (100 ns, 100 µs) sat beside the blank and let the reader bracket it by elimination (rule 9); moved them to why."}
+{"kp": "es.when-es", "verdict": "ok"}
+{"kp": "cc.responsibility-and-new-problem", "verdict": "ok"}

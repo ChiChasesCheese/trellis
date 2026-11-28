@@ -1,0 +1,20 @@
+{"kp": "cap.split-brain", "more": "租约依赖有界的时钟漂移，新主要等老租约过期后才能选出；fencing token 则不靠时钟，是最后一道挡板。"}
+{"kp": "chess.single-writer-game", "more": "一致性只管单局内：排行榜、对局历史最终一致即可，不必和棋局用同一套强保证。"}
+{"kp": "chess.move-no", "more": "它也让补发成为可能：断线重连后凭 moveNo 取回缺失的步；悔棋后对手带旧序号的走子同样被拒。"}
+{"kp": "chess.persist-before-broadcast", "more": "日志里每步还记本步用时与双方剩余时间，新所有者重放时才能还原棋钟，而不只是棋盘。"}
+{"kp": "chess.owner-failover", "more": "新所有者还要从日志重算并重新挂超时定时器：延迟任务随旧节点消失，不重挂就没人判超时。"}
+{"kp": "chess.elo-window-matching", "more": "两个匹配器可能挑中同一人：按时间制分片、每片单个匹配器，或用 Lua 脚本原子地取出两人并删除。"}
+{"kp": "chess.server-clock", "more": "补偿只是估计，对不上某一步的真实耗时；另一半办法是把游戏服务器部署在玩家所在地区，让 RTT 本身变小。"}
+{"kp": "rdbms.sharding", "more": "真要拆时，水平拆按最常查询的列做分片键，如帖子按 user_id，同一用户的数据落在同一片。"}
+{"kp": "agent.function-calling", "more": "结果回填时要原样带上 tool_use_id，模型靠它把结果对回对应的那次调用。"}
+{"kp": "agent.memory-tiers", "more": "窗口有限，短期记忆也要控膨胀：旧轮次压成摘要，大结果卸载到外部、上下文只留引用。"}
+{"kp": "agent.agent-eval", "more": "指标别只看答对率：对会写数据的 Agent，重复副作用数（如重复退款）是否为 0，比回答流不流畅更要紧。"}
+{"kp": "rl.token-bucket-lazy-refill", "more": "代价：闲置客户端回来时桶是满的，会有一次满额突发；突发容量乘以客户端数，后端也要扛得住。"}
+{"kp": "rl.fixed-window-boundary-burst", "more": "严格版的代价：滑动窗口日志每请求存一个时间戳，内存随请求数涨；计数器版只存两个数，但是近似。"}
+{"kp": "rl.client-identity", "more": "网关只看请求本身（路径、请求头、查询参数、来源 IP）；虽能查库，但会增加想避免的延迟。"}
+{"kp": "rl.reject-vs-queue", "more": "例外是能等的批处理系统，可以排队；交互式 API 则靠 X-RateLimit-Reset 等响应头让客户端自己退避。"}
+{"kp": "rt.chm-design", "more": "计数也避免单点竞争：用 baseCount 加 CounterCell 数组分摊更新，size 是把它们加起来。"}
+{"kp": "api.jwt-pitfalls", "more": "另两个坑：签名不是加密，载荷谁都能解码，别放敏感数据；验证时要固定接受的算法，不信令牌头里的 alg。"}
+{"kp": "paycor.unknown-choices", "more": "阶段不同结论不同：请款或退款超时没有撤销可用，只能查询或同键重试；授权超时才能撤销（void）。"}
+{"kp": "net.layers-request", "more": "排查时按请求路径逐段看：DNS、TCP 握手、TLS、HTTP、服务端处理；工程师最能控制的是最后一段。"}
+{"kp": "gfm.bounded-structures", "more": "最大 10 笔另用一个有序集，分数换成金额，ZREMRANGEBYRANK 0 -11 只留分数最高的 10 个。"}

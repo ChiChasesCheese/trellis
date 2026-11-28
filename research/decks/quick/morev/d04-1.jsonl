@@ -1,0 +1,20 @@
+{"kp": "idem.db-last-line", "verdict": "fix", "more": "没有唯一键可用时（如更新类操作），用条件更新（WHERE 状态或版本等于旧值）兜底，撞上的那笔失败。", "note": "原句解释主从异步复制为何丢数据，复述了题干和 why 的前提；换成兜底的另一手段"}
+{"kp": "idem.claim-before-execute", "verdict": "ok"}
+{"kp": "api.idempotency-key", "verdict": "fix", "more": "它防不住用户有意再下一单：同一顾客短时间用两个不同的键下单，属业务策略（提示或限制），不是技术保证。", "note": "原句前半“只防同一操作的重试”重复 why"}
+{"kp": "flink.watermarks", "verdict": "ok"}
+{"kp": "rel.config-change-risk", "verdict": "ok"}
+{"kp": "cache.consistency-window", "verdict": "ok"}
+{"kp": "gfm.checkout-attempt-key", "verdict": "ok"}
+{"kp": "idem.same-key-safe-retry", "verdict": "fix", "more": "键要在首次发出前生成并持久化：客户端崩溃重启后才能拿同一个键重试，而不是被迫换新键。", "note": "原句“不能每次现生成”重复 why 里的“换新请求号”；补出持久化的原因"}
+{"kp": "book.fanout-exactly-once", "verdict": "ok"}
+{"kp": "book.order-ref-per-attempt", "verdict": "ok"}
+{"kp": "rdbms.keyset", "verdict": "ok"}
+{"kp": "jobsched.job-vs-run", "verdict": "ok"}
+{"kp": "jobsched.delay-queue-two-tier", "verdict": "ok"}
+{"kp": "jobsched.time-bucket-schema", "verdict": "ok"}
+{"kp": "jobsched.claim-enqueue-recovery", "verdict": "ok"}
+{"kp": "jobsched.retry-as-later-due", "verdict": "fix", "more": "重试要有上限：超过最大次数置 DEAD，进死信队列并告警；退避里加抖动，免得同批失败的任务同时重试。", "note": "原句前半“按退避算新到期时间”重复卡答案"}
+{"kp": "jobsched.hot-history-split", "verdict": "ok"}
+{"kp": "tsdb.cardinality", "verdict": "ok"}
+{"kp": "bd.quantile-merge", "verdict": "fix", "more": "例：A 机 9800 个请求都 50ms，B 机 200 个都 2000ms：真实 p99 是 2000ms，两机 p99 平均却得 1025ms。", "note": "原句“桶边界必须一致”已在卡答案里（同边界）；换成说明为何不能平均的数字"}
+{"kp": "kafka.durability-config", "verdict": "ok"}

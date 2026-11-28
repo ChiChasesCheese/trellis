@@ -1,0 +1,74 @@
+{"kp": "scheduled-banking.fail-as-value", "verdict": "ok"}
+{"kp": "scheduled-banking.return-shapes", "verdict": "ok"}
+{"kp": "scheduled-banking.ever-used-id", "verdict": "ok"}
+{"kp": "scheduled-banking.transfer-failures", "verdict": "ok"}
+{"kp": "scheduled-banking.exact-spend", "verdict": "ok"}
+{"kp": "scheduled-banking.spend-counts", "verdict": "ok"}
+{"kp": "scheduled-banking.top-sort", "verdict": "ok"}
+{"kp": "scheduled-banking.top-format", "verdict": "ok"}
+{"kp": "scheduled-banking.schedule-id", "verdict": "ok"}
+{"kp": "scheduled-banking.schedule-no-reserve", "verdict": "ok"}
+{"kp": "scheduled-banking.query-settles", "verdict": "ok"}
+{"kp": "scheduled-banking.due-boundary", "verdict": "ok", "more": "余额 100、付款 30 到期于 5：`<` 版本在 t=5 存 10 返回 110，对的是 80。", "note": "more referred to an unseen scenario; made self-contained, verified 110 vs 80"}
+{"kp": "scheduled-banking.due-order", "verdict": "ok"}
+{"kp": "scheduled-banking.seq-int-order", "verdict": "ok", "more": "十笔同刻到期、余额 10、前九笔各 1、payment10 要 5：对的是 `a(9)`，字符串序错成 `a(10)`。", "note": "more was reversed: numeric order spends 9 (payment10 fails), string order spends 10 (verified)"}
+{"kp": "scheduled-banking.permanent-fail", "verdict": "ok"}
+{"kp": "scheduled-banking.same-time-deposit", "verdict": "ok"}
+{"kp": "scheduled-banking.recorded-at-due", "verdict": "ok"}
+{"kp": "scheduled-banking.cancel-at-due", "verdict": "ok"}
+{"kp": "scheduled-banking.cancel-conditions", "verdict": "ok"}
+{"kp": "scheduled-banking.merge-moves", "verdict": "ok"}
+{"kp": "scheduled-banking.merge-outgoing", "verdict": "ok"}
+{"kp": "scheduled-banking.merge-retired", "verdict": "ok"}
+{"kp": "scheduled-banking.merge-no-retro", "verdict": "ok"}
+{"kp": "scheduled-banking.merge-failures", "verdict": "ok"}
+{"kp": "scheduled-banking.chain-merge", "verdict": "ok"}
+{"kp": "scheduled-banking.merged-payment-funds", "verdict": "ok", "note": "added by verifier: README 'current owner has enough funds' had no card"}
+{"kp": "scheduled-banking.bisect-right", "verdict": "ok"}
+{"kp": "scheduled-banking.time-at-none", "verdict": "ok"}
+{"kp": "scheduled-banking.same-time-last", "verdict": "ok"}
+{"kp": "scheduled-banking.get-balance-settles", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-staged", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-read-staged", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-spend-received", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-fail-keeps-settled", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-fail-no-spend", "verdict": "ok", "note": "added by verifier: README 'discard all batch balance, spending and history changes' only tested for balance"}
+{"kp": "scheduled-banking.batch-empty", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-net-zero", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-history-final", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-detached", "verdict": "ok"}
+{"kp": "scheduled-banking.batch-flow", "verdict": "ok"}
+{"kp": "scheduled-banking.lazy-cancel", "verdict": "fix", "card": {"kp": "scheduled-banking.lazy-cancel", "fmt": "mc", "q": "本实现取消只删字典，堆里的项留着。取消要摊还 O(1)、内存有界，怎么做？", "opts": ["残留超过待付款的常数倍，就重建堆", "只等到期时被跳过", "取消时 `remove` 再重排堆"], "why": "只等到期，远期付款的残留项一直占着内存；`remove` 是 O(n)。", "snippet": ["del self._pending[payment_id]", "self._compact()  # 堆 > 2n+16 就重建"], "more": "本实现安排 500 笔再全部取消，`queue_size` 是 15，不是 500；到期时残留项只被跳过。", "based_on": ["solution", "article"]}, "note": "answer depended on our 2n+16 threshold and on queue_size (not in README); snippet used a nonexistent _rebuild. Now the stem states our implementation and tests the principle (unbounded memory vs O(n) remove)"}
+{"kp": "scheduled-banking.settles-decorator", "verdict": "ok"}
+{"kp": "scheduled-banking.history-guard", "verdict": "ok"}
+{"kp": "scheduled-banking.crash-atomic", "verdict": "ok"}
+{"kp": "scheduled-banking.idempotency-key", "verdict": "ok"}
+{"kp": "scheduled-banking.history-index", "verdict": "fix", "card": {"kp": "scheduled-banking.history-index", "fmt": "mc", "q": "账户历史存数据库：每次变化写一行，一次查询读一行。怎么设计？", "opts": ["`(账户, 时间)` 索引，取 ≤t 的最近一行", "只存增减量，查询时累加", "每次变化给整个银行存快照"], "why": "增减量要读多行，整行快照要写多行；是 `bisect_right` 的数据库版。", "snippet": ["SELECT balance FROM history", "WHERE account = ? AND time <= ?", "ORDER BY time DESC LIMIT 1"], "more": "没有早于 t 的行时返回空行，对应内存版的 `None`。", "based_on": ["reflection", "article"]}, "note": "wrong options were slower-not-wrong and 'full-account snapshot' was ambiguous; stem now states two checkable requirements (one row written, one row read) that each wrong option violates"}
+{"kp": "scheduled-banking.lock-scope", "verdict": "ok", "more": "本实现用 `RLock`：公开方法若互相调用，普通 `Lock` 会自己等死自己；不互相调用则 `Lock` 也够。", "note": "Lock vs RLock is our choice, not the contract; our solution's public methods do not call each other"}
+{"kp": "scheduled-banking.lock-order", "verdict": "ok"}
+{"kp": "scheduled-banking.agent-contract-first", "verdict": "ok"}
+{"kp": "scheduled-banking.agent-diff", "verdict": "fix", "card": {"kp": "scheduled-banking.agent-diff", "fmt": "multi", "q": "智能体的 diff 里，哪些改动该拒收？", "opts": ["校验通过前就改了余额", "`top_spenders` 不再先结算", "合并时补写合并前的历史", "`nsmallest` 换成 `sorted()[:n]`", "循环变量 `p` 改名 `payment`"], "ok": [0, 1, 2], "why": "前三个改变合同行为且不报异常；后两个行为不变。", "snippet": ["if available < amount:", "    return None  # 此前没改任何账户"], "more": "批次失败后多出的累计转出，只有 `top_spenders` 能暴露，公开测试只查余额。", "based_on": ["article", "readme", "tests"]}, "note": "naming/docstring distractors were strawmen; options are now concrete diff changes, three that break the contract and two behaviour-preserving (sorted()[:n] equals nsmallest incl. n=0, verified by reading); stem asks what to reject"}
+{"kp": "scheduled-banking.public-tests", "verdict": "ok"}
+{"kp": "scheduled-banking.read-story", "verdict": "ok"}
+{"kp": "scheduled-banking.read-api-accounts", "verdict": "ok"}
+{"kp": "scheduled-banking.read-spend-settle", "verdict": "ok"}
+{"kp": "scheduled-banking.read-schedule-cancel-merge", "verdict": "fix", "card": {"kp": "scheduled-banking.read-schedule-cancel-merge", "fmt": "read", "title": "README（三）：安排、取消与合并", "body": "**安排与取消**（要求 4）\n1. `schedule_payment`：账户不存在返回 `None`；否则编号 `payment1`、`payment2`……，整个银行内全局递增，失败不占编号\n2. 到期时刻 = `timestamp + delay`；安排时不冻结资金\n3. `cancel_payment` 只有「待付款项、归传入的活跃账户」才返回 `True`，且只能取消一次\n4. 未知编号、别人的付款、已取消、已处理的，都是 `False`\n5. 到期那一刻取消太晚：先结算\n\n```python\n# a 有 100，payment1 是 30、到期时刻 5\nbank.cancel_payment(4, \"a\", \"payment1\")  # True\n# 另一个账本，同样的付款，时刻 5 才取消\nbank.cancel_payment(5, \"a\", \"payment1\")  # False\n```\n\n**合并** `merge_accounts(timestamp, id1, id2)`（要求 4、5）\n1. 先结算到期付款\n2. 成功：`id2` 的余额、累计转出、待付款项并入 `id1`，`id2` 退役，返回 `True`\n3. 付款的编号、到期时间、创建顺序都不变\n4. 任一账户不存在，或两个 ID 相同：返回 `False`\n5. 连续合并要支持\n\n```python\n# b 有 100，payment1 属于 b、到期时刻 20；时刻 5 合并 b 进 a\nbank.cancel_payment(6, \"b\", \"payment1\")  # False：b 已退役\nbank.cancel_payment(7, \"a\", \"payment1\")  # True\n```", "key": "付款不冻结资金；到期那刻取消太晚；合并带走待付款项", "based_on": ["readme", "solution"]}, "note": "merge example left out the payment's due time; the answers need it to be later than 7"}
+{"kp": "scheduled-banking.read-history", "verdict": "ok"}
+{"kp": "scheduled-banking.read-batch", "verdict": "ok"}
+{"kp": "scheduled-banking.read-template", "verdict": "ok"}
+{"kp": "scheduled-banking.read-tests", "verdict": "fix", "card": {"kp": "scheduled-banking.read-tests", "fmt": "read", "title": "test_client.py：五条公开测试", "body": "`test_support.py` 原样：\n\n```python\nimport unittest\n\n\nclass CheckedCase(unittest.TestCase):\n    def call(self, function, *args, **kwargs):\n        try:\n            return function(*args, **kwargs)\n        except Exception as error:\n            self.fail(f\"Unexpected {type(error).__name__}: {error}\")\n```\n\n经 `self.call` 的调用，抛任何异常都算失败：失败要用返回值表达。\n\n| 测试 | 断言 |\n|---|---|\n| `test_transfer` | 开户 `True`；转账返回 60；b 在时刻 4 余额 40；`top_spenders` 得 `[\"a(40)\"]` |\n| `test_due_payment` | 付款 `payment1`；到期时刻 5 的存款返回 80 |\n| `test_cancel` | 余额为 0 的账户也能安排付款；取消得 `True`，再取消得 `False` |\n| `test_merge_history` | 合并前时刻 4 余额 20；合并时刻 5 余额 50 |\n| `test_atomic_batch` | 第二笔缺钱，批次得 `None`；a 在时刻 4 仍是 100 |\n\n开户、取消、合并的返回用 `assertIs`：必须正好是 `True` 或 `False` 这个对象，`1`、`0` 不行。\n\n`test_due_payment` 里 a 存 100，付款 30，时刻 5 存 10：余额够，先付后存、先存后付都是 80，测不出同刻的先后。起始余额 20 才分得出：先付则付款失败，存款返回 30；先存则付款成功，得 0。\n\n**起始代码**：五条全红。四条在 `self.call` 之外直接调用方法，报 `NotImplementedError` 的 ERROR；`test_transfer` 经 `self.call`，报 FAIL。参考实现放进 `service.py` 后五条全过。\n\n**公开测试没碰到**\n- 转账的三种失败；恰好花光\n- 排名顺序、`n=0`、付款计入支出\n- 付款失败、同刻存款与到期付款的先后、失败付款后的存款、到期时刻的取消\n- 取消别人的付款、未知编号\n- 合并带走待付款项与累计转出、退役 ID 重开、连续合并、`time_at > timestamp`\n- 成功批次的返回、空批次、净额为零、不改传入列表", "key": "五条只走基本路径；多数失败与边界没测", "based_on": ["tests", "template", "solution"]}, "note": "cell with unbreakable code too long for a phone; merge also uses assertIs; 'same-time order' wording ambiguous: test_due_payment gives 80 in either order (ran both orders), so the card now says so"}
+{"kp": "scheduled-banking.read-reflection", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-task-type", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-deliverables", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-run", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-time", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-input-guarantees", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-readme-batch-example", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-test-pins", "verdict": "fix", "card": {"kp": "scheduled-banking.recall-test-pins", "fmt": "match", "q": "三条公开测试各断言什么？", "pairs": [["`test_cancel`", "第二次取消 False"], ["`test_merge_history`", "合并前 20，后 50"], ["`test_atomic_batch`", "失败后仍是 100"]], "why": "各自只钉一个现象。", "more": "`test_due_payment` 的存款返回 80：付款已扣，但余额够，先付先存都是 80。", "based_on": ["tests"]}, "note": "more said the payment was deducted first; both orders give 80, so the test cannot show the order"}
+{"kp": "scheduled-banking.recall-keyword-call", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-assert-is", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-reflection-topics", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-out-of-scope", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-add-files", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-starter-red", "verdict": "ok"}
+{"kp": "scheduled-banking.recall-locked", "verdict": "ok"}

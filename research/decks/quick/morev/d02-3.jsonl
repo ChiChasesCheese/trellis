@@ -1,0 +1,20 @@
+{"kp": "redis.perf-numbers", "verdict": "fix", "more": "拿它估重建时间：1 亿条按每秒 10 万条写回，约 1,000 秒，所以派生数据丢了可以从库重建。", "note": "原句漏掉“厂商基准”限定，且泄露邻点 redis.single-thread-model 的答案（命令执行仍在主线程）；换成用本卡数字的锚定估算。"}
+{"kp": "rel.cascading-failure", "verdict": "fix", "more": "下游变慢时，客户端重试会把流量放大好几倍，所以重试要有上限；核心是让失败快速、局部地发生。", "note": "原句“所以防护的核心…”与重试放大没有因果；理顺。"}
+{"kp": "gfm.apply-once", "verdict": "ok"}
+{"kp": "num.cache-numbers", "verdict": "ok"}
+{"kp": "ledger.why-double-entry", "verdict": "ok"}
+{"kp": "rdbms.repl-modes", "verdict": "fix", "more": "同步等的副本越多越慢，任一副本挂了写就卡住，所以只同步一个；跨区域用异步，副本读可能是旧数据。", "note": "原句 1 ms 是键值存储卡的假设，与本点（关系库）不同系统；去掉数字，改讲为何只同步一个副本。"}
+{"kp": "rdbms.wal-redo", "verdict": "ok"}
+{"kp": "idx.geohash", "verdict": "ok"}
+{"kp": "lt.task-dependencies", "verdict": "fix", "more": "要随时看出流程卡在哪一步时也该上引擎；简单链只能靠翻日志。", "note": "原句只是把“带完整上下文”展开，几乎重述答案；换成除分支并行外的第二个上引擎信号。"}
+{"kp": "idx.lsm-why", "verdict": "fix", "more": "LSM 是整张表按主键排序的存储格式，按主键查最顺手；其他列的二级索引要额外结构，性能不同于主键访问。", "note": "原句“主键查找极快”与 why 里的读放大矛盾，senior 会反驳；去掉“极快”。"}
+{"kp": "once.fill-exec-id", "verdict": "ok"}
+{"kp": "infra.feature-flags", "verdict": "fix", "more": "灰度分流的是请求到哪个版本，开关控制的是同一版本里哪些行为可见。", "note": "后半句是补全的，来源原文是“同一版本里哪些行为可见”；改回原文。"}
+{"kp": "sw.load-shedding", "verdict": "fix", "more": "丢弃要有度：丢得过猛反而拉低成功吞吐，被丢的请求也要可重试并配退避。", "note": "原句“所以…要可重试”因果倒置；拆成两个并列条件。"}
+{"kp": "contention.lost-update", "verdict": "ok"}
+{"kp": "dm.pk-generation", "verdict": "fix", "more": "UUID 占 16 字节，比 8 字节的 BIGINT 大一倍；InnoDB 每个二级索引都带着主键，主键越大索引越大。", "note": "原句 UUIDv7 的时间前缀机制属实，但只是把卡里“写入局部”换个说法；换成真正的代价。"}
+{"kp": "redis.single-thread-model", "verdict": "ok"}
+{"kp": "ledger.concurrent-deduction", "verdict": "ok"}
+{"kp": "es.es-sync", "verdict": "ok"}
+{"kp": "bext.key-by-object", "verdict": "ok"}
+{"kp": "bext.tiered-refresh", "verdict": "ok"}

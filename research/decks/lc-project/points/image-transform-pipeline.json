@@ -1,0 +1,602 @@
+[
+ {
+  "kp": "image-transform-pipeline.read-story",
+  "title": "题目背景与前因后果",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-readme-api",
+  "title": "README：公开名字与返回值",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-readme-core",
+  "title": "README：必做行为",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-readme-extended",
+  "title": "README：扩展行为",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-readme-example",
+  "title": "README：示例与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-template-model",
+  "title": "image_pipeline.py（一）：数据类与构造函数",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-template-methods",
+  "title": "image_pipeline.py（二）：待写的两个方法",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-tests",
+  "title": "test_client.py：3 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.read-reflection",
+  "title": "REFLECTION.essay：3 个讨论题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-run-return",
+  "title": "run 返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-result-fields",
+  "title": "TransformResult 的字段",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-defaults",
+  "title": "构造函数的默认值",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-given-vs-yours",
+  "title": "模板里给了什么、要写什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-files",
+  "title": "哪些文件可以动",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-example",
+  "title": "README 示例的结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-readme-stated",
+  "title": "README 写明与没写的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-tests-miss",
+  "title": "公开测试放过的错",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-test-trick",
+  "title": "测试 2 怎么逼出后一张先完成",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-reflection-topics",
+  "title": "REFLECTION 三题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-reflection-graded",
+  "title": "REFLECTION 怎么评",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.recall-time",
+  "title": "预计用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-image-transform-pipeline"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.result-order",
+  "title": "结果按输入下标排列，与完成顺序无关",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.index-and-id",
+  "title": "index 是输入位置，重复 image_id 各占一项",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.chain-order",
+  "title": "变换链按给定顺序，上一个的输出是下一个的输入",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "python.first-class-functions"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.empty-chain",
+  "title": "变换链为空是恒等",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "python.first-class-functions"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.failure-stops-image",
+  "title": "变换失败：这张图立即停，data=None",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.failure-isolation",
+  "title": "一张图失败，其余图照常处理",
+  "kind": "rule",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.error-text",
+  "title": "error 固定为“类型名: 消息”，空消息也保留",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.error-text-wrong",
+  "title": "str(exc) 丢类型名，repr(exc) 多括号引号",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.chaining"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.base-exception",
+  "title": "BaseException 不捕获，从 run 原样抛出",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch",
+   "errors.unrecoverable"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.constructor-empty",
+  "title": "两个上限必须为正；空批合法",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.run-local-state",
+  "title": "窗口和结果表是 run 的局部变量，实例可复用",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.worker-upper",
+  "title": "同时在跑的链不超过 max_workers",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.worker-lower",
+  "title": "max_workers 张阻塞时必须真能同时跑",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.fifo-admission",
+  "title": "先进先出：队头放不进，后面的不能插队",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.budget-counts-what",
+  "title": "预算只数原图字节，且含排队中的",
+  "kind": "rule",
+  "leaves": [
+   "performance.memory",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.budget-exact-fit",
+  "title": "恰好等于预算要放行：不能用 >=",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.budget-sequence",
+  "title": "准入序列：4+4 在途再来 2 放行，来 3 不放",
+  "kind": "number",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.oversized-head",
+  "title": "单张超预算的队头：窗口空时独自放行",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.oversized-hang",
+  "title": "忘了“窗口空就放行”，超大图永远进不去",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.oversized-blocks-others",
+  "title": "超大图在途期间，别的图一概不放行",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.zero-byte",
+  "title": "0 字节的图在超大图在途时也不放（本实现）",
+  "kind": "decision",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.release-on-failure",
+  "title": "失败的图也要归还名额和字节",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.lazy-single-pass",
+  "title": "jobs 只迭代一次、一次取一个",
+  "kind": "rule",
+  "leaves": [
+   "python.context-iterators",
+   "api.paging-iteration"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.executor-map",
+  "title": "Executor.map 一次取完输入并全部提交",
+  "kind": "pitfall",
+  "leaves": [
+   "python.context-iterators",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.submitted-bound",
+  "title": "已提交的任务（含池里排队的）不超过 max_workers",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns",
+   "performance.memory"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.pull-cap",
+  "title": "全部阻塞时已要过的输入不超过 max_workers + 1",
+  "kind": "number",
+  "leaves": [
+   "python.context-iterators",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.pull-before-slot",
+  "title": "每轮无条件 next 会丢掉没放行的队头",
+  "kind": "pitfall",
+  "leaves": [
+   "python.context-iterators",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.scheduler-loop",
+  "title": "调度循环一轮：取队头、问窗口、提交、等完成",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency.patterns",
+   "python.context-iterators"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.results-by-index",
+  "title": "结果表按下标取，不按字典插入序",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.wait-first-completed",
+  "title": "等任意一张完成：wait + FIRST_COMPLETED",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency.patterns",
+   "performance.complexity-constants"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.coordinator-owns-state",
+  "title": "只有协调线程改状态，工作线程只返回值",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.window-pure",
+  "title": "准入判断做成不带线程的 AdmissionWindow",
+  "kind": "decision",
+  "leaves": [
+   "testing.testable-design",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.no-semaphore",
+  "title": "Semaphore 表达不了“窗口空就放行”",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.shutdown-finally",
+  "title": "finally 里 shutdown(wait=True, cancel_futures=True)",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.cancel-shutdown",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.assert-vs-runtime",
+  "title": "记账不变量用 RuntimeError，不用 assert",
+  "kind": "decision",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.fifo-cost",
+  "title": "先进先出的代价：超大队头独占时其余 worker 空转",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "performance.complexity-constants"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.fifo-number",
+  "title": "先进先出下队头要等两张图完成才进",
+  "kind": "number",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.bounded-bypass",
+  "title": "折中：队头最多被越过 K 次，之后强制排空",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.gil-threads",
+  "title": "纯 Python 变换受 GIL 限制，线程池不加速",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.model",
+   "concurrency-depth.selection"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.shard-key",
+  "title": "分布式幂等键是（批次号，下标），不是 image_id",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "api.paging-iteration"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.manifest-last",
+  "title": "片清单最后写：清单在才算这片完成",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.retry",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.decoded-memory",
+  "title": "解码后内存：8000×6000 RGB 一张 144000000 字节",
+  "kind": "number",
+  "leaves": [
+   "performance.memory",
+   "performance.profiling"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.production-memory",
+  "title": "生产要测的内存：解码缓冲、输出、结果表、RSS 峰值",
+  "kind": "decision",
+  "leaves": [
+   "performance.memory",
+   "performance.profiling"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.test-at-least",
+  "title": "屏障确定地证明“至少”，“最多”靠窗口单元测试",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.test-levels"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.test-list-jobs",
+  "title": "取用计数测试确定地抓出 list(jobs)",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "python.context-iterators"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.agent-order",
+  "title": "对智能体：先规则清单，再窗口与单测，最后接循环",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "rounds.ai-assisted"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.agent-first-message",
+  "title": "对智能体第一句：规则清单加数字例子，不写代码",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "image-transform-pipeline.agent-mutation",
+  "title": "对智能体：让它故意改坏一次，确认测试变红",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "rounds.ai-assisted"
+  ]
+ }
+]

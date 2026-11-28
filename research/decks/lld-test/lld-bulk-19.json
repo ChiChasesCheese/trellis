@@ -1,0 +1,961 @@
+[
+ {
+  "source": "hi-c-lld-logging-service-n13-sink-failure",
+  "title": "日志库：Sink 写失败的处理",
+  "statement": "控制台、文件、远程依次写，磁盘写满，文件目的地每条记录的 sink.write 都抛异常。",
+  "question": "要既不拖垮业务、又不让故障被忽略，Destination 该怎么处理？",
+  "point": "捕获并限量诊断",
+  "options": [
+   "在目的地内捕获，往 stderr 写限量的诊断",
+   "不捕获，让异常一路冒泡给 Logger 和调用方",
+   "捕获后直接 pass，其他什么都不做",
+   "捕获后每次失败都往 stderr 写一行诊断"
+  ],
+  "correct": 0,
+  "why": "往上抛会打断遍历并让业务崩；只吞则静默；每条失败都报一行会刷屏，所以要限量。",
+  "topic": "lld::hi-c-lld-logging-service-n13-sink-failure"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n15-verification",
+  "title": "日志库：并发场景的验证",
+  "statement": "每目的地一把锁只包 sink.write，格式化无共享状态；两个线程同时对同一文件目的地调用 error(..)。",
+  "question": "走查这个并发场景，应当看到什么结果？",
+  "point": "不交错，顺序是拿锁序",
+  "options": [
+   "两条记录各自完整不交错，先后是拿锁顺序",
+   "两条记录按各自调用的先后顺序依次写出",
+   "两条记录的字节交错在同一行里一起写出",
+   "后到的一条因为拿不到锁而被直接丢弃掉"
+  ],
+  "correct": 0,
+  "why": "每目的地一把锁只保证不交错；顺序是拿锁顺序而非调用顺序，需求允许。",
+  "topic": "lld::hi-c-lld-logging-service-n15-verification"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n18-levels",
+  "title": "日志库：初级第一版的底线",
+  "statement": "初级候选人的第一版写了 JsonFileDestination、TextConsoleDestination 这样的类。",
+  "question": "被面试官追问后，初级至少要看到什么？",
+  "point": "格式×目的地类爆炸",
+  "options": [
+   "格式与目的地两个维度相乘，会出现类爆炸",
+   "全局锁会让慢文件拖住即时的控制台",
+   "时间戳应当在 log 入口取一次再下发",
+   "吞掉异常后还要往 stderr 写一行诊断"
+  ],
+  "correct": 0,
+  "why": "后面三条是中级到高级才被期望的点；初级只需看出 2D 类爆炸。",
+  "topic": "lld::hi-c-lld-logging-service-n18-levels"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n14-impl-sinks",
+  "title": "日志库：FileSink 的打开与刷新",
+  "statement": "进程可能在任何时刻崩溃，要尽量保住崩溃前最后几行日志。",
+  "question": "FileSink 应当怎样打开文件并处理刷新？",
+  "point": "打开一次，写后 flush",
+  "options": [
+   "构造时追加模式打开一次留句柄，每次写后 flush",
+   "每次写都以追加模式 open，写完就关",
+   "打开一次留句柄，只在关闭时刷新",
+   "构造时覆盖写模式打开一次，每次写后 flush"
+  ],
+  "correct": 0,
+  "why": "每次 open 开销远超写；只在关闭时刷新恰在崩溃时最没用；覆盖写会冲掉重启前的日志。",
+  "topic": "lld::hi-c-lld-logging-service-n14-impl-sinks"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n16-ext-async",
+  "title": "日志库：异步队列满了怎么办",
+  "statement": "每个目的地前有有界队列，业务延迟比日志完整更重要，队列已满。",
+  "question": "生产上常见的默认溢出策略是什么？",
+  "point": "丢新并报一次诊断",
+  "options": [
+   "丢掉新记录，并在 stderr 报一次诊断",
+   "阻塞生产者线程，一直等到队列出现空位",
+   "抛异常出去，让调用方自己决定怎么处理",
+   "丢掉最旧的记录，让新记录都能入队"
+  ],
+  "correct": 0,
+  "why": "阻塞违背异步初衷，抛异常又让调用方处理；丢最旧同样丢数据，常见默认是丢新并报一次诊断。",
+  "topic": "lld::hi-c-lld-logging-service-n16-ext-async"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n17-ext-hierarchy",
+  "title": "日志库：层级 logger 的有效级别",
+  "statement": "getLogger(\"com.app.service.payments\") 自己没设级别，父级 com.app.service 设了 WARN。",
+  "question": "它的有效级别怎么确定，每次 log() 怎么用？",
+  "point": "沿父链查，缓存",
+  "options": [
+   "沿点分前缀的父链向上查，缓存在该 logger 上",
+   "每次 log() 都沿着父链从下往上走一遍再判断",
+   "一律用根 logger 的级别，忽略所有中间父级",
+   "没设置级别的 logger 一律放行，不做任何过滤"
+  ],
+  "correct": 0,
+  "why": "log() 是最热路径，不能每次走父链；配置变化时使缓存失效即可。",
+  "topic": "lld::hi-c-lld-logging-service-n17-ext-hierarchy"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x01-explosion",
+  "title": "日志库：格式与目的地的组合",
+  "statement": "格式（文本、JSON）与目的地（控制台、文件）可任意搭配，现在各加第三种。",
+  "question": "每种组合建一个类要几个？怎么改才能让加一种格式只动一处？",
+  "point": "两接口加组合",
+  "options": [
+   "9 个；拆成两个接口，由 Destination 组合",
+   "9 个；Destination 抽象，每种格式一个子类",
+   "6 个；每种目的地各一个类，格式写成 if 分支处理",
+   "9 个；抽象 Destination 加模板方法 do_write"
+  ],
+  "correct": 0,
+  "why": "3×3=9；两个独立维度用组合，加 CSV 只新增一个 Formatter，其他类零改动。",
+  "topic": "lld::hi-c-lld-logging-service-x01-explosion"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x02-timestamp-where",
+  "title": "日志库：时间戳与线程名在哪取",
+  "statement": "日志库已改成异步：调用线程把记录入队，由另一个线程写出。",
+  "question": "时间戳和线程名各该在哪里取？",
+  "point": "入口取一次",
+  "options": [
+   "都在 Logger.log 入口取，造进 Record",
+   "都在 Destination.write 里取，那时最准确",
+   "时间戳在入口取，线程名到写出时才取",
+   "由各个 Formatter 格式化时自己去取值"
+  ],
+  "correct": 0,
+  "why": "写出线程已不是调用线程，延后取线程名就是错的；时间戳延后取会各处不同。",
+  "topic": "lld::hi-c-lld-logging-service-x02-timestamp-where"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x03-global-lock",
+  "title": "日志库：全局锁改为每目的地一把",
+  "statement": "Logger.log 整体加锁，文件写每次 200 毫秒，另有控制台目的地；现改为每目的地一把锁。",
+  "question": "调用线程的处境变成什么？",
+  "point": "仍要等自己的慢写",
+  "options": [
+   "别的线程的控制台写不再被卡，调用方仍等自己那次文件写",
+   "调用线程完全不再等慢磁盘，两个目的地互不影响",
+   "文件写也并行了，每个线程各写各的",
+   "吞吐仍卡在 5 条/秒，连只发控制台的 DEBUG 也排队"
+  ],
+  "correct": 0,
+  "why": "log 在调用线程里顺序遍历目的地，自己那次文件写还得等；彻底解耦要靠异步。",
+  "topic": "lld::hi-c-lld-logging-service-x03-global-lock"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x05-disk-full",
+  "title": "日志库：磁盘写满且异常冒泡",
+  "statement": "遍历顺序是控制台、文件、远程，磁盘写满，FileSink.write 每次抛 IOException，且没人捕获。",
+  "question": "远程目的地和业务代码各会怎样？",
+  "point": "漏记加业务崩",
+  "options": [
+   "远程收不到这批记录，业务函数也抛错",
+   "远程照常收到，只有业务函数抛错",
+   "远程收不到这批记录，业务函数不受影响",
+   "两者都正常，异常只写进 stderr"
+  ],
+  "correct": 0,
+  "why": "异常打断遍历，远程排在文件后永远收不到，又冲进业务代码，伪装成业务 bug。",
+  "topic": "lld::hi-c-lld-logging-service-x05-disk-full"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x07-extend-points",
+  "title": "日志库：每条记录加请求 ID",
+  "statement": "日志库已有 Logger、Record、Formatter、Destination、Sink，现在要给每条记录加请求 ID。",
+  "question": "Destination 和 Sink 的签名要改吗？改动落在哪？",
+  "point": "改 Record，签名不动",
+  "options": [
+   "不改；Record 加字段，Logger 造记录时多传",
+   "要改；Sink.write 多一个 request_id 参数",
+   "要改；Destination 自己读上下文变量拼进字符串",
+   "不改；Logger 把请求 ID 拼进 message 字符串"
+  ],
+  "correct": 0,
+  "why": "下游拿到的是整个记录，签名不变；只有要输出该字段的 Formatter 才需要改。",
+  "topic": "lld::hi-c-lld-logging-service-x07-extend-points"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x08-bugs",
+  "title": "日志库：缺陷背后的共同归属",
+  "statement": "全局锁、可变 Record、异常处理里 pass，这三个缺陷的共同点是共享状态没有明确归属。",
+  "question": "修好后，锁、记录、错误各归谁？",
+  "point": "锁属 sink，记录只读",
+  "options": [
+   "锁属于 sink，记录归创建者只读，错误归目的地",
+   "锁属于 Logger，记录归 Destination，错误归调用方",
+   "锁属于 Formatter，记录归 sink，错误归 Logger",
+   "锁属于 sink，记录由 formatter 改后下传，错误归调用方"
+  ],
+  "correct": 0,
+  "why": "说出归属就能一次修好三处：锁跟着 sink，记录只读，错误在目的地内消化。",
+  "topic": "lld::hi-c-lld-logging-service-x08-bugs"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x11-senior-adds",
+  "title": "日志库：高级比中级多出的做法",
+  "statement": "两位候选人都已做出 Logger、Record、Formatter、Destination。",
+  "question": "下面哪一项是高级答案才有、中级通常没有的？",
+  "point": "主动比较并说理",
+  "options": [
+   "不等被问就比较继承与组合，选 Sink 组合并说理由",
+   "抽出 Formatter 接口，换掉 N×M 个子类",
+   "知道 Record 要独立，以便以后加日志器名、请求 ID",
+   "提示之后能想到并发问题并给出合理方案"
+  ],
+  "correct": 0,
+  "why": "后三项都是中级的表现；高级主动做取舍、讲依赖方向和并发立场。",
+  "topic": "lld::hi-c-lld-logging-service-x11-senior-adds"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x04-lock-format",
+  "title": "日志库：格式化放锁内还是锁外",
+  "statement": "formatter 是纯函数，记录不可变；格式化很昂贵（序列化大对象），写线程争用很高。",
+  "question": "formatter.format 应该放在哪里？",
+  "point": "昂贵就挪到锁外",
+  "options": [
+   "挪到锁外，并行格式化，锁里只留 sink.write",
+   "留在锁内，这样更简单也更安全",
+   "留在锁内，因为锁外格式化必然出竞态",
+   "挪到锁外，同时给 formatter 加内部缓冲提速"
+  ],
+  "correct": 0,
+  "why": "放锁内正确但会让写线程排队等 CPU；锁外安全的前提是 formatter 无状态。",
+  "topic": "lld::hi-c-lld-logging-service-x04-lock-format"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x06-inherit-wrap",
+  "title": "日志库：叠加缓冲与重试",
+  "statement": "原设计是抽象 Destination 加子类实现 do_write，现要加缓冲，再要加失败重试，且两者可叠加。",
+  "question": "组合版本怎么做？",
+  "point": "装饰器式 Sink 包装",
+  "options": [
+   "缓冲、重试各是包着另一个 Sink 的 Sink，叠加靠构造参数",
+   "继承出缓冲版 FileDestination，再继承出重试版",
+   "在 Destination 里加缓冲与重试的 if 分支",
+   "让 Destination 多重继承缓冲、重试两个基类"
+  ],
+  "correct": 0,
+  "why": "这里的变化是在外面再加一层行为，装饰器式包装；继承版类数随组合增长。",
+  "topic": "lld::hi-c-lld-logging-service-x06-inherit-wrap"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x09-shutdown-async",
+  "title": "日志库：异步版本的关闭流程",
+  "statement": "异步版本里，进程收到退出信号，队列里还有未写出的记录。",
+  "question": "正确的关闭顺序是什么？",
+  "point": "哨兵排空再停",
+  "options": [
+   "停收新记录，放哨兵，等线程写完退出，再关 sink",
+   "直接 sys.exit，普通线程会自己把队列全部写完",
+   "放哨兵后立刻关各 sink，不等工作线程写完结束",
+   "先清空并丢弃队列，再通知工作线程停止并退出"
+  ],
+  "correct": 0,
+  "why": "哨兵排在已有记录之后，保证先排空再停；直接退出会丢记录或卡在 get 上。",
+  "topic": "lld::hi-c-lld-logging-service-x09-shutdown-async"
+ },
+ {
+  "source": "hi-c-lld-logging-service-x10-ordering",
+  "title": "日志库：顺序保证的边界",
+  "statement": "需求是单线程内按调用顺序，跨线程不要求全局顺序；设计是每目的地一把锁。",
+  "question": "两个线程各调一次 log，写出顺序是什么？满足需求吗？",
+  "point": "拿锁序，需求允许",
+  "options": [
+   "按拿锁顺序，可能与时间戳略有出入，需求允许",
+   "严格按时间戳全局排序，因为锁保证了这个顺序",
+   "按拿锁顺序，同一线程内的先后也不保证"
+  ],
+  "correct": 0,
+  "why": "锁只保证不交错；单线程同步写完才返回，所以单线程内有序。",
+  "topic": "lld::hi-c-lld-logging-service-x10-ordering"
+ },
+ {
+  "source": "hi-c-lld-logging-service-b04-reentrancy",
+  "title": "日志库：sink 内部又打日志",
+  "statement": "每目的地的锁是不可重入的 Lock；sink 里用的 HTTP 客户端会打日志，又回到同一个 Destination。",
+  "question": "同一线程持锁写 sink 时再次进入 write，会怎样？",
+  "point": "等自己，永久死锁",
+  "options": [
+   "等自己释放那把锁，永久死锁",
+   "第二次 write 抛异常，被吞掉后继续",
+   "第二次写排队，等第一次写完后顺序写出",
+   "第二次写与第一次交错，字节混在一起"
+  ],
+  "correct": 0,
+  "why": "不可重入的 Lock 被同一线程持有；修法是 RLock、sink 内不用同一 logger，或走独立通道。",
+  "topic": "lld::hi-c-lld-logging-service-b04-reentrancy"
+ },
+ {
+  "source": "hi-c-lld-logging-service-b02-py-protocol",
+  "title": "日志库：Python 里 Sink 的类型写法",
+  "statement": "Sink 写成 Protocol，只声明 write(str) -> None；FakeSink 没继承它，只有同签名的 write。",
+  "question": "把 FakeSink 传给 emit(sink: Sink, ...)，运行时和 mypy 各会怎样？",
+  "point": "Protocol 结构检查",
+  "options": [
+   "运行时照常；mypy 按签名结构检查，通过",
+   "实例化 FakeSink 时就报错，缺抽象方法",
+   "mypy 报错，因为没有声明继承 Sink",
+   "isinstance(f, Sink) 默认就能用，结果为 True"
+  ],
+  "correct": 0,
+  "why": "Protocol 按结构静态检查，运行时不强制；ABC 才在实例化时强制，isinstance 需 @runtime_checkable。",
+  "topic": "lld::hi-c-lld-logging-service-b02-py-protocol"
+ },
+ {
+  "source": "hi-c-lld-logging-service-b03-py-queue",
+  "title": "日志库：有界队列满时 emit 的行为",
+  "statement": "emit 用 put_nowait，Full 时 dropped+=1。容量 2，消费者卡在写 r0（已取走），队列里是 r1、r2。",
+  "question": "再 emit r3、r4，放开消费者并 close 后，dropped 和写出内容是什么？",
+  "point": "满队列丢新记录",
+  "options": [
+   "dropped 为 2；写出 r0、r1、r2",
+   "dropped 为 2；写出 r0、r3、r4",
+   "dropped 为 1；写出 r0 到 r3",
+   "dropped 为 2；写出 r1、r2，卡住的 r0 丢了"
+  ],
+  "correct": 0,
+  "why": "队列仍被 r1、r2 占满（r0 已出队不腾位）；r3、r4 遇 Full 被丢，r0、r1、r2 依序写出。",
+  "topic": "lld::hi-c-lld-logging-service-b03-py-queue"
+ },
+ {
+  "source": "hi-qb-date-time-management",
+  "title": "日期时间库：整体设计的核心区分",
+  "statement": "纽约和东京两台服务器各用 LocalDateTime 记录“创建时间”，再合在一起比较谁先发生。",
+  "question": "这样错在哪，该怎么存？",
+  "point": "读数不是时间点",
+  "options": [
+   "读数不对应时间点，不能比先后；改存 Instant",
+   "没问题，两个读数逐项比较就是先后",
+   "错在 LocalDateTime 不是线程安全的，要加锁",
+   "改存 Duration，它才对应时间线上的点"
+  ],
+  "correct": 0,
+  "why": "把无时区读数当时间点比较是最常见的混淆；只有 Instant 或带时区的值在时间线上有唯一位置。",
+  "topic": "lld::hi-qb-date-time-management"
+ },
+ {
+  "source": "hi-pt-date-time-management-1-four-concepts",
+  "title": "日期时间库：必须分开的四个概念",
+  "statement": "大多数日期时间 bug 来自把几个概念混为一谈。",
+  "question": "哪一组是必须分开的四个概念？",
+  "point": "点、读数、规则、量",
+  "options": [
+   "时间点、本地读数、时区规则、时间的量",
+   "时间点、日期、日历系统、时间的量",
+   "时间点、本地读数、带时区读数、时间的量",
+   "日期、时间、时区、日历"
+  ],
+  "correct": 0,
+  "why": "点、无时区读数、随日期变化的时区规则、时间的量（精确与日历）各自独立，且全部不可变。",
+  "topic": "lld::hi-pt-date-time-management-1-four-concepts"
+ },
+ {
+  "source": "hi-pt-date-time-management-10-local-vs-zoned",
+  "title": "日期时间库：两种时区转换",
+  "statement": "有一个 ZonedDateTime，表示纽约时间 12:00；对它调用 with_local_same(东京)。",
+  "question": "结果表示什么？",
+  "point": "保读数，改时间点",
+  "options": [
+   "东京的 12:00，对应另一个时间点",
+   "同一个时间点，只是改成东京当地的读数",
+   "一个没有时区的 LocalDateTime 12:00",
+   "仍是纽约 12:00，只是附上东京的标签"
+  ],
+  "correct": 0,
+  "why": "with_local_same 保持墙钟读数、改变时间点；保持时间点只改展示的是 with_zone。",
+  "topic": "lld::hi-pt-date-time-management-10-local-vs-zoned"
+ },
+ {
+  "source": "hi-pt-date-time-management-2-instant-repr",
+  "title": "日期时间库：Instant 的内部表示",
+  "statement": "有人想用单个 64 位整数保存自纪元起的纳秒数来表示 Instant。",
+  "question": "这样会出什么问题，应怎么存？",
+  "point": "秒加纳秒分开存",
+  "options": [
+   "只覆盖约 292 年，范围不够；改存秒和纳秒两个字段",
+   "精度不够，纳秒位数放不下；改存微秒整数",
+   "无法表示 1970 年之前的时刻；改存无符号整数",
+   "无法直接比较大小；改存字符串形式再比较"
+  ],
+  "correct": 0,
+  "why": "2^63 纳秒约 292 年（约 1677 到 2262 年）；秒和纳秒分开存，范围足够。",
+  "topic": "lld::hi-pt-date-time-management-2-instant-repr"
+ },
+ {
+  "source": "hi-pt-date-time-management-3-epoch-day",
+  "title": "日期时间库：LocalDate 存纪元日",
+  "statement": "LocalDate 内部可以存年、月、日三个字段，也可以存自 1970-01-01 起的天数。",
+  "question": "存纪元日对加减、比较和合法性意味着什么？",
+  "point": "整数运算，构造即校验",
+  "options": [
+   "加减和比较都是整数运算，构造时校验拒绝 2 月 30 日",
+   "加减要先换算成年月日再计算，但展示反而免费",
+   "加减是整数运算，但非法日期仍要在每次比较时检查",
+   "比较要先换成年月日三字段，哈希也要同样处理"
+  ],
+  "correct": 0,
+  "why": "年月日只在展示时现算；构造即校验，系统里不存在非法日期对象。",
+  "topic": "lld::hi-pt-date-time-management-3-epoch-day"
+ },
+ {
+  "source": "hi-pt-date-time-management-4-civil-algorithm",
+  "title": "日期时间库：年月日与纪元日互转",
+  "statement": "互转既可以逐年累加，也可以用民用历算法。",
+  "question": "后者先把 1、2 月归入上一年，目的是什么？",
+  "point": "闰日落在年末",
+  "options": [
+   "让闰日落在年末，再按 400 年周期换算，不逐年循环",
+   "让闰日落在年初，这样逐年累加会更方便一些",
+   "让 1900 这样的世纪年也按闰年处理",
+   "把每年固定成 365 天，闰日另行单独补加进去"
+  ],
+  "correct": 0,
+  "why": "闰日在年末后，每年前面各月长度固定；再按 400 年周期整块算，无需循环。",
+  "topic": "lld::hi-pt-date-time-management-4-civil-algorithm"
+ },
+ {
+  "source": "hi-pt-date-time-management-5-month-add",
+  "title": "日期时间库：1 月 31 日加一个月",
+  "statement": "2024 年是闰年。",
+  "question": "按主流库的做法，2024-01-31 加一个月、再减一个月，得到哪一天？",
+  "point": "截断后回不来",
+  "options": [
+   "1 月 29 日，没回到原日期",
+   "1 月 31 日，加减互为逆运算",
+   "2 月 2 日，先溢出到 3 月 2 日",
+   "报错，因为 2 月没有 31 日"
+  ],
+  "correct": 0,
+  "why": "加一月截断为 2 月 29 日，再减一月得 1 月 29 日；月份加法不满足结合律。",
+  "topic": "lld::hi-pt-date-time-management-5-month-add"
+ },
+ {
+  "source": "hi-pt-date-time-management-6-duration-period",
+  "title": "日期时间库：夏令时当天的一天与 24 小时",
+  "statement": "美国东部时区，2024 年 3 月 9 日中午，次日拨快一小时，当天只有 23 小时。",
+  "question": "“明天同一时间开会”与“24 小时后到期”分别用什么，3/10 几点？",
+  "point": "日历天与精确时长",
+  "options": [
+   "Period 开会得 12:00，Duration 到期 13:00",
+   "Duration 开会得 13:00，Period 到期 12:00",
+   "都用 Duration，结果都是 3/10 13:00 整",
+   "都用 Period，结果都是 3/10 12:00 整"
+  ],
+  "correct": 0,
+  "why": "Period 在墙钟上加一天仍是 12:00（实际 23 小时）；Duration 在时间线上加 24 小时，到 13:00。",
+  "topic": "lld::hi-pt-date-time-management-6-duration-period"
+ },
+ {
+  "source": "hi-pt-date-time-management-7-dst-gap-overlap",
+  "title": "日期时间库：夏令时间隙的判定",
+  "statement": "纽约 2024-03-10 凌晨 2 点拨快到 3 点（偏移 -05:00 变 -04:00）。对 02:30 逐个偏移试算：本地减偏移得 UTC，其时规则偏移是否正是它。",
+  "question": "自洽的偏移有几个，库该怎么处理这个 02:30？",
+  "point": "0 个自洽是间隙",
+  "options": [
+   "0 个，是间隙；顺延到 03:30 或抛异常",
+   "1 个（-05:00），是正常；按 -05:00 解析",
+   "1 个（-04:00），是正常；按 -04:00 解析",
+   "2 个，是重叠；默认取较早的一次"
+  ],
+  "correct": 0,
+  "why": "减 -05:00 得 07:30 UTC，其时偏移已是 -04:00；减 -04:00 得 06:30 UTC，其时偏移仍是 -05:00；故 0 个。",
+  "topic": "lld::hi-pt-date-time-management-7-dst-gap-overlap"
+ },
+ {
+  "source": "hi-pt-date-time-management-8-zone-rules",
+  "title": "日期时间库：未来事件存什么",
+  "statement": "用户在数据库里设了“每周一纽约时间 9 点”的未来提醒；政府以后可能修改夏令时规则。",
+  "question": "这类未来事件该存什么？",
+  "point": "未来存本地时间加时区名",
+  "options": [
+   "本地时间加时区名，触发时再按当时规则算",
+   "UTC 时刻，因为 UTC 不受规则变化影响",
+   "UTC 时刻加当前的偏移量",
+   "按当前规则算好的 ZonedDateTime 序列化串"
+  ],
+  "correct": 0,
+  "why": "只存 UTC 会在规则变化后让墙钟时间出错；已发生的事件存 UTC 就够。",
+  "topic": "lld::hi-pt-date-time-management-8-zone-rules"
+ },
+ {
+  "source": "hi-pt-date-time-management-9-chronology",
+  "title": "日期时间库：多日历系统的抽象",
+  "statement": "库要支持公历、农历、伊斯兰历，并要求跨日历转换和星期计算自然成立。",
+  "question": "LocalDate 内部该存什么，日历差异放在哪？",
+  "point": "存纪元日，日历做策略",
+  "options": [
+   "存纪元日，Chronology 策略负责与年月日互转",
+   "存年月日加日历名，各日历各算一套星期",
+   "每种日历一个 LocalDate 子类，各存自己的年月日",
+   "存公历年月日，其他日历在展示时 if 分支转换"
+  ],
+  "correct": 0,
+  "why": "跨日历先转纪元日再用目标日历展开；星期、相差天数只依赖纪元日，各日历共用。",
+  "topic": "lld::hi-pt-date-time-management-9-chronology"
+ },
+ {
+  "source": "hi-qb-recently-viewed-items",
+  "title": "最近浏览：重复浏览与超限的顺序",
+  "statement": "limit=2，每客户一个有序字典，recent 返回最新在前。依次 view：a、b、a、c。",
+  "question": "recent 返回什么？",
+  "point": "重复提前，超限丢最久",
+  "options": [
+   "c、a",
+   "c、b",
+   "a、c",
+   "b、a"
+  ],
+  "correct": 0,
+  "why": "第二个 a 摘下放队尾得 b、a；c 入队超限丢队头 b，剩 a、c，最新在前即 c、a。",
+  "topic": "lld::hi-qb-recently-viewed-items"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-1-core-idea",
+  "title": "最近浏览：view 对重复与超限的处理",
+  "statement": "每位客户一个按插入顺序排列、能 O(1) 摘除任意元素的结构，最早插入的在队头。",
+  "question": "view 一个已有商品、以及超过 limit 时，分别怎么做？",
+  "point": "重复摘下放队尾",
+  "options": [
+   "已有的摘下放到队尾；超限丢队头",
+   "已有的再追加一份；超限丢队尾",
+   "已有的原地不动；超限丢队头",
+   "已有的摘下放到队头；超限丢队尾"
+  ],
+  "correct": 0,
+  "why": "重复浏览只提前不占两个位；队头是最久未浏览的，超限丢它。",
+  "topic": "lld::hi-pt-recently-viewed-items-1-core-idea"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-3-view-method",
+  "title": "最近浏览：view 方法的一处漏写",
+  "statement": "items 是 OrderedDict，view 只写 items[item] = None，超限就 popitem(last=False)。",
+  "question": "limit=3 时，对已在字典里的商品再 view 一次，会怎样？",
+  "point": "重复浏览要 move_to_end",
+  "options": [
+   "位置不动，没有被提前，之后反而可能先被丢",
+   "同一商品出现两次，占两个位置",
+   "赋值抛 KeyError，必须先 del 再赋值",
+   "赋值会把它移到末尾，效果与 move_to_end 相同"
+  ],
+  "correct": 0,
+  "why": "对已有键赋值不改顺序，重复浏览没有提前；要用 move_to_end 摘下放队尾。",
+  "topic": "lld::hi-pt-recently-viewed-items-3-view-method"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-2-data-structure",
+  "title": "最近浏览：手写 O(1) 摘除的结构",
+  "statement": "面试官不让用语言自带的有序字典，要自己实现，仍要求查找、摘除任意元素、追加、丢队头全 O(1)。",
+  "question": "用什么手写？",
+  "point": "哈希表加双向链表",
+  "options": [
+   "哈希表加双向链表，用哨兵头尾节点简化边界",
+   "数组加哈希集合，删除时把后面元素整体左移",
+   "单向链表加哈希表，删除时从头扫描找前驱",
+   "按时间戳的优先队列，删除任意元素时重新堆化"
+  ],
+  "correct": 0,
+  "why": "其余三种的摘除是 O(limit) 或 O(log n)，不满足全 O(1)；哨兵节点省去边界判断。",
+  "topic": "lld::hi-pt-recently-viewed-items-2-data-structure"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-5-striped-lock",
+  "title": "最近浏览：线程安全的锁粒度",
+  "statement": "全局一把锁让所有客户互相阻塞，每客户一把锁的数量等于客户数，内存代价大。",
+  "question": "折中的做法是什么？",
+  "point": "固定段数的分段锁",
+  "options": [
+   "固定 64 段锁，按客户哈希选；外层另用短锁",
+   "每客户各一把锁，锁随客户对象一起存放保存",
+   "全局一把锁，但尽量缩短每次的持锁区间长度",
+   "固定 64 段锁，改按商品哈希来选锁，其余同上"
+  ],
+  "correct": 0,
+  "why": "按客户哈希才能保证同一客户总用同一把锁；外层字典的结构变化要另一把锁保护。",
+  "topic": "lld::hi-pt-recently-viewed-items-5-striped-lock"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-4-outer-lru",
+  "title": "最近浏览：给客户数设上界",
+  "statement": "每位客户至多 limit 条，但客户有上亿，内存仍放不下。",
+  "question": "怎么给内存上界？",
+  "point": "LRU 套 LRU，回源",
+  "options": [
+   "外层客户字典也做 LRU，被挤出的回源持久层",
+   "给每个客户的列表加过期时间，外层字典不限数量",
+   "外层限制客户数，按注册先后淘汰最早的客户",
+   "把所有客户的 limit 统一调小成 1 条记录"
+  ],
+  "correct": 0,
+  "why": "限制活跃客户数才有上界，且要挤出最久不活跃的；被挤出的数据回源持久层，真实系统更常直接放 Redis。",
+  "topic": "lld::hi-pt-recently-viewed-items-4-outer-lru"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-8-first-unique",
+  "title": "最近浏览：第一个只访问一次的客户",
+  "statement": "要求 first() 严格 O(1)：有序字典当候选队列，另有 seen 集合。客户第二次出现时。",
+  "question": "候选队列和 seen 各怎么处理？",
+  "point": "候选摘掉，seen 保留",
+  "options": [
+   "从候选摘掉，seen 里保留，唯一判定永久",
+   "从候选摘掉，也从 seen 中一并删除掉它",
+   "留在候选，计数加一，first() 时跳过计数大于 1 的",
+   "移到候选队尾，让候选保持最近访问的次序"
+  ],
+  "correct": 0,
+  "why": "seen 保留所以第三次来不会被当成新客户；队列加计数表只是摊还 O(1)。",
+  "topic": "lld::hi-pt-recently-viewed-items-8-first-unique"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-6-race-tradeoff",
+  "title": "最近浏览：被淘汰客户的旧引用",
+  "statement": "外层 LRU 刚淘汰某客户，另一线程仍拿着它的旧字典，随后 view 写入；丢一条浏览不影响业务。",
+  "question": "这次写入怎样，要不要处理？",
+  "point": "写入丢失，可接受",
+  "options": [
+   "写入丢失；最近浏览是尽力而为的数据，可接受",
+   "写入会让该客户重新进入外层，LRU 自动恢复",
+   "写入抛异常，必须加重试",
+   "写入丢失；必须内外层共用一把锁来杜绝"
+  ],
+  "correct": 0,
+  "why": "不能容忍丢失时才内外层同锁，代价是争用变高；对这种数据不值得。",
+  "topic": "lld::hi-pt-recently-viewed-items-6-race-tradeoff"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-9-limit-timestamp",
+  "title": "最近浏览：支持最近 7 天",
+  "statement": "面试官追问：除了个数上限，还要支持“只看最近 7 天”。",
+  "question": "字典的值和读取怎么改？",
+  "point": "值存时间戳，读取过滤",
+  "options": [
+   "值存时间戳，读取时过滤掉过期的",
+   "值存时间戳，只在超过 limit 时才清理过期项",
+   "把 limit 改成 7，只留最近 7 条",
+   "值存（次数，最后时间），顺序改按次数排"
+  ],
+  "correct": 0,
+  "why": "读取时过滤最省事；即便值带（次数，最后时间），顺序也应仍按最后时间。",
+  "topic": "lld::hi-pt-recently-viewed-items-9-limit-timestamp"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-10-multi-instance-test",
+  "title": "最近浏览：多实例部署的一致性",
+  "statement": "服务部署了多个实例，同一客户的请求可能落到不同实例，每个实例各存一份内存字典。",
+  "question": "客户看到的视图会怎样，怎么办？",
+  "point": "粘性路由或统一 Redis",
+  "options": [
+   "不一致；粘性路由同一实例，或统一放 Redis",
+   "不会不一致，各实例用同一套 LRU 规则",
+   "不一致；靠实例间定时互相拷贝字典内容",
+   "不一致；把 limit 乘以实例数来做补偿"
+  ],
+  "correct": 0,
+  "why": "状态在内存里，要么让同一客户总落同一实例，要么把状态放到共享的 Redis。",
+  "topic": "lld::hi-pt-recently-viewed-items-10-multi-instance-test"
+ },
+ {
+  "source": "hi-pt-recently-viewed-items-7-redis-real",
+  "title": "最近浏览：Redis 有序集合的用法",
+  "statement": "每位客户一个键 recent:{customer}，成员是商品，分数是浏览时间戳。",
+  "question": "再次浏览已有商品时，写入和裁剪怎么做？",
+  "point": "ZADD 提前并裁剪",
+  "options": [
+   "ZADD 更新分数加 ZREMRANGEBYRANK 裁剪",
+   "ZADD NX 只在不存在时才加，并不更新其分数",
+   "ZADD 更新分数，但不裁剪，只靠键过期控制长度",
+   "ZADD 对已有商品另加一份成员，再整体裁剪"
+  ],
+  "correct": 0,
+  "why": "已存在则 ZADD 更新分数，等于提前；ZREMRANGEBYRANK 裁掉多余，读用 ZREVRANGE。",
+  "topic": "lld::hi-pt-recently-viewed-items-7-redis-real"
+ },
+ {
+  "source": "hi-qb-event-ticket-booking",
+  "title": "活动票务：付款失败后的保留状态",
+  "statement": "保留状态有 HELD、PAYING、CONFIRMED、EXPIRED、CANCELLED，用户付款时进入 PAYING，银行拒绝了这张卡。",
+  "question": "这个保留该迁移到哪个状态？",
+  "point": "付款失败回到 HELD",
+  "options": [
+   "回到 HELD，保留仍有效，用户可换卡重试",
+   "进入 CANCELLED，并把库存归还给票型",
+   "进入 EXPIRED，交给过期任务去处理掉",
+   "留在 PAYING，直到过期任务来清理掉"
+  ],
+  "correct": 0,
+  "why": "允许的迁移含 PAYING 回到 HELD；付款失败不等于保留作废，库存继续占着直到超时。",
+  "topic": "lld::hi-qb-event-ticket-booking"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-1-core-difficulty",
+  "title": "活动票务：防超卖的核心做法",
+  "statement": "不变量是任何时刻已售加已保留不超过总量。",
+  "question": "怎样守住它，慢的付款放哪？",
+  "point": "条件原子更新，付款在外",
+  "options": [
+   "一条带条件的原子更新，检查与占住合一；付款在事务外",
+   "先 SELECT 余量，够了再 UPDATE，冲突靠重试",
+   "付款放进同一个事务里，失败整体回滚",
+   "库存只放 Redis 计数，数据库只记订单"
+  ],
+  "correct": 0,
+  "why": "付款是外部调用无法纳入事务；检查与占用拆成两步就会两个请求同时看到余量。",
+  "topic": "lld::hi-pt-event-ticket-booking-1-core-difficulty"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-2-entities",
+  "title": "活动票务：票型数据模型",
+  "statement": "TicketType 存 total、sold、held 三列，保留有 HELD 等状态，主办方可以改价格。",
+  "question": "可售数怎么算，订单的价格怎么存？",
+  "point": "total−sold−held，价格快照",
+  "options": [
+   "total − sold − held；订单存下单时的价格",
+   "total − sold；订单引用票型当前价格",
+   "total − held；订单存下单时的价格",
+   "total − sold − held；订单引用当前价格"
+  ],
+  "correct": 0,
+  "why": "已保留的也占着库存；价格快照让改价不影响已存在的保留与订单。",
+  "topic": "lld::hi-pt-event-ticket-booking-2-entities"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-3-atomic-hold",
+  "title": "活动票务：占库存的原子步骤",
+  "statement": "数据库版，多个服务实例同时处理，开售瞬间数万人抢同一票型。",
+  "question": "怎样避免两个请求同时看到“还剩 1 张”？",
+  "point": "检查与占住合成一条",
+  "options": [
+   "一条条件 UPDATE，受影响行数为 1 才插入保留",
+   "先 SELECT 余量，通过后另发 UPDATE 占住库存",
+   "在应用层加一把进程内的锁来保护库存",
+   "UPDATE 影响 0 行也插入保留，由过期任务回收"
+  ],
+  "correct": 0,
+  "why": "条件里同时判余量与开售时间；影响 0 行就是售罄或未开售，要中止事务。",
+  "topic": "lld::hi-pt-event-ticket-booking-3-atomic-hold"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-4-lock-choice",
+  "title": "活动票务：何时才回到行锁",
+  "statement": "开售瞬间数万请求抢同一个库存计数器，应选一条带条件的原子更新。",
+  "question": "什么情形才回到行锁，要注意什么？",
+  "point": "多资源才行锁，固定顺序",
+  "options": [
+   "多个资源一起锁（座位、捆绑票型）时，固定加锁顺序",
+   "票型很多时，按随机顺序加锁以分散冲突",
+   "只要有付款步骤，就持行锁直到付款结束为止",
+   "任何情形都不必，乐观锁版本号永远是更好的"
+  ],
+  "correct": 0,
+  "why": "单计数器一条语句够；一起锁多个资源才需要行锁，且固定顺序避免死锁。",
+  "topic": "lld::hi-pt-event-ticket-booking-4-lock-choice"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-5-payment-boundary",
+  "title": "活动票务：付款超时的处理",
+  "statement": "调用支付网关超时，不知道扣款是否成功。",
+  "question": "库存和订单该怎么处理？",
+  "point": "待核实，查询后再定",
+  "options": [
+   "不释放，进待核实，用幂等键向支付方查询",
+   "立刻释放库存，让用户重新下单再试一次",
+   "继续持有库存行锁，等支付方主动回调通知",
+   "按支付成功处理，直接转 sold 并出票"
+  ],
+  "correct": 0,
+  "why": "未知结果不能贸然释放，也不能当成功；确认失败再释放，成功则补全订单。",
+  "topic": "lld::hi-pt-event-ticket-booking-5-payment-boundary"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-6-sweeper",
+  "title": "活动票务：过期与购买同时到达",
+  "statement": "同一个 HELD 保留，过期任务和购买请求同时到达。",
+  "question": "怎样保证库存不被释放两次？",
+  "point": "条件更新，影响行数判定",
+  "options": [
+   "条件更新 status='HELD'，影响 1 行才归还",
+   "过期任务先读状态，仍是 HELD 就归还，再改状态",
+   "购买请求加行锁，过期任务不加锁直接归还库存",
+   "两边都归还库存，靠 held 不能小于 0 来兜底"
+  ],
+  "correct": 0,
+  "why": "状态迁移只有一方能成功，另一方得到 410；只有状态真变了才归还库存。",
+  "topic": "lld::hi-pt-event-ticket-booking-6-sweeper"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-7-idempotency-key",
+  "title": "活动票务：重试保留请求不重复占库存",
+  "statement": "客户端网络超时后重试同一个保留请求。",
+  "question": "怎样避免重复占库存？",
+  "point": "唯一约束加幂等键",
+  "options": [
+   "(user_id, 幂等键) 加唯一约束，同键返回同一保留",
+   "只对 user_id 加唯一约束，一个用户只有一个保留",
+   "每次重试都由服务端生成一个新的幂等键",
+   "超时就视为失败，重发时总是新建一个保留"
+  ],
+  "correct": 0,
+  "why": "请求头携带 Idempotency-Key，同一键拿到同一个保留；按用户唯一会挡住买别的票。",
+  "topic": "lld::hi-pt-event-ticket-booking-7-idempotency-key"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-8-hot-sale",
+  "title": "活动票务：开售瞬间的减压",
+  "statement": "开售瞬间所有请求压向同一行库存，接口层要先减压。",
+  "question": "第一步怎么做，仍不够再怎么升级？",
+  "point": "先限流，再等候室",
+  "options": [
+   "令牌桶限流返回 429；仍不够再加虚拟等候室",
+   "全部放进数据库靠行锁排队，库存用完再拒绝",
+   "加大数据库连接池，让更多更新能够同时并行",
+   "返回 503 让客户端立刻自动重试直到成功为止"
+  ],
+  "correct": 0,
+  "why": "超出库存的请求越早失败越好；等候室匀速放入，避免几万并发更新压住行锁。",
+  "topic": "lld::hi-pt-event-ticket-booking-8-hot-sale"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-9-why-not-redis",
+  "title": "活动票务：库存为何不只放 Redis",
+  "statement": "面试官问：库存计数直接放 Redis，毕竟计数很快。",
+  "question": "为什么不行，折中是什么？",
+  "point": "要同事务，Redis 只快拒",
+  "options": [
+   "库存要与订单同事务；Redis 只做售罄快速拒绝",
+   "Redis 不支持原子递减；所以库存只能放数据库",
+   "Redis 放库存，订单放数据库，最终以 Redis 为准",
+   "Redis 只能做缓存，不能参与任何拒绝判断逻辑"
+  ],
+  "correct": 0,
+  "why": "Redis 和数据库之间会不一致；最终以数据库为准，Redis 只前置拒绝明显售罄。",
+  "topic": "lld::hi-pt-event-ticket-booking-9-why-not-redis"
+ },
+ {
+  "source": "hi-pt-event-ticket-booking-10-seats-and-capacity",
+  "title": "活动票务：修改票型容量的下限",
+  "statement": "主办方要把某票型的 total 改小，该票型已有已售和保留中的票。",
+  "question": "新 total 受什么约束？",
+  "point": "不得小于 sold+held",
+  "options": [
+   "不小于 sold + held，各票型总量之和不超场馆容量",
+   "不能小于 sold；保留超时之后会自己释放出来的",
+   "不能小于 held；已售的票之后可以再退回来的",
+   "可以任意修改，超出的那部分保留会自动全部取消"
+  ],
+  "correct": 0,
+  "why": "小于 sold+held 就等于已承诺的票超卖；总量校验与修改放在同一事务里。",
+  "topic": "lld::hi-pt-event-ticket-booking-10-seats-and-capacity"
+ },
+ {
+  "source": "hi-qb-battleship-game-design",
+  "title": "海战棋：给对手或 AI 的棋盘视图",
+  "statement": "对手或 AI 对手需要看到棋盘，但不能知道船放在哪里。",
+  "question": "视图该怎么提供？",
+  "point": "返回副本，只露已打格",
+  "options": [
+   "board_view 返回副本，只露出已被打过格子的结果",
+   "直接返回内部 _Side 的 at 字典，约定调用方别改",
+   "返回含船位的完整棋盘，由界面自己负责去隐藏",
+   "返回内部 ships 列表的引用，省去一次拷贝开销"
+  ],
+  "correct": 0,
+  "why": "船位只通过已被打过的格子泄露；AI 只通过 board_view 和 fire 说话，引擎不用改。",
+  "topic": "lld::hi-qb-battleship-game-design"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-1-phase-enum",
+  "title": "海战棋：摆放没完成就能开火",
+  "statement": "游戏有摆放、对战、结束三个阶段，要防止摆放没完成就开火、结束后还能开火。",
+  "question": "怎么从结构上防？",
+  "point": "三态枚举加入口守卫",
+  "options": [
+   "三态 Phase 枚举，每个公开方法入口先查阶段",
+   "两个布尔 started、finished，fire 里才检查",
+   "只在 fire 里查阶段，place 里不查",
+   "先改状态再校验，失败时再回滚回去"
+  ],
+  "correct": 0,
+  "why": "两个布尔有无意义的组合防不住；枚举只有合法状态，守卫在入口。",
+  "topic": "lld::hi-pt-battleship-game-design-1-phase-enum"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-2-reverse-index",
+  "title": "海战棋：找被打的船与沉没判定",
+  "statement": "开火时要找出被打的是哪艘船，以及这炮是否打沉了它，要快且不会失同步。",
+  "question": "数据怎么放？",
+  "point": "反查字典，沉没现算",
+  "options": [
+   "格子到船的反查字典；沉没由 hits 与格数现算",
+   "每炮扫描所有船的所有格子；沉没另存一个布尔",
+   "反查字典；另存 sunk 布尔，每次命中时同步更新",
+   "每艘船各存一个 sunk 布尔，开火时遍历船列表"
+  ],
+  "correct": 0,
+  "why": "反查是一次字典查询；另存的 sunk 要在每次命中同步，漏一处就出现打满了却没沉。",
+  "topic": "lld::hi-pt-battleship-game-design-2-reverse-index"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-3-check-apply",
+  "title": "海战棋：齐射中途遇到非法坐标",
+  "statement": "一次齐射含多个坐标，其中一个越界；要求前面几发都不生效，也不用回滚。",
+  "question": "怎么实现？",
+  "point": "先校验全部，再统一施加",
+  "options": [
+   "先校验全部坐标，通过后再统一施加",
+   "边检查边施加，遇到非法坐标时才抛异常",
+   "边打边检查，非法坐标跳过，其余的照常开火",
+   "整个齐射失败后换人，作为对非法开火的惩罚"
+  ],
+  "correct": 0,
+  "why": "边打边查会让前几发已生效；校验失败不换人、不耗回合，所以无需回滚。",
+  "topic": "lld::hi-pt-battleship-game-design-3-check-apply"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-4-win-before-swap",
+  "title": "海战棋：打沉最后一艘船之后",
+  "statement": "玩家刚打沉了对手的最后一艘船，进入 _after_turn。",
+  "question": "该怎么走？",
+  "point": "先判胜负，再换人",
+  "options": [
+   "先判胜负：phase 变 OVER，记 winner，不换人",
+   "先换人，再去判断对手是否已经全部沉没",
+   "先判胜负记下 winner，但仍旧换人让对手确认",
+   "不改 phase，只记 winner，等下次 fire 再判"
+  ],
+  "correct": 0,
+  "why": "先换人会出现赢了却还轮到对手的状态，对手之后还能开火。",
+  "topic": "lld::hi-pt-battleship-game-design-4-win-before-swap"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-5-rules-config",
+  "title": "海战棋：规则变体用配置还是子类",
+  "statement": "要加三种可自由组合的玩法开关：船不许相邻、命中后连击、每回合齐射。",
+  "question": "怎么设计？",
+  "point": "不可变 Rules 配置",
+  "options": [
+   "不可变 Rules 配置对象，一个类覆盖 8 种组合",
+   "每种玩法写一个子类，8 种组合就要写 8 个子类",
+   "同一个 Rules 类但字段可变，Game 直接持有它的引用",
+   "多重继承三个变体基类，需要哪个就混入哪个"
+  ],
+  "correct": 0,
+  "why": "2^3 = 8 种组合子类写不完；frozen 配置传进去后外面改不了，默认值保持旧行为。",
+  "topic": "lld::hi-pt-battleship-game-design-5-rules-config"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-6-default-factory",
+  "title": "海战棋：数据类的可变默认值",
+  "statement": "_Side 是 @dataclass，写了字段 ships: list[_Ship] = []，两个玩家各一个 _Side。",
+  "question": "这样写会怎样？",
+  "point": "可变默认值要 factory",
+  "options": [
+   "直接抛 ValueError，改用 default_factory",
+   "能运行，但两个玩家共用同一个 ships 列表",
+   "能运行，每个实例各得一份副本，与默认写法等价",
+   "定义类时抛 TypeError，应改成 tuple 默认值"
+  ],
+  "correct": 0,
+  "why": "@dataclass 拒绝可变默认值；已在 Python 里试过，报 ValueError mutable default。",
+  "topic": "lld::hi-pt-battleship-game-design-6-default-factory"
+ }
+]

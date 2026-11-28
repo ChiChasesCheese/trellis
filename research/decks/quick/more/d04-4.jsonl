@@ -1,0 +1,20 @@
+{"kp": "agent.harness", "more": "与 Prompt、Context 工程是套娃：Prompt 管怎么说，Context 管给它看什么，Harness 管系统怎么持续执行和恢复。"}
+{"kp": "rt.volatile-cas-jmm", "more": "CAS 的代价：高竞争下失败重试空转耗 CPU，还有 ABA 问题，值从 A 变 B 再变回 A 会被误当没变过。"}
+{"kp": "tsdb.append-only", "more": "追加写留下的问题：数据没按键组织，读要另想办法，LSM 树就是为解决这个而来。"}
+{"kp": "ch.modulo-problem", "more": "一致性哈希还要给每个物理节点在环上放很多虚拟节点，否则节点少时各段区间大小不均，负载偏斜。"}
+{"kp": "ms.orchestration", "more": "无论编舞还是编排，真正难的是崩溃后能恢复并知道做到哪一步：要在崩溃、重试和补偿之间持久保存状态。"}
+{"kp": "cache.delete-fail-cdc", "more": "不一致有上限，约为消息延迟加一个 TTL；价格、库存、权限在下单校验时仍应直接读主库，缓存只做展示。"}
+{"kp": "es.scatter-gather", "more": "深翻页代价大：每个分片都要返回前 from+size 条，总传输约为分片数×(from+size)，故 from/size 默认限 1 万条。"}
+{"kp": "pplat.timeout-budget-bulkhead", "more": "池满后对该渠道快速失败，超时率超阈值再熔断转走别家；未知结果的先查询，确认没扣款才切换。"}
+{"kp": "rdbms.numbers", "more": "这些只是随硬件、表结构和查询而变的粗略量级，不是硬限制；能从内存满足的查询比走磁盘的快几个数量级。"}
+{"kp": "net.tcp-udp-choice", "more": "还有 QUIC：想保留 TCP 的优点并做现代化，更好但采用度不如 TCP，多数面试里仍只在 TCP 与 UDP 间选。"}
+{"kp": "redis.replication-async", "more": "同一原因也让基于 Redis 的分布式锁会失效：主节点刚确认的加锁，可能还没复制到被提升的副本。"}
+{"kp": "prox.hot-cells", "more": "另一条路是用更小的格子，再按格子 ID 的哈希分片打散相邻格子，代价是查一圈邻格要访问更多分片。"}
+{"kp": "api.rest-resources", "more": "动作若是状态变化，用 PATCH 改 status：`PATCH /orders/{id}` 带 `{\"status\":\"cancelled\"}`，status 设定值，重试幂等。"}
+{"kp": "olap.batch-rerun", "more": "前提之一是输入有界：批作业读大小已知、有终点的数据集，可多遍扫描；流处理读无界日志，无法回到起点重放。"}
+{"kp": "dm.interview-bar", "more": "清单之外，需求阶段就要列出核心实体，通常与表或集合一一对应；不必把所有东西范式化。"}
+{"kp": "dm.requirements-factors", "more": "说选择时点名因素，如“点赞可最终一致，所以把点赞数反范式到帖子表”，显示你在推理而不是背模式。"}
+{"kp": "dm.acid-not-invariants", "more": "支付防重复还要靠业务上的唯一约束，如订单号或幂等键唯一，不能只靠事务。"}
+{"kp": "blob.presign-security", "more": "S3 预签名 PUT 没有范围条件，只能签入确切的 Content-Length；要限制范围，改用预签名 POST 的策略条件。"}
+{"kp": "cap.linearizable-needed", "more": "线性一致每次操作都要多数派确认，分区时少数派只能拒绝服务，所以只给需要同一份真相的那一小块。"}
+{"kp": "rel.shuffle-sharding", "more": "前提：客户端或路由层要真的在组内节点间重试，只重叠一个节点的客户才能在另一个节点上成功。"}

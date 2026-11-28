@@ -1,0 +1,20 @@
+{"kp": "api.http-methods", "verdict": "ok"}
+{"kp": "flink.time-domain", "verdict": "fix", "card": {"fmt": "flaw", "q": "按小时统计商户结算额，窗口按数据到达时间分最简单，延迟还低。", "a": "到达时间会让迟到、乱序的点落进错桶；结算要按事件时间，用水位线关桶，代价是延迟更高。", "based_on": ["hi-pt-metrics-aggregator-4-event-time", "hi-c-sd-ad-click-aggregator-b02-late-events"], "kp": "flink.time-domain"}, "note": "mc with only two options is one real alternative (rule 14) and the stem 'each into its own hour bucket' gave event time away; flaw on the tempting arrival-time claim"}
+{"kp": "blob.download-cdn", "verdict": "ok"}
+{"kp": "cache.invalidation-order", "verdict": "ok"}
+{"kp": "tsdb.when-needed", "verdict": "ok"}
+{"kp": "num.write-overengineer", "verdict": "ok"}
+{"kp": "contention.pessimistic-pitfalls", "verdict": "ok"}
+{"kp": "kafka.mq-selection", "verdict": "ok"}
+{"kp": "lt.idempotent-submit", "verdict": "ok"}
+{"kp": "shard.hash-default", "verdict": "fix", "card": {"fmt": "cloze", "text": "`hash(key) % N` 从 4 片扩到 5 片，几乎全部记录要搬；加减分片只移动一小部分数据的是{{c1::一致性哈希}}。", "why": "哈希分片是默认选择，但必须配套再分片方案。", "based_on": ["hi-sd-sharding-4-hash-directory"], "kp": "shard.hash-default"}, "note": "rebalanced flaw to cloze: blank is the named mechanism consistent hashing, the stem gives only its property"}
+{"kp": "redis.hashtag-multikey", "verdict": "fix", "card": {"fmt": "mc", "q": "Redis 集群里转账改 alice、bob 两个键，标签怎么取才不造成热点？", "opts": ["仅这两个键共用标签", "所有账户共用 {acct}", "各用各自账户名作标签"], "why": "标签只覆盖必须一起操作的最小集合；不同槽的多键事务报 CROSSSLOT。", "based_on": ["hi-c-sd-redis-x03-hashtag"], "kp": "redis.hashtag-multikey"}, "note": "rebalanced flaw to mc: over-wide tag (hot slot) vs per-key tags (CROSSSLOT), both named in the source card"}
+{"kp": "gw.when-to-use", "verdict": "fix", "card": {"fmt": "flaw", "q": "后端只有一个单体应用，也先画个 API 网关，显得架构完整。", "a": "单体或只有一种客户端，负载均衡加中间件即可；网关多一跳延迟，还要高可用。", "based_on": ["hi-c-sd-api-gateway-n11-when-to-use"], "kp": "gw.when-to-use"}, "note": "cloze blank was not a number or mechanism name and 多种客户端 also fits (source says one client type is a reason not to use); flaw on drawing a gateway for a monolith"}
+{"kp": "shard.hot-spots", "verdict": "ok"}
+{"kp": "card.clearing-settlement", "verdict": "ok"}
+{"kp": "cache.avalanche", "verdict": "fix", "card": {"fmt": "flaw", "q": "缓存雪崩给 TTL 加随机抖动就全防住了，Redis 整个宕机也一样。", "a": "抖动只防 key 同时过期；整体宕机靠高可用、多级缓存，再加限流熔断降级保护数据库。", "based_on": ["bagu-penetration-4-avalanche", "bagu-avalanche-1-mass-expire"], "kp": "cache.avalanche"}, "note": "blank 随机抖动 was forced by 'batch keys expire together' and the card ignored the second cause; flaw tests both causes"}
+{"kp": "agent.context-engineering", "verdict": "fix", "card": {"fmt": "match", "q": "上下文快满的长任务 Agent，三招各管什么？", "pairs": [["压缩", "窗口将满，摘要历史继续"], ["外部笔记", "进展存文件，重置再读"], ["子 Agent", "独立检索，只回传摘要"]], "why": "窗口大不等于用得好：内容越杂，模型越难找到关键信息。", "based_on": ["bagu-context-compression-1-budget-compact-isolate"], "kp": "agent.context-engineering"}, "note": "qa 'read dozens of pages' had other valid answers (compaction, notes) and the page example is the writer's; the three parallel techniques are the point, so match"}
+{"kp": "rdbms.mvcc", "verdict": "fix", "card": {"fmt": "mc", "q": "可重复读下事务 A 改了某行没提交，事务 B 用普通 SELECT 读它，会怎样？", "opts": ["读到 A 改动前已提交的旧版本", "等 A 提交后读到新值", "读到 A 未提交的新值"], "why": "读视图按事务 ID 在 undo 版本链上挑可见版本，读不阻塞写。", "based_on": ["bagu-mvcc-1-what", "bagu-mvcc-2-version-chain"], "kp": "rdbms.mvcc"}, "note": "rebalanced flaw to mc: blocking-read and dirty-read are two different tempting wrong behaviours (source: no MVCC means reads lock; RC/RR snapshot reads)"}
+{"kp": "ms.saga", "verdict": "ok"}
+{"kp": "obs.trace-sampling", "verdict": "ok"}
+{"kp": "obs.loadtest-isolation", "verdict": "ok"}

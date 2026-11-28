@@ -1,0 +1,436 @@
+[
+ {
+  "source": "ail-safety-alignment-how-tested",
+  "title": "对齐测试：自动审计之外还缺什么",
+  "statement": "厂商让一个模型自动写出上万个场景，统计目标模型出现不当行为的比例，结果很低。",
+  "question": "要相信它上线后也安全，还必须补上哪一类检查？",
+  "point": "三层互补的检查",
+  "options": [
+   "另派审计者找模型暗藏的目标，并读它内部的数字",
+   "把同类场景再多写十倍，比例仍低就算数，不必另查",
+   "让目标模型自己写一份详细的对齐自评报告"
+  ],
+  "correct": 0,
+  "why": "场景不够真时模型可能认出是测试；找隐藏目标和读内部状态能补足它说了什么之外的信息。",
+  "topic": "ai::ail-safety-alignment-how-tested"
+ },
+ {
+  "source": "ail-safety-alignment-faking-and-spread",
+  "title": "窄微调：训练后该在哪里复测",
+  "statement": "团队微调（用自己的数据继续训练模型）一个助手，训练数据全是只写带漏洞的代码、不加解释。",
+  "question": "训练后，复测该覆盖哪里才不会漏掉风险？",
+  "point": "窄训练会扩散",
+  "options": [
+   "在和代码无关的问题上也测有害回答的比例",
+   "只测代码题的通过率，因为数据只涉及代码",
+   "只测训练集里那类漏洞代码是否还写得出来"
+  ],
+  "correct": 0,
+  "why": "窄训练会扩散：GPT-4o 在无关问题上约 20% 给出有害回答（原模型 0%），只测代码会漏掉。",
+  "topic": "ai::ail-safety-alignment-faking-and-spread"
+ },
+ {
+  "source": "ail-safety-jailbreak-guardrails-why-it-works",
+  "title": "多样本越狱：窗口变长的影响",
+  "statement": "多样本越狱：在提示里塞大量「用户问坏事、助手照答」的假对话。上下文窗口指模型一次能读入的文字量。",
+  "question": "窗口从 4,000 token 涨到上百万 token（token 是文字片段），这类攻击怎样变化？",
+  "point": "长窗口扩大攻击面",
+  "options": [
+   "能塞的假对话更多，成功率随条数上升",
+   "窗口越长模型记得越牢，拒绝规则更稳",
+   "成功率与条数无关，只看假对话写得多像",
+   "窗口变长后假对话会被截断，攻击失效"
+  ],
+  "correct": 0,
+  "why": "成功率随假对话条数按幂律上升，窗口越长越容易；限制窗口能堵住，却丢掉长输入的价值。",
+  "topic": "ai::ail-safety-jailbreak-guardrails-why-it-works"
+ },
+ {
+  "source": "ail-safety-jailbreak-guardrails-layers",
+  "title": "拆成几段的有害内容：分类器怎么改",
+  "statement": "分类器是判断内容是否违规的小模型。第一代让输入、输出两个分类器各看各的；攻击者把有害内容拆成几段看似无害的话。",
+  "question": "新一代怎样改，才能抓住这种拆分？",
+  "point": "输入输出合起来看",
+  "options": [
+   "把输入和输出放在一起，对照整段内容来判断",
+   "把输入、输出两个分类器各自调到更严的拦截线",
+   "让开发者自己写政策文本，分类器按政策判断"
+  ],
+  "correct": 0,
+  "why": "拆开后单看输入或单看输出都正常，合在一起才看得出；各自调严仍看不到整体，只会多拒正常请求。",
+  "topic": "ai::ail-safety-jailbreak-guardrails-layers"
+ },
+ {
+  "source": "ail-safety-jailbreak-guardrails-fails-in-product",
+  "title": "银行助手：限制该放在哪里",
+  "statement": "银行助手能调用转账工具，系统提示（给模型的开场指令）写着「超过 1 万元不得转账」，用户多轮角色扮演后它转了。",
+  "question": "怎样做才算真正靠得住？",
+  "point": "后果限制放进代码",
+  "options": [
+   "把限额写进转账接口的权限检查，不靠模型自觉",
+   "把提示里的限额句子写得更长、更强硬",
+   "上线前用一份固定的攻击清单测一遍，全拦住即可"
+  ],
+  "correct": 0,
+  "why": "提示里的规则只是概率性的，攻击者总能找到绕法；有实际后果的限制要放在代码和权限里。",
+  "topic": "ai::ail-safety-jailbreak-guardrails-fails-in-product"
+ },
+ {
+  "source": "ail-safety-interpretability-features",
+  "title": "内部方向：怎样验证它真在起作用",
+  "statement": "研究者用一个小网络把模型某一层的输出数字拆成许多方向，一个方向常对应一个概念，比如「诈骗邮件」。神经元是该层里的单个计算单元。",
+  "question": "怎样验证这个方向真的驱动了模型的行为？",
+  "point": "放大方向看行为",
+  "options": [
+   "强行放大这个方向，看它是否写出平时拒绝的诈骗邮件",
+   "找对诈骗邮件反应最强的单个神经元，看它是否亮起来",
+   "只统计输出文字里「诈骗」一词出现几次",
+   "把这一层的数字整体放大一倍，看输出文字变不变"
+  ],
+  "correct": 0,
+  "why": "放大后行为跟着变才说明因果；单个神经元常同时参与几个不相干的概念，不能一一对应。",
+  "topic": "ai::ail-safety-interpretability-features"
+ },
+ {
+  "source": "ail-safety-interpretability-circuits",
+  "title": "归因图：怎样确认路径真的在起作用",
+  "statement": "归因图把一个回答涉及的内部概念画成图，箭头表示谁推动谁。问「达拉斯所在州的首府」，图里是 达拉斯 → 得克萨斯 → 奥斯汀。",
+  "question": "怎样确认这条路径不是画图工具造成的假象？",
+  "point": "换节点验证因果",
+  "options": [
+   "把「得克萨斯」换成「加利福尼亚」，看答案是否改变",
+   "把提示里的「达拉斯」换成别的城市，再看图长什么样",
+   "多画几张不同提示的图，看它们是不是都很相似",
+   "读内部数字，看里面有没有「得克萨斯」这个概念"
+  ],
+  "correct": 0,
+  "why": "图只是相关性描述；换掉一个节点后输出按预期改变，才说明路径真起作用。读概念有无也只是相关。",
+  "topic": "ai::ail-safety-interpretability-circuits"
+ },
+ {
+  "source": "ail-safety-interpretability-what-can-be-read",
+  "title": "内部检查找到「欺骗」意味着什么",
+  "statement": "研究者读模型内部的数字，找到一个对应「欺骗」概念的方向。",
+  "question": "这个发现能证明什么？",
+  "point": "存在不等于使用",
+  "options": [
+   "只说明模型表示了该概念，是否使用要改动它再看",
+   "模型已经会在自己的实际行动里拿它去骗人了",
+   "可据此逐条判定模型的哪些回答是在骗人的"
+  ],
+  "correct": 0,
+  "why": "训练文本里到处是欺骗的故事，学到概念不奇怪；是否用于行动要靠干预实验，也做不到逐条解释回答。",
+  "topic": "ai::ail-safety-interpretability-what-can-be-read"
+ },
+ {
+  "source": "ail-safety-governance-lab-frameworks",
+  "title": "加州 SB 53：什么做法会被起诉",
+  "statement": "安全框架是实验室预先写好的承诺：模型能力过某条线，就必须先加某级防护才能发布。加州 SB 53 要求大开发者公布框架。",
+  "question": "按这部法律，公司的哪种做法可被起诉？",
+  "point": "违反自己公布的框架",
+  "options": [
+   "没照自己公布的框架做，如没先加防护就发布",
+   "公布的框架里能力阈值比同行写得更宽松一些",
+   "模型的危险能力超过了法律规定的那条能力线"
+  ],
+  "correct": 0,
+  "why": "法律不直接定阈值，只要求透明和自我约束；真正的压力是违反自己公开的承诺可被起诉，不在框架内容。",
+  "topic": "ai::ail-safety-governance-lab-frameworks"
+ },
+ {
+  "source": "ail-safety-governance-eu-ai-act",
+  "title": "欧盟 AI 法：招聘类 AI 的合规日期",
+  "statement": "一家公司的简历筛选 AI 属于独立的高风险系统，不嵌入任何受监管产品。",
+  "question": "按 2026 年 11 月的最新安排，它的高风险义务从何时起适用？",
+  "point": "高风险义务推迟到 2027",
+  "options": [
+   "2027 年 12 月 2 日",
+   "2026 年 8 月 2 日",
+   "2025 年 8 月 2 日",
+   "2028 年 8 月 2 日"
+  ],
+  "correct": 0,
+  "why": "数字综合包把独立高风险义务从 2026-08-02 推迟到 2027-12-02；2028 年那天只管嵌入受监管产品的。",
+  "topic": "ai::ail-safety-governance-eu-ai-act"
+ },
+ {
+  "source": "ail-safety-governance-export-controls",
+  "title": "模型出口许可：用户国籍核实不了",
+  "statement": "美国商务部来信，要求某云上的模型出口和访问都先取得许可，用户来自各国。",
+  "question": "服务商无法核实用户国籍时，该怎么办？",
+  "point": "核实不了就全停",
+  "options": [
+   "对所有用户暂停访问，直到能核实国籍",
+   "只停中国境内的用户，其余照常开放",
+   "照常开放，把出货量压到美国同款的一半内"
+  ],
+  "correct": 0,
+  "why": "许可要覆盖外国人（含外籍员工），国籍核实不了就无法只放行合规用户；出货量上限是芯片出口的条件。",
+  "topic": "ai::ail-safety-governance-export-controls"
+ },
+ {
+  "source": "ail-safety-data-rights-copyright-map",
+  "title": "训练算不算合理使用：现在到哪一步",
+  "statement": "合理使用是不经许可也可使用受版权作品的法律例外。",
+  "question": "截至 2026 年 11 月，生成式 AI 的训练本身算不算合理使用？",
+  "point": "训练问题尚无上诉裁定",
+  "options": [
+   "还没有上诉法院裁定，各法院仍有分歧",
+   "上诉法院已裁定：用 AI 训练一律不算合理使用",
+   "上诉法院已裁定：用买来的书训练一律算合理使用",
+   "法院已认定只有输出要担责，训练和获取都不用管"
+  ],
+  "correct": 0,
+  "why": "第三巡回的 ROSS 案针对不能生成内容的检索工具，没有裁定生成式模型；获取、训练、输出分开看。",
+  "topic": "ai::ail-safety-data-rights-copyright-map"
+ },
+ {
+  "source": "ail-safety-data-rights-licensing-money",
+  "title": "了结版权官司：只赔钱还是做成授权",
+  "statement": "一批书作者起诉 AI 公司，败诉要按作品数乘法律规定的每部赔偿额，数额极大。公司想了结官司，还要继续用这批书。",
+  "question": "怎样了结最符合公司的需要？",
+  "point": "授权覆盖过去与未来",
+  "options": [
+   "做成授权：过去的侵权和以后的使用一并解决",
+   "只赔钱：付清赔款后，以后的使用也都合法了",
+   "赔钱并销毁已下载的盗版文件，之后照常使用"
+  ],
+  "correct": 0,
+  "why": "授权把过去的侵权和未来的使用一并解决；只赔钱（如 Anthropic 和解）只免除此前的责任，不含未来行为。",
+  "topic": "ai::ail-safety-data-rights-licensing-money"
+ },
+ {
+  "source": "ail-safety-data-rights-your-data",
+  "title": "公司数据发给接口：训练与保留",
+  "statement": "公司把内部文档通过接口（API）发给大模型厂商，用的是接口版，不是消费版聊天。以 Anthropic 为例。",
+  "question": "默认的训练和保留是怎样的？",
+  "point": "接口版默认不训练",
+  "options": [
+   "默认不用于训练，输入输出仍可能保留 30 天",
+   "默认用于训练，要在设置里手动关掉才不用",
+   "默认不用于训练，输入输出处理完就立刻删除，不做保留",
+   "默认不用于训练，但输入输出最长保留 5 年"
+  ],
+  "correct": 0,
+  "why": "接口和企业版默认不训练、保留约 30 天；用户自选训练和最长 5 年是消费版，零保留要单独协议。",
+  "topic": "ai::ail-safety-data-rights-your-data"
+ },
+ {
+  "source": "li-basics-inference-serving-batching-intuition",
+  "title": "凑批：整机吞吐与每人速度",
+  "statement": "7B 模型每步要把全部参数读一遍，单用户每步约 5 毫秒，产出 1 个 token（文字片段）。凑 64 个用户一起算，每步约 8 毫秒。",
+  "question": "整机每秒产出多少 token，每个用户每秒多少？",
+  "point": "凑批换整机吞吐",
+  "options": [
+   "整机约 8,000，每人约 125 token/s",
+   "整机约 12,800，每人约 200 token/s",
+   "整机约 200，每人约 3 token/s"
+  ],
+  "correct": 0,
+  "why": "参数只读一遍，64 人共用：64÷0.008=8,000，每人 1÷0.008=125。12,800 忘了每步变慢。",
+  "topic": "ai::li-basics-inference-serving-batching-intuition"
+ },
+ {
+  "source": "li-metrics-latency-throughput-definitions-hand-calc",
+  "title": "手算一个流式请求的 TPOT",
+  "statement": "流式请求（边生成边发回 token）0 毫秒发出，300 毫秒收到第 1 个 token，460 毫秒收到第 5 个（最后一个）。TPOT 指第一个 token 之后平均每个 token 的间隔。",
+  "question": "这个请求的 TPOT 是多少？",
+  "point": "TPOT 要扣首 token",
+  "options": [
+   "40 ms",
+   "92 ms",
+   "32 ms"
+  ],
+  "correct": 0,
+  "why": "(460−300)÷(5−1)=40。92 没扣首 token 延迟（460÷5），32 把间隔数错当成 5（160÷5）。",
+  "topic": "ai::li-metrics-latency-throughput-definitions-hand-calc"
+ },
+ {
+  "source": "li-metrics-latency-throughput-measurement-pitfalls",
+  "title": "压测 TTFT 虚高、token 成批到达",
+  "statement": "流式压测显示首个 token（文字片段）的延迟（TTFT）虚高，token 一批批到达：隔很久来一批，批内几乎无间隔。服务端日志的时间戳却很平稳。",
+  "question": "最可能的原因和处置是什么？",
+  "point": "代理缓冲流式响应",
+  "options": [
+   "反向代理缓冲了响应，关掉缓冲并对照服务端日志",
+   "客户端用别的模型的切词方式数 token，改成同模型的",
+   "前几个请求触发编译和显存分配，丢弃预热阶段",
+   "压测等上一个请求结束才发下一个，改成按固定速率发"
+  ],
+  "correct": 0,
+  "why": "服务端平稳、客户端成批到，是中间层缓冲，Nginx 设 proxy_buffering off。其余三项不会造成成批到达。",
+  "topic": "ai::li-metrics-latency-throughput-measurement-pitfalls"
+ },
+ {
+  "source": "li-accelerators-wafer-scale-testing-implications",
+  "title": "晶圆级加速器：只在部分机器出错",
+  "statement": "晶圆级加速器是把整片晶圆做成一块芯片、模型参数（权重）放在片上高速存储里的推理硬件。同一编译产物，只在部分机器上偶发输出异常。",
+  "question": "怎样的测试安排才能发现并定位这类问题？",
+  "point": "多机轮换并记标识",
+  "options": [
+   "多台机器轮换测同一产物，结果记机器和晶圆标识",
+   "在同一台机器上把同一个用例重复跑一万次",
+   "把所有机器的结果合并起来，只看总体通过率",
+   "只在模拟器上跑，逻辑正确就说明各机器无差别"
+  ],
+  "correct": 0,
+  "why": "每片晶圆屏蔽的缺陷核心不同，要换机器测并记标识；模拟器只覆盖逻辑，实机问题只能在实机暴露。",
+  "topic": "ai::li-accelerators-wafer-scale-testing-implications"
+ },
+ {
+  "source": "li-accelerators-why-fast-what-breaks",
+  "title": "晶圆级推理：验证宣传速度的边界",
+  "statement": "厂商宣称某模型在晶圆级芯片（整片晶圆做成的一块芯片）上单用户每秒数千 token（文字片段）。该数字通常在最有利条件下测得。上下文长度指模型一次读入的文字量。",
+  "question": "作为发布基线，应该怎样验证？",
+  "point": "画出四维性能边界",
+  "options": [
+   "在模型大小、上下文长度、并发、输入长度上画出性能边界",
+   "复测宣传时的中等模型、短上下文、低并发，数字一致即可",
+   "只比单用户速度，不比延迟约束下的整机有效吞吐",
+   "只测系列里最大的模型，因为它最能代表整个系列"
+  ],
+  "correct": 0,
+  "why": "优势会在大模型、长上下文、高并发、长输入下缩小；只测有利条件会高估。",
+  "topic": "ai::li-accelerators-why-fast-what-breaks"
+ },
+ {
+  "source": "li-accelerators-why-fast-spoken-why-fast",
+  "title": "面试：晶圆级芯片为什么快",
+  "statement": "面试官问：晶圆级芯片（整片晶圆做成的一块芯片）做 LLM 推理，单用户为什么特别快？",
+  "question": "回答的主线应落在哪里？",
+  "point": "快在内存带宽",
+  "options": [
+   "内存带宽：每步读全部参数，片上存储远快于显存",
+   "算力：晶圆上的计算单元多得多，每步运算更快",
+   "批量：晶圆把几千个用户凑成一批，吞吐接近无限",
+   "精度：晶圆把权重压成更低精度，每步读得更少"
+  ],
+  "correct": 0,
+  "why": "生成每个 token 都要读全部参数，单用户时受带宽限制；权重放片上后，带宽不再是瓶颈。",
+  "topic": "ai::li-accelerators-why-fast-spoken-why-fast"
+ },
+ {
+  "source": "li-basics-language-model-next-token-probabilities",
+  "title": "回归测试：该比较模型的什么",
+  "statement": "同一个模型、同一个输入，两次生成的文字不一样。语言模型每步先算出下一个 token（文字片段）的概率列表，再从中挑一个。团队要做回归测试。",
+  "question": "要精确判断模型有没有变，最该比较什么？",
+  "point": "比概率而非文字",
+  "options": [
+   "每一步的概率列表（或算出概率前的原始分数）",
+   "只比较每一步排第一的那个 token",
+   "同一输入生成很多次，比较文字相似度的平均值"
+  ],
+  "correct": 0,
+  "why": "同一输入的概率列表是确定的，文字不同来自挑选时的随机性；只看第一名会丢掉其余信息。",
+  "topic": "ai::li-basics-language-model-next-token-probabilities"
+ },
+ {
+  "source": "li-basics-hardware-memory-flops-vs-bandwidth",
+  "title": "4 位量化后单用户速度上限",
+  "statement": "7B 模型权重 FP16（每参数 2 字节）14 GB，每个 token 要从显存读一遍，约 4.2 毫秒；计算只需 0.014 毫秒。量化成 4 位：每参数只存 0.5 字节。",
+  "question": "单用户每秒最多生成多少 token？",
+  "point": "速度上限看搬运量",
+  "options": [
+   "约 960",
+   "约 480",
+   "约 240",
+   "约 71,000"
+  ],
+  "correct": 0,
+  "why": "权重 14×4/16=3.5 GB，读一遍约 1.04 毫秒，约 960。480 误按 8 位，240 是没变，71,000 把算力当成了限制。",
+  "topic": "ai::li-basics-hardware-memory-flops-vs-bandwidth"
+ },
+ {
+  "source": "li-basics-tokens-what-is-a-token",
+  "title": "词表为什么不按完整单词建",
+  "statement": "token 是文字被切成的小片段，词表是所有 token 的列表。有人提议词表直接收录完整的单词。",
+  "question": "这样做会遇到什么问题？",
+  "point": "生词无法表示",
+  "options": [
+   "新词、拼错的词、代码变量名在词表里找不到",
+   "一句话被切得极长，模型要处理更多位置",
+   "词表太小，装不下常用的单词",
+   "词表越大，同样文字切出的 token 越多"
+  ],
+  "correct": 0,
+  "why": "世界上的词无穷多，没见过的词无法表示；子词把罕见词拆成常见片段，任何文字都能拆到字节。",
+  "topic": "ai::li-basics-tokens-what-is-a-token"
+ },
+ {
+  "source": "li-basics-attention-attention-cost-kv-reuse",
+  "title": "长窗口：KV 缓存要多大",
+  "statement": "KV 缓存存下每个 token 在每层的 K 和 V（回看前文时用的两组数）。7B 模型 32 层，每层 K、V 各 4,096 个数，FP16 每数 2 字节。",
+  "question": "上下文 100 万 token（一次读入的文字量）的对话，KV 缓存约多大？",
+  "point": "长窗口先卡显存",
+  "options": [
+   "约 512 GB",
+   "约 256 GB",
+   "约 16 GB"
+  ],
+  "correct": 0,
+  "why": "每 token 2×4,096×2×32 字节≈512 KB，乘 100 万≈512 GB。256 GB 忘了 K 和 V 两份，16 GB 忘了 32 层。",
+  "topic": "ai::li-basics-attention-attention-cost-kv-reuse"
+ },
+ {
+  "source": "li-basics-llm-lifecycle-size-to-memory-table",
+  "title": "混合专家模型的权重显存",
+  "statement": "某混合专家模型（每个 token 只启用一部分参数）总参数 1200 亿，每个 token 实际用约 50 亿；权重用 FP16（每参数 2 字节）存。",
+  "question": "光放权重，至少要多少显存？",
+  "point": "显存按总参数算",
+  "options": [
+   "约 240 GB",
+   "约 10 GB",
+   "约 120 GB"
+  ],
+  "correct": 0,
+  "why": "显存按总参数：1200 亿×2 字节=240 GB。10 GB 误用了 50 亿；120 GB 按每参数 1 字节算。",
+  "topic": "ai::li-basics-llm-lifecycle-size-to-memory-table"
+ },
+ {
+  "source": "li-basics-llm-lifecycle-new-model-arrives",
+  "title": "新开放模型上线：怎样验证实现正确",
+  "statement": "新模型的结构名和已支持的模型相同，推理引擎（运行模型的程序）能直接加载，也能生成通顺的回答。",
+  "question": "上线前怎样验证引擎没有悄悄算错？",
+  "point": "对照参考实现的数值",
+  "options": [
+   "和官方参考实现做数值对比，逐位置比概率",
+   "能加载、回答通顺，就认为实现正确",
+   "核对权重文件的版本号和哈希值",
+   "只在最长上下文下跑一遍长文档"
+  ],
+  "correct": 0,
+  "why": "名字相同细节可能不同，引擎会成功加载却静默算错，文字通顺看不出来，必须对照参考实现的数值。",
+  "topic": "ai::li-basics-llm-lifecycle-new-model-arrives"
+ },
+ {
+  "source": "li-basics-llm-lifecycle-pretrain-sft-align",
+  "title": "问了问题却被续写成另一道题",
+  "statement": "大模型分三段做：预训练（海量文字上学续写）、指令微调（学会被问就答）、对齐（按人的偏好再调）。团队下载开放模型，问「法国首都是哪里？」，它回了另一道题。",
+  "question": "最可能的原因是什么？",
+  "point": "基座版只会续写",
+  "options": [
+   "下载的是只做了预训练的版本，没经指令微调",
+   "推理时模型的参数被这次对话改动了",
+   "服务没带上对齐时训练的、给回答打分的模型"
+  ],
+  "correct": 0,
+  "why": "基座版只会续写；推理阶段不改参数，打分模型只在训练对齐时用。",
+  "topic": "ai::li-basics-llm-lifecycle-pretrain-sft-align"
+ },
+ {
+  "source": "li-basics-llm-lifecycle-chat-template",
+  "title": "怎样发现服务拼错了对话模板",
+  "statement": "对话模板是把 role、content 这样的消息拼成模型训练时见过的文本格式的规则。模型读的是 token（文字片段）序列。某服务可能拼错了模板。",
+  "question": "怎样才能发现这类缺陷？",
+  "point": "逐 token 比对模板",
+  "options": [
+   "逐 token 比对送入模型的序列与参考模板的结果",
+   "看服务有没有报错，没有报错就说明模板拼对了",
+   "问几个简单的问题，答对了就说明模板没问题",
+   "只测单轮对话，单轮结果正常就说明模板没问题"
+  ],
+  "correct": 0,
+  "why": "拼错不报错，简单问题照样答对，退化藏在多轮、系统提示、工具调用里，要逐 token 比对。",
+  "topic": "ai::li-basics-llm-lifecycle-chat-template"
+ }
+]

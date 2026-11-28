@@ -1,0 +1,20 @@
+{"kp": "lt.graceful-shutdown", "verdict": "fix", "card": {"fmt": "mc", "q": "宽限期一过就强杀。worker 收到 SIGTERM，长任务做不完，怎么办？", "opts": ["存检查点，不确认，租期到期换人", "先确认消息，再退出", "忽略 SIGTERM，一直做到完成"], "why": "确认过的消息不会回队列，任务就丢了；不确认才会被别人接手。", "based_on": ["hi-c-sd-long-running-tasks-b04-graceful-shutdown"], "kp": "lt.graceful-shutdown"}, "note": "option 3 relied on the grace-period kill, which was only in why; stem now states it."}
+{"kp": "cronhist.materialize-next-run-only", "verdict": "ok"}
+{"kp": "cronhist.hot-cold-split", "verdict": "fix", "card": {"fmt": "qa", "q": "要保留一年执行历史又不拖慢调度，热表只放哪些 Run？", "a": "待定与运行中的；终态经变更流进历史库。", "why": "历史库按 (job_id, 月份) 分区，一年后整分区丢弃。", "based_on": ["hi-tt-job-scheduler-cron-history"], "kp": "cronhist.hot-cold-split"}, "note": "stem already named '待调度的 Run', giving the answer away."}
+{"kp": "ms.workflow-engines", "verdict": "ok"}
+{"kp": "rdbms.vacuum-bloat", "verdict": "ok"}
+{"kp": "es.mapping-types", "verdict": "ok"}
+{"kp": "net.tcp-reliability-congestion", "verdict": "fix", "card": {"fmt": "match", "q": "TCP 的三个量，配它管什么。", "pairs": [["rwnd", "保护接收方"], ["cwnd", "保护网络"], ["RTO", "按测得 RTT 动态算"]], "why": "发送量取 min(cwnd, rwnd)；RTO 不是固定值。", "based_on": ["bagu-tcp-reliability-1-reliable-congestion"], "kp": "net.tcp-reliability-congestion"}, "note": "mc had one real wrong option (cwnd); RTO was the writer's own straw. Match uses the three parallel items the source states."}
+{"kp": "recon.tplusn-in-transit", "verdict": "ok"}
+{"kp": "redis.geo-bitmap-hll", "verdict": "ok"}
+{"kp": "rt.threadpool-flow", "verdict": "ok"}
+{"kp": "reads.mv-maintenance", "verdict": "ok"}
+{"kp": "cap.failover-loss", "verdict": "fix", "card": {"fmt": "flaw", "q": "异步复制自动切换后，丢的只是最后几条写入，不会影响别的数据。", "a": "新主自增计数落后，会重发已用主键，缓存串到别人；核心库保留人工确认切换。", "based_on": ["hi-sdx-repl-failover-hazards"], "kp": "cap.failover-loss"}, "note": "answer gave the consequence but no right way; added the source's remedy."}
+{"kp": "cache.eviction", "verdict": "ok"}
+{"kp": "lt.id-not-payload", "verdict": "ok"}
+{"kp": "ipblock.control-data-plane-split", "verdict": "ok"}
+{"kp": "ipblock.snapshot-pull-versioned", "verdict": "ok"}
+{"kp": "ipblock.region-scoped-rules", "verdict": "ok"}
+{"kp": "ipblock.pre-publish-gates", "verdict": "ok"}
+{"kp": "ipblock.last-good-snapshot", "verdict": "ok"}
+{"kp": "tsdb.time-partition", "verdict": "ok"}

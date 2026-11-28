@@ -1,0 +1,20 @@
+{"kp": "tm.entities-booking", "verdict": "fix", "card": {"fmt": "qa", "q": "票务系统里，Ticket 和 Booking 各按什么粒度建一条记录？", "a": "Ticket 每座位一张；Booking 每次购买一单，存票 ID 列表和总价。", "why": "多张票归成一单，共享支付状态。", "more": "Booking 的状态只有进行中和已确认，座位能否再被买则看 Ticket 的状态，两个状态各管各的.", "kp": "tm.entities-booking", "based_on": ["hi-c-sd-ticketmaster-n03-entities"]}, "note": "stem 'pay once for 3 tickets' gave the answer away; now asks the granularity of each entity"}
+{"kp": "tm.implicit-expiry", "verdict": "ok"}
+{"kp": "tm.hold-flow", "verdict": "ok"}
+{"kp": "rdbms.deadlock", "verdict": "ok"}
+{"kp": "pbp.two-phase-hold-then-settle", "verdict": "ok"}
+{"kp": "pbp.two-layer-idempotency", "verdict": "ok"}
+{"kp": "pbp.batch-ownership-immutable-file", "verdict": "ok"}
+{"kp": "adclick.server-redirect", "verdict": "ok"}
+{"kp": "adclick.impression-id-dedup", "verdict": "ok"}
+{"kp": "adclick.batch-to-stream", "verdict": "ok", "more": "最新这一分钟在分钟结束前本来就不完整，所以刷新得再勤，看到的也只是部分结果。", "note": "old more switched to why Flink (a second topic); replaced with the window/refresh point from the same source card"}
+{"kp": "adclick.partition-keys", "verdict": "fix", "card": {"fmt": "mc", "q": "自建 ClickHouse 存分钟聚合，每个客户只查自己名下所有广告的指标。分片键选什么？", "opts": ["广告主 ID", "广告 ID", "点击分钟"], "why": "同一广告主的数据落在同一节点，查询不用跨节点。", "more": "流那层按广告 ID 分区求写并行；Kinesis 每片 1000 条/s（以云厂商文档为准），1 万次/秒至少 10 片。", "kp": "adclick.partition-keys", "based_on": ["hi-sd-ad-click-aggregator-6-scale-writes", "hi-c-sd-ad-click-aggregator-b03-stream-sizing"]}, "note": "stem repeated the word 广告主 beside the right option; reworded. more now carries the source's 'check vendor docs' qualifier for the Kinesis limit"}
+{"kp": "adclick.lambda-reconcile", "verdict": "ok"}
+{"kp": "cap.quorum-not-linearizable", "verdict": "ok"}
+{"kp": "crawl.work-steal-ramp", "verdict": "ok"}
+{"kp": "pplat.adapter-normalization", "verdict": "ok"}
+{"kp": "ff.hash-monotonic-independent", "verdict": "ok"}
+{"kp": "ff.eval-order-with-reason", "verdict": "fix", "card": {"fmt": "mc", "q": "用户在黑名单里，又命中给他开启的属性规则，固定顺序下结果？", "opts": ["关闭，名单先于属性规则", "开启，属性规则先命中生效", "两者冲突，评估时报错"], "why": "顺序固定：熔断、名单、属性规则、百分比、默认值。", "more": "每次评估都返回命中的规则并写日志，排查“为什么这个用户看到了”靠它；前置依赖要检测并禁止环.", "kp": "ff.eval-order-with-reason", "based_on": ["hi-pt-feature-flags-service-6-eval-order", "hi-pt-feature-flag-service-8-eval-order"]}, "note": "old options 2 and 3 were both order mistakes (attribute rule first, percentage first); option 3 replaced by a different mistake (conflict error)"}
+{"kp": "ff.entities-two-plane-api", "verdict": "ok"}
+{"kp": "auction.redis-cas-tradeoff", "verdict": "ok"}
+{"kp": "auction.sse-fanout-coalesce", "verdict": "ok", "more": "例：5 万人观看、每秒 5 条新价，直推是 25 万条/秒；每连接每秒最多推一次，只要 5 万条/秒。", "note": "old more said merging gives one per second per connection (queue size 1 alone does not cap the rate) and gave the numbers as fact; now framed as the source's example"}

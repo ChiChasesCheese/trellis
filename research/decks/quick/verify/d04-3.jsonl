@@ -1,0 +1,20 @@
+{"kp": "cap.split-brain", "verdict": "ok"}
+{"kp": "chess.single-writer-game", "verdict": "ok"}
+{"kp": "chess.move-no", "verdict": "ok"}
+{"kp": "chess.persist-before-broadcast", "verdict": "ok"}
+{"kp": "chess.owner-failover", "verdict": "ok"}
+{"kp": "chess.elo-window-matching", "verdict": "ok"}
+{"kp": "chess.server-clock", "verdict": "ok"}
+{"kp": "rdbms.sharding", "verdict": "fix", "card": {"kp": "rdbms.sharding", "fmt": "mc", "q": "订单表 8000 万行，查询变慢。按代价从低到高，第一步做什么？", "opts": ["查慢 SQL、补索引", "按用户 ID 水平分库分表", "加缓存，挡住大部分读"], "why": "多半是索引或 SQL 的问题；拆分最后才做，要付跨分片查询的代价。", "based_on": ["bagu-sharding-1-when", "hi-c-sd-postgres-n14-sharding"]}, "note": "两个错选项都是“过早拆分”（水平/垂直），是同一种错的两种说法；其中一个换成不同的错：跳过更便宜的步骤直接加缓存，stem 点明按代价从低到高。"}
+{"kp": "agent.function-calling", "verdict": "ok"}
+{"kp": "agent.memory-tiers", "verdict": "ok"}
+{"kp": "agent.agent-eval", "verdict": "ok"}
+{"kp": "rl.token-bucket-lazy-refill", "verdict": "fix", "card": {"kp": "rl.token-bucket-lazy-refill", "fmt": "qa", "q": "令牌桶不跑定时器，令牌是怎么补上的？", "a": "请求来时，按距上次补充的时间现算", "why": "每客户端只存令牌数和上次补充时间，O(1)。", "based_on": ["hi-c-sd-distributed-rate-limiter-n07-token-bucket"]}, "note": "原 qa 一问两答（存什么、怎么补），答案成了清单；改成只问惰性补充这一个机制。"}
+{"kp": "rl.fixed-window-boundary-burst", "verdict": "ok"}
+{"kp": "rl.client-identity", "verdict": "ok"}
+{"kp": "rl.reject-vs-queue", "verdict": "ok"}
+{"kp": "rt.chm-design", "verdict": "fix", "card": {"kp": "rt.chm-design", "fmt": "mc", "q": "JDK 8 的 ConcurrentHashMap 往非空桶 put，靠什么互斥？", "opts": ["对桶的头节点加 synchronized", "锁住所属的 Segment（16 段之一）", "非空桶也用 CAS 自旋，不加锁"], "why": "CAS 只用于空桶；读靠 volatile 无锁；分段锁是 JDK 7 的做法。", "based_on": ["bagu-java-chm-1-how-thread-safe", "bagu-java-chm-2-put-flow"]}, "note": "第三个错选项“整张表一把全局锁”是稻草人；换成真实会选错的“非空桶也只靠 CAS”，why 点明 CAS 只用于空桶。"}
+{"kp": "api.jwt-pitfalls", "verdict": "ok"}
+{"kp": "paycor.unknown-choices", "verdict": "ok"}
+{"kp": "net.layers-request", "verdict": "ok"}
+{"kp": "gfm.bounded-structures", "verdict": "ok"}

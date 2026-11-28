@@ -1,0 +1,20 @@
+{"kp": "recon.why-reconcile", "verdict": "ok"}
+{"kp": "gw.shared-rate-limit-counter", "verdict": "ok"}
+{"kp": "race.three-tools", "verdict": "ok"}
+{"kp": "bound.why-bounded", "verdict": "ok"}
+{"kp": "api.status-codes", "verdict": "ok"}
+{"kp": "obs.red-use", "verdict": "ok"}
+{"kp": "obs.canonical-log", "verdict": "ok"}
+{"kp": "redis.distributed-lock", "verdict": "ok"}
+{"kp": "reads.cdn-edge", "verdict": "ok"}
+{"kp": "gfm.truth-derived-copy", "verdict": "ok"}
+{"kp": "paycor.webhook-role", "verdict": "ok"}
+{"kp": "paycor.webhook-signature", "verdict": "ok"}
+{"kp": "bd.bloom-semantics", "verdict": "ok"}
+{"kp": "rel.retry-what", "verdict": "ok"}
+{"kp": "cache.hit-rate-math", "verdict": "ok"}
+{"kp": "gfm.pending-settlement", "verdict": "ok"}
+{"kp": "paycor.minor-units", "verdict": "ok"}
+{"kp": "rel.retry-dead-letter", "verdict": "ok"}
+{"kp": "reads.fanout-hybrid", "verdict": "fix", "more": "阈值要调，如粉丝数 10 万：设太高挡不住写放大，设太低则让太多用户走较慢的读时合并。", "note": "原句把方向说反了：低阈值才会让太多用户走读时合并，高阈值才挡不住写放大；且“例如粉丝数 10 万”挂在句尾含糊。"}
+{"kp": "arch.config-session", "verdict": "fix", "more": "粒度还要看团队：一个服务小到一两个人能讲清细节，边界也受组织结构影响（康威定律）。", "note": "原句讲配置中心长轮询，是 kp 的另一半，不是本卡（按表拆分）的点；换成同一来源卡里拆分粒度的另一把尺子。"}

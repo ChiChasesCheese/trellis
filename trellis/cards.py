@@ -9,6 +9,7 @@ A card lives anywhere under vault/cards/ and looks like:
     tags: [tradeoffs]   # optional extra Anki tags
     source: primer      # optional attribution key
     step: 2             # optional place among this node's cards; 1 is shown first
+    replaces: [old-id]  # optional: ids of retired cards whose reviews this card inherits
     ---
     ## Q
     What does the CAP theorem state?
@@ -59,6 +60,8 @@ class Card:
     # Where this card comes among its leaf's cards when they are new: 1 is
     # shown first. Cards without a step follow the ones that have one.
     step: int | None = None
+    # Retired card ids this card took over from (a restructure): their Anki reviews count for it.
+    replaces: list[str] = field(default_factory=list)
     # The Anki note id when the note was authored by another tool and
     # merely mirrored here: placed on a leaf and read for its Trace, but
     # never built, pushed or moved by Trellis.
@@ -255,7 +258,7 @@ def parse_card(path: str | Path) -> Card:
     tags = meta.get("tags", []) or []
     if not (isinstance(tags, list) and all(isinstance(t, str) for t in tags)):
         raise CardError(f"{path}: tags must be a list of strings")
-    unknown = set(meta) - {"id", "node", "type", "tags", "source", "anki", "step", "body", "meta"}
+    unknown = set(meta) - {"id", "node", "type", "tags", "source", "anki", "step", "replaces", "body", "meta"}
     if unknown:
         raise CardError(f"{path}: unknown frontmatter keys {sorted(unknown)}")
     if meta.get("body"):
@@ -267,8 +270,15 @@ def parse_card(path: str | Path) -> Card:
     if step is not None and (type(step) is not int or step < 1):
         raise CardError(f"{path}: step must be a positive whole number, got {step!r}")
 
+    replaces = meta.get("replaces", []) or []
+    if not (isinstance(replaces, list) and all(isinstance(r, str) and _ID_RE.match(r) for r in replaces)):
+        raise CardError(f"{path}: replaces must be a list of card ids")
+    if card_id in replaces:
+        raise CardError(f"{path}: a card cannot replace itself")
+
     card = Card(
         id=card_id,
+        replaces=list(replaces),
         node=node,
         type=card_type,
         path=path,
@@ -314,6 +324,11 @@ def load_cards(cards_dir: str | Path) -> tuple[list[Card], list[str]]:
         if first is not card:
             errors.append(f"{card.path}: step {card.step} on {card.node} is already "
                           f"taken by {first.id} — give {card.id} another")
+    live = {c.id: c for c in cards}
+    for card in cards:   # a replaced id is retired: no live card may still carry it
+        for old in card.replaces:
+            if old in live:
+                errors.append(f"{card.path}: replaces {old}, which is still a live card ({live[old].path})")
     return cards, errors
 
 

@@ -1,0 +1,20 @@
+{"kp": "dlock.watchdog", "verdict": "ok"}
+{"kp": "paycor.allocation", "verdict": "fix", "card": {"fmt": "mc", "q": "10000 分按比例分给三方，份额之和必须恰好等于总额。怎么分？", "opts": ["先向下取整，余分补给余数大的", "每方各自四舍五入", "每方向下取整，差额不处理"], "why": "最大余数法。各自舍入、或只取整不补，总和都会差几分。", "based_on": ["pay-correctness-money-representation-allocation", "pay-payouts-marketplace-split-rounding"], "kp": "paycor.allocation"}, "note": "wrong option 'round each, remainder to last party' conserved the sum, so it was partly right and the stem's 'error under 1 cent' leaned on arithmetic not in the input. Both wrong options now plainly break conservation (source: 99.99 / 99)."}
+{"kp": "paycor.sm-modeling", "verdict": "ok"}
+{"kp": "idem.request-hash-conflict", "verdict": "ok"}
+{"kp": "zk.raft-election-replication", "verdict": "ok"}
+{"kp": "api.graphql-when", "verdict": "fix", "card": {"fmt": "mc", "q": "各端要的字段不同，手机要省流量，前端总等后端加字段。怎么办？", "opts": ["GraphQL，端上按需声明字段", "REST 返回全部可能字段", "每端各开专用 REST 接口"], "why": "单入口按需取字段；代价是 N+1、缓存难、字段级授权。", "based_on": ["hi-c-sd-api-design-x04-graphql-choose", "hi-c-sd-api-design-n06-graphql-how"], "kp": "api.graphql-when"}, "note": "'REST returns all fields' would also end the waiting on backend releases, so it was not clearly wrong; added the over-fetching condition (mobile traffic) that makes it wrong."}
+{"kp": "api.principles", "verdict": "ok"}
+{"kp": "bd.exact-when-required", "verdict": "fix", "card": {"fmt": "qa", "q": "限领一次的优惠券，为什么不能用布隆过滤器判断已领过？", "a": "假阳性会误拒没领过的人；改用数据库唯一约束或哈希集合。", "based_on": ["hi-c-sd-data-structures-for-big-data-x01-pick-structure"], "kp": "bd.exact-when-required"}, "note": "mc had one real wrong option (Bloom); Count-Min Sketch is a straw (rule 14), and the stem 'no false reject' gave the answer. Now qa on the mechanism."}
+{"kp": "rdbms.two-phase-commit", "verdict": "ok"}
+{"kp": "agent.react-vs-plan", "verdict": "ok"}
+{"kp": "contention.recognition-signals", "verdict": "fix", "card": {"fmt": "qa", "q": "设计题里出现什么信号，不等追问就该主动讲竞争处理？", "a": "需要强一致，或多人争同一有限资源，如抢票、出价、转账。", "based_on": ["hi-c-sd-dealing-with-contention-n15-recognition-signals"], "kp": "contention.recognition-signals"}, "note": "answer joined strong consistency AND contested resource with '且'; the input lists them as separate signals. Changed to '或'."}
+{"kp": "recon.exact-match", "verdict": "ok"}
+{"kp": "contention.isolation-write-skew", "verdict": "ok"}
+{"kp": "bd.quantile-sketches", "verdict": "ok"}
+{"kp": "net.tls-handshake", "verdict": "fix", "card": {"fmt": "cloze", "text": "TLS 的 ECDHE 密钥交换每次现算会话密钥、用完即弃，这一性质叫 {{c1::前向保密}}。", "why": "非对称只用来建立密钥，数据走对称加密。", "based_on": ["bagu-tls-handshake-1-ecdhe-cert"], "kp": "net.tls-handshake"}, "note": "'ECDHE rather than RSA gains FS' implies RSA lacks it, which the input never states. Dropped the RSA contrast; cloze on the name of the property the input defines."}
+{"kp": "olap.map-shuffle-reduce", "verdict": "ok"}
+{"kp": "rt.sync-vs-reentrantlock", "verdict": "ok"}
+{"kp": "agent.vs-workflow", "verdict": "fix", "card": {"fmt": "mc", "q": "退款客服：鉴权、确认、写入固定，只有查订单还是查政策写不死。怎么搭？", "opts": ["固定段用 Workflow，岔路嵌 Agent", "全交给一个 Agent 循环", "每步拆一个 Agent 协作"], "why": "写不死的局部才交给 Agent；固定步骤放确定性流程，先单 Agent。", "based_on": ["bagu-loop-react-planning-1-agent-vs-workflow", "bagu-project-deepdive-2-why-agent"], "kp": "agent.vs-workflow"}, "note": "wrong options were straw extremes ('whole flow Agent' / 'whole flow Workflow') around a middle right answer (rules 5, 10). Replaced with two different real mistakes: all-Agent and premature Multi-Agent (source)."}
+{"kp": "flink.keyed-state", "verdict": "ok"}
+{"kp": "arch.when-to-split", "verdict": "ok"}

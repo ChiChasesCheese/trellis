@@ -1,0 +1,20 @@
+{"kp": "rel.avoid-fallback", "verdict": "ok"}
+{"kp": "rl.rate-limit-vs-shed", "verdict": "ok"}
+{"kp": "rl.handwritten-sliding-window", "verdict": "ok"}
+{"kp": "heat.counter-drift-correction", "verdict": "ok"}
+{"kp": "heat.multi-resolution-grid", "verdict": "fix", "card": {"kp": "heat.multi-resolution-grid", "fmt": "flaw", "q": "热力图所有缩放级别都读最细一层网格，视口变大了只是多返回些格子。", "a": "30 km 视口在 6 位层要 1,200 个格，5 位层只要 38；应按缩放选层，每次响应不超过约 1,000 格。", "more": "视口再大就换 4 位层；按服务区约 50 万 km² 算，整区也只有约 660 个格。", "based_on": ["hi-pt-driver-heatmap-backend-2-grid-layers"]}, "note": "stem said 视口放大 (ambiguous with zoom-in); more only restated that layers are prefixes -> now adds the coarsest layer figure from the source"}
+{"kp": "hotel.inventory-model", "verdict": "fix", "card": {"kp": "hotel.inventory-model", "fmt": "mc", "q": "10 万家酒店、每家约 20 个房型、平均 1000 间房，库存按日期存。行怎么建？", "opts": ["房型×日期一行，带总数", "每间房每天一行", "只存预订表，搜索时算重叠"], "why": "房型×日期约 7.3 亿行、36 GB 可分片；每间房每天是 365 亿行，约 50 倍。", "more": "代价是没有具体房号，需要时入住前再分配，或另设 Room 表。", "based_on": ["hi-pt-hotel-booking-system-2-inventory-model"]}, "note": "right option was much longer and more detailed than the wrong ones (rule 5); wrong options enriched to equal length"}
+{"kp": "hotel.two-paths", "verdict": "ok"}
+{"kp": "hotel.oversell-guard", "verdict": "fix", "card": {"kp": "hotel.oversell-guard", "fmt": "mc", "q": "入住到退房每一晚的库存都要加一，怎么防超卖？", "opts": ["条件 UPDATE，行数须等于晚数", "先 SELECT 查有房，再逐晚 UPDATE", "每晚单独提交，失败就跳过"], "why": "靠条件更新或行锁，不靠先查后写；各晚须同一事务一起成败。", "more": "悲观写法：SELECT … FOR UPDATE 按日期升序加锁避免死锁，再检查每行 remaining≥1。", "based_on": ["hi-pt-hotel-booking-system-4-oversell"]}, "note": "two wrong options were the same mistake (check cache/DB first, then write); replaced the cache option with a different mistake (per-night separate commits leave a partial booking)"}
+{"kp": "hotel.hold-ttl", "verdict": "ok", "more": "保留靠定时任务每 30 秒扫过期的 HELD，改成 EXPIRED，并在同一事务里释放每晚库存。", "note": "old more repeated the why (money taken, room not booked); replaced with how the hold expires, from the source"}
+{"kp": "tsdb.ingest-pull-push", "verdict": "ok"}
+{"kp": "ddb.when-to-use", "verdict": "ok", "more": "成本也会翻转选择：按读写次数收费，每秒几十万次写入时账单可能超过收益。", "note": "old more was a three-item list (not one sentence); replaced with one cost reason from the source"}
+{"kp": "es.query-planning", "verdict": "ok"}
+{"kp": "cap.quorum", "verdict": "ok"}
+{"kp": "bitly.shortcode-length-math", "verdict": "ok"}
+{"kp": "bitly.hash-collision-math", "verdict": "fix", "card": {"kp": "bitly.hash-collision-math", "fmt": "flaw", "q": "哈希截断取 8 位 base62，已有 10 亿条，下一条撞码约百万分之五，所以可以不加 UNIQUE 约束。", "a": "单次概率小但会累计，10 亿条下总共约碰撞 2300 次；要加 UNIQUE 约束，冲突就限次重试。", "more": "取 6 位时下一条撞码约 1.8%、累计约 880 万次，重试和查库太贵，所以 6 位只配计数器发号。", "based_on": ["hi-c-sd-bitly-x12-collision-math", "hi-c-sd-bitly-n06-code-generation"]}, "note": "cloze blank 1.8% was an arithmetic result of an example constant (rule 12); the transferable point is that small per-insert odds still accumulate (birthday) so UNIQUE + bounded retry is mandatory"}
+{"kp": "bitly.counter-base62", "verdict": "ok"}
+{"kp": "bitly.counter-range-lease", "verdict": "ok"}
+{"kp": "bitly.async-click-count", "verdict": "ok"}
+{"kp": "rdbms.index-failure", "verdict": "ok"}
+{"kp": "cass.positioning", "verdict": "ok"}

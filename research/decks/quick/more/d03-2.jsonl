@@ -1,0 +1,20 @@
+{"kp": "api.http-methods", "more": "让 POST 能安全重试：客户端为每个逻辑操作带 `Idempotency-Key`，服务器存下首次结果，重试时直接返回。"}
+{"kp": "flink.time-domain", "more": "水位线 = 已见最大事件时间减去乱序容忍（如 30 秒）；越过窗口末尾才关窗，更晚的点算迟到，走补偿路径。"}
+{"kp": "blob.download-cdn", "more": "CDN 比直连存储贵，但靠地理分布和缓存，对常被下载的文件更快；不常下载的文件直连存储更简单便宜。"}
+{"kp": "cache.invalidation-order", "more": "先更库后删缓存也只是窗口小，不是强一致；选「删」而不是「更新」缓存，因为并发更新缓存会乱序留下旧值。"}
+{"kp": "tsdb.when-needed", "more": "量级例（该场景）：10 万台服务器每 10 秒报 5 个指标，约 5 万点/秒；规模没到时先用 Postgres 或 DynamoDB 撑住。"}
+{"kp": "num.write-overengineer", "more": "先试更简单的优化：批量写入、精简索引、连接池、非关键写用异步提交；真正限制写入的是索引和事务。"}
+{"kp": "contention.pessimistic-pitfalls", "more": "另一类坑是加锁顺序不一致：两个事务以相反顺序拿同样两行会死锁，按 ID 排序等固定顺序可避免。"}
+{"kp": "kafka.mq-selection", "more": "对照：SQS 零运维、按消息计费，低量划算、规模大会贵，消息上限 1MB，所以通常只在队列里传 ID。"}
+{"kp": "lt.idempotent-submit", "more": "键用「用户 ID + 动作 + 取整的时间窗口」；窗口取得太宽，会把真正想要的新请求当成重复。"}
+{"kp": "shard.hash-default", "more": "对照：目录分片用查找表记录每条数据所在分片，可单独迁走大用户，但每个请求都要先查目录，多一次延迟。"}
+{"kp": "redis.hashtag-multikey", "more": "转账要持久性，而 Redis 异步复制可能丢已确认的写入，真实系统更应放关系库事务。"}
+{"kp": "gw.when-to-use", "more": "该用的信号：微服务架构里客户端要直接认识并调用多个服务，网关把内部结构和对外 API 隔开。"}
+{"kp": "shard.hot-spots", "more": "加盐把热键拆成十份：读时随机选一份，写要写全部十份，代价是写放大和一致性窗口。"}
+{"kp": "card.clearing-settlement", "more": "例：发卡行 A 应付 1,000 万、应收 300 万，轧差后只转出 700 万。"}
+{"kp": "cache.avalanche", "more": "批量预热时所有 key 用同一个 TTL 会整点集体过期，所以预热写入也要加随机抖动。"}
+{"kp": "agent.context-engineering", "more": "窗口大不等于用得好：内容越长越杂，模型越难稳定找到关键信息，这叫上下文腐化（Context Rot）。"}
+{"kp": "rdbms.mvcc", "more": "InnoDB 里 MVCC 只作用于 RC 和 RR 下的快照读；行上的回滚指针把 undo 里的旧版本从新到旧串成版本链。"}
+{"kp": "ms.saga", "more": "代价是短暂不一致（如刚扣款、还没发货）；每步各自提交、不跨服务持锁，补偿动作本身也要可重试。"}
+{"kp": "obs.trace-sampling", "more": "尾部采样要把同一条追踪的所有跨度按追踪 ID 路由到同一个收集器，才能等整条结束再决定。"}
+{"kp": "obs.loadtest-isolation", "more": "还要保证监控完整、限流熔断先生效，压测流量才压垮不了真实用户的服务。"}

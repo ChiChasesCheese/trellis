@@ -1,0 +1,598 @@
+[
+ {
+  "kp": "sales-reporting.read-story",
+  "title": "题目背景：给销售库做一份报表",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-readme-data",
+  "title": "README 一：数据与字段",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-readme-request",
+  "title": "README 二：POST /report 的请求体",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-readme-response",
+  "title": "README 三：响应与错误",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-readme-example",
+  "title": "README 四：示例与六行例子库",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-service-sql",
+  "title": "service.py 与 README 的查询规矩",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-support",
+  "title": "support.py 与 app.py：适配器给你的东西",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-database",
+  "title": "database/：表结构、真实的行和查询结果",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-tests",
+  "title": "tests/：2 个公开测试与夹具",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.read-reflection",
+  "title": "REFLECTION.essay：2 个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-editable",
+  "title": "要改的只有哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-task-type",
+  "title": "题型是补全",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-handle-return",
+  "title": "handle 成功时的返回",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-context-members",
+  "title": "context 与 support 给的三样",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-example-db",
+  "title": "六行例子库的事实",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-public-tests-cover",
+  "title": "公开测试查了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-test-harness",
+  "title": "公开测试怎么调用 handle",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting",
+   "testing.test-levels"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-query-facts",
+  "title": "context.query 的规矩",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting",
+   "api.parameters"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-decoder",
+  "title": "适配器怎么解码数字",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-column-bounds",
+  "title": "三个字段的取值范围",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-reflection-topics",
+  "title": "REFLECTION 要你写什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.recall-time",
+  "title": "建议用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-sales-reporting"
+  ]
+ },
+ {
+  "kp": "sales-reporting.eligible-rows",
+  "title": "只有 type 为 sale、有日期、状态是 active 或 termed 的行才算",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "sales-reporting.null-date-dropped",
+  "title": "NULL 日期的行被 WHERE 滤掉，不必写 IS NOT NULL",
+  "kind": "mechanism",
+  "leaves": [
+   "data.optional",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "sales-reporting.half-open-end",
+  "title": "日期区间左闭右开：start 含，end 当天不算",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.sentinel-end",
+  "title": "2100-01-01 只能做 end，让 2099-12-31 报得出",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.end-after-start",
+  "title": "end 必须晚于 start，相等也是 400",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.real-date-year",
+  "title": "日期必须真实存在，年份限 2020–2099",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "sales-reporting.date-shape",
+  "title": "日期先用 [0-9] 正则卡定宽 YYYY-MM-DD，再交给 fromisoformat",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.regex",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "sales-reporting.k-range-default",
+  "title": "k 是 1–20 的整数，缺省 10，越界 400 不夹值",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.parameters"
+  ]
+ },
+ {
+  "kp": "sales-reporting.k-spellings",
+  "title": "1.0 与 1e0 解码成整数 1 合法；1.5、字符串、true、null 都是 400",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "sales-reporting.k-null-not-default",
+  "title": "k 的显式 null 不是缺省，是 400",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "sales-reporting.bool-not-int",
+  "title": "布尔是 int 的子类：整数检查要显式排除",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "sales-reporting.invalid-bodies",
+  "title": "未知字段、非对象体、缺 start/end、取值大小写错，都是 400",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "sales-reporting.null-means-omitted",
+  "title": "status、region、item 的 null 等同缺省；k 的 null 是 400",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "sales-reporting.text-filter-invalid",
+  "title": "region 与 item：空串、非文本、超过 100 个码点是 400",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "sales-reporting.exact-match",
+  "title": "筛选是精确匹配：大小写、空白、% 与引号都是字面",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "sales-reporting.region-null",
+  "title": "具体 region 匹配不到 NULL 地区；不给 region 时它照常参与",
+  "kind": "rule",
+  "leaves": [
+   "data.optional",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.filters-all-parts",
+  "title": "每个筛选对三个标量和三个排行同时生效",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "sales-reporting.group-by-id-not-name",
+  "title": "客户按 customerId 分组，customerName 不参与",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "sales-reporting.active-distinct",
+  "title": "active_customers 数不同的客户，不数行",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.active-per-row-status",
+  "title": "active 按销售行的状态算，不看客户最新状态",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "sales-reporting.totals-independent",
+  "title": "总量与总额各自求和，价格不乘数量",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "sales-reporting.leader-keys",
+  "title": "三个榜单各按什么分组、累加什么",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "sales-reporting.leader-fields",
+  "title": "榜单项的字段名：customer_id、quantity、spend_cents、item",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "sales-reporting.tie-key-asc",
+  "title": "平局按键升序，写进 ORDER BY",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.sort-before-limit",
+  "title": "先完整排序，再 LIMIT",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "sales-reporting.byte-order",
+  "title": "升序是 UTF-8 字节序：大写在小写前，不折叠大小写",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "sales-reporting.empty-report",
+  "title": "没有匹配行：三个标量是 0，三个数组是空",
+  "kind": "rule",
+  "leaves": [
+   "data.optional",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "sales-reporting.sum-null-coalesce",
+  "title": "SUM 在空集上是 NULL，要 COALESCE",
+  "kind": "mechanism",
+  "leaves": [
+   "data.optional",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "sales-reporting.count-distinct-case",
+  "title": "按条件去重计数：COUNT(DISTINCT CASE WHEN … END)",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "sales-reporting.matching-shared",
+  "title": "资格与筛选写成一份 MATCHING，四条查询共用",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "principles.simplicity"
+  ]
+ },
+ {
+  "kp": "sales-reporting.optional-filter-or-null",
+  "title": "可选筛选写成 ($x IS NULL OR 列 = $x)：语句固定，region 索引用不上",
+  "kind": "decision",
+  "leaves": [
+   "performance.measure-first",
+   "performance.complexity-constants"
+  ]
+ },
+ {
+  "kp": "sales-reporting.bind-values",
+  "title": "请求值一律走 $name 绑定参数，不拼进语句",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "sales-reporting.constants-bound",
+  "title": "语句里的常量 sale、active、termed 也绑定",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "sales-reporting.param-name-substring",
+  "title": "绑定参数名也不能含常量字样",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "sales-reporting.compute-in-db",
+  "title": "过滤、分组、排序、限量都留在数据库里",
+  "kind": "decision",
+  "leaves": [
+   "performance.data-structures",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "sales-reporting.row-budget",
+  "title": "一次请求所有查询返回的行数合计 ≤ 32 + 3k",
+  "kind": "number",
+  "leaves": [
+   "performance.data-structures",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "sales-reporting.handle-order",
+  "title": "处理顺序：路由 404，校验 400，再查询，最后 200",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "sales-reporting.error-codes",
+  "title": "三种失败三个 error 码",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "sales-reporting.db-errors-propagate",
+  "title": "数据库异常原样上抛，不吞、不泄露",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "sales-reporting.test-trace",
+  "title": "用记录每次查询的上下文，才测得出行数预算与绑定",
+  "kind": "test",
+  "leaves": [
+   "testing.pytest-tools",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "sales-reporting.test-distinct-count",
+  "title": "为「客户被重复计数」设计测试：让每个错误实现至少被一行数据挡住",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "sales-reporting.public-gaps",
+  "title": "公开测试没覆盖、要自己补的",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "sales-reporting.agent-order",
+  "title": "和智能体一起做：先写规则与断言，分块交给它，逐块验收",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition",
+   "rounds.ai-assisted"
+  ]
+ },
+ {
+  "kp": "sales-reporting.agent-diff-review",
+  "title": "读智能体的 diff 查这几处",
+  "kind": "agent",
+  "leaves": [
+   "review.ai-code",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "sales-reporting.agent-own-tests",
+  "title": "期望值自己按合同手算，不从智能体的实现里抄",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "sales-reporting.scale-scans",
+  "title": "四次扫表嫌慢：saleDate 索引缩小扫描，合成一条才只扫一次",
+  "kind": "decision",
+  "leaves": [
+   "performance.measure-first",
+   "performance.data-structures"
+  ]
+ }
+]

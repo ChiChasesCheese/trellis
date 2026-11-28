@@ -1,0 +1,662 @@
+[
+ {
+  "kp": "parcel-return-policy.read-story",
+  "title": "题目背景：退货策略引擎坏了",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-readme-subset",
+  "title": "README 一：公开 API 与支持的 JSON 子集",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-readme-syntax",
+  "title": "README 二：语法与解析错误",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-readme-policy",
+  "title": "README 三四五：校验、风险、拒绝顺序",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-readme-driver",
+  "title": "README 六：输入输出、示例、必做清单",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-cli-models",
+  "title": "cli.py 与 models.py：固定文件，不改",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-parser-starter",
+  "title": "json_parser.py：要修的两处",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-policy-starter",
+  "title": "policy.py：要修的三处",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-tests",
+  "title": "test_client.py：2 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.read-reflection",
+  "title": "REFLECTION.essay：三个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-editable",
+  "title": "要改的是哪三个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-task-type",
+  "title": "题型是修复",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-starter-defects",
+  "title": "起始代码里确实坏的五处",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-public-tests",
+  "title": "两个公开测试覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-driver-message",
+  "title": "驱动输出的 error 从哪来",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-entry-outputs",
+  "title": "三个入口各产出什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-field-types",
+  "title": "六个字段的类型",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-example-result",
+  "title": "README 示例的结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-reflection-answer",
+  "title": "REFLECTION 的答案写哪",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-extra-files",
+  "title": "能不能加新文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-runtime",
+  "title": "Python 版本与运行方式",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.recall-time",
+  "title": "估计用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-parcel-return-policy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.value-types",
+  "title": "值只有整数、布尔、ASCII 字符串",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.formats",
+   "parsing-io.parse-errors"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.whitespace-set",
+  "title": "空白只有空格、制表、CR、LF",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.tokenizer"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.whitespace-isspace",
+  "title": "用 isspace 跳空白会放宽语法",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.tokenizer"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.string-chars",
+  "title": "字符串内只收可打印 ASCII 32 到 126",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.tokenizer",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.escapes",
+  "title": "转义只有八种，\\u 拒绝",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.tokenizer"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.escaped-controls",
+  "title": "转义写出的控制字符可以出现在结果里",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.tokenizer"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.object-syntax",
+  "title": "引号、冒号、逗号缺一不可，无尾逗号",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.recursive-descent",
+   "parsing-io.parse-errors"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.dup-decoded",
+  "title": "重复键按解码后的键判断",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.formats",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.dup-silent",
+  "title": "字典赋值悄悄覆盖重复键",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.int-shape",
+  "title": "整数形如 -?(0|[1-9][0-9]*)，-0 接受",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.regex",
+   "parsing-io.tokenizer"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.int64-range",
+  "title": "整数落在有符号 64 位内，两端都含",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.overflow-zero",
+  "title": "溢出要拒绝，不能悄悄变成 0",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.long-digits",
+  "title": "超长数字先看位数，再调用 int()",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.regex-digits",
+  "title": "数字类用 [0-9]，不用 \\d 与 $",
+  "kind": "mechanism",
+  "leaves": [
+   "parsing-io.regex"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.trailing-content",
+  "title": "对象之后只能是空白，截断也拒绝",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.parse-errors",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.syntax-error-code",
+  "title": "所有语法错误都是 ValueError(invalid_json)",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.parse-errors",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.six-fields",
+  "title": "请求恰好六个字段",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.rating-values",
+  "title": "rating 是 1 到 5 的整数，布尔不是整数",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.count-fields-range",
+  "title": "三个计数字段非负且不超过 2**63-1",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.bool-isinstance",
+  "title": "bool 是 int 的子类：用 type(x) is int",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.type-before-range",
+  "title": "先查类型再比范围，免得 TypeError",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.overflow-layer",
+  "title": "超 64 位是语法错，不是请求错",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.parse-errors",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.validate-all-first",
+  "title": "六个字段全验完才做决定",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.evaluate-alone",
+  "title": "evaluate 单独被调用也要校验",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.risk-sum",
+  "title": "风险分 = (5 - 星级) * 10 + 金额分 + 账龄分",
+  "kind": "number",
+  "leaves": [
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.value-tiers",
+  "title": "金额分：10000 起 15，50000 起 30",
+  "kind": "number",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.age-tiers",
+  "title": "账龄分：30 天起 10，180 天起 0",
+  "kind": "number",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.tier-boundary",
+  "title": "阈值写成 > 会少一档",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.rejected-risk",
+  "title": "被拒绝的请求也返回风险分",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.rejection-order",
+  "title": "拒绝顺序：final_sale、窗口、opened_high_value、high_risk",
+  "kind": "rule",
+  "leaves": [
+   "patterns.strategy",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.rule-collision",
+  "title": "几条规则同时命中，只报第一条",
+  "kind": "rule",
+  "leaves": [
+   "patterns.strategy",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.day-30",
+  "title": "第 30 天仍在窗口内：条件是 > 30",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.high-risk-line",
+  "title": "风险恰为 60 即 high_risk",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.opened-high-value",
+  "title": "已打开且金额 >= 10000 即 opened_high_value",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.rules-as-table",
+  "title": "规则顺序写成有序表，不写责任链类",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "quality.smells"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.two-error-classes",
+  "title": "两层错误各一个 ValueError 子类",
+  "kind": "decision",
+  "leaves": [
+   "errors.taxonomy",
+   "api.error-contract",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.syntax-before-policy",
+  "title": "语法错与策略错两层，语法先于策略",
+  "kind": "rule",
+  "leaves": [
+   "errors.taxonomy",
+   "parsing-io.parse-errors",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.blank-line",
+  "title": "空行是 invalid_json，不能跳过",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.streams",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.driver-lines",
+  "title": "一行一个请求，坏行不影响后面的行",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.streams",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.driver-steps",
+  "title": "驱动的步骤：解码、解析、评估、序列化",
+  "kind": "mechanism",
+  "leaves": [
+   "parsing-io.streams",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.non-ascii-leak",
+  "title": "UnicodeDecodeError 也是 ValueError",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch",
+   "parsing-io.parse-errors"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.stdout-only",
+  "title": "标准输出只写结果行",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.diagnostics",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.test-overflow",
+  "title": "溢出测试：两端两侧、二十位、五千位",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.test-exact-message",
+  "title": "断言消息要精确匹配 invalid_json",
+  "kind": "test",
+  "leaves": [
+   "testing.pytest-tools",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.test-oracle",
+  "title": "用 json.loads 加子集限制对拍",
+  "kind": "test",
+  "leaves": [
+   "testing.pytest-tools",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.library-layering",
+  "title": "换成 JSON 库：库管词法，子集规则在库外",
+  "kind": "decision",
+  "leaves": [
+   "parsing-io.formats",
+   "quality.refactoring"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.library-lets-through",
+  "title": "json.loads 放过的输入要自己拒绝",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.formats",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.freeze-then-swap",
+  "title": "换库先冻结行为，再并跑对拍",
+  "kind": "mechanism",
+  "leaves": [
+   "quality.refactoring",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.agent-opening",
+  "title": "开场先让智能体对照合同列差异，不改代码",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition",
+   "rounds.bug-bash"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.mask-defects",
+  "title": "一处缺陷会遮住另一处：一次修一类",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "rounds.bug-bash"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.agent-expected-values",
+  "title": "期望值要独立写出，不从被测代码抄",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.agent-test-edit",
+  "title": "智能体要把失败的合同例子改成通过：不许",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "rounds.bug-bash"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.agent-fixed-files",
+  "title": "只改可编辑的文件，固定文件与签名不动",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "rounds.bug-bash"
+  ]
+ },
+ {
+  "kp": "parcel-return-policy.reflection-questions",
+  "title": "REFLECTION.essay 的三个问题",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "parsing-io.parse-errors"
+  ]
+ }
+]

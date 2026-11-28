@@ -1,0 +1,70 @@
+{"kp": "return-fraud-risk.rating-range", "verdict": "ok"}
+{"kp": "return-fraud-risk.nonneg", "verdict": "ok", "more": "夹成 0 后，金额 -1 得 0 分，账龄 -1 得 25 分：缺陷被静默算成了分数。", "note": "clamp 到 0 对账龄是高风险档，原 more 说成低风险是错的"}
+{"kp": "return-fraud-risk.bool-rejected", "verdict": "fix", "card": {"kp": "return-fraud-risk.bool-rejected", "fmt": "bug", "q": "`evaluate(True, 100, 30)` 竟然通过了。哪一行有错？", "code": ["def check(rating, value, age):", "    ok = (", "        isinstance(rating, int)", "        and 1 <= rating <= 5", "        and type(value) is int", "        and type(age) is int", "    )", "    return ok"], "bad": 2, "fix": "        type(rating) is int", "why": "`isinstance(True, int)` 为真，`bool` 溜了进来。", "more": "`IntEnum` 合同没定：`type(x) is int` 拒绝它，`isinstance` 加排除 `bool` 接受；本实现取前者。", "based_on": ["readme", "solution", "article"]}, "note": "why 把 type 比较说成唯一做法；more 把 IntEnum 说得像合同。README 只禁 bool，IntEnum 是本实现的选择，已改成明说"}
+{"kp": "return-fraud-risk.other-types", "verdict": "ok"}
+{"kp": "return-fraud-risk.error-shape", "verdict": "ok"}
+{"kp": "return-fraud-risk.validate-then-compute", "verdict": "ok", "more": "先算后校验，0 星会先被算出分数再拒绝；失败不该留下半成品。", "note": "原 more 的“先算后查”含糊，对应 README 的“不能先当 0 分算”"}
+{"kp": "return-fraud-risk.type-before-range", "verdict": "ok"}
+{"kp": "return-fraud-risk.no-coercion", "verdict": "ok"}
+{"kp": "return-fraud-risk.no-upper-bound", "verdict": "fix", "card": {"kp": "return-fraud-risk.no-upper-bound", "fmt": "mc", "q": "金额与账龄都是 `10**100` 时，评估结果是？", "opts": ["正常算，金额 30 分、账龄 0 分", "超出范围，抛 `invalid_input`", "转 float 后再算"], "why": "合同只限评分上界；Python int 不溢出，末段无上限。", "snippet": ["bounds = (0, 10_000, 50_000)", "bisect_right(bounds, 10**100) - 1  # 2"], "more": "换成 64 位整数的语言，这里才需要自己挡溢出。", "based_on": ["readme", "solution"]}, "note": "snippet 的 `# 3` 是 bisect 结果不是段号，改成 `- 1  # 2`"}
+{"kp": "return-fraud-risk.rating-table", "verdict": "ok"}
+{"kp": "return-fraud-risk.rating-linear", "verdict": "ok"}
+{"kp": "return-fraud-risk.value-tiers", "verdict": "ok"}
+{"kp": "return-fraud-risk.value-boundary", "verdict": "ok"}
+{"kp": "return-fraud-risk.age-tiers", "verdict": "ok"}
+{"kp": "return-fraud-risk.age-boundary", "verdict": "ok"}
+{"kp": "return-fraud-risk.score-sum", "verdict": "ok"}
+{"kp": "return-fraud-risk.decision-bands", "verdict": "ok"}
+{"kp": "return-fraud-risk.decision-boundary", "verdict": "ok"}
+{"kp": "return-fraud-risk.reachable-scores", "verdict": "fix", "card": {"kp": "return-fraud-risk.reachable-scores", "fmt": "mc", "q": "总分都是 5 的倍数。测决定边界，该选哪两对总分？", "opts": ["25 与 30、55 与 60", "29 与 30、59 与 60", "30 与 31、60 与 61"], "why": "29、59、31、61 都取不到；选能达到的相邻值。", "snippet": ["evaluate(5, 0, 0)   # 25 approve", "evaluate(3, 0, 100)  # 30 manual_review"], "more": "这就是测试选点要先算可达性的原因：不可达的点写了也测不到。", "based_on": ["readme", "solution"]}, "note": "snippet 的 (3,0,30) 账龄恰压阈值 30，换成 (3,0,100)，同为 30 分"}
+{"kp": "return-fraud-risk.return-shape", "verdict": "ok"}
+{"kp": "return-fraud-risk.batch-error-string", "verdict": "ok"}
+{"kp": "return-fraud-risk.batch-record-validity", "verdict": "ok", "more": "多余的键说明调用方在传引擎不认识的字段，悄悄忽略就丢了他的意图。", "note": "原 more 的论证不成立：拼错字段名本来就由缺键规则抓住，与多键无关"}
+{"kp": "return-fraud-risk.batch-isolation-order", "verdict": "ok"}
+{"kp": "return-fraud-risk.batch-empty", "verdict": "ok"}
+{"kp": "return-fraud-risk.iterator-exception", "verdict": "ok"}
+{"kp": "return-fraud-risk.single-pass", "verdict": "ok"}
+{"kp": "return-fraud-risk.no-mutate-input", "verdict": "ok"}
+{"kp": "return-fraud-risk.stateless", "verdict": "ok"}
+{"kp": "return-fraud-risk.fresh-dict", "verdict": "fix", "card": {"kp": "return-fraud-risk.fresh-dict", "fmt": "bug", "q": "改了一次调用的 `components`，别的调用也变了。哪行错？", "code": ["_ZERO = {\"rating\": 0, \"value\": 0, \"age\": 0}", "", "def components(self):", "    c = _ZERO", "    c[\"rating\"] = self.rating_points", "    c[\"value\"] = self.value_points", "    c[\"age\"] = self.age_points", "    return c"], "bad": 3, "fix": "    c = dict(_ZERO)", "why": "`c` 就是 `_ZERO` 本身，每次调用都在改同一个字典。", "more": "缓存整个结果更糟：`True` 与 1 同键，会绕过校验；本实现不缓存。", "based_on": ["solution", "article"]}, "note": "原摘录里缓存本身才是错：deepcopy 修第 6 行后，`True` 仍与 1 同键命中缓存而绕过校验，且文章明确拒绝缓存加 deepcopy。改成共享模板字典，只有 `c = _ZERO` 一行错（已用 Python 运行验证两版）"}
+{"kp": "return-fraud-risk.same-record-twice", "verdict": "ok"}
+{"kp": "return-fraud-risk.immutable-assessment", "verdict": "ok"}
+{"kp": "return-fraud-risk.tiers-table", "verdict": "ok"}
+{"kp": "return-fraud-risk.tiers-invariant", "verdict": "ok"}
+{"kp": "return-fraud-risk.test-three-points", "verdict": "ok"}
+{"kp": "return-fraud-risk.test-decision-isolation", "verdict": "fix", "card": {"kp": "return-fraud-risk.test-decision-isolation", "fmt": "mc", "q": "测总分恰好 60 的 reject，且金额、账龄都不压各自阈值。用哪组？", "opts": ["`(3, 20000, 0)`", "`(3, 10000, 0)`", "`(3, 50000, 30)`"], "why": "20+15+25=60；另两组也是 60，却压着金额或账龄阈值。", "snippet": ["r = evaluate(3, 20000, 0)", "assert r[\"decision\"] == \"reject\""], "more": "压着阈值时，金额 `>` 的缺陷把总分拉到 45，决定缺陷就被遮住。", "based_on": ["readme", "tests", "article", "reflection"]}, "note": "错选项 (3,10000,0) 也是 60，原题干没说“不压阈值”所以不唯一；题干补上，并加第二个同为 60 的错选项 (3,50000,30)；more 用实测的 45 分"}
+{"kp": "return-fraud-risk.test-independent-expected", "verdict": "fix", "card": {"kp": "return-fraud-risk.test-independent-expected", "fmt": "flaw", "q": "测试里写 `expected = engine.evaluate(*args)`，再断言结果等于它，保证了正确。", "a": "拿被测代码当期望，缺陷两边一致；期望要独立写成表。", "code_q": ["expected = engine.evaluate(*args)", "assert engine.evaluate(*args) == expected"], "snippet": ["CASES = [((3, 0, 100), 30, \"manual_review\"),", "         ((3, 20000, 0), 60, \"reject\")]"], "more": "让智能体写测试时尤其要查这一点，它常以当前输出为期望。", "based_on": ["readme", "article", "reflection"]}, "note": "snippet 同上换成 (3,0,100)"}
+{"kp": "return-fraud-risk.defect-fix-order", "verdict": "fix", "card": {"kp": "return-fraud-risk.defect-fix-order", "fmt": "order", "q": "退货评分修复里五处缺陷互相叠加，修复顺序该怎样？", "lines": ["先让输入可信：校验", "再修三个分项的数字", "再修总分与决定", "最后处理批量"], "decoys": ["先把测试改成现有输出"], "why": "前面的错会遮住后面的，金额阈值不对，总分 60 就测不出来。", "more": "`(1, 50000, 10)` 在缺陷代码里得 60 分 manual_review，三处错叠成一个结果。", "based_on": ["readme", "article", "template"]}, "note": "题干补上系统名“退货评分修复”"}
+{"kp": "return-fraud-risk.agent-first-instruction", "verdict": "ok"}
+{"kp": "return-fraud-risk.agent-one-defect-loop", "verdict": "ok"}
+{"kp": "return-fraud-risk.agent-keep-decisions", "verdict": "ok"}
+{"kp": "return-fraud-risk.agent-no-test-edit", "verdict": "ok"}
+{"kp": "return-fraud-risk.agent-public-tests-partial", "verdict": "ok", "note": "verifier 新增：README 说公开测试只覆盖合同的一部分；已验证 `>`/`>=`、bool、error=None 三类缺陷下三个公开测试仍全绿，评分 0 才会红"}
+{"kp": "return-fraud-risk.policy-versioning", "verdict": "ok"}
+{"kp": "return-fraud-risk.replay-record", "verdict": "ok"}
+{"kp": "return-fraud-risk.invalid-vs-reject", "verdict": "ok"}
+{"kp": "return-fraud-risk.stateful-input-upstream", "verdict": "fix", "card": {"kp": "return-fraud-risk.stateful-input-upstream", "fmt": "mc", "q": "要加“近 30 天退货次数”这个因素，引擎怎样保持无状态？", "opts": ["上游查好，作为新入参传入", "引擎内部查库并计数", "实例上维护每用户计数"], "why": "状态留在数据层，引擎只做纯计算。", "snippet": ["def evaluate(self, rating, value_cents,", "             account_age_days,", "             recent_returns): ..."], "more": "它还改合同：`components` 多一个键，批量记录的键变四个，老调用方要同步约定。", "based_on": ["article", "reflection"]}, "note": "more 说默认值能保住老调用方不对：返回多一个键、批量键集变四个，合同照样变；snippet 去掉默认值"}
+{"kp": "return-fraud-risk.read-story", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-readme-api", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-readme-input", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-readme-score", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-readme-batch", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-readme-example", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-service", "verdict": "ok"}
+{"kp": "return-fraud-risk.read-tests", "verdict": "fix", "card": {"kp": "return-fraud-risk.read-tests", "fmt": "read", "title": "test_client.py：3 个公开测试", "body": "| 测试 | 检查 | 起始代码 |\n|---|---|---|\n| `test_low_risk` | `(5, 500, 365)` 判 `approve` | 过 |\n| `test_high_risk` | `(1, 50000, 10)` 得 95 分 | 败，得 60 |\n| `test_invalid` | 评分 0 抛 400 `invalid_input` | 败，没抛 |\n\n检查错误的辅助函数，原样：\n\n```python\n    def error(self, expected_status, code, fn, *args, **kwargs):\n        with self.assertRaises(ServiceError) as ctx:\n            fn(*args, **kwargs)\n        self.assertEqual(\n            (ctx.exception.status, ctx.exception.code), (expected_status, code)\n        )\n```\n\n**公开测试没碰的**\n\n- `evaluate_many` 一次都没调\n- bool、float、字符串、`None`、负数\n- 金额 10000、账龄 30 与 180 的阈值\n- 总分 30 与 60 的决定线\n- 调用之间互不影响", "key": "只有 3 个用例：approve、95 分、评分 0；批量与边界全没测", "based_on": ["tests", "readme"]}, "note": "检查列里的长代码在手机宽度下换行难看；缩短，错误辅助函数的原样代码仍在下面"}
+{"kp": "return-fraud-risk.read-reflection", "verdict": "fix", "card": {"kp": "return-fraud-risk.read-reflection", "fmt": "read", "title": "REFLECTION.essay：三道题与好答案", "body": "答案填在每题的 `answer` 字段。\n\n| # | 题目 |\n|---|---|\n| Q1 | 如何选择阈值附近的测试？ |\n| Q2 | 如何通过策略版本保留历史决策的可解释性？ |\n| Q3 | 指标应如何区分无效输入与策略拒绝？ |\n\n后两题是扩展，只说明，不用实现。\n\n**好答案可以覆盖**（自拟要点，工作区文件里没有标准答案）\n\nQ1\n\n- 每个阈值取三点：下界前一格、恰好、后一格（9999/10000/10001，49999/50000/50001，29/30/31，179/180/181）；评分取 0、1、5、6\n- 决定线用取得到的相邻总分：25/30、55/60，总分都是 5 的倍数\n- 期望值独立写成表，不从被测代码里抄\n\nQ2\n\n- 策略是带版本号的数据，创建后不改；改规则就发新版本\n- 每次判定存下输入、策略版本、三项分数和决定，回放时用当时的版本\n\nQ3\n\n- 无效输入是调用方的错（400），策略拒绝是正常的业务结果\n- 分开计数、分开告警：`invalid_input` 突增指向上游，拒绝比例变化指向风险或政策", "key": "三题：阈值测试、策略版本、无效输入对拒绝的指标", "based_on": ["reflection", "article"]}, "note": "好答案要点没标出处，读起来像官方答案；已标明自拟。Q1 的阈值例子漏了 50000 档（49999/50000/50001）和评分边界"}
+{"kp": "return-fraud-risk.recall-mode", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-files", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-api", "verdict": "ok", "more": "批量里无效项的 `error` 是字符串 `invalid_input`，不是异常对象。", "note": "原 more 说 error 是字符串，有效项的 error 是 None；限定为无效项"}
+{"kp": "return-fraud-risk.recall-public-tests", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-example-95", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-example-decisions", "verdict": "ok", "more": "`(3, 10000, 0)` 恰好 60 分，是 reject：分数线上的 60 归拒绝一侧。", "note": "「线上的 60」像「线上环境」；改成「分数线上的 60」"}
+{"kp": "return-fraud-risk.recall-thinking-order", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-starter-symptoms", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-time", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-source-of-truth", "verdict": "ok"}
+{"kp": "return-fraud-risk.recall-reflection", "verdict": "fix", "card": {"kp": "return-fraud-risk.recall-reflection", "fmt": "judge", "q": "REFLECTION 的三道题：", "rows": [["Q1 问阈值附近怎么选测试", true], ["Q2 问策略版本与历史决策", true], ["Q3 问无效输入与拒绝的指标", true], ["Q2 要你实现策略版本机制", false, "扩展只说明，不用实现"], ["Q3 问怎样加快评分", false, "问的是指标怎么区分"]], "why": "答案写在每题的 `answer` 字段里。", "more": "Q1 的好答案：每个阈值三点，决定线取 25/30 与 55/60。", "based_on": ["reflection"]}, "note": "行「Q2 要你把版本机制写出来」有歧义：答案本来就要把机制写出来；改成「实现」，与 README「不用实现扩展」对应"}
+{"kp": "return-fraud-risk.recall-age-source", "verdict": "ok"}
+{"kp": "return-fraud-risk.value-boundary", "verdict": "fix", "card": {"kp": "return-fraud-risk.value-boundary", "fmt": "bug", "q": "金额恰好 50000 分只得 15 分，应是 30。哪行错？", "code": ["def value_points(cents):", "    if cents > 50000:", "        return 30", "    if cents >= 10000:", "        return 15", "    return 0"], "bad": 1, "fix": "    if cents >= 50000:", "why": "区间是 ≥ 50000，下界含在最高一档里，恰好 50000 也得 30。", "more": "同一函数里 `>` 与 `>=` 混用是边界缺陷的头号来源；起始代码里只有 50000 这一处写成了 `>`，10000 是对的。", "based_on": ["readme", "solution"]}, "note": "real starter: only 50000 uses >, 10000 is right"}
+{"kp": "return-fraud-risk.bool-rejected", "verdict": "fix", "card": {"kp": "return-fraud-risk.bool-rejected", "fmt": "bug", "q": "某份校验代码让 `evaluate(True, 100, 30)` 通过了。哪一行有错？", "code": ["def check(rating, value, age):", "    ok = (", "        isinstance(rating, int)", "        and 1 <= rating <= 5", "        and type(value) is int", "        and type(age) is int", "    )", "    return ok"], "bad": 2, "fix": "        type(rating) is int", "why": "`isinstance(True, int)` 为真，`bool` 溜了进来。", "more": "`IntEnum` 合同没定：`type(x) is int` 拒绝它，`isinstance` 加排除 `bool` 接受；本实现取前者。工作区起始代码已经用 `type(x) is int`，这个坑它没踩。", "based_on": ["readme", "solution", "article"]}, "note": "starter already rejects bool; card was generic but read like a starter defect"}
+{"kp": "return-fraud-risk.bool-rejected", "verdict": "fix", "card": {"kp": "return-fraud-risk.bool-rejected", "fmt": "bug", "q": "某份校验代码让 `evaluate(True, 100, 30)` 通过了。哪一行有错？", "code": ["def check(rating, value, age):", "    ok = (", "        isinstance(rating, int)", "        and 1 <= rating <= 5", "        and type(value) is int", "        and type(age) is int", "    )", "    return ok"], "bad": 2, "fix": "        type(rating) is int", "why": "`isinstance(True, int)` 为真，`bool` 溜了进来。", "more": "工作区起始代码已用 `type(x) is int`，没踩这个坑。", "based_on": ["readme", "solution", "article"]}, "note": "shorter more"}

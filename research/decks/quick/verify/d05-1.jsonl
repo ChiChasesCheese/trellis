@@ -1,0 +1,20 @@
+{"kp": "rk.client-generated-key", "verdict": "ok"}
+{"kp": "redis.failover-lost-writes", "verdict": "fix", "card": {"kp": "redis.failover-lost-writes", "fmt": "flaw", "q": "Redis 主从复制开了 WAIT，故障转移后已确认的写入就不会丢。", "a": "WAIT 只缩小窗口，异步复制下新主仍可能缺最近写入；不是强一致。", "why": "脑裂时旧主上的写入也会全丢。", "based_on": ["hi-c-sd-bitly-x11-failover-duplicates", "hi-pt-tt-flash-sale-ticketing-6-redis-errors"]}, "note": "answer added a claim not in the input (data that must not be lost is backstopped by database constraints; constraints do not prevent loss); replaced with the summary's statement"}
+{"kp": "rk.unique-constraint-replay", "verdict": "ok"}
+{"kp": "rl.four-algorithms-compare", "verdict": "ok"}
+{"kp": "cap.consistency-grading", "verdict": "fix", "card": {"kp": "cap.consistency-grading", "fmt": "mc", "q": "下面哪份数据可以走最终一致？", "opts": ["钱包页展示的余额", "下单时扣减的库存", "一人一票的投票记录"], "why": "库存、唯一性要强一致；展示的余额可以晚，扣款校验另走强一致。", "based_on": ["hi-x-consistency-tradeoffs-1-mechanism", "hi-x-consistency-tradeoffs-3-choose"]}, "note": "old card was solvable by common sense (likes eventual, money strong); now the right option is the display balance, which people wrongly treat as strong, and the wrong ones are the real strong-consistency cases"}
+{"kp": "idem.key-by-scenario", "verdict": "ok"}
+{"kp": "rk.per-boundary-keys", "verdict": "fix", "card": {"kp": "rk.per-boundary-keys", "fmt": "flaw", "q": "调用 PSP 时直接透传客户端带来的 Idempotency-Key，两层用同一个键最省事。", "a": "客户端键按用户隔离，PSP 的键按整个商户账号共享，透传会撞键；要从内部记录派生独立的键。", "based_on": ["hi-pt-payment-batch-processing-5-two-layer-idem"]}, "note": "statement said 商户给我们的键 while the answer says the client key is isolated per user; the merchant case in the source is scoped by merchant, so the card mixed two layers; the statement now says the client key"}
+{"kp": "rk.server-issued-key", "verdict": "ok"}
+{"kp": "rk.own-retry-recognition", "verdict": "ok"}
+{"kp": "metrics.edge-preaggregate", "verdict": "ok"}
+{"kp": "metrics.resolution-select", "verdict": "ok"}
+{"kp": "metrics.cardinality-guard", "verdict": "ok"}
+{"kp": "metrics.query-cache-align", "verdict": "ok"}
+{"kp": "metrics.alert-state-machine", "verdict": "ok"}
+{"kp": "like.fact-table", "verdict": "ok"}
+{"kp": "like.batch-status-read", "verdict": "ok"}
+{"kp": "metrics.alert-eval-mode", "verdict": "fix", "card": {"kp": "metrics.alert-eval-mode", "fmt": "qa", "q": "告警规则要持续 5 分钟才触发，评估间隔从 60 秒缩到 15 秒，延迟会明显好转吗？", "a": "不会，延迟主要由持续时间决定", "why": "最坏延迟 = 摄入延迟 + 持续时间 + 评估间隔；轮询负载涨 4 倍。", "based_on": ["hi-c-sd-metrics-monitoring-x07-alert-poll-latency"]}, "note": "old answer restated the stem (only 1 minute needed, so no real-time need) and ignored the worst-latency formula in the title; now tests which term of the formula dominates"}
+{"kp": "agent.mcp", "verdict": "ok"}
+{"kp": "redis.sentinel", "verdict": "fix", "card": {"kp": "redis.sentinel", "fmt": "flaw", "q": "达到 quorum 个哨兵同意主库下线，就可以选出 leader 去执行切换。", "a": "quorum 只判客观下线；选 leader 要过半数哨兵投票。", "why": "挑新主看 replica-priority，再看复制偏移量。", "based_on": ["bagu-ha-overview-3-sentinel", "bagu-sentinel-failover-1-sentinel-split-brain"]}, "note": "order was guessable by common sense (detect, confirm, elect, switch); the real trap is quorum versus majority for the leader vote, so a flaw on that"}
+{"kp": "jobsched.lease-renew-cost", "verdict": "ok"}

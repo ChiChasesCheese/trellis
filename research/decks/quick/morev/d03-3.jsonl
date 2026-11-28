@@ -1,0 +1,20 @@
+{"kp": "sw.async-ack", "verdict": "ok"}
+{"kp": "pplat.failover-double-charge", "verdict": "ok"}
+{"kp": "ms.2pc", "verdict": "ok"}
+{"kp": "rdbms.default-choice", "verdict": "ok"}
+{"kp": "shard.stable-hash", "verdict": "ok"}
+{"kp": "idx.index-cost", "verdict": "ok"}
+{"kp": "risk.pci-scope-reduction", "verdict": "ok"}
+{"kp": "bd.cms-topk-lfu", "verdict": "ok"}
+{"kp": "cache.multilevel", "verdict": "ok"}
+{"kp": "ddb.hot-partition", "verdict": "fix", "more": "分片数 ≈ 峰值写入 ÷ 单分区上限，再留余量：本例 5000÷1000=5，实际取 8 到 10 个。", "note": "分片数是随本例算出的（5000÷1000），原句把 5 和 8 到 10 当成通用常数"}
+{"kp": "cache.down-recovery", "verdict": "ok"}
+{"kp": "cc.geo-ephemeral", "verdict": "ok"}
+{"kp": "rt.skip-realtime", "verdict": "fix", "more": "轮询的代价是读流量与用户数成正比、间隔越短越贵，所以提议前要先估出 QPS。", "note": "原句重复正确选项里已有的“再升级”，换成选项没有的轮询代价"}
+{"kp": "contention.zero-rows-trap", "verdict": "ok"}
+{"kp": "es.inverted-index", "verdict": "fix", "more": "代价：存储开销大，文档一改要更新它所含每个词的条目，改得越频繁越贵。", "note": "原句后半（查询前分词、转小写、词干化）是另一话题，只留代价"}
+{"kp": "blob.direct-vs-proxy", "verdict": "fix", "more": "能接受先直传、再异步校验并删掉不合格文件时，直传仍可用；必须在接受前拒绝才非代理不可。", "note": "原句把卡上已有的“10MB”和“代理仍分块”两对原样重复"}
+{"kp": "rel.deploy-strategies", "verdict": "ok"}
+{"kp": "num.cost-awareness", "verdict": "fix", "more": "同类坏例子：用户只要几百毫秒内拿到数据，却搭一排内存缓存，也会让面试官打问号。", "note": "原句说“反向也扣分”不对：搭缓存和摆 100 台机器是同一方向的过度配置"}
+{"kp": "kafka.replication-isr-acks", "verdict": "ok"}
+{"kp": "rel.spike-diagnose", "verdict": "ok"}

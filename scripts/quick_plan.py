@@ -290,7 +290,7 @@ def waiting_deck(call) -> None:
 
 def deal(call, cards: list[Card], today: set[str]) -> int:
     waiting_deck(call)
-    title = {p["topic"]: p["topic_title"] for p in json.loads((qd.HOME / "points.json").read_text(encoding="utf-8"))}
+    title = {p["topic"]: p["topic_title"] for p in json.loads((qd.SRC / "points.json").read_text(encoding="utf-8"))}
     todo = moves(cards, today, qd.DECK, WAIT, title)
     for deck, ids in todo.items():
         call("changeDeck", cards=ids, deck=deck)
@@ -318,7 +318,7 @@ def park(call) -> int:
 
 
 def load(call) -> list[Card]:
-    points = {p["kp"]: p for p in json.loads((qd.HOME / "points.json").read_text(encoding="utf-8"))}
+    points = {p["kp"]: p for p in json.loads((qd.SRC / "points.json").read_text(encoding="utf-8"))}
     nids = call("findNotes", query=f"tag:{qd.TAG}")
     notes = []
     for i in range(0, len(nids), 400):
@@ -347,7 +347,7 @@ def load(call) -> list[Card]:
 
 def prerequisites(model=None) -> dict[str, list[str]]:
     """Point -> the points to learn first. Read from the main plan's model when it is at hand, else from the last copy."""
-    f = qd.HOME / "prereq.json"
+    f = qd.SRC / "prereq.json"
     if model is None and f.exists():
         return json.loads(f.read_text(encoding="utf-8"))
     if model is None:
@@ -355,7 +355,7 @@ def prerequisites(model=None) -> dict[str, list[str]]:
         sp.cfg_global.update(sp.config())
         sp.build_inputs(sp.Tree())
         model = sp.kp_state["model"]
-    deck = {p["kp"] for p in json.loads((qd.HOME / "points.json").read_text(encoding="utf-8"))}
+    deck = {p["kp"] for p in json.loads((qd.SRC / "points.json").read_text(encoding="utf-8"))}
     pre = {k: [q for q in v if q in deck] for k, v in model.prereq.items() if k in deck}
     pre = {k: v for k, v in pre.items() if v}
     f.write_text(json.dumps(pre, ensure_ascii=False), encoding="utf-8")
@@ -442,7 +442,7 @@ def line(r: dict) -> str:
 
 
 def show(r: dict) -> None:
-    points = {p["kp"]: p for p in json.loads((qd.HOME / "points.json").read_text(encoding="utf-8"))}
+    points = {p["kp"]: p for p in json.loads((qd.SRC / "points.json").read_text(encoding="utf-8"))}
     print(line(r))
     print(f"已见 {r['seen']} 张，整体水平 {r['level']:.2f}，难度旋钮 {r['tilt']:+.2f}")
     print("格式偏差（正 = 你答得比平均好）：" + "  ".join(f"{qd.KIND[k]} {v:+.2f}" for k, v in r["format"].items()))

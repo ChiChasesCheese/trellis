@@ -1,0 +1,638 @@
+[
+ {
+  "kp": "event-campaigns.read-story",
+  "title": "题目背景：SeatScout 活动推荐规则修复",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-readme-api",
+  "title": "README 一：要改的文件与公开 API",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-readme-location-time",
+  "title": "README 二：数据、地点规则、时间规则",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-readme-price-combine",
+  "title": "README 三：价格规则、组合与复用",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-readme-recommend",
+  "title": "README 四：推荐流程与示例",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-models",
+  "title": "models.py：固定的数据类型与服务",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-template",
+  "title": "campaigns.py：起手代码的结构",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-defects",
+  "title": "campaigns.py：起手代码坏在哪（逐行跑过）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-tests",
+  "title": "test_client.py：6 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.read-reflection",
+  "title": "REFLECTION.essay：三道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-editable",
+  "title": "要改的是哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-symptoms",
+  "title": "五个现象各坏在哪",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-return",
+  "title": "recommend 返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-rule-shape",
+  "title": "什么算一条规则",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "patterns.structural"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-models-given",
+  "title": "models.py 里有什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-starter-red",
+  "title": "起手代码上哪几个测试是红的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-tests-gaps",
+  "title": "哪些改动测试发现不了",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-example-tier",
+  "title": "README 示例哪一级命中",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-assessed",
+  "title": "除了代码还评什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-run-facts",
+  "title": "运行与评判的事实",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-python",
+  "title": "Python 版本",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-reflection-topics",
+  "title": "REFLECTION 三道题问什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-hidden-defects",
+  "title": "现象之外的缺陷",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recall-starter-correct",
+  "title": "起手代码里已经对的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-event-campaigns",
+   "debugging.hypothesis"
+  ]
+ },
+ {
+  "kp": "event-campaigns.origin-priority",
+  "title": "分享的位置优先于家所在城市",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "event-campaigns.origin-unknown-home",
+  "title": "家所在城市位置服务不认识：没有出发点",
+  "kind": "rule",
+  "leaves": [
+   "data.optional",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.city-exact-string",
+  "title": "城市名是精确字符串：大小写不同就是另一座城市",
+  "kind": "rule",
+  "leaves": [
+   "data.optional",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.missing-no-match",
+  "title": "缺出发点或演出城市没有坐标：不匹配，不抛异常",
+  "kind": "rule",
+  "leaves": [
+   "data.optional",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "event-campaigns.missing-not-zero",
+  "title": "缺位置不能当距离 0：会匹配任何半径",
+  "kind": "pitfall",
+  "leaves": [
+   "data.optional",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "event-campaigns.radius-inclusive",
+  "title": "半径含边界：距离等于半径算匹配",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "event-campaigns.metro-home-and-neighbours",
+  "title": "都市圈 = 家所在城市本身 + 直接相邻的城市",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.metro-not-transitive",
+  "title": "邻接不传递：邻居的邻居不算",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.adjacency-symmetric",
+  "title": "邻接双向，且城市不需要坐标",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "event-campaigns.metro-home-only",
+  "title": "in_metro_area 只看 home_city，不看位置",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "event-campaigns.within-days-window",
+  "title": "within_days 窗口 [now, now+d×24h]，两端都含",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "event-campaigns.within-days-direction",
+  "title": "用 abs 算时间差会放进过去：窗口要有方向",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "event-campaigns.weekend-window",
+  "title": "this_weekend 窗口是 [周六 0 点, 下周一 0 点)",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.weekend-which",
+  "title": "周一到周五指即将到来的周末，周六日指正在过的",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.weekend-sunday-end",
+  "title": "窗口终点要加两天：只加一天周日永远没有",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "event-campaigns.weekend-modulo",
+  "title": "对 7 取模会让周日跳到下周六",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.weekend-not-before-now",
+  "title": "this_weekend 还要求开始时间不早于 now",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "event-campaigns.now-injected",
+  "title": "规则里不读时钟：现在由 context.now 传入",
+  "kind": "mechanism",
+  "leaves": [
+   "quality.testability",
+   "testing.testable-design"
+  ]
+ },
+ {
+  "kp": "event-campaigns.price-strict",
+  "title": "price_under 严格小于，且要有货的票",
+  "kind": "number",
+  "leaves": [
+   "testing.partitioning",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.price-same-ticket",
+  "title": "有货与够便宜必须落在同一张票上",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "event-campaigns.allof-every-rule",
+  "title": "all_of 要每条都匹配：循环覆盖结果只剩最后一条",
+  "kind": "pitfall",
+  "leaves": [
+   "debugging.failure-origins",
+   "refactoring.conditionals"
+  ]
+ },
+ {
+  "kp": "event-campaigns.empty-combinators",
+  "title": "空 all_of 匹配一切，空 any_of 什么都不匹配",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.combinators-protocol",
+  "title": "组合子装得下别处写的规则：Protocol，不必继承",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.api",
+   "patterns.structural"
+  ]
+ },
+ {
+  "kp": "event-campaigns.eligible-set",
+  "title": "可推荐 = 还没开始 + 至少一张有货的票",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.eligible-sorted",
+  "title": "可推荐活动按 (开始时间, id) 排序",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.eligible-per-call",
+  "title": "构造时只排序；可推荐集合每次调用重算",
+  "kind": "decision",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "event-campaigns.tier-first-wins",
+  "title": "第一个有命中的级别胜出，后面的级别不再看",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "patterns.behavioral"
+  ]
+ },
+ {
+  "kp": "event-campaigns.match-then-limit",
+  "title": "先匹配、后截断到 limit：先截断会丢掉近处的演出",
+  "kind": "pitfall",
+  "leaves": [
+   "debugging.failure-origins",
+   "refactoring.conditionals"
+  ]
+ },
+ {
+  "kp": "event-campaigns.lazy-islice",
+  "title": "先匹配后截断用生成器加 islice：凑够就停",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.iteration",
+   "performance.measure-first"
+  ]
+ },
+ {
+  "kp": "event-campaigns.fallback-every-customer",
+  "title": "兜底对每位客户一样：前 limit 个可推荐活动",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "event-campaigns.empty-only-none",
+  "title": "结果只有在没有可推荐活动时才为空",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "event-campaigns.rule-cache-leak",
+  "title": "规则按城市缓存距离，后一位客户拿到前一位的答案",
+  "kind": "pitfall",
+  "leaves": [
+   "oop.values",
+   "debugging.heisenbugs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.rule-stateless",
+  "title": "规则只带配置：答案只取决于 event 与 context",
+  "kind": "mechanism",
+  "leaves": [
+   "oop.values",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "event-campaigns.recommender-thread-safe",
+  "title": "多线程共用一个推荐器：不可变加只读，不用锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "event-campaigns.test-weekday-sweep",
+  "title": "测周末：now 拨遍周一到周日，边缘各放一场演出",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "event-campaigns.test-radius-boundary",
+  "title": "测恰好等于半径：用算出的距离本身当半径",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "event-campaigns.test-reuse-permutations",
+  "title": "测规则复用：同一个规则对象依次问多位客户",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "debugging.heisenbugs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-example-passes",
+  "title": "README 示例在旧代码上也通过：每个现象要自己的失败测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-public-tests-partial",
+  "title": "六个公开测试全绿也不算完：多数缺陷它们抓不到",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-triage-table",
+  "title": "先把现象对到缺陷所在，再让智能体动手",
+  "kind": "agent",
+  "leaves": [
+   "debugging.hypothesis",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-one-at-a-time",
+  "title": "一次一个现象：失败测试 → 只修这一处 → 全量测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-diff-review",
+  "title": "审智能体的 diff：改期望值、加缓存、对示例作弊、改签名",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-mutation",
+  "title": "证明测试有用：把修好的地方改回旧写法，应有测试变红",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-own-decisions",
+  "title": "设计取舍留给自己：智能体想加基类和运算符重载",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "event-campaigns.agent-order",
+  "title": "接到项目的思考顺序：合同、对缺陷、写测试、逐处修",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "event-campaigns.new-rule-trial",
+  "title": "新规则只放进一个试验活动，推荐器一行不改",
+  "kind": "decision",
+  "leaves": [
+   "patterns.selection",
+   "api.evolution"
+  ]
+ },
+ {
+  "kp": "event-campaigns.trial-metrics",
+  "title": "试验未验证信号：影子模式、随机小流量，看这些指标",
+  "kind": "decision",
+  "leaves": [
+   "performance.measure-first",
+   "quality.fitness-functions"
+  ]
+ },
+ {
+  "kp": "event-campaigns.fallback-visible",
+  "title": "兜底要看得见：结果带命中的级别，按天看兜底率",
+  "kind": "decision",
+  "leaves": [
+   "api.returns",
+   "parsing-io.diagnostics"
+  ]
+ }
+]

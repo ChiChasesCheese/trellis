@@ -1,0 +1,20 @@
+{"kp": "flink.windows", "more": "预聚合要求指标能由部分结果合并，如计数、求和；中位数这类就不行。"}
+{"kp": "topk.window-choice", "more": "若用 Flink 原生滑动窗口做月榜，每分钟滑一次，状态放大 60×24×30 = 43200 倍。"}
+{"kp": "topk.window-tables", "more": "代价：每次写都要更新索引，写从 O(1) 的追加变成 O(log n)。"}
+{"kp": "topk.rolling-vs-aligned", "more": "开场就该和面试官确认要滑动还是对齐窗口，这个选择会直接换掉整套架构。"}
+{"kp": "flink.checkpoint-barrier", "more": "检查点变慢或超时，先查有没有反压，再找最慢的算子（常是热键或慢的外部调用）。"}
+{"kp": "topk.space-saving", "more": "保证：出现次数超过 N/m 的元素必在槽里（N 为事件总数），记的计数只会偏大。"}
+{"kp": "topk.cms-merge", "more": "逐格相加的前提：各子分片的草图宽度、深度、哈希种子都得相同。"}
+{"kp": "topk.trending-variants", "more": "趋势榜可以近似，但用于发奖励或反欺诈的计数要精确。"}
+{"kp": "lt.enqueue-gap", "more": "另一条路是拿数据库当队列，用 `SELECT … FOR UPDATE SKIP LOCKED` 认领任务，没有双写，适合中小规模。"}
+{"kp": "dlock.gc-pause-lease", "more": "原则：正确性靠存储端的约束，而不是靠保证同一时刻只有一个写者。"}
+{"kp": "flink.exactly-once-boundary", "more": "面试里先问是否真需要精确一次，它有性能开销和复杂度；多数场景至少一次加幂等写入就够。"}
+{"kp": "pay.payment-intent-vs-transaction", "more": "Transaction 是多态的，类型有 Charge、Refund、Dispute、Payout；退款是原意图下一条负金额记录。"}
+{"kp": "pay.cdc-audit-event-log", "more": "对照：同事务向审计表插一行也行，但应用代码漏写或有 bug 就会静默丢历史。"}
+{"kp": "pay.signed-request-nonce", "more": "估算：每秒 1 万请求、窗口 15 分钟，约 900 万个 nonce，每个按 50 B 算约 450 MB。"}
+{"kp": "pay.crash-point-recovery", "more": "崩在网络返回之后、响应商户之前，库里已是终态，商户用同一幂等键重试就直接拿到已存结果。"}
+{"kp": "pay.batch-date-from-created-at", "more": "截止后还要再等一段宽限（如 30 秒）让在途写入落地，才按 (network, batchDate) 分区读 RECEIVED 的扣款。"}
+{"kp": "pay.batch-immutable-partitioned-files", "more": "分区并行：按 (network, batchDate) 切，每个文件约 100 万行，附清单（行数、总额、校验和）。"}
+{"kp": "metrics.notification-service", "more": "分组要先攒一个短窗口（如 30 秒），首条通知会晚到；严重告警可首条立即发，后续再合并。"}
+{"kp": "ms.idempotency-key", "more": "引擎重放只保证已记录完成的步骤不重做；做了却没来得及记录的缝隙，只能靠幂等关上。"}
+{"kp": "foodrev.votes-vs-money-split", "more": "如估算投票约 2,200 票/秒，而每个里程碑的付款只能发生一次。"}

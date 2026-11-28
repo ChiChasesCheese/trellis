@@ -1,0 +1,927 @@
+[
+ {
+  "source": "fluency-idiomatic-rewrite-isinstance-chain",
+  "title": "折扣计算：isinstance 链怎么改",
+  "statement": "Percent、Flat 是自己项目里的折扣类，后面还会常加新类型；现在是一串 isinstance 判断。",
+  "question": "怎么改，新增类型时才不用动任何分支？",
+  "point": "自有类型用多态",
+  "options": [
+   "多态方法：每个类自己实现 apply(price)",
+   "match：每个类型一个 case，末尾 case _ 抛错",
+   "type(d) is 逐个比较，末尾 else 抛错"
+  ],
+  "correct": 0,
+  "why": "自己拥有的类型最好用多态，新增类型不动任何分支；match 适合类型不归你管，每加一类都要回来加 case。",
+  "topic": "lld::fluency-idiomatic-rewrite-isinstance-chain"
+ },
+ {
+  "source": "fluency-idiomatic-rewrite-boilerplate-dataclass",
+  "title": "值对象改成 dataclass 后的行为",
+  "statement": "手写的 Fee 只写了 __eq__，放进 set 报 unhashable。现改成 @dataclass(frozen=True, order=True)。",
+  "question": "len({Fee(5), Fee(5)}) 与给 fee.cents 赋值，各是什么结果？",
+  "point": "frozen 生成 hash",
+  "options": [
+   "长度 1；赋值抛 FrozenInstanceError",
+   "长度 2；赋值抛 FrozenInstanceError",
+   "长度 1；赋值照常成功，不抛异常",
+   "长度 2；赋值照常成功，不抛异常"
+  ],
+  "correct": 0,
+  "why": "frozen=True 同时生成 __hash__ 并禁止赋值；只写 __eq__ 的手写版 __hash__ 被置为 None。",
+  "topic": "lld::fluency-idiomatic-rewrite-boilerplate-dataclass"
+ },
+ {
+  "source": "fluency-idiomatic-rewrite-behaviour-change",
+  "title": "评审里的“更地道”改写",
+  "statement": "旧：if delay is None: delay = 30。新：delay = delay or 30。delay=0 表示立刻重试。",
+  "question": "传入 delay=0，新旧写法各返回什么？",
+  "point": "or 会吞掉假值",
+  "options": [
+   "新写法返回 30，旧写法返回 0",
+   "新写法返回 0，旧写法返回 30",
+   "两种写法都返回 0",
+   "两种写法都返回 30"
+  ],
+  "correct": 0,
+  "why": "0 是假值，or 把它当成“没传”换成默认值；is None 只处理真的没传。改前先用特征测试钉住 0、\"\"、[]。",
+  "topic": "lld::fluency-idiomatic-rewrite-behaviour-change"
+ },
+ {
+  "source": "fluency-time-aware-vs-naive",
+  "title": "带时区的时间转成 UTC",
+  "statement": "tokyo = datetime(2026,11,17,9,0) 带 +09:00 时区，现在要得到对应的 UTC 时刻。",
+  "question": "tokyo.replace(tzinfo=UTC) 与 tokyo.astimezone(UTC) 各得几点（UTC）？",
+  "point": "有时区换算，无时区贴标签",
+  "options": [
+   "replace 得 09:00，astimezone 得 00:00",
+   "replace 得 00:00，astimezone 得 09:00",
+   "replace 与 astimezone 都得 00:00",
+   "replace 抛错，astimezone 得 00:00"
+  ],
+  "correct": 0,
+  "why": "replace 只改标签、钟面不动，对带时区的值偏 9 小时且不报错；astimezone 才保持同一时刻。",
+  "topic": "lld::fluency-time-aware-vs-naive"
+ },
+ {
+  "source": "fluency-time-same-tzinfo-subtract",
+  "title": "跨夏令时相减：同一 tzinfo",
+  "statement": "a、b 同为 America/New_York：3 月 8 日 0 点与 3 月 9 日 0 点，夏令时 3 月 8 日凌晨 2 点开始。",
+  "question": "b - a 直接相减，与两端先转 UTC 再相减，各是多久？",
+  "point": "经过多久先转 UTC",
+  "options": [
+   "直接相减 1 天，转 UTC 后 23 小时",
+   "直接相减 23 小时，转 UTC 后 1 天",
+   "两种方式相减都是 1 天整",
+   "两种方式相减都是 23 小时"
+  ],
+  "correct": 0,
+  "why": "同一 tzinfo 相减按钟面算，不管中间偏移变了；先 astimezone(UTC) 才是真实经过的时间。",
+  "topic": "lld::fluency-time-same-tzinfo-subtract"
+ },
+ {
+  "source": "fluency-time-half-open-window",
+  "title": "重置令牌的有效期边界",
+  "statement": "令牌有效期 30 秒，age = now - created；时钟倒退会出现负龄。",
+  "question": "age 为 -1、0、29.9、30 秒时，令牌各是否有效？",
+  "point": "默认半开区间",
+  "options": [
+   "否、是、是、否",
+   "是、是、是、否",
+   "否、是、是、是",
+   "是、是、是、是"
+  ],
+  "correct": 0,
+  "why": "有效期是 [0, 30)：负龄无效，恰好 30 秒已过期；用 <= 会让令牌多活一个刻度。",
+  "topic": "lld::fluency-time-half-open-window"
+ },
+ {
+  "source": "fluency-time-monotonic-vs-wall",
+  "title": "限流器：距上次放行过了多少毫秒",
+  "statement": "两次 time.monotonic_ns() 读数：a = 4419269212589083，b = 4422791670589083。",
+  "question": "(b - a) // 1_000_000 与 int((b/1e9 - a/1e9) * 1000) 各得多少毫秒？",
+  "point": "间隔用整数纳秒",
+  "options": [
+   "3522458 与 3522457",
+   "3522457 与 3522458",
+   "两者都是 3522458",
+   "两者都是 3522457"
+  ],
+  "correct": 0,
+  "why": "整数纳秒相减、整除是精确的；浮点秒相减乘 1000 得 3522457.99…，int() 截断少 1 毫秒。",
+  "topic": "lld::fluency-time-monotonic-vs-wall"
+ },
+ {
+  "source": "fluency-time-integer-cents",
+  "title": "按基点算折扣：运算顺序",
+  "statement": "金额 12 分，折扣 2500 基点（25%），折扣额按整数分向下取整。",
+  "question": "12 * 2500 // 10000 与 int(12 / 10000 * 2500) 各得多少分？",
+  "point": "先乘后整除",
+  "options": [
+   "3 分与 2 分",
+   "2 分与 3 分",
+   "两者都是 3 分",
+   "两者都是 2 分"
+  ],
+  "correct": 0,
+  "why": "先乘后整除全程整数，得 3；先除成小数再乘带浮点误差（2.9999…），截断成 2，差 1 分。",
+  "topic": "lld::fluency-time-integer-cents"
+ },
+ {
+  "source": "fluency-time-decimal-rounding",
+  "title": "按四舍五入保留两位",
+  "statement": "需求是财务意义的四舍五入：0.125 保留两位应得 0.13。cent = Decimal(\"0.01\")。",
+  "question": "下面哪种写法得到 0.13？",
+  "point": "显式选舍入模式",
+  "options": [
+   "Decimal(\"0.125\") 加 ROUND_HALF_UP",
+   "内置 round(0.125, 2)，保留两位小数",
+   "Decimal(\"0.125\") 不指定舍入模式量化"
+  ],
+  "correct": 0,
+  "why": "round 和 Decimal 默认都是半数取偶，0.125 得 0.12；要四舍五入必须显式 ROUND_HALF_UP。",
+  "topic": "lld::fluency-time-decimal-rounding"
+ },
+ {
+  "source": "fluency-time-float-compare",
+  "title": "汇率路线：浮点乘积的合格判断",
+  "statement": "乘积与最大乘积差不超过 1e-5 才合格，差恰好等于 1e-5 也合格。例如 0.1*3 对 0.3。",
+  "question": "合格判断该怎么写？",
+  "point": "写差值，不比相等",
+  "options": [
+   "abs(best - product) <= 1e-5",
+   "product == best",
+   "abs(best - product) < 1e-5"
+  ],
+  "correct": 0,
+  "why": "0.1*3 == 0.3 为 False，乘积顺序一变末位就变；改成差值与容差比较，不超过含边界，用 <=。",
+  "topic": "lld::fluency-time-float-compare"
+ },
+ {
+  "source": "fluency-time-int-digit-limit",
+  "title": "金额字符串：5000 位数字串",
+  "statement": "接口直接 int(s)，再检查 <= 10**12，没有先查长度。攻击者传来 5000 位数字串，运行在 Python 3.11。",
+  "question": "int(s) 这一行会怎样？",
+  "point": "超长数字串先限长",
+  "options": [
+   "抛 ValueError，不捕获就是 500",
+   "转换成功，之后被上界检查拒绝",
+   "抛 OverflowError，提示整数溢出"
+  ],
+  "correct": 0,
+  "why": "3.11 起位数超过 4300 的 int(str) 抛 ValueError；应先限长度再转换，并把它捕获成 400。",
+  "topic": "lld::fluency-time-int-digit-limit"
+ },
+ {
+  "source": "fluency-iteration-one-shot",
+  "title": "关键词校验：传入的是生成器",
+  "statement": "f(words) 先遍历 words 检查没有空串，再返回各词长度之和。调用 f(w for w in ['ab', 'c'])。",
+  "question": "返回值是多少？",
+  "point": "迭代器只能走一遍",
+  "options": [
+   "0，而且不报任何错",
+   "3，与传入列表时相同",
+   "抛异常，提示迭代器已耗尽"
+  ],
+  "correct": 0,
+  "why": "生成器被检查循环走完后已空，第二遍什么都没有也不报错；入口先 tuple(words) 取快照。",
+  "topic": "lld::fluency-iteration-one-shot"
+ },
+ {
+  "source": "fluency-iteration-any-all-comprehension",
+  "title": "any 里的方括号",
+  "statement": "neg(x) 把 x 记入列表 calls 后返回 x < 0。xs = [5, -1, 7, -2]，每次运行前先清空 calls。",
+  "question": "any(neg(x) for x in xs) 与 any([neg(x) for x in xs]) 之后，calls 各是什么？",
+  "point": "去掉方括号才短路",
+  "options": [
+   "[5, -1] 与 [5, -1, 7, -2]",
+   "[5, -1, 7, -2] 与 [5, -1]",
+   "两者都是 [5, -1]",
+   "两者都是 [5, -1, 7, -2]"
+  ],
+  "correct": 0,
+  "why": "方括号先建完整个列表，每个元素都求值；去掉方括号是生成器表达式，any 遇到第一个真值就停。",
+  "topic": "lld::fluency-iteration-any-all-comprehension"
+ },
+ {
+  "source": "fluency-iteration-enumerate-zip",
+  "title": "并行遍历两个长度不同的列表",
+  "statement": "names = ['a', 'b', 'c']，scores = [1, 2]。",
+  "question": "list(zip(names, scores)) 与 zip(names, scores, strict=True)，各怎样？",
+  "point": "zip 悄悄截断",
+  "options": [
+   "得 2 对，c 被丢；strict 抛 ValueError",
+   "补 None 得 3 对；strict 抛 ValueError",
+   "抛 ValueError；strict 得 2 对",
+   "得 2 对，c 被丢；strict 也得 2 对"
+  ],
+  "correct": 0,
+  "why": "zip 按最短的截断，悄悄丢掉多出的元素；strict=True（3.10 起）长度不等就抛 ValueError。",
+  "topic": "lld::fluency-iteration-enumerate-zip"
+ },
+ {
+  "source": "fluency-iteration-filter-then-truncate",
+  "title": "推荐服务：过滤和截断放在哪一步",
+  "statement": "先用用户全部评分累计各类型权重，再给候选电影打分，最后取前 limit 部。部分电影已下架。",
+  "question": "已下架的电影该在哪一步排除？",
+  "point": "按阶段想输入",
+  "options": [
+   "累计用全部评分，只在候选阶段过滤",
+   "累计权重时就跳过已下架的电影",
+   "先取前 limit 部，再删掉下架的"
+  ],
+  "correct": 0,
+  "why": "下架电影也代表口味，累计要用全部；过滤只作用于候选，顺序是过滤、排序、取前 limit。",
+  "topic": "lld::fluency-iteration-filter-then-truncate"
+ },
+ {
+  "source": "data-invariants-derived-state",
+  "title": "预约余量：存起来还是现算",
+  "statement": "预约会话有 capacity 和 active 集合，数据量很小。业务要读剩余名额。",
+  "question": "剩余名额怎么得到？",
+  "point": "能算出来的不存",
+  "options": [
+   "每次读取时用 capacity - len(active) 现算",
+   "另存 available_slots，预约与取消都更新",
+   "另存 available_slots，定时用 active 重算"
+  ],
+  "correct": 0,
+  "why": "同一事实存两处，就多出“两者一致”这条不变量，漏改一处就悄悄偏离；现算恒等，不用同步。",
+  "topic": "lld::data-invariants-derived-state"
+ },
+ {
+  "source": "data-invariants-leak-rep",
+  "title": "LoanStore.get 该返回什么",
+  "statement": "LoanStore 内部用 dict 存每笔贷款，状态变更必须经过放款检查和审计。",
+  "question": "get(id) 怎样返回，才保住这一点？",
+  "point": "只有方法能改状态",
+  "options": [
+   "返回副本或只读视图，改状态只走校验方法",
+   "返回内部 dict，约定调用方不要直接改",
+   "返回内部 dict，每次读取前先重新校验一遍"
+  ],
+  "correct": 0,
+  "why": "返回内部 dict，调用方一句 loan['status'] = 'active' 就绕过放款检查与审计；副本或只读视图才堵住。",
+  "topic": "lld::data-invariants-leak-rep"
+ },
+ {
+  "source": "data-invariants-atomic-update",
+  "title": "整份替换配置：失败后旧配置怎样",
+  "statement": "旧配置 ['a','b']，新列表 ['x','y','']，第三项非法。两种实现都是逐个校验、逐个添加。",
+  "question": "先 clear 再添加，与先在旁边建好再一次换上，失败后配置各是什么？",
+  "point": "旁边建好再一步换",
+  "options": [
+   "['x','y']；['a','b']",
+   "['a','b']；['a','b']",
+   "[]；['a','b']",
+   "['x','y']；['x','y']"
+  ],
+  "correct": 0,
+  "why": "先清再填：旧配置已清，只填进前两项，停在半空；旁边建好再换，失败时什么都没写。",
+  "topic": "lld::data-invariants-atomic-update"
+ },
+ {
+  "source": "data-invariants-conservation",
+  "title": "余额总和守恒怎样不靠自觉",
+  "statement": "贷款系统要求所有账户余额的总和永远不变。",
+  "question": "余额的修改应怎样收口？",
+  "point": "改动收口到一个入口",
+  "options": [
+   "只留 transfer，先检查再一扣一加",
+   "留 set_balance，由调用方保证加减相抵",
+   "公开 debit 与 credit，各自改一边余额"
+  ],
+  "correct": 0,
+  "why": "总和只在一个入口里变动：先检查后写入，一处扣、一处加；不留 set_balance 之类的别的入口。",
+  "topic": "lld::data-invariants-conservation"
+ },
+ {
+  "source": "data-invariants-concurrency",
+  "title": "多线程转账：锁要包住什么",
+  "statement": "单线程下 transfer 守恒。现在多个线程同时调用 transfer，另有线程在读 total()。",
+  "question": "锁应该怎样加？",
+  "point": "锁包住检查加修改",
+  "options": [
+   "检查、两次写和 total() 的读都在锁内",
+   "只包 -= 与 += 两次写，检查放锁外",
+   "不加锁，GIL 保证 -= 是原子的",
+   "只包检查余额这一步，写放锁外"
+  ],
+  "correct": 0,
+  "why": "检查与写分开会被插入（check-then-act），读也能看到中间态；GIL 只保证单条字节码，x -= n 不是一条。",
+  "topic": "lld::data-invariants-concurrency"
+ },
+ {
+  "source": "data-value-entity-identity-vs-equality",
+  "title": "Money 与 Account 怎样判等",
+  "statement": "Money(5, 'USD') 与 Account(id, balance) 两个类都要定义相等。",
+  "question": "它们各应按什么判等？",
+  "point": "值按内容，实体按 id",
+  "options": [
+   "Money 比全部字段，Account 只比 id",
+   "Money 与 Account 都比全部字段",
+   "Money 与 Account 都只比 id",
+   "Money 只比 id，Account 比全部字段"
+  ],
+  "correct": 0,
+  "why": "值对象内容相同就是同一个值；账户余额会变仍是它自己，所以按 id 判等。",
+  "topic": "lld::data-value-entity-identity-vs-equality"
+ },
+ {
+  "source": "data-value-entity-hash-contract",
+  "title": "改了哈希依据的字段之后",
+  "statement": "Key 的 __eq__ 与 __hash__ 都只看字段 k。key = Key(1); s = {key}; 然后执行 key.k = 2。",
+  "question": "key in s 与 len(s) 各是什么？",
+  "point": "哈希字段不能变",
+  "options": [
+   "key in s 为 False，len(s) 为 1",
+   "key in s 为 True，len(s) 为 1",
+   "key in s 为 False，len(s) 为 0",
+   "key in s 为 True，len(s) 为 2"
+  ],
+  "correct": 0,
+  "why": "对象仍在集合里，却留在旧哈希对应的桶中，按新哈希找不到它；集合不报错，只是“丢了”。",
+  "topic": "lld::data-value-entity-hash-contract"
+ },
+ {
+  "source": "data-value-entity-edit-makes-new",
+  "title": "评论被编辑：值对象怎样“改”",
+  "statement": "Comment 是 frozen dataclass，v1 = Comment(1, 'hello')，审核记录引用着 v1。",
+  "question": "v2 = replace(v1, text='hello, edited') 之后，v1.text 与 v1 is v2 各是什么？",
+  "point": "编辑就是造新值",
+  "options": [
+   "v1.text 仍是 'hello'；is 为 False",
+   "v1.text 变成新文本；is 为 True",
+   "v1.text 仍是 'hello'；is 为 True",
+   "抛 FrozenInstanceError"
+  ],
+  "correct": 0,
+  "why": "replace 基于旧值造新值，旧值原样保留，审核记录指向的 v1 不受影响；给字段赋值才会抛错。",
+  "topic": "lld::data-value-entity-edit-makes-new"
+ },
+ {
+  "source": "data-value-entity-name-not-identity",
+  "title": "删掉再新建：id 会被复用吗",
+  "statement": "SQLite 两张表：a 的 id 是 integer primary key，b 的 id 另加 autoincrement。各插一行，再全部删掉。",
+  "question": "再各插入一行，新行的 id 分别是多少？",
+  "point": "id 发出去不回收",
+  "options": [
+   "a 表是 1，b 表是 2",
+   "两表都是 2",
+   "两表都是 1",
+   "a 表是 2，b 表是 1"
+  ],
+  "correct": 0,
+  "why": "只有 INTEGER PRIMARY KEY 时，删掉最大行后新行会复用它的 id；AUTOINCREMENT 才保证不复用。",
+  "topic": "lld::data-value-entity-name-not-identity"
+ },
+ {
+  "source": "data-value-entity-composite-identity",
+  "title": "采样栈帧：按什么识别同一帧",
+  "statement": "火焰图的采样路径有 main→parse、main→parse→parse、lib→parse，要分别统计各帧。",
+  "question": "用什么当帧的身份，才不抹掉深度和来源？",
+  "point": "身份可以是复合键",
+  "options": [
+   "从根到该帧的名字序列，用元组",
+   "只用帧名 parse",
+   "帧名加深度，即 (name, depth)"
+  ],
+  "correct": 0,
+  "why": "只看名字三处 parse 合成一个；(名字, 深度) 仍会把 main→parse 与 lib→parse 合并；完整路径才区分。",
+  "topic": "lld::data-value-entity-composite-identity"
+ },
+ {
+  "source": "data-value-entity-physical-identity",
+  "title": "去重省空间：硬链接怎么算",
+  "statement": "a.txt、b.txt 是同一 inode 的硬链接，c.txt 是内容相同的独立副本，各 1000 字节。",
+  "question": "三个文件按内容归为一组，去重最多能省多少字节？",
+  "point": "身份是设备加 inode",
+  "options": [
+   "1000：不同身份只有 2 个，减 1",
+   "2000：路径数 3 个，减 1",
+   "0：内容相同的文件早已共享"
+  ],
+  "correct": 0,
+  "why": "文件的身份是 (设备, inode)，省的是 size × (不同身份数 − 1)；按路径数减一会多算硬链接那份。",
+  "topic": "lld::data-value-entity-physical-identity"
+ },
+ {
+  "source": "data-evolution-add-field-compat",
+  "title": "给 Policy 新增 region 字段",
+  "statement": "新增字段 region。新代码要读没有它的旧记录；旧版本服务也要读带 region 的新记录。",
+  "question": "这两个方向各靠什么做到？",
+  "point": "旧数据靠默认，新数据靠忽略",
+  "options": [
+   "旧记录补默认值；新记录里的未知字段忽略",
+   "旧记录里的未知字段忽略；新记录补默认值",
+   "旧记录补默认值；新记录用 Policy(**data) 严格构造"
+  ],
+  "correct": 0,
+  "why": "新读旧：缺的字段要有默认值；旧读新：多出的字段要忽略，Policy(**data) 遇到多余的键会抛 TypeError。",
+  "topic": "lld::data-evolution-add-field-compat"
+ },
+ {
+  "source": "data-evolution-versioned-policy",
+  "title": "规则每月调整：怎样证明当时为何拒绝",
+  "statement": "判定记录只存了结果 deny。三个月后有人质疑这笔订单，其间阈值调整过。",
+  "question": "判定记录该存什么，规则该怎样改？",
+  "point": "记录存规则版本",
+  "options": [
+   "存输入、策略版本、分项得分、决定；改规则发新版本",
+   "存决定与时间；规则原地改，只保留最新阈值",
+   "存输入与决定；复核时用最新规则重算"
+  ],
+  "correct": 0,
+  "why": "拿输入加当时的版本重算，才能得到同一个结果；原地改规则或用最新规则复核，证明不了当时的判定。",
+  "topic": "lld::data-evolution-versioned-policy"
+ },
+ {
+  "source": "data-evolution-migration-transaction",
+  "title": "给有重复数据的表加唯一约束",
+  "statement": "预约表已有重复的有效预约。迁移要去重、建唯一索引、把 schema 版本号加一。",
+  "question": "三步该怎样排序、怎样划分事务？",
+  "point": "先修数据，同一事务",
+  "options": [
+   "先去重、再建索引、再加版本号，同一事务",
+   "先建唯一索引、再去重，版本号最后加",
+   "先加版本号，再去重、建索引，各自提交",
+   "三步依次做，各自提交为独立事务"
+  ],
+  "correct": 0,
+  "why": "有重复行时建索引会失败；三步同一事务，半途失败整体回滚，重跑仍从同一个起点开始。",
+  "topic": "lld::data-evolution-migration-transaction"
+ },
+ {
+  "source": "data-evolution-downgrade-lossy",
+  "title": "迁移的 downgrade：能恢复被取消的预约吗",
+  "statement": "upgrade 把重复的预约行取消（删除）了，迁移脚本还要提供 downgrade。",
+  "question": "这类迁移该怎么处理？",
+  "point": "破坏信息的迁移回不去",
+  "options": [
+   "先把要删的行备份进归档表，再迁移",
+   "downgrade 把结构改回去，当作可逆来发布",
+   "downgrade 按默认值重新插入被删的行"
+  ],
+  "correct": 0,
+  "why": "删行合并后原信息不存在，只还原结构比没有降级更危险；先备份才有手工找回的余地。",
+  "topic": "lld::data-evolution-downgrade-lossy"
+ },
+ {
+  "source": "data-primitive-obsession-swapped-args",
+  "title": "transfer 的三个 int 参数换了位置",
+  "statement": "transfer(src, dst, amount) 都是 int，返回 'move {amount} from {src} to {dst}'；src=7, dst=9, amount=500。",
+  "question": "调用 transfer(amount, src, dst)，类型检查和运行时各怎样？",
+  "point": "裸 int 换位置不报错",
+  "options": [
+   "都不报错，输出 move 9 from 500 to 7",
+   "运行时抛 TypeError，参数顺序不符",
+   "都不报错，输出 move 500 from 7 to 9"
+  ],
+  "correct": 0,
+  "why": "三个参数都是 int，换位置在类型上合法；按位置绑定，不报错但结果错，只有对账那天才发现。",
+  "topic": "lld::data-primitive-obsession-swapped-args"
+ },
+ {
+  "source": "data-primitive-obsession-newtype",
+  "title": "NewType 能拦住换位置吗",
+  "statement": "AccountId、Cents 都用 NewType(…, int) 定义；transfer(src: AccountId, dst: AccountId, amount: Cents)。",
+  "question": "调用 transfer(c, a, b)，c 是 Cents，a、b 是 AccountId。mypy 与运行时各怎样？",
+  "point": "NewType 只在检查时有用",
+  "options": [
+   "mypy 报错，运行时照常执行",
+   "mypy 报错，运行时抛 TypeError",
+   "mypy 通过，运行时抛 TypeError",
+   "mypy 通过，运行时照常执行"
+  ],
+  "correct": 0,
+  "why": "类型检查器把它们当不同类型；运行时 AccountId(7) 就是普通 int，没有校验，调用照常执行。",
+  "topic": "lld::data-primitive-obsession-newtype"
+ },
+ {
+  "source": "data-primitive-obsession-validating-class",
+  "title": "金额规则放在哪里",
+  "statement": "放款服务有十来个函数用到金额，只认正整数；新增函数时不能靠人记得去校验。",
+  "question": "校验规则该放在哪里？",
+  "point": "构造即校验",
+  "options": [
+   "Amount 构造时检查，函数只收 Amount",
+   "每个用到金额的函数，开头各自检查一遍",
+   "只在入口检查一次，内部仍传裸 int 金额"
+  ],
+  "correct": 0,
+  "why": "拿到 Amount 就等于校验过；散落的校验总有一个漏掉或检查得不一样，裸 int 在内部又失去保证。",
+  "topic": "lld::data-primitive-obsession-validating-class"
+ },
+ {
+  "source": "data-primitive-obsession-when-not",
+  "title": "什么值得包装成小类型",
+  "statement": "同事想给下面这些值各建一个包装类，你来评审。",
+  "question": "哪一个最值得包装？",
+  "point": "有规则或易混才包装",
+  "options": [
+   "金额：必须是正整数，还要与币种一起加减",
+   "展示用的城市名，只是原样搬运",
+   "标题文本，只在一个函数里用一次",
+   "邮箱字段，只做存取，不校验也不运算"
+  ],
+  "correct": 0,
+  "why": "包装带来规则或混淆风险才值得；只搬运、没有规则或只在一处用的值，包装只增加类和转换代码。",
+  "topic": "lld::data-primitive-obsession-when-not"
+ },
+ {
+  "source": "data-optional-missing-is-not-zero",
+  "title": "查不到出发点：距离怎么处理",
+  "statement": "活动推荐按“离用户多远”筛选（半径 10）。某用户的出发点查不到坐标。",
+  "question": "缺失的出发点该怎样参与判断？",
+  "point": "缺失不能顶替成合法值",
+  "options": [
+   "保持 None，判为不匹配，不抛异常",
+   "距离按 0 算，落在任何半径之内",
+   "换成默认城市的坐标继续算"
+  ],
+  "correct": 0,
+  "why": "0 落在任何半径内，所有活动都会“匹配”；默认城市是编造的数据；缺失就是缺失，合同写明不匹配。",
+  "topic": "lld::data-optional-missing-is-not-zero"
+ },
+ {
+  "source": "data-optional-none-vs-empty",
+  "title": "没有匹配行时的汇总值",
+  "statement": "sale 表是空的。查询：select count(*), sum(c), coalesce(sum(c), 0), max(c) from sale。",
+  "question": "Python 里 fetchone() 得到什么？",
+  "point": "SUM 在空集上是 NULL",
+  "options": [
+   "(0, None, 0, None)",
+   "(0, 0, 0, 0)",
+   "(0, None, None, None)",
+   "(0, 0, 0, None)"
+  ],
+  "correct": 0,
+  "why": "COUNT 在空集上是 0，SUM 与 MAX 是 NULL（Python 里是 None）；COALESCE 在查询里一处落成 0。",
+  "topic": "lld::data-optional-none-vs-empty"
+ },
+ {
+  "source": "data-optional-null-vs-absent",
+  "title": "参数 k：不写与写成 null",
+  "statement": "报表接口的 k 缺省是 10，用 body.get('k', 10) 读取请求体 dict。",
+  "question": "请求体是 {} 与 {'k': null}，各返回什么？",
+  "point": "默认值只管键不在",
+  "options": [
+   "{} 得 10，{'k': null} 得 None",
+   "{} 与 {'k': null} 都得 10",
+   "{} 与 {'k': null} 都得 None",
+   "{} 得 10，{'k': null} 抛 KeyError"
+  ],
+  "correct": 0,
+  "why": "get 的默认值只管键不在；键在但值是 null 就返回 None，两个输入要由合同分开定。",
+  "topic": "lld::data-optional-null-vs-absent"
+ },
+ {
+  "source": "data-optional-sql-null-compare",
+  "title": "WHERE region != 'US' 漏掉的行",
+  "statement": "表 s 有三行：id 1 的 region 是 US，id 2 是 EU，id 3 是 NULL。",
+  "question": "WHERE region != 'US' 返回哪些行？",
+  "point": "NULL 比较结果是未知",
+  "options": [
+   "只有 id 2，NULL 行被滤掉",
+   "id 2 和 id 3，NULL 也算不等于 US",
+   "id 1、2、3 全部，NULL 行照常返回"
+  ],
+  "correct": 0,
+  "why": "NULL != 'US' 的结果是未知，WHERE 只放行真；要把 NULL 当取值，用 IS NULL 或 IS NOT 'US'。",
+  "topic": "lld::data-optional-sql-null-compare"
+ },
+ {
+  "source": "data-defensive-copy-in-and-out",
+  "title": "Roster 的两个后门",
+  "statement": "Roster(names) 把传入的列表直接存成 self._names，names() 又直接返回它。",
+  "question": "防御性拷贝要做在哪里？",
+  "point": "进出各复制一次",
+  "options": [
+   "构造函数里复制一次，names() 里也复制一次",
+   "只在构造函数里复制一次，names() 不用复制",
+   "只在 names() 里复制一次，构造函数不用复制"
+  ],
+  "correct": 0,
+  "why": "进来不复制，调用方事后改原列表就绕过校验；出去不复制，他清空返回值就清空了内部状态。",
+  "topic": "lld::data-defensive-copy-in-and-out"
+ },
+ {
+  "source": "data-defensive-copy-shallow",
+  "title": "dict(ratings) 复制了几层",
+  "statement": "ratings = {'ann': {'m1': 5}}；shallow = dict(ratings)；deep 逐层复制；然后 ratings['ann']['m1'] = 1。",
+  "question": "shallow['ann']['m1'] 与 deep['ann']['m1'] 各是多少？",
+  "point": "浅拷贝内层共享",
+  "options": [
+   "shallow 是 1，deep 仍是 5",
+   "shallow 与 deep 都仍是 5",
+   "shallow 与 deep 都变成 1",
+   "shallow 仍是 5，deep 变成 1"
+  ],
+  "correct": 0,
+  "why": "dict() 只复制最外层，内层字典仍是同一个对象；要复制到不可变的值为止。",
+  "topic": "lld::data-defensive-copy-shallow"
+ },
+ {
+  "source": "data-defensive-copy-freeze",
+  "title": "冻结 dataclass 里的列表",
+  "statement": "Order 是 frozen dataclass，字段 id: int、items: tuple、tags: list。o = Order(1, ('a',), ['x'])。",
+  "question": "o.id = 2 与 o.tags.append('leak') 各怎样？",
+  "point": "冻结是浅层的",
+  "options": [
+   "赋值抛错，append 成功",
+   "赋值与 append 都抛错",
+   "赋值与 append 都成功",
+   "赋值成功，append 抛错"
+  ],
+  "correct": 0,
+  "why": "冻结只管字段赋值，字段里的列表照样能 append（浅冻结）；要用元组等不可变类型。",
+  "topic": "lld::data-defensive-copy-freeze"
+ },
+ {
+  "source": "data-defensive-copy-view-vs-snapshot",
+  "title": "MappingProxyType 与 dict() 的差别",
+  "statement": "data = {'a': 1}；view = MappingProxyType(data)；snap = dict(data)；然后执行 data['b'] = 2。",
+  "question": "dict(view) 与 snap 各是什么？",
+  "point": "视图实时，拷贝是快照",
+  "options": [
+   "{'a': 1, 'b': 2} 与 {'a': 1}",
+   "{'a': 1} 与 {'a': 1, 'b': 2}",
+   "两者都是 {'a': 1, 'b': 2}",
+   "两者都是 {'a': 1}"
+  ],
+  "correct": 0,
+  "why": "视图不复制，内部之后的变化它都看得见；拷贝是一次性的快照，之后内部怎么变都与它无关。",
+  "topic": "lld::data-defensive-copy-view-vs-snapshot"
+ },
+ {
+  "source": "data-defensive-copy-snapshot-iterable",
+  "title": "黑名单关键词：传入的是生成器",
+  "statement": "words = (w for w in ['spam'])；block_words 先遍历校验 words，再用 any(w in text for w in words) 匹配，没取快照。",
+  "question": "之后 match('a spam') 的结果是什么？",
+  "point": "先读成快照再校验",
+  "options": [
+   "False，不报错，黑名单悄悄失效",
+   "True，校验只读取不会耗尽",
+   "抛 ValueError，提示生成器已耗尽"
+  ],
+  "correct": 0,
+  "why": "校验循环已把生成器耗尽，后面的匹配拿到的是空；入口第一行 tuple(words)，再校验、再使用。",
+  "topic": "lld::data-defensive-copy-snapshot-iterable"
+ },
+ {
+  "source": "data-defensive-copy-deepcopy-cost",
+  "title": "每轮对话都深拷贝历史",
+  "statement": "代理循环把层层嵌套的对话历史交给不可信的外部插件，插件可能原地改它。",
+  "question": "隔离和拷贝应怎样安排？",
+  "point": "深拷贝只放在边界",
+  "options": [
+   "在交给插件的边界深拷贝一次，内部函数间不再拷贝",
+   "每个内部函数传参前都深拷贝一遍",
+   "只用 list(history) 浅拷贝最外层"
+  ],
+  "correct": 0,
+  "why": "浅拷贝只复制最外层，内层仍共享；深拷贝成本随整个结构增长，所以只放在跨信任边界的一处。",
+  "topic": "lld::data-defensive-copy-deepcopy-cost"
+ },
+ {
+  "source": "api-parameters-boolean-flag",
+  "title": "导出函数的布尔参数",
+  "statement": "export(report, compact) 有一个 compact 布尔参数；现在要新增 csv 这第三种格式。",
+  "question": "怎样改签名？",
+  "point": "多种取值用枚举",
+  "options": [
+   "改成枚举参数 fmt，新增取值不改签名",
+   "再加一个布尔参数 csv，与 compact 组合",
+   "让 compact 取 True、False、None 三态"
+  ],
+  "correct": 0,
+  "why": "布尔读不出调用处的含义，只有两个取值；有多种取值就用枚举，以后加第三种不用改签名。",
+  "topic": "lld::api-parameters-boolean-flag"
+ },
+ {
+  "source": "api-parameters-reject-not-clamp",
+  "title": "k=500 越界怎么处理",
+  "statement": "报表接口的 k 取值 1 到 20，缺省 10。调用方传了 k=500。",
+  "question": "服务该怎样响应？",
+  "point": "越界报错不夹值",
+  "options": [
+   "拒绝，返回 400 invalid_k",
+   "当成 20 处理，仍返回 200",
+   "忽略 k，改用缺省 10，仍返回 200"
+  ],
+  "correct": 0,
+  "why": "悄悄夹值让调用方以为拿到 500 条，分页和统计从此对不上；报错让他立刻知道参数不对。",
+  "topic": "lld::api-parameters-reject-not-clamp"
+ },
+ {
+  "source": "api-parameters-param-object",
+  "title": "六个总一起出现的查询参数",
+  "statement": "查询函数有 status、region、item、start、end、k 六个参数，十几个函数在传递它们。",
+  "question": "校验该放在哪里，参数对象怎样做？",
+  "point": "构造时一次校验",
+  "options": [
+   "冻结的参数对象，构造时一次校验完",
+   "每个用到参数的函数，入口各校验一遍",
+   "参数对象可变，各函数改完字段后再校验"
+  ],
+  "correct": 0,
+  "why": "对象一旦存在就是合法的，内部函数不再重复检查；冻结后传来传去不怕被谁改掉。",
+  "topic": "lld::api-parameters-param-object"
+ },
+ {
+  "source": "api-parameters-batch",
+  "title": "模型要比较五个城市的天气",
+  "statement": "get_weather(city) 一次查一个城市，模型比较五个城市要连续调用五轮，每轮都付一次往返。",
+  "question": "参数该怎样设计？",
+  "point": "一次调用表达完整意图",
+  "options": [
+   "cities 列表，结果按输入顺序，各项独立成败",
+   "cities 列表，任一城市失败则整批报错",
+   "cities 列表，结果按完成先后返回，不保证对应"
+  ],
+  "correct": 0,
+  "why": "一次请求全部，只付一次往返；结果与输入对应，一个城市失败不拖垮其余几个。",
+  "topic": "lld::api-parameters-batch"
+ },
+ {
+  "source": "api-paging-keyset-vs-offset",
+  "title": "翻页途中前面插入一条",
+  "statement": "ids 为 1 到 10，第一页取了 [1,2,3,4]，之后有人在最前面插入 id 0。第二页每页 4 条。",
+  "question": "偏移分页（跳过 4 条）与键集分页（id > 4），第二页各是什么？",
+  "point": "页界按键算不会漂",
+  "options": [
+   "[4,5,6,7] 与 [5,6,7,8]",
+   "[5,6,7,8] 与 [4,5,6,7]",
+   "两者都是 [5,6,7,8]",
+   "两者都是 [4,5,6,7]"
+  ],
+  "correct": 0,
+  "why": "偏移按位置算，前面多一条，4 又出现一次；键集按“上一页最后一个键”算，与前面发生什么无关。",
+  "topic": "lld::api-paging-keyset-vs-offset"
+ },
+ {
+  "source": "api-paging-cursor-next",
+  "title": "分页：怎样知道还有没有下一页",
+  "statement": "共 4 条 [1,2,3,4]，每页 limit=2。第二页返回 [3,4]：本页是满的，但已是最后一页。",
+  "question": "判断“有没有下一页”该怎么做？",
+  "point": "多取一条判断",
+  "options": [
+   "多取一条，取到 limit+1 条才有下一页",
+   "本页满 limit 条就认为有下一页",
+   "游标里带总页数，翻到最后一页为止"
+  ],
+  "correct": 0,
+  "why": "满页不能说明还有下一页，总数是 limit 的整数倍时最后一页也是满的；游标只放位置。",
+  "topic": "lld::api-paging-cursor-next"
+ },
+ {
+  "source": "api-paging-filter-before-limit",
+  "title": "工单列表：先截断还是先过滤",
+  "statement": "工单 1 到 5，状态依次是 open、closed、closed、open、open；按 status=open、limit=3 查询。",
+  "question": "先取前 3 条再过滤，与先过滤再取 3 条，各返回几条？",
+  "point": "先过滤，最后截断",
+  "options": [
+   "1 条与 3 条",
+   "3 条与 1 条",
+   "两者都是 3 条"
+  ],
+  "correct": 0,
+  "why": "先取前 3 条里只有 1 条是 open，调用方以为到末尾了；正确顺序是过滤、排序、游标、截断。",
+  "topic": "lld::api-paging-filter-before-limit"
+ },
+ {
+  "source": "api-paging-generator-lazy",
+  "title": "生成器函数里的参数校验",
+  "statement": "def lazy(items, n): 先 if n < 1: raise ValueError，之后 yield from items。执行 g = lazy([1], 0)。",
+  "question": "ValueError 在哪一刻抛出？",
+  "point": "函数体等第一次 next",
+  "options": [
+   "调用时不抛，第一次 next 才抛",
+   "调用 lazy([1], 0) 这一行就抛",
+   "永远不抛，生成器会跳过这段校验"
+  ],
+  "correct": 0,
+  "why": "调用生成器函数只造出生成器对象，函数体等第一次 next 才开始执行；想调用时就报错，校验拆到外层普通函数。",
+  "topic": "lld::api-paging-generator-lazy"
+ },
+ {
+  "source": "api-evolution-breaking-or-not",
+  "title": "search 接口的哪个改动会破坏调用方",
+  "statement": "已有调用方不改任何代码。假设他们都会忽略不认识的响应字段。",
+  "question": "下面哪一个改动会破坏已有调用方？",
+  "point": "行为变化也是破坏",
+  "options": [
+   "空 query 从“返回全部”改成抛异常",
+   "新增带默认值的仅关键字参数 sort",
+   "响应里新增一个字段",
+   "放宽以前拒绝的输入"
+  ],
+  "correct": 0,
+  "why": "签名一个字没变，但以前接受的输入现在被拒绝，调用方的代码就坏了；其余三项都是增量。",
+  "topic": "lld::api-evolution-breaking-or-not"
+ },
+ {
+  "source": "api-evolution-deprecation",
+  "title": "把 get_user 改名为 fetch_user",
+  "statement": "get_user 的调用方很多，库代码和业务代码都有。",
+  "question": "旧名字该怎样安排？",
+  "point": "转发加警告加期限",
+  "options": [
+   "保留并转发，发出警告，写明删除版本",
+   "直接删掉旧名字，发行说明里写一句",
+   "保留并转发，不发警告也不定期限"
+  ],
+  "correct": 0,
+  "why": "旧名字转发给新名字并发 DeprecationWarning，写明在哪个版本删除；没有期限的弃用永远完不成。",
+  "topic": "lld::api-evolution-deprecation"
+ },
+ {
+  "source": "api-evolution-pin-the-surface",
+  "title": "让“公开面不能动”变成测试",
+  "statement": "约定公开函数 recommend 的签名和返回字典的键不能动，现在只靠评审时有人记得。",
+  "question": "测试该怎么写，改动才会变红？",
+  "point": "钉住签名和响应键",
+  "options": [
+   "签名与记下的字符串相等，响应键等于约定集合",
+   "断言响应里包含约定的那几个键",
+   "只调用一次 recommend，断言返回非空"
+  ],
+  "correct": 0,
+  "why": "用相等而非包含，多出来的内部字段也会被发现；改签名必须同时改测试，评审一眼看出是对外变更。",
+  "topic": "lld::api-evolution-pin-the-surface"
+ },
+ {
+  "source": "api-evolution-version-vs-additive",
+  "title": "两个版本同时存在时怎么组织",
+  "statement": "v1 返回标题列表，v2 返回字典列表，旧调用方还在用 v1；修一个 bug 不应改两处。",
+  "question": "实现该怎样组织？",
+  "point": "共用内部实现，薄转换",
+  "options": [
+   "共用一个内部实现，老版本只加转换层",
+   "两个版本各复制一份完整实现",
+   "内部实现里按版本号分支，两版逻辑混写"
+  ],
+  "correct": 0,
+  "why": "版本不是免费的：共用内部实现，老版本只把新结果转成旧形状，修 bug 只改一处。",
+  "topic": "lld::api-evolution-version-vs-additive"
+ },
+ {
+  "source": "api-error-contract-shape",
+  "title": "十几种失败各自拼错误响应",
+  "statement": "有的失败返回 {\"msg\": …}，有的返回 {\"error\": …}，有的直接返回字符串。",
+  "question": "调用方的重试与提示逻辑应依赖响应的哪一部分？",
+  "point": "code 才是承诺",
+  "options": [
+   "稳定的 code，配合状态码",
+   "message 里的关键词，随文案匹配",
+   "只看 HTTP 状态码，不看 code"
+  ],
+  "correct": 0,
+  "why": "code 是承诺，改名等于破坏性变更；message 是给人看的，措辞随时可改；同一状态码下可有多种失败。",
+  "topic": "lld::api-error-contract-shape"
+ },
+ {
+  "source": "api-error-contract-stable-codes",
+  "title": "唯一约束冲突翻译成 409",
+  "statement": "服务用 if 'UNIQUE constraint failed' in str(exc) 判断冲突；数据库驱动升级后措辞变了。",
+  "question": "之后冲突会怎样，映射该挂在什么上？",
+  "point": "按类型或码，不按文本",
+  "options": [
+   "不再匹配而成 500；挂异常类型或错误码",
+   "不再匹配而成 500；挂驱动版本，按版本选文本",
+   "不再匹配而成 500；挂更宽松的文本匹配"
+  ],
+  "correct": 0,
+  "why": "消息文本是实现细节，措辞一变映射悄悄失效；按异常类型或错误码映射，集中成一张表。",
+  "topic": "lld::api-error-contract-stable-codes"
+ },
+ {
+  "source": "api-error-contract-root-exception",
+  "title": "库的公开接口抛什么异常",
+  "statement": "Catalog.price(sku) 内部用 dict 存价格，未知 sku 时 KeyError 会直接穿出接口。",
+  "question": "公开的失败该怎样设计？",
+  "point": "边界处翻译成自己的异常",
+  "options": [
+   "抛库自己的 NotFound，并保留原异常作 cause",
+   "让 KeyError 穿出，在文档里写明",
+   "把所有异常（含磁盘满）都翻成 NotFound"
+  ],
+  "correct": 0,
+  "why": "穿出去的异常就成了合同，以后换存储就破坏调用方；预期失败在边界翻译，磁盘满这类故障原样上抛。",
+  "topic": "lld::api-error-contract-root-exception"
+ },
+ {
+  "source": "api-error-contract-hide-existence",
+  "title": "别人的片单和不存在的片单",
+  "statement": "片单是私有的。用户 A 请求归 B 所有的 /lists/17，另一次请求根本不存在的 /lists/99。",
+  "question": "两次请求该怎样响应？",
+  "point": "两种情形同一个答案",
+  "options": [
+   "同一个 404、同一个 code，响应完全相同",
+   "17 号回 403，99 号回 404",
+   "两次都回 404，但 17 号的消息写“无权访问”"
+  ],
+  "correct": 0,
+  "why": "403 等于告诉调用方 17 号存在，遍历 id 就能摸清别人的数据量；两种情形的响应要逐字节相同。",
+  "topic": "lld::api-error-contract-hide-existence"
+ }
+]

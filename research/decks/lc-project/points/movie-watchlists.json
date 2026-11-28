@@ -1,0 +1,617 @@
+[
+ {
+  "kp": "movie-watchlists.read-story",
+  "title": "题目背景：ScreenShelf 的私人片单坏了",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-readme-api",
+  "title": "README 一：接口、名字与 id",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-readme-lists",
+  "title": "README 二、三：创建、读取、改名与归属",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-readme-members",
+  "title": "README 四、五：成员、删除与持久化",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-readme-http",
+  "title": "README 六：HTTP 接口",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-app",
+  "title": "app.py：现成的路由与 dispatch",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-server",
+  "title": "server.py：现成的 HTTP 传输",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-service",
+  "title": "service.py：骨架里的五个缺陷",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-tests",
+  "title": "公开测试：test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.read-reflection",
+  "title": "REFLECTION.essay：三道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-implement",
+  "title": "要修的类在哪个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-editable",
+  "title": "允许编辑的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-files-roles",
+  "title": "三个文件各管什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-get-shape",
+  "title": "get 返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-list-keys",
+  "title": "片单字典的键",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-close",
+  "title": "close 做什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-demo-db",
+  "title": "演示数据存在哪",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-symptoms",
+  "title": "骨架上的症状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-starter-right",
+  "title": "骨架已经做对的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "reading.characterization"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-public-tests",
+  "title": "三个公开测试测什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-untested",
+  "title": "公开测试放过的错误实现",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-mode-time",
+  "title": "题型与估时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.recall-reflection-topics",
+  "title": "短答的三题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-watchlists"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.name-valid-range",
+  "title": "名字 strip 后 1 到 80 个 Unicode 字符才合法",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.name-stored-stripped",
+  "title": "缺陷：起始代码校验了 strip 后的长度，却存原串",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.name-non-str",
+  "title": "名字不是 str（None、整数、列表）同样是 invalid_name",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.movie-id-valid",
+  "title": "电影 id 必须是 1 到 2147483647 的 int，布尔不算",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.movie-id-max",
+  "title": "电影 id 的上限是 2147483647（2 的 31 次方减 1）",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.movie-need-not-exist",
+  "title": "电影 id 不需要出现在任何片库里",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.user-not-normalized",
+  "title": "user 不归一：大小写与空白都区分（本实现的选择）",
+  "kind": "decision",
+  "leaves": [
+   "api.specs",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.success-statuses",
+  "title": "成功状态码：create 201，rename 200，delete 与 remove 204",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.id-autoincrement",
+  "title": "片单 id 从 1 起、删除后不复用：AUTOINCREMENT",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.duplicate-names-ok",
+  "title": "重名片单允许：靠 id 区分，不靠名字",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.get-movies-sorted",
+  "title": "get 的 movies 去重并升序，与加入先后无关",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.return-detached",
+  "title": "返回值是新对象：改它不影响库",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.owner-same-404",
+  "title": "「别人的」与「不存在」同样是 404 list_not_found",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.owner-where-bug",
+  "title": "缺陷：起始代码的 get 没把 user 与 owner 比较",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "debugging.failure-origins"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.owner-five-methods",
+  "title": "一个读取函数漏了所有者，四个方法跟着越权",
+  "kind": "pitfall",
+  "leaves": [
+   "debugging.failure-origins",
+   "debugging.hypothesis"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.validate-before-owner",
+  "title": "先校验名字与电影 id，再查归属",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.remove-flow",
+  "title": "remove_movie 的步骤：校验 id、查归属、删成员、看 rowcount",
+  "kind": "mechanism",
+  "leaves": [
+   "api.error-contract",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.add-status",
+  "title": "添加：真新增 201，已在里面 200",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.add-status-bug",
+  "title": "缺陷：INSERT OR IGNORE 之后状态码写死 201",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.dup-by-constraint",
+  "title": "重复交给约束裁决：ON CONFLICT DO NOTHING 加 rowcount",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.pk-composite",
+  "title": "重复成员由联合主键 (list_id, movie_id) 防住",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.on-conflict-vs-ignore",
+  "title": "OR IGNORE 连非空约束失败也吞掉，ON CONFLICT 只管指定冲突",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.narrow-catch",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.membership-scoped",
+  "title": "成员只属于一张片单：同一部电影放进两张各算新增",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.remove-condition-bug",
+  "title": "缺陷：移除条件写成 movie_id<>?，删光了其余成员",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "debugging.hypothesis"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.remove-missing",
+  "title": "移除不在片单里的电影：404 movie_not_found",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.delete-condition-bug",
+  "title": "缺陷：删除条件写成 id<>?，删光了别的片单",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.delete-repeat",
+  "title": "重复删除同一张片单：第二次是 404 list_not_found",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.delete-cascade-pragma",
+  "title": "级联删除要 PRAGMA foreign_keys=ON，按连接设置",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.orphan-probe-test",
+  "title": "孤儿成员行从接口看不到，测试要直接数 entries 表",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "testing.testable-design"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.commit-before-return",
+  "title": "写操作返回前已提交：第二个实例立刻读得到",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.paths-isolated",
+  "title": "不同数据库路径互不相干：数据只在各自的文件里",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.reconnect-not-a-bug",
+  "title": "「重连后丢数据」先写两个实例的测试，别动提交",
+  "kind": "agent",
+  "leaves": [
+   "debugging.reproduce",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.tx-rollback",
+  "title": "with conn：成功提交，异常回滚",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.begin-immediate",
+  "title": "先读后写的事务要 BEGIN IMMEDIATE，否则升级写锁会直接 locked",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.one-conn-lock",
+  "title": "一个连接加一把 RLock，不每次新开连接",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.process-lock-limit",
+  "title": "进程内的锁帮不了多进程：裁决放在数据库里",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.memory-model",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.http-check-order",
+  "title": "适配器的检查顺序：用户 401、路径 404、方法 405",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "structure.api"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.http-codes",
+  "title": "适配器：片单 id 超 64 位 404，body 多键 400，错方法 405",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.http-movie-path",
+  "title": "DELETE 路径里的电影 id：超上限 400，其余不合法 404",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.pagination-keyset",
+  "title": "大片单用键集分页：movie_id > 上一页最后一个",
+  "kind": "decision",
+  "leaves": [
+   "api.paging-iteration",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.pagination-cursor-owner",
+  "title": "游标只是位置：每一页重新检查所有者",
+  "kind": "decision",
+  "leaves": [
+   "api.paging-iteration",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.no-repository-layer",
+  "title": "只有一个 SQLite 实现：不抽仓储接口，不加缓存",
+  "kind": "decision",
+  "leaves": [
+   "principles.simplicity",
+   "refactoring.over-abstraction"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.starter-keeps-right",
+  "title": "起始代码已经做对的，修缺陷时要保住",
+  "kind": "decision",
+  "leaves": [
+   "reading.characterization",
+   "reading.minimal-diff"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.public-tests-mislead",
+  "title": "起始代码只挂 1 个公开测试：绿不等于修好",
+  "kind": "test",
+  "leaves": [
+   "testing.coverage-limits",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.two-user-test-data",
+  "title": "测归属与删除：两个用户、各两张片单",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.agent-order-of-thinking",
+  "title": "开工的次序：读合同列差异，每类缺陷一个红测试，逐个修",
+  "kind": "agent",
+  "leaves": [
+   "testing.test-first",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "movie-watchlists.agent-hand-expected",
+  "title": "缺陷测试的期望值自己手算，不抄起始代码的输出",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.partitioning"
+  ]
+ }
+]

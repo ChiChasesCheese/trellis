@@ -1,0 +1,935 @@
+[
+ {
+  "source": "hi-c-lld-bookmyshow-n09-indexes",
+  "title": "电影票预订：协调者的字典索引",
+  "statement": "协调者要支持搜索电影、按场次 id 订座、按确认号取消，构造时建了几个字典。",
+  "question": "订座和取消分别靠哪个字典做到一次查找？",
+  "point": "按键建索引换查找",
+  "options": [
+   "订座查场次 id 字典，取消查确认号字典",
+   "订座查场次 id 字典，取消查电影 id 字典",
+   "订座查场次 id 字典，取消仍遍历场次订单",
+   "订座和取消都先按电影 id 取场次列表"
+  ],
+  "correct": 0,
+  "why": "订座按场次 id 一次查到场次；取消按确认号查订单，再沿反向引用找场次，省去遍历。",
+  "topic": "lld::hi-c-lld-bookmyshow-n09-indexes"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n10-book-cancel",
+  "title": "订座流程：何时登记确认号索引",
+  "statement": "订座顺序是：造订单，交给场次校验并保存，登记确认号索引，返回。座位被占时场次抛异常。",
+  "question": "若把登记索引提前到交给场次之前，座位被占时会留下什么？",
+  "point": "先保存再登记索引",
+  "options": [
+   "索引里有这个订单，场次里却没有它",
+   "场次里有这个订单，索引里却没有它",
+   "两边都没有，不留任何痕迹"
+  ],
+  "correct": 0,
+  "why": "订单没保存，索引却已登记；之后取消这个确认号，场次里找不到订单。先让场次成功再登记。",
+  "topic": "lld::hi-c-lld-bookmyshow-n10-book-cancel"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n11-atomic-book",
+  "title": "订座的竞态：检查和保存",
+  "statement": "订座代码在锁外检查座位是否都可用，通过后才进入场次锁保存订单。线程 A、B 同时订 A5。",
+  "question": "最坏会怎样？",
+  "point": "检查与保存同一临界区",
+  "options": [
+   "两人的检查都通过，A5 先后被保存两次",
+   "后进锁的一方被拒绝，恰好一人成功",
+   "B 的订单覆盖 A 的订单，列表里只剩一条"
+  ],
+  "correct": 0,
+  "why": "检查和保存被切开，两人都在对方保存前检查通过；两步同在场次锁里，后进者才会检查失败。",
+  "topic": "lld::hi-c-lld-bookmyshow-n11-atomic-book"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n12-availability",
+  "title": "可用座位怎么算",
+  "statement": "场次用订单列表记录已订座位。设计里考虑过另存一个已订座位集合。",
+  "question": "另存集合的主要代价是什么？",
+  "point": "派生状态要同步",
+  "options": [
+   "多一份状态，每次订座和取消都要同步",
+   "可用性检查退化成遍历全部订单",
+   "构造集合要遍历固定布局的 546 个座位"
+  ],
+  "correct": 0,
+  "why": "集合让检查变 O(1)，但它和订单列表是两份必须同步的状态；推算则可变状态最少。",
+  "topic": "lld::hi-c-lld-bookmyshow-n12-availability"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n13-levels",
+  "title": "电影票预订：各级别的期望",
+  "statement": "同样用场次锁写出同步订座，面试官想区分中级和资深。",
+  "question": "资深比中级多做到哪一点？",
+  "point": "资深：权衡锁粒度",
+  "options": [
+   "不等提示讲清竞态，并比较场次锁与座位锁",
+   "多座位订单做到全有或全无，一笔失败全部不订",
+   "用字典索引路由，不再每次遍历所有影院",
+   "把检查与保存包进同一把锁里"
+  ],
+  "correct": 0,
+  "why": "资深不靠提示讲清竞态，并权衡场次锁（简单无死锁）与座位锁（吞吐高但要排序加锁）；其余是中级要求。",
+  "topic": "lld::hi-c-lld-bookmyshow-n13-levels"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n14-seat-locks",
+  "title": "每座一把锁：加锁顺序",
+  "statement": "每个座位一把锁，订单涉及多个座位时要依次加锁。",
+  "question": "为什么先把座位 id 排序再逐个加锁？",
+  "point": "统一加锁顺序防死锁",
+  "options": [
+   "所有线程按同一顺序拿锁，等待不会成环",
+   "排序后能一次原子地拿到全部座位锁",
+   "热门座位排在前面，先加锁吞吐更高",
+   "按 id 顺序保证先到的订单先成功"
+  ],
+  "correct": 0,
+  "why": "A 锁 A5 要 A6、B 锁 A6 要 A5 会互等；统一顺序后永远 A5 先于 A6，环不会形成。",
+  "topic": "lld::hi-c-lld-bookmyshow-n14-seat-locks"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n15-search-browse",
+  "title": "浏览：按电影过滤场次",
+  "statement": "两部不同的电影可能同名。影院要列出某部电影的未开场场次。",
+  "question": "按什么判断一个场次属于这部电影？",
+  "point": "按电影 id 比较",
+  "options": [
+   "场次所属电影的 id 与它相等",
+   "标题转成小写后与搜索词相等",
+   "标题与搜索词逐字完全相同",
+   "标题包含搜索词的电影即可"
+  ],
+  "correct": 0,
+  "why": "标题可能重复，按标题会把同名的另一部电影的场次混进来；id 唯一。",
+  "topic": "lld::hi-c-lld-bookmyshow-n15-search-browse"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n16-verification",
+  "title": "验证场景：部分失败",
+  "statement": "场次已订 A6。用户提交 A5, A6, A7，场次检查后抛出“座位不可用”。",
+  "question": "这时订单列表和索引应是什么状态？",
+  "point": "失败不留痕迹",
+  "options": [
+   "列表没新增订单，索引没登记，A5 仍空闲",
+   "列表没新增订单，但索引已登记确认号",
+   "A5 已订上，A6、A7 的订单失败",
+   "列表多了一条标记为失败的订单"
+  ],
+  "correct": 0,
+  "why": "先检查全部座位再修改，失败时什么都没保存；索引也只在场次成功后才登记。",
+  "topic": "lld::hi-c-lld-bookmyshow-n16-verification"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n17-ext-add-remove",
+  "title": "动态加场次：并发怎么处理",
+  "statement": "add_showtime 要同时改协调者的几个字典，它与订座可能并发执行。",
+  "question": "怎么处理并发？",
+  "point": "结构变更单独加锁",
+  "options": [
+   "给协调者的结构变更加写锁，场次锁照旧管订座",
+   "不加锁：新场次没有订单，写字典天然安全",
+   "让订座线程在场次锁里直接改协调者的字典"
+  ],
+  "correct": 0,
+  "why": "字典是共享可变结构，需要自己的锁；新场次没有订单，所以不与各场次的订座锁竞争。",
+  "topic": "lld::hi-c-lld-bookmyshow-n17-ext-add-remove"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n18-ext-remove",
+  "title": "删除有订单的场次",
+  "statement": "影院要取消放映，7 点场次已有顾客订了票。",
+  "question": "怎么删除这个场次？",
+  "point": "先处理订单再删场次",
+  "options": [
+   "先取消订单并通知顾客，再从各索引移除",
+   "直接从场次表删除，订单照旧保留",
+   "先删场次，再逐个通知订单持有者",
+   "只从影院的场次列表移除，其余索引不动"
+  ],
+  "correct": 0,
+  "why": "实体互相引用，先删场次会让订单指向空；先处理订单，再清场次表、电影到场次列表和影院列表。",
+  "topic": "lld::hi-c-lld-bookmyshow-n18-ext-remove"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n19-ext-holds",
+  "title": "占座放进并发模型",
+  "statement": "场次新增 hold_seats 与 confirm_hold，占座带过期时间；订座和取消已在场次锁内串行。",
+  "question": "占座和确认要怎么放进并发模型？",
+  "point": "占座与订座同锁",
+  "options": [
+   "也在同一把场次锁里，与订座、取消串行",
+   "占座另用一把占座锁，订座不受它影响",
+   "占座在锁外写占座表，确认时才加场次锁"
+  ],
+  "correct": 0,
+  "why": "占座与订座读写同一份座位状态，同锁才不会在占座和订座之间出现竞态；锁策略不必改。",
+  "topic": "lld::hi-c-lld-bookmyshow-n19-ext-holds"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x01-race-outcome",
+  "title": "预测：两笔重叠订单同时到达",
+  "statement": "爱丽丝订 A5, A6，鲍勃订 A6, A7，同时提交给同一个场次，场次用一把锁。",
+  "question": "最终会是什么结果？",
+  "point": "恰好一人成功",
+  "options": [
+   "恰好一人成功，另一人的座位一个也没订上",
+   "两人都成功，A6 出现在两张订单里",
+   "两人都失败，三个座位都空着",
+   "爱丽丝成功，鲍勃只订到 A7"
+  ],
+  "correct": 0,
+  "why": "失败只发生在对方已保存之后，所以不会都失败；整笔全有或全无，也不会订到一部分。",
+  "topic": "lld::hi-c-lld-bookmyshow-x01-race-outcome"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x02-shared-index",
+  "title": "场次锁之外的共享字典",
+  "statement": "订座成功后协调者把确认号写入一个字典，各场次的线程同时写它；场次锁只保护场次内部。",
+  "question": "这个字典怎么保护？",
+  "point": "共享结构要有自己的锁",
+  "options": [
+   "给索引单独一把短锁，登记放在 book 返回后",
+   "在场次锁里登记索引，让两把锁互相嵌套",
+   "靠解释器保证单次写字典是原子的，不加锁"
+  ],
+  "correct": 0,
+  "why": "字典跨场次共享，不在任何场次锁里；索引锁与场次锁嵌套会引出锁顺序问题。",
+  "topic": "lld::hi-c-lld-bookmyshow-x02-shared-index"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x03-double-cancel",
+  "title": "双击取消：同一订单取消两次",
+  "statement": "取消的实现是：查索引拿订单，场次删除订单，再从索引删除。用户双击取消，两个请求并发。",
+  "question": "怎么保证只有一个请求取消成功？",
+  "point": "pop 一步原子取走",
+  "options": [
+   "从索引 pop 确认号，一步取走订单",
+   "先用 in 检查确认号还在索引里，再取",
+   "给索引的查询和删除各加一次锁"
+  ],
+  "correct": 0,
+  "why": "“查”和“删”分开就是先检查后操作；pop 一步原子，取不到的线程得到“订单不存在”。",
+  "topic": "lld::hi-c-lld-bookmyshow-x03-double-cancel"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x04-duplicate-seats",
+  "title": "订座入参的边界",
+  "statement": "约定的座位格式是一个大写字母加不带前导零的数字（如 A5）。收到座位列表 [\"A5\", \"a5\", \"A05\"]。",
+  "question": "应该怎么处理？",
+  "point": "严格格式，不猜",
+  "options": [
+   "拒绝 a5 和 A05，按严格格式校验",
+   "转成大写并去掉前导零，合并成一个 A5",
+   "跳过 a5 和 A05，只订其余合法的座位"
+  ],
+  "correct": 0,
+  "why": "格式不对就拒绝，不去猜；校验不过整笔失败，也不能跳过非法座位只订其余的。",
+  "topic": "lld::hi-c-lld-bookmyshow-x04-duplicate-seats"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x05-hold-boundary",
+  "title": "占座过期的临界时刻",
+  "statement": "可用性判断写成“过期时刻 > 现在则座位被占”，确认处写成“现在 > 过期时刻则已过期”；确认只查占座存在且未过期。",
+  "question": "现在 == 过期时刻时，鲍勃订走 A5，爱丽丝再确认占座，结果？",
+  "point": "过期只定义一次",
+  "options": [
+   "两人都成功，A5 被订了两次",
+   "鲍勃订座失败，占座仍然有效",
+   "爱丽丝确认失败，占座算已过期",
+   "两人都被拒，A5 暂时无人能订"
+  ],
+  "correct": 0,
+  "why": "同一时刻两处对“过期”的判断不一致：座位已放开、占座仍有效；两处应共用 is_expired。",
+  "topic": "lld::hi-c-lld-bookmyshow-x05-hold-boundary"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x06-hold-timeline",
+  "title": "预测：占座时间线",
+  "statement": "爱丽丝第 0 分钟占住 A5，占座 5 分钟；没有后台清理。",
+  "question": "爱丽丝第 5 分 30 秒确认、鲍勃第 6 分订 A5，各是什么结果？",
+  "point": "过期在读取时判断",
+  "options": [
+   "确认失败，鲍勃订座成功",
+   "确认成功，鲍勃订座失败",
+   "确认失败，鲍勃订座失败，要等清理",
+   "确认成功，A5 被订了两次"
+  ],
+  "correct": 0,
+  "why": "过期靠读时判断，不靠后台清理：5 分钟之后占座不再挡人，也不能再确认。",
+  "topic": "lld::hi-c-lld-bookmyshow-x06-hold-timeline"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x07-lock-granularity",
+  "title": "场次锁换座位锁的时机",
+  "statement": "首映日一个场次几千人同时抢票，场次锁排队很长。",
+  "question": "决定要不要换成座位锁，合理的步骤是？",
+  "point": "先量，先缩短临界区",
+  "options": [
+   "测出锁是瓶颈后，先缩短临界区，仍不够再换",
+   "不测，直接换座位锁，热门座位就不再排队",
+   "测出锁是瓶颈后，不缩短临界区，直接换座位锁"
+  ],
+  "correct": 0,
+  "why": "座位锁要付出按序加锁、座位变类等代价，热门座位仍要排队；先量，再用已订集合、锁外校验缩短临界区。",
+  "topic": "lld::hi-c-lld-bookmyshow-x07-lock-granularity"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x08-identity",
+  "title": "取消时在列表里找订单",
+  "statement": "订单是 @dataclass（默认逐字段相等），场次用 list.remove(订单) 删除订单；订单和场次互相引用。",
+  "question": "默认的相等会带来什么隐患，怎么避免？",
+  "point": "订单用 eq=False",
+  "options": [
+   "逐字段比较可能无限递归或删错，设 eq=False",
+   "默认按身份比较，remove 找不到，要手写 __eq__",
+   "默认相等不影响 remove，只影响放进集合时的哈希"
+  ],
+  "correct": 0,
+  "why": "默认 __eq__ 比较所有字段，互相引用时会 RecursionError，字段相同还会删错；eq=False 退回按身份比较。",
+  "topic": "lld::hi-c-lld-bookmyshow-x08-identity"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x09-add-showtime",
+  "title": "新增场次的索引遗漏",
+  "statement": "协调者有影院场次列表、场次 id→场次、电影 id→场次列表三份索引；add_showtime 只更新了前两份。",
+  "question": "会出现什么现象？",
+  "point": "每个入口靠自己的索引",
+  "options": [
+   "能按 id 订座、浏览页可见，但按片名搜不到",
+   "按 id 订座时找不到这个场次",
+   "影院浏览页看不到这个场次",
+   "add_showtime 抛 KeyError，场次没加进去"
+  ],
+  "correct": 0,
+  "why": "每个入口各靠自己的索引：漏掉的索引只影响对应入口，不同入口行为不一致，难排查。",
+  "topic": "lld::hi-c-lld-bookmyshow-x09-add-showtime"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x10-search-semantics",
+  "title": "搜索：空查询的约定",
+  "statement": "电影搜索接口要约定边界输入的行为。",
+  "question": "搜索空字符串应返回什么？",
+  "point": "空串返回空列表",
+  "options": [
+   "空列表，避免空查询匹配整个目录",
+   "所有电影，因为空串是任何标题的子串",
+   "所有未开场电影的场次",
+   "抛异常，要求调用方不得传空串"
+  ],
+  "correct": 0,
+  "why": "空查询若匹配一切，会泄漏整个目录并造成大结果；约定返回空列表。",
+  "topic": "lld::hi-c-lld-bookmyshow-x10-search-semantics"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-x11-test-list",
+  "title": "并发订座测试断言什么",
+  "statement": "测试清单里有一条并发订座：多个线程同时抢同一批座位。",
+  "question": "这条测试最终断言什么？",
+  "point": "恰好一个成功并核对座位数",
+  "options": [
+   "恰好一个成功，已订座位数等于成功订单的座位数",
+   "至少一个成功，其余线程抛出异常",
+   "恰好一个成功，失败的线程订到了没冲突的座位"
+  ],
+  "correct": 0,
+  "why": "不仅要恰好一个成功，还要核对状态：已订座位数等于成功订单座位数，才能发现丢失或多订。",
+  "topic": "lld::hi-c-lld-bookmyshow-x11-test-list"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-b03-py-idempotency",
+  "title": "重试会不会订两次",
+  "statement": "Sys.book(key, seats) 在锁内先查幂等键再检查座位。依次调用 book(k1, A5)、再调用一次同样的、再调用 book(k2, A5)。",
+  "question": "三次调用各返回什么？",
+  "point": "幂等键让重试无害",
+  "options": [
+   "确认号 X；同一个 X；抛 ValueError",
+   "确认号 X；抛 ValueError；抛 ValueError",
+   "确认号 X；新的确认号；抛 ValueError",
+   "确认号 X；同一个 X；又一个新确认号"
+  ],
+  "correct": 0,
+  "why": "重试命中幂等键就返回已有确认号，不再占座；k2 是新请求，A5 已被占所以失败。",
+  "topic": "lld::hi-c-lld-bookmyshow-b03-py-idempotency"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-b04-db-arbiter",
+  "title": "多台服务器时谁来仲裁",
+  "statement": "服务部署成多个实例，每个实例有自己的场次锁，两个实例同时收到订 A5 的请求。",
+  "question": "生产里靠什么保证只有一个成功？",
+  "point": "数据库唯一约束仲裁",
+  "options": [
+   "数据库对场次 id 加座位 id 的唯一约束",
+   "每个实例各自的场次锁已经能保证只有一个成功",
+   "每个实例都把场次锁细化成座位锁来互斥",
+   "两个实例各先查座位是否空闲，再去插入订单"
+  ],
+  "correct": 0,
+  "why": "进程内的锁只管本进程；唯一约束由共享存储仲裁，冲突的插入失败。",
+  "topic": "lld::hi-c-lld-bookmyshow-b04-db-arbiter"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-b01-py-immutable-lock",
+  "title": "订单为什么不用防御性拷贝",
+  "statement": "订单是 frozen dataclass，seats 是 tuple。场次的订座逻辑另有私有锁保护。",
+  "question": "订单为什么不需要防御性拷贝？",
+  "point": "不可变就可共享",
+  "options": [
+   "持有者改不了它，构造和读取都无需复制",
+   "订单只能在场次锁内读取，外部碰不到",
+   "frozen 让订单访问自动加锁，线程共享安全",
+   "订单不可变，所以场次的锁也可以省掉"
+  ],
+  "correct": 0,
+  "why": "frozen 禁止改字段，tuple 无法原地修改，可放心共享；订座的检查与登记仍要锁。",
+  "topic": "lld::hi-c-lld-bookmyshow-b01-py-immutable-lock"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-b02-py-bitmask",
+  "title": "位图表示 546 个座位",
+  "statement": "MShow 用整数位图，A5、A6、A7 分别是第 5、6、7 位。依次：book A5 A6；book A6 A7 抛 taken；cancel 第一笔返回的掩码。",
+  "question": "最后 m.booked 是多少？",
+  "point": "失败不改位图",
+  "options": [
+   "0，全部位被清空",
+   "96，取消没有清掉位",
+   "128，失败的订座留下了 A7",
+   "224，失败留下 A7 且取消没清位"
+  ],
+  "correct": 0,
+  "why": "第二笔在修改前检查，失败不留痕迹；cancel 用 &= ~want 清掉第一笔的位，剩 0。",
+  "topic": "lld::hi-c-lld-bookmyshow-b02-py-bitmask"
+ },
+ {
+  "source": "hi-c-lld-elevator-n01-whole-answer",
+  "title": "电梯：谁判断路过时停不停",
+  "statement": "3 部电梯、10 层。电梯上行，集合里有一个 6 层的下行呼叫，还有一个更高层的目的层。",
+  "question": "电梯路过 6 层时，由谁来判断停不停？",
+  "point": "电梯自己决定怎么走",
+  "options": [
+   "Elevator 在自己的 step() 里按类型判断",
+   "Controller 每拍查各电梯位置，通知它停",
+   "Controller 派发时就算好每部电梯何时停",
+   "请求对象自己判断电梯该不该停"
+  ],
+  "correct": 0,
+  "why": "Elevator 管自己怎么走，路过时才看类型；Controller 只收呼叫、选电梯、推进时间。",
+  "topic": "lld::hi-c-lld-elevator-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-elevator-n02-clarify",
+  "title": "澄清电梯需求的答案影响设计",
+  "statement": "澄清时确认：楼层呼叫带上或下的方向，轿厢里的目的层不带方向。",
+  "question": "这个答案直接决定设计里的什么？",
+  "point": "两类停靠需要类型",
+  "options": [
+   "请求要带类型，区分上行呼叫、下行呼叫、目的层",
+   "控制器要保留一个未分配呼叫的待处理队列",
+   "电梯的方向要有 IDLE 这个第三态",
+   "step() 的调用要加锁保护"
+  ],
+  "correct": 0,
+  "why": "同一层的上行呼叫、下行呼叫、目的层处理不同，电梯路过时要靠类型判断停不停。",
+  "topic": "lld::hi-c-lld-elevator-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-elevator-n03-final-reqs",
+  "title": "电梯的最终需求与范围外",
+  "statement": "白板需求：3 部电梯服务 0–9 层，轿厢可按多个目的层，用 step() 推进模拟。",
+  "question": "下面哪一项应明确列为范围外？",
+  "point": "开关门不做",
+  "options": [
+   "开关门的细节",
+   "非法楼层返回 false",
+   "请求当前层视为空操作",
+   "停靠分呼叫与目的层两类"
+  ],
+  "correct": 0,
+  "why": "载重、开关门、紧急停止、动态改楼层数、界面都明确不做；非法楼层、当前层空操作是要实现的边界。",
+  "topic": "lld::hi-c-lld-elevator-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-elevator-n04-entities",
+  "title": "电梯系统：哪个名词不建类",
+  "statement": "3 部电梯、10 层楼的电梯系统，候选名词有楼层、电梯、控制器。",
+  "question": "哪一个不该建成类？",
+  "point": "无状态无规则不建类",
+  "options": [
+   "楼层（0 到 9 层中的某一层）",
+   "电梯（3 部，各自上下运行）",
+   "控制器（接收呼叫、指派电梯）"
+  ],
+  "correct": 0,
+  "why": "名词有状态或要守规则才建类：电梯有当前层、方向和待停楼层，控制器持有电梯并推进每一拍；楼层只是一个整数编号。",
+  "topic": "lld::hi-c-lld-elevator-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-elevator-n05-controller",
+  "title": "控制器呼叫入口的参数类型",
+  "statement": "request_elevator(floor, ?) 是控制器接收楼层呼叫的入口。",
+  "question": "第二个参数该怎么设计？",
+  "point": "用类型杜绝非法值",
+  "options": [
+   "用只有上行、下行呼叫两个值的类型",
+   "收 Direction，用运行时检查拒绝 IDLE",
+   "不要第二个参数，方向由电梯位置推出"
+  ],
+  "correct": 0,
+  "why": "楼层呼叫永远不是 IDLE，收 Direction 会放进非法值；专门的类型在类型层面杜绝，缺方向则分不清上下行。",
+  "topic": "lld::hi-c-lld-elevator-n05-controller"
+ },
+ {
+  "source": "hi-c-lld-elevator-n06-request-type",
+  "title": "待停集合存什么",
+  "statement": "电梯在 5 层上行，集合里已有 7、8 层。现在 7 层有人按下行，集合只存楼层号。",
+  "question": "会发生什么？",
+  "point": "相等性要含类型",
+  "options": [
+   "上行到 7 层停下，想下行的人被带去 8 层",
+   "上行经过 7 层不停，返程再来接那位乘客",
+   "集合不接受重复的 7，这个请求被直接拒绝",
+   "电梯马上在 7 层换向，下行去接那位乘客"
+  ],
+  "correct": 0,
+  "why": "纯楼层号分不清上行和下行呼叫；Request(floor, kind) 让 (7,上)、(7,下)、(7,目的) 是三个不同元素。",
+  "topic": "lld::hi-c-lld-elevator-n06-request-type"
+ },
+ {
+  "source": "hi-c-lld-elevator-n07-elevator-state",
+  "title": "方向为什么要有 IDLE",
+  "statement": "电梯的方向用枚举表示。",
+  "question": "方向只有上、下两个值会有什么问题？",
+  "point": "显式的不动状态",
+  "options": [
+   "没请求时无法表示不动，电梯会一直漂移",
+   "电梯无法区分上行呼叫和下行呼叫两种请求",
+   "电梯到达顶层的时候无法再换向往下走",
+   "控制器无法在同一时间派发多部电梯去接人"
+  ],
+  "correct": 0,
+  "why": "没请求时需要显式的不动状态，否则空闲电梯会落入移动逻辑；区分呼叫类型靠 Request，不靠方向。",
+  "topic": "lld::hi-c-lld-elevator-n07-elevator-state"
+ },
+ {
+  "source": "hi-c-lld-elevator-n08-request-entry",
+  "title": "呼叫入口里何时构造请求",
+  "statement": "request_elevator 的步骤是：校验、构造 Request、选电梯、交给它。",
+  "question": "Request 对象应在什么时候构造？",
+  "point": "入口处构造已验证对象",
+  "options": [
+   "校验通过后立刻在入口构造，之后传已验证对象",
+   "选好电梯后，由电梯在 add_request 里构造",
+   "每个用到它的方法各自构造并重新校验",
+   "等 step() 取出请求时再构造"
+  ],
+  "correct": 0,
+  "why": "入口构造后整个系统传的都是已验证的对象，深处不必重复检查。",
+  "topic": "lld::hi-c-lld-elevator-n08-request-entry"
+ },
+ {
+  "source": "hi-c-lld-elevator-n09-dispatch",
+  "title": "最简派发策略的缺陷",
+  "statement": "最简单的派发策略：取离呼叫楼层最近的电梯，不看方向。",
+  "question": "它的主要缺陷是什么？",
+  "point": "最近不等于顺路",
+  "options": [
+   "最近的电梯可能朝反方向，折返才来，等很久",
+   "会把乘客错载到朝反方向行驶的电梯上去",
+   "方向一致的电梯可能到半路就折返",
+   "距离相同时无法确定派哪一部，结果不可复现"
+  ],
+  "correct": 0,
+  "why": "有了带类型的请求电梯不会错载，但最近的那部若在反方向，要路过、折返才到，等待很长。",
+  "topic": "lld::hi-c-lld-elevator-n09-dispatch"
+ },
+ {
+  "source": "hi-c-lld-elevator-n10-movement",
+  "title": "三种运动算法的行程",
+  "statement": "电梯在 5 层，待停 8、3、7 层（按到达顺序）。最近优先同距取低层，SCAN 先往上走。",
+  "question": "FIFO、最近优先、SCAN 各走多少层？",
+  "point": "SCAN 不是最短",
+  "options": [
+   "FIFO 12，最近优先 7，SCAN 8",
+   "FIFO 12，最近优先 8，SCAN 7",
+   "FIFO 12，最近优先 8，SCAN 8"
+  ],
+  "correct": 0,
+  "why": "FIFO 5→8→3→7 共 12；最近优先 5→3→7→8 共 7；SCAN 5→7→8→3 共 8，不最短，但换向少、等待有上界。",
+  "topic": "lld::hi-c-lld-elevator-n10-movement"
+ },
+ {
+  "source": "hi-c-lld-elevator-n11-step",
+  "title": "step 里先判停靠还是先换向",
+  "statement": "step() 依次处理：无请求置 IDLE；IDLE 选方向；本层该停就移除；前方没请求换向；否则走一层。",
+  "question": "为什么“本层该停”排在“前方没请求就换向”之前？",
+  "point": "停靠可能清空请求",
+  "options": [
+   "停靠可能清空请求，清空后应变 IDLE 而非换向",
+   "换向之后才能知道本层该停哪一种呼叫的请求",
+   "两者顺序其实可以互换，这样排只是代码更整洁"
+  ],
+  "correct": 0,
+  "why": "命中并移除后若集合已空，应变 IDLE 并本拍返回；先换向会把刚清空的状态改回上或下。",
+  "topic": "lld::hi-c-lld-elevator-n11-step"
+ },
+ {
+  "source": "hi-c-lld-elevator-n12-stop-vs-travel",
+  "title": "边界处的特判",
+  "statement": "有人在实现里写了 if 层 == 9: 方向 = 下，想保证上行的电梯不冲出楼层。",
+  "question": "这个特判会带来什么 bug？",
+  "point": "边界由前进条件推出",
+  "options": [
+   "9 层本身还有要停的请求时，被强制换向而漏停",
+   "没有 bug，只是和前进条件重复的多余保险",
+   "换向后下一拍又被改回上行，在 9 层原地抖动"
+  ],
+  "correct": 0,
+  "why": "“前方没请求自然换向”已能保证不越界；硬编码会在 9 层仍有请求时抢先换向，漏掉它。",
+  "topic": "lld::hi-c-lld-elevator-n12-stop-vs-travel"
+ },
+ {
+  "source": "hi-c-lld-elevator-n13-add-and-step",
+  "title": "add_request 的检查",
+  "statement": "电梯在 4 层，楼层范围 0–9。依次调用 add_request：(4, 目的) 和 (12, 目的)。",
+  "question": "两次调用各返回什么，集合里有什么？",
+  "point": "越界 false，当前层忽略",
+  "options": [
+   "第一次 true 但不入集合，第二次 false",
+   "第一次 true 并入集合，第二次 false",
+   "两次都返回 false，集合里都没有请求",
+   "第一次入集合，第二次夹成 9 层再入集合"
+  ],
+  "correct": 0,
+  "why": "越界返回 false；就在当前层返回 true 并忽略（已经到了，门不在范围内）；其余才入集合。",
+  "topic": "lld::hi-c-lld-elevator-n13-add-and-step"
+ },
+ {
+  "source": "hi-c-lld-elevator-n14-levels",
+  "title": "电梯题：资深比中级多什么",
+  "statement": "面试官在比较电梯设计题上资深与中级的表现。",
+  "question": "资深比中级多做到什么？",
+  "point": "资深：主动问与讲局限",
+  "options": [
+   "先问模拟还是硬件，边界与同拍换向不等提示",
+   "指出“最近电梯”的缺陷，并给出改进的方案",
+   "少量提示之后就写对“同向扫到头再换向”",
+   "控制器管协调，电梯管好自己的运动与停靠"
+  ],
+  "correct": 0,
+  "why": "后三项是中级的要求；资深还会先问模拟还是硬件，边界与同拍换向不等提示。",
+  "topic": "lld::hi-c-lld-elevator-n14-levels"
+ },
+ {
+  "source": "hi-c-lld-elevator-n15-no-interface",
+  "title": "要不要抽共同接口",
+  "statement": "控制器有 request_elevator，电梯有 add_request，两者都在“加请求”。",
+  "question": "要不要抽出共同接口？",
+  "point": "可互换才抽接口",
+  "options": [
+   "不抽：一个协调多部电梯，一个只改一部",
+   "抽：两者参数相似，抽象之后重复更少",
+   "抽：以后控制器和电梯可以多态地互换"
+  ],
+  "correct": 0,
+  "why": "接口的价值是多个实现可互换；控制器不是一种电梯。有真正的变化点（如派发策略）才抽。",
+  "topic": "lld::hi-c-lld-elevator-n15-no-interface"
+ },
+ {
+  "source": "hi-c-lld-elevator-n16-verification",
+  "title": "逐拍验证：IDLE 之后再来呼叫",
+  "statement": "电梯在 3 层上行，请求 (5, 上行呼叫)、(7, 目的)。走到 7 层命中目的层，集合变空成 IDLE；此时 2 层有人按下行。",
+  "question": "这个呼叫来了之后，电梯接下来怎么走？",
+  "point": "IDLE 选最近请求定方向",
+  "options": [
+   "选最近请求 2 层，定方向为下行，下行去接",
+   "保持 IDLE 不动，要等有目的层请求才会出发",
+   "沿用原来的上行方向，空车继续往上行驶"
+  ],
+  "correct": 0,
+  "why": "IDLE 时有请求就选最近的定方向再出发；收到请求前电梯不动。",
+  "topic": "lld::hi-c-lld-elevator-n16-verification"
+ },
+ {
+  "source": "hi-c-lld-elevator-n17-ext-express",
+  "title": "加一部快速电梯",
+  "statement": "要加一部只停 0、5、9 层的快速电梯。",
+  "question": "怎么改？",
+  "point": "限制放在电梯上",
+  "options": [
+   "Elevator 加 is_express 和允许楼层集合",
+   "Request 加优先级字段，并换成优先队列来排序请求",
+   "Request 加允许的电梯列表，由请求来选择哪部电梯接"
+  ],
+  "correct": 0,
+  "why": "优先队列会破坏沿一个方向扫的行为；由电梯自己的 add_request 拒收集合外楼层，Request 不用改。",
+  "topic": "lld::hi-c-lld-elevator-n17-ext-express"
+ },
+ {
+  "source": "hi-c-lld-elevator-n18-ext-cancel",
+  "title": "取消楼层请求",
+  "statement": "有人按错了楼层，要支持取消楼层请求；所有请求都经 add_request 进入电梯。",
+  "question": "怎么改？",
+  "point": "加对称的逆操作",
+  "options": [
+   "加对称的 remove_request，step() 不改",
+   "step() 每拍开头先检查有哪些请求已被取消，再决定走向",
+   "取消的请求只记在控制器里，电梯到站时再去向它查询"
+  ],
+  "correct": 0,
+  "why": "状态变化已收敛在 add_request，加逆操作即可；电梯到达前取消会被跳过，停过之后取消什么也不发生。",
+  "topic": "lld::hi-c-lld-elevator-n18-ext-cancel"
+ },
+ {
+  "source": "hi-c-lld-elevator-n19-ext-concurrency",
+  "title": "多个呼叫同时到达",
+  "statement": "多个线程同时调用 request_elevator，两个呼叫都选中了同一部“空闲”电梯。",
+  "question": "怎么修这个问题？",
+  "point": "选与加要原子",
+  "options": [
+   "把“选电梯”和“加请求”放进同一个原子操作",
+   "只给 add_request 加锁，选电梯不加锁",
+   "选完电梯后再检查一次它是否空闲，不加锁",
+   "只给 step() 加锁，呼叫线程不加锁"
+  ],
+  "correct": 0,
+  "why": "选和加分开就是先检查后操作；要么 request_elevator 与 step() 共用一把锁，要么入队列、每拍清空。",
+  "topic": "lld::hi-c-lld-elevator-n19-ext-concurrency"
+ },
+ {
+  "source": "hi-c-lld-elevator-x01-trace-reverse",
+  "title": "手算：空闲电梯遇到异向呼叫",
+  "statement": "电梯在 2 层 IDLE，集合有 (4, 目的) 和 (1, 上行呼叫)。第 0 拍选最近的 1 层定方向下行，走到 1 层。",
+  "question": "第 1 拍电梯在 1 层，会怎样？",
+  "point": "停靠看类型",
+  "options": [
+   "不停靠；前方没请求，换向上行，本拍不动",
+   "停靠接人，移除 (1, 上行呼叫)，本拍不动",
+   "不停靠，继续下行到 0 层再换向",
+   "不停靠，换向并在同一拍上行到 2 层"
+  ],
+  "correct": 0,
+  "why": "下行只停下行呼叫和目的层；1 层以下无请求才换向，一拍只做一件事，所以这拍不动。",
+  "topic": "lld::hi-c-lld-elevator-x01-trace-reverse"
+ },
+ {
+  "source": "hi-c-lld-elevator-x02-bug-no-return",
+  "title": "找 bug：停靠后忘了返回",
+  "statement": "step() 里，本层命中请求并移除后，代码没有 return，继续往下执行换向和移动。",
+  "question": "会出现什么现象？",
+  "point": "停靠这拍不移动",
+  "options": [
+   "到站和离站在同一拍，看不到停靠那一拍",
+   "电梯在该层多停了一拍，请求被处理两次",
+   "电梯停住以后不再移动，直到来下一个呼叫",
+   "移除了的请求会在这一拍被重新加回集合"
+  ],
+  "correct": 0,
+  "why": "停靠这一拍不该移动也不该换向；漏掉返回会边停边走，清空后刚设的 IDLE 还会被改回上或下。",
+  "topic": "lld::hi-c-lld-elevator-x02-bug-no-return"
+ },
+ {
+  "source": "hi-c-lld-elevator-x03-bug-boundary",
+  "title": "为什么电梯不会冲出 0–9 层",
+  "statement": "面试官问：代码里没有写 if 层 == 9，怎么保证电梯不会冲到 10 层？",
+  "question": "用什么论证？",
+  "point": "边界由不变量推出",
+  "options": [
+   "入口拒收越界楼层，上行只在有更高请求时才前进",
+   "请求的楼层都不超过 9，位置自然不超过 9",
+   "位置一旦超过 9，就由控制器把电梯拉回 9 层"
+  ],
+  "correct": 0,
+  "why": "集合里只有合法楼层，上行条件在 9 层为假，于是换向；这是推出来的，不是靠特判。",
+  "topic": "lld::hi-c-lld-elevator-x03-bug-boundary"
+ },
+ {
+  "source": "hi-c-lld-elevator-x04-bug-set-order",
+  "title": "找 bug：从集合里随手取一个请求",
+  "statement": "IDLE 电梯要决定方向，实现取请求集合里的第一个元素，朝它走；测试有时过有时不过。",
+  "question": "怎么改成确定的行为？",
+  "point": "无序容器要带排序键",
+  "options": [
+   "按 (距离, 楼层) 取最小，平局取低层",
+   "固定 PYTHONHASHSEED，让集合顺序稳定",
+   "改用 pop() 取一个，再朝它走"
+  ],
+  "correct": 0,
+  "why": "集合无序，第一个取决于哈希；模拟要求相同输入得到相同输出，从无序容器取元素要带显式排序键。",
+  "topic": "lld::hi-c-lld-elevator-x04-bug-set-order"
+ },
+ {
+  "source": "hi-c-lld-elevator-x05-immediate-vs-queue",
+  "title": "立即派发的问题",
+  "statement": "早高峰 3 部电梯都在满载上行，一个下行呼叫被立刻绑给了最近的一部；很快另一部就空了。",
+  "question": "这暴露了立即派发的什么问题？",
+  "point": "一次性决策不重选",
+  "options": [
+   "决策一次做完，之后情况变了也不重选",
+   "没做方向感知，应换成第二档派发",
+   "请求没带类型，电梯无法判断该不该停"
+  ],
+  "correct": 0,
+  "why": "排队模型保留未分配呼叫，每拍或电梯空闲时再挑；代价是控制器多了状态和防长期无人接的规则。",
+  "topic": "lld::hi-c-lld-elevator-x05-immediate-vs-queue"
+ },
+ {
+  "source": "hi-c-lld-elevator-x06-dispatch-pick",
+  "title": "选一部：两档派发的例子",
+  "statement": "A 在 3 层上行，只有 (4, 目的)；B 在 8 层 IDLE；C 在 9 层 IDLE。7 层有人按上行。",
+  "question": "“方向感知”和“承诺检查”各派哪一部？",
+  "point": "承诺要越过目标层",
+  "options": [
+   "方向感知派 A，承诺检查派 B",
+   "方向感知派 A，承诺检查也派 A",
+   "方向感知派 B，承诺检查也派 B",
+   "方向感知派 A，承诺检查派 C"
+  ],
+  "correct": 0,
+  "why": "A 同向且在 7 层之下，方向感知选它；但它的停靠只到 4 层，不算承诺，落到空闲档取最近的 B。",
+  "topic": "lld::hi-c-lld-elevator-x06-dispatch-pick"
+ },
+ {
+  "source": "hi-c-lld-elevator-x07-score-vs-tier",
+  "title": "罚分式调度与分层优先级",
+  "statement": "有人把派发写成：距离，加方向不符罚 5 分，加非空闲罚 3 分，取最低分。",
+  "question": "资深面试官为什么更喜欢分层优先级？",
+  "point": "每档说得清可单测",
+  "options": [
+   "权重没有依据，改一个别处行为悄悄变",
+   "即使权重有数据校准，成本函数也不该用",
+   "分层派发保证每位乘客等得更短"
+  ],
+  "correct": 0,
+  "why": "分层每档是个说得清、可单测的条件；成本函数权重有依据、有数据校准时仍可用，凭空拍定则站不住。",
+  "topic": "lld::hi-c-lld-elevator-x07-score-vs-tier"
+ },
+ {
+  "source": "hi-c-lld-elevator-x08-starvation",
+  "title": "SCAN 的等待上界",
+  "statement": "如果改成“永远去最近的待停层”，低层不断有新请求时，9 层的乘客可能一直等不到。",
+  "question": "SCAN 既让等待有上界，又不让电梯来回折返，靠的是什么？",
+  "point": "扫到头才换向",
+  "options": [
+   "同向走到前方没请求才换向，至多等一往返",
+   "每个请求按到达的先后顺序依次得到服务",
+   "电梯每走一步就重新选择最近的待停层"
+  ],
+  "correct": 0,
+  "why": "最近优先会被低层新请求压住远层；先进先出有界却来回折返；SCAN 扫完一个方向才换向。",
+  "topic": "lld::hi-c-lld-elevator-x08-starvation"
+ },
+ {
+  "source": "hi-c-lld-elevator-x09-same-floor",
+  "title": "“当前层空操作”的漏洞",
+  "statement": "电梯刚停在 5 层的那一拍，有人在 5 层按了同向呼叫。规则是“请求当前所在层视为空操作”。",
+  "question": "这个规则在这里的缺陷是什么？",
+  "point": "有意的简化",
+  "options": [
+   "请求被当作已服务丢弃，乘客可能错过这趟",
+   "请求被加入集合，电梯下一拍又停一次",
+   "add_request 返回 false，调用方报非法楼层",
+   "电梯立即换向回到 5 层，再次停靠"
+  ],
+  "correct": 0,
+  "why": "门不在范围内，所以把本层请求当已服务；有门后要区分“已停且门开着”和“只是位置相同”。",
+  "topic": "lld::hi-c-lld-elevator-x09-same-floor"
+ },
+ {
+  "source": "hi-c-lld-elevator-x10-test-list",
+  "title": "SCAN 电梯的性质测试",
+  "statement": "给 SCAN 电梯写性质测试：随机生成请求序列，跑完后做断言。",
+  "question": "该断言什么？",
+  "point": "不饿死、不越界",
+  "options": [
+   "每个请求最终被服务，位置始终在 0–9",
+   "总行程不超过最近优先算法的总行程",
+   "电梯总是先去服务离它最近的那个请求",
+   "等待时间最久的请求总是最先被服务"
+  ],
+  "correct": 0,
+  "why": "不饿死和不越界对任何序列都成立；SCAN 总行程可比最近优先多（例中 8 对 7），也不是最近或先来先服务。",
+  "topic": "lld::hi-c-lld-elevator-x10-test-list"
+ },
+ {
+  "source": "hi-c-lld-elevator-b01-py-set-order",
+  "title": "集合迭代顺序为何每次不同",
+  "statement": "集合里是 frozen dataclass Req(3,UP)、(3,DOWN)、(3,DEST)，kind 是 Enum。next(iter(reqs)) 每次运行取到的可能不同。",
+  "question": "原因和确定的写法是什么？",
+  "point": "哈希随进程变",
+  "options": [
+   "哈希随进程变，用 min 加完整排序键",
+   "集合按插入顺序，线程调度造成了差异",
+   "哈希随进程变，用 PYTHONHASHSEED 固定"
+  ],
+  "correct": 0,
+  "why": "字符串哈希每个进程用随机盐，枚举按名字哈希，集合顺序随之变；PYTHONHASHSEED 只用于复现，设计靠 min/sorted。",
+  "topic": "lld::hi-c-lld-elevator-b01-py-set-order"
+ },
+ {
+  "source": "hi-c-lld-elevator-b02-py-bisect",
+  "title": "有序列表与二分找下一站",
+  "statement": "Stops add 8、3、7、3，得 [3, 7, 8]。next_above 用 bisect_right；next_below 用 bisect_left 取前一个，无前一个时返回 None。",
+  "question": "next_above(8)、next_below(3)、next_above(5) 各返回什么？（无 表示 None）",
+  "point": "严格大于与边界保护",
+  "options": [
+   "无、无、7",
+   "8、无、7",
+   "无、3、7",
+   "8、3、7"
+  ],
+  "correct": 0,
+  "why": "8 之上没有更大的、3 之下没有更小的，都返回 None（该换向）；5 之上最近的是 7。",
+  "topic": "lld::hi-c-lld-elevator-b02-py-bisect"
+ },
+ {
+  "source": "hi-c-lld-elevator-b03-py-inbox",
+  "title": "收件箱队列让 step 独占状态",
+  "statement": "add 把请求放进 SimpleQueue；step 开头才把队列倒进 requests 集合，只有 step 所在线程碰这个集合。",
+  "question": "某线程的 add 返回后，请求何时能出现在 requests 里？",
+  "point": "单写者，最多晚一拍",
+  "options": [
+   "下一次 step 开头倒空队列时，晚一拍",
+   "add 返回时就已经在 requests 里了，step 无需再倒",
+   "等 add 所在的线程 join 之后才会出现在其中"
+  ],
+  "correct": 0,
+  "why": "requests 只被 step 的线程碰，无锁也没有竞态；代价是新请求要等下一拍才被看见。",
+  "topic": "lld::hi-c-lld-elevator-b03-py-inbox"
+ },
+ {
+  "source": "hi-c-lld-elevator-b04-scan-look",
+  "title": "“你这个其实不是 SCAN”",
+  "statement": "面试官说：你写的“前方没请求就换向”其实不是 SCAN。",
+  "question": "他指的是什么？",
+  "point": "本题是 LOOK",
+  "options": [
+   "磁盘 SCAN 扫到最边缘才换向，这里是 LOOK",
+   "SCAN 只服务一个方向，到头空车回到起点",
+   "SCAN 要乘客先输入目的层再分配电梯",
+   "SCAN 按请求到达的顺序依次服务"
+  ],
+  "correct": 0,
+  "why": "到头空车返回是 C-SCAN；先输目的层是目的层派梯；先来先服务是 FIFO；本题的做法是 LOOK。",
+  "topic": "lld::hi-c-lld-elevator-b04-scan-look"
+ },
+ {
+  "source": "hi-qb-elevator-design",
+  "title": "单部电梯：调度策略选择",
+  "statement": "单部电梯的调度既要行程短，又不能让边缘楼层的请求一直等。",
+  "question": "下面四种里选哪一种？",
+  "point": "LOOK：行程短且无饥饿",
+  "options": [
+   "LOOK：走到该方向最远的请求就掉头",
+   "SCAN：一直扫到最边缘的端点才掉头",
+   "SSTF：总是先去离电梯最近的那个请求",
+   "FCFS：严格按照请求到达的先后顺序去"
+  ],
+  "correct": 0,
+  "why": "SCAN 空跑到端点，SSTF 让边缘楼层饥饿，FCFS 来回折腾；LOOK 掉头后扫过所有请求，无饥饿。",
+  "topic": "lld::hi-qb-elevator-design"
+ }
+]

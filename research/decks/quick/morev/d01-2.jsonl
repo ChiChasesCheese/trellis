@@ -1,0 +1,20 @@
+{"kp": "contention.admission-control-queue", "verdict": "ok"}
+{"kp": "gfmock.entities-state", "verdict": "fix", "more": "重试身份另用客户端生成的 checkout_attempt_id（唯一约束），与 donation_id 分工不同。", "note": "old line could read as if the retry id replaces donation_id as idempotency key; clarify the two roles"}
+{"kp": "gfmock.status-polling", "verdict": "fix", "more": "最坏一笔轮询 15 次；每秒 150 笔时上限约 2,250 次主键读/秒，实际远低，因多数一次就是终态。", "note": "old line repeated the card's 30 s cap from why; replaced with the polling-load number from the source"}
+{"kp": "rt.sse", "verdict": "ok"}
+{"kp": "rt.hop2-choice", "verdict": "ok"}
+{"kp": "once.absolute-write", "verdict": "ok"}
+{"kp": "net.circuit-breaker", "verdict": "ok"}
+{"kp": "contention.hot-key-sharded-counter", "verdict": "ok"}
+{"kp": "reads.read-bottleneck", "verdict": "ok"}
+{"kp": "redis.cluster-slots", "verdict": "ok"}
+{"kp": "rank.approx-vs-exact", "verdict": "ok"}
+{"kp": "rank.derived-index", "verdict": "ok"}
+{"kp": "ms.outbox", "verdict": "ok"}
+{"kp": "shard.key-criteria", "verdict": "ok"}
+{"kp": "once.applied-record", "verdict": "ok"}
+{"kp": "redis.tx-lua-pipeline", "verdict": "ok"}
+{"kp": "scope.unit-chain", "verdict": "ok"}
+{"kp": "lt.why-async", "verdict": "ok"}
+{"kp": "lt.decouple-flow", "verdict": "ok"}
+{"kp": "api.pagination", "verdict": "ok"}

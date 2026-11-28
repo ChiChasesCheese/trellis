@@ -1,0 +1,948 @@
+[
+ {
+  "source": "msd-data-splits-leakage-time-split",
+  "title": "按时间切分时训练期与验证期的交界",
+  "statement": "6 周日志，样本的标签（训练时的正确答案）是“曝光后 24 小时内看过一半”。第 1–4 周训练，第 5 周验证（检验效果）。",
+  "question": "交界处怎么处理，训练才碰不到验证期的信息？",
+  "point": "切分处留标签窗口",
+  "options": [
+   "中间空出至少 24 小时，等标签定下来",
+   "紧挨着切，第 4 周最后一天的曝光也拿去训练",
+   "交界当天的样本训练和验证各放一份",
+   "两段样本随机打散，各取一半"
+  ],
+  "correct": 0,
+  "why": "第 4 周末曝光的标签要到第 5 周初才定，观看行为与验证样本重叠；空隙至少一个标签窗口。",
+  "topic": "ai::msd-data-splits-leakage-time-split"
+ },
+ {
+  "source": "msd-data-splits-leakage-group-split",
+  "title": "语音模型：训练和测试怎么切",
+  "statement": "每个说话人有上百条录音。随机切分测出 95%，换成全新的人只有 80%；产品要服务从没出现过的新用户。",
+  "question": "要得到可信的离线数字，该怎么切训练和测试？",
+  "point": "要推广到新个体按个体切",
+  "options": [
+   "同一说话人的录音全放训练或全放测试",
+   "所有录音随机打散，80% 训练、20% 测试",
+   "按录音时间切，早的训练、晚的测试",
+   "每个说话人各留 20% 的录音做测试"
+  ],
+  "correct": 0,
+  "why": "随机切时测试里的声音训练时听过，模型靠“认人”得分；要服务新人，同一人必须整组在一侧。",
+  "topic": "ai::msd-data-splits-leakage-group-split"
+ },
+ {
+  "source": "msd-data-splits-leakage-point-in-time",
+  "title": "特征取值的时点：累计播放数",
+  "statement": "预测用户会不会点开某视频，特征（喂给模型的输入字段）是“视频累计播放数”。一个月前的曝光样本：当时 2 千，今天 500 万。",
+  "question": "训练这条样本时，该特征取哪个值？",
+  "point": "特征取预测那一刻的值",
+  "options": [
+   "曝光那一刻的 2 千",
+   "今天统计表里的 500 万",
+   "曝光当天全天结束时的播放数",
+   "这个月每天播放数的平均值"
+  ],
+  "correct": 0,
+  "why": "上线时只能拿到预测那一刻的值；用今天的值，爆火视频天然高分，离线分数虚高、上线失效。",
+  "topic": "ai::msd-data-splits-leakage-point-in-time"
+ },
+ {
+  "source": "msd-data-splits-leakage-eval-reuse",
+  "title": "同一份评测集反复调提示词",
+  "statement": "300 条业务评测集，工程师对着它反复改提示词（给模型的指令文字），直到分数最高。",
+  "question": "怎么管评测集，发布前的分数才能代表上线后的水平？",
+  "point": "保留集发布前只看一次",
+  "options": [
+   "日常只在一份题上调，另留一份发布前只看一次并记录",
+   "继续用同一份，但每次多试几个提示词取最高分",
+   "把失败的题改写成示范例子写进提示词，再测同一份",
+   "把评测题的近似说法混进训练数据，让模型更熟悉"
+  ],
+  "correct": 0,
+  "why": "挑最高分会把“恰好适合这份题”的运气算成成绩；留一份只看一次的，才是真实水平。",
+  "topic": "ai::msd-data-splits-leakage-eval-reuse"
+ },
+ {
+  "source": "msd-data-splits-leakage-spoken",
+  "title": "离线分数 0.95，上线很差",
+  "statement": "离线 AUC（随机挑一正一负，模型给正例打分更高的概率，0.5 是瞎猜）0.95，上线后效果很差。",
+  "question": "怀疑数据泄漏，最能验证的第一个检查是什么？",
+  "point": "改按时间切看分数掉多少",
+  "options": [
+   "按时间切（留空隙）重评，看分数掉多少",
+   "换更大的模型，看离线分数能不能涨到更高",
+   "换个随机数起点，再随机切一次重新测一遍",
+   "多训练几轮，看离线分数是否继续上涨"
+  ],
+  "correct": 0,
+  "why": "随机切会让模型看过未来；按时间切后分数大跌，就说明用了未来信息。仍随机切就查不出。",
+  "topic": "ai::msd-data-splits-leakage-spoken"
+ },
+ {
+  "source": "msd-data-features-numeric",
+  "title": "数值特征标准化的参数从哪来",
+  "statement": "模型的输入字段（特征）要标准化：每个值先减均值（平均数），再除以标准差（数据散布的幅度）。",
+  "question": "均值和标准差该怎么算、怎么用？",
+  "point": "只用训练集算，各处共用",
+  "options": [
+   "只用训练集算好存下，各处共用",
+   "用全量数据一起算好，这样估得最准",
+   "线上每天拿当天的请求另外算一份",
+   "训练和测试各自用自己的那份数据来算"
+  ],
+  "correct": 0,
+  "why": "全量算会让测试数据的信息混进训练；线上另算一份，则和训练时的尺度对不上。",
+  "topic": "ai::msd-data-features-numeric"
+ },
+ {
+  "source": "msd-data-features-categorical",
+  "title": "视频 ID 怎样变成模型能用的数字",
+  "statement": "视频 ID 有 100 万个，每天还有新视频上传。要把 ID 变成模型能吃的数字（模型只吃数字）。",
+  "question": "怎么表示视频 ID 比较合适？",
+  "point": "哈希加嵌入处理海量新值",
+  "options": [
+   "哈希到固定个数的桶，每桶学一串短数字（向量）",
+   "one-hot：每个 ID 占一维，共 100 万维",
+   "把 ID 编成 1、2、3……的整数，直接喂给模型",
+   "每个 ID 单独学一串短数字，新 ID 等重训才有"
+  ],
+  "correct": 0,
+  "why": "one-hot 要百万维；整数让模型以为 ID 大小有意义；每 ID 单独一行则新 ID 没位置；哈希固定内存。",
+  "topic": "ai::msd-data-features-categorical"
+ },
+ {
+  "source": "msd-data-features-crosses-embeddings",
+  "title": "城市 × 视频类别的交叉特征",
+  "statement": "交叉特征：把两个输入字段（特征）合成一个，如“城市×视频类别”。城市约 5 千个，类别约 1 千个，很多组合几乎没有样本。",
+  "question": "这个交叉特征怎么表示？",
+  "point": "海量组合用哈希或嵌入",
+  "options": [
+   "哈希到固定个数的桶，或给组合学一串短数字",
+   "每种组合占一维 one-hot，共 500 万维",
+   "不做交叉，简单的加权求和模型自己会学出组合",
+   "给每种组合编一个整数 1…500 万，当一个数输入"
+  ],
+  "correct": 0,
+  "why": "5,000×1,000 = 500 万种组合，one-hot 太大且多数没样本；整数暗示大小；加权求和模型学不出组合。",
+  "topic": "ai::msd-data-features-crosses-embeddings"
+ },
+ {
+  "source": "msd-data-features-more-is-not-better",
+  "title": "要不要上线一个实时特征",
+  "statement": "排序总延迟预算 50 ms。候选特征（模型的新输入字段）让离线 AUC（区分好坏样本的能力）涨 0.002，但要多接一个实时服务，多花 10 ms。",
+  "question": "按这笔成本账，更合理的决定是什么？",
+  "point": "特征要算成本账",
+  "options": [
+   "先不上线：增益太小，抵不过 10 ms",
+   "上线：离线指标涨了，就说明这个特征有价值",
+   "先上线再说，以后发现没用再把它下线"
+  ],
+  "correct": 0,
+  "why": "每个特征都是长期负债：延迟、一条要维护的数据管道和故障点；0.002 的增益常常抵不过。",
+  "topic": "ai::msd-data-features-more-is-not-better"
+ },
+ {
+  "source": "msd-data-features-spoken",
+  "title": "视频排序特征：训练取值与线上更新",
+  "statement": "排序模型有个特征（输入字段）“用户过去 1 小时观看时长”，训练和线上都要用。训练样本是一个月前的曝光。",
+  "question": "训练和线上各怎么取这个特征的值？",
+  "point": "时点正确加分钟级更新",
+  "options": [
+   "训练取曝光时刻的值；线上流处理分钟级更新",
+   "训练取今天的最新值；线上流处理分钟级更新",
+   "训练取曝光时刻的值；线上每天凌晨批量算一次",
+   "训练、线上都读每天凌晨批量算好的值"
+  ],
+  "correct": 0,
+  "why": "训练要取曝光那刻的值，否则泄漏未来；1 小时窗口一天才更新一次，就是过期值。",
+  "topic": "ai::msd-data-features-spoken"
+ },
+ {
+  "source": "msd-data-feature-store-skew",
+  "title": "上线后变差却没有任何报错",
+  "statement": "排序模型离线评估正常，上线后观看时长降了 4%，服务没有任何报错。",
+  "question": "最该先查哪一步？",
+  "point": "比对线上线下的输入",
+  "options": [
+   "抽样请求，比对线上线下的输入值",
+   "换成更大的模型，重新训练一遍再上线",
+   "把训练数据扩大一倍，然后重新训练",
+   "用更多离线数据再评估，确认离线指标可信"
+  ],
+  "correct": 0,
+  "why": "模型本身没问题，是线上输入和训练时不同（如单位秒与分钟差 60 倍）；换模型、加数据都修不了。",
+  "topic": "ai::msd-data-feature-store-skew"
+ },
+ {
+  "source": "msd-data-feature-store-architecture",
+  "title": "特征存储：训练和线上各从哪取",
+  "statement": "特征存储（集中提供模型输入字段）有两份：离线存储存全部历史、每个值带时间戳；在线存储每个对象只存最新值。",
+  "question": "训练一个月前的曝光样本、线上毫秒级预测，各读哪份？",
+  "point": "训练取历史，线上取最新",
+  "options": [
+   "训练按曝光时刻读离线历史；线上读在线最新值",
+   "训练和线上都读在线存储里的最新值",
+   "训练读在线存储最新值；线上读离线历史",
+   "训练和线上都用同一份离线快照来取"
+  ],
+  "correct": 0,
+  "why": "训练要的是样本发生那一刻的值，不能泄漏未来；线上只需要毫秒级读到最新值。",
+  "topic": "ai::msd-data-feature-store-architecture"
+ },
+ {
+  "source": "msd-data-feature-store-numbers",
+  "title": "在线特征存储的设计重点",
+  "statement": "在线存储放模型的输入字段（特征）：1 亿用户每人约 2 KB，共约 200 GB；峰值 1.7 万 QPS，每次读 500 个候选视频的特征，即每秒 850 万次键读取。",
+  "question": "在线存储的设计重点应放在哪里？",
+  "point": "重点是读取而非容量",
+  "options": [
+   "批量读取、热门特征本地缓存、超时兜底",
+   "把 200 GB 压缩到单机内存就能放得下",
+   "逐个 GET 每个视频的特征，多加机器硬扛",
+   "特征服务超时就让请求失败，保证特征最新"
+  ],
+  "correct": 0,
+  "why": "200 GB 分片后放得下，容量不是问题；850 万次/秒逐个往返才是瓶颈，要批量读、缓存，超时用默认值。",
+  "topic": "ai::msd-data-feature-store-numbers"
+ },
+ {
+  "source": "msd-data-feature-store-log-and-train",
+  "title": "今天要看到新特征的离线效果",
+  "statement": "想试一个新特征（模型的输入字段），历史日志里没有它，今天就要训练出结果看效果。",
+  "question": "两条保持线上线下特征一致的路，选哪条？",
+  "point": "新特征实验用时点回填",
+  "options": [
+   "时点回填：用带时间戳的历史给旧样本补算出当时的值",
+   "记录再训练：先上线记录这个特征，攒几周日志再训练",
+   "把今天的最新特征值直接 join 到所有历史样本上"
+  ],
+  "correct": 0,
+  "why": "日志里没有新特征，只能回填；等日志要几周。直接用最新值会让历史样本看到未来。",
+  "topic": "ai::msd-data-feature-store-log-and-train"
+ },
+ {
+  "source": "msd-data-feature-store-spoken",
+  "title": "怎样长期避免训练与服务不一致",
+  "statement": "离线 AUC（区分好坏样本的能力）0.82，上线后明显变差。查明：离线和线上各写了一份特征算法，单位、窗口、空值填充不一致，服务不报错。",
+  "question": "要长期避免再出现，该怎么做？",
+  "point": "一份定义加监控",
+  "options": [
+   "特征只定义一次共用；线上特征记日志；比对一致率",
+   "两份代码都保留，每次发布前人工逐项对一遍",
+   "只盯接口报错率和 p99 延迟，出现异常再排查",
+   "每天用最新数据重训一遍模型，让它跟上线上数据"
+  ],
+  "correct": 0,
+  "why": "这类问题不报错，服务指标看不出；重训也修不了输入不一致；根治要一份定义、记录线上值并监控一致率。",
+  "topic": "ai::msd-data-feature-store-spoken"
+ },
+ {
+  "source": "msd-training-pipeline-stages",
+  "title": "特征转换一步要交出什么",
+  "statement": "训练流水线的特征转换一步：把原始字段变成模型输入（缩放到同一范围、按区间分桶、词映射成编号），之后模型上线服务。",
+  "question": "这一步除特征文件外，还必须产出并随模型一起发布什么？",
+  "point": "转换参数随模型发布",
+  "options": [
+   "转换参数（均值、桶边界、词表）",
+   "原始日志快照，线上按需重新计算参数",
+   "线上请求当天统计出的均值和词表"
+  ],
+  "correct": 0,
+  "why": "线上必须用训练时那份参数做同样的转换；线上另算一份，输入就和训练时对不上。",
+  "topic": "ai::msd-training-pipeline-stages"
+ },
+ {
+  "source": "msd-training-pipeline-versioning-cache",
+  "title": "步骤里读“最新分区”的风险",
+  "statement": "用 DVC（按输入哈希缓存每一步的工具）管流水线。特征步骤的脚本里写了“读最新分区”，输入声明里没有日期。",
+  "question": "这样写会出什么问题，该怎么改？",
+  "point": "时间窗口要显式传参",
+  "options": [
+   "键没变会复用旧结果；窗口改成显式参数",
+   "每次都会重跑，只是慢一点，无需修改",
+   "分区一变 DVC 会自动让缓存失效，无需改"
+  ],
+  "correct": 0,
+  "why": "缓存只认声明过的输入；偷偷读“最新分区”，键不变就复用过期输出，结果会悄悄出错。",
+  "topic": "ai::msd-training-pipeline-versioning-cache"
+ },
+ {
+  "source": "msd-training-pipeline-data-validation",
+  "title": "上游字段变空，坏模型怎么拦",
+  "statement": "上游发布后，“视频时长”字段 30% 变成空值，被填成 0。训练没报错，测试集也来自同一批坏数据，指标只降 0.3%。",
+  "question": "哪一环最该拦住这个坏模型上线？",
+  "point": "训练前校验数据并阻断",
+  "options": [
+   "训练前的数据校验：空值比例超阈值就阻断",
+   "评估环节：把指标下降的报警线调得更严",
+   "特征转换环节：把空值一律填成 0 就行",
+   "上线后看点击率变化，不对再回滚模型"
+  ],
+  "correct": 0,
+  "why": "测试集也是坏数据，指标几乎不降，评估拦不住；要在训练前查空值比例等数据本身，失败就阻断。",
+  "topic": "ai::msd-training-pipeline-data-validation"
+ },
+ {
+  "source": "msd-training-pipeline-orchestrators",
+  "title": "已有 Airflow 时怎么搭训练流水线",
+  "statement": "团队已有 Airflow（按依赖关系定时调度任务的系统）在跑数据任务，现在要新增每天一次的模型训练，提交到现有 GPU 集群。",
+  "question": "更合理的做法是什么？",
+  "point": "已有工具先起步，守住三道检查",
+  "options": [
+   "留在 Airflow，训练交给 GPU 集群，并加校验评估注册",
+   "整套换成 TFX，因为它是机器学习专用的工具，更省事",
+   "不用编排工具，每天手工跑一遍训练脚本，出问题再看"
+  ],
+  "correct": 0,
+  "why": "已有 Airflow 就从它起步；工具不是重点，数据校验、评估对比、注册三道检查必须在流水线里。",
+  "topic": "ai::msd-training-pipeline-orchestrators"
+ },
+ {
+  "source": "msd-training-pipeline-spoken",
+  "title": "每日重训的模型怎样到线上",
+  "statement": "每天自动重训排序模型，流水线末尾评估通过：新模型 AUC（区分好坏样本的能力）不低于线上模型。",
+  "question": "这个新模型接下来怎么到线上？",
+  "point": "流水线产物是候选模型",
+  "options": [
+   "注册为候选，发布流程做影子部署和 1% 金丝雀",
+   "评估通过后，流水线直接全量替换线上模型",
+   "先放 1% 流量上线，之后再补做离线评估",
+   "注册后人工点一下确认，就直接全量发布"
+  ],
+  "correct": 0,
+  "why": "训练流水线的产物是候选模型，不是线上模型；上线由发布流程决定，不由流水线直接全量。",
+  "topic": "ai::msd-training-pipeline-spoken"
+ },
+ {
+  "source": "msd-training-distributed-data-parallel",
+  "title": "7B 模型能用纯数据并行吗",
+  "statement": "7B（70 亿参数）模型，训练时每个参数约占 16 字节（权重、梯度——参数的改动量、优化器状态）。每块卡 80 GB。",
+  "question": "8 块卡做数据并行（每卡放一份完整模型、各算不同数据）可行吗？",
+  "point": "放不下一卡就要分片",
+  "options": [
+   "不行，每卡要 112 GB；得分片到各卡（FSDP）",
+   "行，8 卡显存共 640 GB，足够放下 112 GB 的模型状态",
+   "行，把批大小调小，每卡显存占用就降到 80 GB 以内"
+  ],
+  "correct": 0,
+  "why": "70 亿 × 16 字节 = 112 GB，超过 80 GB；数据并行每卡都要整份，加卡也不减少每卡占用。",
+  "topic": "ai::msd-training-distributed-data-parallel"
+ },
+ {
+  "source": "msd-training-distributed-model-parallel",
+  "title": "中等规模模型优先选哪种切法",
+  "statement": "7B 模型训练状态约 112 GB，一台机器有 8 块 80 GB 卡。想先用改动最小、通信不过分的办法。",
+  "question": "优先选哪种切法？",
+  "point": "先试分片数据并行",
+  "options": [
+   "分片数据并行（FSDP），每卡只存 1/8 状态",
+   "流水线并行，按层切成 8 段依次往后传递",
+   "张量并行，把每一层的大矩阵按列切开",
+   "纯数据并行，每块卡放一份完整的模型"
+  ],
+  "correct": 0,
+  "why": "FSDP 每卡约 14 GB，代码几乎不改，是中等规模首选；张量、流水线并行等单层太大或跨机再加。",
+  "topic": "ai::msd-training-distributed-model-parallel"
+ },
+ {
+  "source": "msd-training-distributed-allreduce-numbers",
+  "title": "跨机训练的梯度同步等待",
+  "statement": "跨机器数据并行训练（每卡放整份模型、各算不同数据），每步计算约 2 秒，梯度（参数的改动量）同步约 0.5 秒。",
+  "question": "怎样减少这部分等待？",
+  "point": "让通信与反向计算重叠",
+  "options": [
+   "边算边同步：某几层的梯度一算好就先发出去",
+   "把每卡批大小改小，同步的数据量跟着变小",
+   "多加几块卡，让每卡通信量按卡数摊薄"
+  ],
+  "correct": 0,
+  "why": "同步量只与模型大小有关，和批大小、卡数基本无关；与反向计算重叠才能把通信藏起来。",
+  "topic": "ai::msd-training-distributed-allreduce-numbers"
+ },
+ {
+  "source": "msd-training-distributed-checkpointing",
+  "title": "故障变多时检查点间隔怎么调",
+  "statement": "存一次检查点（训练状态快照，故障后从这里续训）停 2 分钟。卡数增多，平均故障间隔从 180 分钟降到约 11 分钟；原来约每 27 分钟存一次。",
+  "question": "检查点间隔该怎么调？",
+  "point": "间隔随故障间隔开方变化",
+  "options": [
+   "缩到约 7 分钟：与故障间隔的平方根成正比",
+   "缩到约 1.7 分钟：和故障间隔等比例缩短",
+   "保持约 27 分钟：只由存一次的耗时决定",
+   "拉长到约 60 分钟：故障多就该少存、省停顿"
+  ],
+  "correct": 0,
+  "why": "间隔随故障间隔的平方根变：故障间隔缩到约 1/16，间隔缩到约 1/4，√(2×2×11)≈6.6 分钟。",
+  "topic": "ai::msd-training-distributed-checkpointing"
+ },
+ {
+  "source": "msd-training-distributed-failures",
+  "title": "64 卡训练整体慢了 30%",
+  "statement": "64 卡同步训练（每步所有卡等齐再继续），整体速度比预期慢 30%，没有报错，损失（预测误差）也正常。",
+  "question": "最先该查什么？",
+  "point": "同步训练看最慢的卡",
+  "options": [
+   "每块卡每步的计算时间，找出离群的慢卡",
+   "把学习率（每步改参数的幅度）调小",
+   "设置通信超时，用 py-spy 看进程停在哪一行",
+   "回到最近的检查点重新续训"
+  ],
+  "correct": 0,
+  "why": "同步训练里最慢的一块卡决定全体速度，一块过热降频的卡就能拖慢 64 卡；调学习率对应损失 NaN，超时对应卡住。",
+  "topic": "ai::msd-training-distributed-failures"
+ },
+ {
+  "source": "msd-training-experiments-what-to-log",
+  "title": "三个月后复跑结果差了一个点",
+  "statement": "实验记录了 git 提交号、全部超参数（人设定的数，如学习率）、随机种子（随机数的起点）、Python 包和 CUDA 版本。三个月后同提交同配置复跑，指标差 1 个点。",
+  "question": "记录里最可能缺了什么？",
+  "point": "数据版本也要记",
+  "options": [
+   "训练集的版本：分区、行数、内容哈希",
+   "每一步的训练损失曲线和验证指标",
+   "产出模型文件在存储里的完整路径",
+   "这次实验运行时使用的名称和标签"
+  ],
+  "correct": 0,
+  "why": "模型由代码、数据、配置、环境、随机性共同决定；其余几项都已记下，只缺数据版本，“最新分区”可能已变。",
+  "topic": "ai::msd-training-experiments-what-to-log"
+ },
+ {
+  "source": "msd-training-experiments-determinism",
+  "title": "换 GPU 型号后怎样判断结果一致",
+  "statement": "同一份代码，已按 PyTorch 的确定性设置固定了所有随机数起点（种子）。现在换到另一种型号的 GPU 复跑。",
+  "question": "怎么判断两次结果算不算一致？",
+  "point": "跨环境只要求统计一致",
+  "options": [
+   "看指标是否落在换种子多次运行的波动范围内",
+   "要求每步误差（损失）逐位相同，不同就是 bug",
+   "再把卷积算法固定死，就能保证逐位相同",
+   "只要种子相同，换卡后结果必然相同"
+  ],
+  "correct": 0,
+  "why": "逐位一致只在同硬件、同软件、同卡数内成立；换型号累加顺序就变，跨环境只能要求统计上一致。",
+  "topic": "ai::msd-training-experiments-determinism"
+ },
+ {
+  "source": "msd-training-experiments-seed-noise",
+  "title": "AUC 高 0.003 算不算真提升",
+  "statement": "AUC（区分好坏样本的能力），旧配置换 5 个种子（随机起点）各训一次：0.810、0.812、0.809、0.813、0.811；新配置：0.813、0.815、0.812、0.816、0.814。",
+  "question": "新配置高出的 0.003 是真提升吗？",
+  "point": "拿差异和标准误比",
+  "options": [
+   "是：差 0.003 约是均值之差抖动幅度（约 0.001）的 3 倍",
+   "不是：0.003 不到单次结果波动（标准差 0.0016）的 2 倍",
+   "是：只要新配置的均值更高就是提升",
+   "不是：只有 5 个种子，样本太少下不了结论"
+  ],
+  "correct": 0,
+  "why": "均值之差的抖动≈√2×0.0016÷√5≈0.001，差异约 3 倍；拿单次波动比会低估；5 个种子已较可靠。",
+  "topic": "ai::msd-training-experiments-seed-noise"
+ },
+ {
+  "source": "msd-training-experiments-inference-repro",
+  "title": "验证新版推理引擎输出是否一致",
+  "statement": "同一提示词、温度设为 0（总选概率最高的词），推理服务两次的回答却不一样。你要验证新版推理引擎没有改变模型输出。",
+  "question": "固定硬件和批大小后，怎么比较才可靠？",
+  "point": "比 logprob，不比文字",
+  "options": [
+   "逐位置比 logprob（对数概率），差在容差内算一致",
+   "对固定输入逐字比较两次回答是否完全相同，有差异就判不一致",
+   "只比较两次回答的长度和第一句话是否相同，其余不看"
+  ],
+  "correct": 0,
+  "why": "两个词几乎并列时，浮点顺序的微小差异就让最高分换人，文字逐字比较会大量误报；比数值才稳。",
+  "topic": "ai::msd-training-experiments-inference-repro"
+ },
+ {
+  "source": "msd-training-experiments-spoken",
+  "title": "复跑比上周低了 1 个点",
+  "statement": "同一个训练配置，这周复跑比上周指标低 1 个点；只换随机种子（随机数的起点）重跑，该任务历史上的波动就有 ±0.8 个点。",
+  "question": "第一步该做什么？",
+  "point": "先判断是不是噪声",
+  "options": [
+   "用上周的配置和种子复跑几次，看波动范围",
+   "马上调整超参数（人设定的数）把指标先补回来",
+   "回滚到上周的代码，然后重新部署一遍",
+   "换一份更大的测试集，重新评测一次看看"
+  ],
+  "correct": 0,
+  "why": "1 个点和 ±0.8 的波动同量级，先判断是不是噪声；确认变了，再逐项比对代码、数据、配置、环境。",
+  "topic": "ai::msd-training-experiments-spoken"
+ },
+ {
+  "source": "msd-training-fine-tuning-when",
+  "title": "让客服模型输出固定格式，先做什么",
+  "statement": "想让现成大模型的客服回复固定成某种格式，什么办法都还没试过。提示词指写给模型的指令文字。",
+  "question": "最先该试哪一步？",
+  "point": "先写提示词做基线",
+  "options": [
+   "把格式要求和几个示范写进提示词，测基准分",
+   "先准备几千条样本做微调（用数据继续训练模型）",
+   "先建文档检索系统，把格式说明放进文档库",
+   "先换一个参数更多的更大模型再说"
+  ],
+  "correct": 0,
+  "why": "提示词几分钟能试、零训练成本，是后两者的基线；格式仍不稳定，才轮到微调。",
+  "topic": "ai::msd-training-fine-tuning-when"
+ },
+ {
+  "source": "msd-training-fine-tuning-lora",
+  "title": "手算一个矩阵上的 LoRA 参数量",
+  "statement": "LoRA（省参数的微调法）：冻结（不更新）原权重矩阵 W（4096×4096），旁边加 B（4096×r）和 A（r×4096）两个小矩阵，只训练它们。r = 8。",
+  "question": "这个矩阵上可训练的参数是多少？",
+  "point": "LoRA 参数 = r×(d+k)",
+  "options": [
+   "65,536（约原矩阵的 0.39%）",
+   "32,768（约原矩阵的 0.2%）",
+   "134,217,728（约原矩阵的 8 倍）",
+   "16,777,216（与原矩阵一样多）"
+  ],
+  "correct": 0,
+  "why": "8×4096 + 4096×8 = 65,536，原矩阵 16,777,216，占约 0.39%；漏掉 B 会少一半。",
+  "topic": "ai::msd-training-fine-tuning-lora"
+ },
+ {
+  "source": "msd-training-fine-tuning-memory",
+  "title": "16 GB 显卡能怎样微调 7B 模型",
+  "statement": "只有一块 16 GB 显存的消费级显卡，要微调（用自己的数据继续训练）7B（70 亿参数）模型。LoRA 指冻结原权重、只训练旁路小矩阵。",
+  "question": "哪种做法放得下？",
+  "point": "QLoRA 才放得进小卡",
+  "options": [
+   "QLoRA：把冻结的权重压成 4 位存，约 3.5 GB",
+   "LoRA：冻结的权重用 16 位存，约 14 GB 就够",
+   "全量微调（改全部参数）：批大小调到 1 就够",
+   "全量微调：把训练辅助数据放到硬盘，用时间换显存"
+  ],
+  "correct": 0,
+  "why": "全量约 112 GB；LoRA 冻结权重就 14 GB，加激活值常要 24–40 GB 卡；4 位存约 3.5 GB，16–24 GB 卡可行。",
+  "topic": "ai::msd-training-fine-tuning-memory"
+ },
+ {
+  "source": "msd-training-fine-tuning-instruction-data",
+  "title": "指令微调时损失算在哪些 token 上",
+  "statement": "指令微调（用“问题—好回答”示范继续训练）的一条数据有系统提示、用户问题、助手回答三段。损失是衡量预测离正确答案多远的数，按 token（文字片段）计算。",
+  "question": "训练时损失该算在哪些 token 上？",
+  "point": "只对回答算损失",
+  "options": [
+   "只算助手回答的 token",
+   "三段的 token 全部都算",
+   "用户问题和回答的 token，不含系统提示",
+   "全部都算，但回答部分加更高权重"
+  ],
+  "correct": 0,
+  "why": "系统提示和用户问题是给定的输入，不需要学着生成；只在回答上算损失，模型学的才是怎么回答。",
+  "topic": "ai::msd-training-fine-tuning-instruction-data"
+ },
+ {
+  "source": "msd-training-fine-tuning-regression",
+  "title": "怎样确认 LoRA 适配器真的生效",
+  "statement": "微调出一个 LoRA 适配器（挂在原模型旁的一小份新权重）并用推理服务加载。服务可能仍把请求打到基座模型（被微调的原模型）。",
+  "question": "上线后怎样确认适配器真的生效？",
+  "point": "比对 logprob 与基座",
+  "options": [
+   "固定几条提示词，比 logprob（输出词概率）与基座是否不同",
+   "服务启动成功、请求也不报错，就说明已生效，不必再测",
+   "让模型答几个问题，凭感觉看像不像微调后的回答",
+   "比较两次回答的字数，看是否比基座回答变长了很多"
+  ],
+  "correct": 0,
+  "why": "没生效时服务照样正常出结果、不报错；logprob（模型给输出词的对数概率）与基座相同，就是没生效。",
+  "topic": "ai::msd-training-fine-tuning-regression"
+ },
+ {
+  "source": "msd-training-fine-tuning-spoken",
+  "title": "内部术语与产品参数该微调还是 RAG",
+  "statement": "业务方要模型懂两类东西：常更新的内部产品参数，以及固定的工单分类名和输出格式。RAG：提问时先检索文档再回答；LoRA：只训练少量新增参数的微调。",
+  "question": "两类需求各该用什么办法？",
+  "point": "知识用 RAG，行为用微调",
+  "options": [
+   "参数走 RAG，分类名和格式走 LoRA 微调",
+   "两类都靠微调，参数一更新就重新训练一遍",
+   "两类都靠 RAG，把格式要求也放进文档库里",
+   "参数走微调，分类名和格式靠 RAG 检索出来"
+  ],
+  "correct": 0,
+  "why": "RAG 更新文档库就生效且可引用；微调难可靠记住事实，却擅长稳定格式和分类体系。",
+  "topic": "ai::msd-training-fine-tuning-spoken"
+ },
+ {
+  "source": "msd-genai-chat-assistant-overview",
+  "title": "对话助手：只做过预训练的模型，下一步",
+  "statement": "刚做完预训练（读海量网页文字学续写）的模型：问它“怎么退货”，它会接着往下写更多问题，而不是回答。",
+  "question": "要让它学会被问就答，下一步先做什么？",
+  "point": "先做指令微调",
+  "options": [
+   "指令微调：用数万条“问题—好回答”示范继续训练",
+   "偏好对齐：用“好回答 vs 差回答”成对数据调整",
+   "继续预训练：喂更多网页和书的文字",
+   "只在前后加输入输出安全检查，不再训练"
+  ],
+  "correct": 0,
+  "why": "预训练只学续写，指令微调才学“被问就答”；偏好对齐要先有会答的模型，安全检查改不了回答方式。",
+  "topic": "ai::msd-genai-chat-assistant-overview"
+ },
+ {
+  "source": "msd-genai-chat-assistant-alignment",
+  "title": "偏好对齐先走哪条路",
+  "statement": "助手已做完指令微调（用示范回答训练）。偏好对齐是用“哪个回答更好”的比较数据继续训练；手上有一批同一问题的好回答与差回答成对数据。",
+  "question": "偏好对齐先走哪条路？",
+  "point": "DPO 是默认起点",
+  "options": [
+   "DPO：直接用好坏回答对调模型，不用打分模型",
+   "RLHF：先训打分模型，再让助手按分数反复调参",
+   "只做指令微调，不用这批成对数据",
+   "全交给强模型打分，不做人工样本校准"
+  ],
+  "correct": 0,
+  "why": "DPO 少训一个模型、训练中不用实时生成，是多数团队的默认起点；RLHF 上限或更高，但调参难、成本高。",
+  "topic": "ai::msd-genai-chat-assistant-alignment"
+ },
+ {
+  "source": "msd-genai-chat-assistant-safety",
+  "title": "流式回答的输出安全检查放哪",
+  "statement": "助手的回答是边生成边流式（逐字）发给用户的，同时要做输出安全检查。",
+  "question": "输出检查怎么放，才不毁掉首字延迟？",
+  "point": "按句缓冲后再检查",
+  "options": [
+   "服务端按句缓冲，通过检查再发",
+   "整段生成完再检查，通过后一次发出",
+   "不检查输出，只靠输入分类和对齐就够",
+   "先逐字发出去，事后再对整段审核"
+  ],
+  "correct": 0,
+  "why": "整段审完再发，首字延迟等于整段生成时间，流式就没意义；按句缓冲只多约一句话的延迟。",
+  "topic": "ai::msd-genai-chat-assistant-safety"
+ },
+ {
+  "source": "msd-genai-chat-assistant-tool-use",
+  "title": "对话助手调用工具由谁来执行",
+  "statement": "助手要查实时天气、做精确计算，工具由后端服务提供，模型的知识停在训练截止日。",
+  "question": "一次工具调用该怎么走？",
+  "point": "模型提出，编排服务执行",
+  "options": [
+   "模型只提出调用，后端代码校验权限后执行",
+   "模型直接调用外部接口，权限写在提示里",
+   "模型自己执行调用，后端只做事后审计",
+   "后端按关键词自动调用工具，不经模型判断"
+  ],
+  "correct": 0,
+  "why": "模型可能被诱导，所以权限、校验、确认都放在确定性的代码里；模型只“提出”调用。",
+  "topic": "ai::msd-genai-chat-assistant-tool-use"
+ },
+ {
+  "source": "msd-genai-chat-assistant-memory",
+  "title": "让助手跨对话记住过敏信息",
+  "statement": "用户上周说过“我对花生过敏”，今天新开一个对话问菜谱，助手应该记得，且用户要能删除这条信息。",
+  "question": "该怎么设计？",
+  "point": "异步抽取进记忆库再取回",
+  "options": [
+   "后台抽取事实存入记忆库，按相关性取回",
+   "给每个用户单独微调（继续训练）一个模型",
+   "把该用户全部历史对话塞进每次的上下文里",
+   "把用户事实写进所有人共用的系统提示模板"
+  ],
+  "correct": 0,
+  "why": "微调后的信息无法精确删除，也贵又慢；全塞历史成本线性增长，模型还易忽略中间内容。",
+  "topic": "ai::msd-genai-chat-assistant-memory"
+ },
+ {
+  "source": "msd-genai-chat-assistant-release-eval",
+  "title": "新版胜率 53% 能不能发布",
+  "statement": "新旧版成对比较：同一问题两版各答一次，盲评选更好的。共 200 对，新版胜 53%。胜率误差约 1.96×√(0.25÷n)。",
+  "question": "能据此认定新版更好吗？",
+  "point": "先看样本量带来的误差",
+  "options": [
+   "不能：200 对误差约 ±7 个点，±3 约需 1,070 对",
+   "能：53% 高于 50%，说明新版确实更好，可以发布",
+   "不能：误差约 ±3.5 个点，再多加 100 对就够了",
+   "能：只要每对都交换了左右位置，结论就可靠"
+  ],
+  "correct": 0,
+  "why": "1.96×√(0.25÷200)≈0.069，约 ±7 个点，53% 在误差内；压到 ±3 个点要约 1,070 对，加 100 对远不够。",
+  "topic": "ai::msd-genai-chat-assistant-release-eval"
+ },
+ {
+  "source": "msd-genai-rag-overview",
+  "title": "文档问答系统的主要难点在哪",
+  "statement": "20 万篇文档约 10 亿 token（文字片段），切成约 200 万块，每块存成 1,024 个数（向量）；5 万员工每天各问 5 次，峰值约 10 问/秒。",
+  "question": "按这个规模，设计的主要难点是什么？",
+  "point": "难点在质量而非规模",
+  "options": [
+   "检索准不准、答案是否忠于材料、权限是否严格",
+   "每秒请求太多，要大规模扩容 GPU 集群",
+   "200 万块的向量太大，单机内存放不下",
+   "模型每周都得重新训练，才能跟上文档更新"
+  ],
+  "correct": 0,
+  "why": "25 万问/天≈3 问/秒；200 万×1,024×4 字节≈8 GB，单机放得下；更新只需重建索引。",
+  "topic": "ai::msd-genai-rag-overview"
+ },
+ {
+  "source": "msd-genai-rag-chunking",
+  "title": "文档权限变了，索引怎么同步",
+  "statement": "文档问答的索引里，文档被切成块，每块转成一串数字（向量）用于按意思检索，并存着所属文档的权限组。某篇文档的权限组刚被调整。",
+  "question": "索引该怎么同步？",
+  "point": "权限放块上，只改元数据",
+  "options": [
+   "只更新每块上的权限信息，不重新算向量",
+   "整篇文档重新切块、重新计算向量",
+   "查询时再逐篇去文档系统查一次权限",
+   "新建索引，把全部文档重建一遍"
+  ],
+  "correct": 0,
+  "why": "权限存在块的元数据里，变更不涉及内容，不用重算向量；查询时现查外部系统又慢又容易漏。",
+  "topic": "ai::msd-genai-rag-chunking"
+ },
+ {
+  "source": "msd-genai-rag-hybrid-rerank",
+  "title": "搜错误码 ERR_4012 找不到文档",
+  "statement": "文档问答只用向量检索（按意思找相近文字）。员工搜“ERR_4012 是什么错”，找不到文档。",
+  "question": "检索部分该怎么改？",
+  "point": "关键词加语义两路互补",
+  "options": [
+   "再加一路关键词检索（BM25），合并后重新精排",
+   "换更大的向量化模型，仍只用向量检索",
+   "只用关键词检索，去掉向量检索",
+   "把返回块数提到 100，全交给大模型挑"
+  ],
+  "correct": 0,
+  "why": "错误码在语义空间没有“意思”，向量常漏；只用关键词又搜不到同义改写，两路互补再重排。",
+  "topic": "ai::msd-genai-rag-hybrid-rerank"
+ },
+ {
+  "source": "msd-genai-rag-grounded-generation",
+  "title": "检索到的材料都不相关时怎么办",
+  "statement": "文档问答检索到 6 段材料，但整体相关度都很低。",
+  "question": "接下来怎么处理？",
+  "point": "相关度低就不生成",
+  "options": [
+   "不调用大模型，答“没找到”并列出最接近的几篇文档",
+   "仍交给模型，提示里写“只用材料”就行，不先拦截",
+   "调高温度（随机程度），让模型自由补全",
+   "放宽过滤，把更多低相关块一起给模型"
+  ],
+  "correct": 0,
+  "why": "模型拿到无关材料仍倾向“凑一个答案”，在生成前拦住最便宜。",
+  "topic": "ai::msd-genai-rag-grounded-generation"
+ },
+ {
+  "source": "msd-genai-rag-vs-finetune-long-context",
+  "title": "知识库问答的基础做法",
+  "statement": "公司文档共约 10 亿 token（文字片段），政策每周都在改，答案要能引用出处，且不同部门只能看到各自权限内的文档。",
+  "question": "知识库问答的基础做法选哪个？",
+  "point": "知识库问答默认 RAG",
+  "options": [
+   "RAG（先检索再回答）：按权限过滤，答案引用原文",
+   "用全部文档微调（继续训练）模型，每周重新训练一次",
+   "每次请求都把全部文档一起放进长上下文里让模型读"
+  ],
+  "correct": 0,
+  "why": "微调无法按人隔离、也无法精确删除一篇文档；10 亿 token 的文档根本放不进上下文。",
+  "topic": "ai::msd-genai-rag-vs-finetune-long-context"
+ },
+ {
+  "source": "msd-genai-rag-release-eval",
+  "title": "换嵌入模型后答案正确率降了 3 点",
+  "statement": "文档问答换了嵌入模型（把文字变成数字向量），端到端答案正确率降了 3 个点。",
+  "question": "怎样定位问题出在哪个环节？",
+  "point": "检索与生成分开评",
+  "options": [
+   "分开量：检索是否找到正确块，生成是否忠于材料",
+   "只看端到端分数，降了就把嵌入模型整体回滚",
+   "让另一个大模型当评委，给整体答案再打一次总分"
+  ],
+  "correct": 0,
+  "why": "一个总分指不出改哪个组件；分开量才能判断是没找到材料，还是找到了没用好。",
+  "topic": "ai::msd-genai-rag-release-eval"
+ },
+ {
+  "source": "msd-genai-smart-compose-overview",
+  "title": "邮件补全：整体设计怎么取舍",
+  "statement": "用户写邮件时，光标后给出灰字补全建议，按 Tab 接受；建议要在用户敲下一个键之前出现（约 60 ms）。",
+  "question": "整体方案怎么定？",
+  "point": "小而快，有把握才显示",
+  "options": [
+   "小模型预测 1–5 个词，词边界触发，把握高才显示",
+   "大语言模型写整句，词边界触发，把握高才显示",
+   "小模型预测 1–5 个词，每个字符触发，一律显示",
+   "小模型预测整句约 20 个词，词边界触发，把握高才显示"
+  ],
+  "correct": 0,
+  "why": "延迟主导：小模型、短序列才赶得上 60 ms；词边界触发少约 5 倍请求，把握低就不显示。",
+  "topic": "ai::msd-genai-smart-compose-overview"
+ },
+ {
+  "source": "msd-genai-smart-compose-latency",
+  "title": "用户每敲一个词怎样避免整封重算",
+  "statement": "补全请求每敲一个词就发一次，邮件已写得很长；60 ms 预算里模型只分到二三十毫秒。模型读前文时会为每个已读位置算出中间结果。",
+  "question": "怎样让每次请求只算新增的词？",
+  "point": "复用前文中间结果",
+  "options": [
+   "缓存前文的中间结果，同一封邮件路由到同一台机器",
+   "请求随机分到任意机器，每台都各缓存一份前文结果",
+   "前文只留最后几个词，更早的内容直接丢掉"
+  ],
+  "correct": 0,
+  "why": "缓存只在同一台机器上命中，所以同封邮件要路由到同一台；随机分发命中率低，丢前文会降质量。",
+  "topic": "ai::msd-genai-smart-compose-latency"
+ },
+ {
+  "source": "msd-genai-smart-compose-trigger-personalize",
+  "title": "选补全显示阈值看哪个主指标",
+  "statement": "补全模型给出建议及其把握。只有把握高于阈值才显示；阈值越高，显示越少，但几乎都被接受。",
+  "question": "选阈值时，应以哪个指标为主？",
+  "point": "主指标是节省击键数",
+  "options": [
+   "每封邮件节省的击键数",
+   "接受率（被接受次数÷显示次数）",
+   "显示率（有建议的位置占比）",
+   "模型困惑度（对真实词有多意外）"
+  ],
+  "correct": 0,
+  "why": "阈值调到极高，接受率近 100%，但几乎不显示，节省的击键数反而下降。",
+  "topic": "ai::msd-genai-smart-compose-trigger-personalize"
+ },
+ {
+  "source": "msd-genai-translation-overview",
+  "title": "整篇文档和网页怎么翻译",
+  "statement": "翻译服务：短句要 P95 < 500 ms；用户也会提交整篇文档和网页，要求保留原格式。",
+  "question": "文档翻译该怎么设计？",
+  "point": "文档异步分句并行",
+  "options": [
+   "走异步队列，分句并行翻译后按原格式回填",
+   "同步长连接，整篇文档一次送进模型",
+   "按页逐句串行翻译，保证上下文连贯",
+   "先转成纯文本再翻译，译文统一输出无格式文本"
+  ],
+  "correct": 0,
+  "why": "文档耗时长、不受短句延迟约束，异步分句并行最省；回填时按原格式还原。",
+  "topic": "ai::msd-genai-translation-overview"
+ },
+ {
+  "source": "msd-genai-translation-multilingual",
+  "title": "只有几万句语料的小语种怎么办",
+  "statement": "要把大语种（源语言）翻成某小语种（目标语言）。小语种只有几万句平行语料（同一句话的两种语言版本），但有大量只含该语言的文本。",
+  "question": "怎样扩充训练数据？",
+  "point": "回译保证目标端真实",
+  "options": [
+   "用“目标→源”模型把该语言单语文本翻回源语言",
+   "用“源→目标”模型翻源语言文本，当作目标句",
+   "把大语种数据按原比例混入，不调采样",
+   "为这个小语种单独训一个小模型"
+  ],
+  "correct": 0,
+  "why": "回译得到“机器写的源句 + 人写的目标句”，目标端是真实文本，输出才地道；反方向则目标端是机器写的。",
+  "topic": "ai::msd-genai-translation-multilingual"
+ },
+ {
+  "source": "msd-genai-translation-eval-terminology",
+  "title": "怎样保证“ticket”译成“工单”",
+  "statement": "企业客户要求英文“ticket”一律译成“工单”，“pod”保持英文不译。",
+  "question": "怎么保证术语译对？",
+  "point": "占位符加生成后校验",
+  "options": [
+   "源句换成占位符，译后换回，并校验术语出现",
+   "先翻译，再把译文里的近义词直接替换成“工单”",
+   "译完用 BLEU（译文与参考的词片段重合率）高低判断"
+  ],
+  "correct": 0,
+  "why": "事后替换会弄错语法（词性、量词）；占位符让模型在翻译时就留好位置，缺失再用约束解码重译。",
+  "topic": "ai::msd-genai-translation-eval-terminology"
+ },
+ {
+  "source": "msd-genai-image-captioning-overview",
+  "title": "上传图片后描述怎么生成",
+  "statement": "每天 1 亿张图上传，要自动生成一句描述供读屏软件使用；上传后几秒内可用即可。",
+  "question": "生成该怎么接入上传流程？",
+  "point": "异步批量并按内容缓存",
+  "options": [
+   "事件入队，GPU 批量生成，按图哈希缓存",
+   "上传时同步生成，页面一直等到结果返回",
+   "每次有人打开图片时现场生成一次描述",
+   "读屏软件读到图片时才临时去调用模型"
+  ],
+  "correct": 0,
+  "why": "要求只是几秒内可用，异步批处理最省 GPU；同一张图按内容哈希缓存，不重复算。",
+  "topic": "ai::msd-genai-image-captioning-overview"
+ },
+ {
+  "source": "msd-genai-image-captioning-architecture",
+  "title": "数据和算力有限时怎样搭描述模型",
+  "statement": "已有图文对比学习预训练的图像编码器（把图变成一组向量）和现成语言模型；只有十几万张人工描述的图，算力有限。冻结指不更新该部分参数。",
+  "question": "怎么把两者训成描述模型？",
+  "point": "冻结两端只训连接层",
+  "options": [
+   "冻结两端，只训练它们之间的连接层",
+   "两端全部解冻，用这十几万张图一起微调",
+   "丢掉预训练编码器，从零训练一个新的"
+  ],
+  "correct": 0,
+  "why": "十几万张图不够从零学会看；全参数微调容易过拟合，还会破坏语言模型原有能力。",
+  "topic": "ai::msd-genai-image-captioning-architecture"
+ },
+ {
+  "source": "msd-genai-image-captioning-eval-hallucination",
+  "title": "系统地发现“图里没有的狗”",
+  "statement": "图像描述模型有时说图里有一只狗，其实没有。CIDEr 衡量描述与多条人工参考描述的词片段共识。",
+  "question": "怎样系统地量出这类物体幻觉？",
+  "point": "提到的物体对照标注",
+  "options": [
+   "抽出描述里的物体名，对照完整物体标注，没有的算幻觉",
+   "看 CIDEr 分数有没有下降",
+   "用 CLIPScore（图文相符度）高低判断有没有幻觉",
+   "看 BLEU（与参考描述的片段重合率）是否下降"
+  ],
+  "correct": 0,
+  "why": "BLEU、CIDEr 只比与参考的重合，不罚说了图里没有的东西；CLIPScore 对细节不敏感，量不出幻觉。",
+  "topic": "ai::msd-genai-image-captioning-eval-hallucination"
+ },
+ {
+  "source": "msd-genai-text-to-image-overview",
+  "title": "文生图要少买 GPU，杠杆在哪",
+  "statement": "文生图峰值 350 次/秒，一次请求（4 张图）占一块 GPU 约 2 秒，约需 700 块。图是从噪声分几十步去噪得到的。",
+  "question": "想显著少买 GPU，最直接的杠杆是什么？",
+  "point": "成本主要在去噪步数",
+  "options": [
+   "减少去噪步数，如让小模型学大模型（蒸馏）",
+   "提高生成分辨率，让每张图一次画得更细更清楚",
+   "缓存生成结果，让相同描述的请求直接复用旧图"
+  ],
+  "correct": 0,
+  "why": "成本几乎全在去噪步数上，步数减半，GPU 数也大致减半；提高分辨率更贵，相同描述的缓存命中率低。",
+  "topic": "ai::msd-genai-text-to-image-overview"
+ },
+ {
+  "source": "msd-genai-text-to-image-diffusion",
+  "title": "把引导强度 w 调很大会怎样",
+  "statement": "文生图的“无分类器引导”：每步预测两次噪声（随机杂点，带描述、不带描述），最终取 不带 + w×(带 − 不带)。",
+  "question": "把 w 调得很大，生成结果会怎样？",
+  "point": "引导越强越贴合但越单调",
+  "options": [
+   "更贴合描述，但颜色过饱和、多样性差",
+   "画面更自然多样，但更加偏离描述",
+   "去噪步数会自动减少，所以生成更快",
+   "每步只需算一次预测，因此成本减半"
+  ],
+  "correct": 0,
+  "why": "w 放大了“带描述”的影响；这是贴合与自然多样之间的取舍，且每步仍要算两遍，成本约翻倍。",
+  "topic": "ai::msd-genai-text-to-image-diffusion"
+ },
+ {
+  "source": "msd-genai-text-to-image-speed-cost",
+  "title": "文生图队列积压时怎么应对",
+  "statement": "文生图请求突然变多、队列积压；新增 GPU 节点要加载几 GB 权重，冷启动约几十秒。",
+  "question": "怎么应对积压？",
+  "point": "预热副本加降级",
+  "options": [
+   "保留预热副本，过载时降级快速模型",
+   "把积压请求全部同步处理，让用户连接一直等",
+   "只在请求到来时才启动新的节点",
+   "对相同描述缓存结果，指望命中率扛住"
+  ],
+  "correct": 0,
+  "why": "冷启动几十秒，现起节点赶不上积压；缓存只对完全相同的描述和种子有效，命中率低。",
+  "topic": "ai::msd-genai-text-to-image-speed-cost"
+ }
+]

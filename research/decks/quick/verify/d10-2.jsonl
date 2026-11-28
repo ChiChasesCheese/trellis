@@ -1,0 +1,20 @@
+{"kp": "dlock.redlock-critique", "verdict": "ok"}
+{"kp": "api.versioning", "verdict": "ok"}
+{"kp": "es.doc-update", "verdict": "ok"}
+{"kp": "es.query-dsl", "verdict": "ok"}
+{"kp": "es.lucene-es", "verdict": "ok"}
+{"kp": "es.node-types", "verdict": "ok"}
+{"kp": "es.routing", "verdict": "ok"}
+{"kp": "es.design-lessons", "verdict": "ok"}
+{"kp": "os.select-poll-limits", "verdict": "fix", "card": {"fmt": "qa", "q": "监听的连接很多、只有少数有数据时，一次 select/poll 的代价跟哪个数成正比？", "a": "总连接数，不是就绪数。", "why": "每次都整包拷进内核再线性扫描，内核不记得关心哪些 fd。", "more": "select 另有 1024 个 fd 的上限（FD_SETSIZE）；poll 用数组去掉了上限，代价仍是线性。", "based_on": ["bagu-epoll-io-models-2-select-poll"], "kp": "os.select-poll-limits"}, "note": "stem used 10万 connections, impossible for select (1024 limit); made generic; more now carries the 1024 limit from the summary instead of an uncited claim"}
+{"kp": "os.malloc-brk-mmap", "verdict": "fix", "card": {"fmt": "qa", "q": "malloc 的大块（超过默认 128KB）和小块，free 后内存各去哪？", "a": "大块还给操作系统；小块留在内存池里。", "why": "大块走匿名 mmap，free 即归还；小块走 brk，留在池里。", "more": "128KB 只是默认阈值，会动态调整；malloc 给的只是虚拟地址，首次访问缺页才分配物理页。", "based_on": ["bagu-memory-oom-swap-1-malloc-oom"], "kp": "os.malloc-brk-mmap"}, "note": "2-option mc has only one tempting wrong choice (rule 14) -> qa; more used undefined 'overcommit/预订' wording and drifted to the OOM Killer; now states the dynamic threshold and virtual vs physical pages from the summary"}
+{"kp": "po.state-machine", "verdict": "ok"}
+{"kp": "po.chargeback-after-payout", "verdict": "ok"}
+{"kp": "urlshort.hash-vs-counter-uniqueness", "verdict": "ok"}
+{"kp": "fx.three-decisions", "verdict": "ok", "more": "锁得早，用户所见即所得但平台担波动风险；锁得晚，平台风险小但用户可能看到金额变化。", "note": "'锁得晚相反' was unclear about which side flips"}
+{"kp": "fx.quote-lock", "verdict": "ok", "more": "用户点支付时，系统先检查报价没过期才按锁定汇率扣款，过期就要重新报价。", "note": "old more repeated the answer (platform bears the FX risk = the free option); now adds the check at pay time"}
+{"kp": "fx.transaction-exposure", "verdict": "ok"}
+{"kp": "fx.three-currencies", "verdict": "fix", "card": {"fmt": "flaw", "q": "展示币种、扣款币种、结算币种各选各的最方便，币种不同不会带来额外成本。", "a": "每多一个不同就多一次换汇，有汇差、加价、手续费和敞口；设计上尽量让三者一致。", "more": "“一致”不等于全用美元：非美元用户的发卡行要换汇，可能收跨境费，转化率和授权率偏低。", "based_on": ["pay-cross-border-multi-currency-pricing-problem", "pay-cross-border-multi-currency-pricing-three-currencies"], "kp": "fx.three-currencies"}, "note": "qa stem ('怎么取舍才能少换汇') gave the answer ('尽量一致') away; flaw now tests the mechanism (each differing currency adds a conversion with cost); more shows the boundary (all-USD is not the goal)"}
+{"kp": "sec.oauth-why", "verdict": "ok"}
+{"kp": "rt.goroutine-lightweight", "verdict": "ok"}
+{"kp": "rt.gc-reachability", "verdict": "ok"}

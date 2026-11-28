@@ -1,0 +1,20 @@
+{"kp": "rk.client-generated-key", "more": "时机：进入结账页就生成，每次重发都复用同一个，确认成功后才丢弃。"}
+{"kp": "redis.failover-lost-writes", "more": "例：Redis 发号计数器丢写会倒退而重复发号，要靠数据库 UNIQUE 约束兜底。"}
+{"kp": "rk.unique-constraint-replay", "more": "同键但内容不同不算重放：返回 422、不处理，所以要连请求哈希一起存。"}
+{"kp": "rl.four-algorithms-compare", "more": "邻近概念：漏桶不允许突发，只按恒定速率放行，适合只能匀速处理的下游。"}
+{"kp": "cap.consistency-grading", "more": "最终一致不是不管：要说清可容忍的窗口，并靠对账或 TTL 兜底。"}
+{"kp": "idem.key-by-scenario", "more": "键只挡得住重复触发；故障转移时还要 CAS 防双发，任务本身也要幂等。"}
+{"kp": "rk.per-boundary-keys", "more": "派生要稳定：同一笔业务每次重试得到同一个键，如用内部 holdId 作网络侧引用号。"}
+{"kp": "rk.server-issued-key", "more": "叫车同样如此：先估价拿 fare_id，下单带上，在 rides.fare_id 加唯一约束；再叫一辆要重新估价。"}
+{"kp": "rk.own-retry-recognition", "more": "自己的重试只读锁值、不重置 TTL，否则用户不停点击就能一直占着座位。"}
+{"kp": "metrics.edge-preaggregate", "more": "代价是延迟：flush 间隔越长数据越晚；告警要求 1 分钟内，故取 10–15 秒，不到分钟级。"}
+{"kp": "metrics.resolution-select", "more": "例：30 天用 1 小时精度约 720 点；用 10 秒原始点则约 26 万点。"}
+{"kp": "metrics.cardinality-guard", "more": "序列数理论上是各标签取值数之积：1000 主机×5 区域×200 端点×10×5 可达 5000 万。"}
+{"kp": "metrics.query-cache-align", "more": "再加请求合并：同一键的并发请求合成一次回源，防缓存刚过期时的击穿。"}
+{"kp": "metrics.alert-state-machine", "more": "for 用延迟换更少误报；读数在线边来回穿越，另靠迟滞（触发线与恢复线不同）压住。"}
+{"kp": "like.fact-table", "more": "总数不从这张表现数：事实与派生统计分开存，热门内容的计数才不成热点。"}
+{"kp": "like.batch-status-read", "more": "再加每用户一个布隆过滤器：说没有就一定没有；取消点赞删不掉元素，要定期重建。"}
+{"kp": "metrics.alert-eval-mode", "more": "for 很短或为 0、要秒级发现的关键规则，才改用 Flink 窗口流式评估，其余仍轮询。"}
+{"kp": "agent.mcp", "more": "没有统一协议时，N 个应用接 M 个工具要写 N×M 份适配；有了 MCP 各接一次标准协议。"}
+{"kp": "redis.sentinel", "more": "边界：哨兵只管故障转移，不分片，数据量超过单机时它解决不了。"}
+{"kp": "jobsched.lease-renew-cost", "more": "对比 SQS 可见性超时：设超时 30 秒，短于它的作业一次延长都不用调。"}

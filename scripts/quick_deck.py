@@ -7,7 +7,7 @@
     uv run python scripts/quick_deck.py push [--dry-run] [--unverified]   # update what is in Anki, import what never was
     uv run python scripts/quick_deck.py report [days]      # pace, pass rates against the main deck, the points missed
     uv run python scripts/quick_deck.py tap-export         # the self-graded cards (快问, 找错) in chunks, to be rewritten as choice cards
-    uv run python scripts/quick_deck.py tap-gate [t01 ...] # check the rewrites (sources/local/quick/tap/t01.jsonl ...)
+    uv run python scripts/quick_deck.py tap-gate [t01 ...] # check the rewrites (research/decks/quick/tap/t01.jsonl ...)
     uv run python scripts/quick_deck.py tap-accept t01 ... # accept verified chunks; push then applies them
 
 The deck is the breadth pass of the system-design exam points: the heaviest `cards` points, one card each. The day
@@ -21,8 +21,8 @@ same rules (scripts/test_cards.py): the back carries the point's source cards un
 the cards he graded himself (快问, 找错) are rewritten as choice cards, which are machine-checked. A rewrite stays on
 its old note, so the history is kept: the QA note type shows options when its Question field holds them.
 
-Everything written is local (sources/local/quick/): the cards are derived from the system-design deck, part of which
-is not public. Agents write cards following research/sysdesign/QUICK_AGENT.md.
+The authored data is in research/decks/quick/ (git); state and logs stay in sources/local/quick/. The cards are
+derived from the system-design deck. Agents write cards following research/sysdesign/QUICK_AGENT.md.
 """
 from __future__ import annotations
 
@@ -45,7 +45,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 from trellis.build import NOTE_BLOCK, NOTE_FIELDS, note_fields  # noqa: E402
 
-HOME = Path(os.environ.get("QUICK_HOME") or ROOT / "sources/local/quick")
+HOME = Path(os.environ.get("QUICK_HOME") or ROOT / "sources/local/quick")   # local state: pushed, preset, plan state, logs
+# The authored data (input/ points.json prereq.json cards/ more/ morev/ verify/ tap/) is in git, one source of truth.
+SRC = Path(os.environ.get("QUICK_SRC") or ROOT / "research/decks/quick")
 DECK = "4 碎片速刷"  # the number sorts it with the daily decks
 PRESET = "碎片速刷"  # its preset kept the old name
 TAG = "quick"
@@ -137,7 +139,7 @@ def select() -> None:
 
     used = sp.plan_kp.required_by(pts)
     q_freq = sp.kp_state["q_freq"]
-    (HOME / "input" / "chunks").mkdir(parents=True, exist_ok=True)
+    (SRC / "input" / "chunks").mkdir(parents=True, exist_ok=True)
     points, acc = [], 0.0
     for d, day in enumerate(days):
         rows = []
@@ -152,11 +154,11 @@ def select() -> None:
                          "topic": tree.title(m["topic"]),
                          "used_by": [{"question": tree.title(q), "role": role, "why": why} for q, role, why in uses],
                          "cards": [{"id": cid, "q": plain(texts[cid][0], 180), "a": plain(texts[cid][1], 420)} for cid in src]})
-        (HOME / "input" / f"{day_name(d)}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
+        (SRC / "input" / f"{day_name(d)}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
         for n in range(0, len(rows), CHUNK):  # the same rows in pieces an agent can read in one go
-            (HOME / "input" / "chunks" / f"{day_name(d)}-{n // CHUNK + 1}.json").write_text(
+            (SRC / "input" / "chunks" / f"{day_name(d)}-{n // CHUNK + 1}.json").write_text(
                 json.dumps(rows[n:n + CHUNK], ensure_ascii=False, indent=1), encoding="utf-8")
-    (HOME / "points.json").write_text(json.dumps(points, ensure_ascii=False, indent=1), encoding="utf-8")
+    (SRC / "points.json").write_text(json.dumps(points, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(points)} points in {len(days)} days; weight covered by day: "
           + " ".join(f"{day_name(d)} {points[sum(len(x) for x in days[:d + 1]) - 1]['covered']:.0%}" for d in range(len(days))))
     print("kinds:", dict(Counter(p["kind"] for p in points)))
@@ -331,7 +333,7 @@ def load_more(day: str, verified_only: bool) -> tuple[dict[str, str], list[str]]
 
 
 def load_inputs() -> dict[str, dict[str, dict]]:
-    return {f.stem: {r["kp"]: r for r in json.loads(f.read_text(encoding="utf-8"))} for f in sorted((HOME / "input").glob("d*.json"))}
+    return {f.stem: {r["kp"]: r for r in json.loads(f.read_text(encoding="utf-8"))} for f in sorted((SRC / "input").glob("d*.json"))}
 
 
 def read_rows(path: Path) -> tuple[list[dict], list[str]]:
@@ -349,7 +351,7 @@ def read_rows(path: Path) -> tuple[list[dict], list[str]]:
 def day_rows(folder: str, day: str) -> tuple[list[dict], list[str]]:
     """A day's rows: one file for the day, or one per chunk (d01.jsonl, d01-1.jsonl ...)."""
     rows, bad = [], []
-    for f in sorted((HOME / folder).glob(f"{day}*.jsonl")):
+    for f in sorted((SRC / folder).glob(f"{day}*.jsonl")):
         r, b = read_rows(f)
         rows += r
         bad += b
@@ -446,7 +448,7 @@ def show(chunks: list[str]) -> None:
     inputs = load_inputs()
     for chunk in chunks:
         day = chunk.split("-")[0]
-        kps = [r["kp"] for r in json.loads((HOME / "input" / "chunks" / f"{chunk}.json").read_text(encoding="utf-8"))]
+        kps = [r["kp"] for r in json.loads((SRC / "input" / "chunks" / f"{chunk}.json").read_text(encoding="utf-8"))]
         cards = {c["kp"]: c for c in load_cards(day, inputs[day], verified_only=False)[0]}
         for kp in kps:
             if kp in cards:
@@ -815,7 +817,7 @@ def with_graph(cards: list[dict]) -> int:
     builds on it, and the interview questions that use it; plus a link to the point on the map."""
     import test_cards
     known = {kp: r for day in load_inputs().values() for kp, r in day.items()}
-    pre = json.loads((HOME / "prereq.json").read_text(encoding="utf-8")) if (HOME / "prereq.json").exists() else {}
+    pre = json.loads((SRC / "prereq.json").read_text(encoding="utf-8")) if (SRC / "prereq.json").exists() else {}
     rank = {c["kp"]: c["_point"]["rank"] for c in cards}
     title = {c["kp"]: mark(c["_point"]["title"]) for c in cards}
     after = defaultdict(list)
@@ -840,7 +842,7 @@ def with_graph(cards: list[dict]) -> int:
 def all_cards(verified_only: bool) -> tuple[list[dict], list[str]]:
     """Every usable card in deal order, each with its point."""
     inputs = load_inputs()
-    points = {p["kp"]: {**p, "rank": i} for i, p in enumerate(json.loads((HOME / "points.json").read_text(encoding="utf-8")))}
+    points = {p["kp"]: {**p, "rank": i} for i, p in enumerate(json.loads((SRC / "points.json").read_text(encoding="utf-8")))}
     out, problems = [], []
     for day in sorted(inputs):
         cards, bad = load_cards(day, inputs[day], verified_only)
@@ -868,12 +870,12 @@ TAP_CHUNK = 55
 
 
 def tap_rows() -> dict[str, dict]:
-    """kp -> the choice card that replaces the point's self-graded card (sources/local/quick/tap/t*.jsonl). Only the
+    """kp -> the choice card that replaces the point's self-graded card (research/decks/quick/tap/t*.jsonl). Only the
     chunks named in tap/accepted.json count: a chunk is accepted by `tap-accept` once it is verified and read."""
     out = {}
-    ok_file = HOME / "tap/accepted.json"
+    ok_file = SRC / "tap/accepted.json"
     accepted = set(json.loads(ok_file.read_text(encoding="utf-8"))) if ok_file.exists() else set()
-    for f in sorted((HOME / "tap").glob("t*.jsonl")):
+    for f in sorted((SRC / "tap").glob("t*.jsonl")):
         if f.stem not in accepted:
             continue
         for r in read_rows(f)[0]:
@@ -893,7 +895,7 @@ def tap_accept(chunks: list[str]) -> int:
     if tap_gate(chunks):
         print("not accepted: the gate has problems")
         return 1
-    ok_file = HOME / "tap/accepted.json"
+    ok_file = SRC / "tap/accepted.json"
     accepted = set(json.loads(ok_file.read_text(encoding="utf-8"))) if ok_file.exists() else set()
     ok_file.write_text(json.dumps(sorted(accepted | set(chunks))), encoding="utf-8")
     print("accepted:", " ".join(sorted(accepted | set(chunks))))
@@ -906,7 +908,7 @@ def tap_export() -> int:
     known = {kp: r for day in inputs.values() for kp, r in day.items()}
     cards, _ = all_cards(verified_only=True)
     todo = [c for c in cards if c["fmt"] in SELF_GRADED]
-    out = HOME / "tap/input"
+    out = SRC / "tap/input"
     out.mkdir(parents=True, exist_ok=True)
     n = 0
     for n, i in enumerate(range(0, len(todo), TAP_CHUNK), 1):
@@ -924,11 +926,11 @@ def tap_gate(chunks: list[str]) -> int:
     inputs = load_inputs()
     known = {kp: r for day in inputs.values() for kp, r in day.items()}
     failed = 0
-    for f in sorted((HOME / "tap/input").glob("t*.json")):
+    for f in sorted((SRC / "tap/input").glob("t*.json")):
         if chunks and f.stem not in chunks:
             continue
         want = [r["kp"] for r in json.loads(f.read_text(encoding="utf-8"))]
-        out = HOME / "tap" / f"{f.stem}.jsonl"
+        out = SRC / "tap" / f"{f.stem}.jsonl"
         rows, bad = read_rows(out) if out.exists() else ([], [])
         got = {r.get("kp"): r for r in rows}
         problems = list(bad) + [f"{kp}: not written" for kp in want if kp not in got] + [f"{kp}: not in this chunk" for kp in got if kp not in want]
@@ -1032,7 +1034,8 @@ def package(cards: list[dict], path: Path) -> dict[str, dict]:
     for c in cards:
         key, vals = fields(c, c["_point"])
         ident = f"quick.{c['kp']}"
-        tags = [TAG, f"{TAG}::{c['_point']['day']}", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}"]
+        tags = [TAG, f"{TAG}::{c['_point']['day']}", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}",
+                *[f"from::{b}" for b in c.get("based_on", [])]]
         deck.add_note(genanki.Note(model=models[key], fields=vals + [""] * len(note_fields()), guid=genanki.guid_for(f"trellis:{ident}"), tags=tags,
                                    due=c["_point"]["rank"] + 1))
         built[ident] = {"fields": dict(zip(MODELS[key][1], vals)), "model": MODELS[key][0], "tags": tags}
@@ -1084,6 +1087,11 @@ def push(dry: bool, verified_only: bool) -> int:
         return 0
     for i in range(0, len(changes), 50):
         call("multi", actions=[{"action": "updateNoteFields", "params": {"note": c}} for c in changes[i:i + 50]])
+    for ident, b in built.items():   # the trace back to the vault: one `from::<card id>` per source card (addTags only)
+        note = present.get(ident)
+        missing = [t for t in b["tags"] if t.startswith("from::") and t not in note["tags"]] if note else []
+        if missing:
+            call("addTags", notes=[note["noteId"]], tags=" ".join(missing))
     if fresh:
         package(fresh, folder / "fresh.apkg")
         call("importPackage", path=str(folder / "fresh.apkg"))
@@ -1174,7 +1182,7 @@ def report(days: int) -> int:
     missed = rows[0][1]["missed"]
     if missed:
         info = call("cardsInfo", cards=missed)
-        points = {p["kp"]: p for p in json.loads((HOME / "points.json").read_text(encoding="utf-8"))}
+        points = {p["kp"]: p for p in json.loads((SRC / "points.json").read_text(encoding="utf-8"))}
         by_topic = defaultdict(list)
         tags = {n["noteId"]: n["tags"] for n in call("notesInfo", notes=sorted({c["note"] for c in info}))}
         for c in info:

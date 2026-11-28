@@ -1,0 +1,20 @@
+{"kp": "api.http-methods", "verdict": "ok"}
+{"kp": "flink.time-domain", "verdict": "fix", "more": "水位线 = 已见最大事件时间减乱序容忍（如 30 秒）；越过窗口末尾才关窗，更晚的点算迟到，要单独处理。", "note": "'走补偿路径' stated one option as the rule; sources give side output / allowed lateness / compensation, so now just 'handled separately'."}
+{"kp": "blob.download-cdn", "verdict": "ok"}
+{"kp": "cache.invalidation-order", "verdict": "ok"}
+{"kp": "tsdb.when-needed", "verdict": "fix", "more": "例：假设 10 万台服务器每 10 秒各报 5 个指标，约 5 万点/秒，这才压垮单实例；没到瓶颈就先用 Postgres 或 DynamoDB。", "note": "'该场景' had no referent; made the scenario an explicit assumption and confirmed the Postgres/DynamoDB paraphrase against the full card."}
+{"kp": "num.write-overengineer", "verdict": "ok"}
+{"kp": "contention.pessimistic-pitfalls", "verdict": "ok"}
+{"kp": "kafka.mq-selection", "verdict": "ok"}
+{"kp": "lt.idempotent-submit", "verdict": "ok"}
+{"kp": "shard.hash-default", "verdict": "ok"}
+{"kp": "redis.hashtag-multikey", "verdict": "fix", "more": "标签只对花括号 `{}` 内的部分求哈希，同标签的键才能放进同一个 MULTI 或 Lua 脚本。", "note": "old line opened a second topic (use a relational DB for transfers) and undercut the question; replaced with how the tag works, without using {acct}, which is a wrong option."}
+{"kp": "gw.when-to-use", "verdict": "ok"}
+{"kp": "shard.hot-spots", "verdict": "fix", "more": "加盐把热键拆成 N 份（如十份）：读时随机选一份，写要写全部 N 份，代价是写放大和一致性窗口。", "note": "'十份' read as a fixed number; made it an example."}
+{"kp": "card.clearing-settlement", "verdict": "ok"}
+{"kp": "cache.avalanche", "verdict": "ok"}
+{"kp": "agent.context-engineering", "verdict": "fix", "more": "分配预算时先保固定部分如系统提示，余量按价值分给证据和历史，旧的工具结果最先清掉。", "note": "old line repeated the why (big window is not good use; context rot); replaced with how the token budget is split (source)."}
+{"kp": "rdbms.mvcc", "verdict": "fix", "more": "它只作用于 RC 和 RR 下的快照读（普通 SELECT）；加锁读是当前读，读最新版本，会等写者。", "note": "second half repeated the why (version chain via undo); replaced with the snapshot-read versus current-read boundary."}
+{"kp": "ms.saga", "verdict": "ok"}
+{"kp": "obs.trace-sampling", "verdict": "ok"}
+{"kp": "obs.loadtest-isolation", "verdict": "fix", "more": "标记必须随调用链和消息一路透传，每一层见到标记就改用影子资源，漏一层就会写进真实库。", "note": "old line repeated the why (monitoring complete, rate limit first); replaced with how the marker has to propagate."}

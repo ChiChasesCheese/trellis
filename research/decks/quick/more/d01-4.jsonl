@@ -1,0 +1,20 @@
+{"kp": "sw.queue-burst-absorption", "more": "要配背压：队列超限时对上游快速拒绝，用户立刻得到明确结果，而不是不知要等多久。"}
+{"kp": "rt.ordering", "more": "先问清顺序的范围：要全局有序，还是只要同一会话、同一房间内有序。"}
+{"kp": "sw.hot-key-dynamic-split", "more": "拆开后读要对子键求和，子键越多写越分散、读越贵，所以只给少数热键拆。"}
+{"kp": "pplat.fail-open-closed", "more": "风控这类依赖可分层：小额、老用户可放行并事后核对，大额新用户仍拒绝。"}
+{"kp": "obs.p99-alerting", "more": "分位数不能跨实例直接平均，要先合并直方图桶，再算 P99。"}
+{"kp": "paycor.sm-cas", "more": "这是比较并交换（CAS）：冲突的代价只是返回 0 行，不需要应用层另外加锁。"}
+{"kp": "rank.sorted-set-score", "more": "编码有位数上限：double 尾数 53 位，分数占 30 位时时间只剩 23 位，约 97 天，适合按赛季编码。"}
+{"kp": "once.incr-not-enough", "more": "去重标记和累加要放进同一个 Lua 脚本，否则两步之间崩溃仍会出错。"}
+{"kp": "swp.webhook-normal-path", "more": "先验签再按 vendor_transfer_id 找行，签名不对的请求不动任何状态。"}
+{"kp": "swp.stale-selection-rule", "more": "1 小时是随平台说法调整的假设：webhook 通常几分钟内到，超过才算可疑。"}
+{"kp": "swp.cadence-from-window", "more": "门槛和间隔会叠加：1 小时门槛加每天一次最长约 25 小时，要卡死 24 小时就改成每 12 小时。"}
+{"kp": "bound.expiry-score", "more": "清理只是整理，不是判决：座位能不能订，仍以锁和数据库为准。"}
+{"kp": "obs.three-pillars", "more": "请求结束时输出一行带全部字段的结构化日志，排查就能像查 SQL 一样过滤聚合。"}
+{"kp": "once.atomic-claim", "more": "数据库侧同理：每个转移写成 UPDATE … WHERE state IN (…)，看影响行数判断抢没抢到。"}
+{"kp": "rel.downstream-protection", "more": "下游恢复后积压请求会同时涌入造成拥塞崩溃，恢复阶段要慢启动逐步放出。"}
+{"kp": "dm.entities-keys", "more": "主键用系统生成的，别用邮箱、手机号这类会变的业务字段。"}
+{"kp": "gfm.write-then-charge", "more": "这样最坏只是库里有一行 Pending 而 PSP 没收到，恢复任务可以安全处理。"}
+{"kp": "ms.reserve-confirm", "more": "反面代价：先扣款后抢股，抢不到还要退款，又多一次资金操作，对账更复杂。"}
+{"kp": "cdc.what-is-cdc", "more": "典型链路用 Debezium 这类连接器读日志，下游消费者和写库的应用互不知情。"}
+{"kp": "rank.verify-at-source", "more": "搜索结果带 as_of 时间，页面标注价格更新时间，让用户知道数据有多旧。"}

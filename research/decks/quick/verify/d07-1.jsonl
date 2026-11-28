@@ -1,0 +1,20 @@
+{"kp": "bound.capped-zset", "verdict": "fix", "card": {"kp": "bound.capped-zset", "fmt": "flaw", "q": "用有序集合存最近 100 笔捐款，成功时只 ZADD，读时取分数最高的 100 笔。", "a": "集合会无限增长；ZADD 之后要 ZREMRANGEBYRANK 裁到上限，大小才有界。", "based_on": ["hi-fix-bounded-read-02-gofundme"]}, "note": "'读时取前 100' was ambiguous (ZRANGE ascending would return the oldest), a possible second flaw; made the read side correct so the missing trim is the only flaw."}
+{"kp": "rt.protocol-choice", "verdict": "ok"}
+{"kp": "bound.zset-vs-list", "verdict": "fix", "card": {"kp": "bound.zset-vs-list", "fmt": "flaw", "q": "用 LPUSH 加 LTRIM 存信息流，任务重试多推一条重复项也无所谓。", "a": "重放会让同一 id 出现两次；改用 ZADD，同成员同分数幂等，乱序由分数纠正。", "based_on": ["hi-c-sd-instagram-b03-idempotent-fanout"]}, "note": "'最多多推一条' was itself false under at-least-once (can repeat many times), a second flaw; removed."}
+{"kp": "cap.choose-c-or-a", "verdict": "ok"}
+{"kp": "kafka.commit-timing", "verdict": "ok"}
+{"kp": "flink.idempotent-sink", "verdict": "ok"}
+{"kp": "dcache.node-sizing", "verdict": "fix", "card": {"kp": "dcache.node-sizing", "fmt": "qa", "q": "估缓存节点数：存储需求和吞吐需求各算出一个台数，最终怎么定？", "a": "取较大者当主分片数，每个再配副本", "why": "例：存储约 50 台、吞吐约 8 台，按 50 台。", "based_on": ["hi-c-sd-distributed-cache-n08-sizing"]}, "note": "'乘以副本数' is ambiguous and not in the input; the input says primaries sized by the larger, each then gets replicas."}
+{"kp": "redis.zset-skiplist", "verdict": "fix", "card": {"kp": "redis.zset-skiplist", "fmt": "mc", "text": "Redis ZSet 的跳表给新节点抽层数，每往上一层的概率是 {{c1::25%}}，查找插入 O(log N)。", "why": "两者查找都是 O(log N)；跳表插删只改相邻指针，无需旋转。", "based_on": ["bagu-zset-skiplist-3-why-skiplist"], "q": "Redis 有序集合底层为什么选跳表而不是红黑树？", "opts": ["范围查询顺链表走，实现简单", "单次查找复杂度比红黑树更低", "最坏情况也保证 O(log N)"]}, "note": "cloze blanked the 25% constant, an example detail; the point is why a skip list. Now an mc on that reason with two real misconceptions."}
+{"kp": "cap.per-feature-mixed", "verdict": "ok"}
+{"kp": "lb.shard-by-score-range", "verdict": "fix", "card": {"kp": "lb.shard-by-score-range", "fmt": "flaw", "q": "排行榜一台放不下，就按玩家 ID 哈希分片，每片各自算名次就行。", "a": "哈希分片每片只有局部顺序；按分数区间拆，名次 = 分数更高各片人数之和 + 片内名次。", "based_on": ["hi-pt-realtime-game-leaderboard-5-shard-by-score"]}, "note": "'名次靠各片名次相加' was a wrong mechanism on top of the real flaw (two flaws); now only the hash-sharding flaw."}
+{"kp": "lb.events-source-of-truth", "verdict": "ok"}
+{"kp": "tm.waiting-room", "verdict": "fix", "card": {"kp": "tm.waiting-room", "fmt": "mc", "q": "热门票开售，座位占用和放弃的速度一直在变。排队室怎么定放行速度？", "opts": ["随订票处理能力，占座多就放慢", "按在线排队人数的比例放行", "固定每秒放行 N 人"], "why": "放行速率挂钩下游能处理的预订吞吐，不看在线人数或固定人数。", "based_on": ["hi-c-sd-ticketmaster-b02-queue-fairness", "bagu-waiting-room-1-admission-token"]}, "note": "stem repeated the right option's wording (订票吞吐), a giveaway; now states only the changing condition."}
+{"kp": "contention.scenario-mapping", "verdict": "ok"}
+{"kp": "dcache.hot-key-replicas", "verdict": "ok"}
+{"kp": "dcache.shard-router", "verdict": "ok"}
+{"kp": "dcache.fanout-qps", "verdict": "ok"}
+{"kp": "news.ingest-order", "verdict": "ok"}
+{"kp": "news.adaptive-polling", "verdict": "fix", "card": {"kp": "news.adaptive-polling", "fmt": "mc", "q": "想减少对出版商的轮询请求次数（不是带宽），该怎么做？", "opts": ["按发文频率自适应调间隔", "全部加 ETag 条件请求", "按优先级分级，大站 5 分钟一次"], "why": "304 只省正文不省请求数；大站高频分级会让总请求数上升。", "based_on": ["hi-c-sd-google-news-x02-polling-cost", "hi-c-sd-google-news-n10-freshness-polling"]}, "note": "removed the '5.9 倍' figure, which holds only for the source's assumed split (500/2000/7500 publishers)."}
+{"kp": "news.near-dup", "verdict": "ok"}
+{"kp": "prox.moving-store", "verdict": "ok"}

@@ -1,0 +1,951 @@
+[
+ {
+  "source": "problems-coffee-machine-alert-latch",
+  "title": "咖啡机：牛奶低于警戒线后的告警",
+  "statement": "牛奶跌破警戒线后，接下来每一杯都会让它更低。",
+  "question": "怎样告警，才既不刷屏也不漏报？",
+  "point": "告警要有闩",
+  "options": [
+   "记下已告警的原料，补货过线后才解除",
+   "每杯都发，让运维端自己去重",
+   "只在第一次跌破时发，之后永不再发",
+   "记下已告警的原料，每小时清空一次"
+  ],
+  "correct": 0,
+  "why": "闩必须在补货过线时解除，否则下次跌破不再告警；每杯都发则刷屏到被关掉。",
+  "topic": "lld::problems-coffee-machine-alert-latch"
+ },
+ {
+  "source": "problems-coffee-machine-ingredients-are-data",
+  "title": "咖啡机：原料的类型表示",
+  "statement": "糖浆、燕麦奶由运维在后台随时新增；售货机的硬币面额则是国家定死的。",
+  "question": "咖啡机的原料用什么表示，要配什么补偿？",
+  "point": "开放集合用字符串键",
+  "options": [
+   "字符串键，未知原料算全量缺料错误",
+   "Enum，新增原料时发一次版",
+   "字符串键，未知原料直接抛 KeyError",
+   "IntEnum，与售货机面额的做法一致"
+  ],
+  "correct": 0,
+  "why": "集合会被运行时扩展，枚举要改代码；丢了拼写检查，就用『matcha 差 8』式缺料错误补。",
+  "topic": "lld::problems-coffee-machine-ingredients-are-data"
+ },
+ {
+  "source": "problems-coffee-machine-new-ingredient-extension",
+  "title": "咖啡机：上新摩卡的改动范围",
+  "statement": "摩卡要用全新原料可可粉，且不许改动冲煮路径。",
+  "question": "注册新配方时，原料校验怎么处理？",
+  "point": "校验放在扣减处",
+  "options": [
+   "注册时不校验，缺料留到扣减时报缺口",
+   "注册时校验原料已在库存，否则拒绝",
+   "注册时先自动给新原料补建库存条目",
+   "注册时不校验，缺料时扣减抛 KeyError"
+  ],
+  "correct": 0,
+  "why": "新品常先上菜单后进货；扣减是唯一真正知情处，会报『cocoa 差 20』。",
+  "topic": "lld::problems-coffee-machine-new-ingredient-extension"
+ },
+ {
+  "source": "problems-coffee-machine-refuse-forwarding-classes",
+  "title": "咖啡机：Menu、Outlet 与 refill 的取舍",
+  "statement": "Menu 类、Outlet 类和机器上转发库存的 refill() 方法，最后都被去掉了。",
+  "question": "决定一个类或方法该不该留，依据是什么？",
+  "point": "无不变式就删",
+  "options": [
+   "它是否守着自己的不变式",
+   "它是否会被多个线程同时访问",
+   "它能否让另一个类少几个字段",
+   "它是否对应现实里的一个实体"
+  ],
+  "correct": 0,
+  "why": "Menu 只是带锁字典，Outlet 就是 queue.Queue；没有不变式的类只是 Java 式门面层。",
+  "topic": "lld::problems-coffee-machine-refuse-forwarding-classes"
+ },
+ {
+  "source": "problems-amazon-locker-size-value-object-not-enum",
+  "title": "快递柜：柜格尺寸的建模",
+  "statement": "柜格有 S/M/L 三档，机考第 4 关要加一种超大格。",
+  "question": "用 IntEnum 表达尺寸的隐患是什么，换成什么？",
+  "point": "尺寸做成值对象",
+  "options": [
+   "档位导入即封死，换成带三维的不可变值对象",
+   "枚举只能比大小，换成按体积排序的整数",
+   "档位导入即封死，换成运行时可改的字符串",
+   "档位导入即封死，换成每档一个子类"
+  ],
+  "correct": 0,
+  "why": "加档要改枚举和所有 if，还牵涉已落库的值；三维 Size 只需多造一个对象。",
+  "topic": "lld::problems-amazon-locker-size-value-object-not-enum"
+ },
+ {
+  "source": "problems-amazon-locker-smallest-fitting-allocation",
+  "title": "快递柜：给包裹挑柜格",
+  "statement": "三维尺寸下「装得下」只是偏序，会出现无法比较的并列。",
+  "question": "挑柜格的规则是什么，并列怎么打破？",
+  "point": "最小可容纳加全序键",
+  "options": [
+   "最小可容纳优先，排序键 (体积, 名字)",
+   "最小可容纳优先，并列取字典里最先的",
+   "精确匹配优先，没有精确的就拒单",
+   "最大可容纳优先，排序键 (体积, 名字)"
+  ],
+  "correct": 0,
+  "why": "精确匹配会在小柜用完时拒单；名字一项保证确定性，否则靠字典迭代顺序测试会飘。",
+  "topic": "lld::problems-amazon-locker-smallest-fitting-allocation"
+ },
+ {
+  "source": "problems-amazon-locker-code-is-not-a-password",
+  "title": "快递柜：取件码输错的限流",
+  "statement": "取件码由系统生成、只开一扇门、几天内有效一次，不绑定任何身份。",
+  "question": "「连续输错就锁定」应该锁定谁？",
+  "point": "按终端限流",
+  "options": [
+   "这台柜机，整机冷却几分钟",
+   "该取件码对应的那个包裹",
+   "包裹的收件人账号",
+   "输错码时所用的手机号"
+  ],
+  "correct": 0,
+  "why": "错码不属于任何人；按包裹锁，别人连按三次就能把机主锁在自己的包裹外。",
+  "topic": "lld::problems-amazon-locker-code-is-not-a-password"
+ },
+ {
+  "source": "problems-amazon-locker-three-failures-differ",
+  "title": "快递柜：三种取件失败的处置",
+  "statement": "取件口上有三种失败：码不存在、码过期、码用错了门。",
+  "question": "三种失败各该怎么处理？",
+  "point": "只有码不存在可疑",
+  "options": [
+   "不存在计失败；过期先回收再抛错；错门不烧码",
+   "不存在计失败；过期只抛错；错门不烧码",
+   "不存在和过期都计失败；错门不烧码",
+   "不存在计失败；过期先回收再抛错；错门烧码"
+  ],
+  "correct": 0,
+  "why": "过期是本人来晚，不计失败但要就地回收柜格；错门烧码会让按错一次的顾客只能找客服。",
+  "topic": "lld::problems-amazon-locker-three-failures-differ"
+ },
+ {
+  "source": "problems-amazon-locker-expiry-heap-lazy-deletion",
+  "title": "快递柜：到期堆弹出时的处理",
+  "statement": "到期回收用注入时钟加小顶堆；包裹被提前取走时只删了码表，堆里条目还在。",
+  "question": "弹出堆顶条目时，必须怎么处理？",
+  "point": "弹出时丢陈旧项",
+  "options": [
+   "查码表，已取走或没到期的跳过不回收",
+   "堆顶已到期，直接回收对应柜格",
+   "只看码表里还有没有，不再核对到期时刻",
+   "发现陈旧条目就整个重建堆再继续"
+  ],
+  "correct": 0,
+  "why": "堆里残留的是已取走的码；漏掉 continue 的两行判断，就会重复回收或泄漏内存。",
+  "topic": "lld::problems-amazon-locker-expiry-heap-lazy-deletion"
+ },
+ {
+  "source": "problems-amazon-locker-every-container-shrinks",
+  "title": "快递柜：必须会缩的三个容器",
+  "question": "码表、可用索引、到期堆各在什么时候缩？",
+  "point": "每个容器都要会缩",
+  "options": [
+   "码表取走过期改派都删键，空桶删键，堆弹出时丢陈旧项",
+   "码表只在过期时删，空桶删键，堆弹出时丢陈旧项",
+   "码表取走过期改派都删键，空桶留 0，堆弹出时丢陈旧项",
+   "码表取走过期改派都删键，空桶删键，陈旧堆项留着不丢"
+  ],
+  "correct": 0,
+  "why": "码表只增不减等于码永远有效；留 0 的幽灵尺寸让扫描越来越长；堆里陈旧项要丢。",
+  "topic": "lld::problems-amazon-locker-every-container-shrinks"
+ },
+ {
+  "source": "problems-amazon-locker-lock-covers-allocate-and-issue",
+  "title": "快递柜：并发投件的锁",
+  "statement": "多个快递员同时在一台柜机上投件；系统还有多个网点，要选网点投。",
+  "question": "临界区和多网点路由该怎么做？",
+  "point": "整段一把锁",
+  "options": [
+   "挑柜到压堆整段一把锁；路由直接投，满了换下一家",
+   "只锁写码表一步；路由先查空柜数再投",
+   "挑柜到压堆整段一把锁；路由先查空柜数再投",
+   "按尺寸分锁各管各的；路由直接投，满了换下一家"
+  ],
+  "correct": 0,
+  "why": "A、B 可能都选中 L1，危险在步与步之间；先查后投又隔着别人，是 TOCTOU 竞态。",
+  "topic": "lld::problems-amazon-locker-lock-covers-allocate-and-issue"
+ },
+ {
+  "source": "problems-amazon-locker-reverse-flow-grant-purpose",
+  "title": "快递柜：加「退货投柜」流程",
+  "question": "怎样加反向流程，才算证明设计可扩展？",
+  "point": "只加用途不改核心",
+  "options": [
+   "码带用途枚举，复用分配、码表、限流、扫描",
+   "新开一套退货服务，独立管柜格和码",
+   "码表另开一张退货表，限流各算各的",
+   "复用分配与码表，另写一套退货过期扫描"
+  ],
+  "correct": 0,
+  "why": "正反向只差「码允许做什么」；证据是分配、码表、限流、过期扫描一行没改。",
+  "topic": "lld::problems-amazon-locker-reverse-flow-grant-purpose"
+ },
+ {
+  "source": "problems-elevator-tick-not-sleep",
+  "title": "电梯：时间怎么建模",
+  "question": "为什么用 step() 推进一拍，而不是每部电梯一个线程加 sleep？",
+  "point": "逐拍可断言",
+  "options": [
+   "一拍只做一件事，可逐拍断言，测试不靠等待",
+   "tick 让真实时间可以完全不要，时间戳也无需记录",
+   "线程加 sleep 与调度算法无关，只是测试慢一些",
+   "线程加 sleep 同样能逐拍断言，只是占线程"
+  ],
+  "correct": 0,
+  "why": "线程会纠缠算法与竞态；真实时间仍需要，但由注入时钟给，测试里把假时钟拨前即可。",
+  "topic": "lld::problems-elevator-tick-not-sleep"
+ },
+ {
+  "source": "problems-elevator-sweep-outlives-doors",
+  "title": "电梯：扫描方向存在哪",
+  "statement": "状态枚举为 IDLE / MOVING_UP / MOVING_DOWN / DOORS_OPEN 四个。",
+  "question": "「这一趟朝哪扫」只靠这个枚举表达，会出什么 bug？",
+  "point": "方向要单独存",
+  "options": [
+   "停靠后方向丢失，SCAN 退化成逐拍挑最近",
+   "开门期间无法响应新的外呼",
+   "MOVING_UP 与 MOVING_DOWN 无法互相转换",
+   "关门后状态回不到 IDLE，电梯一直停着"
+  ],
+  "correct": 0,
+  "why": "DOORS_OPEN 和 IDLE 都不含方向；应另设 sweep 字段，所有停靠集合空了才清成 None。",
+  "topic": "lld::problems-elevator-sweep-outlives-doors"
+ },
+ {
+  "source": "problems-elevator-three-stop-sets",
+  "title": "电梯：停靠请求为何拆成三个集合",
+  "statement": "请求有三类：楼层外呼上、外呼下、车厢内选楼层。",
+  "question": "外呼与车厢内选在停靠规则上的区别是什么？",
+  "point": "外呼带方向，内选不带",
+  "options": [
+   "外呼要方向一致才停，内选两个方向经过都停",
+   "外呼一律要停，内选只在方向一致时停",
+   "两类都只在方向一致时停，可并成一个集合",
+   "两类经过都停，同层上下外呼合并为一条"
+  ],
+  "correct": 0,
+  "why": "内选并入方向队列会让乘客坐过站；拆开后同层上下外呼也互不吞并。",
+  "topic": "lld::problems-elevator-three-stop-sets"
+ },
+ {
+  "source": "problems-elevator-scan-vs-nearest-starvation",
+  "title": "电梯：选下一站的算法",
+  "statement": "近处的楼层一直有人按键。",
+  "question": "「永远去最近请求」的算法，最大问题是什么？",
+  "point": "最近优先会饥饿",
+  "options": [
+   "远处请求没有等待上界，可能永远排不上",
+   "平均等待更长，但每个请求终会被服务",
+   "总行程比 SCAN 更长，但等待有上界",
+   "较近楼层的请求反而被饿死"
+  ],
+  "correct": 0,
+  "why": "这是饥饿而非变慢；SCAN 一趟最多一个来回，任何请求等待都有明确上界。",
+  "topic": "lld::problems-elevator-scan-vs-nearest-starvation"
+ },
+ {
+  "source": "problems-elevator-policies-as-functions",
+  "title": "电梯：两个可替换策略的形式",
+  "statement": "「下一站去哪」与「外呼派给哪部梯」是两个可替换点，调用间不需要记住任何东西。",
+  "question": "在 Python 里怎么表达它们？",
+  "point": "无状态策略用函数",
+  "options": [
+   "两个普通函数，需要状态时才升级成带 __call__ 的类",
+   "两个 abc.ABC 抽象基类，各配几个实现类",
+   "合并成一个 schedule()，按参数分支选规则",
+   "一个 Protocol，同时包含选站与派梯两个方法"
+  ],
+  "correct": 0,
+  "why": "函数签名就是接口，基类只是多一层壳；两个点也不能揉进一个函数，否则换派梯要碰 SCAN。",
+  "topic": "lld::problems-elevator-policies-as-functions"
+ },
+ {
+  "source": "problems-elevator-one-call-one-car",
+  "title": "电梯：外呼派梯表的销账",
+  "statement": "梯群里有一张 dict[HallCall, car_id]，记录某个外呼已派给哪部梯。",
+  "question": "记录应在什么时候删除？",
+  "point": "服务该方向时销账",
+  "options": [
+   "该梯到该层开门，且这一停服务的正是此方向",
+   "该梯到达该层时，不论服务哪个方向",
+   "外呼派出之后，该梯开始移动时",
+   "按固定时间间隔，整张表清空一次"
+  ],
+  "correct": 0,
+  "why": "不删会让下次同方向外呼命中陈旧记录，返回早已走了的梯，没有梯会来。",
+  "topic": "lld::problems-elevator-one-call-one-car"
+ },
+ {
+  "source": "problems-elevator-out-of-service-orthogonal",
+  "title": "电梯：停用检修的建模",
+  "question": "支持把一部梯停用去检修，该怎么加进状态机？",
+  "point": "正交维度用字段",
+  "options": [
+   "加布尔 in_service，只在派梯前过滤",
+   "加 OUT_OF_SERVICE 枚举成员，到站后切入",
+   "加布尔 in_service，step() 里也检查它",
+   "为每个状态造停用版本，如 IDLE_OUT_OF_SERVICE"
+  ],
+  "correct": 0,
+  "why": "停用与此刻在做什么正交；只被派梯读，step() 不看，车里的人自然照样被送到。",
+  "topic": "lld::problems-elevator-out-of-service-orthogonal"
+ },
+ {
+  "source": "problems-elevator-lock-scope",
+  "title": "电梯：梯群锁的范围",
+  "statement": "多线程并发进来外呼；轿厢开门会回调梯群的销账处理器，处理器也要取同一把锁。",
+  "question": "锁该包住哪一段？",
+  "point": "锁小段，step 在锁外",
+  "options": [
+   "只包查表到登记；step() 在锁外调用",
+   "只包查表到登记；step() 在锁内调用",
+   "只包登记写入一步；step() 在锁外调用",
+   "包住派梯与所有 step()，由此保证一致"
+  ],
+  "correct": 0,
+  "why": "读改写要整段入锁，否则派出两部梯；锁内调 step() 会因回调再取锁而自己等自己死锁。",
+  "topic": "lld::problems-elevator-lock-scope"
+ },
+ {
+  "source": "problems-vending-machine-table-vs-state-classes",
+  "title": "售货机：状态机的实现形式",
+  "statement": "4 个状态、5 个动作，20 个组合里只有 6 个合法。",
+  "question": "这个规模下该用哪种实现？",
+  "point": "小规模用转移表",
+  "options": [
+   "转移表，非法组合用穷举测试统一断言抛错",
+   "一状态一个类，各类自己拒绝非法动作",
+   "一状态一个类，因为状态数已有四个",
+   "转移表，但把余额检查也写进转移条件"
+  ],
+  "correct": 0,
+  "why": "类方案要抄十四遍拒绝，漏重写还被基类默认放行；状态类只在有成套进入退出副作用时才值。",
+  "topic": "lld::problems-vending-machine-table-vs-state-classes"
+ },
+ {
+  "source": "problems-vending-machine-guard-vs-illegal",
+  "title": "售货机：两种拒绝的机制",
+  "question": "没投币就选货，与投了 25 分却选 75 分商品，各用什么机制拒绝？",
+  "point": "非法转移与守卫",
+  "options": [
+   "前者非法转移，后者守卫失败且状态不变",
+   "两者都是非法转移，由转移表统一拒绝",
+   "前者守卫失败，后者非法转移",
+   "两者都是守卫失败，状态回到 IDLE"
+  ],
+  "correct": 0,
+  "why": "余额不足动作本身合法，状态原地不动，补钱后同一选择可成功，且能告诉买家差多少。",
+  "topic": "lld::problems-vending-machine-guard-vs-illegal"
+ },
+ {
+  "source": "problems-vending-machine-escrow",
+  "title": "售货机：投进来的硬币放哪",
+  "question": "硬币怎么放，成交时怎样与找零配合？",
+  "point": "先托管后并入",
+  "options": [
+   "先托管；成交时先并入币箱，再从币箱找零",
+   "先托管；成交时先从币箱找零，再并入币箱",
+   "投入即并入币箱；退币时现凑等额硬币",
+   "先托管；成交后只用原币箱里的硬币找零"
+  ],
+  "correct": 0,
+  "why": "托管让退币原样交还、必然成功；先并入再找零，刚投的硬币也能找给自己。",
+  "topic": "lld::problems-vending-machine-escrow"
+ },
+ {
+  "source": "problems-vending-machine-plan-change-before-dispensing",
+  "title": "售货机：何时检查零钱找不找得开",
+  "question": "「这笔交易的零钱找不找得开」该在哪一步检查？",
+  "point": "出货前算好",
+  "options": [
+   "出货前，作为选货的最后一道守卫",
+   "出货后，找零时发现不够再补偿",
+   "出货的同一步里，一边出货一边计算",
+   "只在币箱快空时检查，其余默认找得开"
+  ],
+  "correct": 0,
+  "why": "货掉下去之后再发现找不开，机器只能吞零头；任何失败路径都不该动库存和币箱。",
+  "topic": "lld::problems-vending-machine-plan-change-before-dispensing"
+ },
+ {
+  "source": "problems-vending-machine-greedy-change-fails",
+  "title": "售货机：贪心找零的失效点",
+  "statement": "币制为 5/10/25/100，但币箱里只剩 25 分和 10 分若干枚。",
+  "question": "要找 30 分，贪心会怎样，该改用什么？",
+  "point": "缺货时贪心失效",
+  "options": [
+   "先拿 25 后凑不出 5 而拒单，改用有界背包 DP",
+   "先拿 25 后凑不出 5 而拒单，改用无界背包 DP",
+   "正确找出三枚 10 分，无需改动",
+   "找不开是因为币制不规范，需要改面额"
+  ],
+  "correct": 0,
+  "why": "失效的原因是币箱缺货而非币制；三枚 10 分本可成交，须按实有枚数松弛。",
+  "topic": "lld::problems-vending-machine-greedy-change-fails"
+ },
+ {
+  "source": "problems-vending-machine-bank-drops-empty-denomination",
+  "title": "售货机：币箱中被取空的面额",
+  "question": "某面额被取空后，币箱字典里的键怎么处理？",
+  "point": "取空就删键",
+  "options": [
+   "删掉键，免得找零把不存在的硬币算进去",
+   "留着计数 0，遍历到 0 枚的面额自然被忽略",
+   "留着计数 0，方便对账时面额不丢",
+   "删掉键，托管硬币和待出交易留到下笔覆盖"
+  ],
+  "correct": 0,
+  "why": "找零遍历这张表，0 枚的面额会被当可用，方案出货时才炸；托管和待出交易也要立刻置空。",
+  "statement": "找零算法直接遍历币箱字典里的键，某种面额刚被取空。",
+  "topic": "lld::problems-vending-machine-bank-drops-empty-denomination"
+ },
+ {
+  "source": "problems-vending-machine-second-payment-method",
+  "title": "售货机：加读卡器支付",
+  "question": "不许改状态机，怎样加刷卡这第二种支付？",
+  "point": "动作不带支付方式",
+  "options": [
+   "动作改名 PAY，付款抽象成 Protocol",
+   "新增 SWIPE_CARD 动作，在转移表补几行",
+   "动作改名 PAY，状态机里按支付方式分支",
+   "动作保持 INSERT_COIN，刷卡时伪装成硬币"
+  ],
+  "correct": 0,
+  "why": "PAY 让投币和刷卡走同一条转移；刷卡无需硬币找零，空币箱也能成交。",
+  "topic": "lld::problems-vending-machine-second-payment-method"
+ },
+ {
+  "source": "problems-vending-machine-lock-granularity",
+  "title": "售货机：锁的粒度",
+  "statement": "一台机器既能面板操作，也能被远程接口调用。",
+  "question": "锁该怎么加？",
+  "point": "整机一把粗锁",
+  "options": [
+   "整机一把锁，每个动作在锁内完成读改写",
+   "每个货道一把锁，减少互相等待",
+   "不加锁，GIL 保证库存检查与扣减原子",
+   "只给扣减库存那一步加锁"
+  ],
+  "correct": 0,
+  "why": "只有一个出货口、同时只一笔交易，没有并行度可榨；GIL 挡不住两线程同过「还剩一件」。",
+  "topic": "lld::problems-vending-machine-lock-granularity"
+ },
+ {
+  "source": "problems-meeting-scheduler-half-open-interval",
+  "title": "会议室：时间区间的表示",
+  "statement": "10:00–11:00 和 11:00–12:00 两场相邻，不应算冲突。",
+  "question": "区间怎么定义，才不需要任何特判？",
+  "point": "半开区间",
+  "options": [
+   "半开区间 [start, end)，用严格小于判重叠",
+   "闭区间 [start, end]，端点相等时再放行",
+   "闭区间，结束时刻减 1 分钟后再比较",
+   "半开区间 [start, end)，用小于等于判重叠"
+  ],
+  "correct": 0,
+  "why": "半开后 11:00 < 11:00 为假，相邻自然不重叠；小于等于会把相邻误判成冲突。",
+  "topic": "lld::problems-meeting-scheduler-half-open-interval"
+ },
+ {
+  "source": "problems-meeting-scheduler-room-vs-calendar",
+  "title": "会议室：占用状态的归属",
+  "question": "「这间房被谁占着」应放在哪个对象，为什么？",
+  "point": "变与不变分开放",
+  "options": [
+   "放 RoomCalendar，Room 只留不变的物理事实",
+   "放 Room 上，一间房就是一个对象，查询时最直接最方便",
+   "放全局预订表里，由一把全局锁统一保护所有会议室",
+   "放 Room 上，但每次占用都复制出一个新的房间对象"
+  ],
+  "correct": 0,
+  "why": "生命周期不同的数据不该同类；日历一房一把私有锁，房间之间零共享不互相阻塞。",
+  "topic": "lld::problems-meeting-scheduler-room-vs-calendar"
+ },
+ {
+  "source": "problems-meeting-scheduler-merge-intervals-cost",
+  "title": "会议室：找多人公共空档的算法",
+  "statement": "一组与会人共有 n 段忙碌区间，要找公共空档。",
+  "question": "先合并区间再线性扫描，比两两比较好在哪？",
+  "point": "排序加线性扫描",
+  "options": [
+   "排序加线性合并，O(n log n) 优于 O(n²)",
+   "不用排序，一次线性扫描合并，整体只要 O(n)",
+   "排序加线性合并，整体仍是 O(n²)",
+   "合并只是写法更优雅，复杂度仍和两两比较一样"
+  ],
+  "correct": 0,
+  "why": "两两比较是 O(n²)；排序主导的 O(n log n) 才是选它的直接理由，不是因为优雅。",
+  "topic": "lld::problems-meeting-scheduler-merge-intervals-cost"
+ },
+ {
+  "source": "problems-meeting-scheduler-no-strategy-class-for-room-pick",
+  "title": "会议室：选房逻辑要不要建策略类",
+  "statement": "目前只有一种配房逻辑：挑满足人数、设备、空闲条件的最小房间。",
+  "question": "这段选房逻辑该怎么实现？",
+  "point": "一种实现不建抽象",
+  "options": [
+   "按容量排序后线性扫描，取第一个满足的",
+   "建选房接口，再配只有一个方法的实现类",
+   "预先开出注入点，注入一个普通的选房函数",
+   "每种选房规则一个类，由工厂返回"
+  ],
+  "correct": 0,
+  "why": "逻辑本身很薄；真要多种规则再注入普通函数，只有一种实现时连注入点都不该开。",
+  "topic": "lld::problems-meeting-scheduler-no-strategy-class-for-room-pick"
+ },
+ {
+  "source": "problems-meeting-scheduler-lazy-recurrence-expansion",
+  "title": "会议室：不设结束日期的周期会议",
+  "statement": "规则是「每周一 9 点、不设结束日期」，要回答「三年后某天占不占用」。",
+  "question": "怎么存和查，才不用生成无穷多条记录？",
+  "point": "查询时才展开",
+  "options": [
+   "只存规则和例外表，查询时只展开窗口内的日期",
+   "预先生成未来一年的场次，快到期时再续生成",
+   "存规则和所有已展开场次，查询时直接读取",
+   "查询时先展开规则生效以来全部场次，再筛窗口"
+  ],
+  "correct": 0,
+  "why": "存储量只和例外条数有关；展开只发生在查询那一刻，且只覆盖查询窗口那几天。",
+  "topic": "lld::problems-meeting-scheduler-lazy-recurrence-expansion"
+ },
+ {
+  "source": "problems-meeting-scheduler-this-vs-this-and-following",
+  "title": "会议室：周期会议的两种编辑粒度",
+  "question": "「只改这一场」和「这一场及以后全改」各怎么实现？",
+  "point": "例外与拆分系列",
+  "options": [
+   "前者记一条例外；后者封旧规则 until 并新开系列",
+   "前者新开一条系列；后者在例外表逐天记差异",
+   "前者记一条例外；后者直接改规则里的时间字段",
+   "两者都在例外表里逐天记差异，只是日期范围不同"
+  ],
+  "correct": 0,
+  "why": "规则是对未来所有日期的声明，改不了一个字段；编辑点是硬边界，新旧两条系列互不知道对方。",
+  "topic": "lld::problems-meeting-scheduler-this-vs-this-and-following"
+ },
+ {
+  "source": "problems-meeting-scheduler-local-time-plus-zone",
+  "title": "会议室：周期会议的时间存法",
+  "statement": "美国东部某周一 9 点开会，每周重复，中间会跨过夏令时切换。",
+  "question": "怎么存，才能让它切换前后都还是 9 点？",
+  "point": "存本地时间和时区",
+  "options": [
+   "存本地时间加时区，查询时按当天规则换算 UTC",
+   "存首场的 UTC 瞬间，每周原样加 7 天",
+   "存本地时间加时区，只在创建时换算一次 UTC",
+   "存本地时间加 UTC 偏移数，不存时区名"
+  ],
+  "correct": 0,
+  "why": "冻结成 UTC 再加天数，切换后同一 UTC 换回本地就漂一小时（9 点变 10 点）。",
+  "topic": "lld::problems-meeting-scheduler-local-time-plus-zone"
+ },
+ {
+  "source": "problems-meeting-scheduler-lock-nesting-order",
+  "title": "会议室：两层锁为何不会死锁",
+  "statement": "房间日历有一把锁，它挂着的每条周期系列各有自己的锁。",
+  "question": "靠什么避免锁顺序死锁？",
+  "point": "固定单向嵌套",
+  "options": [
+   "房间锁总在外层、系列锁总在内层，从不反过来",
+   "两把锁都改用可重入的 RLock，同线程可重复获取",
+   "系列的方法先拿自己的锁，再去拿房间的锁",
+   "换用更高级的锁类型，嵌套顺序不必固定"
+  ],
+  "correct": 0,
+  "why": "固定单向嵌套排除环形等待；RLock 只管同线程重入，换锁类型解不开环。",
+  "topic": "lld::problems-meeting-scheduler-lock-nesting-order"
+ },
+ {
+  "source": "problems-library-title-vs-copy",
+  "title": "图书馆：书目与副本的分工",
+  "statement": "「书目」是一部作品的著录，「副本」是贴着条码的一本实体书。",
+  "question": "搜索、借还、预约排队分别挂在哪一个上？",
+  "point": "搜索排队挂书目",
+  "options": [
+   "搜索、排队挂书目；借还、罚金、丢失挂副本",
+   "搜索和借还挂副本，预约排队挂书目，罚金挂书目",
+   "搜索和预约排队挂副本，借还挂书目",
+   "搜索挂书目，借还和预约排队都挂副本"
+  ],
+  "correct": 0,
+  "why": "读者找作品、排队要任何一本；被借走、弄脏、逾期的是那一本实体。",
+  "topic": "lld::problems-library-title-vs-copy"
+ },
+ {
+  "source": "problems-library-no-item-subclasses",
+  "title": "图书馆：图书、DVD、期刊的建模",
+  "statement": "模板解法里，三种介质各有子类，各自实现 get_author_or_publisher()。",
+  "question": "该用子类吗？真实差异（借期、罚金等）放哪？",
+  "point": "字段不同不需子类",
+  "options": [
+   "一个 Title 加介质字段，差异放进政策表",
+   "抽象基类加三个子类，差异写进各子类",
+   "一个 Title 加介质字段，差异写成 if 分支",
+   "三个互不相关的类，各自实现借还逻辑"
+  ],
+  "correct": 0,
+  "why": "那个抽象方法只解决命名问题；子类要因行为不同而设，不因字段不同。",
+  "topic": "lld::problems-library-no-item-subclasses"
+ },
+ {
+  "source": "problems-library-sweep-is-the-only-allocator",
+  "title": "图书馆：哪本副本归哪位预约者",
+  "statement": "新入藏、取消预约、保留到期、还书，都可能让某本副本重新可分配。",
+  "question": "分配规则应该怎么组织触发？",
+  "point": "一个 sweep 惰性调用",
+  "options": [
+   "收敛成一个 _sweep，在每次读写入口惰性调用",
+   "写在还书那一步，还书时立刻按队列分配",
+   "每条预约配一个定时器，到点时才去分配副本",
+   "还书、新入藏、取消预约各自写一份分配逻辑"
+  ],
+  "correct": 0,
+  "why": "写在还书里会复制三遍或漏写；定时器无法控制时间；惰性方案没有后台线程。",
+  "topic": "lld::problems-library-sweep-is-the-only-allocator"
+ },
+ {
+  "source": "problems-library-hold-shelf-must-expire",
+  "title": "图书馆：取书架上的保留",
+  "statement": "预约的书还回来了，给读者留着，可他再也没来取。",
+  "question": "设计上该怎么处理这条保留？",
+  "point": "保留要到期并出局",
+  "options": [
+   "条目设到期时刻，过期后读者出局，要书重新排",
+   "条目设到期时刻，过期后读者自动回到队尾",
+   "不设到期，副本一直留着直到读者来取走",
+   "条目设到期时刻，过期后读者保留原位继续排队"
+  ],
+  "correct": 0,
+  "why": "没有到期，副本永远被锁死；回队尾让不来的人无限期挡在别人前面。",
+  "topic": "lld::problems-library-hold-shelf-must-expire"
+ },
+ {
+  "source": "problems-library-renewal-yields-to-the-queue",
+  "title": "图书馆：有人排队时的续借",
+  "statement": "某书目有人排队预约，正借着它的读者申请续借。",
+  "question": "该批准吗？判据是什么？",
+  "point": "续借让位排队",
+  "options": [
+   "不批准：排队是对未拿到书者的承诺，续借让位",
+   "批准，但新到期日不从今天起算而是顺延",
+   "批准，续借次数照常计入上限，不额外限制",
+   "不批准，且排队者撤销后续借也不再恢复"
+  ],
+  "correct": 0,
+  "why": "这是唯一真正的业务规则冲突；排队者撤销预约后，续借应立刻恢复可用。",
+  "topic": "lld::problems-library-renewal-yields-to-the-queue"
+ },
+ {
+  "source": "problems-library-fine-is-computed",
+  "title": "图书馆：逾期罚金怎么得出",
+  "statement": "柜台随时要答某位读者现在欠多少，包括书还在他手上没还的时候。",
+  "question": "罚金应怎么得出？",
+  "point": "按时刻计算罚金",
+  "options": [
+   "按时刻算：还着按现在，已还冻结在归还时刻",
+   "还书时算好存进 fine 字段，书未还时显示 0",
+   "按时刻算：不论是否已还，都按现在算",
+   "按时刻算：不足一天按零天，向下取整"
+  ],
+  "correct": 0,
+  "why": "存字段在还书后立刻过期；已还的书罚金必须冻结，否则会越算越多。",
+  "topic": "lld::problems-library-fine-is-computed"
+ },
+ {
+  "source": "problems-library-policy-table-not-inheritance",
+  "title": "图书馆：随读者类型和介质变的规则",
+  "statement": "借阅上限、借期、续借次数、罚金费率、留架天数随读者类型和介质变化。",
+  "question": "怎么表达这些变化？",
+  "point": "只有数字用政策表",
+  "options": [
+   "按 (读者类型, 介质) 查、可退化的政策表",
+   "读者类型做继承树，各子类覆盖各自参数",
+   "在借、还、续借流程里按类型写 if 分支",
+   "每种介质一个策略类，读者类型作构造参数"
+  ],
+  "correct": 0,
+  "why": "类型是会变的属性，继承是误用；if 分支成笛卡尔积；只有数字时让它只是数据。",
+  "topic": "lld::problems-library-policy-table-not-inheritance"
+ },
+ {
+  "source": "problems-library-concurrent-lend-assert",
+  "title": "图书馆：并发借书的测试断言",
+  "statement": "十个读者用线程加 Barrier 同时借一个有三本副本的书目。",
+  "question": "断言什么，才抓得到同一本副本被借两次？",
+  "point": "断言互不相同",
+  "options": [
+   "借阅恰好三笔，且三个条码互不相同",
+   "只断言借阅恰好三笔，不检查别的",
+   "借阅恰好三笔，且线程完成顺序符合预期",
+   "借阅不超过三笔，且可借数量不为负"
+  ],
+  "correct": 0,
+  "why": "同一本借出两次也是三笔；断言不变量而不是时序，所以不会 flaky。",
+  "topic": "lld::problems-library-concurrent-lend-assert"
+ },
+ {
+  "source": "problems-movie-booking-seat-two-layers",
+  "title": "订票：座位状态放哪",
+  "statement": "同一影厅当天的几场放映共用同一批物理座位。",
+  "question": "「A7 在今晚 19:00 被谁占着」这份状态该放在哪？",
+  "point": "每场独有的状态放场次",
+  "options": [
+   "放场次上，场次持有座位号到状态的表",
+   "放 Seat 的 status 字段，每场克隆一套座位",
+   "放 Seat 的 status 字段，各场共用同一份",
+   "放订单对象上，由订单声明占了哪些座"
+  ],
+  "correct": 0,
+  "why": "字段对不同场次取值不同，就不属于 Seat；放 Seat 上 19:00 的锁座会污染 21:30。",
+  "topic": "lld::problems-movie-booking-seat-two-layers"
+ },
+ {
+  "source": "problems-movie-booking-who-owns-hold-state",
+  "title": "订票：锁座状态的持有者",
+  "statement": "候选有座位对象、订单对象、独立的全局锁座表，还有别的归属。",
+  "question": "「这个座位现在被谁锁着」该由谁持有？",
+  "point": "状态下放到场次",
+  "options": [
+   "下放到场次，由场次持有座位号到状态的表",
+   "放在订单上，扫描订单判断座位是否被占",
+   "放在独立的全局锁座表，与场次的已售状态并存",
+   "放在座位对象上，所有场次共享这份状态"
+  ],
+  "correct": 0,
+  "why": "订单方案要扫全部订单；全局表有两份真源、一把锁串行化全场次、还会增长。",
+  "topic": "lld::problems-movie-booking-who-owns-hold-state"
+ },
+ {
+  "source": "problems-movie-booking-all-or-nothing-hold",
+  "title": "订票：选座中有一个已被锁",
+  "statement": "用户一次选了 A1、A2、A3，其中 A2 已被别人锁住。",
+  "question": "系统怎么处理，检查和写入怎么放？",
+  "point": "整笔失败，同锁检查写入",
+  "options": [
+   "整笔失败，检查与写入在同一把锁内",
+   "锁住 A1、A3，A2 报错，检查与写入同锁",
+   "整笔失败，先无锁检查，再加锁写入",
+   "锁住 A1、A3 并提示 A2 不可用，各座分别加锁"
+  ],
+  "correct": 0,
+  "why": "部分成功会留下残缺订单；检查与写入之间放锁，两线程会看到同一批空位而重复卖座。",
+  "topic": "lld::problems-movie-booking-all-or-nothing-hold"
+ },
+ {
+  "source": "problems-movie-booking-lazy-expiry",
+  "title": "订票：锁座超时的释放",
+  "statement": "选座锁定带 10 分钟超时。",
+  "question": "超时释放的正确性应靠什么保证？",
+  "point": "惰性按时钟判断",
+  "options": [
+   "每次读写按注入时钟当场判断，清扫只是落实",
+   "后台清扫线程定期扫，扫过才算释放",
+   "清扫线程每秒扫一次，间隔够短就不会读到过期座",
+   "每个锁座建一个 Timer，到期时释放"
+  ],
+  "correct": 0,
+  "why": "两次清扫之间过期座仍显示已占；惰性判断下一次清扫都不调，可用座也已恢复。",
+  "topic": "lld::problems-movie-booking-lazy-expiry"
+ },
+ {
+  "source": "problems-movie-booking-lock-granularity",
+  "title": "订票：抢座锁的层级",
+  "statement": "多个用户并发抢座，不同场次之间没有共享数据。",
+  "question": "锁应放在哪一层？",
+  "point": "锁与竞争边界重合",
+  "options": [
+   "每个场次一把锁，竞争边界与数据边界重合",
+   "全系统一把锁，覆盖所有场次的下单",
+   "每个座位一把锁，选多座时随手逐个加锁",
+   "不加锁，GIL 保证读判断写不会被切开"
+  ],
+  "correct": 0,
+  "why": "一单只涉及一个场次，不会同持两把场次锁；GIL 挡不住几十条字节码间的切换。",
+  "topic": "lld::problems-movie-booking-lock-granularity"
+ },
+ {
+  "source": "problems-movie-booking-payment-outside-lock",
+  "title": "订票：支付调用与座位锁",
+  "question": "支付网关调用放锁内还是锁外？锁外怎么保住座位？",
+  "point": "锁外支付，锁内延期",
+  "options": [
+   "锁外调用；锁内先把收据过期时间延到支付窗口",
+   "锁内调用，这样能保证付款期间座位不被抢",
+   "锁外调用；锁内只验证收据还活着，不延长",
+   "锁外调用；付款完成后才延长收据过期时间"
+  ],
+  "correct": 0,
+  "why": "支付是外部 IO，放锁内会堵死整场；延长在锁内做，付款途中清扫也扫不走座位。",
+  "topic": "lld::problems-movie-booking-payment-outside-lock"
+ },
+ {
+  "source": "problems-movie-booking-no-pending-status",
+  "title": "订票：订单要不要有 PENDING",
+  "statement": "座位已选、尚未付款，这一状态已由带超时的锁座收据表达。",
+  "question": "订单状态还要不要设 PENDING？",
+  "point": "一个状态只表达一次",
+  "options": [
+   "不设，订单付款后才诞生，仅留确认和取消两态",
+   "设，选座时建 PENDING 订单，付款后转 CONFIRMED",
+   "设，PENDING 订单与锁座收据各自超时、各自清扫",
+   "设，但让锁座收据只负责计时、不再记座位"
+  ],
+  "correct": 0,
+  "why": "同一件事两份表示，必出「收据过期但 PENDING 订单还留着」；一个状态只在一处表达。",
+  "topic": "lld::problems-movie-booking-no-pending-status"
+ },
+ {
+  "source": "problems-movie-booking-policies-dont-touch-locks",
+  "title": "订票：加定价与退票规则",
+  "statement": "第 4 关要按座位档次和排次定价、周末加价、分档退票。",
+  "question": "怎么加才不碰锁座代码，该写成类还是函数？",
+  "point": "无状态策略注入函数",
+  "options": [
+   "注入构造函数的普通函数，无状态时不建基类",
+   "定义抽象基类，再让每条规则各配一个实现类",
+   "把规则写进锁座方法，在临界区内一并计算",
+   "注入普通函数，但让它们持有锁座服务引用"
+  ],
+  "correct": 0,
+  "why": "函数签名即接口，叠规则就是包一层函数；只有要记状态时才升级成类。",
+  "topic": "lld::problems-movie-booking-policies-dont-touch-locks"
+ },
+ {
+  "source": "problems-car-rental-availability-needs-location",
+  "title": "租车：异地还车下的可用性",
+  "statement": "一辆基地在浦东的 SUV，7月1日浦东取、虹桥还。有人要 7月3日在浦东租它。",
+  "question": "只用时间重叠判据，会怎样，缺了什么？",
+  "point": "可用性也是位置问题",
+  "options": [
+   "放行，但车那时在虹桥；缺「车在哪」的判断",
+   "放行，但缺的是浦东门店当天的车辆总数",
+   "放行，但缺的是车型类别的匹配检查",
+   "放行，但缺的是 7月1日那段的周转缓冲"
+  ],
+  "correct": 0,
+  "why": "租约不只占时间还搬动车；每段记取车店和还车店，沿行程链算出某时刻车在哪。",
+  "topic": "lld::problems-car-rental-availability-needs-location"
+ },
+ {
+  "source": "problems-car-rental-one-invariant-chain",
+  "title": "租车：排期链上的一条不变量",
+  "statement": "一辆车的排期是按开始时间排好的行程链。",
+  "question": "判断「这辆车能不能接这一单」靠哪条不变量？",
+  "point": "接得上且留周转",
+  "options": [
+   "每段取车店等于上段还车店，且段间留足周转",
+   "任意两段的时间区间互不重叠",
+   "每段取车店等于上段还车店，但不留周转时间",
+   "每段的取车店都等于基地门店，且段间留足周转"
+  ],
+  "correct": 0,
+  "why": "一句话同时管不重叠、接得上、周转缓冲；只看时间不重叠会漏掉异地还车。",
+  "topic": "lld::problems-car-rental-one-invariant-chain"
+ },
+ {
+  "source": "problems-car-rental-early-vs-late-binding",
+  "title": "租车：车牌何时绑定",
+  "statement": "酒店把房号推迟到入住时分配；两者都是客人订型号而不是个体。",
+  "question": "租车为什么却必须在预约时就定车牌？",
+  "point": "车有轨迹",
+  "options": [
+   "车有轨迹，未来取车门店由它之前的行程决定",
+   "晚绑定在租车里同样可行，只是实现更复杂些",
+   "晚绑定会让租车日历碎片化，酒店则不会这样",
+   "取车门店由客人临时指定，与之前行程无关"
+  ],
+  "correct": 0,
+  "why": "不绑车牌就不知道 7月6日是哪辆车出现在虹桥，位置沿单辆车的链传播就断了。",
+  "topic": "lld::problems-car-rental-early-vs-late-binding"
+ },
+ {
+  "source": "problems-car-rental-settle-unifies-three-failures",
+  "title": "租车：还车的三种现实失败",
+  "statement": "还车环节有迟还五小时、还错门店、刮蹭进厂 48 小时三种失败。",
+  "question": "为什么该写成同一条代码路径？",
+  "point": "计划被现实推翻",
+  "options": [
+   "都是计划被现实推翻，强行写入一段再修复时间轴",
+   "三者处理代码相似，合并只是为了少写重复代码",
+   "准点还车另走一条分支，三种失败走统一路径",
+   "三种各自分支，但共用同一个费用计算函数"
+  ],
+  "correct": 0,
+  "why": "准点还车时这次调用什么也挤不掉，所以也走同一路径；叠加失败自动正确。",
+  "topic": "lld::problems-car-rental-settle-unifies-three-failures"
+ },
+ {
+  "source": "problems-car-rental-displacement-cascades",
+  "title": "租车：被挤掉的行程会连锁吗",
+  "statement": "一辆车排了 A→B、B→C、C→A 三段；第一段迟还，把第二段挤掉了。",
+  "question": "第三段会怎样？",
+  "point": "异地还车会连锁",
+  "options": [
+   "也留不住：车停在 B，取车门店 C 对不上",
+   "留得住：它和迟还的第一段在时间上不重叠",
+   "留得住：它和被挤掉的第二段互不相干，不受影响",
+   "也留不住：因为它与第二段的时间区间重叠"
+  ],
+  "correct": 0,
+  "why": "位置沿链传播，丢掉 B→C 后车不在 C；只支持同点还车时门店恒对得上，不会连锁。",
+  "topic": "lld::problems-car-rental-displacement-cascades"
+ },
+ {
+  "source": "problems-car-rental-purge-absorbs-location",
+  "title": "租车：清理历史行程的陷阱",
+  "statement": "行程链必须会缩，位置是沿着链算出来的。",
+  "question": "清理历史行程时，容易漏掉什么？",
+  "point": "先吸收位置再删",
+  "options": [
+   "删前把最后一段历史的还车店吸收为链起点",
+   "直接删掉截止时间之前的全部历史行程，别的不动",
+   "删完之后再把链起点重置为基地门店",
+   "按行程结束时间排序后保留最近的几段"
+  ],
+  "correct": 0,
+  "why": "直接删会让车瞬移回基地门店，系统在浦东卖一辆停在南京的车；容器可缩，状态不能丢。",
+  "topic": "lld::problems-car-rental-purge-absorbs-location"
+ },
+ {
+  "source": "problems-car-rental-claim-is-one-call",
+  "title": "租车：两人抢最后一辆 SUV",
+  "statement": "代码是先调 is_available() 再调 make_reservation()。",
+  "question": "为什么会双开，GIL 救得了吗，怎么改？",
+  "point": "查与占合成一步",
+  "options": [
+   "查占间没锁，GIL 只管单条字节码；合成加锁的 claim",
+   "查占间没锁，GIL 保证 dict 读写，只需给占用加锁",
+   "查占间没锁，GIL 只管单条字节码；两步各自加锁",
+   "查询结果会过期，所以缩短两步之间的间隔即可"
+  ],
+  "correct": 0,
+  "why": "两步各自加锁，中间仍有缝；锁要保护的是复合操作，而不是某一次赋值。",
+  "topic": "lld::problems-car-rental-claim-is-one-call"
+ },
+ {
+  "source": "problems-car-rental-pricing-is-a-pipeline",
+  "title": "租车：报价规则的组织",
+  "statement": "报价含基础价乘时长、异地费、保险、会员折扣，还会加周末加价等。",
+  "question": "这些规则该怎么组织？",
+  "point": "几项相加用管线",
+  "options": [
+   "一串可调用对象按序运行，各返回分项 Charge",
+   "PricingStrategy 基类加子类，运行时几选一",
+   "PricingStrategy 子类外加组合类 Composite",
+   "一串函数按序累加，只返回一个总数"
+  ],
+  "correct": 0,
+  "why": "定价是几项相加而非几选一；只给总数的设计，第一次客诉就崩，报价必须分项。",
+  "topic": "lld::problems-car-rental-pricing-is-a-pipeline"
+ }
+]

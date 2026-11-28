@@ -45,11 +45,11 @@ SETS = {
     "lld": {"deck": "3 低层设计测验", "tag": "tlld", "preset": "低层设计测验", "crumb": "低层设计", "per_day": 20,
             "sources": [("", '"deck:低层设计（LLD）"')]},
     # AI: the groups were the reading order of the Cerebras sprint deck (basics first). That deck was released on
-    # 2026-11-27, so the grouping is a snapshot (quiz/ai-groups.json: group -> source ids); new AI cards fall into 9 其他.
+    # 2026-11-27, so the grouping is a snapshot (research/decks/ai-test/ai-groups.json: group -> source ids); new AI cards fall into 9 其他.
     "ai": {"deck": "AI 测验", "tag": "tai", "preset": "AI 测验", "crumb": "AI", "per_day": 20, "sources": []},
 }
 def _ai_sources() -> list[tuple[str, str]]:
-    snap = HOME / "ai-groups.json"
+    snap = dq.authored("ai-groups.json")
     groups = json.loads(snap.read_text(encoding="utf-8")) if snap.exists() else {}
     out = [(g, "(" + " OR ".join(f'"tag:id::{i}"' for i in ids) + ")") for g, ids in groups.items() if g != "9 其他" and ids]
     return out + [("9 其他", AI)]
@@ -215,7 +215,7 @@ def import_ready(kind: str) -> int:
     state = json.loads(state_file.read_text(encoding="utf-8")) if state_file.exists() else {}
     pool = {}
     for nn, stage in state.items():
-        f = HOME / f"{kind}-bulk-{nn}.json"
+        f = dq.authored(f"{kind}-bulk-{nn}.json")
         if stage == "verified" and f.exists():
             pool.update({q["source"]: q for q in json.loads(f.read_text(encoding="utf-8"))})
     src, have = sources(kind), done(kind)
@@ -277,11 +277,12 @@ def import_questions(kind: str, questions: list[dict], update: bool, src: list[d
             continue
         deck = f"{cfg['deck']}::{s['group']}" if s["group"] else cfg["deck"]
         notes.append({"deckName": deck, "modelName": MODELS[1] if multi else MODELS[0], "fields": fields,
-                      "tags": [cfg["tag"], f"{cfg['tag']}::{today}", f"{cfg['tag']}::id::{qid}"], "options": {"allowDuplicate": True}})
+                      "tags": [cfg["tag"], f"{cfg['tag']}::{today}", f"{cfg['tag']}::id::{qid}", f"from::{q['source']}"], "options": {"allowDuplicate": True}})
         records.append({"id": qid, "date": today, "source": q["source"], "topic": q["topic"], "point": q["point"], "title": q["title"], "home": ""})
     if notes:
         ids = anki("addNotes", notes=notes)
-        with (HOME / cfg["questions"]).open("a", encoding="utf-8") as fh:
+        dq.authored(cfg["questions"]).parent.mkdir(parents=True, exist_ok=True)
+        with dq.authored(cfg["questions"]).open("a", encoding="utf-8") as fh:
             for rec, nid in zip(records, ids):
                 fh.write(json.dumps({**rec, "note": nid}, ensure_ascii=False) + "\n")
     if notes or updated:
@@ -338,8 +339,10 @@ def review(kind: str, nn: str, show: bool) -> int:
             print("   ✓ " + " + ".join(q["options"][k] for k in right) + " ✗ " + " / ".join(o for k, o in enumerate(q["options"]) if k not in right))
             print(f"   why: {q['why']} 〔{q['point']}〕")
     if not problems:
-        (HOME / f"{kind}-bulk-{nn}.json").write_text(json.dumps(qs, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"merged -> sources/local/quiz/{kind}-bulk-{nn}.json")
+        out = dq.authored(f"{kind}-bulk-{nn}.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(qs, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"merged -> {out.relative_to(dq.ROOT)}")
     return 1 if problems else 0
 
 

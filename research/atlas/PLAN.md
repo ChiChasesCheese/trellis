@@ -86,6 +86,20 @@ Agents: sonnet, ≤3 at once, one folder each, briefs in `research/agents/`; the
 - Order: contract (B2) → F1 core and B4 in parallel → B7 lands → projection rerun → B6, B8 (sysdesign last) → B3 → F2,
   D1 → at most 2 review rounds.
 
+
+## Milestone: identity is tooling, Hello Interview dissolved (Chi, 2026-11-28)
+
+Goal: after today only small changes are ever needed — restructures move cards, never rebuild them, and no step can
+silently lose review history.
+
+| id | what | done when |
+|---|---|---|
+| T1 | **Card ledger** `cards.lock` (committed): every card id ever built, its domain, and its fate (live, retired, replaced by). `trellis ids --check` fails when a once-live id is neither in the vault, nor retired with a reason, nor named in some card's `replaces:`; `trellis ids --update` records new ids. In CI. | test: deleting a card file fails the check; listing it under `replaces:` or `trellis retire` passes |
+| T2 | **Anki safety layer**: one module for every Anki mutation that can lose history. `trellis retire <id>...` archives (suspend, move to 📦 其他::归档, tag `trellis::retired`, ledger updated); deleting a note with any review is refused unless an exported backup is written first and `--lose-history` is given. | tests with the fake Anki; grep shows no other `deleteNotes` on cards |
+| T3 | **`trellis move <id|glob>... --to <domain>[:<node>]`**: moves card files between leaves and domains, ids unchanged, node checked; `--anki` re-tags and re-decks the notes (history stays). Also moves readings/drills by id. | tests; used for T4 |
+| T4 | **Dissolve `hello-interview`**: its LLD material (premium/lld, lld, cross/lld, tt.lld) → `low-level-design` (grafted as a branch, node ids unchanged); everything else → the domain renamed `system-design` (`vault/domains/system-design`, `skeleton/system-design.yaml`, `anki_via: sysdesign`); `sysdesign` (the merged view) and the Atlas follow; every script, doc and link that names hello-interview updated. | validate 0, wikilinks 7, pytest, export --check, ledger check; Anki: tags/decks follow, `continuity()` unchanged |
+| T5 | **Stable surfaces documented**: `docs/explanation/atlas.md` — the four seams (vault files, ledger, contract, app) and the small changes each allows without a rebuild (add a domain: skeleton + one line in atlas.yaml; add a view: one component; add a field: additive contract; move cards: `trellis move`). | page exists; checks list updated |
+
 ## Checkpoint
 
 - Done: ADR 0014; export/snapshot (phase 1); public projection of 系统设计; whitelist 15 domains; premium, bagu, 0x3F tree

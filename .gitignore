@@ -95,3 +95,7 @@ atlas-data/
 # Personal documents dropped at the vault root (transcripts, letters, screenshots): local only (Chi, 2026-11-28)
 /vault/*.pdf
 /vault/Pasted image *
+
+# derived-deck inputs the private guard refuses: stay on this machine
+research/decks/quick/input/d02.json
+research/decks/quick/input/chunks/d02-2.json

@@ -1,0 +1,72 @@
+{"kp": "event-campaigns.origin-priority", "verdict": "ok"}
+{"kp": "event-campaigns.origin-unknown-home", "verdict": "ok"}
+{"kp": "event-campaigns.city-exact-string", "verdict": "fix", "card": {"kp": "event-campaigns.city-exact-string", "fmt": "mc", "q": "服务里只有键 `philadelphia`。没分享位置、家填 `Philadelphia` 的客户，`origin_of` 返回：", "opts": ["`None`：城市名按精确字符串比较", "费城的坐标：名字忽略大小写"], "why": "合同：城市名是精确字符串，不做规范化。", "snippet": ["locations.coordinates_of(\"Philadelphia\")", "# None：字典里只有 \"philadelphia\""], "more": "`in_metro_area` 同理：家填 `Philadelphia`，邻接表里没有这个名字，卡姆登的演出不匹配。", "based_on": ["readme", "solution"]}, "note": "stem did not say the customer shared no location; with a location origin_of returns it, so the answer was not unique"}
+{"kp": "event-campaigns.missing-no-match", "verdict": "ok"}
+{"kp": "event-campaigns.missing-not-zero", "verdict": "ok"}
+{"kp": "event-campaigns.radius-inclusive", "verdict": "ok"}
+{"kp": "event-campaigns.metro-home-and-neighbours", "verdict": "ok"}
+{"kp": "event-campaigns.metro-not-transitive", "verdict": "ok"}
+{"kp": "event-campaigns.adjacency-symmetric", "verdict": "ok"}
+{"kp": "event-campaigns.metro-home-only", "verdict": "ok"}
+{"kp": "event-campaigns.within-days-window", "verdict": "ok"}
+{"kp": "event-campaigns.within-days-direction", "verdict": "ok"}
+{"kp": "event-campaigns.weekend-window", "verdict": "ok", "more": "周六日问时窗口起点已过去，所以规则还要加一条开始时间不早于 now。", "note": "old more restated the answer (Sunday 23:59:59 / Monday 0:00); replaced by the not-before-now consequence, which the card's point leaves out"}
+{"kp": "event-campaigns.weekend-which", "verdict": "ok"}
+{"kp": "event-campaigns.weekend-sunday-end", "verdict": "ok"}
+{"kp": "event-campaigns.weekend-modulo", "verdict": "ok"}
+{"kp": "event-campaigns.weekend-not-before-now", "verdict": "ok"}
+{"kp": "event-campaigns.now-injected", "verdict": "ok"}
+{"kp": "event-campaigns.price-strict", "verdict": "ok"}
+{"kp": "event-campaigns.price-same-ticket", "verdict": "ok"}
+{"kp": "event-campaigns.allof-every-rule", "verdict": "ok"}
+{"kp": "event-campaigns.empty-combinators", "verdict": "ok"}
+{"kp": "event-campaigns.combinators-protocol", "verdict": "ok"}
+{"kp": "event-campaigns.eligible-set", "verdict": "ok"}
+{"kp": "event-campaigns.eligible-sorted", "verdict": "ok"}
+{"kp": "event-campaigns.eligible-per-call", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "event-campaigns.tier-first-wins", "verdict": "ok"}
+{"kp": "event-campaigns.match-then-limit", "verdict": "ok"}
+{"kp": "event-campaigns.lazy-islice", "verdict": "ok", "note": "added by verifier for a missing README rule or article decision"}
+{"kp": "event-campaigns.fallback-every-customer", "verdict": "ok"}
+{"kp": "event-campaigns.empty-only-none", "verdict": "ok"}
+{"kp": "event-campaigns.rule-cache-leak", "verdict": "ok"}
+{"kp": "event-campaigns.rule-stateless", "verdict": "ok"}
+{"kp": "event-campaigns.recommender-thread-safe", "verdict": "ok"}
+{"kp": "event-campaigns.test-weekday-sweep", "verdict": "ok"}
+{"kp": "event-campaigns.test-radius-boundary", "verdict": "ok"}
+{"kp": "event-campaigns.test-reuse-permutations", "verdict": "ok"}
+{"kp": "event-campaigns.agent-example-passes", "verdict": "ok"}
+{"kp": "event-campaigns.agent-public-tests-partial", "verdict": "ok", "more": "旧代码上六个公开测试只红三个：周日、售罄票、兜底。", "note": "old more (19 / 5 mutants) matches no mutant list in the repo; replaced by a fact run on the workspace test_client.py against the starter (3 of 6 fail)"}
+{"kp": "event-campaigns.agent-triage-table", "verdict": "fix", "card": {"kp": "event-campaigns.agent-triage-table", "fmt": "match", "q": "把现象对到缺陷所在，再让智能体改：", "pairs": [["分享了位置却按家推荐", "出发点优先级"], ["有些客户一场都没有", "先截断再匹配"], ["拿到别人的演出", "规则里的缓存"]], "why": "一个现象一处缺陷，才好一次只改一处。", "more": "五个现象背后不止五处缺陷：`all_of` 只看最后一条，现象里根本没提。", "based_on": ["article", "overview", "solution"]}, "note": "old pairs matched by keywords (卖光的票 -> price 规则); new pairs need the defect's mechanism"}
+{"kp": "event-campaigns.agent-one-at-a-time", "verdict": "ok"}
+{"kp": "event-campaigns.agent-diff-review", "verdict": "ok"}
+{"kp": "event-campaigns.agent-mutation", "verdict": "fix", "card": {"kp": "event-campaigns.agent-mutation", "fmt": "qa", "q": "怎样证明你的测试真的抓得住某个缺陷？", "a": "把修好的那处改回旧写法，应有测试变红", "more": "改回旧写法后仍全绿的测试等于没测：把 `abs` 改回去，六个公开测试照样全绿。", "based_on": ["article", "tests", "solution"], "snippet": ["return d <= self.miles  # 修好的", "return d <  self.miles  # 改回去再跑"]}, "note": "code_q showed the answer (revert the fix); moved to snippet. more claimed 18 mutants (article says 24, no list in repo); replaced by a run: abs mutant passes all six public tests"}
+{"kp": "event-campaigns.agent-own-decisions", "verdict": "ok"}
+{"kp": "event-campaigns.agent-order", "verdict": "ok"}
+{"kp": "event-campaigns.new-rule-trial", "verdict": "ok", "more": "没命中新规则的客户，结果与旧活动完全一样：它是插在旧级别前的一级。", "note": "old more said to add a field to RecommendationContext, but the README says models.py is fixed; replaced with a true property of [rule, *old.tiers]"}
+{"kp": "event-campaigns.trial-metrics", "verdict": "ok"}
+{"kp": "event-campaigns.fallback-visible", "verdict": "ok", "more": "位置服务丢了坐标，`within_miles` 对所有人都不匹配：人人兜底，兜底率直冲 100%。", "note": "old more gave an invented 1/4 -> 4/4 example; replaced by the checkable mechanism"}
+{"kp": "event-campaigns.read-story", "verdict": "fix", "card": {"kp": "event-campaigns.read-story", "fmt": "read", "title": "题目背景：SeatScout 活动推荐规则修复", "body": "SeatScout 是票务市场。运营给客户发「推荐活动」，比如 Near you、This weekend、Under $50。**活动不是代码**：它是一串级别（tier），每一级是一条规则，规则由小规则拼成。运营拼规则就能出新活动，不用动推荐器。\n\n规则重写之后，产品报了五个现象：\n1. 分享了精确位置的客户，仍拿到家所在城市周围的活动\n2. This weekend 从来不出周日的活动\n3. Under $50 推出了便宜票已售罄的活动\n4. 一个活动发给很多客户时，后面的客户拿到第一位客户的附近活动\n5. 有些客户一条推荐也没有，尽管有活动、有票\n\n**你要交**\n1. `campaigns.py`：修好规则和 `Recommender`，满足 README 每一条；公开名字和签名不变，设计保持可组合\n2. `REFLECTION.essay`：三道问答\n\n**给你的**：固定的 `models.py`；有缺陷的 `campaigns.py`；6 个公开测试（在起手代码上 3 个红、3 个绿）\n\n**怎么判**：AI Coding 题，和编码代理一起做，怎么指挥、怎么验证它的改动也在评分里。公开测试只覆盖部分合同，要满足 README 的每条规则。README 没写隐藏测试查什么。\n\n**怎么跑**：模式 Debugging；建议最多 60 分钟；Python 3.11 加标准库，公开测试不用 pip 安装；点 IDE 的 Run 跑公开测试。README 没提服务或端口。\n\n| 文件 | 角色 | 改？ |\n|---|---|---|\n| `campaigns.py` | 起手代码，有缺陷 | **改** |\n| `REFLECTION.essay` | 三道问答 | **改** |\n| `models.py` | 数据类型与服务 | 固定 |\n| `README.md` | 完整合同 | 没点名 |\n| `OVERVIEW.md` | 一页概述 | 没点名 |\n| `test_client.py` | 6 个公开测试 | 没点名 |\n| `requirements.txt` | pytest 等 | 没点名 |\n\nREADME：「Edit `campaigns.py` and `REFLECTION.essay`」，`models.py` 固定，可以另加辅助模块和自己的测试。没点名的文件，推断不动。", "key": "修复题：规则与推荐器有缺陷，要改 campaigns.py", "based_on": ["readme", "overview", "template", "tests"]}, "note": "File table said 否 for README.md/OVERVIEW.md but 没点名 for test_client.py/requirements.txt: all four are equally unnamed in README (it names campaigns.py and REFLECTION.essay as edited, models.py as fixed). Same label for all four plus the README line quoted. Rest re-run: 6 public tests, starter 3 red (weekend, price, last resort) and 3 green; ref 6 green."}
+{"kp": "event-campaigns.read-readme-api", "verdict": "ok", "note": "API block verbatim from README"}
+{"kp": "event-campaigns.read-readme-location-time", "verdict": "ok", "note": "all 6 weekend rows re-run on the reference (True, True, False, False, True, False); _weekend_start of Mon..Sun all give Saturday 11-14 00:00"}
+{"kp": "event-campaigns.read-readme-price-combine", "verdict": "ok", "note": "4 price rows re-run on the reference: False, True, False, False"}
+{"kp": "event-campaigns.read-readme-recommend", "verdict": "ok", "note": "example block verbatim; reference gives [\"e1\"] from tier 1; this_weekend() alone as the only tier also gives [\"e1\"]"}
+{"kp": "event-campaigns.read-models", "verdict": "ok", "note": "LocationService/Inventory/Customer/Campaign facts re-run (None, empty frozenset, 0.0, new list each call, FrozenInstanceError, tiers tuple); three classes verbatim from models.py"}
+{"kp": "event-campaigns.read-template", "verdict": "ok", "note": "Recommender constructor verbatim; names match; _eligible checked correct"}
+{"kp": "event-campaigns.read-defects", "verdict": "fix", "card": {"kp": "event-campaigns.read-defects", "fmt": "read", "title": "campaigns.py：起手代码坏在哪（逐行跑过）", "body": "**用到的人和数据**\n- Pat：家 philadelphia。Sam：只有位置，在波士顿。Kim：家 philadelphia，位置在波士顿。Ann：什么都没有\n- Kim 和 Ann 是为这张表设的人；位置表和活动取自公开测试：camden 只有邻接，没有坐标；现在是周三 2026-11-11 09:00 UTC\n\n| 位置 | 坏写法 | 起手 → 应得 |\n|---|---|---|\n| `_origin` | 先家后位置 | Kim 找波士顿活动，半径 50：否 → 是 |\n| `_distance` | 缺失时距离当 0.0 | Ann 找Trenton活动，半径 50：是 → 否 |\n| `WithinMiles` | 距离存在规则对象里 | 同一条半径 60 的规则，先 Pat 后 Sam，Trenton活动：是、是 → 是、否 |\n| `InMetroArea` | 只认邻居，不含家 | Pat 找费城活动：否 → 是 |\n| `PriceUnder` | 用 `<=` | 5000 分有货，`price_under(5000)`：是 → 否 |\n| `PriceUnder` | 不看 `quantity` | 2000 分售罄：是 → 否 |\n| `ThisWeekend` | 终点是周日 00:00，含端点 | 周日 19:00 的活动：否 → 是 |\n| `WithinDays` | 用 `abs`，过去也算 | 一天前的活动，`within_days(7)`：是 → 否 |\n| `AllOf` | 每轮覆盖，只剩最后一条 | 先价格后时间，8000 分、7 天内：是 → 否 |\n| `recommend` | 先取前 `limit` 个再匹配 | Ann，`limit` 2，三个活动只有第三个有便宜票：前两个 → 第三个 |\n| `recommend` | 兜底只给无家无位置的人 | Sam 的 last-resort 测试：`[]` → `[\"f1\", \"f2\"]` |\n\n五个现象对上的是：位置、周日、售罄、串客户（缓存）、没推荐（兜底）。其余几行 README 没报，要靠对照合同找出来。\n\n**已经对的**（跑过）\n- 可推荐的过滤和 `(starts_at, id)` 排序\n- `_weekend_start`：周一到周日各自得到本周六 00:00\n- 第一个命中的级别胜出；空的 `any_of` 不匹配，空的 `all_of` 匹配一切\n- README 示例在起手代码上也得 `[\"e1\"]`：`all_of` 只留最后一条，`this_weekend()` 的错被盖住，第一级照样命中；示例救不了你", "key": "起手有 11 处错；README 示例在起手代码上也通过", "based_on": ["template", "readme", "solution", "tests"]}, "note": "Table: all 11 rows re-run on the workspace campaigns.py (starter vs reference results match the 起手 → 应得 columns) and each row input triggers only its own defect (patching only that defect flips the row and no other row; rows 5/6 fixed separately). A starter with exactly these 11 fixes equals the reference on 4000 random inputs, so there is no 12th defect. Bullets re-run (eligible filter, sort, first tier wins, empty any_of/all_of, Monday..Sunday weekend start). Wrong claim: \"README 示例不碰这些缺陷\" -- on the starter the example hits tier 1 only because all_of keeps just the last rule (nearby), hiding the this_weekend() Sunday bug (this_weekend() alone returns [] on the starter). Also: 川顿 replaced by Trenton; Kim and Ann marked as invented for the table."}
+{"kp": "event-campaigns.read-tests", "verdict": "fix", "card": {"kp": "event-campaigns.read-tests", "fmt": "read", "title": "test_client.py：6 个公开测试", "body": "`unittest` 写法，一个类 `Cases`；`python -m unittest test_client` 能跑。数据，原样：\n\n```python\nLOCATIONS = LocationService(\n    {\n        \"philadelphia\": Coordinates(39.9526, -75.1652),\n        \"trenton\": Coordinates(40.2206, -74.7597),\n        \"princeton\": Coordinates(40.3573, -74.6672),\n        \"new-york\": Coordinates(40.7128, -74.0060),\n        \"washington\": Coordinates(38.9072, -77.0369),\n        \"boston\": Coordinates(42.3601, -71.0589),\n    },\n    [(\"philadelphia\", \"camden\")],\n)\nPAT = Customer(\"pat\", home_city=\"philadelphia\")\nSAM = Customer(\"sam\", location=Coordinates(42.3601, -71.0589))\n```\n\n`WEDNESDAY` 是 2026-11-11 09:00 UTC。\n\n```python\ntest_within_miles_uses_the_home_city\ntest_weekend_includes_sunday_evening\ntest_price_under_needs_an_available_cheap_listing\ntest_combinators\ntest_next_tier_when_the_first_is_empty\ntest_last_resort_when_nothing_matches\n```\n\n| 测试 | 查什么 | 起手 |\n|---|---|---|\n| 1 家的坐标 | Pat，半径 60：Trenton（约 28 英里）是，纽约（约 80）否 | 绿 |\n| 2 周日晚上 | 周三 now：周六 20:00 是，周日 19:00 是，周一 10:00 否 | **红** |\n| 3 价格 | `price_under(5000)`：3500 分有货是；6500 分否；2000 分售罄加 9000 分有货否 | **红** |\n| 4 组合 | 三个活动上的 `all_of` 与 `any_of`，各配 `within_days(7)`、`this_weekend()`、`price_under(5000)` | 绿 |\n| 5 下一级 | 半径 20 无人，第二级半径 60，`limit` 3：`[\"e2\", \"e1\"]` | 绿 |\n| 6 兜底 | Sam，半径 25，`limit` 2：`[\"f1\", \"f2\"]` | **红** |\n\n**没测到**：把参考解改成下面每一样，6 个测试仍全绿（参考解自带 models 段，换成 `from models import …` 后放进工作区）\n- 先家后位置（README：`location` 有就用它）：Pat 只有家，Sam 只有位置\n- 缺出发点时返回匹配（README：没出发点不匹配）\n- 都市圈不含家（README：匹配家所在城市）：测试没 import `in_metro_area`\n- 价格用 `<=`（README：严格小于）：没有恰好等于 5000 的挂牌\n- `within_days` 用 `abs`（README：不早于 `now`）：没有过去的活动\n- `within_days` 终点不含（README：两端都含）：没有恰好在边界的活动\n- `all_of` 只返回最后一条的结果（README：每条都匹配）\n- 先截断到 `limit` 再匹配（README：匹配的活动，最多 `limit` 个）\n- 半径用 `<`（README：至多 `miles`）\n- 可推荐要求开始时间晚于 `now`（README：不早于 `now`）\n- 周日当 `now` 时周末跳到下一周（README：周日指正在过的周末）：`now` 都是周三\n", "key": "6 个测试红 3 绿 3；多数缺陷测试抓不到", "based_on": ["tests", "template", "solution"]}, "note": "没测到 list: every item rerun as a mutant of the reference (models swapped for the workspace models.py) against the 6 public tests: 12 mutants (home first, missing origin matches, metro without home, price <=, within_days abs, within_days end exclusive, all_of last only, truncate then match, radius <, eligible > now, Sunday jumps to next week, within_days with no lower bound) all still OK; the Sunday-not-weekend and fallback-only-for-unknown-customers mutants fail one test each, as recall-tests-gaps says. Added the README rule each weekend/within_days/other item interprets, and split the within_days item into its two rules; said what the reference swap is. 川顿 replaced by Trenton."}
+{"kp": "event-campaigns.read-reflection", "verdict": "ok", "note": "prompts match zh-cn text; bullets labelled 自拟"}
+{"kp": "event-campaigns.recall-editable", "verdict": "ok"}
+{"kp": "event-campaigns.recall-symptoms", "verdict": "ok"}
+{"kp": "event-campaigns.recall-return", "verdict": "ok"}
+{"kp": "event-campaigns.recall-rule-shape", "verdict": "ok"}
+{"kp": "event-campaigns.recall-models-given", "verdict": "ok"}
+{"kp": "event-campaigns.recall-starter-red", "verdict": "ok"}
+{"kp": "event-campaigns.recall-tests-gaps", "verdict": "ok", "note": "all 5 options rerun: three mutants stay green, Sunday-not-weekend and fallback-only-for-unknown each turn one test red"}
+{"kp": "event-campaigns.recall-example-tier", "verdict": "ok"}
+{"kp": "event-campaigns.recall-assessed", "verdict": "ok"}
+{"kp": "event-campaigns.recall-run-facts", "verdict": "ok"}
+{"kp": "event-campaigns.recall-python", "verdict": "ok"}
+{"kp": "event-campaigns.recall-reflection-topics", "verdict": "ok"}
+{"kp": "event-campaigns.recall-hidden-defects", "verdict": "ok"}
+{"kp": "event-campaigns.recall-starter-correct", "verdict": "ok"}

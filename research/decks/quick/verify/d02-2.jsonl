@@ -1,0 +1,20 @@
+{"kp": "cc.redis-total", "verdict": "ok"}
+{"kp": "cc.queue-redelivery", "verdict": "fix", "card": {"kp": "cc.queue-redelivery", "fmt": "qa", "q": "消息队列至少投递一次，会重发同一事件，怎么保证总额只加一次？", "a": "先插 applied 表的唯一键，插入成功才累加", "why": "冲突就是已处理，跳过；顺序无所谓。", "based_on": ["hi-fix-component-cost-03-gofundme-queue"]}, "note": "Blank '插入成功' was forced by grammar ('插一行，___才累加'); a qa tests the mechanism."}
+{"kp": "cc.record-or-rule", "verdict": "ok"}
+{"kp": "cc.trigger-to-add", "verdict": "fix", "card": {"kp": "cc.trigger-to-add", "fmt": "flaw", "q": "余额读峰值才约 700 次/秒，我也先加一层 Redis 缓存，以后流量大了用得上。", "a": "触发条件没到：读超过 10,000 次/秒才加；数字没到就明说不加。", "based_on": ["hi-fix-component-cost-09-job-cost-trigger"]}, "note": "Blank '触发条件' was fillable by '阈值/指标' and guessed from 'three sentences'; flaw tests the core: add only when a numeric trigger is met, else say no."}
+{"kp": "clocks.ntp-error", "verdict": "ok"}
+{"kp": "gfm.token-only", "verdict": "ok"}
+{"kp": "rdbms.isolation-levels", "verdict": "fix", "card": {"kp": "rdbms.isolation-levels", "fmt": "match", "q": "按 SQL 标准，各隔离级别最先挡住哪种问题？", "pairs": [["读已提交", "脏读"], ["可重复读", "不可重复读"], ["串行化", "幻读"]], "why": "读未提交三种都会出现。", "based_on": ["bagu-isolation-levels-1-levels", "hi-c-sd-postgres-n21-isolation-levels"]}, "note": "Old card tested one PostgreSQL side fact (RU = RC); the point's core is the level to anomaly ladder."}
+{"kp": "sw.horizontal-sharding", "verdict": "fix", "card": {"kp": "sw.horizontal-sharding", "fmt": "flaw", "q": "分片我用 hash(key) % 机器数；加机器时把除数改成新机器数就行。", "a": "8 台变 16 台约一半的键要搬家；先切几千个逻辑分片（槽），再映射到机器。", "based_on": ["hi-c-sd-scaling-writes-b02-virtual-shards", "hi-c-sd-scaling-writes-n06-horizontal-sharding"]}, "note": "'约一半的键' was stated as true for any modulo growth; the source gives it only for 8 to 16 (8 to 9 moves far more). Added the condition."}
+{"kp": "ddb.keys", "verdict": "ok"}
+{"kp": "kafka.broker-capacity-sizing", "verdict": "ok"}
+{"kp": "cache.penetration", "verdict": "ok"}
+{"kp": "bd.bloom-use", "verdict": "ok"}
+{"kp": "overview.cdn-edge-cache", "verdict": "ok"}
+{"kp": "rel.ha-rto-rpo", "verdict": "ok"}
+{"kp": "sw.backpressure-monitoring", "verdict": "fix", "card": {"kp": "sw.backpressure-monitoring", "fmt": "flaw", "q": "高峰到达速率长期高于处理速率，我用无界队列，保证请求一个都不丢。", "a": "积压无限增长，等待越来越长；队列要有界，满了拒绝、降级或丢弃。", "based_on": ["hi-c-sd-chatgpt-x05-queue-bound", "hi-c-sd-long-running-tasks-x07-black-friday-queue"]}, "note": "Blank '持续上升' was guessable from grammar; the point's core is bounded queue plus what to do when full."}
+{"kp": "card.auth-vs-capture", "verdict": "ok"}
+{"kp": "dm.indexing", "verdict": "ok"}
+{"kp": "scope.restate-scope", "verdict": "ok"}
+{"kp": "scope.retention-knob", "verdict": "ok"}
+{"kp": "once.ledger-entry-id", "verdict": "ok"}

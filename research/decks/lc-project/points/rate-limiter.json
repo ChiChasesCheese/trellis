@@ -1,0 +1,671 @@
+[
+ {
+  "kp": "rate-limiter.read-story",
+  "title": "题目背景：给 LLM 网关做限流器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-readme-contract",
+  "title": "README 一：返回约定与通用规则",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-readme-policy-a",
+  "title": "README 二：策略 A，滑动窗口",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-readme-policy-b",
+  "title": "README 三：策略 B，令牌桶",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-readme-files-run",
+  "title": "README 四：清单、stats、文件与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-template",
+  "title": "rate_limiter.py：要补的骨架",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-server",
+  "title": "server.py：写好的服务",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-tests-unit",
+  "title": "test_rate_limiter.py：6 个公开单元测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-tests-client",
+  "title": "test_client.py：HTTP 冒烟测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.read-reflection",
+  "title": "REFLECTION.essay：两道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-editable",
+  "title": "要改的是哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-template-given",
+  "title": "骨架里已经有什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-param-use",
+  "title": "哪个策略用哪几个参数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-server-constants",
+  "title": "服务端传的四个常量",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-server-response",
+  "title": "被限流时服务端怎么回",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-a-recovery",
+  "title": "窗口过后再来一次",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-b-burst",
+  "title": "令牌桶连发四次",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-tests-gaps",
+  "title": "公开测试没查什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-test-asserts",
+  "title": "公开测试怎么断言",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-run-which",
+  "title": "Run 按钮跑哪个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-reflection-q2",
+  "title": "REFLECTION 第 2 题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-reflection-q1",
+  "title": "REFLECTION 第 1 题要答什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-time",
+  "title": "估计完成时间",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-thread-ask",
+  "title": "README 对线程的要求",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "rate-limiter.recall-checklist",
+  "title": "实现清单上写了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.return-shape",
+  "title": "返回三元组 (allowed, remaining, reset_after_ms)，后两项是 int",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.clock-inside-check",
+  "title": "check 没有时间参数，时间由限流器自己读",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "rate-limiter.remaining-after-decision",
+  "title": "remaining 在本次判定之后算",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.rejected-remaining-zero",
+  "title": "被拒时 remaining 恒为 0，只算此刻立刻能放行的",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.reset-a-meaning",
+  "title": "策略 A 的 reset 是最老计数请求退出窗口的时间，放行时也可大于 0",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.reset-b-match",
+  "title": "令牌桶 reset：放行 0；被拒 rate>0 是凑满 1 个令牌的时间；rate=0 任意",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.truncate-toward-zero",
+  "title": "毫秒向 0 截断，不四舍五入",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "rate-limiter.window-boundary",
+  "title": "恰好满一个窗口的旧请求不再计数（>=）",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.bucket-starts-full",
+  "title": "新桶是满的：初始突发等于 capacity",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.token-whole-remaining",
+  "title": "令牌桶放行时 remaining 是剩余令牌的整数部分",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.token-wait-number",
+  "title": "令牌桶被拒时的等待时间：(1 − 令牌数) ÷ 速率",
+  "kind": "number",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.reset-lower-bound",
+  "title": "令牌桶 reset 是至少还要等多久，截断后恰好到点仍不够",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.refill-zero",
+  "title": "refill_rate=0：永不恢复，返回非负整数且不能除零",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.key-isolation",
+  "title": "状态按 (client_id, endpoint) 元组隔离",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "rate-limiter.params-validation",
+  "title": "只校验当前策略要用的参数，不合法抛 ValueError",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.stats-shape",
+  "title": "stats 的字段、新字典；非法参数不计数",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "rate-limiter.gil-not-enough",
+  "title": "GIL 不够：先检查后动作与 += 都是多步",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.primitives",
+   "concurrency-depth.memory-model"
+  ]
+ },
+ {
+  "kp": "rate-limiter.lock-scope",
+  "title": "同一把锁罩住判定、记账和计数，stats 也用它",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.primitives",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "rate-limiter.check-step-order",
+  "title": "check 的步骤：校验、拿锁、读时钟、判定并计数",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "quality.testability",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.no-strategy-interface",
+  "title": "两个状态类加 if 分派，不要策略接口",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "patterns.selection"
+  ]
+ },
+ {
+  "kp": "rate-limiter.window-state-deque",
+  "title": "策略 A 每个 key 存放行请求的升序时间戳 deque",
+  "kind": "mechanism",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "rate-limiter.window-step-order",
+  "title": "策略 A 判定顺序：清过期、比较、放行才追加、算 remaining 与 reset",
+  "kind": "mechanism",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "rate-limiter.reject-no-trace-a",
+  "title": "被拒的请求不进放行历史：只有放行才追加",
+  "kind": "pitfall",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "rate-limiter.retry-storm",
+  "title": "被拒不写时间戳：重试再勤也不推迟恢复",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract",
+   "problems.components.rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.token-lazy-refill",
+  "title": "令牌桶惰性补充：每次 check 按流逝时间补，不起线程",
+  "kind": "mechanism",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "rate-limiter.token-cap-min",
+  "title": "令牌数用 min 夹在 capacity 以内",
+  "kind": "mechanism",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.token-reject-no-stamp",
+  "title": "令牌桶被拒不写任何状态，连时间戳也不更新",
+  "kind": "pitfall",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "rate-limiter.integer-ns",
+  "title": "内部时间用整数纳秒（monotonic_ns）",
+  "kind": "decision",
+  "leaves": [
+   "quality.testability",
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "rate-limiter.float-error-number",
+  "title": "浮点秒相减再截断会差 1 ms",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "quality.testability",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "rate-limiter.reclaim-equivalent",
+  "title": "回收只删与新建状态等价的 key：令牌桶要已补满",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "problems.components.rate-limiter",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "rate-limiter.sweep-per-key-params",
+  "title": "回收判闲置用每个 key 自己最近的参数",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.safe-structures",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "rate-limiter.sweep-threshold",
+  "title": "整理门槛随规模翻倍，扫描成本摊到每次 check 是 O(1)",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "rate-limiter.test-boundary-trio",
+  "title": "测试 limit=1、窗口 100：t=0 放行、50 拒、100 放行",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "concurrency-depth.testing",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "rate-limiter.test-fake-clock",
+  "title": "用假时钟精确断言，不用 sleep",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "rate-limiter.test-barrier-oversell",
+  "title": "屏障并发测试：恰好放行 limit 个，放行加被拒等于总数",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "quality.testability",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "rate-limiter.test-pick-five",
+  "title": "只够写五个测试：数字例子、边界、被拒不留痕、小数令牌、并发",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "concurrency-depth.testing",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "rate-limiter.agent-thinking-order",
+  "title": "开工顺序：读合同、自己定设计决定、给智能体失败用例、跑测试读 diff",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition",
+   "ai.delegation",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "rate-limiter.agent-first-prompt",
+  "title": "给智能体的第一条指令：合同、数字例子、一个失败用例、不许动签名和测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.agent-diff-review",
+  "title": "审 diff 要拦：改测试期望、改公开签名、把计数挪出锁",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "rate-limiter.agent-trust-green",
+  "title": "公开测试全绿不等于完成：再跑自己的边界与并发测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "rate-limiter.cost-param",
+  "title": "追加 cost：门槛和扣减都改成 cost，不能循环调用 check",
+  "kind": "decision",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "concurrency-depth.compound-actions",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "rate-limiter.per-endpoint-limits",
+  "title": "接口各有限额：调用方按接口查表传参，判定代码不动",
+  "kind": "decision",
+  "leaves": [
+   "problems.components.rate-limiter",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "rate-limiter.shard-locks",
+  "title": "锁竞争：按 key 哈希分片，每片一把锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency.primitives",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "rate-limiter.multi-process-number",
+  "title": "多进程各有各的字典：限额放大为进程数倍",
+  "kind": "number",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "rate-limiter.redis-atomic",
+  "title": "状态搬进 Redis：读判写用 Lua 脚本一次执行",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.safe-structures",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "rate-limiter.redis-clock",
+  "title": "多实例用存储服务端的时间，避免时钟漂移",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "quality.testability",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "rate-limiter.redis-ttl",
+  "title": "Redis key 的 TTL 代替本地回收，设为补满所需时间",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "problems.components.rate-limiter"
+  ]
+ },
+ {
+  "kp": "rate-limiter.fail-open",
+  "title": "存储不可用：fail open 放行 与 fail closed 拒绝的取舍",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "rate-limiter.distributed-order",
+  "title": "迁移顺序：状态外移、读判写成脚本、时间在脚本里取",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.safe-structures",
+   "concurrency-depth.compound-actions"
+  ]
+ }
+]

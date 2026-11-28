@@ -1,0 +1,947 @@
+[
+ {
+  "source": "hi-pt-elevator-design-1-classes",
+  "title": "电梯系统：调度规则换了怎么办",
+  "statement": "电梯系统有 Elevator（小状态机）、Dispatcher、Controller 三个类，Controller 是入口。",
+  "question": "产品要把「最近的车」换成别的选车规则，选车逻辑该怎么放，才只动一处？",
+  "point": "调度做成策略",
+  "options": [
+   "Dispatcher 做成抽象，每种规则一个实现",
+   "在 Controller.hall_call 里按规则写 if 分支",
+   "每部 Elevator 持有规则，各自决定接不接",
+   "把 pick 写进 Elevator，由电梯互相比较"
+  ],
+  "correct": 0,
+  "why": "策略用组合替代条件分支，换规则只换 Dispatcher 实现；Controller 只管入口，Elevator 只管自己的状态。",
+  "topic": "lld::hi-pt-elevator-design-1-classes"
+ },
+ {
+  "source": "hi-pt-elevator-design-2-hall-split",
+  "title": "电梯系统：外呼的方向",
+  "statement": "电梯在 3 层上行，轿厢内已选 9 层；7 层有人按了下行外呼。",
+  "question": "电梯经过 7 层时怎么处理这个外呼？",
+  "point": "外呼按方向分存",
+  "options": [
+   "不停，上行到折返点后才接下行呼叫",
+   "顺路就停，接上这个人再继续上行",
+   "停靠接人，并立刻把方向翻转为下行",
+   "不停，也不记录，等 7 层的人重按"
+  ],
+  "correct": 0,
+  "why": "想下楼的人不愿上行；只有前方没有请求的折返点才接反方向呼叫并翻转方向，请求要保留。",
+  "topic": "lld::hi-pt-elevator-design-2-hall-split"
+ },
+ {
+  "source": "hi-pt-elevator-design-3-look",
+  "title": "单部电梯：扫描策略的选择",
+  "statement": "20 层楼，电梯在 5 层上行；当前方向最远的请求在 12 层，下方 2 层也有请求。",
+  "question": "按 LOOK 策略，电梯到 12 层之后怎么走？",
+  "point": "LOOK：到最远请求掉头",
+  "options": [
+   "在 12 层直接掉头，向下扫到 2 层",
+   "继续上到 20 层再掉头向下",
+   "先去离 12 层最近的请求，再回头",
+   "按请求出现的先后依次前往"
+  ],
+  "correct": 0,
+  "why": "LOOK 走到该方向最远请求就掉头，行程短；掉头后必扫过所有请求，不饥饿。上顶层是 SCAN，找最近是 SSTF。",
+  "topic": "lld::hi-pt-elevator-design-3-look"
+ },
+ {
+  "source": "hi-pt-elevator-design-4-eta",
+  "title": "多部电梯：呼叫分配给谁",
+  "statement": "6 层上行呼叫。A 空闲在 1 层；B 在 3 层上行，前方 4、5 层各有停靠，每个停靠站按 2 个时间片计。",
+  "question": "eta 把呼叫分给谁？分配之后若 B 变得更快呢？",
+  "point": "停靠加代价，不改派",
+  "options": [
+   "分给 A，之后即使 B 变得更快也不改派",
+   "分给 B：同向顺路且距离最近，之后不改派",
+   "分给 A，之后若 B 变得更快就改派给 B"
+  ],
+  "correct": 0,
+  "why": "B 是距离 3 加两个停靠站 2×2=7，大于 A 的 5；分配后不改派，避免来回抖动。只比距离会错选 B。",
+  "topic": "lld::hi-pt-elevator-design-4-eta"
+ },
+ {
+  "source": "hi-pt-elevator-design-6-fault",
+  "title": "电梯系统：电梯进入维护",
+  "statement": "3 号电梯进入维护，名下还有 2 个尚未服务的外呼。",
+  "question": "怎么处理这两个外呼，调度器要不要改？",
+  "point": "新状态，不改调度器",
+  "options": [
+   "加 MAINTENANCE 状态，外呼重新分配，调度器不改",
+   "给调度器加特判：维护中的电梯不参与选车，其余的选车逻辑照旧",
+   "外呼留在 3 号电梯名下，等修好后继续服务",
+   "只允许开门，并清空这台电梯的待服务集合"
+  ],
+  "correct": 0,
+  "why": "故障、超载、紧急停止都是状态机上的新状态加转换；清空集合是紧急停止，外呼丢了就没人接。",
+  "topic": "lld::hi-pt-elevator-design-6-fault"
+ },
+ {
+  "source": "hi-pt-elevator-design-7-edge",
+  "title": "电梯系统：当前层的按键",
+  "statement": "电梯空闲停在 5 层，此时 5 层有人按了外呼，轿厢内也有人按了 5。",
+  "question": "这两个按键各自怎么处理？",
+  "point": "当前层外呼开门",
+  "options": [
+   "外呼直接开门，轿厢内按当前层忽略",
+   "外呼忽略，轿厢内按当前层直接开门",
+   "两个都排入集合，下个 tick 再开门",
+   "两个都当作楼层越界，抛异常"
+  ],
+  "correct": 0,
+  "why": "外呼的人就站在这层，开门即可；轿厢里的人已经在这层，再选当前层没有意义，忽略。越界才抛异常。",
+  "topic": "lld::hi-pt-elevator-design-7-edge"
+ },
+ {
+  "source": "hi-pt-elevator-design-9-testable",
+  "title": "电梯系统：怎么测停靠顺序",
+  "statement": "要写测试：脚本按几次键，断言电梯的停靠顺序。",
+  "question": "怎样让这类测试快速又可重复？",
+  "point": "时间由 tick 驱动",
+  "options": [
+   "时间由 tick 驱动，测试里直接调用 tick 推进",
+   "测试里 sleep 等电梯走完，再断言停靠顺序",
+   "只 mock 掉 Dispatcher，断言它被调用过",
+   "随机生成大量请求，统计平均等待时间"
+  ],
+  "correct": 0,
+  "why": "tick 驱动不依赖真实睡眠，按键可脚本化。例：0 层，轿厢选 9，7 层下行呼叫，2 层上行呼叫，顺序是 2、9、7。",
+  "topic": "lld::hi-pt-elevator-design-9-testable"
+ },
+ {
+  "source": "hi-pt-elevator-design-8-state-pattern",
+  "title": "电梯系统：何时用状态模式",
+  "statement": "Elevator 现在只用方向枚举加到站判断来建模。",
+  "question": "出现什么需求时，才该改成状态模式？",
+  "point": "状态多了才升级",
+  "options": [
+   "要加门开关、故障、维护等状态，各有 tick 行为",
+   "楼层多到每次 tick 扫描待停靠集合都明显变慢，要优化",
+   "要换另一种选车规则，替换整套调度算法",
+   "要把楼层变化同时显示到多个楼层屏幕上"
+  ],
+  "correct": 0,
+  "why": "状态多了每个状态类管自己的 tick，免得大量 if。楼层多改有序结构，换规则是策略，显示屏是观察者。",
+  "topic": "lld::hi-pt-elevator-design-8-state-pattern"
+ },
+ {
+  "source": "hi-qb-figma-draw-api",
+  "title": "类 Figma 编辑器：B 看到的拖动",
+  "statement": "A 在协作文档里拖动一个对象约 1 秒，产生上百个指针事件，然后松手；B 在另一台设备上看着。",
+  "question": "拖动期间 B 实时看到对象在动，这个位置是怎么传过去的？",
+  "point": "拖拽位置走 presence",
+  "options": [
+   "走 presence 通道约 20–30 次/秒，不持久化",
+   "每个指针事件一条 Op，服务器排序后广播",
+   "按 (节点, 属性) 合并，每 50–100 毫秒一批",
+   "不传，B 只在 A 松手后才看到最终位置"
+  ],
+  "correct": 0,
+  "why": "拖拽中位置只走 presence：只广播给在线用户、不持久化、丢包无所谓；批量同步只发松手后提交的操作。",
+  "topic": "lld::hi-qb-figma-draw-api"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-3-scene-graph",
+  "title": "矢量编辑器：节点 ID 与同级顺序",
+  "statement": "两个用户离线时，各在同一页的第 2、3 个图层之间插入一个新图层，之后联网同步。",
+  "question": "怎样建模，两次插入才互不冲突、也不必先等服务器？",
+  "point": "客户端 ID 加分数索引",
+  "options": [
+   "ID 客户端生成，同级用分数索引排序键",
+   "ID 由服务器分配，同级用整数下标",
+   "ID 客户端生成，同级用整数下标并重排",
+   "ID 由服务器分配，同级用分数索引"
+  ],
+  "correct": 0,
+  "why": "客户端 ID（clientId:序号）离线也能建；分数索引可无限细分，同位置插入不冲突，不用重排整个列表。",
+  "topic": "lld::hi-pt-figma-draw-api-3-scene-graph"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-4-op-command",
+  "title": "Document.apply 的返回值",
+  "statement": "Document.apply(op) 按 id 找到节点、改属性值，并返回一个 Op。节点 n1 的 x 当前是 10。",
+  "question": "apply(Op('n1', 'x', 30)) 返回什么？它拿来做什么？",
+  "point": "返回旧值构成的逆操作",
+  "options": [
+   "Op('n1', 'x', 10)，回放它就能撤销",
+   "Op('n1', 'x', 30)，记录刚做的操作用于同步",
+   "Op('n1', 'x', None)，表示删除这个属性",
+   "None，旧值由 History 另外保存"
+  ],
+  "correct": 0,
+  "why": "返回把旧值赋回去的逆操作，供命令模式的撤销回放，撤销、同步、持久化共用一条 Op 管道。",
+  "topic": "lld::hi-pt-figma-draw-api-4-op-command"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-1-preview-vs-commit",
+  "title": "矢量编辑器：一次拖动的提交",
+  "statement": "用户拖动对象 1 秒，指针事件上百个，松手时对象落在最终位置。",
+  "question": "拖动结束后，进入撤销栈和操作日志的是什么？",
+  "point": "只提交最终结果",
+  "options": [
+   "只有松手那一次提交，中间位置不进",
+   "每个指针事件一条，保留完整轨迹",
+   "每个渲染帧一条，约 60 条",
+   "按下和松手各一条，共两条"
+  ],
+  "correct": 0,
+  "why": "拖拽中的上百个中间位置写进日志就是垃圾；预览只驱动本地渲染，提交的操作才进撤销栈和日志。",
+  "topic": "lld::hi-pt-figma-draw-api-1-preview-vs-commit"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-2-frame-coalesce",
+  "title": "拖动中卡顿丢事件：对象放哪",
+  "statement": "对象起点 x=50，按下时指针 x=100。上一帧处理到指针 130（对象 x=80）；卡顿丢了 160，本帧只收到 190。",
+  "question": "为了丢事件也不漂移，on_frame 本帧应把对象放在 x 为多少？",
+  "point": "位移按绝对值算",
+  "options": [
+   "140",
+   "110",
+   "190",
+   "90"
+  ],
+  "correct": 0,
+  "why": "绝对值：起点 50 加当前指针 190 减按下指针 100，得 140。只加最后事件的增量 30 得 110，丢事件就漂移。",
+  "topic": "lld::hi-pt-figma-draw-api-2-frame-coalesce"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-5-undo-group",
+  "title": "多人协作下的撤销",
+  "statement": "A 拖动对象产生 100 个指针事件后松手；B 随后改了同一对象的颜色。A 点撤销。",
+  "question": "撤销应怎样执行？",
+  "point": "撤自己的，产生新逆操作",
+  "options": [
+   "撤销 A 那一次手势，生成逆向 Op 并同步",
+   "回退全局历史最近一步，B 的颜色一起撤",
+   "A 要连撤 100 次才回到拖拽前",
+   "只在 A 本地回退，不同步给其他人"
+  ],
+  "correct": 0,
+  "why": "一次手势一个分组，逆操作倒序回放，产生新 Op 再同步；回退全局历史会抹掉 B 的修改。",
+  "topic": "lld::hi-pt-figma-draw-api-5-undo-group"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-6-op-buffer",
+  "title": "OpBuffer：一批发多少条",
+  "statement": "同一个 50 到 100 毫秒的批次里，对象 n1 的 x 被赋值 8 次，y 被赋值 8 次，另无别的修改。",
+  "question": "SyncClient 这一批发给服务器几条？",
+  "point": "按 (节点, 属性) 合并",
+  "options": [
+   "2 条",
+   "16 条",
+   "1 条",
+   "8 条"
+  ],
+  "correct": 0,
+  "why": "OpBuffer 按 (节点, 属性) 合并，同一键只留最新值：x 一条、y 一条。按节点合并会丢掉一个属性。",
+  "topic": "lld::hi-pt-figma-draw-api-6-op-buffer"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-7-conflict",
+  "title": "两人同时改同一个对象",
+  "statement": "A 把 X 的 x 改成 10、颜色改成蓝；B 同时把 X 的 x 改成 20。服务器先收到 A，后收到 B。",
+  "question": "最终 X 的 x 和颜色是什么？",
+  "point": "属性级后写者胜",
+  "options": [
+   "x=20，颜色蓝",
+   "x=20，颜色保持原来的",
+   "x=10，颜色蓝",
+   "两边都被拒绝，要求重试"
+  ],
+  "correct": 0,
+  "why": "冲突按属性算：同属性按服务器接收顺序定胜负，不同属性都保留；比锁整个对象冲突少，也不需要 OT 或 CRDT。",
+  "topic": "lld::hi-pt-figma-draw-api-7-conflict"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-9-rendering",
+  "title": "数万对象画布：拖动时怎么重绘",
+  "statement": "画布有数万个对象，用户只拖动其中一个，其余都没变。",
+  "question": "每帧怎样重绘最合理？",
+  "point": "脏区域加分层缓存",
+  "options": [
+   "只重绘脏区域，拖拽对象单独一层，静态内容分块缓存",
+   "整张画布每帧全部重绘，靠 GPU 扛住",
+   "只重绘对象的新位置，旧位置不管",
+   "把全部对象缓存成一张整图，拖动时平移这张整图并合成"
+  ],
+  "correct": 0,
+  "why": "脏区域是受影响对象包围盒的并集，只重绘它；拖拽对象单独一层，静态内容分块缓存，不整图重绘。",
+  "topic": "lld::hi-pt-figma-draw-api-9-rendering"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-10-persistence-offline",
+  "title": "离线编辑后重连",
+  "statement": "用户离线编辑了 20 分钟，同事在这期间改过其中一个对象的同一属性，现在重连。",
+  "question": "本地累计的操作怎么处理？",
+  "point": "本地优先，批量重放",
+  "options": [
+   "批量发送，同属性以服务器顺序为准",
+   "丢弃本地操作，以服务器最新文档覆盖",
+   "本地版本整体覆盖服务器，后到者赢",
+   "拒绝重连，要求先刷新再编辑"
+  ],
+  "correct": 0,
+  "why": "本地优先：操作立即生效、离线继续累计，重连批量发送；同属性冲突按服务器顺序，不阻塞绘制。",
+  "topic": "lld::hi-pt-figma-draw-api-10-persistence-offline"
+ },
+ {
+  "source": "hi-pt-figma-draw-api-8-freehand",
+  "title": "自由笔迹怎么存",
+  "statement": "自由画笔每秒产生密集的点流，原样存储太大。",
+  "question": "怎样把它变成矢量路径，什么时候做？",
+  "point": "抬起时简化再拟合",
+  "options": [
+   "抬起时用 RDP 简化再拟合贝塞尔，一次提交",
+   "绘制中每来一个点就简化一次并立即提交",
+   "每个点都原样提交，靠存储层压缩去解决",
+   "转成位图笔刷，把瓦片的变更同步出去"
+  ],
+  "correct": 0,
+  "why": "绘制中本地实时显示，抬起才简化提交，路径量降一个数量级且缩放不失真；位图瓦片同步代价大得多。",
+  "topic": "lld::hi-pt-figma-draw-api-8-freehand"
+ },
+ {
+  "source": "hi-qb-dasher-payout",
+  "title": "配送员结算：外部重复推送事件",
+  "statement": "外部服务又推来订单 D7 的一条「已送达」事件，而 D7 已经有一条。",
+  "question": "内容完全相同、以及送达时间不同，两种情形各怎么处理？",
+  "point": "相同去重，不同报冲突",
+  "options": [
+   "相同的去重；不同的报冲突，不覆盖",
+   "后到的覆盖先到的，保持最新",
+   "两种都去重，保留先到的那条",
+   "两种都重新计价后累加进余额"
+  ],
+  "correct": 0,
+  "why": "事实表要可信：内容相同是重复，去重即可；内容不同要显式报冲突，悄悄覆盖或累加都会让钱算错。",
+  "topic": "lld::hi-qb-dasher-payout"
+ },
+ {
+  "source": "hi-pt-dasher-payout-1-facts-not-money",
+  "title": "配送员结算：存什么",
+  "statement": "外部服务持续推来配送事件，事件会乱序、重复，也会被更正。",
+  "question": "报酬应该怎么保存和计算？",
+  "point": "存事实，现算钱",
+  "options": [
+   "保存事件与配对后的配送，钱每次现算",
+   "边收事件边往余额里累加，乱序时回滚再改",
+   "边收边累加余额，乱序或更正的事件直接丢弃",
+   "只存最终余额，每次事件覆盖上一次的值"
+  ],
+  "correct": 0,
+  "why": "事实表对，钱就对，计算写成纯函数；累加遇到乱序、重复、更正就得回滚旧账。代价是重算，几百单可忽略。",
+  "topic": "lld::hi-pt-dasher-payout-1-facts-not-money"
+ },
+ {
+  "source": "hi-pt-dasher-payout-2-heap-concurrency",
+  "title": "接单时在途数：跑一遍堆",
+  "statement": "订单按接单排序，分钟计：D1 0–50，D2 10–30，D3 40–60。每单先弹出结束时间不晚于其接单时间的，再取 len(ongoing)，最后压入自己的结束时间。",
+  "question": "处理到 D3 时，multiplier 用的在途数是多少？",
+  "point": "堆大小就是在途数",
+  "options": [
+   "1",
+   "2",
+   "3"
+  ],
+  "correct": 0,
+  "why": "D3 接单为 40：先弹出 D2（结束 30，不晚于 40），堆里只剩 D1（50），所以是 1。不弹出会得 2。",
+  "topic": "lld::hi-pt-dasher-payout-2-heap-concurrency"
+ },
+ {
+  "source": "hi-pt-dasher-payout-3-tie-boundary",
+  "title": "同刻结束的单算不算在途",
+  "statement": "档位 {0:1,1:1.5,2:2,3:2.5}，基础 10。D1 10:00–11:30；D2 10:10 接、10:30 结束；D3 10:20 接、10:40 取消；D4 在 10:30 接。",
+  "question": "D4 的报酬是多少？",
+  "point": "结束时间不晚于就不算",
+  "options": [
+   "20.00",
+   "25.00",
+   "15.00"
+  ],
+  "correct": 0,
+  "why": "10:30 时 D2 已结束不算；D3 取消在 10:40，之前仍占着配送员算在途。在途 D1、D3 共 2，档位 2，10×2=20.00。",
+  "topic": "lld::hi-pt-dasher-payout-3-tie-boundary"
+ },
+ {
+  "source": "hi-pt-dasher-payout-4-exact-money",
+  "title": "金额的类型与舍入点",
+  "statement": "一单分三段计价，每段 0.125 元；金额要入账到分，舍入用四舍五入。",
+  "question": "内部用什么类型、在哪里舍入才对？",
+  "point": "Fraction，整单舍入一次",
+  "options": [
+   "中间量用 Fraction，整单合计后只舍入一次",
+   "全程 float，每段算完立即舍入到分",
+   "Decimal 做除法，每段先舍入再相加"
+  ],
+  "correct": 0,
+  "why": "整单先加得 0.375，舍入一次是 0.38；每段先舍入成 0.13 再加得 0.39。float 连 0.1 都表示不了。",
+  "topic": "lld::hi-pt-dasher-payout-4-exact-money"
+ },
+ {
+  "source": "hi-pt-dasher-payout-5-clarify",
+  "title": "配送员结算：动手前先问什么",
+  "statement": "面试官只说了「根据并发配送给加成」。",
+  "question": "下面哪个问题的答案，会让算法从堆数在途数换成扫描线切段？",
+  "point": "先问清语义变体",
+  "options": [
+   "倍率按接单瞬间的在途数，还是按重叠分钟",
+   "取消的单付不付钱，取消前算不算在途",
+   "事件会不会乱序、会不会重复到达",
+   "结算周期按周还是按月，整单归哪一期"
+  ],
+  "correct": 0,
+  "why": "同一问题有多种变体：按接单瞬间在途数用堆，按重叠分钟要扫描线切段。其余问题只改在途口径或归属，不换算法。",
+  "topic": "lld::hi-pt-dasher-payout-5-clarify"
+ },
+ {
+  "source": "hi-pt-dasher-payout-6-mappingproxy",
+  "title": "frozen 数据类里的字典",
+  "statement": "PayPlan 是 frozen=True 的数据类，tiers 字典由调用方传入；调用方之后改了自己那份字典。",
+  "question": "要让已建好的方案不被改动，在 __post_init__ 里怎么做？",
+  "point": "拷贝成只读视图",
+  "options": [
+   "拷贝成只读视图，用 object.__setattr__ 写回",
+   "直接赋值 self.tiers = 只读视图",
+   "只包一层 MappingProxyType 视图，不拷贝",
+   "frozen=True 已保证不可变，不用处理"
+  ],
+  "correct": 0,
+  "why": "frozen 只禁重新赋值，不管字典内容；视图不拷贝仍随原字典变；直接赋值会抛 FrozenInstanceError。",
+  "topic": "lld::hi-pt-dasher-payout-6-mappingproxy"
+ },
+ {
+  "source": "hi-pt-dasher-payout-7-pairwise-midpoint",
+  "title": "切段后怎么判断属于哪个窗口",
+  "statement": "时间点（事件点和窗口边界）排序后，相邻两点 a、b 构成一小段；高峰窗口左闭右开，如 11:00–14:00。",
+  "question": "怎么判断这一小段落在哪个窗口里？",
+  "point": "取中点判断窗口",
+  "options": [
+   "取中点 a+(b−a)/2，看它落在哪个窗口",
+   "看终点 b 是否落在窗口内来判断归属",
+   "逐分钟循环，每分钟判断一次所属窗口"
+  ],
+  "correct": 0,
+  "why": "中点必在段内，边界属左属右都不用操心。看终点 b：10:50–11:00 的 b 是 11:00，会被误判为高峰。",
+  "topic": "lld::hi-pt-dasher-payout-7-pairwise-midpoint"
+ },
+ {
+  "source": "hi-pt-dasher-payout-8-per-minute",
+  "title": "按分钟计费：重叠时段怎么算",
+  "statement": "每分钟 0.10。D1 10:00–10:40，D2 10:10–10:30；两单同时在途时倍率 1.5，单独在途倍率 1。",
+  "question": "D1 和 D2 各得多少？",
+  "point": "相邻点之间切段计价",
+  "options": [
+   "D1=5.00，D2=3.00",
+   "D1=6.00，D2=3.00",
+   "D1=4.00，D2=2.00"
+  ],
+  "correct": 0,
+  "why": "10:10–10:30 重叠 20 分按 1.5 倍；D1 另有 20 分单独，5.00，D2 是 20×0.15=3.00。整单按 1.5 会得 6.00。",
+  "topic": "lld::hi-pt-dasher-payout-8-per-minute"
+ },
+ {
+  "source": "hi-pt-dasher-payout-9-peak-slice",
+  "title": "单跨高峰边界：怎么算",
+  "statement": "高峰 11:00–14:00 倍率 1.5。一单 10:50 到 11:10，每分钟 0.25。",
+  "question": "这一单该付多少？",
+  "point": "在窗口边界处切段",
+  "options": [
+   "6.25",
+   "7.50",
+   "5.00",
+   "3.75"
+  ],
+  "correct": 0,
+  "why": "在 11:00 切开：10 分钟 ×1 加 10 分钟 ×1.5，0.25×25=6.25。整单按 1.5 是 7.50，没有窗口是 5.00。",
+  "topic": "lld::hi-pt-dasher-payout-9-peak-slice"
+ },
+ {
+  "source": "hi-pt-dasher-payout-10-flat-rate",
+  "title": "固定费率变体还要堆吗",
+  "statement": "变体：没有并发加成，每单固定费率，订单只区分送达和取消。",
+  "question": "总额怎么算？排序、堆和事件校验还需要吗？",
+  "point": "固定费率不用堆",
+  "options": [
+   "不需要排序和堆，逐单求和，仍校验事件配对",
+   "仍要排序加堆，数每单接单时的在途数",
+   "要排序但不要堆，按结束时间依次累加",
+   "排序、堆、校验都不需要，逐单求和"
+  ],
+  "correct": 0,
+  "why": "每单金额固定，总额 O(n) 求和，取消的由开关决定；排序和堆只在倍率依赖同时在途数时才要，校验仍要。",
+  "topic": "lld::hi-pt-dasher-payout-10-flat-rate"
+ },
+ {
+  "source": "hi-pt-dasher-payout-11-settlement",
+  "title": "按周结算：跨周的一单记哪周",
+  "statement": "按周结算，每周从周一 00:00 起。一单周日 23:50 接单、周一 00:20 送达。",
+  "question": "这一单记入哪个结算周期，怎么记？",
+  "point": "整单记入结束所在期",
+  "options": [
+   "整单记入周一所在的周，按结束时间归属",
+   "按段拆开，周日的和周一的各记各周",
+   "整单记入周日所在的周，按接单时间归属"
+  ],
+  "correct": 0,
+  "why": "整单记入结束时间落在 [start, end) 内的那期；按段拆会让一单落到两期，对账对不上。代价是跨天单在结束那天一次入账。",
+  "topic": "lld::hi-pt-dasher-payout-11-settlement"
+ },
+ {
+  "source": "hi-pt-dasher-payout-12-tz-dst",
+  "title": "夏令时那天的高峰窗口",
+  "statement": "高峰窗口是本地时间 11:00–14:00，配送员在夏令时切换那天配送。",
+  "question": "按天切段、生成窗口边界时，怎么做才不出错？",
+  "point": "本地日历日切段",
+  "options": [
+   "按订单所在地的本地日历日生成窗口边界",
+   "在 UTC 上给起点逐天加 24 小时再切段",
+   "把窗口也换成固定的 UTC 时刻来判断"
+  ],
+  "correct": 0,
+  "why": "夏令时那天一小时可能出现两次或不存在；事件时间用带时区的绝对时间，窗口按本地日历日、沿用订单时区。",
+  "topic": "lld::hi-pt-dasher-payout-12-tz-dst"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n01-whole-answer",
+  "title": "限流器：一个请求在 allow 里怎么走",
+  "statement": "每个端点配了自己的算法和参数。一个请求带着客户端 ID 和端点进入 RateLimiter.allow。",
+  "question": "RateLimiter 在 allow 里做什么？",
+  "point": "协调者只做路由",
+  "options": [
+   "按端点找到 Limiter，把客户端 ID 交给它查自己的状态",
+   "按客户端 ID 查出令牌数，再交给端点的 Limiter 判断",
+   "读配置里的 algorithm，每次请求现造一个 Limiter",
+   "按客户端 ID 找到 Limiter，再由它按端点查参数"
+  ],
+  "correct": 0,
+  "why": "RateLimiter 只做路由；每种算法自己管每个客户端的状态；各端点的限流器在构造时由工厂按配置造好，不在请求时现造。",
+  "topic": "lld::hi-c-lld-rate-limiter-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n02-clarify",
+  "title": "澄清时面试官说「并发先不管」",
+  "statement": "澄清需求时，面试官对并发说：先不管。",
+  "question": "接下来该怎么安排？",
+  "point": "先核心，后谈并发",
+  "options": [
+   "先做干净核心，做完主动谈并发，预留时间",
+   "既然说先不管，整场都不再提并发",
+   "先把全局锁加进每个类，一次做完并发"
+  ],
+  "correct": 0,
+  "why": "这是常见套路：他想先看干净的核心，做完会问回来；不代表不重要，要预留时间，别一开始就堆锁。",
+  "topic": "lld::hi-c-lld-rate-limiter-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n03-final-reqs",
+  "title": "限流器：白板上的范围外清单",
+  "statement": "最终需求写在白板上，其中一部分要明确划到范围外。",
+  "question": "下面哪些属于范围外？（多选）",
+  "point": "分布式、动态配置、监控",
+  "options": [
+   "分布式限流（Redis、协调）",
+   "不重启的动态配置更新",
+   "指标采集与监控告警",
+   "被拒时返回 retryAfterMs",
+   "端点没配置时使用默认限制"
+  ],
+  "correct": [
+   0,
+   1,
+   2
+  ],
+  "why": "范围外是分布式、动态配置、指标监控和超出基本检查的校验；重试时间和默认限制都在六条需求之内。",
+  "topic": "lld::hi-c-lld-rate-limiter-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n04-entities",
+  "title": "限流器：从名词里挑实体",
+  "statement": "需求里的名词：返回的三个值、请求 (clientId, endpoint)、限流算法、客户端、协调者、端点。",
+  "question": "筛选后应该留下哪三个实体？",
+  "point": "有状态或规则才独立",
+  "options": [
+   "RateLimiter、Limiter 接口、结果类型",
+   "Request、Client、RateLimiter",
+   "Endpoint、Limiter 接口、结果类型",
+   "Client、Endpoint、Request"
+  ],
+  "correct": 0,
+  "why": "请求只是两个查找用的字符串，客户端在系统外、ID 只是键，端点只是查配置的标签；算法、协调者、结果才有状态或规则。",
+  "topic": "lld::hi-c-lld-rate-limiter-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n05-ratelimiter-class",
+  "title": "RateLimiter 持有什么、暴露什么",
+  "statement": "需求没有提到查询配置或更新配置。",
+  "question": "RateLimiter 该怎么设计状态和方法？",
+  "point": "只留 allow，YAGNI",
+  "options": [
+   "端点到限流器的映射加默认限流器，只暴露 allow",
+   "映射加默认限流器，再加 getConfig、updateConfig",
+   "只留端点映射，未配置的端点直接抛错",
+   "按客户端 ID 存状态的字典，再加 allow"
+  ],
+  "correct": 0,
+  "why": "没人要的方法违反 YAGNI；默认限流器保证每个请求都受限；状态在各 Limiter 里，不按客户端集中存。",
+  "topic": "lld::hi-c-lld-rate-limiter-n05-ratelimiter-class"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n06-limiter-interface",
+  "title": "Limiter 为什么是接口",
+  "statement": "令牌桶、滑动窗口日志、固定窗口计数器都要实现 allow(key)。",
+  "question": "怎样设计 Limiter 这层抽象？",
+  "point": "接口不强求共性",
+  "options": [
+   "只有 allow(key) 的接口，状态由各算法自己持有",
+   "以令牌桶的 tokens、lastRefillTime 作基类字段",
+   "RateLimiter 集中保存各客户端状态，Limiter 只判断"
+  ],
+  "correct": 0,
+  "why": "令牌桶两个字段、日志一个队列，没有共同结构；基类只是多绕一圈的接口，状态也只能各算法自己持有。",
+  "topic": "lld::hi-c-lld-rate-limiter-n06-limiter-interface"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n07-result",
+  "title": "RateLimitResult：放行时的重试时间",
+  "statement": "RateLimitResult 有 allowed、remaining、retryAfterMs 三个字段，值对象，创建后不再变。",
+  "question": "请求被放行时，retryAfterMs 该怎么表示？",
+  "point": "可空，不用 0 当哨兵",
+  "options": [
+   "为空（null 或 None），不放任何数字",
+   "填 0，表示不用等待、调用方直接放行",
+   "填放行时刻的时间戳，表示现在就可重试"
+  ],
+  "correct": 0,
+  "why": "放行时没有重试可言，用空；0 既可能是现在就能重试，也可能是不用重试，语义混淆。",
+  "topic": "lld::hi-c-lld-rate-limiter-n07-result"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n08-factory",
+  "title": "LimiterFactory 怎么写",
+  "statement": "配置形如 {endpoint, algorithm, algoConfig}；目前只有两种算法，端点十几个，启动时造好全部限流器。",
+  "question": "工厂怎么实现，遇到未知算法名怎么办？",
+  "point": "按字段分发，未知即失败",
+  "options": [
+   "按 algorithm 分发造对象，未知算法立刻抛错",
+   "每种算法建一个配置类，由 RateLimiter 判断",
+   "未知算法回落到默认算法，继续启动",
+   "用到哪种算法就在调用处直接 new，不设工厂"
+  ],
+  "correct": 0,
+  "why": "配置作为原始数据流经工厂，参数由各构造函数接收；未知算法尽早失败。没有工厂，创建逻辑会散落各处。",
+  "topic": "lld::hi-c-lld-rate-limiter-n08-factory"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n09-allow-route",
+  "title": "RateLimiter.allow 与并发",
+  "statement": "RateLimiter 构造时把端点到限流器的映射造好，allow 只查表再委托给限流器。",
+  "question": "多线程并发调用 allow 时，哪里需要同步？",
+  "point": "查表无锁，状态要锁",
+  "options": [
+   "查表不用锁，要同步的是限流器内部的每键状态",
+   "查表要加读写锁，限流器内部不必再同步",
+   "都不需要，不同线程各查各的限流器互不影响"
+  ],
+  "correct": 0,
+  "why": "映射启动后只读，并发查表安全；但同一客户端的读改写发生在限流器内部，仍要同步。",
+  "topic": "lld::hi-c-lld-rate-limiter-n09-allow-route"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n10-algorithms",
+  "title": "四种限流算法：状态与毛病",
+  "statement": "某算法每个键只存 (计数, 窗口起点) 两样东西。",
+  "question": "它是哪种算法，主要毛病是什么？",
+  "point": "固定窗口：边界两倍",
+  "options": [
+   "固定窗口计数器：窗口边界处放过两倍额度",
+   "滑动窗口日志：窗口边界处放过两倍额度",
+   "滑动窗口计数器：内存随请求数线性增长",
+   "令牌桶：必须有后台线程补令牌"
+  ],
+  "correct": 0,
+  "why": "固定窗口最简单，但两个窗口交界能放过两倍；日志存时间戳、内存涨；滑动计数器存三个数；令牌桶存令牌数和时间。",
+  "topic": "lld::hi-c-lld-rate-limiter-n10-algorithms"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n11-token-bucket-state",
+  "title": "令牌桶：令牌什么时候补",
+  "statement": "系统里大多数客户端大部分时间不活跃。",
+  "question": "令牌桶的令牌怎么补最合适？",
+  "point": "请求到来时按需结算",
+  "options": [
+   "请求到来时，按流逝时间一次性结算补充",
+   "一个全局线程周期性遍历所有桶补令牌",
+   "每次请求只补 1 个令牌，不看流逝时间"
+  ],
+  "correct": 0,
+  "why": "按需结算只在有请求时干活，更简单更省；定时线程要周期遍历所有桶，大多数不活跃的纯属浪费。",
+  "topic": "lld::hi-c-lld-rate-limiter-n11-token-bucket-state"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n12-token-bucket-allow",
+  "title": "令牌桶被拒时的重试时间",
+  "statement": "令牌桶速率 10 个每秒；结算之后桶里剩 0.3 个令牌，这个请求被拒。",
+  "question": "返回的 retryAfterMs 是多少？",
+  "point": "缺口乘 1000 除速率",
+  "options": [
+   "70 毫秒",
+   "100 毫秒",
+   "30 毫秒",
+   "700 毫秒"
+  ],
+  "correct": 0,
+  "why": "缺口 1−0.3=0.7，等待 ceil(0.7×1000÷10)=70。100 是按缺一整个令牌算，30 把现有令牌当缺口，700 漏除速率。",
+  "topic": "lld::hi-c-lld-rate-limiter-n12-token-bucket-allow"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n13-sliding-log-state",
+  "title": "滑动窗口日志为什么用队列",
+  "statement": "每个客户端存一串按时间升序排列的请求时间戳。",
+  "question": "为什么用 deque 而不是普通列表？",
+  "point": "队尾追加队首删除",
+  "options": [
+   "只在队尾追加、队首删除，两端都是 O(1)",
+   "要按下标随机访问任意时间戳，队列更快",
+   "队列会自动淘汰过期时间戳，不用手动清理"
+  ],
+  "correct": 0,
+  "why": "只在两端操作，先进先出；普通列表删队首要整体搬移，是 O(n)，Python 里别用 list.pop(0)。",
+  "topic": "lld::hi-c-lld-rate-limiter-n13-sliding-log-state"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n14-sliding-log-allow",
+  "title": "滑动窗口日志被拒后的等待",
+  "statement": "windowMs=60000，队列已满，最旧时间戳 50000，现在 105000，请求被拒。",
+  "question": "retryAfterMs 是多少？",
+  "point": "最旧加窗口减现在",
+  "options": [
+   "5000 毫秒",
+   "110000 毫秒",
+   "55000 毫秒",
+   "60000 毫秒"
+  ],
+  "correct": 0,
+  "why": "最旧的先滑出窗口：50000+60000=110000 时滑出，等 110000−105000=5000。110000 是绝对时刻，不是等待。",
+  "topic": "lld::hi-c-lld-rate-limiter-n14-sliding-log-allow"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n15-verification",
+  "title": "令牌桶走查：一个被拒的请求",
+  "statement": "容量 10，每秒补 1 个令牌。t=1000 毫秒刚结算完，桶里 0.1 个令牌。",
+  "question": "t=1100 又来一个请求，返回的 (allowed, remaining, retryAfterMs) 是？",
+  "point": "补充后再算缺口",
+  "options": [
+   "(False, 0, 800)",
+   "(False, 0, 900)",
+   "(False, 0, 1000)"
+  ],
+  "correct": 0,
+  "why": "先补 100 毫秒得 0.1，令牌 0.2，不足 1；缺口 0.8，ceil(0.8×1000÷1)=800。900 漏了补充，1000 丢了小数。",
+  "topic": "lld::hi-c-lld-rate-limiter-n15-verification"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n18-ext-thread-safety",
+  "title": "令牌桶并发放行了两个请求",
+  "statement": "两个线程同时读到 tokens=1，都认为有令牌，各扣一次，放行了两个请求。",
+  "question": "怎么修，才能不丢这次扣减？",
+  "point": "读改写放进同一把锁",
+  "options": [
+   "每个桶一把锁，检查与扣减都在锁内",
+   "只给扣减那一步加锁，检查放在锁外",
+   "给 tokens 和 lastRefillTime 各用一个原子变量",
+   "用 ConcurrentHashMap 存桶，桶内不加锁"
+  ],
+  "correct": 0,
+  "why": "读、判断、写必须整体原子；检查在锁外仍会交错，两个原子变量不能保证组合原子，并发字典只保护取桶。",
+  "topic": "lld::hi-c-lld-rate-limiter-n18-ext-thread-safety"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n20-levels",
+  "title": "限流器：候选人落在哪一级",
+  "statement": "候选人事先不知道令牌桶，听讲解后做出协调者、接口、结果类型和工厂，状态与超限、未知算法都对；问为什么要工厂时答不上。",
+  "question": "他达到了哪一级的期望？",
+  "point": "初级：做对，不要求解释",
+  "options": [
+   "达到初级期望，还没到中级",
+   "达到中级期望，只差扩展讨论",
+   "达到高级期望，取舍已经讲清",
+   "不到初级：事先不知道令牌桶"
+  ],
+  "correct": 0,
+  "why": "初级不要求事先知道算法，能识别结构并做对即可；中级还要解释为什么要工厂、状态为什么在各限流器里。",
+  "topic": "lld::hi-c-lld-rate-limiter-n20-levels"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n16-ext-new-algo",
+  "title": "加一种新算法要改哪里",
+  "statement": "已有令牌桶和滑动窗口日志，现在要加固定窗口计数器。",
+  "question": "需要改哪些地方？",
+  "point": "新类加工厂一行",
+  "options": [
+   "新写一个 Limiter 实现类，工厂里加一个 case",
+   "新类加工厂 case，再改 RateLimiter 按算法名分支",
+   "新类加工厂 case，再给 Limiter 接口加专用方法",
+   "改令牌桶类，让它兼容窗口计数"
+  ],
+  "correct": 0,
+  "why": "RateLimiter 和已有限流器都不动，只在工厂这一处被动到；这就是用接口和工厂换来的开闭。",
+  "topic": "lld::hi-c-lld-rate-limiter-n16-ext-new-algo"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n17-ext-dynamic-config",
+  "title": "不重启降限额",
+  "statement": "某客户端疑似滥用，要把他的限额从 50 降到 20，桶里还剩 30 个令牌。",
+  "question": "不重启，怎么应用新配置？",
+  "point": "原地更新保留状态",
+  "options": [
+   "原地更新保留状态，超出新容量的令牌截断",
+   "整体重建一套限流器，换掉旧的映射",
+   "只改配置值，已有桶照旧，持 30 个的继续用",
+   "原地更新，把所有桶重置成新容量的满桶"
+  ],
+  "correct": 0,
+  "why": "整体重建会清零所有状态，滥用者反而拿到满桶；原地更新才能保留状态，并把 30 个截断为 20。",
+  "topic": "lld::hi-c-lld-rate-limiter-n17-ext-dynamic-config"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-n19-ext-memory",
+  "title": "桶字典只增不减",
+  "statement": "单进程限流器的桶字典永远只增不减，百万个不同客户端 ID 会耗尽内存。",
+  "question": "怎么控制它？",
+  "point": "只淘汰久未访问的",
+  "options": [
+   "按空闲时间或 LRU 淘汰久未访问的客户端",
+   "定期删掉令牌已被打空的桶",
+   "引入 Redis，给键设 TTL 自动淘汰"
+  ],
+  "correct": 0,
+  "why": "按空闲或 LRU 淘汰久未访问的，活跃的会刷新时间。删打空的桶等于给滥用者重置；Redis TTL 是分布式的做法。",
+  "topic": "lld::hi-c-lld-rate-limiter-n19-ext-memory"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x01-pick-algorithm",
+  "title": "登录尝试该用哪种限流算法",
+  "statement": "登录尝试：任意 15 分钟内最多 5 次，要求必须精确。",
+  "question": "选哪种算法？",
+  "point": "要精确就用日志",
+  "options": [
+   "滑动窗口日志",
+   "固定窗口计数器",
+   "令牌桶",
+   "滑动窗口计数器"
+  ],
+  "correct": 0,
+  "why": "每键最多存 5 个时间戳，内存可忽略，任意窗口精确；固定窗口边界放过两倍，计数器是近似，令牌桶允许突发。",
+  "topic": "lld::hi-c-lld-rate-limiter-x01-pick-algorithm"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x02-fixed-window-burst",
+  "title": "固定窗口的边界突发",
+  "statement": "固定窗口计数器每分钟最多 10 次；客户端在 0:59 发 10 次，1:00 又发 10 次。",
+  "question": "这 20 个请求怎样？哪种只存两个计数的做法能近似避免？",
+  "point": "边界两倍；加权近似",
+  "options": [
+   "全部放行；用上一窗口计数加权近似",
+   "只放行前 10 个；只有日志法能避免",
+   "全部放行；令牌桶也是在修补窗口边界",
+   "全部放行；日志法同样只存两个计数"
+  ],
+  "correct": 0,
+  "why": "两个窗口各不超 10，全部放行，一秒共 20 次。滑动窗口计数器按重叠加权，只存两个计数；日志存时间戳，令牌桶是换模型。",
+  "topic": "lld::hi-c-lld-rate-limiter-x02-fixed-window-burst"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x03-bucket-math",
+  "title": "令牌桶走查：t=300 的请求",
+  "statement": "容量 5，每秒补 2 个，桶满。t=0 连来 6 个：前 5 个放行，第 6 个被拒；t=300 毫秒又来 1 个。",
+  "question": "t=300 这个请求的 retryAfterMs 是多少？",
+  "point": "补充累积，再算缺口",
+  "options": [
+   "200 毫秒",
+   "500 毫秒",
+   "400 毫秒"
+  ],
+  "correct": 0,
+  "why": "拒绝也推进结算时间：300 毫秒补 0.6，缺口 0.4，ceil(0.4×1000÷2)=200。500 忽略已补的 0.6，400 漏除速率。",
+  "topic": "lld::hi-c-lld-rate-limiter-x03-bucket-math"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x04-two-races",
+  "title": "读令牌、判断、扣令牌的竞态",
+  "statement": "线程安全的令牌桶里有两个不同的竞态：取或建桶，以及读令牌、判断、扣令牌。",
+  "question": "后一个竞态的症状和保护分别是什么？",
+  "point": "每桶一把锁",
+  "options": [
+   "少扣一次，额度多放；每个桶一把锁",
+   "后建的桶覆盖先建的；建键时加短锁",
+   "少扣一次，额度多放；换 ConcurrentHashMap"
+  ],
+  "correct": 0,
+  "why": "两个线程读到同一令牌数各扣一次、写回同值，少扣一次；覆盖桶是建键竞态。并发字典只保护取或建桶。",
+  "topic": "lld::hi-c-lld-rate-limiter-x04-two-races"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x05-clock",
+  "title": "墙钟回拨对令牌桶的影响",
+  "statement": "没有任何防御，用墙钟算流逝。速率每秒 1 个，桶里有 3 个令牌；NTP 刚把时钟回拨 60 秒，下一个请求立刻到来。",
+  "question": "这个请求会怎样？",
+  "point": "回拨使令牌变负",
+  "options": [
+   "补充量为 −60，令牌变 −57，约一分钟内全部拒绝",
+   "补充量暴增，桶被一下子补满，随后恢复正常",
+   "令牌数保持 3 不变，下次请求自动恢复正常"
+  ],
+  "correct": 0,
+  "why": "now−last 变负，补充量变负，3−60=−57，要约 58 秒才回到 1 个。暴增被容量封顶，那是时钟前跳。应改用单调时钟。",
+  "topic": "lld::hi-c-lld-rate-limiter-x05-clock"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x10-senior-adds",
+  "title": "高级答案比中级多出什么",
+  "statement": "两位候选人都做出了 RateLimiter、Limiter、工厂和令牌桶。",
+  "question": "高级候选人多做了什么？",
+  "point": "取舍与边界，扩展分层",
+  "options": [
+   "主动讲取舍，自己找边界，扩展先简单后上模式",
+   "把令牌桶、窗口日志等四种算法都写出来",
+   "一开始就搭好注册表和策略模式的扩展点",
+   "给 RateLimiter 加查询、更新配置的方法"
+  ],
+  "correct": 0,
+  "why": "高级体现在取舍、自己发现的边界（长期无请求、溢出、时钟倒退）和分层扩展；四个都写会超时，多余的方法是陷阱。",
+  "topic": "lld::hi-c-lld-rate-limiter-x10-senior-adds"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x07-default-shared",
+  "title": "两个未配置端点共用默认限流器",
+  "statement": "未配置的 /a、/b 共用同一个默认限流器，键只有客户端 ID。",
+  "question": "同一个客户端先调 /a 再调 /b，额度怎么算？",
+  "point": "共用一个桶，额度合计",
+  "options": [
+   "共用同一个桶，两个端点的额度合计",
+   "各端点各算各的桶，额度互不影响",
+   "/b 对该客户端是第一次，拿满额度"
+  ],
+  "correct": 0,
+  "why": "状态按客户端 ID 存在同一个默认实例里；想分开，要把键改成 (endpoint, client_id)。作用域最常被忽略，要和面试官确认。",
+  "topic": "lld::hi-c-lld-rate-limiter-x07-default-shared"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x08-factory-growth",
+  "title": "算法增到十几种时工厂怎么办",
+  "statement": "限流算法增到十几种，还有来自不同团队的插件；工厂目前用 switch。",
+  "question": "工厂该怎么演进？",
+  "point": "switch 换注册表",
+  "options": [
+   "注册表：名字到构造器，启动时检查漏注册",
+   "继续用 switch，各团队往工厂里加 case",
+   "注册表，漏注册的到第一次请求才发现",
+   "注册表，查不到的算法名回落到令牌桶"
+  ],
+  "correct": 0,
+  "why": "switch 每加一种就改工厂，违反开闭、冲突多；注册表让工厂不认识具体算法，漏注册要靠启动期检查，不能悄悄回落。",
+  "topic": "lld::hi-c-lld-rate-limiter-x08-factory-growth"
+ }
+]

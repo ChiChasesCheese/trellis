@@ -1,0 +1,20 @@
+{"kp": "cache.stampede", "verdict": "fix", "more": "跨进程互斥重建时，锁要带 TTL 防持锁者崩溃，抢到后再查一次缓存，等待者限最大等待次数。", "note": "原句只是重述答案里“读旧值”那半句；换成互斥重建自己的边界与代价。"}
+{"kp": "redis.rate-limit", "verdict": "ok"}
+{"kp": "paycor.unknown-flow", "verdict": "ok"}
+{"kp": "rt.polling", "verdict": "ok"}
+{"kp": "rt.reconnect-storm", "verdict": "ok"}
+{"kp": "sw.hierarchical-aggregation", "verdict": "ok"}
+{"kp": "lt.time-semantics", "verdict": "ok"}
+{"kp": "blob.why-object-storage", "verdict": "ok"}
+{"kp": "bound.rank-window", "verdict": "ok"}
+{"kp": "dm.pick-db", "verdict": "fix", "more": "先列访问模式：是否按同一个键查、按时间翻页、要不要多行事务；事务需求多、TB 级时倾向分片的关系型库。", "note": "原句引入卡片从未出现的 DynamoDB，易与宽列库一对混淆；换成选库的判断办法。"}
+{"kp": "rel.availability-math", "verdict": "ok"}
+{"kp": "infra.canary-release", "verdict": "ok"}
+{"kp": "kafka.model", "verdict": "ok"}
+{"kp": "rank.funnel-fallback", "verdict": "ok"}
+{"kp": "rt.pubsub-fanout", "verdict": "ok"}
+{"kp": "bound.score-cursor", "verdict": "ok"}
+{"kp": "cache.layers", "verdict": "fix", "more": "进程内缓存每台机器各存一份，失效无法一次到位，还占本机内存，所以只放最热的一小撮。", "note": "原句“越靠近用户”套不到进程内缓存（它靠近服务器），因果不成立；换成进程内缓存自己的成本。"}
+{"kp": "num.latency-ladder", "verdict": "ok"}
+{"kp": "es.when-es", "verdict": "fix", "more": "ES 不当主库的原因：没有完整的 ACID 事务，配置不当时节点或网络故障还可能丢数据。", "note": "原句讲 CDC 同步，与 d02-3 的 es.es-sync 重复，且偏离“何时用”；换成卡内“不当主库”的理由。"}
+{"kp": "cc.responsibility-and-new-problem", "verdict": "ok"}

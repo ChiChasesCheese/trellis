@@ -1,0 +1,20 @@
+{"kp": "rt.collections-choice", "more": "不需要有序和范围查询时，HashMap 的增删查平均 O(1)，比 TreeMap 的 O(log n) 快。"}
+{"kp": "agent.rag-debugging", "more": "反过来，若证据排名靠前却没进最终上下文，就查 top_n、截断和相邻块合并。"}
+{"kp": "tsdb.query-execution", "more": "匹配序列确定后，只读这些序列物理相邻的压缩块，其余序列的数据不用碰。"}
+{"kp": "tsdb.out-of-order", "more": "乱序窗口越大，内存占用越多、落盘越晚；窗口太小，设备断网补传的数据会被丢。"}
+{"kp": "blob.quarantine-scan", "more": "要确认合规是求“存储前检查”还是“开放前检查”：前者可能连隔离桶暂存也不允许。"}
+{"kp": "blob.s3-conditional-write", "more": "输掉的进程会收到 412，重读最新状态再重试；并发冲突时也可能是 409，同样重试。"}
+{"kp": "foodrev.ratio-threshold-maturity", "more": "如至少 50 票、评论发布 7 天后按当时比例结算（示例值）；票数太少时比例本身就不稳。"}
+{"kp": "foodrev.vote-fraud-defenses", "more": "投票资格看注册时间和已完成订单数，并禁止给自己或同设备、同支付方式的账号投票。"}
+{"kp": "foodrev.rating-aggregate", "more": "平均星级 = sum ÷ count，读时只做一次除法，不必扫描评论行。"}
+{"kp": "cap.offline-multileader", "more": "离线端的 ID 要客户端生成（UUID、ULID）：服务端自增 ID 离线时分配不了，两台设备会发出同一个号。"}
+{"kp": "notif.priority-physical-isolation", "more": "如服务商合计每秒 5000 条，100 万条要约 200 秒才清完，排在后面的验证码也要等这么久。"}
+{"kp": "notif.reserved-slice-floor", "more": "对高优先级再设总量上限并告警：需求突增到 150 条/秒可能是被滥用或攻击，该触发风控。"}
+{"kp": "notif.lazy-fanout-cursor", "more": "展开速率可随系统整体负载调低，让促销给验证码这类关键通知让路。"}
+{"kp": "notif.expiry-checked-twice", "more": "队列里的消息不能原地删除，只能消费时丢弃；积压深时丢弃只是一次读取，远低于发送成本。"}
+{"kp": "notif.check-then-record-dedup", "more": "Redis 只是挡在前面的缓存，结果表才是事实来源；Redis 不可用就退回查结果表，更慢但正确。"}
+{"kp": "notif.preference-suppressed", "more": "免打扰只约束标准通知，验证码、欺诈提醒这类高优先级通知不受限。"}
+{"kp": "net.lb-types", "more": "L7 要终止客户端连接、再向后端新建连接，所以比只看 IP 和端口的 L4 更耗 CPU。"}
+{"kp": "cass.partition-sizing", "more": "代价：查“最近 24 小时”可能横跨今天和昨天两个分区，要查两次再合并。"}
+{"kp": "heat.cell-delta-on-crossing", "more": "如 100 万司机、六成在移动、平均 100 秒换格（假设值），增量约 1.2 万条/秒，比逐条更新少约 20 倍。"}
+{"kp": "heat.silent-driver-timeout", "more": "定时器触发时先看有没有新点；没有新点，才输出（所在格，−1）并删除司机状态。"}

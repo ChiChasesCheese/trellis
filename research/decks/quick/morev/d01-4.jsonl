@@ -1,0 +1,20 @@
+{"kp": "sw.queue-burst-absorption", "verdict": "ok"}
+{"kp": "rt.ordering", "verdict": "fix", "more": "代价是拿一部分可伸缩性换一致性：同一会话的消息都压在一个分区或服务器上。", "note": "old line (ask the ordering scope) largely repeated the card's answer (same session, same partition); replaced with the cost from the source"}
+{"kp": "sw.hot-key-dynamic-split", "verdict": "fix", "more": "读法有两种：读时对子键求和，读更贵；或写入聚合时去掉后缀合回原键，读更便宜。", "note": "old line stated reads must sum sub-keys; the ad-click source also merges the suffix away on write, so it is conditional"}
+{"kp": "pplat.fail-open-closed", "verdict": "ok"}
+{"kp": "obs.p99-alerting", "verdict": "ok"}
+{"kp": "paycor.sm-cas", "verdict": "ok"}
+{"kp": "rank.sorted-set-score", "verdict": "ok"}
+{"kp": "once.incr-not-enough", "verdict": "ok"}
+{"kp": "swp.webhook-normal-path", "verdict": "ok"}
+{"kp": "swp.stale-selection-rule", "verdict": "ok"}
+{"kp": "swp.cadence-from-window", "verdict": "ok"}
+{"kp": "bound.expiry-score", "verdict": "ok"}
+{"kp": "obs.three-pillars", "verdict": "ok"}
+{"kp": "once.atomic-claim", "verdict": "ok"}
+{"kp": "rel.downstream-protection", "verdict": "ok"}
+{"kp": "dm.entities-keys", "verdict": "ok"}
+{"kp": "gfm.write-then-charge", "verdict": "fix", "more": "崩溃后库里留着 Pending 行：恢复任务用 donation_id 去 PSP 查，没扣就重试，已扣就补成终态。", "note": "old line said the worst case is only 'PSP never received it', but a crash after the charge also leaves Pending; and it restated the card's why"}
+{"kp": "ms.reserve-confirm", "verdict": "fix", "more": "预留要带过期时间，超时释放；留太久会多藏库存、丢掉本可成交的销售，太短则付款中途被放掉。", "note": "old line restated the card's wrong option (charge first, then refund); replaced with the reservation TTL tradeoff from the Shopify and ticketing sources"}
+{"kp": "cdc.what-is-cdc", "verdict": "ok"}
+{"kp": "rank.verify-at-source", "verdict": "ok"}

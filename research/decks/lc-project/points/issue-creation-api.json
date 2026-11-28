@@ -1,0 +1,607 @@
+[
+ {
+  "kp": "issue-creation-api.read-story",
+  "title": "题目背景：IssueHub 要什么",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-api-auth",
+  "title": "接口签名、返回形状、授权",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-create",
+  "title": "create 的输入、返回、id",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-idempotency",
+  "title": "幂等：范围、重放、冲突",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-transition",
+  "title": "transition：检查顺序与版本",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-list",
+  "title": "list：参数、过滤、分页",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-http",
+  "title": "HTTP 路由与 app.py、server.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-template",
+  "title": "service.py 模板",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-tests",
+  "title": "公开测试 test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-reflection",
+  "title": "REFLECTION 的三个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-editable",
+  "title": "要改的只有哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-return-shapes",
+  "title": "三个方法返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-public-tests",
+  "title": "公开测试覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-task-type",
+  "title": "题型是补全",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-file-roles",
+  "title": "固定文件各管什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-symptoms",
+  "title": "三件现实里的事",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-example-version",
+  "title": "示例里关闭后的版本",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-headers",
+  "title": "HTTP 里三处输入落在哪",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-reflection-topics",
+  "title": "REFLECTION 的三个话题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-time",
+  "title": "估计用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-transition-args",
+  "title": "transition 参数顺序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-list-defaults",
+  "title": "list 的默认值",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.recall-empty-body",
+  "title": "空请求体到 service 是什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-issue-creation-api"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.create-step-order",
+  "title": "create 的处理顺序",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.error-code-map",
+  "title": "错误码与情形对应",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.unauthorized-401",
+  "title": "身份缺失、非字符串、全空白都是 401",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.nonmember-404",
+  "title": "非成员得 404 而不是 403",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.members-frozen",
+  "title": "成员表构造时复制并冻结",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.title-bounds",
+  "title": "标题去空白后 1..120",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.description-exact",
+  "title": "描述缺省为空串、原样、至多 2000",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.key-bounds",
+  "title": "幂等键长度 1..64，空白算内容",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.payload-shape",
+  "title": "payload 只许 title 与 description",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.bool-not-int",
+  "title": "bool 不是整数",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.type-before-value",
+  "title": "先查类型再查取值",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.id-global",
+  "title": "id 全局递增",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.failed-no-id",
+  "title": "失败与重放不消耗 id",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.no-key-new-each",
+  "title": "无 key 每次都新建",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.get-project-scope",
+  "title": "查工单只在本项目内",
+  "kind": "pitfall",
+  "leaves": [
+   "api.error-contract",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.members-share-issues",
+  "title": "同项目成员互相可读可改，不看 creator",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.snapshot-isolation",
+  "title": "出入都隔离",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.idem-scope",
+  "title": "幂等范围是 (用户, 项目, 键)",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.receipt-key-has-user",
+  "title": "回执表的键含用户",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.retry",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.idem-canonical",
+  "title": "按规范化后的请求比较",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.idem-replay-current",
+  "title": "重放返回工单现状",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.idem-conflict-name",
+  "title": "同键异请求是 409",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.validate-before-key",
+  "title": "先校验后查键",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.create-critical-section",
+  "title": "查键到记回执在同一个临界区",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.burn-id-early",
+  "title": "最后一个会抛错的语句之后才耗 id",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.lock-check-then-act",
+  "title": "查键放进锁里",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.memory-model"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.read-under-lock",
+  "title": "读也要加锁",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.memory-model",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.one-lock",
+  "title": "一把锁罩住全部状态",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.transition-check-order",
+  "title": "transition 的检查顺序",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.lookup-before-validation",
+  "title": "先查工单后校验格式",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.version-must-match",
+  "title": "空操作也核对版本",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.noop-keeps-version",
+  "title": "状态没变版本不动",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.concurrent-same-version",
+  "title": "同一版本的并发写只改一次",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.list-filter-before-limit",
+  "title": "先过滤再截断",
+  "kind": "pitfall",
+  "leaves": [
+   "api.paging-iteration",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.list-after-id-strict",
+  "title": "游标是严格大于",
+  "kind": "pitfall",
+  "leaves": [
+   "api.paging-iteration",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.list-arg-bounds",
+  "title": "list 的参数边界",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.paging-iteration"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.keyset-vs-offset",
+  "title": "游标分页：状态变化不让页界错位",
+  "kind": "decision",
+  "leaves": [
+   "api.paging-iteration",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.no-state-pattern",
+  "title": "两个状态不用状态模式",
+  "kind": "decision",
+  "leaves": [
+   "api.hard-to-misuse",
+   "quality.smells"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.http-contract",
+  "title": "HTTP 适配器的固定行为",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.key-expiry-window",
+  "title": "键保留期大于重试窗口",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.optimistic-sql",
+  "title": "乐观检查：条件更新影响 0 行",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.db-unique-key",
+  "title": "迁到数据库靠唯一约束",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.test-title-boundary",
+  "title": "标题长度边界的测试点",
+  "kind": "test",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.test-barrier-pool",
+  "title": "屏障并发测试：池不小于线程数",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.agent-order-of-thinking",
+  "title": "开工的先后顺序",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.agent-own-decisions",
+  "title": "哪些决定自己做",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "issue-creation-api.agent-public-green",
+  "title": "公开测试全绿不等于合同满足",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ }
+]

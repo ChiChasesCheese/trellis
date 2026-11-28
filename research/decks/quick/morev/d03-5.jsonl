@@ -1,0 +1,20 @@
+{"kp": "paycor.sm-out-of-order", "verdict": "ok"}
+{"kp": "cap.replication-topologies", "verdict": "ok"}
+{"kp": "cdc.dual-write", "verdict": "ok"}
+{"kp": "shard.cross-shard-txn", "verdict": "ok"}
+{"kp": "ddb.gsi-lsi", "verdict": "ok"}
+{"kp": "lt.result-delivery", "verdict": "fix", "more": "状态接口要写清 pending、processing、completed、failed 四个状态，失败时也要通知用户。", "note": "原句的幂等键防连点属提交环节，偏离结果交付；换成状态机与失败通知"}
+{"kp": "agent.project-walkthrough", "verdict": "ok"}
+{"kp": "dm.document-db", "verdict": "ok"}
+{"kp": "cc.stream-offset-watermark", "verdict": "ok"}
+{"kp": "cc.leave-out-until-trigger", "verdict": "ok"}
+{"kp": "blob.small-objects-cost", "verdict": "fix", "more": "美东标价下 PUT 约每千次 0.005 美元，写 10 亿个约 5000 美元，而 4 TB 存一个月才约 92 美元。", "note": "价格只对美国东部区域标价成立，原句未注明；“钱花在请求上”也重复 why"}
+{"kp": "zk.leader-election", "verdict": "ok"}
+{"kp": "sw.estimate-first", "verdict": "ok"}
+{"kp": "prox.geohash-boundary", "verdict": "ok"}
+{"kp": "prox.why-btree-fails", "verdict": "fix", "more": "纬度、经度各建索引再求交集也不行：要合并两个很大的结果集，得到的只是外接方框，还得按精确距离过滤。", "note": "“矩形远大于圆”不实：交集是外接矩形，面积约为圆的 4/π≈1.27 倍（输入中另一张卡给出）；真正的代价是合并大结果集"}
+{"kp": "cal.recurring-rule-plus-exceptions", "verdict": "fix", "more": "“此次及以后都改”不逐行改：把原系列的 UNTIL 截到这一次之前，另建一个新系列从这一次开始。", "note": "原句后半“只展开窗口”重复卡答案；换成卡上没有的“此次及以后”做法"}
+{"kp": "cal.free-busy-interval-index", "verdict": "ok"}
+{"kp": "tsdb.data-model", "verdict": "ok"}
+{"kp": "tsdb.sizing", "verdict": "fix", "more": "再乘压缩（约 1–2 字节/点），一天约 4 到 9 GB：压缩缩小每个点，降采样减少点数，两者并用。", "note": "原句“所以压缩和降采样要并用”推不出来（压到几 GB 后为何还要降采样）；补出各自作用"}
+{"kp": "tsdb.compression", "verdict": "ok"}

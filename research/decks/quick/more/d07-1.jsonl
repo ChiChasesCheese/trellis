@@ -1,0 +1,20 @@
+{"kp": "bound.capped-zset", "more": "“最大 10 笔”榜做法一样，分数换成金额，ZREMRANGEBYRANK 0 -11 只留分数最高的 10 条。"}
+{"kp": "rt.protocol-choice", "more": "WebSocket 的代价：要背负升级握手和有状态连接，路径上每个代理和负载均衡都得支持。"}
+{"kp": "bound.zset-vs-list", "more": "分数要取固定值（如帖子创建时间）而不是处理时间，重试才安全，因为队列常是至少一次投递。"}
+{"kp": "cap.choose-c-or-a", "more": "选可用的功能接受最终一致：如视频观看次数晚几分钟或有少量误差无妨。"}
+{"kp": "kafka.commit-timing", "more": "SQS 的对应机制是可见性超时：没来得及确认，超时后消息重新可见，处理完才删除。"}
+{"kp": "flink.idempotent-sink", "more": "另一种是事务性汇：写入与检查点绑定，检查点成功后才提交，实现更重，延迟随检查点间隔增大。"}
+{"kp": "dcache.node-sizing", "more": "单机吞吐和可用内存都是示意值（如 2 万 QPS、24GB），要用真实负载压测。"}
+{"kp": "redis.zset-skiplist", "more": "跳表每个指针记着跨度，沿查找路径累加跨度就是名次，所以 ZRANK 也是 O(log N)。"}
+{"kp": "cap.per-feature-mixed", "more": "原因在代价：看到稍旧的活动描述无伤大雅，同一座位卖两次会让两个人带着票到场。"}
+{"kp": "lb.shard-by-score-range", "more": "实现上各片成员数（ZCARD）缓存几秒；玩家分数跨区间时先写新片再删旧片，读时按玩家去重。"}
+{"kp": "lb.events-source-of-truth", "more": "删除作弊分数也是追加一条作废事件、重算该玩家，而不是只在榜上删一个成员。"}
+{"kp": "tm.waiting-room", "more": "放行后发带 TTL 的凭证，订票服务先检查才允许占座；超时没动作的名额收回。"}
+{"kp": "contention.scenario-mapping", "more": "订票是另一种：选座即预留（分布式锁加 10 分钟 TTL），免得填完支付才发现座位没了。"}
+{"kp": "dcache.hot-key-replicas", "more": "读热点的份数按单节点上限算：如 10 万读/秒、单机 2 万，至少 5 份，留 30% 余量取 8 份。"}
+{"kp": "dcache.shard-router", "more": "Redis Cluster 把键哈希到 16384 个槽之一，客户端缓存槽表，迁移中的槽用 -ASK 重定向。"}
+{"kp": "dcache.fanout-qps", "more": "Facebook 论文报告热门页面平均要取 521 个不同的 memcache 条目，扇出可以很大。"}
+{"kp": "news.ingest-order", "more": "拉取时发条件请求（If-None-Match 或 If-Modified-Since），内容没变返回 304，几乎零成本。"}
+{"kp": "news.adaptive-polling", "more": "自适应也要设间隔上下限，并对同一出版商限速、遵守 robots 规则，免得压垮小站被封 IP。"}
+{"kp": "news.near-dup", "more": "只与同分类、近 48 小时窗口内的簇比较，内存和计算才有上界。"}
+{"kp": "prox.moving-store", "more": "Elasticsearch 新写入的数据要等刷新才可搜到，默认约有 1 秒延迟。"}

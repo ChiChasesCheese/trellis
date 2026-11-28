@@ -1,0 +1,957 @@
+[
+ {
+  "source": "aie-ladder-single-call-workflow-agent",
+  "title": "LLM 应用从简到繁：升级的依据",
+  "statement": "同事想一上来就搭 agent（由模型自己决定下一步做什么的程序）来处理工单。",
+  "question": "从单次调用升级到 workflow 或 agent，依据应该是什么？",
+  "point": "升级看评测结果",
+  "options": [
+   "在你的测试样本上，下一级评测明显更好",
+   "下一级更先进，能处理的任务类型也更多一些",
+   "单次调用只要偶尔答错一次，就说明该升级了",
+   "想降低延迟和成本，所以多加一级结构来实现"
+  ],
+  "correct": 0,
+  "why": "每升一级都多付延迟、成本和调试难度；没有评测证明更好，就不该升。",
+  "topic": "ai::aie-ladder-single-call-workflow-agent"
+ },
+ {
+  "source": "aie-ladder-pick-level",
+  "title": "跨文件修 bug：该从哪一级起步",
+  "statement": "修一个跨多个文件的 bug：要看哪些文件事先不知道，改完要跑测试，不过再改。agent＝模型自己决定下一步，workflow＝代码写死步骤。",
+  "question": "这个任务该从哪一级起步？",
+  "point": "步数不定且有反馈用 agent",
+  "options": [
+   "agent：步数事先不定，测试结果可当反馈",
+   "workflow：把读、改、测试写成固定的几步",
+   "单次调用：把整个仓库放进一个 prompt",
+   "agent：测试自会终止循环，无需停止条件"
+  ],
+  "correct": 0,
+  "why": "要改哪些文件由输入决定，步骤写不死；测试结果是可验证的反馈，但仍要设停止条件。",
+  "topic": "ai::aie-ladder-pick-level"
+ },
+ {
+  "source": "aie-ladder-architecture-growth",
+  "title": "AI 应用架构：先往里加什么",
+  "statement": "只有「请求→模型→回答」的应用，答不出模型没训练过的公司内部资料。",
+  "question": "按常见的生长路径，先加哪一类组件？",
+  "point": "先补上下文",
+  "options": [
+   "外部资料的检索和可调用的工具",
+   "对输入和输出做检查的 guardrails",
+   "缓存重复请求的结果以降低成本",
+   "能自行发邮件、下单的写入类操作"
+  ],
+  "correct": 0,
+  "why": "第一步是让模型用上没训练过的信息；每一步都应由具体问题推动，并加监控。",
+  "topic": "ai::aie-ladder-architecture-growth"
+ },
+ {
+  "source": "aie-usecase-role-of-ai",
+  "title": "两个 AI 功能：谁的质量门槛更高",
+  "statement": "A：用户一打开邮件，自动弹出 AI 摘要。B：AI 给人工客服推荐三条回复草稿。",
+  "question": "哪一个对质量要求更高？主要因为什么？",
+  "point": "主动功能门槛更高",
+  "options": [
+   "A：主动弹出，用户没要求，出错像骚扰",
+   "B：草稿直接影响客户，出错没有人把关",
+   "A：摘要必须完整覆盖全文才算可用",
+   "B：客服场景里 AI 越关键，要求越高"
+  ],
+  "correct": 0,
+  "why": "B 有人工客服把关，容错高得多；A 无人把关，且用户并未请求。",
+  "topic": "ai::aie-usecase-role-of-ai"
+ },
+ {
+  "source": "aie-usecase-last-mile",
+  "title": "演示惊艳后：怎么给老板定预期",
+  "statement": "周末做出客服机器人 demo，效果惊艳，老板说「下个月上线」。",
+  "question": "你给老板定预期时，最先该做什么？",
+  "point": "先定可用门槛",
+  "options": [
+   "先定业务、质量、延迟、成本门槛，按评测排期",
+   "按 demo 的进度线性外推，再预留一周的测试时间",
+   "答应下月上线，指标等上线之后再慢慢补上",
+   "只定一个回答质量分数，延迟成本上线后再看"
+  ],
+  "correct": 0,
+  "why": "demo 只说明方向可行；从 80% 到 95% 往往要再花数倍时间，应按评测排期。",
+  "topic": "ai::aie-usecase-last-mile"
+ },
+ {
+  "source": "aie-model-select-workflow",
+  "title": "选模型四步：硬约束在哪一步起作用",
+  "statement": "候选模型有几十个；公司隐私政策规定数据不能离开自家机房。",
+  "question": "按选模型的四步流程，这条约束在哪一步起作用？",
+  "point": "硬约束先筛",
+  "options": [
+   "第一步：直接去掉不满足它的模型",
+   "第二步：在公开榜单上给相关模型扣分",
+   "第三步：在自己的评测里作为一项指标",
+   "第四步：上线后监控，发现违规再换"
+  ],
+  "correct": 0,
+  "why": "隐私政策你无法改，属于 hard attribute，先去掉再比其他。",
+  "topic": "ai::aie-model-select-workflow"
+ },
+ {
+  "source": "aie-model-select-build-vs-buy",
+  "title": "流量大的摘要应用：API 还是自托管",
+  "statement": "内部摘要应用流量很大，API 账单月月上涨，开源模型自托管看起来更便宜。",
+  "question": "决定是否自托管前，成本该怎么算？",
+  "point": "算全部工程成本",
+  "options": [
+   "连运维、优化的人力一起算，并评测质量",
+   "只比两边的单次调用单价，自托管便宜就换",
+   "API 按用量计费，量大就一定该自托管",
+   "开源差距在缩小，质量不必再评测直接换"
+  ],
+  "correct": 0,
+  "why": "自托管要工程投入，书里说「工程可能更贵」；质量也要用评测确认。",
+  "topic": "ai::aie-model-select-build-vs-buy"
+ },
+ {
+  "source": "aie-public-benchmark-read-leaderboard",
+  "title": "排行榜高 3 分：能直接选吗",
+  "statement": "候选 A 在公开排行榜上比 B 高 3 分，你的任务是代码生成。",
+  "question": "为什么不能直接按排名选 A？",
+  "point": "榜单有任意选择",
+  "options": [
+   "榜单任选一组测试再同权重汇总，可能无代码题",
+   "榜单按各项难度加权，已经涵盖了代码能力",
+   "各项测试之间互不相关，所以总分没有意义",
+   "榜单只受题目泄漏的影响，与选哪些测试无关"
+  ],
+  "correct": 0,
+  "why": "选哪些 benchmark 和如何求平均都有任意性；榜单只用来圈出候选，再用自己的评测。",
+  "topic": "ai::aie-public-benchmark-read-leaderboard"
+ },
+ {
+  "source": "aie-public-benchmark-contamination",
+  "title": "司法考试高分：销售的话可信吗",
+  "statement": "某模型在司法考试题的公开测试集上拿了高分，销售说「它能做法律咨询」。",
+  "question": "怎样判断这个高分可信？",
+  "point": "问污染，再自测",
+  "options": [
+   "问训练是否混进了测试题及比例，再用未公开题自测",
+   "榜单高分已经足够，按销售的说法直接采用",
+   "评测题上模型预测越轻松，越说明它没见过",
+   "把同一批公开题再测一遍，分数稳定就可信"
+  ],
+  "correct": 0,
+  "why": "训练时可能见过考题，分数是背出来的；预测越轻松反而越可能见过。",
+  "topic": "ai::aie-public-benchmark-contamination"
+ },
+ {
+  "source": "aie-framework-vs-raw-api",
+  "title": "同事想一开始就用 LangChain",
+  "statement": "同事想一开始就用框架搭 RAG（先检索资料再让模型回答），理由是抽象省事。",
+  "question": "更稳妥的做法是什么？",
+  "point": "先裸调用，按需借用",
+  "options": [
+   "先直接调 API 做原型，评测后只借用值得的几块",
+   "整体采用框架，原型越快越好，之后再拆",
+   "框架会显示发给模型的完整 prompt，没有额外风险",
+   "禁用一切框架，所有组件都从头自己写"
+  ],
+  "correct": 0,
+  "why": "框架会遮住实际发给模型的 prompt，调试变难；按需取用，不整体绑定。",
+  "topic": "ai::aie-framework-vs-raw-api"
+ },
+ {
+  "source": "aie-sampling-pin-down-output",
+  "title": "temperature 设 0：输出就固定了吗",
+  "statement": "同一个 prompt 今天得 3 分明天得 5 分。temperature 是控制采样随机程度的参数。",
+  "question": "temperature 设 0 并固定 seed（随机种子）后，输出每次完全相同吗？",
+  "point": "不能完全固定",
+  "options": [
+   "不能：硬件和执行方式不同也会改变输出，系统要有容错",
+   "能：greedy 取概率最高的，结果完全确定",
+   "能：但前提是同时限制最大输出长度",
+   "不能：temperature 设 0 时仍会随机抽样"
+  ],
+  "correct": 0,
+  "why": "即使参数全固定，硬件不同也可能改变输出；所以要靠重试、解析容错。",
+  "topic": "ai::aie-sampling-pin-down-output"
+ },
+ {
+  "source": "aie-model-licenses-checklist",
+  "title": "下载「开源」模型：合规要核对什么",
+  "statement": "团队想下载一个「开源」模型（权重文件公开）自己部署。",
+  "question": "合规上最该做的是什么？",
+  "point": "逐个读许可证",
+  "options": [
+   "读专属许可证：商用、用户门槛、输出训练",
+   "确认权重公开即可，公开就等于可随意商用",
+   "确认训练数据也公开，不公开就不能使用",
+   "按 MIT 的默认条款处理，专属许可证大致相同"
+  ],
+  "correct": 0,
+  "why": "开放权重不等于无限制；Llama 有月活门槛，输出训练也各家规定不同。",
+  "topic": "ai::aie-model-licenses-checklist"
+ },
+ {
+  "source": "aie-product-defensibility-planning",
+  "title": "套壳产品：靠什么活下去",
+  "statement": "套在底座大模型上的 PDF 解析应用，两周做成；大公司三个工程师两周就能复制。",
+  "question": "技术、渠道、数据三种护城河里，创业团队最有操作空间的是哪一种？",
+  "point": "数据最有空间",
+  "options": [
+   "数据：先上线，用使用数据持续改进",
+   "技术：用更好的 prompt 形成技术壁垒",
+   "渠道：靠分发赶在大公司之前占住用户"
+  ],
+  "correct": 0,
+  "why": "大家用同样的底座，技术差异小；渠道大公司占优；使用信息能暴露用户行为和短板。",
+  "topic": "ai::aie-product-defensibility-planning"
+ },
+ {
+  "source": "aie-rag-pipeline-overview",
+  "title": "模型不知道打印机规格：RAG 怎么解决",
+  "statement": "客服机器人要答「A300 每分钟能打印 100 页吗」，模型不知道规格。prompt 指发给模型的输入文字。",
+  "question": "RAG 的核心做法是什么？",
+  "point": "先检索，再生成",
+  "options": [
+   "先按问题查出相关片段，再放进 prompt 回答",
+   "把全部产品资料每次都完整地塞进 prompt 里去",
+   "查到的资料片段直接作为回答返回，不再用模型",
+   "先让模型直接回答，再去资料里核对并改写它"
+  ],
+  "correct": 0,
+  "why": "相当于为每个问题单独拼一份资料；全塞会无限长，只放相关的还能减少编造。",
+  "topic": "ai::aie-rag-pipeline-overview"
+ },
+ {
+  "source": "aie-rag-pipeline-triage",
+  "title": "退货期限答错：先定位哪一段",
+  "statement": "RAG（先检索资料再让模型回答）机器人答「30 天」，政策文档写的是 14 天；你不改 prompt，也不换模型。",
+  "question": "先做什么来定位问题？",
+  "point": "先看最终 prompt",
+  "options": [
+   "看最终 prompt 里有没有 14 天条款",
+   "把检索和生成各自的评测集重新标注一遍后再比较",
+   "把取回的片段数调大些，看答案会不会变成 14 天",
+   "对比两个版本的模型输出，选更接近 14 天的那个"
+  ],
+  "correct": 0,
+  "why": "没有条款是检索错；有条款仍答 30 天是生成错。chunk 指切好的文档片段。",
+  "topic": "ai::aie-rag-pipeline-triage"
+ },
+ {
+  "source": "aie-chunking-strategies",
+  "title": "固定长度切块会断句：怎么减轻",
+  "statement": "一份 50 页手册放进 RAG（先检索资料再让模型回答），固定每 2,048 个字符切一刀，会在句子中间切断。",
+  "question": "怎样减轻这个问题？",
+  "point": "按结构递归切，加重叠",
+  "options": [
+   "按章节、段落、句子递归切，并让相邻块略重叠",
+   "固定长度够用，断句只影响个别块，不用管",
+   "不加重叠，把块加大到十倍，断点就会很少了",
+   "把块切得更小，每块只含几个字，断点就无所谓"
+  ],
+  "correct": 0,
+  "why": "固定长度会在句中切断，两块都不能单独表达原意；按结构递归切再加重叠，边界信息至少完整出现一次。",
+  "topic": "ai::aie-chunking-strategies"
+ },
+ {
+  "source": "aie-chunking-size-tradeoff",
+  "title": "chunk 从 1,000 减半到 500 的代价",
+  "statement": "团队把 RAG（先检索资料再让模型回答）的 chunk（文档切块）从 1,000 字符改成 500 字符，想提高精度。",
+  "question": "向量库一侧会多出什么代价？",
+  "point": "向量数量翻倍",
+  "options": [
+   "块数翻倍，要生成和存储的向量也翻倍",
+   "每个向量的维度减半，检索精度随之下降",
+   "每块变得更短，所以向量搜索一定会更快",
+   "主题横跨全文的文档会被更完整地检索到"
+  ],
+  "correct": 0,
+  "why": "块数翻倍使向量搜索空间变大，查询可能变慢；横跨全文的主题切小后反而丢一半。",
+  "topic": "ai::aie-chunking-size-tradeoff"
+ },
+ {
+  "source": "aie-embedding-model-choice",
+  "title": "换 embedding 模型为什么很难回头",
+  "statement": "1 亿个 chunk（文档片段）已用某个 embedding 模型（把文字变成数字向量的模型）建好索引。",
+  "question": "现在想换另一个 embedding 模型，为什么代价很大？",
+  "point": "向量不可跨模型比较",
+  "options": [
+   "不同模型的向量不可比，要全部重算并重建索引",
+   "只需重算新增的数据，新旧向量可以混着使用",
+   "只让查询改用新模型，索引保持原样就可以了",
+   "维度相同就能直接共用，维度不同才需要重算"
+  ],
+  "correct": 0,
+  "why": "查询必须与建索引用同一个模型；向量空间由具体模型决定。",
+  "topic": "ai::aie-embedding-model-choice"
+ },
+ {
+  "source": "aie-vector-index-ann",
+  "title": "精细索引 vs 简单索引：代价在哪",
+  "statement": "ANN（近似最近邻）不保证找到绝对最近的向量，但比逐个比较快得多。HNSW 是多层图索引，LSH 是哈希分桶。",
+  "question": "HNSW 这类精细索引相比 LSH 这类简单索引，付出的代价是什么？",
+  "point": "精细索引建得慢占内存",
+  "options": [
+   "建索引更慢、占内存更多，换来查询又准又快",
+   "查询更慢，但建索引更快，也更省内存一些",
+   "召回率会更低，但整个索引的体积更小一些",
+   "只能用于小数据集，数据大了就要换成 LSH"
+  ],
+  "correct": 0,
+  "why": "越精细的索引查询越准越快，但建索引慢、占内存多；LSH 则相反。",
+  "topic": "ai::aie-vector-index-ann"
+ },
+ {
+  "source": "aie-vector-index-which-store",
+  "title": "3 万个 chunk：要不要专门买向量库",
+  "statement": "内部知识库只有 3 万个 chunk（文档片段），团队想先买一个专门的向量数据库。",
+  "question": "更合理的做法是什么？",
+  "point": "小数据不必上 ANN",
+  "options": [
+   "先逐个比对做精确搜索，或用现有数据库的向量扩展",
+   "3 万也要建近似索引，精确搜索一定太慢",
+   "必须新增专用向量库，传统数据库不能存向量",
+   "选延迟最低的向量库，它占整个回答延迟的大头"
+  ],
+  "correct": 0,
+  "why": "数据很小时精确 k-NN 就够；检索延迟比起生成输出往往很小，成本才要算清。",
+  "topic": "ai::aie-vector-index-which-store"
+ },
+ {
+  "source": "aie-hybrid-search-why",
+  "title": "既要精确编号又要自然语言问法",
+  "statement": "搜错误码 EADDRNOTAVAIL (99)，纯向量检索（按意思相近度找文档）没找到。",
+  "question": "要同时兼顾精确编号和自然语言问法，应怎么做？",
+  "point": "关键词加向量结合",
+  "options": [
+   "关键词检索与向量检索结合，串联或并联后合并名次",
+   "换维度更高的向量模型，关键词就不会淡化",
+   "把关键词全部改写成自然语言，再做向量检索",
+   "只用关键词检索，它同样能理解语义"
+  ],
+  "correct": 0,
+  "why": "转成向量会淡化错误码、产品名；关键词只看字面，两者互补。",
+  "topic": "ai::aie-hybrid-search-why"
+ },
+ {
+  "source": "aie-hybrid-search-rrf",
+  "title": "RRF：两份排名合并后的顺序",
+  "statement": "RRF（合并两份排名的算法）每路得分为 1÷(60+名次)，相加。关键词名次 A1 B3 C1；向量名次 A2 B1，C 没出现。",
+  "question": "合并后的最终排序是什么？",
+  "point": "RRF 按名次倒数相加",
+  "options": [
+   "A > B > C：A 两路都靠前",
+   "C > A > B：名次相加，缺席不计",
+   "B > A > C：以向量检索的名次为准",
+   "A = C > B：以关键词检索的名次为准"
+  ],
+  "correct": 0,
+  "why": "A=1/61+1/62≈0.0325，B=1/63+1/61≈0.0323，C=1/61≈0.0164。",
+  "topic": "ai::aie-hybrid-search-rrf"
+ },
+ {
+  "source": "aie-reranking-two-stage",
+  "title": "cross-encoder 为什么只精排候选",
+  "statement": "向量检索先取回 100 个候选，再用 cross-encoder（把问题和文档一起送进模型直接打相关度分）精排。",
+  "question": "为什么不直接用它搜整个库？",
+  "point": "每对都要现算",
+  "options": [
+   "每个（问题，文档）对要现算，向量无法预先建好",
+   "它准确度比普通向量检索低，所以只能当补充用",
+   "文档向量已预先算好，但问题向量每次重算，开销太大"
+  ],
+  "correct": 0,
+  "why": "cross-encoder 比普通向量检索更准，但对全库不现实；只用于少量候选。",
+  "topic": "ai::aie-reranking-two-stage"
+ },
+ {
+  "source": "aie-reranking-cost",
+  "title": "加 reranker 什么时候最有收益",
+  "statement": "团队想在检索后加一级 reranker（对候选重新打分排序）；第一段先取一批候选，最终只取前几个放进 prompt。",
+  "question": "第一段召回出现哪种情况时，加它最有收益？",
+  "point": "召回到了但排得靠后",
+  "options": [
+   "相关文档在候选里，但排名靠后会被截掉",
+   "相关文档根本没有被第一段召回进候选里去",
+   "相关文档已经排在候选里的第一位了",
+   "候选只剩 5 个，而且这些全部都是相关的"
+  ],
+  "correct": 0,
+  "why": "reranker 只能重排已召回的候选；没召回就要先改切块、混合检索、embedding。",
+  "topic": "ai::aie-reranking-cost"
+ },
+ {
+  "source": "aie-retrieval-eval-metrics",
+  "title": "评检索器：关心第一个相关结果的位置",
+  "statement": "评 retriever（检索器）时有一批测试问题，并标好了每个问题对应的相关文档。",
+  "question": "只关心「第一个相关文档排得多靠前」，用哪个指标？",
+  "point": "MRR 看首个相关名次",
+  "options": [
+   "MRR：第一个相关文档名次的倒数，再取平均",
+   "context precision：取回的里相关的比例",
+   "context recall：相关的里被取回的比例",
+   "nDCG：按整体排序，越相关越靠前得分越高"
+  ],
+  "correct": 0,
+  "why": "precision、recall 只看比例；nDCG 看整体排序；只有 MRR 专看首个相关结果的名次。",
+  "topic": "ai::aie-retrieval-eval-metrics"
+ },
+ {
+  "source": "aie-retrieval-eval-calc",
+  "title": "top-5 里取回 2 个：算 recall 与对策",
+  "statement": "Query 1：库里共 4 个相关文档，取回的前 5 个（top-5）里有 2 个相关。recall@5＝取回的相关数 ÷ 库里相关总数。",
+  "question": "Query 1 的 recall@5 是多少？它低说明先改哪里？",
+  "point": "recall 低先改召回",
+  "options": [
+   "0.50：相关的没取全，多取几个、改切块",
+   "0.40：相关的取全了，加重排序即可",
+   "0.50：相关的取全了，只是排序不佳",
+   "0.40：相关的没取全，多取几个、改切块"
+  ],
+  "correct": 0,
+  "why": "recall=2/4=0.50（0.40 是相关比例 2/5）；相关的没取回，要先改召回。",
+  "topic": "ai::aie-retrieval-eval-calc"
+ },
+ {
+  "source": "aie-rag-faithfulness-judge",
+  "title": "回答多出资料没有的承诺：怎么检测",
+  "statement": "检索回来了正确的政策文档，机器人的回答却多出一条文档里没有的承诺。",
+  "question": "最直接的系统检测方法是什么？",
+  "point": "对着给定资料验证",
+  "options": [
+   "把资料和回答交给另一个模型，问有无资料不支持的内容",
+   "拿回答去和公开知识对照，看是否为真",
+   "检查取回的文档里相关的比例够不够高",
+   "把 temperature（随机程度）调到 0，就不会出现"
+  ],
+  "correct": 0,
+  "why": "要的是对给定资料一致（local），不是对公开知识；检索指标管不到生成端。",
+  "topic": "ai::aie-rag-faithfulness-judge"
+ },
+ {
+  "source": "aie-rag-answer-relevance-diagnosis",
+  "title": "检索指标低但忠实度高：该改哪里",
+  "statement": "context precision（取回文档里相关的比例）很低，faithfulness（回答被资料支持的程度）很高，用户仍不满意。",
+  "question": "下一步该改哪里？",
+  "point": "忠实不等于正确",
+  "options": [
+   "改检索端：模型忠实复述了错误或不相关资料",
+   "改 prompt，要求模型只依据给出的资料回答",
+   "换更大的模型，用它来提高回答的忠实度",
+   "不用改，忠实度高就说明答案一定是正确的"
+  ],
+  "correct": 0,
+  "why": "模型忠实地依据错误资料，faithfulness 仍是高分；所以要同时看检索指标。",
+  "topic": "ai::aie-rag-answer-relevance-diagnosis"
+ },
+ {
+  "source": "aie-query-rewriting-follow-up",
+  "title": "对话里的追问怎么检索",
+  "statement": "客服 RAG（先检索资料再让模型回答）里，用户先问「John Doe 上次什么时候买过东西？」，再问「那 Emily Doe 呢？」。",
+  "question": "直接拿后一句去检索多半拿到不相关文档，检索前该加哪一步？",
+  "point": "先改写成独立问题",
+  "options": [
+   "让模型结合对话，把它改写成独立成立的问题",
+   "沿用上一轮的检索结果，不再重新去检索一次",
+   "把 k 调大，多取一些文档碰碰运气看看",
+   "指代查不到时，让改写模型猜一个最像的名字"
+  ],
+  "correct": 0,
+  "why": "改写后是「Emily Doe 上次什么时候买过东西？」；查不到就该承认，而不是编名字。",
+  "topic": "ai::aie-query-rewriting-follow-up"
+ },
+ {
+  "source": "aie-query-expansion-hyde-multi",
+  "title": "措辞对不上：HyDE 怎么做，多付什么",
+  "statement": "问「怎么退钱」，文档里写的是「refund policy」，措辞对不上；HyDE 是一种改写方式。",
+  "question": "HyDE 怎么做，多付出什么？",
+  "point": "HyDE 先写假想文档",
+  "options": [
+   "让模型先写假想答案文档，用它检索；多一次生成调用",
+   "把问题改成几种说法各检索一次；多出 N 次检索",
+   "把复合问题拆成子问题分别检索；多出汇总调用",
+   "直接用问题向量检索并多取些；不多付代价"
+  ],
+  "correct": 0,
+  "why": "问句和陈述文档不对称，而「文档和文档」更像；后三项分别是 multi-query、子问题拆分、不改写。",
+  "topic": "ai::aie-query-expansion-hyde-multi"
+ },
+ {
+  "source": "aie-metadata-filter-multitenant",
+  "title": "500 个客户共用一个知识库索引",
+  "statement": "500 个客户的文档放在同一个索引；每人只能看自己的。chunk 是文档片段，prompt 是发给模型的输入。",
+  "question": "权限隔离应该在哪一步生效？",
+  "point": "权限在检索阶段生效",
+  "options": [
+   "检索时就限定范围，别家 chunk 不进 prompt",
+   "生成之后再把回答里别家的内容全部遮掉",
+   "在 prompt 里写明只许使用本客户的资料",
+   "先取回最相关的 k 个，再过滤掉无权限的"
+  ],
+  "correct": 0,
+  "why": "别家内容一旦进了 prompt 就可能泄露；先取后滤还可能取回的全被滤掉，召回塌掉。",
+  "topic": "ai::aie-metadata-filter-multitenant"
+ },
+ {
+  "source": "aie-rag-failure-seven-points",
+  "title": "答案在文档里却没被用上：哪个故障点",
+  "statement": "RAG（先检索资料再让模型回答）机器人答错：答案其实在文档里，但检索得到的前 K 个（top-K）里没有它。",
+  "question": "这属于哪个故障点，该往哪里修？",
+  "point": "排名靠后：改召回排序",
+  "options": [
+   "排名不够靠前：改切块、混合检索、重排",
+   "资料里根本没有：加「不知道」的约束",
+   "检出了却没进发给模型的资料：查拼接截断",
+   "资料已给模型但没提取出：精简、去冲突"
+  ],
+  "correct": 0,
+  "why": "答案在文档里却没进 top-K，是 Missed the Top Ranked；其余三项排查入口不同。",
+  "topic": "ai::aie-rag-failure-seven-points"
+ },
+ {
+  "source": "aie-long-context-vs-rag",
+  "title": "15 万 token 的知识库：还要做 RAG 吗",
+  "statement": "知识库约 15 万 token（文字片段），模型一次最多读 20 万 token（窗口）；库不再增长，问题不多。",
+  "question": "哪种方案合理？",
+  "point": "小库可整库放入",
+  "options": [
+   "整库放入，用缓存让不变前缀变便宜，并评测",
+   "必须上 RAG，放得下也不能整库放进窗口里去",
+   "整库放入，窗口内的信息会被均匀利用，位置无影响",
+   "整库放入，输入再长也不影响费用和延迟"
+  ],
+  "correct": 0,
+  "why": "库小、实现简单可整库放；但每次要为全部输入付费，中间位置的信息最易被忽略。",
+  "topic": "ai::aie-long-context-vs-rag"
+ },
+ {
+  "source": "aie-agentic-retrieval-graphrag",
+  "title": "「1 万份文档的主要主题」：怎么检索",
+  "statement": "问题是「这 1 万份文档的主要主题是什么？」，没有哪个文档块能单独回答。RAG＝先查相关片段再让模型回答。",
+  "question": "该用什么方法？代价是什么？",
+  "point": "全局问题用 GraphRAG",
+  "options": [
+   "GraphRAG：建索引要对全语料跑模型抽取和摘要",
+   "agentic retrieval：多轮检索，延迟随轮数增加",
+   "普通 RAG：一次多取些片段，几乎没代价"
+  ],
+  "correct": 0,
+  "why": "全局问题本质是针对问题的摘要；多跳问题才用 agentic retrieval。",
+  "topic": "ai::aie-agentic-retrieval-graphrag"
+ },
+ {
+  "source": "aie-index-freshness-update",
+  "title": "文档天天改：索引怎么跟上",
+  "statement": "产品文档每天都在改，向量索引每月全量重建一次；用户抱怨答案是旧的，还引用已删除的页面。",
+  "question": "更新应该怎么设计？",
+  "point": "增量更新，删除同步",
+  "options": [
+   "按内容哈希或变更事件只重算改动的块，删除同步清向量",
+   "只处理新增和修改的块，删除留给月度重建去清",
+   "改动的块换用新版 embedding 模型，旧块沿用旧向量"
+  ],
+  "correct": 0,
+  "why": "不同步删除，已删文档的向量仍会被检索到；混用不同模型的向量彼此不可比。",
+  "topic": "ai::aie-index-freshness-update"
+ },
+ {
+  "source": "aie-multimodal-tabular-rag",
+  "title": "订单表里问「卖了多少件」",
+  "statement": "用户问「上周 Fruity Fedora 卖了多少件？」，答案要对订单表的多行求和。",
+  "question": "该怎么处理？",
+  "point": "表格走查询不走检索",
+  "options": [
+   "让模型把问题转成 SQL 执行，再用结果生成回答",
+   "把表格切成片段并转成向量，取最相关的几行相加",
+   "把整张表放进 prompt，让模型自己心算求和",
+   "用图文通用的向量模型，直接检索表格里的行"
+  ],
+  "correct": 0,
+  "why": "聚合（SUM）向量检索做不了；执行前还要校验 SQL，如只读账号、表白名单。",
+  "topic": "ai::aie-multimodal-tabular-rag"
+ },
+ {
+  "source": "aie-restrict-to-context",
+  "title": "提示词写「只能用提供的资料」够吗",
+  "statement": "客服机器人只许依据检索到的文档回答，文档里没有就说不知道。",
+  "question": "只在提示词里写「只能用提供的资料」够不够？",
+  "point": "指令不保证遵守",
+  "options": [
+   "不够：模型不保证遵守，要加拒答示例并核对引文",
+   "够：明确的指令是最可靠的手段，其他都多余",
+   "不够：唯一的办法是用自己的语料微调（继续训练）",
+   "够：再把随机程度（temperature）设为 0 就一定遵守"
+  ],
+  "correct": 0,
+  "why": "指令基本约束但不保证遵守；引文要用代码核对确实在检索结果里。",
+  "topic": "ai::aie-restrict-to-context"
+ },
+ {
+  "source": "aie-workflow-five-patterns",
+  "title": "子任务事先无法预知：用哪种 workflow 模式",
+  "statement": "代码库重构：要改哪几个文件事先不知道，由输入决定；控制流仍由你的代码写死。",
+  "question": "这对应哪种模式？",
+  "point": "动态拆分用 orchestrator-workers",
+  "options": [
+   "Orchestrator-workers：中心模型动态拆分并汇总",
+   "Parallelization：子任务预先定好，同时运行",
+   "Routing：把输入分类后，只选一条路径处理",
+   "Prompt chaining：固定顺序的几步，逐步传递"
+  ],
+  "correct": 0,
+  "why": "区别在子任务是预先定好（Parallelization）还是由输入动态决定；Routing 只选一条路。",
+  "topic": "ai::aie-workflow-five-patterns"
+ },
+ {
+  "source": "aie-workflow-pattern-match",
+  "title": "翻译一首诗：初稿后反复润色",
+  "statement": "翻译一首诗：初稿之后反复润色，直到译评通过。",
+  "question": "用什么模式？要加什么保护？",
+  "point": "评价优化循环要设上限",
+  "options": [
+   "Evaluator-optimizer 循环，并设最大轮数",
+   "Prompt chaining，每步只检查一次不回头",
+   "Orchestrator-workers，逐句分给各个 worker",
+   "Routing，按诗的语言分类送给对应模型"
+  ],
+  "correct": 0,
+  "why": "有评价标准且迭代有收益；每轮多两次调用，要设最大轮数以免无限循环。",
+  "topic": "ai::aie-workflow-pattern-match"
+ },
+ {
+  "source": "aie-agent-loop-basics",
+  "title": "agent 的每一步靠什么判断进展",
+  "statement": "agent 在循环里反复调用 tool（模型可调用的函数），再决定下一步。",
+  "question": "每一步里，它应依据什么判断进展？",
+  "point": "依据环境的真实反馈",
+  "options": [
+   "tool 返回的真实结果，如 SQL 或代码执行结果",
+   "模型自己对任务进展的判断，它最了解任务的全貌",
+   "每一步结束后让模型给自己打分，满分才继续往下",
+   "用户在每一步都给出的人工确认，才算数的依据"
+  ],
+  "correct": 0,
+  "why": "没有外部真实反馈的循环，只是模型在自说自话；错误还会逐步累积。",
+  "topic": "ai::aie-agent-loop-basics"
+ },
+ {
+  "source": "aie-agent-loop-stop-budget",
+  "title": "agent 反复调用同一接口烧钱：加什么刹车",
+  "statement": "调研 agent（模型自己决定下一步的程序）一夜对同一个搜索接口反复调用，烧了很多费用。",
+  "question": "最直接的刹车该怎么加？",
+  "point": "刹车由代码强制",
+  "options": [
+   "由代码强制：最大步数、预算、重复调用检测",
+   "在 prompt 里写明不要重复调用同一个接口",
+   "让模型自己去判断什么时候应该停止下来",
+   "只在事后查看账单，超了再由人工去调整"
+  ],
+  "correct": 0,
+  "why": "终止条件要由代码强制，而不是靠模型自觉；完成还要有可检查的依据。",
+  "topic": "ai::aie-agent-loop-stop-budget"
+ },
+ {
+  "source": "aie-tool-function-calling",
+  "title": "模型靠什么选对 tool、填对参数",
+  "statement": "你给模型声明了几个 tool（模型可调用的函数），模型要决定调哪个、参数怎么填。",
+  "question": "这主要取决于模型看到的什么？",
+  "point": "描述就是给模型的文档",
+  "options": [
+   "你写的名字、参数和说明，相当于给模型的文档",
+   "函数内部的源代码，模型读懂之后再决定怎么调",
+   "多次调用之后，模型自己从返回值里试出它的用法",
+   "只有函数名有用，说明文字只是给人看的注释"
+  ],
+  "correct": 0,
+  "why": "模型只看得到名字、参数和说明，所以它们决定选得对不对；要像写 docstring 一样写。",
+  "topic": "ai::aie-tool-function-calling"
+ },
+ {
+  "source": "aie-tool-failure-modes",
+  "title": "参数合法但值不对：校验能发现吗",
+  "statement": "tool（模型可调用的函数）lbs_to_kg 只有一个参数 lbs（磅数）。用户给的是 120 磅，agent 却调用了 lbs_to_kg(lbs=100)。",
+  "question": "参数 schema 校验能发现这个错误吗？",
+  "point": "值不对最难发现",
+  "options": [
+   "发现不了：形式完全合法，要记录参数值并检查",
+   "能：schema 校验会拒绝值不对的调用",
+   "能：function calling 保证生成的参数值正确",
+   "能：对照 tool 清单就能发现"
+  ],
+  "correct": 0,
+  "why": "schema 只能校验名字和参数形式；值不对是最难的一类，需报告并检查每次的参数值。",
+  "topic": "ai::aie-tool-failure-modes"
+ },
+ {
+  "source": "aie-tool-side-effect-tiers",
+  "title": "查订单、改草稿、发邮件、删表：怎么分级",
+  "statement": "给 agent 开放这些 tool：查订单、改草稿（可撤回）、发出邮件、删除数据库表。",
+  "question": "应该怎么分级开放？",
+  "point": "按能否撤回分级",
+  "options": [
+   "读自动执行，可恢复的写带幂等键，不可逆的人工确认",
+   "读和写一视同仁，都自动执行，靠日志事后审计",
+   "按调用频率分：常用的自动执行，少用的才人工确认",
+   "所有写操作一律人工确认，包括改草稿"
+  ],
+  "correct": 0,
+  "why": "可恢复的写可自动执行并留审计；发出邮件、删表这类不可逆的才必须人工确认。",
+  "topic": "ai::aie-tool-side-effect-tiers"
+ },
+ {
+  "source": "aie-tool-idempotency-retry",
+  "title": "退款请求超时：重试怎么才安全",
+  "statement": "agent（模型自己决定下一步的程序）调用 create_refund(order_id, amount) 超时了，不知道有没有成功，重试机制又调了一次。",
+  "question": "怎样让这次重试安全？",
+  "point": "幂等键由业务动作决定",
+  "options": [
+   "key 由订单和金额决定，同一 key 返回首次结果",
+   "每次重试都生成新的随机 key，避免互相冲突",
+   "超时就当作没有执行，直接重试一次即可了",
+   "先检查 key 是否见过，再另起一步执行退款"
+  ],
+  "correct": 0,
+  "why": "超时不说明没执行，重试可能退款两次；检查和执行要原子地做，并发重试才不会各执行一次。",
+  "topic": "ai::aie-tool-idempotency-retry"
+ },
+ {
+  "source": "aie-error-as-observation",
+  "title": "tool 调用失败：怎么交给模型",
+  "statement": "agent（模型自己决定下一步的程序）的 tool 调用失败了（参数不对、接口报错、返回为空）。",
+  "question": "该怎么处理？",
+  "point": "错误当作观察结果返回",
+  "options": [
+   "把说明错在哪、怎么改的错误信息交给模型再试",
+   "抛出异常，中止整个任务，交给人重跑",
+   "返回一个「Error 500」，让模型自己去猜原因",
+   "吞掉错误，返回空结果，让模型继续往下做"
+  ],
+  "correct": 0,
+  "why": "agent 循环本来就是行动、观察、反思、再行动；错误信息要对模型有用，而不是只给状态码。",
+  "topic": "ai::aie-error-as-observation"
+ },
+ {
+  "source": "aie-error-retry-circuit",
+  "title": "下游偶尔限流：agent 重试怎么设计",
+  "statement": "下游 API 高峰期偶尔返回 429（限流）或超时；agent（模型自己决定下一步的程序）每次都立刻重试，反而更糟。",
+  "question": "重试应该怎么设计？",
+  "point": "退避加上限，分错误类型",
+  "options": [
+   "只重试可重试的错误，间隔变长加抖动，设上限",
+   "所有错误都重试，间隔固定为 1 秒，保证不丢请求",
+   "无限重试直到成功，成功之前不交给模型处理",
+   "参数错误也多重试几次，总会有一次能通过"
+  ],
+  "correct": 0,
+  "why": "立刻重试会压垮对方；参数错误、权限不足重试无意义，应交给模型修正。",
+  "topic": "ai::aie-error-retry-circuit"
+ },
+ {
+  "source": "aie-memory-three-kinds",
+  "title": "agent 的信息：放上下文还是放外面",
+  "statement": "agent（模型自己决定下一步的程序）跑长任务，不断产生新信息；模型的 context（一次能放进模型的内容）容量有限。",
+  "question": "当前任务用的信息和很少用到的信息，各放哪里？",
+  "point": "按使用频率分配记忆",
+  "options": [
+   "当前任务放 context，少用的存外部需要时检索",
+   "全部放进 context，只要窗口够大就没有问题",
+   "当前任务的存数据库，少用的留在 context",
+   "所有任务都要的信息也放外部库，每次去检索"
+  ],
+  "correct": 0,
+  "why": "所有任务都要的信息通过训练放进模型；外部存储容量几乎不限，还能保留数据的结构。",
+  "topic": "ai::aie-memory-three-kinds"
+ },
+ {
+  "source": "aie-memory-compaction-loss",
+  "title": "FIFO 删最早的消息：隐含什么假设",
+  "statement": "对话越来越长，context 快装不下；FIFO 方案是先进先出，只保留最近的 N 条消息。",
+  "question": "这个做法隐含了什么假设？它错在哪？",
+  "point": "最早的消息常是目的",
+  "options": [
+   "假设早期消息不重要，但最早的常说明目的",
+   "假设最近的消息不重要，但最近的往往是噪声",
+   "假设窗口大小是无限的，但实际容量是有限的",
+   "假设摘要都是可靠的，但摘要会丢掉一些细节"
+  ],
+  "correct": 0,
+  "why": "最早的消息往往说明了对话的目的，删掉可能致命；目标和约束应单独存放。",
+  "topic": "ai::aie-memory-compaction-loss"
+ },
+ {
+  "source": "aie-hitl-approval-points",
+  "title": "编码 agent：哪类动作必须人工批准",
+  "statement": "编码 agent（模型自己决定下一步的程序）能读文件、改工作目录内的文件、访问沙箱（限定目录和网络的环境）之外的目录、发出付款。",
+  "question": "哪一类动作默认必须人工批准？",
+  "point": "不可逆动作必须批准",
+  "options": [
+   "不可逆或外部可见的，如发出、付款、删除",
+   "所有写操作，包括沙箱内改工作目录里的文件",
+   "所有读操作，包括只读的查询",
+   "所有联网访问，包括已批准的域名"
+  ],
+  "correct": 0,
+  "why": "按风险分级打断：读自动，沙箱内写自动，越界提示，不可逆的必须批准。",
+  "topic": "ai::aie-hitl-approval-points"
+ },
+ {
+  "source": "aie-hitl-approval-fatigue",
+  "title": "每次修改都弹窗：审批疲劳怎么解",
+  "statement": "agent（模型自己决定下一步的程序）的每次改文件、跑命令都弹窗确认；两周后用户都在无脑点「允许」。沙箱：限定目录和网络的运行环境。",
+  "question": "该怎么改？",
+  "point": "划边界，减少审批次数",
+  "options": [
+   "划定沙箱边界，边界内自动执行，越界才提示",
+   "把提示改成更醒目的警告，提醒用户逐条细看",
+   "所有写操作默认允许，不再向用户进行询问",
+   "要求用户每次批准之前都先输入一段理由"
+  ],
+  "correct": 0,
+  "why": "请求太频繁，用户不再细看，安全反而更差；要减少需要批准的次数，不是加强提示。",
+  "topic": "ai::aie-hitl-approval-fatigue"
+ },
+ {
+  "source": "aie-durable-execution-basics",
+  "title": "40 分钟的任务第 8 步崩溃",
+  "statement": "agent（模型自己决定下一步的程序）任务要跑 40 分钟，含 12 次 LLM（大模型）调用和外部操作；第 8 步时服务进程崩溃了。",
+  "question": "durable execution 怎么恢复？",
+  "point": "持久化进度，换进程续跑",
+  "options": [
+   "每步结果已持久化，新进程跳过已完成的步骤接着做",
+   "只保存最终答案，崩溃后从头重来，靠幂等键防重复",
+   "换更大的机器，让崩溃的概率降到可以忽略",
+   "重新调用 LLM 重放前 7 步，结果与之前一致"
+  ],
+  "correct": 0,
+  "why": "进度在持久的事件历史里；重新调用 LLM 会得到不同结果，状态分叉。",
+  "topic": "ai::aie-durable-execution-basics"
+ },
+ {
+  "source": "aie-durable-execution-checkpoint-design",
+  "title": "自己存检查点：恢复时防重复执行",
+  "statement": "不用现成的工作流引擎，自己为 agent（模型自己决定下一步的程序）存检查点；一个外部操作已发出，但没确认是否完成。",
+  "question": "恢复时该怎么处理这个操作？",
+  "point": "同一幂等键再发一次",
+  "options": [
+   "用同一个幂等键再发一次，由对方去重",
+   "换一个新的幂等键再发，避免被判为重复",
+   "直接标记为已完成，因为已经发出过",
+   "重新调用 LLM，让它重新决定要不要发"
+  ],
+  "correct": 0,
+  "why": "同一个键才能让对方去重；已完成步骤的输入输出直接取存好的，不重新调用 LLM。",
+  "topic": "ai::aie-durable-execution-checkpoint-design"
+ },
+ {
+  "source": "aie-context-engineering-budget",
+  "title": "40 步后窗口堆满旧工具返回",
+  "statement": "agent 跑了 40 步，context（每次发给模型的全部内容）里堆满旧的工具返回，回答开始变差；prompt 没改过。",
+  "question": "最轻、最安全的处理是什么？",
+  "point": "清掉深处旧的工具输出",
+  "options": [
+   "清掉历史里很深处不再需要的原始工具输出",
+   "把 prompt 里的关键指令再重复写一遍",
+   "换更大的窗口，信息会被均匀利用",
+   "完整保留全部历史，任何删减都会丢信息"
+  ],
+  "correct": 0,
+  "why": "窗口里的信息并非均匀利用，越长越差；旧的原始工具输出通常不再需要，清掉最安全。",
+  "topic": "ai::aie-context-engineering-budget"
+ },
+ {
+  "source": "aie-multi-agent-when-split",
+  "title": "把写代码 agent 拆成三个角色",
+  "statement": "老板要把一个写代码的 agent（模型自己决定下一步的程序）拆成 planner、coder、reviewer 三个 agent。",
+  "question": "你该怎么做？",
+  "point": "先做单 agent 基线",
+  "options": [
+   "先做单 agent 基线，评测有并行瓶颈再拆",
+   "直接拆开，multi-agent 一定比单 agent 更好",
+   "拆开，因为写代码任务本来就是高度可并行的",
+   "拆开，并让三个共享全部上下文，减少重复劳动"
+  ],
+  "correct": 0,
+  "why": "写代码耦合高、可并行部分少，拆三角色多半只增加协调成本和 token（文字片段）。",
+  "topic": "ai::aie-multi-agent-when-split"
+ },
+ {
+  "source": "aie-subagent-context-isolation",
+  "title": "查 200 个文件的配置来源",
+  "statement": "主 agent（模型自己决定下一步的程序）要在 200 个文件里查某个配置的来源，直接 grep 会把窗口塞满。",
+  "question": "怎么用 subagent 解决？",
+  "point": "独立窗口，只回传结论",
+  "options": [
+   "subagent 在干净窗口里搜，只回传带出处的结论",
+   "subagent 共享主窗口，查完把全部中间输出贴回来",
+   "subagent 把读过的全部文件内容回传，保证不丢信息",
+   "每个文件各派一个 subagent，并行得越多越好"
+  ],
+  "correct": 0,
+  "why": "中间过程量大、结论量小才值得隔离；摘要会丢细节，所以要求带出处。",
+  "topic": "ai::aie-subagent-context-isolation"
+ },
+ {
+  "source": "aie-mcp-token-bloat",
+  "title": "几百个工具：请求前就占掉一大截 token",
+  "statement": "agent（模型自己决定下一步的程序）通过 MCP（统一协议）接了几百个工具，请求还没开始干活就占掉大量 token（文字计量单位），还常选错工具。",
+  "question": "怎么改？",
+  "point": "按需暴露工具",
+  "options": [
+   "只暴露当前任务要用的工具，让 agent 按需读取",
+   "把每个工具的描述写得更长更全，来减少选错",
+   "一次载入所有工具的定义，保证随时都可以用",
+   "大结果交给模型逐次转述，保证内容准确无误"
+  ],
+  "correct": 0,
+  "why": "多数客户端把全部工具定义一次载入；中间结果穿过模型还要多花 token。",
+  "topic": "ai::aie-mcp-token-bloat"
+ },
+ {
+  "source": "aie-agent-sandbox-two-isolations",
+  "title": "沙箱只隔离网络：会怎样",
+  "statement": "一个编码 agent（模型自己决定下一步的程序）的沙箱只做了网络隔离，没有做文件隔离。",
+  "question": "agent 被攻破后会怎样？",
+  "point": "两层隔离缺一不可",
+  "options": [
+   "被攻破后能逃出沙箱，之后再自行上网",
+   "它能把 SSH key 等敏感文件发到外部去",
+   "出不了沙箱：网络隔离已经足够安全",
+   "只是多弹几次权限窗口，安全不受影响"
+  ],
+  "correct": 0,
+  "why": "文件隔离缺失才会逃出沙箱；只有文件隔离而没有网络隔离，才会把敏感文件发出去。",
+  "topic": "ai::aie-agent-sandbox-two-isolations"
+ },
+ {
+  "source": "aie-agent-compounding-errors",
+  "title": "每步 95%，二十步后还剩多少",
+  "statement": "agent（模型自己决定下一步的程序）每一步成功率 95%，任务要 20 步，且前一步错了后面就都错。",
+  "question": "端到端成功率大约是多少？",
+  "point": "0.95 的 20 次方约 36%",
+  "options": [
+   "约 36%：0.95 连乘 20 次",
+   "约 95%：每步成功率不累积",
+   "约 0%：每步扣 5%，二十步扣光"
+  ],
+  "correct": 0,
+  "why": "0.95^20≈0.36；步数越多错误越累积，要缩短链条并加检查点。",
+  "topic": "ai::aie-agent-compounding-errors"
+ },
+ {
+  "source": "aie-agent-planning-decouple",
+  "title": "一口气生成 1000 步计划就执行",
+  "statement": "agent（模型自己决定下一步的程序）拿到「订两周旅行，预算 5000 美元」，一口气生成 1000 步计划就执行，几小时后才发现方向不对。",
+  "question": "应该怎么改？",
+  "point": "计划验证通过再执行",
+  "options": [
+   "先生成计划并验证，通过再执行",
+   "全部执行完之后，再让模型反思计划是否合理",
+   "把计划写得更粗更短，就不再需要验证了",
+   "计划生成后立即执行，出错再逐步回滚"
+  ],
+  "correct": 0,
+  "why": "计划可用启发式、AI judge 或人工批准验证；执行后才反思发现太晚。",
+  "topic": "ai::aie-agent-planning-decouple"
+ }
+]

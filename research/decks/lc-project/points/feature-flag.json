@@ -1,0 +1,505 @@
+[
+ {
+  "kp": "feature-flag.read-story",
+  "title": "题目背景：功能开关与实验分组服务",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-readme-config",
+  "title": "README 一：开关配置、规则、操作符",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-readme-eval",
+  "title": "README 二：求值顺序与返回",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-readme-bucket",
+  "title": "README 三：确定性分桶",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-readme-service",
+  "title": "README 四：服务接口与 HTTP",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-readme-validation",
+  "title": "README 五：校验、规范化、要求",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-template",
+  "title": "feature_flags.py：给你的骨架",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-server",
+  "title": "server.py：怎么调用你的服务",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-tests",
+  "title": "公开冒烟测试：test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.read-reflection",
+  "title": "REFLECTION.essay：三道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-implement-file",
+  "title": "要实现的类",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-editable",
+  "title": "要改的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-eval-order",
+  "title": "求值顺序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-result-shape",
+  "title": "返回形状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-bucket-mod",
+  "title": "分桶取余",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-bucket-example",
+  "title": "README 的分桶例子",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-range-boundary",
+  "title": "区间边界",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-variants-order",
+  "title": "区间按 variants 顺序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-attribute-judge",
+  "title": "属性缺失与类型",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-rollout-invalid",
+  "title": "非法的放量表",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-errors",
+  "title": "异常与状态码",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-age-boundary",
+  "title": "gt 是严格大于",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-tests-gaps",
+  "title": "冒烟测试没覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-reflection-topics",
+  "title": "短答问了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "feature-flag.recall-smoke-run",
+  "title": "冒烟测试怎么跑",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-feature-flag"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-default-only-disabled",
+  "title": "default_variant 只在停用时用",
+  "kind": "rule",
+  "leaves": [
+   "bank.machine-coding.rule-engine",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-empty-conditions",
+  "title": "空条件列表命中所有人",
+  "kind": "rule",
+  "leaves": [
+   "bank.machine-coding.rule-engine",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-eq-types",
+  "title": "相等看类型",
+  "kind": "rule",
+  "leaves": [
+   "oop.values",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-contains-type",
+  "title": "contains 只对字符串属性",
+  "kind": "rule",
+  "leaves": [
+   "bank.machine-coding.rule-engine",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-condition-value-types",
+  "title": "操作符与配置值的类型",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-validation-matrix",
+  "title": "校验矩阵",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-serve-declared",
+  "title": "规则的 serve 必须是已声明的变体",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-normalize",
+  "title": "规范化：丢多余字段，补空列表",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-put-key-mismatch",
+  "title": "PUT 正文 key 与路径不一致",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-evaluate-validates-first",
+  "title": "evaluate 先校验入参",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-absent-flag",
+  "title": "开关不在时各方法的反应",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "feature-flag.rule-omitted-variant",
+  "title": "没写的变体权重为 0",
+  "kind": "rule",
+  "leaves": [
+   "bank.machine-coding.rule-engine",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "feature-flag.number-treatment-start",
+  "title": "70/30 的区间起点",
+  "kind": "number",
+  "leaves": [
+   "data.invariants",
+   "patterns.strategy"
+  ]
+ },
+ {
+  "kp": "feature-flag.number-stability-shift",
+  "title": "20% 调到 30% 谁换组",
+  "kind": "number",
+  "leaves": [
+   "patterns.strategy",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "feature-flag.mech-bucket-pipeline",
+  "title": "分桶的计算步骤",
+  "kind": "mechanism",
+  "leaves": [
+   "patterns.strategy",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "feature-flag.decision-ops-table",
+  "title": "操作符用函数表",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "patterns.selection"
+  ]
+ },
+ {
+  "kp": "feature-flag.decision-frozen-flag",
+  "title": "存冻结的 Flag",
+  "kind": "decision",
+  "leaves": [
+   "oop.values",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "feature-flag.mech-update-swap",
+  "title": "update_flag 的步骤",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.memory-model"
+  ]
+ },
+ {
+  "kp": "feature-flag.mech-lock-scope",
+  "title": "锁里只取引用",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "feature-flag.mech-create-atomic",
+  "title": "判重与插入同一把锁",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "feature-flag.decision-return-copy",
+  "title": "返回值从冻结对象导出",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "feature-flag.decision-multi-share",
+  "title": "多实例共享什么",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "feature-flag.pitfall-hash-builtin",
+  "title": "内置 hash() 不能分桶",
+  "kind": "pitfall",
+  "leaves": [
+   "python.modules",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "feature-flag.pitfall-key-fullmatch",
+  "title": "key 的正则要整串匹配",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "python.modules"
+  ]
+ },
+ {
+  "kp": "feature-flag.pitfall-neq-missing",
+  "title": "属性缺失时 neq 也不命中",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "feature-flag.pitfall-snapshot-version",
+  "title": "迟到的旧版本要丢",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "feature-flag.test-bucket-boundary-user",
+  "title": "测区间边界的用户",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "feature-flag.test-stat-bound",
+  "title": "放量比例的统计测试",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "feature-flag.test-create-race",
+  "title": "并发创建的断言",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "feature-flag.test-update-torn",
+  "title": "更新中求值的断言",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "feature-flag.agent-order-of-thinking",
+  "title": "开工的思考顺序",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "feature-flag.agent-first-prompt",
+  "title": "第一句话带什么",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "feature-flag.agent-unstable-mistakes",
+  "title": "让分组乱掉的写法",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ }
+]

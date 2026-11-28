@@ -1,0 +1,647 @@
+[
+ {
+  "kp": "file-deduplication.read-story",
+  "title": "题目背景：ArchiveSweep 是什么、难在哪、要交什么",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-readme-api",
+  "title": "README：要做什么、固定接口与两个钩子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-readme-discovery",
+  "title": "README：递归发现、路径身份与大小先行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-readme-pipeline",
+  "title": "README：抽样、全量哈希、逐字节确认与排序",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-readme-failure",
+  "title": "README：失败隔离、bytes_hashed 口径与并发要求",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-readme-example",
+  "title": "README：示例与参考解输出",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-template-data",
+  "title": "deduplicator.py：三个冻结数据类",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-template-class",
+  "title": "deduplicator.py：构造函数已给，三个方法你写",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-tests",
+  "title": "test_client.py：3 个公开测试检查什么、不检查什么",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.read-reflection",
+  "title": "REFLECTION.essay：三道题与好答案要点",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-mode",
+  "title": "项目类型：从空脚手架实现",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-files",
+  "title": "要写的文件：deduplicator.py 与 REFLECTION",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-signatures",
+  "title": "三个方法各收什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-report-fields",
+  "title": "ScanReport 的四个字段",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-example",
+  "title": "README 例子：两组加一条缺失路径的问题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-public-tests",
+  "title": "公开测试检查什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-starter-result",
+  "title": "空脚手架上公开测试的结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-open-choices",
+  "title": "合同留给你自选的与不评分的",
+  "kind": "recall",
+  "leaves": [
+   "api.specs",
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-reflection-topics",
+  "title": "REFLECTION 三题问什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-time",
+  "title": "预计实现时间",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-defaults",
+  "title": "构造函数的默认值",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.recall-scaffold-given",
+  "title": "脚手架里已经有什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-file-deduplication"
+  ]
+ },
+ {
+  "kp": "file-deduplication.path-identity",
+  "title": "路径身份是 str(Path(p))，只收掉多余的 . 与 //",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "file-deduplication.process-once",
+  "title": "同一路径身份只处理一次，根重叠与重复输入也一样",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "file-deduplication.one-pass-input",
+  "title": "输入可能是一次性迭代器，只迭代一次",
+  "kind": "rule",
+  "leaves": [
+   "python.context-iterators",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "file-deduplication.lstat-not-stat",
+  "title": "发现用 lstat：不跟随软链接，大小在此一并取到",
+  "kind": "mechanism",
+  "leaves": [
+   "api.specs",
+   "parsing-io.streams"
+  ]
+ },
+ {
+  "kp": "file-deduplication.symlink-issue",
+  "title": "软链接（含断链、目录链、作为根）记问题，不当文件也不走进去",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "file-deduplication.special-file",
+  "title": "特殊文件记问题，而且绝不打开它",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "file-deduplication.discovery-isolation",
+  "title": "缺失路径、不可读目录只影响自己，别的文件照常处理",
+  "kind": "rule",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "file-deduplication.issue-message",
+  "title": "FileIssue.error 必须含底层异常的消息",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "file-deduplication.files-considered",
+  "title": "files_considered 数发现的普通文件，后面各级失败也计入",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "file-deduplication.limits-and-empty",
+  "title": "空输入合法；max_workers 与 sample_size 都必须为正",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "file-deduplication.empty-files",
+  "title": "两个空文件是重复，bytes_hashed 仍为 0",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "file-deduplication.size-first",
+  "title": "大小唯一的文件不进抽样与全量，也不预检查可读性",
+  "kind": "rule",
+  "leaves": [
+   "performance.complexity-constants",
+   "parsing-io.streams"
+  ]
+ },
+ {
+  "kp": "file-deduplication.size-boundary",
+  "title": "进抽样的条件是同大小文件数 > 1，不是 >= 1",
+  "kind": "pitfall",
+  "leaves": [
+   "performance.complexity-constants",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "file-deduplication.sample-two-segments",
+  "title": "抽样先读头 min(s, size)，再从 max(head, size - s) 读到尾",
+  "kind": "mechanism",
+  "leaves": [
+   "parsing-io.streams",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "file-deduplication.sample-max-bytes",
+  "title": "抽样最多读 2 × sample_size；大小在 s 与 2s 之间时首尾相接",
+  "kind": "number",
+  "leaves": [
+   "parsing-io.streams",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "file-deduplication.sample-overlap",
+  "title": "尾部起点写成 size - s，中等大小的文件会被重复读",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.streams",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "file-deduplication.sample-hook-return",
+  "title": "抽样钩子返回（摘要，实际读到的字节数），不是请求的",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "parsing-io.streams"
+  ]
+ },
+ {
+  "kp": "file-deduplication.funnel-gate",
+  "title": "只有大小相同且抽样摘要相同的文件才进全量哈希",
+  "kind": "rule",
+  "leaves": [
+   "performance.complexity-constants",
+   "patterns.selection"
+  ]
+ },
+ {
+  "kp": "file-deduplication.funnel-order",
+  "title": "漏斗按代价由低到高：大小、抽样、全量、逐字节",
+  "kind": "decision",
+  "leaves": [
+   "performance.complexity-constants",
+   "patterns.selection"
+  ]
+ },
+ {
+  "kp": "file-deduplication.full-streaming",
+  "title": "全量哈希按块流式读，内存与文件大小无关",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.streams",
+   "performance.memory"
+  ]
+ },
+ {
+  "kp": "file-deduplication.digest-not-equality",
+  "title": "摘要相同不等于内容相同：用逐字节比较确认",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "file-deduplication.collision-buckets",
+  "title": "一个摘要桶里可有多组内容：按代表比较拆成等价类",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "file-deduplication.compare-stop-early",
+  "title": "逐字节比较一次一块，遇到第一处不同就停，内存里只有两块",
+  "kind": "mechanism",
+  "leaves": [
+   "parsing-io.streams",
+   "performance.memory"
+  ]
+ },
+ {
+  "kp": "file-deduplication.compare-cost",
+  "title": "确认的代价：n 个相同文件共读 2 × (n - 1) × size",
+  "kind": "number",
+  "leaves": [
+   "performance.complexity-constants",
+   "parsing-io.streams"
+  ]
+ },
+ {
+  "kp": "file-deduplication.no-filecmp",
+  "title": "filecmp 按（大小，修改时间）缓存结论，不能当最终确认",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.streams",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "file-deduplication.canonical-order",
+  "title": "canonical 是字符串最小的路径，重复项升序，组按 canonical 排序",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "file-deduplication.sort-by-str",
+  "title": "排序按 str 不按 Path：a.txt 排在 a/b 之前",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "file-deduplication.issues-sorted-unique",
+  "title": "问题按（path, error）排序，同一路径只留最近一条",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "file-deduplication.failure-isolation",
+  "title": "失败隔离：一个文件的钩子失败，别的重复组照常返回",
+  "kind": "rule",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "file-deduplication.hook-failure-partner",
+  "title": "抽样失败：同大小的伙伴不记问题也不再读，它已读的字节照计",
+  "kind": "rule",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "file-deduplication.compare-blame",
+  "title": "逐字节比较失败记在打不开的那一边",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "file-deduplication.rep-handover",
+  "title": "代表读不了，从类里去掉，由下一个成员接任",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.narrow-catch",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "file-deduplication.bytes-hashed-rules",
+  "title": "bytes_hashed 只数成功返回的抽样与全量钩子；抛异常记 0，比较读的不计",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "file-deduplication.bytes-hashed-number",
+  "title": "两个相同的 100 字节文件，sample_size=10：bytes_hashed 为 240",
+  "kind": "number",
+  "leaves": [
+   "api.returns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "file-deduplication.one-pool",
+  "title": "抽样与全量共用一个线程池，两个池会超过 max_workers",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.patterns",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "file-deduplication.exactly-max-workers",
+  "title": "池恰好 max_workers 个：小了互等卡死，大了超限",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "file-deduplication.batch-pipelining",
+  "title": "按批流水线：一批抽样回齐就提交这批的全量，不整体分段",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.patterns",
+   "performance.measure-first"
+  ]
+ },
+ {
+  "kp": "file-deduplication.single-writer",
+  "title": "工作线程只返回值，协调线程独占汇总状态，所以没有锁",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "file-deduplication.unbounded-in-flight",
+  "title": "在途任务无界：一次提交全部候选，要用信号量限住已提交未完成的",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "performance.memory"
+  ]
+ },
+ {
+  "kp": "file-deduplication.changed-file-snapshot",
+  "title": "检测读取期间的变化：读前读后各 lstat，比较（大小，mtime_ns，inode）",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "file-deduplication.changed-file-effect",
+  "title": "文件在扫描中变化：逐字节确认只会漏报，不会误报",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "file-deduplication.hard-links",
+  "title": "硬链接是两个路径一个 inode：会成组，但节省空间要按 inode 算",
+  "kind": "decision",
+  "leaves": [
+   "data.value-entity",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "file-deduplication.hardlink-saving",
+  "title": "节省量 = size × (不同 (st_dev, st_ino) 数 - 1)",
+  "kind": "number",
+  "leaves": [
+   "data.value-entity",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "file-deduplication.workers-by-storage",
+  "title": "worker 数跟着存储的并发能力走：固态盘看核数，网络与对象存储看服务端",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "concurrency.model"
+  ]
+ },
+ {
+  "kp": "file-deduplication.open-files",
+  "title": "同时打开的文件数是 max(max_workers, 2)",
+  "kind": "number",
+  "leaves": [
+   "concurrency-depth.parallel-scaling",
+   "parsing-io.streams"
+  ]
+ },
+ {
+  "kp": "file-deduplication.hashlib-gil",
+  "title": "多线程哈希能加速，因为 hashlib 对大块数据释放 GIL",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency.model",
+   "concurrency-depth.parallel-scaling"
+  ]
+ },
+ {
+  "kp": "file-deduplication.test-collision",
+  "title": "测试人造碰撞：钩子对所有文件返回同一摘要，断言仍按字节分组",
+  "kind": "test",
+  "leaves": [
+   "testing.doubles",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "file-deduplication.test-concurrency-cap",
+  "title": "测试并发上限：屏障逼出至少，线程池保证至多，峰值恰好等于 max_workers",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "file-deduplication.test-brute-force",
+  "title": "与暴力解对拍：随机目录树、固定种子、worker 数取 1 和 5",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "testing.pytest-tools"
+  ]
+ },
+ {
+  "kp": "file-deduplication.agent-checklist",
+  "title": "交给智能体之前把合同规则列成清单，逐条对照，先写会失败的测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "file-deduplication.agent-build-order",
+  "title": "分关实现：先串行后并发，并发只动 _narrow",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "file-deduplication.agent-mutation",
+  "title": "改坏实现检验测试：尾部重叠、信任摘要，看测试是否变红",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.coverage-limits"
+  ]
+ }
+]

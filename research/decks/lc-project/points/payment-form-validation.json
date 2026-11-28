@@ -1,0 +1,524 @@
+[
+ {
+  "kp": "payment-form-validation.read-story",
+  "title": "题目背景：支付表单校验",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-readme-api",
+  "title": "README 一：接口与状态规则",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-readme-snapshot",
+  "title": "README 二：快照与可见错误",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-readme-rules",
+  "title": "README 三：五个字段的规则",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-readme-run",
+  "title": "README 四：文件与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-template",
+  "title": "form.py 与 models.py：给你的骨架",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-server",
+  "title": "server.py：怎么调用你的类",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-web",
+  "title": "web/app.js：页面怎么用你的类（读过，没跑）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-tests",
+  "title": "公开测试：test_client.py 与 public_cases.json",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.read-reflection",
+  "title": "REFLECTION.essay：两道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-implement",
+  "title": "要实现的类",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-readonly",
+  "title": "只读的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-flags",
+  "title": "三个标志各答什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-state-changes",
+  "title": "状态怎么变",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-year-window",
+  "title": "年份窗口",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-month",
+  "title": "月份规则",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-lengths",
+  "title": "三个字段的长度",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-can-submit",
+  "title": "canSubmit 的条件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-out-of-scope",
+  "title": "题外的事",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-untested",
+  "title": "公开测试放过的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "testing.testable-design"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-server-flow",
+  "title": "服务处理动作的顺序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-symptom",
+  "title": "没实现时的症状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-reflection-topics",
+  "title": "短答的两题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.recall-server-400",
+  "title": "服务对畸形请求",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-form-validation",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.empty-initial",
+  "title": "新表单的字段：空值也是无效",
+  "kind": "rule",
+  "leaves": [
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.change-verbatim",
+  "title": "change 原样存，空白不裁剪",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.change-no-touch",
+  "title": "change 不标触碰，只有 blur 标",
+  "kind": "pitfall",
+  "leaves": [
+   "fsm.guards-actions",
+   "lcproject.lcp-payment-form-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.error-messages",
+  "title": "五个字段各自的错误文字",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.name-valid-values",
+  "title": "姓名规则：ASCII 字母，不含空格",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.isdigit-needs-isascii",
+  "title": "数字判断：isdigit 前先 isascii",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.isdigit-isdecimal",
+  "title": "isdigit、isdecimal、isascii 各接受谁",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.int-month-pitfall",
+  "title": "月份别用 int() 判断",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.regex-d-unicode",
+  "title": "正则 \\d 匹配所有 Unicode 数字",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "parsing-io.regex"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.regex-dollar-newline",
+  "title": "正则 $ 匹配在末尾换行之前",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "parsing-io.regex"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.month-year-as-sets",
+  "title": "月份与年份写成合法字符串的集合",
+  "kind": "decision",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.rule-table-not-classes",
+  "title": "规则是一张表，不是五个校验类",
+  "kind": "decision",
+  "leaves": [
+   "python.dataclasses-enums",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.entry-stores-two",
+  "title": "条目里只存值和触碰",
+  "kind": "decision",
+  "leaves": [
+   "fsm.guards-actions",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.snapshot-derive-order",
+  "title": "snapshot 里一个字段的推导链",
+  "kind": "mechanism",
+  "leaves": [
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.shared-entries-bug",
+  "title": "两个表单共用同一份条目",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.snapshot-isolation",
+  "title": "快照的隔离：新对象，互不牵连",
+  "kind": "mechanism",
+  "leaves": [
+   "data.defensive-copy",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.unknown-field",
+  "title": "未知字段名：抛 ValueError，状态不变",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.non-str-value",
+  "title": "非字符串的值：拒绝，不转换",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.current-year-range",
+  "title": "构造函数检查 currentYear",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.testable-design"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.year-from-injection",
+  "title": "年份窗口的年份只来自注入",
+  "kind": "decision",
+  "leaves": [
+   "testing.testable-design",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.year-range-end",
+  "title": "range 的右端不含：窗口是 +4",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.cvv-valid-values",
+  "title": "安全码：前导零保留，其余一律无效",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.rule-sees-one-string",
+  "title": "规则函数只看自己的那个字符串",
+  "kind": "decision",
+  "leaves": [
+   "api.hard-to-misuse",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.edit-recomputes",
+  "title": "改值之后，派生量立刻跟着变",
+  "kind": "rule",
+  "leaves": [
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.blur-idempotent",
+  "title": "重复 blur 没有副作用",
+  "kind": "rule",
+  "leaves": [
+   "fsm.guards-actions",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.touch-all-first-invalid",
+  "title": "提交时的两个小扩展",
+  "kind": "decision",
+  "leaves": [
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.valid-must-be-bool",
+  "title": "valid 必须是真正的 bool",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.test-reset-year",
+  "title": "测重置：注入非默认年份",
+  "kind": "test",
+  "leaves": [
+   "testing.testable-design",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.test-harness-checks",
+  "title": "公开测试对快照做了什么",
+  "kind": "test",
+  "leaves": [
+   "data.defensive-copy",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.test-fuzz-oracle",
+  "title": "随机对拍：参照实现要独立",
+  "kind": "test",
+  "leaves": [
+   "fsm.testing",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.reset-clears",
+  "title": "reset 清什么，不动什么",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.agent-thinking-order",
+  "title": "开题后先想什么，再做什么",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.agent-first-prompt",
+  "title": "给智能体的第一条指令",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.agent-diff-change",
+  "title": "读 diff：change 里该拦下的行",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.lock-scope",
+  "title": "多线程服务：锁罩住整个对象",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.hazards",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.extend-new-field",
+  "title": "新增 zip 字段要改哪里",
+  "kind": "decision",
+  "leaves": [
+   "api.hard-to-misuse",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "payment-form-validation.extend-luhn",
+  "title": "卡号加 Luhn：放在规则里",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ }
+]

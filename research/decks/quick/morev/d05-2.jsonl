@@ -1,0 +1,20 @@
+{"kp": "jobsched.misfire-overlap", "verdict": "ok"}
+{"kp": "jobsched.scanner-ha", "verdict": "ok"}
+{"kp": "jobsched.redis-delay-queue", "verdict": "ok"}
+{"kp": "redis.replica-read", "verdict": "fix", "more": "代价是读压力回到主节点，所以读主的窗口只需略大于复制延迟，不必更长。", "note": "后半句重复卡上“刚写过的用户短时间读主”，换成窗口长度的依据"}
+{"kp": "num.tail-amplification", "verdict": "ok"}
+{"kp": "whook.delivery-model", "verdict": "ok"}
+{"kp": "cass.gossip", "verdict": "ok"}
+{"kp": "cache.big-key", "verdict": "ok"}
+{"kp": "agent.chunking", "verdict": "fix", "more": "父子分块：约 200–400 Token 的小块建索引，命中后取所属约 1000–1500 Token 的大块给模型。", "note": "未点出名称，补上“父子分块”，说明是对固定切块的改进"}
+{"kp": "dm.graph-fit", "verdict": "fix", "more": "关系库每多一跳多一次自连接，跳数不定、层数一多就慢；图库直接存邻接关系，沿边遍历。", "note": "“代价随整张边表增长”对带索引的连接不成立，易被反驳，且削弱卡的答案"}
+{"kp": "rt.go-gmp", "verdict": "ok"}
+{"kp": "tkt.admission-sizing", "verdict": "ok"}
+{"kp": "tkt.lottery-admission", "verdict": "ok"}
+{"kp": "tkt.layered-reject", "verdict": "ok"}
+{"kp": "os.process-thread-coroutine", "verdict": "ok"}
+{"kp": "kafka.backlog-guardrails", "verdict": "ok"}
+{"kp": "agent.exit-conditions", "verdict": "ok"}
+{"kp": "agent.tool-errors", "verdict": "fix", "more": "没权限这类确定性错误不重试；限流和瞬时网络错才在预算内退避重试。", "note": "“参数错立即失败”与要点（参数错回给模型有限重试）矛盾"}
+{"kp": "s3.placement-group-crush", "verdict": "ok"}
+{"kp": "s3.metadata-shard-sizing", "verdict": "fix", "more": "分片数取吞吐与容量下界的大者；元数据 763 TB、每片 2 TB 时容量下界约 382，小于吞吐下界。", "note": "“更小”无比较对象，也没说明 382 的数据量前提"}

@@ -1,0 +1,658 @@
+[
+ {
+  "kp": "stockroom-inventory.read-story",
+  "title": "题目背景：库存 API 出了三个线上症状",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-readme-api",
+  "title": "README 一：公共接口、数字规则与例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-readme-identity-routes",
+  "title": "README 二：身份、路由与错误体",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-readme-create",
+  "title": "README 三：创建 POST /items",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-readme-read-delete-storage",
+  "title": "README 四、六：读、删、唯一与存储错误",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-readme-update",
+  "title": "README 五：更新 PATCH /items/{id}",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-service",
+  "title": "service.py：有缺陷的服务和五个缺陷",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-model",
+  "title": "model.py：固定的模式与辅助函数",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-server",
+  "title": "server.py 与 README 七：固定的 HTTP 适配器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-tests",
+  "title": "test_client.py 与 test_support.py：3 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-reflection",
+  "title": "REFLECTION.essay：三道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-editable",
+  "title": "要改的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-task-type",
+  "title": "题型：Debugging",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-symptoms",
+  "title": "三个线上症状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-stack",
+  "title": "运行环境",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-signature",
+  "title": "handle 的签名",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-response-body",
+  "title": "Response.body 的几种形状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-public-tests",
+  "title": "公开测试覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-starter-public",
+  "title": "起始代码跑公开测试",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-defect-symptom",
+  "title": "缺陷对应症状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-starter-judge",
+  "title": "起始代码里哪些是错的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-model-contents",
+  "title": "model.py 里有什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-server-defaults",
+  "title": "demo 服务的默认值",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-server-json",
+  "title": "适配器怎么处理 body",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recall-reflection-topics",
+  "title": "REFLECTION 三问",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stockroom-inventory",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.check-order",
+  "title": "检查顺序：身份、路由、id、方法",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.identity-blank",
+  "title": "身份：去空白后非空的字符串",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.owner-verbatim",
+  "title": "owner 原样保存，首尾空格也是另一个用户",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.id-hex-case",
+  "title": "id：24 位十六进制，大小写都收，返回小写",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.id-400-before-405",
+  "title": "畸形 id 的 400 先于 405",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.route-unknown-404",
+  "title": "路径形状不对：404 not_found，不是 400",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.sku-charset",
+  "title": "SKU：1 到 24 位大写字母、数字、连字符",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.sku-fullmatch",
+  "title": "SKU 用 fullmatch，match 加 $ 放过结尾换行",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.regex",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.name-utf16",
+  "title": "名字按 UTF-16 码元数 1 到 80",
+  "kind": "number",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.strip-vs-ecmascript",
+  "title": "str.strip() 与 ECMAScript trim 的字符表不同",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.number-types",
+  "title": "数字：int、整数值 float、整数值 Decimal",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.quantity-bounds",
+  "title": "数量：0 到 1000000 的闭区间",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.bool-isinstance",
+  "title": "用 type 判数字，不用 isinstance",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.float-stored-int",
+  "title": "整数值 float 要先转成 int 再存",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.or-zero",
+  "title": "非法数量不能悄悄变成 0",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.create-keys",
+  "title": "创建的键恰好是 sku、name、quantity",
+  "kind": "rule",
+  "leaves": [
+   "api.hard-to-misuse",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.create-not-persisted",
+  "title": "创建要真的写库",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.unique-insert-flow",
+  "title": "创建：直接插入，不先查后插",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.three-things",
+  "title": "构造字典、插入、更新是三件事",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.owner-in-queries",
+  "title": "每个读、改、删的查询都带 owner",
+  "kind": "pitfall",
+  "leaves": [
+   "api.error-contract",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.foreign-404",
+  "title": "别人的条目返回 404 而不是 403",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract",
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.foreign-wrong-version-404",
+  "title": "条件更新没命中，复查也要带 owner",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.list-sort",
+  "title": "列表按 sku 升序再 id 升序，是字符串序",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.delete-rules",
+  "title": "删除：204 无正文，再删 404，SKU 可复用",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.update-keys",
+  "title": "更新的键只能是 name、quantity、version",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.version-range",
+  "title": "版本范围 1 到 2^63 - 2",
+  "kind": "number",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.version-float-boundary",
+  "title": "浮点形式的版本在边界上越界",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.update-error-order",
+  "title": "更新：先校验 400，再找条目 404，最后比版本 409",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.atomic-update",
+  "title": "版本检查与加一在同一次库操作里",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.read-write-window",
+  "title": "先读版本再写有窗口",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.memory-model"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.unchanged-bumps",
+  "title": "值没变的更新也加一版本",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.failed-update-leaves",
+  "title": "失败的更新不改任何字段与版本",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.returns-after",
+  "title": "更新返回改后的文档",
+  "kind": "pitfall",
+  "leaves": [
+   "api.returns",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.recheck-after-miss",
+  "title": "更新没命中后按 owner 再查：在是 409，不在是 404",
+  "kind": "mechanism",
+  "leaves": [
+   "api.error-contract",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.same-sku-other-owner",
+  "title": "唯一键是 (owner, sku)",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.error-code-map",
+  "title": "错误码映射：11000、121、其余",
+  "kind": "rule",
+  "leaves": [
+   "errors.taxonomy",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.map-by-code",
+  "title": "错误按码映射，不按消息文本",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.taxonomy",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.schema-last-net",
+  "title": "库的模式校验只是最后一道网",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.multi-process",
+  "title": "进程内的锁和 GIL 管不到多进程",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency-depth.memory-model"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.surrogate-400",
+  "title": "孤立代理项是 400，不是异常",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.adjust-vs-absolute",
+  "title": "增量不幂等，设置绝对值天然安全",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.op-id-transaction",
+  "title": "操作号加唯一约束，流水与改数量同一事务",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.retry",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.floor-in-condition",
+  "title": "扣减的下限写进更新条件",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.barrier-test",
+  "title": "屏障并发测试：断言不变量，不断言时间",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.multi-instance-test",
+  "title": "多个服务实例连同一个库的测试",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.fault-injection",
+  "title": "故障注入：让库操作抛出指定错误码",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "testing.doubles"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.agent-order",
+  "title": "指挥智能体：先列差异，一类缺陷一个失败测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.agent-no-test-edit",
+  "title": "不接受改测试迁就代码",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "stockroom-inventory.test-db-safety",
+  "title": "测试只连临时库，只删自己建的库",
+  "kind": "agent",
+  "leaves": [
+   "ai.risks",
+   "ai.verification"
+  ]
+ }
+]

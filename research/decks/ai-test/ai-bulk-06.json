@@ -1,0 +1,907 @@
+[
+ {
+  "source": "li-metrics-benchmarking-benchmark-hygiene",
+  "title": "对比两个引擎版本的运行安排",
+  "statement": "比较推理引擎（运行大模型的服务程序）的版本 A 和 B。机器的 GPU 过热时会自动降速。",
+  "question": "怎样安排运行，对比结果才可信？",
+  "point": "A B 交替重复",
+  "options": [
+   "A B 交替跑，各 3–5 轮，报中位数和波动",
+   "先连跑 A 五次，再连跑 B 五次，各取中位数",
+   "A B 交替只跑一轮，把请求数加大十倍"
+  ],
+  "correct": 0,
+  "why": "先 A 后 B 会让机器状态随时间漂移，差异被算进版本；单轮结果不下结论，要重复取中位数。",
+  "topic": "ai::li-metrics-benchmarking-benchmark-hygiene"
+ },
+ {
+  "source": "li-metrics-benchmarking-fair-comparison",
+  "title": "“快 3 倍”的宣传该怎么看",
+  "statement": "宣传称 A 的单用户出字速度（每秒生成的 token，即文字小片段数）是 B 的 3 倍。你要服务大量同时在线的用户。",
+  "question": "这个 3 倍足以说明 A 更适合你吗？",
+  "point": "“快”有四种含义",
+  "options": [
+   "不够，还要看高并发下的整机吞吐和单位成本",
+   "够，单用户出字快的系统整机吞吐也必然更高",
+   "够，只要两边用同一个模型，对比就公平"
+  ],
+  "correct": 0,
+  "why": "单用户快 10 倍而整机吞吐只高一点是常见情形；宣传常只挑最有利的一种“快”。",
+  "topic": "ai::li-metrics-benchmarking-fair-comparison"
+ },
+ {
+  "source": "li-metrics-benchmarking-spoken-benchmarking",
+  "title": "找容量用哪种压测方式",
+  "statement": "找推理服务的最大容量。闭环：N 个用户各自等回复后再发下一条；开环：不管回复，按固定速率发请求。",
+  "question": "测容量该用哪一种，为什么？",
+  "point": "容量测试用开环",
+  "options": [
+   "开环：服务变慢时请求仍按速率到来，逐步加压",
+   "闭环：每个用户的请求量固定，结果稳定可复现",
+   "开环，但到达率固定在日常水平，不再加压"
+  ],
+  "correct": 0,
+  "why": "闭环在服务变慢时自动减压，会漏掉过载；开环逐步加压到 P99 首字等待超标才找到拐点。",
+  "topic": "ai::li-metrics-benchmarking-spoken-benchmarking"
+ },
+ {
+  "source": "li-metrics-sweep-verdict-read-a-sweep",
+  "title": "读扫描表：并发该选多少",
+  "statement": "7B（70 亿参数）模型的扫描：并发 32 时总吞吐 3,200 token/s（token 是文字小片段）、首字等待 TTFT 180 ms；并发 64 时 3,900、450 ms。",
+  "question": "只看这两档，上线并发取哪个更划算？",
+  "point": "找吞吐的拐点",
+  "options": [
+   "32：吞吐只多约两成，首字等待却翻了 2.5 倍",
+   "64：总吞吐更高，说明机器还没用满，应继续加压",
+   "64：并发越高，每个用户拿到的出字速度越快"
+  ],
+  "correct": 0,
+  "why": "3900/3200≈1.22，450/180=2.5；吞吐快变平而首字等待陡增，32 附近是拐点。",
+  "topic": "ai::li-metrics-sweep-verdict-read-a-sweep"
+ },
+ {
+  "source": "li-metrics-sweep-verdict-workload-verdict",
+  "title": "客户要 40 并发，表里只有 32 和 64",
+  "statement": "客户要 40 并发（同时在服务里的请求数）。扫描表只测了 32 和 64 并发，64 的实测数据满足客户的速度和首字要求。",
+  "question": "这条上线结论（红黄绿三档）该怎么给？",
+  "point": "并发点只向上取",
+  "options": [
+   "取 64 的实测点判绿，并写明用的是 64 并发",
+   "在 32 和 64 的实测值之间插值出 40 并发的数字",
+   "取 32 的实测点判绿，因为它离 40 并发更近",
+   "取 64 的实测点判绿，不必说明并发与客户不同"
+  ],
+  "correct": 0,
+  "why": "向上取是偏保守的实测点；插值会给出表里没有的乐观数字，取 32 则低估了负载。",
+  "topic": "ai::li-metrics-sweep-verdict-workload-verdict"
+ },
+ {
+  "source": "li-metrics-sweep-verdict-anomaly-flags",
+  "title": "首字等待随负载反而变小",
+  "statement": "扫描表里并发 8 时首字等待（TTFT，发请求到看见第一个字）是 70 ms，并发 32 时反而是 50 ms。",
+  "question": "最该先怀疑什么？",
+  "point": "TTFT 变小多半是数据问题",
+  "options": [
+   "前一档没预热，或后一档复用了相同开头的缓存",
+   "并发变高后服务把批量做得更高效，属于正常现象",
+   "显存装不下所有请求，有的被挤出去后重算"
+  ],
+  "correct": 0,
+  "why": "负载升高首字等待只升不降，变小几乎一定是冷启动或缓存命中造成的数据问题。",
+  "topic": "ai::li-metrics-sweep-verdict-anomaly-flags"
+ },
+ {
+  "source": "li-metrics-sweep-verdict-header-contract",
+  "title": "新模型的表不改代码就能显示",
+  "statement": "每张表是一个大模型的性能扫描：行是并发（同时在服务里的请求数），列有首字等待 TTFT、每用户出字速度、总吞吐。下周新表的列序和写法会不同。",
+  "question": "解析层怎样设计，才不改代码也能读对？",
+  "point": "按列名归一，缺列报错",
+  "options": [
+   "按列名对照同义词表归一化，缺必需列就明确报错",
+   "按列序号取值，约定第 1 列并发、第 2 列 TTFT",
+   "代码里维护模型名单，新模型上传前先加一行",
+   "缺必需列时用 0 补齐，让图表照常显示"
+  ],
+  "correct": 0,
+  "why": "列序和写法会变，只有列的含义可靠；模型名取自文件名；缺列静默补 0 会画出假图。",
+  "topic": "ai::li-metrics-sweep-verdict-header-contract"
+ },
+ {
+  "source": "li-metrics-perf-gates-baseline-matrix",
+  "title": "发布门限的基线怎么建",
+  "statement": "某次改动让模型 X 的长输入场景快 10%，同时让模型 Y 的短输入高并发场景慢 15%。",
+  "question": "基线怎么建，才不会漏掉 Y 的退化？",
+  "point": "基线按矩阵逐格建",
+  "options": [
+   "按模型、配置、负载档位、并发档位逐格各设基线",
+   "全部请求的平均延迟设一条总基线",
+   "每个模型一条，把各种负载和并发混在一起取平均",
+   "逐格各设基线，但换驱动或 GPU 后沿用旧基线"
+  ],
+  "correct": 0,
+  "why": "一个平均数会让 +10% 抵消 −15%；硬件或驱动换了，基线要重建而不是沿用。",
+  "topic": "ai::li-metrics-perf-gates-baseline-matrix"
+ },
+ {
+  "source": "li-metrics-perf-gates-noise-and-thresholds",
+  "title": "P99 延迟的阈值怎么设",
+  "statement": "同一版本重复跑，吞吐的波动约 0.8%，而 P99 延迟（最慢 1% 请求的延迟）的波动大得多。",
+  "question": "P99 延迟的回归阈值该怎么设？",
+  "point": "阈值随噪声放宽",
+  "options": [
+   "放宽（如 10%），或要求连续两次运行都超标",
+   "和吞吐同样用 3%，统一标准便于维护",
+   "收紧到 1%，尾部延迟最影响用户体验"
+  ],
+  "correct": 0,
+  "why": "阈值要高于噪声；P99 噪声大，紧阈值会满屏误报，连续两次超标才报警可压低偶发。",
+  "topic": "ai::li-metrics-perf-gates-noise-and-thresholds"
+ },
+ {
+  "source": "li-metrics-perf-gates-gate-flow",
+  "title": "阈值被超了，下一步做什么",
+  "statement": "发布候选版本在一个格子（固定的模型、配置、负载）上，吞吐比基线低，超过阈值。",
+  "question": "流程的下一步是什么？",
+  "point": "先复测，再阻断",
+  "options": [
+   "自动重跑这个格子一次，仍超标才阻断并通知",
+   "立即阻断发布，并通知该模型的负责人处理",
+   "把这次结果设为新基线，下次再与它比较",
+   "不复测，直接在新旧版本之间二分定位提交"
+  ],
+  "correct": 0,
+  "why": "复测能消除机器抖动等偶发误报；确认后才阻断并二分；基线只经评审才更新。",
+  "topic": "ai::li-metrics-perf-gates-gate-flow"
+ },
+ {
+  "source": "li-metrics-perf-gates-slow-drift-and-env",
+  "title": "每版只慢一点点的退化",
+  "statement": "每版只和上一版比、阈值 3%：每版慢 1.5%，十版累计慢约 14%。同一版本重复跑的噪声约 1%。",
+  "question": "怎样拦住这种缓慢退化？",
+  "point": "再加锚定基线",
+  "options": [
+   "同时和一个锚定的参考版本比，设累计阈值",
+   "把阈值收紧到 1%，仍只和上一版比较",
+   "每次放行后自动把新版本设为新基线"
+  ],
+  "correct": 0,
+  "why": "0.985^10≈0.86；1% 阈值与噪声相当会频繁误报；自动换基线正是漂移的成因。",
+  "topic": "ai::li-metrics-perf-gates-slow-drift-and-env"
+ },
+ {
+  "source": "li-metrics-perf-gates-spoken-perf-gates",
+  "title": "正确性修复带来的变慢",
+  "statement": "为修一个输出正确性的缺陷，新版本吞吐慢了 4%，超过 3% 的阈值，复测结果相同。",
+  "question": "这个门限结果该怎么处理？",
+  "point": "评审后豁免并记录",
+  "options": [
+   "经评审签字后豁免，更新基线并记下原因",
+   "把全局阈值放宽到 5%，之后同类变化自动放行",
+   "不豁免，修复必须先把速度补回来才能合入"
+  ],
+  "correct": 0,
+  "why": "有意的取舍要有豁免通道，否则门限阻碍正当修复；放宽全局阈值则会放过真退化。",
+  "topic": "ai::li-metrics-perf-gates-spoken-perf-gates"
+ },
+ {
+  "source": "li-numerics-formats-float-anatomy",
+  "title": "16 位格式的位数怎么分",
+  "statement": "浮点数由符号、指数、尾数组成：指数位决定能表示多大多小，尾数位决定相邻两数多接近。FP32 是 8 位指数、23 位尾数。",
+  "question": "要做一个 16 位格式，数值范围和 FP32 一样大，位怎么分？",
+  "point": "指数管范围，尾数管精度",
+  "options": [
+   "指数 8 位、尾数 7 位，总共 16 位",
+   "指数 5 位、尾数 10 位，总共 16 位",
+   "指数 6 位、尾数 9 位，两头折中"
+  ],
+  "correct": 0,
+  "why": "范围由指数位数决定，保持 8 位才同为约 3.4×10³⁸；5 位指数（FP16）最大只到 65,504。",
+  "topic": "ai::li-numerics-formats-float-anatomy"
+ },
+ {
+  "source": "li-numerics-formats-bf16-vs-fp16",
+  "title": "同是 16 位，失败方式不同",
+  "statement": "FP16 最大只能表示 65,504，BF16 范围和 FP32 一样但尾数短、精度低。模型中间结果偶尔到几千，再相乘累加。",
+  "question": "两种格式出问题时各是什么表现？",
+  "point": "溢出灾难，精度渐进",
+  "options": [
+   "FP16 溢出成 inf 再变 NaN；BF16 只是精度变粗",
+   "BF16 在大数上溢出成 inf；FP16 只是精度变粗",
+   "两者都会溢出，区别只是 FP16 要做损失缩放"
+  ],
+  "correct": 0,
+  "why": "溢出让整个请求报废，精度损失可靠 FP32 累加控制，所以大模型普遍选 BF16。",
+  "topic": "ai::li-numerics-formats-bf16-vs-fp16"
+ },
+ {
+  "source": "li-numerics-formats-non-associativity",
+  "title": "同一请求在不同批里最后几位不同",
+  "statement": "同一块 GPU、同一模型，每步取最高分的 token（文字小片段，temperature 0）。同一请求单发与混在 64 个请求的批里发，logits（各候选 token 的打分）最后几位不同。",
+  "question": "最可能的原因是什么？",
+  "point": "批形状改变求和顺序",
+  "options": [
+   "批形状变了，内核改变拆分求和的顺序",
+   "批里其他请求的数据混进了这条请求的计算",
+   "多张卡合并部分和时，顺序随卡数而变"
+  ],
+  "correct": 0,
+  "why": "浮点加法不满足结合律；批大小改变矩阵形状，内核拆分求和的方式随之变。",
+  "topic": "ai::li-numerics-formats-non-associativity"
+ },
+ {
+  "source": "li-numerics-formats-accumulation-precision",
+  "title": "BF16 矩阵乘法的累加器",
+  "statement": "BF16 尾数只有 7 位，256 附近相邻两个可表示数相差 2。自写的 GPU 内核（GPU 上运行的函数）要把 4,096 个乘积依次累加。",
+  "question": "累加器该用什么精度？",
+  "point": "低精度输入，FP32 累加",
+  "options": [
+   "FP32，仅输入和输出使用 BF16 存储",
+   "BF16，与输入一致，省去来回转换",
+   "FP16，尾数比 BF16 长，足够了"
+  ],
+  "correct": 0,
+  "why": "BF16 累加到 256 后 +1 被舍回 256，小乘积被吞掉；FP32 累加才精确，Tensor Core 也这样做。",
+  "topic": "ai::li-numerics-formats-accumulation-precision"
+ },
+ {
+  "source": "li-numerics-formats-tolerances-by-dtype",
+  "title": "用错数据类型的容差",
+  "statement": "bfloat16 相邻可表示数的间隔约为 1 的 0.8%，float32 约为 1.2×10⁻⁷。测试用 assert_close 比较输出与参考值。",
+  "question": "拿 float32 的相对容差 1.3e-6 检查 bfloat16 算子的输出，会怎样？",
+  "point": "容差要匹配数据类型",
+  "options": [
+   "正确实现也会因舍入而失败，测试满屏误报",
+   "放过大约 0.5% 的实现错误，因为容差太松",
+   "只有输入接近 0 的元素会失败，其余都通过"
+  ],
+  "correct": 0,
+  "why": "相对容差应与格式的机器 epsilon 同量级；bfloat16 单次舍入就有 10⁻³ 到 10⁻² 的相对误差。",
+  "topic": "ai::li-numerics-formats-tolerances-by-dtype"
+ },
+ {
+  "source": "li-numerics-formats-spoken-formats",
+  "title": "矩阵乘法测试该覆盖哪些形状",
+  "statement": "K 是矩阵乘法里每个输出要求和的项数。某内核把累加器误写成 BF16（16 位浮点，尾数仅 7 位），K=64 的测试全部通过。",
+  "question": "要在测试里抓住这个缺陷，应怎样增补？",
+  "point": "测大归约维度",
+  "options": [
+   "加入 K=8,192 这类很长的求和维度",
+   "把批大小加到 64，让更多行参与比较",
+   "把比较容差放大十倍，让大 K 的结果也通过"
+  ],
+  "correct": 0,
+  "why": "低精度累加只在求和很长、部分和变大后才吞掉小项；加批大小不改变每个输出的求和长度。",
+  "topic": "ai::li-numerics-formats-spoken-formats"
+ },
+ {
+  "source": "li-numerics-nondeterminism-why-temp0-differs",
+  "title": "temperature 0 为何仍两样",
+  "statement": "temperature 0 即每步选概率最高的 token（文字小片段），没有随机抽样。同一请求先后发两次，回答在第 103 个 token 起分叉。",
+  "question": "最主要的原因是什么？",
+  "point": "批组成随负载变化",
+  "options": [
+   "两次所在批里的其他请求不同，求和顺序随之变",
+   "GPU 用原子加法，线程完成顺序每次随机",
+   "两次输入被分词成了不同的 token 序列"
+  ],
+  "correct": 0,
+  "why": "批组成随负载变，内核拆分求和不同，近似平局的两名候选翻转；大模型前向基本不用原子加法。",
+  "topic": "ai::li-numerics-nondeterminism-why-temp0-differs"
+ },
+ {
+  "source": "li-numerics-nondeterminism-batch-invariance",
+  "title": "让结果不随批变化要改哪类算子",
+  "statement": "批不变性：同一请求的计算结果与同批有哪些请求无关。注意力是让新 token（文字小片段）回看历史的计算。",
+  "question": "要做到批不变，需要改造哪一类算子？",
+  "point": "改造归约类算子",
+  "options": [
+   "含大量求和的：归一化、矩阵乘法、注意力",
+   "逐元素计算的：激活函数、残差相加",
+   "按概率抽样的：从候选 token 里挑一个"
+  ],
+  "correct": 0,
+  "why": "求和顺序随批形状变才破坏批不变；逐元素算子本身与批无关，不用改。",
+  "topic": "ai::li-numerics-nondeterminism-batch-invariance"
+ },
+ {
+  "source": "li-numerics-nondeterminism-measure-nondeterminism",
+  "title": "单发一致、并发才分叉",
+  "statement": "temperature 0（每步取最高分的 token，无随机）下，同一请求重复发 100 次：单独发送（服务空闲）输出完全一致；混在 128 个并发请求里发送，输出出现分叉。",
+  "question": "这个现象最能说明什么？",
+  "point": "典型的批不变性缺失",
+  "options": [
+   "批组成变化导致求和顺序变，属数值噪声",
+   "内核用了原子操作，存在运行间随机性",
+   "请求之间串用了缓存，答案被别人污染"
+  ],
+  "correct": 0,
+  "why": "单发都不一致才说明有真随机；串缓存时分叉处两名候选的分数差会很大，不是近似平局。",
+  "topic": "ai::li-numerics-nondeterminism-measure-nondeterminism"
+ },
+ {
+  "source": "li-numerics-nondeterminism-torch-deterministic-flags",
+  "title": "确定性设置能保证什么",
+  "statement": "PyTorch 里已开确定性设置（遇到顺序不固定的算法就替换或报错）并固定了随机种子，GPU 型号和软件版本不变。",
+  "question": "同一请求在批里有 1 个和有 64 个时，输出会逐位相同吗？",
+  "point": "同形状才可复现",
+  "options": [
+   "不一定，设置只保证同形状同环境重复一致",
+   "一定相同，确定性算法会固定求和的拆分",
+   "相同，只有换了 GPU 型号或驱动才会不同"
+  ],
+  "correct": 0,
+  "why": "批大小变则矩阵形状变、内核拆分变；保证批不变要专门的内核，不是这些开关。",
+  "topic": "ai::li-numerics-nondeterminism-torch-deterministic-flags"
+ },
+ {
+  "source": "li-numerics-nondeterminism-divergence-triage",
+  "title": "新旧版本在第 40 个 token 分叉",
+  "statement": "temperature 0（每步取最高分，无随机）下，新旧版在第 40 个 token（文字小片段）分叉：旧版选 A，新版选 B；新版里 A、B 的对数概率（得分，越大越可能）只差 0.01。",
+  "question": "这次分叉怎么判？",
+  "point": "看分叉点的分数差",
+  "options": [
+   "近似平局被数值噪声翻转，一般可接受",
+   "只要文字不同就判为缺陷，直接阻断发布",
+   "新版对这个位置的判断已明显不同，必须调查"
+  ],
+  "correct": 0,
+  "why": "差值很小说明两名候选几乎并列，微小扰动即可翻转；差值很大才需调查。",
+  "topic": "ai::li-numerics-nondeterminism-divergence-triage"
+ },
+ {
+  "source": "li-numerics-nondeterminism-spoken-nondeterminism",
+  "title": "发布检查如何处理输出不一致",
+  "statement": "temperature 0（每步取最高分，无随机）下，新旧版本的输出常有少量文字不同，根源是数值最后几位的差异。",
+  "question": "发布检查怎样处理，才既不漏缺陷、又不被噪声误报淹没？",
+  "point": "用指标代替逐字相同",
+  "options": [
+   "把不一致率、近似平局占比、前缀漂移做成发布指标",
+   "要求新旧输出逐字完全一致，有不同就阻断",
+   "每次抽十来条，由人工看看差不多就放行"
+  ],
+  "correct": 0,
+  "why": "逐字相同在数值上做不到，人工抽看漏检；三项指标能分开噪声与真缺陷。",
+  "topic": "ai::li-numerics-nondeterminism-spoken-nondeterminism"
+ },
+ {
+  "source": "li-numerics-accuracy-validation-validation-layers",
+  "title": "位置编码错位该用哪层检查抓",
+  "statement": "某引擎的位置编码（告诉模型每个 token 排第几位）有错位，生成文字看着像人话，但每个位置对候选 token（文字小片段）的打分已经偏了。",
+  "question": "每次提交都要跑的便宜检查，该怎样发现它？",
+  "point": "先跑便宜灵敏的一层",
+  "options": [
+   "与参考实现逐位置比对概率分布，看差异大小",
+   "在带标准答案的评测集上跑完，看总分掉多少",
+   "让人或更强的模型对比新旧回答并打偏好分"
+  ],
+  "correct": 0,
+  "why": "逐位置分布比对只要几分钟，对位置编码、权重加载错误最灵敏；评测集是小时级，人评是天级。",
+  "topic": "ai::li-numerics-accuracy-validation-validation-layers"
+ },
+ {
+  "source": "li-numerics-accuracy-validation-kl-top1-code",
+  "title": "KL 门限怎么定",
+  "statement": "参考实现自己比较（FP32 对 BF16，即 32 位对 16 位浮点；批大小 1 对 32），平均 KL（两个概率分布的差距，0 为相同）是 0.002，P99 是 0.03。",
+  "question": "被测系统的平均 KL 门限该怎么定？",
+  "point": "门限来自自比再留余量",
+  "options": [
+   "略高于 0.002，留出余量，如 0.005",
+   "要求 KL 必须等于 0，任何差异都算缺陷",
+   "取通用经验值 0.1，不必先测参考自比"
+  ],
+  "correct": 0,
+  "why": "正确实现之间也有 0.002 的差异，0 做不到；0.1 比自比值松 50 倍，会放过真退化。",
+  "topic": "ai::li-numerics-accuracy-validation-kl-top1-code"
+ },
+ {
+  "source": "li-numerics-accuracy-validation-lm-eval-harness",
+  "title": "评测分数什么时候可比",
+  "statement": "lm_eval（开源评测框架）给对话模型跑 GSM8K（小学数学题）：旧版用 5 个示例、套对话模板，新版要重跑。",
+  "question": "要让两次分数可比，哪些设置必须一致？",
+  "point": "固定全部评测设置",
+  "options": [
+   "示例数、是否套模板、生成长度、解析规则都要一致",
+   "只要示例数一致就可比，其余设置对分数影响不大",
+   "只要模型和任务名一致就可比，设置由框架自动对齐"
+  ],
+  "correct": 0,
+  "why": "示例数、模板、最大长度（截断推理）和解析规则都会明显改分数，须固定并记录。",
+  "topic": "ai::li-numerics-accuracy-validation-lm-eval-harness"
+ },
+ {
+  "source": "li-numerics-accuracy-validation-eval-statistics",
+  "title": "GSM8K 掉了 1 个百分点",
+  "statement": "同一批 1,319 道题上，GSM8K（小学数学题）正确率从 80.0% 降到 79.0%。",
+  "question": "能据此断定新版本退化了吗？怎么判断？",
+  "point": "分数差要过统计检验",
+  "options": [
+   "不能，1 个点在抽样误差内，应逐题配对检验",
+   "能，两次都是同一批题，掉的分数就是真实退化",
+   "不能，应换成更小的子集重跑来降低噪声"
+  ],
+  "correct": 0,
+  "why": "p=0.8、n=1319 时标准误约 1.1 点，95% 区间约 ±2.2；配对检验比比较总分灵敏。",
+  "topic": "ai::li-numerics-accuracy-validation-eval-statistics"
+ },
+ {
+  "source": "li-numerics-accuracy-validation-teacher-forced-golden",
+  "title": "第 5 个 token 就分叉的用例",
+  "statement": "比较两个推理实现：各自生成回答再比文字，某用例在第 5 个 token（文字小片段）就分叉，后面的 800 个 token 完全不同。",
+  "question": "怎样改测试才能从这个用例里得到信息？",
+  "point": "喂固定序列逐位置比",
+  "options": [
+   "喂同一段固定序列，逐位置比较每步分数",
+   "判为失败：分叉就说明某个实现算错了",
+   "多生成几次取最常见的文字，再逐字比较"
+  ],
+  "correct": 0,
+  "why": "分叉后两边输入不同，后面的位置无法比；固定输入则每个位置可比，也能区分平局翻转。",
+  "topic": "ai::li-numerics-accuracy-validation-teacher-forced-golden"
+ },
+ {
+  "source": "li-numerics-accuracy-validation-spoken-accuracy",
+  "title": "8 位量化版本的精度门限",
+  "statement": "量化是用更少位数存权重（模型参数）。BF16（16 位浮点）实现之间的正常 KL（两个概率分布的差距）门限已定好，现要上线同模型的 8 位量化版。",
+  "question": "沿用这套门限会怎样？",
+  "point": "量化版本单独校准",
+  "options": [
+   "常因差异本就更大而误报，需另行校准",
+   "完全适用，门限只和模型有关与精度无关",
+   "反而漏报，量化后分布更集中，差异更小"
+  ],
+  "correct": 0,
+  "why": "8 位量化的 KL 明显大于 BF16 实现之间的差异，要基于已验证可接受的量化版再校准。",
+  "topic": "ai::li-numerics-accuracy-validation-spoken-accuracy"
+ },
+ {
+  "source": "li-numerics-eval-pruning-goal-and-naive-fails",
+  "title": "只取最难的 k 题当子集",
+  "statement": "把评测集（一组带自动打分的题）剪小，想快速知道模型能不能达到客户的及格线。",
+  "question": "只保留最难的 k 题当子集，结论会怎样？",
+  "point": "难题子集分不出高低",
+  "options": [
+   "分数都挤在接近 0，差一题排名就翻，区分不了",
+   "子集分数会系统性偏高，从而把不合格的模型也放行",
+   "最难的题分歧最大，最能拉开模型差距"
+  ],
+  "correct": 0,
+  "why": "最难题人人接近 0，没有区分；而且“难”只对手上的几个模型成立。",
+  "topic": "ai::li-numerics-eval-pruning-goal-and-naive-fails"
+ },
+ {
+  "source": "li-numerics-eval-pruning-discriminability-strata",
+  "title": "名额不够时优先选哪些题",
+  "statement": "评测集（带自动打分的题）压缩。三个模型在四道题上的得分（1 对 0 错）：题1 为 1/1/1，题2 为 1/0/0，题3 为 0/0/0，题4 为 1/1/0。",
+  "question": "同一难度层只剩 2 个名额，优先选哪两道？",
+  "point": "优先选有分歧的题",
+  "options": [
+   "题 2 和题 4：模型之间有分歧，能拉开差距",
+   "题 1 和题 3：全对或全错，对结果最确定的题优先",
+   "题 3 和题 2：多数模型答错的难题",
+   "题 1 和题 4：多数模型答对的简单题"
+  ],
+  "correct": 0,
+  "why": "题 2、题 4 的得分方差是 2/9，其余为 0；全对或全错的题对比较模型毫无信息。",
+  "topic": "ai::li-numerics-eval-pruning-discriminability-strata"
+ },
+ {
+  "source": "li-numerics-eval-pruning-validate-rank-decision",
+  "title": "子集区间跨过及格线",
+  "statement": "评测集（带自动打分的题）剪到 47 题，某模型子集估分 61%，自助法（有放回重抽样）得 95% 区间 50%–72%，客户及格线 60%。",
+  "question": "给客户什么结论？",
+  "point": "区间跨线就待定",
+  "options": [
+   "待定：区间跨过及格线，先补跑全量再下结论",
+   "放行：点估计 61% 已经高于 60% 的及格线",
+   "不放行：区间下限 50% 低于 60% 及格线"
+  ],
+  "correct": 0,
+  "why": "47 题的区间常宽达 ±10 点以上；离线很近时小子集给不出可信结论，要升级到全量。",
+  "topic": "ai::li-numerics-eval-pruning-validate-rank-decision"
+ },
+ {
+  "source": "li-numerics-eval-pruning-three-models-lomo-judge",
+  "title": "只有 3 个模型，排名一致的证据",
+  "statement": "Kendall τ 衡量子集与全量的模型排名是否一致，1 为完全一致。现在只有 3 个模型，子集上 τ=1。",
+  "question": "这个证据有多强？",
+  "point": "3 个模型的 τ=1 很弱",
+  "options": [
+   "较弱：随机排序也有 1/6 的概率得 τ=1",
+   "很强：τ 取到了最大值 1，说明这个子集选得很好",
+   "较强：3 个模型排名全对，足以推广到新模型"
+  ],
+  "correct": 0,
+  "why": "3 个模型有 3!=6 种排序，只有一种得 τ=1，概率 1/6≈17%；要用留一模型法再检验。",
+  "topic": "ai::li-numerics-eval-pruning-three-models-lomo-judge"
+ },
+ {
+  "source": "li-numerics-eval-pruning-multimodal-probe",
+  "title": "专测“看图”的探针题怎么挑",
+  "statement": "能看图的大模型有约 1.15 万道图文题，要挑便宜的探针子集，专门发现视觉编码器（把图片转成一串数字的网络）退化。",
+  "question": "怎样挑题，探针才灵敏？",
+  "point": "只留依赖图片的题",
+  "options": [
+   "留下健康部署带图答对、只给文字答错的题",
+   "随机抽题，保证图文各类题型的比例与全集一致",
+   "留下只给文字也能答对的题，排除视觉干扰"
+  ],
+  "correct": 0,
+  "why": "只看文字就能答对的题，编码器坏了也照样对；随机抽的题里真依赖看图的只占一部分。",
+  "topic": "ai::li-numerics-eval-pruning-multimodal-probe"
+ },
+ {
+  "source": "li-numerics-eval-pruning-spoken-eval-pruning",
+  "title": "子集各难度层的名额分配",
+  "statement": "全集 315 题：简单 100、中等 150、困难 65；子集 47 题，按题目自带的难度标签分层。",
+  "question": "各层的名额怎么分？",
+  "point": "名额按全集比例分",
+  "options": [
+   "简单 15、中等 22、困难 10",
+   "简单 16、中等 16、困难 15",
+   "简单 8、中等 9、困难 30，难题区分度高"
+  ],
+  "correct": 0,
+  "why": "47×100/315≈15，47×150/315≈22，47×65/315≈10；名额按全集比例分才保住题型分布。",
+  "topic": "ai::li-numerics-eval-pruning-spoken-eval-pruning"
+ },
+ {
+  "source": "li-numerics-model-qualification-qualification-checklist",
+  "title": "新模型资格验证从哪项开始",
+  "statement": "新模型要上线推理平台，资格验证有这些项：评测集分数、性能基线、制品完整性、配置核对。",
+  "question": "先做便宜、能挡住大问题的检查，应从哪项开始？",
+  "point": "先查制品再查质量",
+  "options": [
+   "制品完整性：分片齐全、哈希与发布方一致",
+   "评测集分数：先确认模型质量有没有掉再往下做",
+   "性能基线：先量出各并发下的延迟和吞吐"
+  ],
+  "correct": 0,
+  "why": "权重缺片或哈希不符，后面的评测和性能都白做；评测集分数和性能基线排在后面。",
+  "topic": "ai::li-numerics-model-qualification-qualification-checklist"
+ },
+ {
+  "source": "li-numerics-model-qualification-checkpoint-conversion",
+  "title": "方阵权重漏做转置",
+  "statement": "权重转换脚本要把线性层权重在 [输出维, 输入维] 与 [输入维, 输出维] 两种布局间转置。有一层是方阵 [4096, 4096]，脚本漏做了转置。",
+  "question": "加载后会发生什么？怎么发现？",
+  "point": "方阵转置错无报错",
+  "options": [
+   "不报错但输出全错；逐层与参考实现比数值",
+   "加载时报形状不匹配，所以错误一定在上线前暴露",
+   "仅长输入时出错，扩大测试长度即可发现"
+  ],
+  "correct": 0,
+  "why": "方阵转置前后形状相同，不会报错，只是结果完全错；第一个偏离的层就指向出错的张量。",
+  "topic": "ai::li-numerics-model-qualification-checkpoint-conversion"
+ },
+ {
+  "source": "li-numerics-model-qualification-long-context-qualification",
+  "title": "128K 上下文的质量验证怎么分档",
+  "statement": "模型宣称支持 128K 上下文（一次能处理的 token 总数），而原始训练长度只有 8K。",
+  "question": "质量验证的长度阶梯该怎么设？",
+  "point": "越过训练长度要分档测",
+  "options": [
+   "在 8K 之后分档测到 128K，重点看越界之后",
+   "只测 128K 一档，只要它通过，更短的长度自然也都通过",
+   "只测 8K 以内，超出部分只核对配置中的缩放参数"
+  ],
+  "correct": 0,
+  "why": "很多问题只在越过原始训练长度后出现，要分档测；单测 128K 无法看出中间长度哪里开始退化。",
+  "topic": "ai::li-numerics-model-qualification-long-context-qualification"
+ },
+ {
+  "source": "li-numerics-model-qualification-multimodal-inputs",
+  "title": "文字相同、图片不同的两个请求",
+  "statement": "多模态模型把每张图展开成几百个占位 token（输入的文字小片段）。前缀缓存（复用相同开头的计算结果）若只按 token 编号匹配。",
+  "question": "两个请求文字相同、图片不同，会发生什么？",
+  "point": "缓存要把图片算进去",
+  "options": [
+   "占位 token 相同被判命中，复用了别人那张图的缓存",
+   "两张图的占位 token 数不同，所以前缀缓存必然不会命中",
+   "命中缓存只让首字更快，答案不受影响"
+  ],
+  "correct": 0,
+  "why": "占位 token 完全一样，缓存必须把图片内容纳入判断，否则回答基于错误的图。",
+  "topic": "ai::li-numerics-model-qualification-multimodal-inputs"
+ },
+ {
+  "source": "li-numerics-model-qualification-spoken-qualification",
+  "title": "每月多个新模型怎么既快又不漏",
+  "statement": "每月有好几个新模型要上线。核心套件含：校验权重、核对配置、分词与模板、数值对比、评测、性能基线。",
+  "question": "同家族的小版本更新，该怎么跑验证？",
+  "point": "按风险分级跑套件",
+  "options": [
+   "同家族小版本跑核心套件，新结构新特性加专项",
+   "每个新模型一律跑全部验证项目，不区分风险高低",
+   "直接沿用上一版的资格报告，不重跑验证"
+  ],
+  "correct": 0,
+  "why": "核心套件对所有模型必做，长上下文、多模态等专项按特性加；全量每次都跑太慢。",
+  "topic": "ai::li-numerics-model-qualification-spoken-qualification"
+ },
+ {
+  "source": "li-numerics-classic-bugs-eos-stop-bugs",
+  "title": "回答完后模型不停地说",
+  "statement": "某 Llama 3.1 对话模型回答完后不停，接着扮演用户继续提问，直到长度上限。模板渲染正确，ignore_eos（强制生成到定长）已关。",
+  "question": "最可能的原因是什么？",
+  "point": "结束 token 可能不止一个",
+  "options": [
+   "服务只认了一个结束 token，模型输出另一个",
+   "最大输出长度设得过大，模型被迫一直写到上限",
+   "没有设置停止字符串，模型就不知道何时该停"
+  ],
+  "correct": 0,
+  "why": "eos_token_id 可以是列表，服务只认其一，模型说完仍继续；长度和停止串只是兜底。",
+  "topic": "ai::li-numerics-classic-bugs-eos-stop-bugs"
+ },
+ {
+  "source": "li-numerics-classic-bugs-position-id-bugs",
+  "title": "开前缀缓存后输出渐渐跑题",
+  "statement": "某引擎开启前缀缓存（复用相同开头的计算结果）后，输出开头几句正常，之后重复、跑题，关闭就好；不报错。位置编号是告诉模型每个 token 排第几位。",
+  "question": "最可能是哪类缺陷？",
+  "point": "缓存后位置编号要续算",
+  "options": [
+   "跳过缓存部分后，位置编号没从缓存长度起算",
+   "对话模板渲染后，输入开头出现了两个开始标记",
+   "输入被从右边截断，丢掉了最新的用户问题"
+  ],
+  "correct": 0,
+  "why": "位置编号错位不报错，输出像人话却跑偏；只在开前缀缓存时出现，指向缓存部分的起算位置。",
+  "topic": "ai::li-numerics-classic-bugs-position-id-bugs"
+ },
+ {
+  "source": "li-numerics-classic-bugs-template-and-bos-bugs",
+  "title": "怎样查出对话模板拼错了",
+  "statement": "模型对任何 token（文字小片段）序列都能给出回答，格式不对也不报错，只是复杂指令和工具调用的成功率下降。",
+  "question": "怎样最直接地查出模板拼接错误（如开头多出一个开始 token）？",
+  "point": "逐 token 对比官方模板",
+  "options": [
+   "和官方模板函数的输出逐 token 比较",
+   "跑几条简单问答，看模型答对没有",
+   "盯着服务日志，看有没有模板相关的报错"
+  ],
+  "correct": 0,
+  "why": "格式错了模型仍能答简单题，也不报错；只有逐 token 对比才能确定拼得和训练时一样。",
+  "topic": "ai::li-numerics-classic-bugs-template-and-bos-bugs"
+ },
+ {
+  "source": "li-numerics-classic-bugs-truncation-detok-bugs",
+  "title": "长合同的最后一条“文中没有”",
+  "statement": "用户上传很长的合同，问最后一条条款，模型答“文中没有提到”，且没有报任何错。输入超出了上下文窗口（一次能处理的 token 上限）。",
+  "question": "最可能的原因是什么？应怎样处理？",
+  "point": "不能静默截断",
+  "options": [
+   "服务静默截断了超出部分；应报 400 或明确标注",
+   "从左边截断丢掉了系统提示；应保留系统提示和最新消息",
+   "反分词丢了最后一段；应在流结束时冲刷缓冲区"
+  ],
+  "correct": 0,
+  "why": "超出的尾部没进模型，所以“没有提到”；正确做法是报错并说明上限，或明确标注截断规则。",
+  "topic": "ai::li-numerics-classic-bugs-truncation-detok-bugs"
+ },
+ {
+  "source": "li-numerics-classic-bugs-spoken-garbage-output",
+  "title": "线上突然重复、乱码",
+  "statement": "线上用户反馈模型突然开始重复、乱码或答非所问。教师强制是把同一段固定序列喂给两个实现，逐位置比较打分。",
+  "question": "排查的第一步是什么？",
+  "point": "先定范围再查变更",
+  "options": [
+   "先划定范围：哪些模型和请求、从何时开始，对照变更",
+   "先逐位置比对服务和参考实现的打分，查权重精度",
+   "先逐个关掉各项优化功能，看问题是否消失"
+  ],
+  "correct": 0,
+  "why": "范围和时间点决定后面查哪里；数值比对和关功能是缩小范围之后的步骤。",
+  "topic": "ai::li-numerics-classic-bugs-spoken-garbage-output"
+ },
+ {
+  "source": "li-accelerators-gpu-gpu-hierarchy",
+  "title": "生成每个 token 的速度被什么卡住",
+  "statement": "H100 的片上缓存（SRAM，极快）全卡合计约 80 MB；显存 HBM 80 GB，带宽约 3.35 TB/s。7B 模型的权重约 14 GB。",
+  "question": "生成阶段每出一个 token（文字小片段），速度主要受什么限制？",
+  "point": "权重在 HBM，受带宽限制",
+  "options": [
+   "每步把全部权重从 HBM 读一遍，受显存带宽限制",
+   "把权重留在片上缓存里反复使用，所以受算力而不是带宽限制",
+   "寄存器数量不够，受 SM 个数限制"
+  ],
+  "correct": 0,
+  "why": "14 GB 远大于 80 MB 片上缓存，只能放在 HBM；每步读一遍权重，速度由带宽决定。",
+  "topic": "ai::li-accelerators-gpu-gpu-hierarchy"
+ },
+ {
+  "source": "li-accelerators-gpu-tensor-core-generations",
+  "title": "在老一代 GPU 上跑 FP8 权重",
+  "statement": "Tensor Core 是 GPU 里做小矩阵乘加的专用单元，不同代支持的数据类型不同。FP8 是 8 位浮点格式，BF16 是 16 位的。",
+  "question": "把 FP8 权重的模型放到 A100（比 H100 早一代）上跑，会怎样？",
+  "point": "精度要匹配 GPU 代际",
+  "options": [
+   "省显存，但要转回支持的格式再算，不提速甚至更慢",
+   "照常走 FP8 通路，速度约为 BF16 的 2 倍",
+   "加载时直接报错，A100 不能读取 FP8 格式的权重文件"
+  ],
+  "correct": 0,
+  "why": "FP8 从 Hopper（H100）起才被硬件支持；老卡只能先转换，部署前要核对精度和代际。",
+  "topic": "ai::li-accelerators-gpu-tensor-core-generations"
+ },
+ {
+  "source": "li-accelerators-gpu-memory-capacity-bandwidth",
+  "title": "同一颗芯片换更快的显存",
+  "statement": "H100 和 H200 是同一颗计算芯片（算力相同）。H100：显存 80 GB、带宽 3.35 TB/s；H200：141 GB、4.8 TB/s。",
+  "question": "7B 模型（权重 14 GB）批大小 1 生成时，H200 每个 token 约快多少？",
+  "point": "生成速度由带宽决定",
+  "options": [
+   "约 1.4 倍，每步读权重，由带宽之比决定",
+   "几乎一样快，因为两者的算力完全相同",
+   "约 1.8 倍，每步的速度由显存容量之比来决定"
+  ],
+  "correct": 0,
+  "why": "每步下限 14GB÷带宽：4.2 ms 对 2.9 ms，即 4.8/3.35≈1.43；容量之比 1.76 只决定装得下什么。",
+  "topic": "ai::li-accelerators-gpu-memory-capacity-bandwidth"
+ },
+ {
+  "source": "li-accelerators-gpu-gpu-observability",
+  "title": "GPU-Util 100% 却不忙",
+  "statement": "nvidia-smi 的 GPU-Util 是“采样周期内至少有一个内核（GPU 上运行的函数）在执行”的时间比例。",
+  "question": "GPU-Util 显示 100%，但显存接口和矩阵乘法单元的忙碌比例都很低，说明什么？",
+  "point": "Util 不等于用满",
+  "options": [
+   "内核很小或之间有空隙，时间耗在启动和调度上",
+   "GPU 已经满载，应该再增加更多的卡来分担负载",
+   "这是生成阶段的正常状态，受显存带宽限制"
+  ],
+  "correct": 0,
+  "why": "生成阶段受带宽限制时显存接口忙碌比例应当很高；两者都低说明有大量小内核或空隙。",
+  "topic": "ai::li-accelerators-gpu-gpu-observability"
+ },
+ {
+  "source": "li-accelerators-roofline-roofline-model",
+  "title": "每字节做 100 次运算的内核",
+  "statement": "H100：BF16（16 位浮点）峰值算力 989 TFLOP/s（每秒万亿次运算），显存带宽 3.35 TB/s。某内核每读写 1 字节做 100 次运算。",
+  "question": "它主要受什么限制？",
+  "point": "强度低于拐点受带宽限",
+  "options": [
+   "显存带宽：每字节的运算不够多，算力吃不满",
+   "算力：每读写一字节做 100 次运算，已经很多了",
+   "两者同时到顶，正好平衡"
+  ],
+  "correct": 0,
+  "why": "拐点 989÷3.35≈295；带宽只供得起 100×3.35=335 TFLOP/s，低于峰值 989，故受带宽限制。",
+  "topic": "ai::li-accelerators-roofline-roofline-model"
+ },
+ {
+  "source": "li-accelerators-roofline-gemm-intensity",
+  "title": "批大小 64 的生成步强度",
+  "statement": "权重矩阵 8192×8192（BF16，每个数 2 字节，约 134 MB），一步同时处理 64 个 token。H100 的拐点（强度高于它才受算力限制）约 295 运算/字节。",
+  "question": "这一步矩阵乘法的算术强度（运算次数÷读写字节）大约多少？",
+  "point": "强度约等于批 token 数",
+  "options": [
+   "约 63，仍在拐点左边，受带宽限制",
+   "约 1,370，已过拐点，受算力限制",
+   "约 1，权重只读一次，批大小不改变强度"
+  ],
+  "correct": 0,
+  "why": "运算是批 1 的 64 倍，读写字节几乎不变（权重只读一次），强度≈63；1,370 是 2,048 个 token 的预填充。",
+  "topic": "ai::li-accelerators-roofline-gemm-intensity"
+ },
+ {
+  "source": "li-accelerators-roofline-attention-intensity",
+  "title": "批翻倍，注意力的强度怎么变",
+  "statement": "生成时每个请求要读自己的 KV 缓存（保存历史 token 的键值向量）做注意力。权重矩阵乘法里，批中所有请求共享同一份权重。",
+  "question": "批大小翻倍，注意力的算术强度（运算÷读写字节）怎么变？",
+  "point": "KV 不共享，强度不随批升",
+  "options": [
+   "几乎不变（约 1），KV 缓存不能在请求间共享",
+   "翻倍，和权重矩阵乘法一样，读一次就能服务更多请求",
+   "减半，要读的缓存翻倍而运算量不变"
+  ],
+  "correct": 0,
+  "why": "批翻倍时要读的 KV 缓存和运算都翻倍，比值不变，始终远低于拐点，所以批再大也摆脱不了带宽限制。",
+  "topic": "ai::li-accelerators-roofline-attention-intensity"
+ },
+ {
+  "source": "li-accelerators-roofline-roofline-as-oracle",
+  "title": "批 1 生成每 token 15 ms 合理吗",
+  "statement": "7B 模型（权重约 14 GB）在 H100（显存带宽 3.35 TB/s）上批大小 1 生成，每步读一遍权重（忽略 KV 缓存），实测每 token 间隔 15 ms。",
+  "question": "这个速度算合理吗？",
+  "point": "用屋顶线算理论下限",
+  "options": [
+   "不合理：理论下限约 4.2 ms，只达约 28%，该深查",
+   "合理：每个 token 要读完 14 GB，15 ms 已很快",
+   "无法判断：必须先在同一机器上跑出基线才能比较"
+  ],
+  "correct": 0,
+  "why": "14 GB÷3.35 TB/s≈4.2 ms，4.2/15≈28%；达到 70% 以上才算合理，低得多说明有额外开销。",
+  "topic": "ai::li-accelerators-roofline-roofline-as-oracle"
+ },
+ {
+  "source": "li-accelerators-roofline-spoken-roofline",
+  "title": "生成阶段要多大的批才吃满算力",
+  "statement": "H100 的拐点（强度高于它才受算力限制）约 295 运算/字节；生成一步每个请求只处理 1 个 token，批中请求共享权重。KV 缓存是每个请求的历史中间结果。",
+  "question": "生成要用满算力，批大小至少约多少？通常先被什么挡住？",
+  "point": "批要近 300，先被显存挡",
+  "options": [
+   "约 300，通常先被装不下 KV 缓存的显存挡住",
+   "约 30，通常先被 CPU 调度挡住",
+   "约 3,000，要十倍于拐点才开始受算力限制"
+  ],
+  "correct": 0,
+  "why": "批大小 B 时强度约 B，要接近拐点 295；每个请求的 KV 缓存占显存，批通常先装不下。",
+  "topic": "ai::li-accelerators-roofline-spoken-roofline"
+ },
+ {
+  "source": "li-accelerators-wafer-scale-what-is-wafer-scale",
+  "title": "芯片面积为何能超过曝光极限",
+  "statement": "光刻机一次只能曝光约 858 平方毫米，所以普通芯片是在晶圆上重复造出再切开的。Cerebras WSE-3 约 46,225 平方毫米。",
+  "question": "它怎么做到比这个极限大几十倍？",
+  "point": "不切晶圆，跨区连线",
+  "options": [
+   "晶圆不切，跨曝光区之间的切割道连线成一块芯片",
+   "换用更大的光刻机，一次曝光就能覆盖整片晶圆",
+   "把几十块切下的小芯片封装并用基板互连"
+  ],
+  "correct": 0,
+  "why": "46,225÷858≈54 倍；各曝光区之间的连线跨越原本用来切割的边界，连成一个整体。",
+  "topic": "ai::li-accelerators-wafer-scale-what-is-wafer-scale"
+ },
+ {
+  "source": "li-accelerators-wafer-scale-defects-redundancy",
+  "title": "晶圆级芯片怎么应对缺陷",
+  "statement": "晶圆制造必有随机缺陷，面积越大越容易碰上。普通芯片的办法是切成小块、扔掉有缺陷的；晶圆级芯片整片不切。",
+  "question": "它怎样应对一处缺陷？",
+  "point": "小核心加冗余加绕行",
+  "options": [
+   "缺陷只毁一个小核心，备用核心顶替，互连绕行",
+   "只要有一处缺陷，整片晶圆就要报废并重新制造",
+   "切掉含缺陷的区域，剩余部分降级出售"
+  ],
+  "correct": 0,
+  "why": "核心很小，缺陷只损失极小比例；多造备用核心，二维网格的路由绕开坏核心，软件仍见规整网格。",
+  "topic": "ai::li-accelerators-wafer-scale-defects-redundancy"
+ },
+ {
+  "source": "li-accelerators-wafer-scale-mesh-dataflow",
+  "title": "90 万个核心如何协作",
+  "statement": "晶圆级芯片有约 90 万个小核心排成二维网格，每个核心有自己的本地 SRAM（片上高速存储）。",
+  "question": "核心之间怎样交换数据、协作计算？",
+  "point": "本地存储加网格消息",
+  "options": [
+   "只读写自己的本地存储，靠相邻核心逐跳传消息",
+   "都读写同一块共享显存，和 GPU 的线程一样",
+   "全局总线广播，一条指令让所有核心同步执行"
+  ],
+  "correct": 0,
+  "why": "每个核心约 48 KB 本地存储，他人不能直接读写；计算由数据到达触发，没有全局同步执行。",
+  "topic": "ai::li-accelerators-wafer-scale-mesh-dataflow"
+ },
+ {
+  "source": "li-accelerators-wafer-scale-numbers-vs-gpu",
+  "title": "晶圆系统和 GPU 怎样比才公平",
+  "statement": "要比较 Cerebras 晶圆级芯片（面积约为 GPU 芯片的 57 倍）和 NVIDIA GPU 的推理速度。",
+  "question": "怎样比才公平？",
+  "point": "同功耗同约束比吞吐",
+  "options": [
+   "同功耗或同成本下，同延迟、同精度比吞吐",
+   "一片晶圆对一块 GPU，比各自的吞吐大小",
+   "各取厂商标称的峰值算力，数大者更快"
+  ],
+  "correct": 0,
+  "why": "一片对一块面积差 57 倍，功耗成本也差很多；峰值口径（稀疏或稠密、精度）各厂不同。",
+  "topic": "ai::li-accelerators-wafer-scale-numbers-vs-gpu"
+ },
+ {
+  "source": "li-accelerators-wafer-scale-spoken-wafer-scale",
+  "title": "片上 44 GB 对并发的影响",
+  "statement": "WSE-3 的参数放在 44 GB 片上 SRAM（片上高速存储）里；生成时每个请求的 KV 缓存（历史中间结果）也要占存储。",
+  "question": "这对并发数和最长上下文意味着什么？",
+  "point": "容量有限，缓存争用",
+  "options": [
+   "KV 缓存与权重争用这份有限容量，并发和上下文受限",
+   "片上带宽极高，所以并发和上下文长度几乎不受限",
+   "KV 缓存放进片外的显存，所以不占用片上容量"
+  ],
+  "correct": 0,
+  "why": "片上容量只有 44 GB，远小于 GPU 的 80–180 GB；KV 缓存要和权重共用，限制并发与上下文。",
+  "topic": "ai::li-accelerators-wafer-scale-spoken-wafer-scale"
+ }
+]

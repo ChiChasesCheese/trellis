@@ -1,0 +1,645 @@
+[
+ {
+  "kp": "scheduled-banking.read-story",
+  "title": "题目背景：带定时付款的银行账本",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-api-accounts",
+  "title": "README（一）：九个方法、账户与转账",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-spend-settle",
+  "title": "README（二）：支出排名与到期付款",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-schedule-cancel-merge",
+  "title": "README（三）：安排、取消与合并",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-history",
+  "title": "README（四）：历史余额查询",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-batch",
+  "title": "README（五）：整批转账与示例",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-template",
+  "title": "service.py：起始代码",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-tests",
+  "title": "test_client.py：五条公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.read-reflection",
+  "title": "REFLECTION.essay：三个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-task-type",
+  "title": "起始代码的状态",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-deliverables",
+  "title": "要交付的东西",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-run",
+  "title": "怎么运行",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-time",
+  "title": "建议用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-input-guarantees",
+  "title": "输入保证与非法关系",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-readme-batch-example",
+  "title": "README 示例的数字",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-test-pins",
+  "title": "三条测试各钉什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-keyword-call",
+  "title": "关键字调用",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-assert-is",
+  "title": "assertIs 的含义",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-reflection-topics",
+  "title": "REFLECTION 三问",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-out-of-scope",
+  "title": "不在范围内的事",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-add-files",
+  "title": "允许新增什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-starter-red",
+  "title": "起始代码的测试结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recall-locked",
+  "title": "哪些文件带 locked",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-scheduled-banking"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.fail-as-value",
+  "title": "失败一律用 None / False 返回，不抛异常",
+  "kind": "decision",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.return-shapes",
+  "title": "各方法成功时的返回值：新余额、转出方余额、列表、编号",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.ever-used-id",
+  "title": "账户 ID 永不复用，被并掉的 ID 也不行",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.transfer-failures",
+  "title": "转账失败的三种情形：账户不存在、两端相同、余额不足",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.exact-spend",
+  "title": "恰好花光余额的转账合法：比较用 <，不用 <=",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.spend-counts",
+  "title": "累计转出只含成功转账与成功付款",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.top-sort",
+  "title": "排名：累计降序，同额按 ID 的 Python 字符串顺序升序",
+  "kind": "rule",
+  "leaves": [
+   "fluency.collections",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.top-format",
+  "title": "排名格式、n 为零、n 超过账户数、含零支出、只含活跃账户",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.schedule-id",
+  "title": "安排付款失败不消耗编号，编号在整个银行内全局递增",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.schedule-no-reserve",
+  "title": "安排付款不检查也不冻结资金，到期才看余额",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.query-settles",
+  "title": "查询也先结算到期付款",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.task-scheduler",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.due-boundary",
+  "title": "到期时间等于本次时间戳也算到期：<=",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.due-order",
+  "title": "到期付款先按到期时间，再按创建序号",
+  "kind": "rule",
+  "leaves": [
+   "problems.components.task-scheduler",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.seq-int-order",
+  "title": "创建序号按整数比较，payment10 在 payment9 之后",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.collections",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.permanent-fail",
+  "title": "钱不够的到期付款永久失败：不重试、不留痕、不计支出",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.same-time-deposit",
+  "title": "同一时刻的存款发生在到期付款之后，救不了已失败的付款",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.recorded-at-due",
+  "title": "付款的余额变化记在到期时刻，不是触发结算的那次调用",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.cancel-at-due",
+  "title": "到期那一刻取消已经太晚：先结算，后取消",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.cancel-conditions",
+  "title": "取消只对待付款且归属传入活跃账户的付款成立，且只一次",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.merge-moves",
+  "title": "合并：余额、累计转出、待付款项并入存活账户，历史不并",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "oop.relationships"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.merge-outgoing",
+  "title": "合并把两个账户的累计转出相加，不是覆盖",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.merge-retired",
+  "title": "被并掉的账户查任何时刻都是 None",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.merge-no-retro",
+  "title": "合并不追溯：存活账户合并前保留自己的余额",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.merge-failures",
+  "title": "合并失败的情形：任一不存在、两个 ID 相同；成功前先结算",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.chain-merge",
+  "title": "连环合并：付款跟着当前主人一路换",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.merged-payment-funds",
+  "title": "合并后付款到期，按存活账户的合并余额判断",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.bisect-right",
+  "title": "历史查询用 bisect_right 取不晚于 time_at 的最近点",
+  "kind": "pitfall",
+  "leaves": [
+   "performance.data-structures",
+   "performance.complexity-constants"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.time-at-none",
+  "title": "time_at 晚于本次时间戳、账户尚不存在、账户不存在，都返回 None",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.same-time-last",
+  "title": "同一时刻的多个事件只留最后一个余额",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.get-balance-settles",
+  "title": "get_balance 先把时间推进到本次时间戳再查",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-staged",
+  "title": "批次在暂存余额上演算，通过再提交，不写撤销代码",
+  "kind": "decision",
+  "leaves": [
+   "patterns.command",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-read-staged",
+  "title": "批内后一笔读暂存余额，能花前一笔刚收到的钱",
+  "kind": "pitfall",
+  "leaves": [
+   "patterns.command",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-spend-received",
+  "title": "批次返回每笔转出方转出后的余额，按输入顺序",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-fail-keeps-settled",
+  "title": "批次失败只丢批内改动，批前已结算的付款保留",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-fail-no-spend",
+  "title": "失败的批次不留累计转出，也不留历史",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "patterns.command"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-empty",
+  "title": "空批次返回 []，也先结算",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-net-zero",
+  "title": "净额为零的批次也计入支出",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-history-final",
+  "title": "同一时间戳的历史只看到批次结束后的余额",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-detached",
+  "title": "不修改传入的批次，返回的列表是新对象",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.batch-flow",
+  "title": "一次整批转账的步骤：结算、暂存演算、提交、返回",
+  "kind": "mechanism",
+  "leaves": [
+   "patterns.command",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.lazy-cancel",
+  "title": "取消留下的堆残留项惰性跳过，过多时重建，内存有界",
+  "kind": "mechanism",
+  "leaves": [
+   "debugging.memory",
+   "performance.memory"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.settles-decorator",
+  "title": "用装饰器保证每个公开入口先结算",
+  "kind": "decision",
+  "leaves": [
+   "python.first-class-functions",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.history-guard",
+  "title": "时间线倒退抛 ValueError，不用 assert",
+  "kind": "decision",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.crash-atomic",
+  "title": "崩溃后重试安全：扣款与改状态在同一事务",
+  "kind": "decision",
+  "leaves": [
+   "fsm.persistence",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.idempotency-key",
+  "title": "付款编号做幂等键，重放只扣一次",
+  "kind": "decision",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.history-index",
+  "title": "长期历史：(账户, 时间) 有序索引上的向下取整查询",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.lock-scope",
+  "title": "并发下一把锁罩住结算、校验与写入整个公开方法",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.lock-order",
+  "title": "跨账户的批次与合并按 ID 排序加锁，避免死锁",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency.hazards",
+   "concurrency-depth.parallel-scaling"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.agent-contract-first",
+  "title": "先把合同写成断言，一次只给智能体一个失败用例",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.agent-diff",
+  "title": "读智能体的 diff：失败先结算、批次原子、合并不改历史",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "scheduled-banking.public-tests",
+  "title": "公开测试只有五条，边界与失败路径要自己补",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "ai.verification"
+  ]
+ }
+]

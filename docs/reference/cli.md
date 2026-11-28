@@ -50,3 +50,8 @@ Global options (also accepted after the subcommand): `--root ROOT` project root 
 | `serve` | `--port PORT`, `--no-open` | open the local Workbench page |
 
 Common recipes: `docs/how-to/build-and-push-anki-decks.md`. Design background: ADRs 0004-0010.
+
+## Card frontmatter: `replaces`
+
+`replaces: [<old card id>, ...]` on a card that took over from retired cards (a restructure). The Snapshot counts the card as studied, and merges the traces (reps and lapses summed, interval the minimum), when a note tagged `id::<old id>` or `from::<old id>` has reviews, as well as its own.
+`validate` fails when a replaced id is still a live card in the same cards folder, so a restructure never double-counts or drops history.

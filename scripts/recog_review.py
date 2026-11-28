@@ -82,8 +82,10 @@ def main() -> int:
             print("   ✓ " + " + ".join(q["options"][k] for k in right) + " ✗ " + " / ".join(o for k, o in enumerate(q["options"]) if k not in right))
             print(f"   why: {q['why']} 〔{q['point']}〕")
     if not problems:
-        (HOME / f"recog-bulk-{nn}.json").write_text(json.dumps(qs, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(f"merged -> sources/local/quiz/recog-bulk-{nn}.json")
+        out = daily_quiz.authored(f"recog-bulk-{nn}.json")
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(qs, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(f"merged -> {out.relative_to(ROOT)}")
     return 1 if problems else 0
 
 

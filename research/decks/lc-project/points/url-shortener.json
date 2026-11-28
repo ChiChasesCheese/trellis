@@ -1,0 +1,652 @@
+[
+ {
+  "kp": "url-shortener.read-story",
+  "title": "题目背景：做一个短链服务",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-readme-create",
+  "title": "README 一：创建短链的请求",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-readme-create-rules",
+  "title": "README 二：创建的处理规则与响应",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-readme-redirect-meta",
+  "title": "README 三：跳转与元数据",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-readme-delete-stats",
+  "title": "README 四：删除与统计",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-readme-notes-run",
+  "title": "README 五：注意事项与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-template-types",
+  "title": "shortener.py（一）：常量、异常、Link",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-template-service",
+  "title": "shortener.py（二）：URLShortener 的方法",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-app",
+  "title": "app.py：五条路由的骨架",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-db",
+  "title": "db.py 与 requirements.txt：给你的连接帮手",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-tests-unit",
+  "title": "test_shortener.py：18 个单元测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.read-tests-client",
+  "title": "test_client.py：22 项端到端检查",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-editable",
+  "title": "要改的只有哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-task-type",
+  "title": "题型是补全空桩",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-method-returns",
+  "title": "三个方法各返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-not-found-reactions",
+  "title": "短码不存在时各方法怎么反应",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-success-codes",
+  "title": "三个接口的成功状态码",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-invalid-status",
+  "title": "非法输入的状态码 README 没写",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-token-length",
+  "title": "令牌至少多少字符",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-empty-template-crash",
+  "title": "空模板跑端到端测试在哪崩",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-e2e-runner",
+  "title": "端到端测试怎么发请求",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-client-checks",
+  "title": "端到端测试查了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-helpers",
+  "title": "给你的三个现成函数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-db-default",
+  "title": "数据库默认文件与环境变量",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-reflection-none",
+  "title": "短链项目没有 REFLECTION",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.recall-time",
+  "title": "估计用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-url-shortener"
+  ]
+ },
+ {
+  "kp": "url-shortener.url-trim-chars",
+  "title": "网址先去首尾空白，再禁任何 ASCII 空白与控制字符，存去空白后的",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.url-scheme-host",
+  "title": "网址协议只能是 http 或 https，主机名非空（IP 也行）",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.url-check-raw",
+  "title": "查控制字符要对原字符串，urlsplit 之后它们已被删掉",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.code-charset-length",
+  "title": "自定义短码字符集 A-Za-z0-9_-，长度 3 到 32",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.code-fullmatch",
+  "title": "短码用 fullmatch：^…$ 配 match 会放过结尾的换行",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.code-type",
+  "title": "custom_code 与 long_url 先判是 str：re 与 strip 不吃别的类型",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.code-case-sensitive",
+  "title": "短码大小写敏感：Docs 与 docs 是两个码（本实现的选择）",
+  "kind": "decision",
+  "leaves": [
+   "data.value-entity",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.ttl-valid-set",
+  "title": "ttl_seconds 必须是正的、有限的、非 bool 的数",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.ttl-bool",
+  "title": "bool 是 int 的子类：ttl 的类型检查要显式排除 True 与 False",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.ttl-nan-compare",
+  "title": "NaN 与任何数比较都是 False，只写 ttl <= 0 拦不住",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.ttl-overflow",
+  "title": "10**400 转 float 抛 OverflowError：要接住并当校验失败",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "url-shortener.expires-at-sum",
+  "title": "expires_at = created_at + ttl_seconds；不给 ttl 就是 NULL",
+  "kind": "number",
+  "leaves": [
+   "api.specs",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "url-shortener.expiry-boundary",
+  "title": "过期是闭区间：当前时间 >= expires_at 就算过期",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.expiry-derived",
+  "title": "过期不存成列，由 expires_at 与当前时间现算",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "testing.doubles"
+  ]
+ },
+ {
+  "kp": "url-shortener.token-secrets",
+  "title": "令牌 tok_ 开头、至少 16 个字符，用 secrets 生成",
+  "kind": "mechanism",
+  "leaves": [
+   "ai.risks",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.token-private",
+  "title": "令牌只在创建响应里出现一次，元数据与统计里都没有",
+  "kind": "rule",
+  "leaves": [
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "url-shortener.short-url-host",
+  "title": "short_url 的前缀取自当前请求的主机名，不写死也不入库",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "url-shortener.custom-conflict",
+  "title": "自定义短码被占用返回 409，不覆盖也不换码",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.reserved-codes",
+  "title": "自定义短码 stats 会被统计路由接走，本实现拒绝",
+  "kind": "decision",
+  "leaves": [
+   "api.hard-to-misuse",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.five-attempts",
+  "title": "自动短码最多调用 _generate_code 五次，全撞返回 500",
+  "kind": "number",
+  "leaves": [
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "url-shortener.generate-hook",
+  "title": "创建要通过 self._generate_code(url) 调生成器，测试才换得掉",
+  "kind": "mechanism",
+  "leaves": [
+   "testing.doubles",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "url-shortener.invalid-generator-output",
+  "title": "生成器给出不合格的码：抛 CodeGenerationError，不入库",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.code-random",
+  "title": "自动短码要随机，不能由网址推出",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.redirect-statuses",
+  "title": "跳转：未过期 302 加 Location，过期 410，不存在 404",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.expired-count-frozen",
+  "title": "过期的链接跳转不加点击，行与已有计数保留",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "url-shortener.increment-hits",
+  "title": "increment_hits：短码不存在抛 NotFoundError，过期的照样加一（本实现）",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "url-shortener.meta-expired",
+  "title": "元数据对过期链接仍是 200，is_expired 为真，不含令牌",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.delete-statuses",
+  "title": "删除：令牌缺失或为空 400，令牌不符 403，短码不存在 404",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "url-shortener.delete-precedence",
+  "title": "删除的判定顺序：令牌形状 400 先于短码不存在 404（本实现）",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.delete-real-row",
+  "title": "删除是真删行：读不到、不计统计、短码可重建、旧令牌无效",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "url-shortener.stats-included",
+  "title": "统计只含未删除的链接，过期的也算，榜单也含过期的",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "url-shortener.stats-order",
+  "title": "榜单 hit_count 降序，同分 short_code 升序（大写在小写前）",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "url-shortener.stats-sum-null",
+  "title": "空库时 total_hits 是 0：SUM 对空表给 NULL，要 COALESCE",
+  "kind": "pitfall",
+  "leaves": [
+   "api.returns",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "url-shortener.error-shape",
+  "title": "每个错误响应都是只有一个 error 键的 JSON，含坏 JSON 与 405",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.method-404-405",
+  "title": "路径存在但方法不对是 405，路径不存在是 404，末尾斜杠可有可无",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "url-shortener.flask-json-errors",
+  "title": "Flask 里坏请求体要拿到 None：get_json(force=True, silent=True)",
+  "kind": "mechanism",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.status-map",
+  "title": "异常到状态码的映射集中在一张表里",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.taxonomy",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.insert-not-select",
+  "title": "唯一性交给主键：直接 INSERT 接住 IntegrityError，不先 SELECT",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "url-shortener.narrow-integrity",
+  "title": "只接 IntegrityError，不接 sqlite3.Error：锁超时不是“已被占用”",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "url-shortener.conditional-update",
+  "title": "过期判断与加一写进同一条 UPDATE 的 WHERE，看 rowcount",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "url-shortener.redirect-flow",
+  "title": "跳转的步骤：条件 UPDATE，看 rowcount，为 0 才查存在",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "url-shortener.hit-increment-sql",
+  "title": "计数用 hit_count = hit_count + 1，不在 Python 里读出再写回",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.model"
+  ]
+ },
+ {
+  "kp": "url-shortener.compare-digest",
+  "title": "令牌用 secrets.compare_digest 比较，两边先 encode",
+  "kind": "mechanism",
+  "leaves": [
+   "api.hard-to-misuse",
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "url-shortener.lock-scope",
+  "title": "共用一条连接时，每个多语句的读改写序列都放进锁里",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.safe-structures",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "url-shortener.lock-vs-tx",
+  "title": "锁管本进程的线程，事务管多条语句，busy_timeout 管别的进程",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.selection",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "url-shortener.rollback-on-error",
+  "title": "事务里抛异常就 ROLLBACK，失败的操作不留痕",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.cleanup",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "url-shortener.template-commit",
+  "title": "模板的共享连接是默认事务模式：写完要 commit()",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "url-shortener.test-barrier",
+  "title": "并发测试用真线程加屏障，断言不变量而不是时序",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "url-shortener.test-public-gaps",
+  "title": "公开测试没逼出来的规则要自己补：空白、NaN、结尾换行",
+  "kind": "test",
+  "leaves": [
+   "ai.verification",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "url-shortener.agent-order",
+  "title": "和智能体做：先读合同列清单，再标风险，再分工，再逐个失败用例",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "url-shortener.agent-test-edit",
+  "title": "测试红了，先判断代码错还是测试错，合同里的例子不能改",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ }
+]

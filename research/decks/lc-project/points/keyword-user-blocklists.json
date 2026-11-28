@@ -1,0 +1,599 @@
+[
+ {
+  "kp": "keyword-user-blocklists.read-story",
+  "title": "题目背景：ContentGate 要补全",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-api-config",
+  "title": "README 一：API 与配置校验",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-matching",
+  "title": "README 二：关键词匹配",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-users-blocked",
+  "title": "README 三四：用户、state、封禁",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-strikes",
+  "title": "README 五：违规、次数与例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-update-isolation",
+  "title": "README 六：更新配置与隔离",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-template",
+  "title": "service.py：要填的空壳",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-models",
+  "title": "models.py 与 requirements.txt",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-tests",
+  "title": "test_client.py：3 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.read-reflection",
+  "title": "REFLECTION.essay：三个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-starter",
+  "title": "起始 service.py 是什么状态",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-editable",
+  "title": "要改哪些文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-api-returns",
+  "title": "各方法的返回",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-check-order",
+  "title": "check 里规则的先后",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-example-alice",
+  "title": "README 例子的次数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-return-shapes",
+  "title": "三种返回的 reason",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-out-of-scope",
+  "title": "README 明说不要求的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-public-tests",
+  "title": "公开测试覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-open-choices",
+  "title": "README 写了与没写的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-time-runtime",
+  "title": "用时与运行环境",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.recall-reflection",
+  "title": "REFLECTION 三个话题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-keyword-user-blocklists"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-bare-string",
+  "title": "配置里的裸 str 和 bytes 先拒绝，否则被拆成单个字符",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-blank-entry",
+  "title": "空白条目非法：strip 后为空；空串是任何内容的子串",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-non-string-entry",
+  "title": "非字符串条目（None、数字、bytes）是 400，不是别的异常",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "python.typing"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-error-codes",
+  "title": "三个错误码各管一处：invalid_keywords、invalid_users、invalid_input",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-constructor-same-path",
+  "title": "构造函数与 replace_* 走同一条校验路径",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-validate-then-swap",
+  "title": "整份替换的顺序：读成列表、校验、规范化、锁内换引用",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-failed-keeps-old",
+  "title": "校验失败旧配置不变：不能先 clear 再逐个填",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-one-shot-iterator",
+  "title": "一次性迭代器：先读成快照，只遍历一次",
+  "kind": "pitfall",
+  "leaves": [
+   "python.context-iterators",
+   "data.defensive-copy",
+   "fluency.iteration"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-snapshot-copy",
+  "title": "配置读成快照：调用方事后改原列表，不影响服务",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-iteration-error",
+  "title": "迭代中抛出的异常原样传出，不包成 400",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.config-non-iterable",
+  "title": "非可迭代的配置（None、整数）合同没写：开工前确认，本实现归入 400",
+  "kind": "decision",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.keyword-normalize",
+  "title": "关键词规范化：strip().casefold() 后去重",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.content-casefold-only",
+  "title": "内容只 casefold：不 strip，不做 NFC 或 NFD",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.casefold-not-lower",
+  "title": "casefold 与 lower 的区别：ß 折成 ss，词尾 Σ 折成 σ",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.casefold-folds-both-ways",
+  "title": "casefold 的折叠是双向的，İ 折成 i 加组合点",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.literal-substring",
+  "title": "字面子串匹配：不是正则也不是整词，代价是 ass 命中 class",
+  "kind": "decision",
+  "leaves": [
+   "fluency.strings-bytes",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.matches-sorted-unique-overlap",
+  "title": "匹配结果排序、无重复，重叠的关键词都算命中",
+  "kind": "rule",
+  "leaves": [
+   "fluency.strings-bytes",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.empty-content-valid",
+  "title": "空内容和空白内容合法，什么也不命中，不记账",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.user-id-exact",
+  "title": "用户 ID 区分大小写、原样保存：不 strip，不统一大小写",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.input-validated-first",
+  "title": "输入校验先于判封、匹配和记账，被封用户也一样",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.blocked-is-computed",
+  "title": "被封是算出来的：手动名单里或次数 ≥ 3，不另存标志",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.blocked-no-match-no-add",
+  "title": "被封用户：不匹配、不加次数、matches 为空，优先于关键词拒绝",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.one-strike-per-request",
+  "title": "一个被拒请求只加一次，与命中几个词无关",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.third-still-keyword",
+  "title": "第三次被拒仍是 keyword，第四次起才是 user_blocked",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.limit-boundary",
+  "title": "边界是 >=：次数达到上限就算封",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.state-machines",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.clean-keeps-strikes",
+  "title": "干净请求放行，且不清零次数",
+  "kind": "rule",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.state-shape",
+  "title": "state 的形状：strikes 与 blocked，陌生用户为 0 次",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.state-read-only",
+  "title": "state 只读，不建条目：查陌生用户不让账本变大",
+  "kind": "pitfall",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.replace-keeps-strikes",
+  "title": "替换只换自己那一份，空表表示清空，不清零次数也不解除自动封禁",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.unblock-below-three",
+  "title": "移出手动名单只在次数小于 3 时才解封",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.lock-scope",
+  "title": "判封、匹配、记账放在同一把锁里：先检查后动作不能被切开",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.gil-hides-race",
+  "title": "无锁的先检查后动作：GIL 不保护它，默认间隔下测不出",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.iterator-outside-lock",
+  "title": "用户给的迭代器在锁外读完，锁内只换一个引用",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.swap-whole-table",
+  "title": "替换时请求看到整份旧表或整份新表",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.cap-raise-not-assert",
+  "title": "次数封顶是安全不变量：到上限再加就抛异常，不用 assert",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.return-fresh-copies",
+  "title": "返回值每次新建：Verdict 转字典、matches 列表、state 字典都是副本",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.instance-isolation",
+  "title": "实例隔离：状态在实例里，不放在类属性或默认参数里",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.concurrency-test-order",
+  "title": "并发测试：屏障同时起跑，一轮一个全新服务",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.concurrency-test-assertion",
+  "title": "并发测试断言恰好三个 keyword，不能只看终态",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.appeals-append-only",
+  "title": "申诉不丢审计：违规只追加成事件，撤销也是新事件",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.count-as-query",
+  "title": "次数改成对事件的查询，账本接口 count 与 add 不变",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.million-keywords-automaton",
+  "title": "百万级关键词：逐词扫描线性变慢且持着锁，换成 Aho–Corasick",
+  "kind": "decision",
+  "leaves": [
+   "performance.complexity-constants",
+   "bank.structures.linear",
+   "concurrency-depth.parallel-scaling"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.background-build-swap",
+  "title": "后台建好新自动机，再在锁内换引用，请求不被建树堵住",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.automaton-memory",
+  "title": "自动机的新瓶颈是内存：十万词约 220 MB，词表只有 5.7 MB",
+  "kind": "number",
+  "leaves": [
+   "performance.memory",
+   "concurrency-depth.parallel-scaling"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.agent-first-prompt",
+  "title": "给编程智能体的第一条指令：逐条合同规则加数字例子，一次一个失败用例",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.agent-thinking-order",
+  "title": "开工分工：锁范围、被封不加次数、整份替换自己定，起草交智能体",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.agent-diff-review",
+  "title": "审智能体的 diff：lower、词边界正则、strip 用户 ID、清零次数",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "keyword-user-blocklists.agent-own-tests",
+  "title": "自己写并发测试和合同数字逐项断言，不让智能体代写",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.delegation"
+  ]
+ }
+]

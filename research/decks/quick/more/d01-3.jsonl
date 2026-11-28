@@ -1,0 +1,20 @@
+{"kp": "rel.timeout-deadline", "more": "连接超时和读超时要分开设，取值取下游 p99 到 p99.9 再加余量。"}
+{"kp": "lt.worker-crash", "more": "用租约时每次心跳续租，过期则任务重置并 attempt + 1，旧执行者带旧 attempt 的上报被拒。"}
+{"kp": "redis.leaderboard-zset", "more": "同分玩家名次要稳定：把时间戳编进分数低位，先到者排前。"}
+{"kp": "cache.aside", "more": "热点键过期的瞬间，大量请求同时未命中会涌向数据库，要加锁只让一个请求重建。"}
+{"kp": "blob.byte-meta-split", "more": "大文件让客户端用预签名 URL 分片直传对象存储，字节不经应用服务器。"}
+{"kp": "dm.facts-vs-views", "more": "视图新鲜度按用途定：展示的点赞数可略有误差，付款依据必须取可重算的精确值。"}
+{"kp": "idem.unknown-outcome", "more": "未知状态不能一直挂着：由对账任务按幂等键查询确认，终态之前资源保持占用。"}
+{"kp": "lt.due-lookup", "more": "重试不另建机制：把失败任务改写成更晚的到期时间，重新进同一条索引。"}
+{"kp": "lt.fire-once", "more": "领任务用 FOR UPDATE SKIP LOCKED，多个扫描器互不阻塞，租约过期的任务可被重新抢占。"}
+{"kp": "num.db-limits", "more": "分片信号不止容量：写吞吐持续超过每秒约 1 万事务，或要跨地域分布，也该考虑。"}
+{"kp": "cache.hot-key", "more": "拆副本时读者随机选后缀，代价是写要改所有副本，读者还得知道哪些键有副本。"}
+{"kp": "rt.two-hops", "more": "两跳可以独立选型：来源到服务器怎么触发，不决定服务器到客户端用 SSE 还是 WebSocket。"}
+{"kp": "bext.freshness-window", "more": "窗口是产品取舍：窗口越短状态越新，外部调用的上限就按比例越高。"}
+{"kp": "bext.claim-one-refresh", "more": "建行时就把 last_vendor_check_at 设成 now()，别留 NULL，否则“NULL < 时间”永远不成立。"}
+{"kp": "bext.global-qps-cap", "more": "上限取供应商额度的一半，如额度 100 次/秒就用 50，留余量应付突发。"}
+{"kp": "dlock.fencing-token", "more": "同样的思路可用在服务切换：Game 记录带递增 epoch，库里 epoch 更大就拒绝旧服务器的写。"}
+{"kp": "dlv.hld", "more": "数据处理类的题可补一份数据流：数据从产生到可查经过哪几步，再逐步细化。"}
+{"kp": "redis.pubsub", "more": "要离线补收也可用 Pub/Sub 加发件箱：先把消息写库，订阅者重连后按位点追上。"}
+{"kp": "bound.rebuild", "more": "重建要限流并先重建活跃用户，否则大量同时回源会把数据库压垮。"}
+{"kp": "rel.bulkhead", "more": "舱壁和限流互补：限流管进来多少，舱壁保证一个慢下游只耗尽自己的份额。"}

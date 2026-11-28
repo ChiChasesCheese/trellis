@@ -1,0 +1,20 @@
+{"kp": "jobsched.misfire-overlap", "verdict": "ok"}
+{"kp": "jobsched.scanner-ha", "verdict": "ok"}
+{"kp": "jobsched.redis-delay-queue", "verdict": "fix", "card": {"fmt": "mc", "q": "ZSET 延迟队列：同一作业不被两个 worker 同时领走，崩溃也不丢。怎么领取？", "opts": ["原子移入处理中集合，超时回收", "领取不删，执行完才 ZREM", "领取即 ZREM，再开 AOF"], "why": "分数是可见性截止时间。其余两种重复执行或丢作业。", "based_on": ["hi-c-sd-job-scheduler-x09-redis-claim", "hi-c-sd-job-scheduler-b01-delay-queue-claim"], "kp": "jobsched.redis-delay-queue"}, "note": "stem said 'only one worker executes', which overclaims: visibility timeout re-delivers after a crash (at-least-once). Reworded to 'not claimed by two workers at once'."}
+{"kp": "redis.replica-read", "verdict": "ok"}
+{"kp": "num.tail-amplification", "verdict": "ok"}
+{"kp": "whook.delivery-model", "verdict": "ok"}
+{"kp": "cass.gossip", "verdict": "ok"}
+{"kp": "cache.big-key", "verdict": "ok"}
+{"kp": "agent.chunking", "verdict": "ok"}
+{"kp": "dm.graph-fit", "verdict": "ok"}
+{"kp": "rt.go-gmp", "verdict": "ok"}
+{"kp": "tkt.admission-sizing", "verdict": "ok"}
+{"kp": "tkt.lottery-admission", "verdict": "ok"}
+{"kp": "tkt.layered-reject", "verdict": "fix", "card": {"fmt": "mc", "q": "库存归零后，50 万请求/s 怎么便宜地拒？", "opts": ["售罄标志推到网关内存直接拒", "每个请求查库存再拒", "只靠限流器限速放行"], "why": "否决只限流不分层：限流器自己要扛 50 万/s。", "based_on": ["hi-pt-tt-flash-sale-ticketing-4-layered-reject"], "kp": "tkt.layered-reject"}, "note": "flaw card tested the 429 client-retry side detail; point is cheap layered rejection (sold_out pushed to gateway memory; limiter-only vetoed). Now a tapped mc on the core."}
+{"kp": "os.process-thread-coroutine", "verdict": "ok"}
+{"kp": "kafka.backlog-guardrails", "verdict": "ok"}
+{"kp": "agent.exit-conditions", "verdict": "ok"}
+{"kp": "agent.tool-errors", "verdict": "ok"}
+{"kp": "s3.placement-group-crush", "verdict": "ok"}
+{"kp": "s3.metadata-shard-sizing", "verdict": "ok"}

@@ -1,0 +1,20 @@
+{"kp": "cap.cp-ap-behavior", "verdict": "ok"}
+{"kp": "sw.vertical-scaling", "verdict": "ok"}
+{"kp": "shard.range", "verdict": "ok"}
+{"kp": "dm.wide-column", "verdict": "fix", "card": {"kp": "dm.wide-column", "fmt": "mc", "q": "上亿条传感器读数只追加，要按设备取一段时间的连续读数。存哪？", "opts": ["宽列库，设备分区时间排序", "键值库，每设备存最新值", "文档库，设备文档内嵌读数"], "why": "宽列库同分区追加、扫连续范围；键值只能精确查，文档内嵌读数会无限膨胀。", "more": "建模围绕查询设计：同一份数据常为不同访问方式在不同列族里复制多份，时间是一等公民。", "based_on": ["hi-c-sd-data-modeling-n11-wide-column", "hi-sd-data-modeling-3-other-models"]}, "note": "The document-store wrong option was ruled out by nothing on the card; why now says embedded readings grow without bound, as well as key-value being exact-key only."}
+{"kp": "idem.fallback-after-retry", "verdict": "ok"}
+{"kp": "news.publisher-push", "verdict": "ok"}
+{"kp": "news.freshness-rank", "verdict": "fix", "card": {"kp": "news.freshness-rank", "fmt": "mc", "q": "单源传闻压不过多家报道，旧故事不压顶，50 家也不该是 5 家的十倍分。怎么合分？", "opts": ["权威×衰减×ln(1+佐证数)", "权威×衰减×佐证数原值", "先比佐证数，同数比时间"], "why": "对数让第 50 家几乎不加分；相乘让旧故事仍能竞争。", "more": "半衰期（如 6 小时减半）和权威权重只是起点，要用点击和停留数据校准。", "based_on": ["hi-sdx-news-freshness-corroboration", "hi-sdx-news-edition-rank-cache"]}, "note": "Wrong option 'raw count' was ruled out only by why; stem now states the diminishing-return requirement so every wrong option is clearly wrong."}
+{"kp": "news.first-seen-order", "verdict": "ok"}
+{"kp": "os.false-sharing", "verdict": "ok", "more": "代价是多占内存；确认办法：把计数器间隔拉开到 64 字节再测，吞吐明显回升就是伪共享。", "note": "Old more suggested per-thread slots as an alternative, but the stem already has per-thread counters; replaced with how to confirm in practice."}
+{"kp": "msgr.inbox-pointer-per-device", "verdict": "ok"}
+{"kp": "msgr.fast-route-durable-backstop", "verdict": "ok"}
+{"kp": "redis.fork-cow", "verdict": "ok"}
+{"kp": "flink.parallelism-hot-key", "verdict": "ok"}
+{"kp": "overview.utilization-knee", "verdict": "fix", "card": {"kp": "overview.utilization-knee", "fmt": "cloze", "text": "延迟敏感服务的 CPU 利用率通常控制在 {{c1::50–70%}}，不拉满，因为排队让响应时间在到 100% 前就急剧上升。", "why": "利用率从 60% 提到 90%，平均响应时间约变成 4 倍；空闲是吸收突发的缓冲。", "more": "利用率越高，宕机后追积压越慢：停 5 分钟，75% 时追 15 分钟，90% 时要 45 分钟。", "based_on": ["hi-sdx-utilization-knee", "hi-c-sd-metrics-monitoring-x03-catchup-math"]}, "note": "Source card says keep utilization at 50-70% (30-50% headroom), card said 30-40% headroom; blank now the utilization range from the source card. more replaced with the catch-up numbers from the source."}
+{"kp": "pplat.gateway-unified-model", "verdict": "fix", "card": {"kp": "pplat.gateway-unified-model", "fmt": "mc", "q": "业务只认一笔支付。走渠道 A 超时，切 B 重试，怎么建记录才能追溯？", "opts": ["一个支付单下挂多条尝试", "每切渠道新建一个支付单", "只留一条，换渠道就覆盖"], "why": "业务只见一笔支付，每次尝试单独留痕。", "more": "每次尝试先持久化再调渠道，崩溃后才能凭引用号向渠道查询结果。", "based_on": ["pay-platform-gateway-orchestration-problem", "pay-platform-gateway-orchestration-flow"]}, "note": "Option 'new payment order per channel' was ruled out only by why; stem now says the business sees one payment."}
+{"kp": "contention.other-stores", "verdict": "ok"}
+{"kp": "gw.proxy-buffering", "verdict": "ok"}
+{"kp": "whook.replay-console", "verdict": "ok", "more": "补拉用游标：商户带最后处理的位置调 `GET /events?after=`，只拉缺的那段，重复事件按 id 去重。", "note": "Old more (do not wait for the merchant synchronously) is another design veto; replaced with how the pull works."}
+{"kp": "rh.broker-not-exchange", "verdict": "ok", "more": "没有跨系统事务可用，只能先落 pending 留痕，崩溃后用 clientOrderId 向交易所对账。", "note": "Old more opened a second topic (market-data fan-out); replaced with the consequence of no shared transaction."}
+{"kp": "rh.pending-before-exchange-submit", "verdict": "ok"}

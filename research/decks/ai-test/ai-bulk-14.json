@@ -1,0 +1,926 @@
+[
+ {
+  "source": "msd-genai-text-to-image-safety-eval",
+  "title": "文生图服务：违规检查放在哪",
+  "statement": "文生图服务要拦违规图片；有人用拼写变体、换语言写提示（用户输入的描述文字）来绕过检查。分类器指判断违规类别的小模型。",
+  "question": "违规检查该怎么布置？",
+  "point": "提示与成图两端都查",
+  "options": [
+   "提示端先拦大头，成图端再兜底",
+   "只查提示：通过的直接出图，不再看成图",
+   "只查成图：不查提示，看到图再判断",
+   "只清理训练数据，上线后不再逐张检查"
+  ],
+  "correct": 0,
+  "why": "拼写变体能绕过提示检查；只查成图又白花 GPU 时间；两端互补。",
+  "topic": "ai::msd-genai-text-to-image-safety-eval"
+ },
+ {
+  "source": "msd-genai-text-to-video-overview",
+  "title": "文生视频服务：整体方案怎么选",
+  "statement": "扩散模型从噪声出发分几十步去噪出内容。每个视频占 8 块 GPU 约 1 分钟，要求几分钟内出 5 秒 720p。",
+  "question": "哪套方案同时保证画面连贯和服务可行？",
+  "point": "整段去噪加异步任务",
+  "options": [
+   "整段一起去噪；异步排队，失败从检查点续",
+   "整段一起去噪；同步请求，连接等到算完",
+   "逐帧独立去噪再拼；异步排队，失败从检查点续",
+   "整段一起去噪；异步排队，失败整条从头重算"
+  ],
+  "correct": 0,
+  "why": "逐帧独立会闪烁，同步请求等几分钟会超时，失败从头重算会白费 8 块 GPU 的一分钟。",
+  "topic": "ai::msd-genai-text-to-video-overview"
+ },
+ {
+  "source": "msd-genai-text-to-video-compute",
+  "title": "视频生成：注意力部分贵多少",
+  "statement": "5 秒视频被切成约 10.8 万个 token（画面小块），一张图约 4,096 个。注意力：每个 token 都要和所有 token 算一次相关度。",
+  "question": "每步去噪里，视频的注意力部分约比图片贵多少倍？",
+  "point": "注意力按 token 数平方涨",
+  "options": [
+   "约 700 倍",
+   "约 26 倍",
+   "约 1.4 万倍",
+   "约 285 万倍"
+  ],
+  "correct": 0,
+  "why": "token 约 26 倍，两两配对数按平方涨，26²≈700；只有逐 token 的计算涨 26 倍。",
+  "topic": "ai::msd-genai-text-to-video-compute"
+ },
+ {
+  "source": "msd-genai-text-to-video-consistency",
+  "title": "视频生成：为何不能逐帧拼接",
+  "statement": "用扩散模型（从随机噪声出发，分步去噪出图）逐帧生成，同一人物的脸和衣服每帧都变，画面闪烁。",
+  "question": "要让几秒内的人物稳定，核心做法是什么？",
+  "point": "整段联合去噪",
+  "options": [
+   "整段视频一起去噪，每块能看到其他帧",
+   "逐帧生成，但每一帧都用同一句文字描述",
+   "逐帧生成，事后对相邻帧做平滑"
+  ],
+  "correct": 0,
+  "why": "逐帧时每帧噪声独立、没有跨帧信息，事后平滑补不回；一起去噪让帧互相可见。",
+  "topic": "ai::msd-genai-text-to-video-consistency"
+ },
+ {
+  "source": "msd-genai-text-to-video-async-delivery",
+  "title": "视频任务：节点崩溃后怎么办",
+  "statement": "一个视频占 8 块 GPU 算几分钟，节点可能中途崩溃；用户提交时已预扣额度，扣费不能重复也不能漏。",
+  "question": "节点崩溃后，任务和扣费怎么处理？",
+  "point": "检查点续跑，成功才实扣",
+  "options": [
+   "租约到期后从最近检查点续跑，成功才实扣",
+   "任务回队列从头重算，成功才实扣",
+   "从检查点续跑，但预扣额度当场实扣、失败不退",
+   "让用户重新提交，已花的算力照扣"
+  ],
+  "correct": 0,
+  "why": "从头重算要白费 8 块 GPU 几分钟，检查点只多几次小写入；预扣成功才转实扣，失败退回。",
+  "topic": "ai::msd-genai-text-to-video-async-delivery"
+ },
+ {
+  "source": "msd-classic-two-stage-why-funnel",
+  "title": "推荐与搜索：为何要分两个阶段",
+  "statement": "全库 1 亿个内容，精排（准确但重的打分模型）批量打分每个约 10 微秒。",
+  "question": "不分阶段、给全库逐个精排，一次请求要多久？",
+  "point": "全库精排太慢",
+  "options": [
+   "约 17 分钟",
+   "约 100 秒",
+   "约 10 毫秒",
+   "约 28 小时"
+  ],
+  "correct": 0,
+  "why": "1 亿×10 微秒=1,000 秒；先召回约 1,000 个再精排，只要几十毫秒。",
+  "topic": "ai::msd-classic-two-stage-why-funnel"
+ },
+ {
+  "source": "msd-classic-two-stage-retrieval",
+  "title": "双塔召回：向量什么时候算",
+  "statement": "双塔：用户、内容各一个网络，各出一个向量（一串数字），内积越大越可能感兴趣。召回阶段要在上亿内容里快速粗选候选，且用户几分钟前的点击要立刻起作用。",
+  "question": "线上怎么用这两种向量？",
+  "point": "内容向量离线，用户向量现算",
+  "options": [
+   "内容向量离线算好建索引，用户向量请求时现算",
+   "用户向量离线每天算好，内容向量请求时现算",
+   "两种向量都每天离线算好，请求时直接去查，省掉现算延迟",
+   "两种向量都在请求时现算，再逐个内积"
+  ],
+  "correct": 0,
+  "why": "内容向量不依赖请求，可预建索引；用户向量现算才带上最近几分钟的行为。",
+  "topic": "ai::msd-classic-two-stage-retrieval"
+ },
+ {
+  "source": "msd-classic-two-stage-ranking",
+  "title": "精排：多个目标的权重怎么定",
+  "statement": "精排（给召回来的约 1,000 个候选逐个精细打分）同时预测点击、观看时长、点赞、不喜欢等概率，要合成一个总分。",
+  "question": "各目标的权重怎么定？",
+  "point": "权重靠在线实验定",
+  "options": [
+   "作为产品决策，用在线实验看长期留存来调",
+   "让模型自己学权重，离线指标最高的一组权重胜出",
+   "只留点击概率，因为点击最容易收集"
+  ],
+  "correct": 0,
+  "why": "离线指标答不了「时长和点赞谁更重要」；只优化点击会推出标题党。",
+  "topic": "ai::msd-classic-two-stage-ranking"
+ },
+ {
+  "source": "msd-classic-two-stage-spoken-pitfalls",
+  "title": "两阶段推荐：怎么设计评估",
+  "statement": "上亿内容先召回（粗选约 1,000 个候选）再精排。精排换成更大模型后线上点击几乎没涨，现在要为这两个阶段设计评估。",
+  "question": "哪套评估最能把问题定位到某个阶段？",
+  "point": "召回单独量覆盖",
+  "options": [
+   "召回量漏掉多少被点内容，精排量排序质量",
+   "只量线上最终点击率，两阶段合起来评",
+   "召回和精排都只量排序质量，不量是否漏掉"
+  ],
+  "correct": 0,
+  "why": "没进候选的内容精排再准也排不出来，召回是上限，要单独量被点内容有多少在 1,000 个里。",
+  "topic": "ai::msd-classic-two-stage-spoken-pitfalls"
+ },
+ {
+  "source": "msd-classic-visual-search-overview",
+  "title": "以图搜图：整体方案怎么选",
+  "statement": "10 亿张图，向量已离线建好索引，要求新图几分钟内可搜到。嵌入模型：把图变成一串数字，相似的图数字也接近。",
+  "question": "哪套方案完整且站得住？",
+  "point": "增量入库加重排",
+  "options": [
+   "新图增量入库；距离近的再重排；换模型全量重算建新索引",
+   "新图每晚批量入库；距离近的再重排；换模型全量重算建新索引",
+   "新图增量入库；只按距离排序；换模型全量重算建新索引",
+   "新图增量入库；距离近的再重排；换模型只重算新图混用"
+  ],
+  "correct": 0,
+  "why": "新图要几分钟可搜，不能等夜里；只按距离缺业务信号；新旧模型向量空间不同，混用无意义。",
+  "topic": "ai::msd-classic-visual-search-overview"
+ },
+ {
+  "source": "msd-classic-visual-search-embedding-training",
+  "title": "嵌入模型训练：负例怎么补",
+  "statement": "嵌入模型训练：同款图是正例，批里其余图当负例（「不是同款」的样例）。只用随机负例时，模型只分得出鞋和杯子。",
+  "question": "要学会分辨「这双鞋和那双鞋」，负例怎么补？",
+  "point": "补困难负例",
+  "options": [
+   "用当前模型搜库，取排名靠前的非同款图",
+   "取库里与查询最像的第 1 名图当负例",
+   "把同一商品的其他照片也一并当负例"
+  ],
+  "correct": 0,
+  "why": "随机负例太容易，要取排名靠前的非同款；第 1 名常是同款的另一个卖家，当负例会学乱。",
+  "topic": "ai::msd-classic-visual-search-embedding-training"
+ },
+ {
+  "source": "msd-classic-visual-search-rerank-eval",
+  "title": "以图搜图：离线好线上差",
+  "statement": "离线用标注好的整洁商品图当评测集（打分用的一批查询），量召回率@k（该找到的同款有多少出现在前 k 个），很高；线上用户拍的是随手照片，点击很差。",
+  "question": "评测集该怎么改？",
+  "point": "评测用真实查询图",
+  "options": [
+   "查询换成用户真实上传的随手拍照片",
+   "把整洁商品图的评测集再扩大十倍，覆盖更多商品",
+   "把 k 调大，让离线召回率更稳"
+  ],
+  "correct": 0,
+  "why": "光线、角度、背景不同，整洁图的高分不代表线上；扩大同类图或调大 k 都测不到这点。",
+  "topic": "ai::msd-classic-visual-search-rerank-eval"
+ },
+ {
+  "source": "msd-classic-video-search-overview",
+  "title": "视频搜索：标题简陋时怎么找候选",
+  "statement": "10 亿视频，用户输入文字查询，很多视频标题只有「VID_0423」。共享向量空间：文字和画面变成同一空间的向量，意思近的离得近。召回=先粗选候选。",
+  "question": "召回和排序怎么搭？",
+  "point": "文字加视觉两路召回",
+  "options": [
+   "文字索引加视觉向量两路召回，合并后排序",
+   "只建文字索引，搜标题、描述和字幕，不用向量",
+   "只用视觉向量检索，不建文字索引",
+   "给视频打固定标签，查询去匹配标签"
+  ],
+  "correct": 0,
+  "why": "标题没写的画面内容要靠向量找，人名型号这类精确词文字索引更可靠；固定标签覆盖不了千变万化的查询。",
+  "topic": "ai::msd-classic-video-search-overview"
+ },
+ {
+  "source": "msd-classic-video-search-multimodal",
+  "title": "视频搜索：长视频里短镜头找不到",
+  "statement": "每个视频每隔几秒抽一帧（取一张画面）编码成向量（一串数字），再取平均当视频向量。20 分钟的旅行视频里猫只出现 5 秒，搜「猫」找不到。",
+  "question": "怎么改才保住这个细节？",
+  "point": "长视频按片段存向量",
+  "options": [
+   "按片段各存一个向量，命中片段可跳到时间点",
+   "抽帧更密，再把所有帧向量取平均得到视频向量",
+   "只靠语音转写和画面文字（OCR）进文字索引"
+  ],
+  "correct": 0,
+  "why": "平均会冲淡只出现 5 秒的画面，抽再密仍是平均；文字索引看不到画面内容。",
+  "topic": "ai::msd-classic-video-search-multimodal"
+ },
+ {
+  "source": "msd-classic-video-search-ranking-eval",
+  "title": "视频搜索：评排序该用什么指标",
+  "statement": "人工给前 3 条结果的相关度打分，满分 3。系统 A 排成 3、2、0，系统 B 排成 0、2、3；用户主要看前几条。",
+  "question": "要体现 A 比 B 好，用哪种指标？",
+  "point": "靠前的相关结果权重大",
+  "options": [
+   "NDCG：靠前的相关结果权重更大",
+   "准确率：前 3 条里相关结果的占比",
+   "平均观看时长：看得越久排得越好"
+  ],
+  "correct": 0,
+  "why": "准确率只数相关条数，A、B 都是 2/3，分不出；NDCG 上 A 为 1、B 约 0.61。",
+  "topic": "ai::msd-classic-video-search-ranking-eval"
+ },
+ {
+  "source": "msd-classic-harmful-content-overview",
+  "title": "有害内容检测：送审与复审怎么安排",
+  "statement": "每天 5 亿条新帖，人工复审每天只能看 50 万条。已知违规的图用指纹匹配，其余由模型打违规分，分数居中的送人工。",
+  "question": "哪套送审与复审安排站得住？",
+  "point": "送审压到复审容量内",
+  "options": [
+   "送审压到约 0.1%，复审结果回流成训练数据",
+   "送审放宽到 1%，复审结果回流成训练数据",
+   "送审压到约 0.1%，复审结果只处理该条帖子"
+  ],
+  "correct": 0,
+  "why": "50 万÷5 亿=0.1%；放宽到 1% 就是 500 万条，复审做不完；结果回流才能让模型变好。",
+  "topic": "ai::msd-classic-harmful-content-overview"
+ },
+ {
+  "source": "msd-classic-harmful-content-multimodal-model",
+  "title": "有害内容：图文合起来才违规",
+  "statement": "一张风景图配仇恨文字（图、文各是一种「模态」），单看图、单看字都判不出；一条帖子还可能同时属于多个违规类别。",
+  "question": "模型结构怎么设计？",
+  "point": "先融合，多类别各自输出",
+  "options": [
+   "各模态编码后融合，每个类别一个独立输出",
+   "各模态各自判断，每个类别取各模态里的最高分",
+   "融合后只输出得分最高的那一个类别"
+  ],
+  "correct": 0,
+  "why": "各自判断抓不住图文组合；只选一个类别则一条帖子无法同时属于多类。",
+  "topic": "ai::msd-classic-harmful-content-multimodal-model"
+ },
+ {
+  "source": "msd-classic-harmful-content-thresholds-review",
+  "title": "有害内容：阈值与人工复审",
+  "statement": "模型给每个违规类别输出 0 到 1 的违规概率；阈值就是分数线。人工复审员人数有限。",
+  "question": "分数线怎么设？",
+  "point": "两条分数线，中间送人",
+  "options": [
+   "两条线：高的自动处理，中间送人，低的放行",
+   "一条线：高于即删，低于放行",
+   "一条很低的线：高于它的帖子全部送人工复审"
+  ],
+  "correct": 0,
+  "why": "一条线只能在误删和漏掉之间二选一；全送人工会撑爆有限的复审。",
+  "topic": "ai::msd-classic-harmful-content-thresholds-review"
+ },
+ {
+  "source": "msd-classic-harmful-content-adversarial-drift",
+  "title": "有害内容：还剩多少违规",
+  "statement": "平台想知道现在被浏览的内容里，有多大比例是违规的，且模型会漏掉一部分违规内容。",
+  "question": "这个比例怎么估计才可靠？",
+  "point": "随机抽样人工标注",
+  "options": [
+   "每天从全部浏览中随机抽几千次，人工判断",
+   "把所有帖子的模型违规分求平均",
+   "统计每天自动删除的帖子占全部帖子的比例",
+   "用用户举报数除以浏览总数"
+  ],
+  "correct": 0,
+  "why": "模型漏掉的内容分数也低，用它自己测不出；只有随机抽样不受模型偏差影响。",
+  "topic": "ai::msd-classic-harmful-content-adversarial-drift"
+ },
+ {
+  "source": "msd-classic-video-recommendation-overview",
+  "title": "视频推荐：整体方案怎么选",
+  "statement": "召回=先粗选候选；排序同时预测点击、时长、点赞等（多目标）；重排=按规则调整顺序。10 亿视频，首页一次返回 20 个。",
+  "question": "哪套方案符合长期满意度的目标？",
+  "point": "多路召回加多目标加重排",
+  "options": [
+   "多路召回，多目标排序，重排保多样",
+   "多路召回，多目标排序，不做重排",
+   "多路召回，只预测观看时长，重排",
+   "只用双塔一路召回，多目标排序，重排"
+  ],
+  "correct": 0,
+  "why": "只预测时长偏向长视频，缺重排没有多样性，单路召回给不了新内容曝光。",
+  "topic": "ai::msd-classic-video-recommendation-overview"
+ },
+ {
+  "source": "msd-classic-video-recommendation-cold-start",
+  "title": "视频推荐：新视频怎么被推出去",
+  "statement": "冷启动：一个刚上传的视频，还没有任何播放数据，但平台需要给新作者反馈。",
+  "question": "怎么让它被推出去，并决定要不要放大？",
+  "point": "探索池小流量再放大",
+  "options": [
+   "探索池里给少量曝光，早期表现好再放大",
+   "等它自然积累够播放数据，再进入推荐候选",
+   "全站推给所有用户，用最终播放量定去留",
+   "只按作者过去的平均表现定曝光量"
+  ],
+  "correct": 0,
+  "why": "只推有数据的老视频会让新作者离开；作者先验只是起点，还要靠曝光验证。",
+  "topic": "ai::msd-classic-video-recommendation-cold-start"
+ },
+ {
+  "source": "msd-classic-video-recommendation-multi-objective",
+  "title": "视频推荐：观看时长怎么进价值分",
+  "statement": "价值分是点击、观看时长、点赞等预测值的加权和。两个视频：30 分钟的看了 15 分钟，1 分钟的看完了。",
+  "question": "价值分里的观看时长该怎么用？",
+  "point": "时长按视频长度归一",
+  "options": [
+   "按视频长度归一，用看完的比例来比",
+   "直接用观看分钟数，15 分钟大于 1 分钟",
+   "时长不进价值分，只看点击"
+  ],
+  "correct": 0,
+  "why": "直接比分钟数会偏向长视频；只看点击又会推出标题党。",
+  "topic": "ai::msd-classic-video-recommendation-multi-objective"
+ },
+ {
+  "source": "msd-classic-ad-click-overview",
+  "title": "广告点击率预测：比推荐多一个要求",
+  "statement": "广告按「出价×预测点击率」排序并计费；推荐只拿分数排顺序。",
+  "question": "广告的点击率预测额外必须保证什么？",
+  "point": "预测值本身要准",
+  "options": [
+   "预测值本身要准：预测 2% 就约 2% 被点",
+   "只要顺序对，数值偏差无所谓，反正只用来排序",
+   "预测值整体宁可偏高，免得漏掉展示"
+  ],
+  "correct": 0,
+  "why": "预测值直接乘出价并计费，高估 20% 就多收钱、排错广告；推荐才只看顺序。",
+  "topic": "ai::msd-classic-ad-click-overview"
+ },
+ {
+  "source": "msd-classic-ad-click-features-models",
+  "title": "点击率模型：从逻辑回归到因子分解机",
+  "statement": "类别特征（用户 ID、广告 ID）有上亿种取值。逻辑回归每个特征一个权重，两特征同时出现的交叉影响靠人工列；因子分解机给每个特征一个短向量，交叉强度=两向量内积。",
+  "question": "因子分解机相对逻辑回归多解决了什么？",
+  "point": "没见过的组合也能估",
+  "options": [
+   "没见过的特征组合，也能由两边向量估出交叉强度",
+   "能学任意高阶的复杂组合，不再限于两两交叉",
+   "概率输出比逻辑回归更准、更好校准"
+  ],
+  "correct": 0,
+  "why": "它只学两两交叉；高阶交叉要深度模型；校准好的反而是逻辑回归。",
+  "topic": "ai::msd-classic-ad-click-features-models"
+ },
+ {
+  "source": "msd-classic-ad-click-calibration",
+  "title": "点击率预测：负例下采样后的概率",
+  "statement": "训练时未点击的样本（负例）只保留 10%（下采样）。模型在这份训练数据上输出点击概率 0.5。",
+  "question": "线上真实的点击概率约是多少？",
+  "point": "下采样让概率偏高",
+  "options": [
+   "约 9%",
+   "约 50%",
+   "约 5%",
+   "约 91%"
+  ],
+  "correct": 0,
+  "why": "0.5 说明训练里 1 次点击配 1 次未点；真实未点多 10 倍，即 1 配 10，约 9%。",
+  "topic": "ai::msd-classic-ad-click-calibration"
+ },
+ {
+  "source": "msd-classic-ad-click-freshness",
+  "title": "点击率模型：多久更新一次",
+  "statement": "新广告每天大量上线，几分钟内就要有合理预估；用户兴趣随时在变。增量更新：从现有参数出发，用最近样本再训几步。",
+  "question": "模型更新怎么安排？",
+  "point": "全量重训加增量更新",
+  "options": [
+   "每天全量重训，再加分钟到小时级增量更新",
+   "只每天全量重训一次，白天不再更新任何参数",
+   "只做增量更新，永远不再做全量重训来纠偏"
+  ],
+  "correct": 0,
+  "why": "只全量则新广告要等一天；只增量会被短期噪声带偏且难复现。",
+  "topic": "ai::msd-classic-ad-click-freshness"
+ },
+ {
+  "source": "msd-classic-feed-and-people-overview",
+  "title": "「你可能认识的人」：候选与计算",
+  "statement": "「你可能认识的人」：10 亿用户、每人约 200 个好友，推荐可能想加的好友，对时效要求不高。",
+  "question": "候选从哪来，怎么算，按什么目标训练？",
+  "point": "两跳召回，离线批量",
+  "options": [
+   "朋友的朋友候选，离线批量算，目标是请求被接受",
+   "朋友的朋友候选，请求时现场遍历，目标是请求被接受",
+   "朋友的朋友候选，离线批量算，目标是点赞评论"
+  ],
+  "correct": 0,
+  "why": "每人两跳候选可达几万，现场算延迟太高；目标应是请求被接受，不是点赞评论。",
+  "topic": "ai::msd-classic-feed-and-people-overview"
+ },
+ {
+  "source": "msd-classic-feed-and-people-feed-ranking",
+  "title": "信息流：同一条新闻被多人转发",
+  "statement": "同一条新闻被五个好友转发，信息流候选里有五条几乎相同的帖子。",
+  "question": "怎么避免刷屏？",
+  "point": "同源转发合并成一条",
+  "options": [
+   "合并成一条，标「某某等 5 人分享」",
+   "每条转发照常排序，只限制同一作者每屏的条数",
+   "只保留价值分最高的那条，不显示其他转发者"
+  ],
+  "correct": 0,
+  "why": "合并既不刷屏又保留社交信息；限制同作者条数管不住五个不同好友转同一条。",
+  "topic": "ai::msd-classic-feed-and-people-feed-ranking"
+ },
+ {
+  "source": "msd-classic-feed-and-people-pymk",
+  "title": "好友推荐：离线评估怎么切数据",
+  "statement": "评估看召回率@k：之后真的成为好友的人，有多少出现在前 k 个推荐里。",
+  "question": "训练和评估的数据怎么切？",
+  "point": "按时间切，不随机切边",
+  "options": [
+   "用某天前的好友关系图，预测之后 30 天新出现的好友关系",
+   "随机藏起一部分好友关系，用剩下的关系图去预测它们",
+   "用全部当前的关系图训练，再在同一张图上量命中"
+  ],
+  "correct": 0,
+  "why": "随机切边时，未来的边已藏在共同好友这类特征里，分数虚高；按时间切才像上线。",
+  "topic": "ai::msd-classic-feed-and-people-pymk"
+ },
+ {
+  "source": "ail-use-structured-output-constrained-decoding",
+  "title": "保证输出合法 JSON：该怎么做",
+  "statement": "要求输出的 JSON 必须字段齐全、类型和枚举都对；模型偶尔多说一句废话或漏掉引号。token 指模型一次写出的文字片段。预填：先替模型写好回复开头。",
+  "question": "怎样才能保证做到？",
+  "point": "约束解码逐 token 过滤",
+  "options": [
+   "给出 schema，每步只放行仍合法的 token",
+   "提示里写「请输出 JSON」，再用正则剥掉外壳",
+   "预填回复开头的「{」，后面让模型自由写",
+   "开 JSON 模式，它会保证字段和类型也正确"
+  ],
+  "correct": 0,
+  "why": "预填只固定开头，后面仍自由抽样；JSON 模式只保证合法，不保证字段类型；约束解码每步过滤。",
+  "topic": "ai::ail-use-structured-output-constrained-decoding"
+ },
+ {
+  "source": "ail-use-structured-output-limits-and-cost",
+  "title": "结构化输出：折扣范围谁来保证",
+  "statement": "用 Claude 的 schema（描述 JSON 结构的规则）约束输出，discount 字段要求在 0 到 1 之间。",
+  "question": "怎样保证 discount 的范围？",
+  "point": "范围校验要自己做",
+  "options": [
+   "schema 只管形状，范围放到程序里再校验",
+   "在 schema 里写 minimum、maximum，让解码器保证",
+   "格式已经合法，数值自然落在合理范围内"
+  ],
+  "correct": 0,
+  "why": "约束只保证形状；Claude 不支持数值范围，年龄填 -5 格式也合法，范围要程序再查。",
+  "topic": "ai::ail-use-structured-output-limits-and-cost"
+ },
+ {
+  "source": "ail-use-structured-output-still-breaks",
+  "title": "结构化输出：分类字段的隐性失败",
+  "statement": "工单分类字段是固定几个值的枚举，含一项「其他」。上线一个月后 40% 的工单落进「其他」，格式全部合法。",
+  "question": "该怎么发现并处理？",
+  "point": "监控分布，拆细类别",
+  "options": [
+   "监控各类占比，细分「其他」，加「不确定」选项",
+   "格式合规率近 100%，说明没有问题，无需处理",
+   "加一道格式校验，输出「其他」的就让模型重试",
+   "取消枚举，让模型自由填写类别名"
+  ],
+  "correct": 0,
+  "why": "格式合法不等于业务正确，问题只能靠分布监控发现；重试或自由填写不会让统计更有信息。",
+  "topic": "ai::ail-use-structured-output-still-breaks"
+ },
+ {
+  "source": "ail-use-vector-search-embedding-model",
+  "title": "语义检索：没有共同词怎么找到",
+  "statement": "「退款多久到账」和「钱什么时候退回来」没有一个共同的词。嵌入模型把一段文字压成一个向量（固定长度的一串数字）。",
+  "question": "怎样让前一句查到后一句所在的文档？",
+  "point": "同一嵌入模型，比向量夹角",
+  "options": [
+   "问题过同一个嵌入模型，找夹角最小的文档向量",
+   "把问题拆成关键词，再去所有文档里找共同出现的词",
+   "问题和文档各用一个不同的嵌入模型再比距离"
+  ],
+  "correct": 0,
+  "why": "意思近的文字向量方向近，不需要共同词；两边必须用同一个模型，向量才在同一空间。",
+  "topic": "ai::ail-use-vector-search-embedding-model"
+ },
+ {
+  "source": "ail-use-vector-search-choose-store-and-storage",
+  "title": "向量库怎么选",
+  "statement": "公司已有 Postgres，要对几百万条文档做语义检索（按意思找相近文字），还要按租户过滤、和业务表联表查询。",
+  "question": "向量存哪里最合适？",
+  "point": "先用已有的 pgvector",
+  "options": [
+   "先用已有的 Postgres 加 pgvector",
+   "直接上专用向量库集群，免得以后规模大了再迁移",
+   "把向量放进对象存储，每次查询时再整批现取回来"
+  ],
+  "correct": 0,
+  "why": "规模中小、要和过滤联表一起做，已有数据库够用；顶不住再换专用库，对象存储只适合海量冷数据。",
+  "topic": "ai::ail-use-vector-search-choose-store-and-storage"
+ },
+ {
+  "source": "ail-use-vector-search-where-it-fails",
+  "title": "语义检索：否定句排错顺序",
+  "statement": "语义检索（把文字变成一串数字，按数字相近找意思相近的）搜「如何关闭自动续费」，第一条却是「如何开启自动续费」。重排：对候选再按相关度精排一遍。",
+  "question": "怎么让正确的页面排到前面？",
+  "point": "否定要靠重排判断",
+  "options": [
+   "对取出的候选重排，让模型读原文判断",
+   "整库重新算向量，并记录模型版本",
+   "把文档切得更小，每块只讲一个主题"
+  ],
+  "correct": 0,
+  "why": "向量只抓主题相近，否定和反义几乎一样；重算向量、切小块解决的是别的失败。",
+  "topic": "ai::ail-use-vector-search-where-it-fails"
+ },
+ {
+  "source": "ail-use-adaptation-choices-prompt-rag-finetune",
+  "title": "答不好：先用提示、RAG 还是微调",
+  "statement": "模型答错公司最新退款政策；把政策原文贴进提示再问，它就答对了，格式和语气也都符合要求。RAG：先检索资料再交给模型。",
+  "question": "接下来该选哪条路？",
+  "point": "缺知识用 RAG",
+  "options": [
+   "做 RAG，把政策检索出来交给模型",
+   "用政策问答对微调模型（用自己的数据继续训练）",
+   "在提示里补几个语气示范"
+  ],
+  "correct": 0,
+  "why": "贴了资料就对，说明缺的是知识；微调教行为、灌知识不可靠，政策一变还要重训。",
+  "topic": "ai::ail-use-adaptation-choices-prompt-rag-finetune"
+ },
+ {
+  "source": "ail-use-adaptation-choices-lora-adapter",
+  "title": "LoRA：一个基座服务上百个客户",
+  "statement": "7B（70 亿参数）的基座模型要给上百个客户各做定制版本。LoRA 冻结原参数，只训练旁路小矩阵，产出几十到几百 MB 的适配器。",
+  "question": "线上怎么服务这些客户？",
+  "point": "共享基座，按需叠适配器",
+  "options": [
+   "共享一份基座，按请求叠加该客户的适配器",
+   "每个客户各存一份完整微调后的模型",
+   "所有客户数据混在一起，微调出一个共用模型"
+  ],
+  "correct": 0,
+  "why": "适配器只有几十到几百 MB，可共享基座按需叠加；每人一份完整模型要 14 GB 起。",
+  "topic": "ai::ail-use-adaptation-choices-lora-adapter"
+ },
+ {
+  "source": "ail-use-adaptation-choices-finetune-pitfalls",
+  "title": "客服模型：手册改版怎么跟上",
+  "statement": "500 页产品手册常改版，客服模型的答案要在改版当天就跟上。微调：用自己的数据继续训练模型。",
+  "question": "手册内容该怎么交给模型？",
+  "point": "知识更新用 RAG",
+  "options": [
+   "手册放进 RAG 检索，更新文档当天生效",
+   "每次改版后重做问答对并重新微调，一轮要几周",
+   "把问答对加到几千条再微调，让模型记牢手册"
+  ],
+  "correct": 0,
+  "why": "微调教「怎么说」，灌知识既贵又不可靠，知识一更新就要重训；RAG 改文档即可。",
+  "topic": "ai::ail-use-adaptation-choices-finetune-pitfalls"
+ },
+ {
+  "source": "ail-models-diffusion-denoise-loop",
+  "title": "扩散模型：训练时学什么",
+  "statement": "扩散模型生成图像时，从纯噪声（随机雪花）出发，反复去掉一点噪声，几十步得到图。",
+  "question": "训练时让网络学什么？",
+  "point": "预测加进去的噪声",
+  "options": [
+   "对真图加随机噪声，预测加了什么噪声",
+   "人给每张图标好类别，预测这张图的类别",
+   "把图从左到右切成片段，预测下一个片段"
+  ],
+  "correct": 0,
+  "why": "预测噪声是简单回归，不需人标注；逐片段预测是文字自回归的做法，扩散每步改整张图。",
+  "topic": "ai::ail-models-diffusion-denoise-loop"
+ },
+ {
+  "source": "ail-models-diffusion-steps-and-guidance",
+  "title": "文生图：引导强度调很大会怎样",
+  "statement": "文生图有两个旋钮：步数（去噪几遍）和引导强度（多听从文字提示）。现在把引导强度调得很大。",
+  "question": "画面会出现什么变化？",
+  "point": "引导强：贴题但生硬",
+  "options": [
+   "更贴题，但画面生硬、千篇一律",
+   "更自然，但是画面更容易偏离提示、跑题",
+   "细节更好，但是每张图的生成时间明显变长",
+   "更快出图，但是画面的细节变得更糊"
+  ],
+  "correct": 0,
+  "why": "每步把预测朝「更像提示」放大，误差也被放大；后两项是步数旋钮的效果。",
+  "topic": "ai::ail-models-diffusion-steps-and-guidance"
+ },
+ {
+  "source": "ail-models-diffusion-video-cost",
+  "title": "视频生成：注意力配对数涨多少",
+  "statement": "10 秒×24 帧=240 帧，设每帧 1,000 个 token（画面小块），图像也是 1,000 个。注意力要让每个 token 和所有 token 两两配对。",
+  "question": "整段视频的配对数约是图像的多少倍？",
+  "point": "配对数按 token 平方涨",
+  "options": [
+   "约 5.8 万倍",
+   "约 240 倍",
+   "约 24 万倍"
+  ],
+  "correct": 0,
+  "why": "token 是 240 倍，两两配对按平方涨，240²=57,600；只看线性会得 240。",
+  "topic": "ai::ail-models-diffusion-video-cost"
+ },
+ {
+  "source": "ail-models-architecture-trends-moe-router",
+  "title": "混合专家：算力和内存各看什么",
+  "statement": "混合专家模型：每层有很多「专家」（子网络），路由器给每个 token 只挑几个去算。某开放模型总参数 2.8 万亿，每个 token 激活 1,040 亿。",
+  "question": "部署时计算量和内存分别跟什么走？",
+  "point": "算力看激活，内存看总量",
+  "options": [
+   "计算量跟激活参数，内存要装下总参数",
+   "计算量和内存都只跟激活参数走",
+   "计算量和内存都跟总参数走",
+   "计算量跟着总参数，内存只装得下激活参数"
+  ],
+  "correct": 0,
+  "why": "每个 token 只用约 3.7% 的参数算，但所有专家都得常驻显存，随时可能被选中。",
+  "topic": "ai::ail-models-architecture-trends-moe-router"
+ },
+ {
+  "source": "ail-models-architecture-trends-attention-vs-linear",
+  "title": "长文本：为何混合而不是全换成 SSM",
+  "statement": "状态空间模型（SSM）把全部历史压进固定大小的状态，不像注意力那样每步回看全部历史。实际模型用少量注意力层加大量线性层的混合。",
+  "question": "为什么不把注意力层全部换成 SSM？",
+  "point": "压缩历史，精确回忆变弱",
+  "options": [
+   "历史被压缩，逐字引用远处内容变弱，要留注意力兜底",
+   "SSM 的成本同样随长度平方增长，实际省不了多少",
+   "SSM 要的缓存比完整注意力更大"
+  ],
+  "correct": 0,
+  "why": "固定状态装不下全部原文，精确回忆变难；少量注意力层保留这一能力，缓存仍小得多。",
+  "topic": "ai::ail-models-architecture-trends-attention-vs-linear"
+ },
+ {
+  "source": "ail-models-architecture-trends-diffusion-lm",
+  "title": "扩散语言模型：并行出字的代价",
+  "statement": "扩散语言模型从一整块被遮住的 token（文字片段）出发，每一步并行改很多位置，反复多步直到收敛。",
+  "question": "并行填很多位置，主要风险是什么？",
+  "point": "并行位置互相看不到",
+  "options": [
+   "各位置同时决定，互相看不到选择，易重复或衔接不上",
+   "输出 1,000 个 token 仍要 1,000 次前向，没有加速",
+   "步数一多质量就下降，所以只能用很少几步"
+  ],
+  "correct": 0,
+  "why": "同一步里并行填的词看不到彼此的选择；步数少速度快，步数多质量回升。",
+  "topic": "ai::ail-models-architecture-trends-diffusion-lm"
+ },
+ {
+  "source": "ail-models-embodied-vla-loop",
+  "title": "机器人：只学人的示范为何越做越错",
+  "statement": "视觉-语言-动作模型（VLA）看摄像头画面和一句指令，输出关节角、夹爪动作；先用人遥控机器人的示范做监督训练。",
+  "question": "只用示范训练，机器人在真实环境为何越做越错？",
+  "point": "偏离示范后误差累积",
+  "options": [
+   "稍一偏离示范，就进入没见过的状态，错误累积",
+   "大模型每次要想几秒，跟不上实时控制",
+   "换了厨房、光线，视觉认不出物体"
+  ],
+  "correct": 0,
+  "why": "示范只覆盖正确轨迹；偏离后的状态要靠自己的尝试和人的纠正来补，这是强化学习补上的。",
+  "topic": "ai::ail-models-embodied-vla-loop"
+ },
+ {
+  "source": "ail-models-embodied-world-model",
+  "title": "想象后果来规划：该用哪个模型",
+  "statement": "模型 A：输入画面、状态、指令，输出下一段动作；模型 B：输入画面、状态、动作，输出下一帧画面。要在行动前想象后果、规划多步。",
+  "question": "该用哪个，它能规划多远？",
+  "point": "世界模型误差累积",
+  "options": [
+   "用 B；每步预测带误差，累积后只能规划几步",
+   "用 A；它给出的动作本身就包含了后果预测",
+   "用 B；只要每帧画质够好，规划多远都可靠",
+   "用 B；连贯时间只影响画质，不影响规划步数"
+  ],
+  "correct": 0,
+  "why": "B 预测做了动作后会看到什么；每步误差累积，可靠想象的步数少，只够规划很短的动作。",
+  "topic": "ai::ail-models-embodied-world-model"
+ },
+ {
+  "source": "ail-models-embodied-why-robots-lag",
+  "title": "拣货机器人：成功率 95% 能上线吗",
+  "statement": "拣货机器人单次成功率 95%，每小时要拣 600 次；失败时必须由人来救。",
+  "question": "能否上线，该看什么？",
+  "point": "看每小时人工介入次数",
+  "options": [
+   "看每小时要人救几次，而不只看单次成功率",
+   "单次成功率 95% 已够高，足以投入使用",
+   "演示里没出错，就能投入使用",
+   "成功率从 95% 升到 99% 价值不大"
+  ],
+  "correct": 0,
+  "why": "5% 失败即每小时 30 次人工介入；升到 99% 降到 6 次，只剩五分之一，价值恰在最后几个点。",
+  "topic": "ai::ail-models-embodied-why-robots-lag"
+ },
+ {
+  "source": "ail-agents-reliability-compounding-errors",
+  "title": "智能体：每步 95%，连做 20 步",
+  "statement": "智能体（让模型自己调用工具、多步完成任务）每一步成功率 95%，各步相互独立，一步错就全盘失败。",
+  "question": "连做 20 步，整体成功率约多少？",
+  "point": "成功率按步连乘",
+  "options": [
+   "约 36%",
+   "约 60%",
+   "约 95%",
+   "约 0%"
+  ],
+  "correct": 0,
+  "why": "0.95 连乘 20 次≈0.36；60% 是只做 10 步，扣 5 点×20 次的线性算法会得 0。",
+  "topic": "ai::ail-agents-reliability-compounding-errors"
+ },
+ {
+  "source": "ail-agents-reliability-pass-at-k",
+  "title": "客服机器人：连续几次都成功",
+  "statement": "客服改签机器人每次成功率 75%，各次相互独立；用户不会看第二遍，要求每次都得到正确结果。",
+  "question": "连续 3 次都成功的概率约是多少？",
+  "point": "要每次都对看 pass^k",
+  "options": [
+   "约 42%",
+   "约 98%",
+   "约 75%",
+   "约 56%"
+  ],
+  "correct": 0,
+  "why": "0.75³≈0.42；98% 是 3 次里至少成功一次，适合用户能自己挑结果的场景。",
+  "topic": "ai::ail-agents-reliability-pass-at-k"
+ },
+ {
+  "source": "ail-agents-reliability-trajectories",
+  "title": "智能体评测：「已订好」该怎么判",
+  "statement": "助手回复「已订好机票」，但库里没有这条订单；订票接口那一步其实返回了「请求过多」的错误。",
+  "question": "给这类任务写评测，判分该看什么？",
+  "point": "按最终状态判分",
+  "options": [
+   "环境的最终状态：库里有没有这条订单",
+   "助手最后一句话是否说了「已订好」",
+   "每一步是否与预设的标准流程完全一致",
+   "是否调用过一次订票工具"
+  ],
+  "correct": 0,
+  "why": "只看回复或调用会被「说已订好」骗过；死盯步骤顺序又会把更好的解法判错。",
+  "topic": "ai::ail-agents-reliability-trajectories"
+ },
+ {
+  "source": "ail-evals-app-evals-set-and-graders",
+  "title": "给 LLM 功能写评测：搭什么才完整",
+  "statement": "给把工单分到固定几类的 LLM 功能建评测：样例是输入加期望结果，判分器是自动判对错的程序，改完提示或换模型都要重新验证。",
+  "question": "哪套评测搭法完整可用？",
+  "point": "真实样例加判分加一键重跑",
+  "options": [
+   "真实线上输入当样例，配判分器，一条命令重跑",
+   "想象的问法当样例，配判分器，一条命令重跑",
+   "真实线上输入当样例，配判分器，每次手动逐条比对",
+   "真实线上输入当样例，一条命令重跑，没有判分器"
+  ],
+  "correct": 0,
+  "why": "想象的问法常与真实用户脱节；少了一键重跑或判分器，就没法每次改动都验证。",
+  "topic": "ai::ail-evals-app-evals-set-and-graders"
+ },
+ {
+  "source": "ail-evals-app-evals-size-and-judges",
+  "title": "评测集大小：80% 涨到 83% 算数吗",
+  "statement": "同一功能的评测集有 50 条样例，改提示后通过率从 80% 涨到 83%。",
+  "question": "能认定提示变好了吗？",
+  "point": "小样本差几点是噪声",
+  "options": [
+   "不能，50 条误差约 ±11 点，3 点是噪声",
+   "能，涨了 3 个点，方向一致就说明是改进",
+   "不能，但再多加 20 条样例就能分辨出来"
+  ],
+  "correct": 0,
+  "why": "80% 时 50 条约 ±11 点；200 条仍有 ±5.5，要分辨几个点得几百条。",
+  "topic": "ai::ail-evals-app-evals-size-and-judges"
+ },
+ {
+  "source": "ail-evals-app-evals-overfit-and-drift",
+  "title": "评测通过率 95%，上线仍被投诉",
+  "statement": "评测集通过率从 70% 调到 95%，调法是照着失败样例改提示；上线后用户照样投诉。保留集：调提示时不看、只在发布前跑的另一份题。",
+  "question": "最该补上什么？",
+  "point": "保留集加线上新样例",
+  "options": [
+   "留一份不看的保留集，并补进线上新出错的输入",
+   "照着剩下的失败样例继续调提示，直到 100%",
+   "改用与被测模型同一家的模型来打分"
+  ],
+  "correct": 0,
+  "why": "照着失败样例调等于在训练集上调参，会过拟合；同一家的模型打分还会偏心。",
+  "topic": "ai::ail-evals-app-evals-overfit-and-drift"
+ },
+ {
+  "source": "ail-work-app-architecture-request-path",
+  "title": "LLM 应用：身份证号该在哪一层遮住",
+  "statement": "HR 机器人的请求要先过几层检查再到模型；用户的消息里带了身份证号。护栏：对内容做拦截或遮蔽的检查层。",
+  "question": "送进模型前遮住身份证号，由哪一层做？",
+  "point": "输入护栏遮蔽敏感信息",
+  "options": [
+   "输入护栏，对用户消息做拦截和遮蔽",
+   "网关，负责鉴权、限流和选模型",
+   "输出护栏，检查模型写出的答案",
+   "追踪系统，只记录每一步的输入和耗时"
+  ],
+  "correct": 0,
+  "why": "要在模型看到之前遮住；输出护栏已经太晚，网关管鉴权限流，追踪只记录不改写。",
+  "topic": "ai::ail-work-app-architecture-request-path"
+ },
+ {
+  "source": "ail-work-app-architecture-gateway",
+  "title": "网关换模型：这一步系统提示多贵",
+  "statement": "系统提示 1.5 万 token，用着提示缓存（重复的前缀按读取价）。Opus 5.5 每百万 token：基础输入 4 美元，输出 20 美元，缓存读取 0.20 美元。",
+  "question": "对话中途网关因故障切到另一个同价位的模型，这次调用的系统提示部分怎样？",
+  "point": "换模型缓存作废",
+  "options": [
+   "缓存作废，按基础输入价重付：约 0.06 美元",
+   "缓存仍然有效，继续按读取价：约 0.003 美元",
+   "缓存作废，但按输出价重付：约 0.3 美元"
+  ],
+  "correct": 0,
+  "why": "提示缓存绑定模型，换模型即作废：15,000×4÷10⁶=0.06；0.003 是缓存命中的价格。",
+  "topic": "ai::ail-work-app-architecture-gateway"
+ },
+ {
+  "source": "ail-work-app-architecture-trace-and-guardrails",
+  "title": "HR 机器人答错了却复现不出",
+  "statement": "客户发来截图：HR 机器人（答前会检索制度片段交给模型）把年假天数答错了，你复现不出。每个请求上线后都可以记一条轨迹（trace）。",
+  "question": "每个请求至少记什么，才能重放定位？",
+  "point": "记提示版本、模型、检索片段",
+  "options": [
+   "提示版本、模型、检索片段、token、耗时",
+   "用户问题和最终回答的原文，加上用户评分",
+   "每天的请求总数、平均耗时和失败条数"
+  ],
+  "correct": 0,
+  "why": "同样的提示版本、检索片段和模型才能重放；若检索到旧版制度，根子在检索而非模型。",
+  "topic": "ai::ail-work-app-architecture-trace-and-guardrails"
+ },
+ {
+  "source": "ail-work-sde-impact-measured-productivity",
+  "title": "AI 提速实验：允许拒绝任务的偏差",
+  "statement": "实验随机决定每个任务能不能用 AI、量完成时间；30% 到 50% 的开发者说，他们把不想在没有 AI 时做的任务留下没交。",
+  "question": "这对测出的提速有什么影响？",
+  "point": "选择偏差让提速偏低",
+  "options": [
+   "偏低：AI 最有用的任务被留下，没进对照",
+   "偏高：留下的都是不用 AI 也很快的任务",
+   "没有影响：任务是随机分配能不能用 AI 的"
+  ],
+  "correct": 0,
+  "why": "最能受益的任务恰是人最不愿没 AI 时做的，被排除后剩下的任务提速较小。",
+  "topic": "ai::ail-work-sde-impact-measured-productivity"
+ },
+ {
+  "source": "ail-work-sde-impact-entry-level",
+  "title": "入门级岗位收紧：能说是 AI 造成的吗",
+  "statement": "斯坦福工资单数据：22 到 25 岁的人在 AI 暴露度（工作可被 AI 做的程度）最高的职业里，相对低暴露职业下降约 13%。",
+  "question": "能据此断言入门级岗位收紧是 AI 造成的吗？",
+  "point": "相关不等于因果",
+  "options": [
+   "不能，AI、利率和疫情后招聘过多同时在起作用",
+   "能，22 到 25 岁人的岗位在高暴露职业里降了约 13%",
+   "能，入门级岗位只占软件岗位的 4.5%",
+   "能，作者的解释已经说明就是 AI 在替代书本知识"
+  ],
+  "correct": 0,
+  "why": "数据一致显示入门级先收紧，但原因分不开；作者自己也说可能有别的因素。",
+  "topic": "ai::ail-work-sde-impact-entry-level"
+ },
+ {
+  "source": "ail-work-sde-impact-bottleneck-and-debate",
+  "title": "同一个 AI 工具：强弱团队差距变化",
+  "statement": "谷歌 DORA 年度调查（约 5,000 名技术人员）发现 AI 采用率很高，与交付吞吐量正相关，但稳定性问题仍在。同一个 AI 工具同时给了强团队和弱团队。",
+  "question": "两类团队之间的差距会怎么变？",
+  "point": "放大器：差距变大",
+  "options": [
+   "变大：强团队转成可靠交付，弱团队堆出未验证代码",
+   "变小：工具把弱团队的速度拉到强团队的水平",
+   "不变：两类团队的提速幅度完全一样，差距保持原样"
+  ],
+  "correct": 0,
+  "why": "强团队有测试、评审和发布流程，能消化更快的写代码；弱团队没有，只是更快产出无人验证的代码。",
+  "topic": "ai::ail-work-sde-impact-bottleneck-and-debate"
+ },
+ {
+  "source": "ail-safety-alignment-proxy-and-training",
+  "title": "对齐问题：为什么奖励可见行为不够",
+  "statement": "对齐=让模型做人真正想要的事。训练靠打分奖励：输出得高分，这类输出就被强化；而能打分的只有看得见、量得出的行为。",
+  "question": "这种做法的核心问题是什么？",
+  "point": "模型学高分而非真意图",
+  "options": [
+   "模型学到的是什么输出得高分，会讨好用户、钻空子",
+   "高分输出就是人想要的，只是奖励得还不够多",
+   "模型规模够大，高分输出自然就是人想要的"
+  ],
+  "correct": 0,
+  "why": "高分输出不一定是人想要的；13 亿参数的对齐版就比 1750 亿的原版更受好评，靠规模不行。",
+  "topic": "ai::ail-safety-alignment-proxy-and-training"
+ }
+]

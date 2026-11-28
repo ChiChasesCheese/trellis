@@ -1,0 +1,930 @@
+[
+ {
+  "source": "problems-stock-brokerage-status-enum-not-state-classes",
+  "title": "股票订单：状态与买卖方向怎么建模",
+  "statement": "订单有五个状态，受状态影响的行为只有「能不能撤」；买卖方向的差别只有两三处 if。",
+  "question": "状态和买卖方向该怎么建模？",
+  "point": "差异小就别拆类",
+  "options": [
+   "状态、方向各用枚举，状态带 is_terminal",
+   "每个状态一个状态类，买卖各一个订单子类",
+   "状态用枚举，买卖方向仍拆成两个订单子类",
+   "每个状态一个状态类，方向用一个 Side 枚举"
+  ],
+  "correct": 0,
+  "why": "行为差异只有一行 if；拆成状态类会把撤单规则搬到多处，加一个状态还要改别的类。",
+  "topic": "lld::problems-stock-brokerage-status-enum-not-state-classes"
+ },
+ {
+  "source": "problems-stock-brokerage-cancel-races-a-fill",
+  "title": "股票交易：撤单与成交的竞争",
+  "statement": "用户撤单的同时对手单恰好吃掉这张单；Python 里「查可用资金」和「冻结资金」是两步。",
+  "question": "这个竞争怎么裁定？",
+  "point": "复合操作要同一把锁",
+  "options": [
+   "撤单与撮合进同一把锁的临界区，串行执行",
+   "靠 GIL，字节码不会被打断",
+   "用并发字典，get 和 put 本身是原子的",
+   "账户一把锁、订单簿一把锁，分别保护"
+  ],
+  "correct": 0,
+  "why": "复合操作横跨账户和订单簿：GIL 只保单条字节码，并发容器只保单次存取；拆锁还会锁序死锁。",
+  "topic": "lld::problems-stock-brokerage-cancel-races-a-fill"
+ },
+ {
+  "source": "problems-stock-brokerage-feed-and-shrinking-containers",
+  "title": "盘口行情推送：锁的边界",
+  "statement": "给股票系统加盘口行情，推送给外部订阅者。",
+  "question": "快照和推送该怎么放，订阅者拿到什么？",
+  "point": "锁内快照，锁外推送",
+  "options": [
+   "锁内生成自带全部内容的事件，锁外逐个推送",
+   "锁内生成事件，并在锁内直接调用订阅者",
+   "锁外推送事件，订阅者需要时回查撮合数据",
+   "锁外生成快照，再逐个推送"
+  ],
+  "correct": 0,
+  "why": "快照要一致所以在锁内；订阅者是外部代码，持锁调它，一个慢订阅者就让全场停摆。",
+  "topic": "lld::problems-stock-brokerage-feed-and-shrinking-containers"
+ },
+ {
+  "source": "problems-in-memory-file-system-no-shared-base-class",
+  "title": "内存文件系统：文件与目录的基类",
+  "statement": "组合模式教材让 File 和 Directory 继承同一个 Node，文件对 list_children 返回空或抛异常。",
+  "question": "File 和 Directory 该怎么组织？",
+  "point": "不相交的操作别共享基类",
+  "options": [
+   "不共享基类，用联合类型加 isinstance 区分",
+   "共享基类，文件的 list_children 返回空列表",
+   "共享基类，文件的 list_children 抛异常"
+  ],
+  "correct": 0,
+  "why": "文件没有子节点，硬塞接口违反里氏替换；调用方本来就要分清是文件还是目录。",
+  "topic": "lld::problems-in-memory-file-system-no-shared-base-class"
+ },
+ {
+  "source": "problems-in-memory-file-system-name-lives-in-parent-entry",
+  "title": "内存文件系统：名字存在哪里",
+  "statement": "用组合模式实现内存文件系统，节点要不要存自己的 name 字段？",
+  "question": "名字放在哪里，move 才最省事？",
+  "point": "名字属于目录项",
+  "options": [
+   "只放在父目录 entries 字典的键里",
+   "放在节点自己的 name 字段，move 时同步改",
+   "节点存名字，父目录用列表存节点"
+  ],
+  "correct": 0,
+  "why": "名字属于目录项而非节点，和 inode 同理；move 只需摘下再挂到新键下，节点本身不用改。",
+  "topic": "lld::problems-in-memory-file-system-name-lives-in-parent-entry"
+ },
+ {
+  "source": "problems-in-memory-file-system-no-parent-pointer-reresolve-from-root",
+  "title": "内存文件系统：要不要存 parent 指针",
+  "statement": "路径解析要把 /a/b/c 走到对应节点，同时要支持 move 和 copy。",
+  "question": "节点该存 parent 指针吗？",
+  "point": "每次从根重新解析",
+  "options": [
+   "不存，每次从根往下走，代价 O(深度)",
+   "存，copy 出的新节点沿用原节点的 parent",
+   "存，只在 move 时更新，copy 时不设置"
+  ],
+  "correct": 0,
+  "why": "parent 要在每次挂载拆卸时同步；copy 的新节点指向哪里都容易错。从根解析只多 O(深度)。",
+  "topic": "lld::problems-in-memory-file-system-no-parent-pointer-reresolve-from-root"
+ },
+ {
+  "source": "problems-in-memory-file-system-recursive-delete-is-free",
+  "title": "内存文件系统：递归删除子树",
+  "statement": "Python 实现里，删除整棵子树只写了 del parent.entries[name] 一行。",
+  "question": "为什么这一行就够，C++ 里又如何？",
+  "point": "引用计数自动释放",
+  "options": [
+   "子树无人引用后自动释放；C++ 要在析构里手写逐个删除",
+   "del 会递归遍历子树逐个删；C++ 的 delete 也一样",
+   "垃圾回收线程稍后扫描回收；C++ 没有这个线程"
+  ],
+  "correct": 0,
+  "why": "引用计数在这行执行完就顺着链路释放整棵子树；手动管理内存的语言才需要手写清理。",
+  "topic": "lld::problems-in-memory-file-system-recursive-delete-is-free"
+ },
+ {
+  "source": "problems-in-memory-file-system-copy-file-is-o1",
+  "title": "内存文件系统：复制大文件的代价",
+  "statement": "把一个 10GB 的文件复制到另一个路径，文件对象只是包着一个 content 字段。",
+  "question": "复制为何与文件大小无关？前提是什么？",
+  "point": "共享不可变内容",
+  "options": [
+   "共享同一个不可变 bytes，内容只能整体替换",
+   "共享同一个 bytearray，内容可原地追加",
+   "共享同一个 bytes，目录复制同样 O(1)"
+  ],
+  "correct": 0,
+  "why": "bytes 不可变，共享没有风险；换成可原地改的 bytearray，一个文件改动会连带另一个。",
+  "topic": "lld::problems-in-memory-file-system-copy-file-is-o1"
+ },
+ {
+  "source": "problems-in-memory-file-system-move-validate-before-detach",
+  "title": "内存文件系统：move 的实现顺序",
+  "statement": "move(src, dst) 先把 src 从原目录字典里摘下，再解析 dst。",
+  "question": "这个顺序有什么真实风险，该怎么改？",
+  "point": "先验证，再摘下放入",
+  "options": [
+   "dst 不合法时节点已丢失；先全部验证再摘下放入",
+   "dst 不合法时节点仍在原地；改成先放入再摘下",
+   "只会多抛一次异常，树仍然完整"
+  ],
+  "correct": 0,
+  "why": "先摘后验，目标非法时节点已脱离树；dst 在自己子孙下甚至会造出环。",
+  "topic": "lld::problems-in-memory-file-system-move-validate-before-detach"
+ },
+ {
+  "source": "problems-in-memory-file-system-single-lock-for-move",
+  "title": "内存文件系统：并发加锁的粒度",
+  "statement": "把单线程内存文件系统改成多线程调用：每个目录一把锁，还是整个文件系统一把锁。",
+  "question": "为什么每目录一把锁更难做对？",
+  "point": "双锁要统一加锁顺序",
+  "options": [
+   "move 要同时持两个目录的锁，漏了加锁顺序就死锁",
+   "两线程互相 move 对方目录时，加了顺序也躲不开死锁",
+   "move 只锁源目录，目标目录靠字典原子性就行"
+  ],
+  "correct": 0,
+  "why": "move 天然触及两个目录；必须在每处双锁的地方都遵守同一顺序，漏一处就死锁。",
+  "topic": "lld::problems-in-memory-file-system-single-lock-for-move"
+ },
+ {
+  "source": "problems-in-memory-file-system-snapshot-reuses-duplicate",
+  "title": "内存文件系统：不动节点模型的新能力",
+  "statement": "第 4 关要求在不改 File / Directory 节点模型的前提下加新能力。",
+  "question": "快照恢复和权限系统，哪个满足约束？为什么？",
+  "point": "复用已有的深拷贝",
+  "options": [
+   "快照：对根做整树深拷贝，复用复制目录的函数",
+   "权限：只加 owner、mode 字段，读写方法不必改动",
+   "快照：给每个节点加版本号字段"
+  ],
+  "correct": 0,
+  "why": "快照等于对根复制目录，不需要新字段；权限要加字段，还要给每个读写操作加鉴权检查。",
+  "topic": "lld::problems-in-memory-file-system-snapshot-reuses-duplicate"
+ },
+ {
+  "source": "problems-kv-store-two-independent-ttl-lines",
+  "title": "键值存储：key 与字段的过期时间线",
+  "statement": "key 可以整体设存活期，字段也可以单独设存活期。",
+  "question": "过期时间线该怎么设计？",
+  "point": "两条时间线各判各的",
+  "options": [
+   "key 与字段各一条独立时间线，先到先生效",
+   "只留字段级过期，给每个字段设同一时刻",
+   "只留 key 级过期，字段过期折算到 key 上",
+   "合并成一条，取 key 与字段过期时间的较小值"
+  ],
+  "correct": 0,
+  "why": "字段级答不出整个 key 连未来字段一起过期，key 级答不出字段比 key 更早过期。",
+  "topic": "lld::problems-kv-store-two-independent-ttl-lines"
+ },
+ {
+  "source": "problems-kv-store-apply-field-symmetric",
+  "title": "键值存储：事务写入与撤销的代码结构",
+  "statement": "撤销日志实现嵌套事务：写入某字段，和撤销对某字段的改动，都是把 key.field 改成指定状态（None 表示删除）。",
+  "question": "这两个操作的代码怎么组织？",
+  "point": "目标状态不同，逻辑相同",
+  "options": [
+   "共用 _apply_field，正向传新状态、撤销传旧状态",
+   "各写一套，撤销是正向逻辑的镜像代码",
+   "撤销直接复用 delete，因为撤销就等于删除字段",
+   "撤销回放整份存储快照，正向只写单个字段"
+  ],
+  "correct": 0,
+  "why": "两者都是把字段置为目标状态；共用一个函数，改了正向就不会漏改撤销。",
+  "topic": "lld::problems-kv-store-apply-field-symmetric"
+ },
+ {
+  "source": "problems-kv-store-expiry-recomputed-not-cached",
+  "title": "键值存储：回滚会让过期数据复活吗",
+  "statement": "惰性清理发生在一个之后会 rollback 的事务里，撤销会恢复被清掉的 Slot（值加绝对过期时刻）。",
+  "question": "撤销后这条本该过期的数据会复活吗？",
+  "point": "过期是现算的",
+  "options": [
+   "不会：过期每次访问时用当前时间重新比较",
+   "不会：被清掉的数据不会写进撤销日志",
+   "会：撤销把 Slot 恢复为未过期，之后一直有效",
+   "会：撤销恢复后过期时刻被重置为当前时间"
+  ],
+  "correct": 0,
+  "why": "过期不是存下的标记，而是用传入时间比 Slot 的绝对时刻得出；缓存成布尔标记才会永久错位。",
+  "topic": "lld::problems-kv-store-expiry-recomputed-not-cached"
+ },
+ {
+  "source": "problems-kv-store-undo-log-vs-copy-on-write",
+  "title": "键值存储：撤销日志与覆盖栈的代价",
+  "statement": "支持任意嵌套事务，存储有 n 个 key、嵌套 d 层，规模都很大。",
+  "question": "撤销日志和写时复制覆盖栈，各自的代价是什么？",
+  "point": "日志不随深度变慢",
+  "options": [
+   "日志 begin O(1)；覆盖栈内存 O(d×n) 或读 O(d)",
+   "日志 begin O(n)、读 O(1)；覆盖栈 O(1)",
+   "日志读要沿 d 层回放；覆盖栈读是 O(1)",
+   "两种方案的 begin 和读取都是 O(1)"
+  ],
+  "correct": 0,
+  "why": "日志只维护唯一一份存储，begin 压入空列表；覆盖栈每层要拷贝或沿父链找，内存或读延迟随 d 增长。",
+  "topic": "lld::problems-kv-store-undo-log-vs-copy-on-write"
+ },
+ {
+  "source": "problems-kv-store-commit-folds-into-parent",
+  "title": "键值存储：内层 commit 后外层 rollback",
+  "statement": "嵌套事务里，内层事务 commit 之后，外层事务随后 rollback。",
+  "question": "内层已提交的改动会怎样？",
+  "point": "提交只是并入外层",
+  "options": [
+   "一起被撤销：撤销记录已并入外层的日志",
+   "保留：内层提交后改动已经永久生效",
+   "保留：只有未提交的内层事务才会被撤销"
+  ],
+  "correct": 0,
+  "why": "只有最外层提交时没有更外层可并入，改动才再也撤不回；逐层并入不能跳层。",
+  "topic": "lld::problems-kv-store-commit-folds-into-parent"
+ },
+ {
+  "source": "problems-kv-store-undo-log-is-command-pattern",
+  "title": "键值存储：撤销闭包属于哪种模式",
+  "statement": "撤销日志把每条撤销动作记成一个闭包 Callable[[], None]，而不是定义 UndoCommand 类。",
+  "question": "这属于哪种设计模式，为什么不必另建类？",
+  "point": "一等函数就是命令",
+  "options": [
+   "命令模式；函数本身能传递、入栈、延后调用",
+   "策略模式；闭包是可替换的撤销算法",
+   "备忘录模式；撤销要保存改动前的整份状态"
+  ],
+  "correct": 0,
+  "why": "封装成可延后执行的动作就是命令模式；Python 的闭包已具备这一切，再包一层类没有新信息。",
+  "topic": "lld::problems-kv-store-undo-log-is-command-pattern"
+ },
+ {
+  "source": "problems-kv-store-single-lock-for-transactions",
+  "title": "键值存储：事务与并发加锁",
+  "statement": "把带嵌套事务的单线程内存 KV 存储，改成支持多线程调用。",
+  "question": "最保守的加锁方式是什么？",
+  "point": "事务期间整体独占",
+  "options": [
+   "整个存储一把锁，事务从开始到结束都独占",
+   "每个 set / get / delete 内部加锁，其余并行",
+   "每个 key 一把锁，事务只锁自己改到的 key",
+   "每层事务一把锁，嵌套时按层加锁"
+  ],
+  "correct": 0,
+  "why": "只在单条操作内加锁，别的线程会看到事务做到一半的状态，破坏要么全做要么全不做。",
+  "topic": "lld::problems-kv-store-single-lock-for-transactions"
+ },
+ {
+  "source": "problems-kv-store-begin-deep-copy-mistake",
+  "title": "键值存储：每次 begin 深拷贝的后果",
+  "statement": "嵌套事务的实现让每次 begin() 深拷贝整个存储当快照，小规模测试全部通过。",
+  "question": "放大存储和嵌套后，它为什么最先崩？",
+  "point": "begin 的代价随存储增长",
+  "options": [
+   "begin 是 O(n)，d 层共 O(d×n) 内存；改用撤销日志",
+   "begin 是 O(d)，只在层数很深时才变慢；改用覆盖栈",
+   "begin 是 O(n)，但各层快照共享，总内存仍是 O(n)"
+  ],
+  "correct": 0,
+  "why": "事务可能只碰几十个 key，却为百万 key 分配拷贝；撤销日志只记改动，begin 是 O(1)。",
+  "topic": "lld::problems-kv-store-begin-deep-copy-mistake"
+ },
+ {
+  "source": "problems-ttl-cache-three-ways-to-expire",
+  "title": "TTL 缓存：谁来发现数据过期",
+  "statement": "TTL 缓存里有一批写入后再也没人读的冷数据。",
+  "question": "哪种做法能收掉它们，且代价与缓存规模无关？",
+  "point": "按截止时刻排序的堆",
+  "options": [
+   "按截止时刻排序的小顶堆，每次操作弹出到期堆顶",
+   "读时惰性判断，get 时比较当前时间和截止时刻",
+   "后台线程定期全表扫描，清理过期条目"
+  ],
+  "correct": 0,
+  "why": "惰性判断收不掉没人读的数据；全表扫描每轮 O(n)，还要持锁、管线程生命周期。",
+  "topic": "lld::problems-ttl-cache-three-ways-to-expire"
+ },
+ {
+  "source": "problems-ttl-cache-absolute-deadline-not-remaining",
+  "title": "TTL 缓存：存剩余时间还是截止时刻",
+  "statement": "TTL 缓存的每条数据要记录何时失效，时钟也要选定。",
+  "question": "存什么值，时钟怎么来？",
+  "point": "绝对时刻加注入的单调时钟",
+  "options": [
+   "存绝对截止时刻，注入时钟并用 time.monotonic",
+   "存剩余存活时间，由后台线程定期递减",
+   "存绝对截止时刻，类内直接调用 time.time()"
+  ],
+  "correct": 0,
+  "why": "剩余时间要有人定期减；time.time 被 NTP 回拨会让过期数据整批复活，硬编码时钟还难测。",
+  "topic": "lld::problems-ttl-cache-absolute-deadline-not-remaining"
+ },
+ {
+  "source": "problems-ttl-cache-tombstones-must-be-compacted",
+  "title": "TTL 缓存：堆里的墓碑",
+  "statement": "TTL 缓存用小顶堆管过期；key 被覆写要改期，但堆不能删中间元素。容量 1000，热 key 被反复覆写。",
+  "question": "旧条目标成已删除之后，还必须补哪一步？",
+  "point": "墓碑要压实",
+  "options": [
+   "死条目占比过高时重建堆压实，并暴露堆长度",
+   "不用补，弹出堆顶时跳过死条目就够了",
+   "每次覆写都立刻重建堆，保证没有死条目"
+  ],
+  "correct": 0,
+  "why": "只做标记，热 key 能在堆里留下几十万个死条目，内存有界的承诺被私有结构毁掉。",
+  "topic": "lld::problems-ttl-cache-tombstones-must-be-compacted"
+ },
+ {
+  "source": "problems-ttl-cache-heap-tuple-needs-a-counter",
+  "title": "TTL 缓存：堆元组为何抛 TypeError",
+  "statement": "把 (截止时刻, key) 推进小顶堆；缓存只要求 key 可哈希，不要求可比较。",
+  "question": "两条截止时刻相同的记录为何抛 TypeError，怎么修？",
+  "point": "平局要有唯一序号",
+  "options": [
+   "比较落到 key 上而 key 不可比较；中间塞自增序号",
+   "浮点截止时刻无法比较相等；改成整数毫秒",
+   "key 重复入堆造成冲突；入堆前对 key 去重"
+  ],
+  "correct": 0,
+  "why": "序号唯一，比较永远停在第二项，key 不再参与；还给同时到期的条目一个稳定顺序。",
+  "topic": "lld::problems-ttl-cache-heap-tuple-needs-a-counter"
+ },
+ {
+  "source": "problems-ttl-cache-expired-is-invisible",
+  "title": "TTL 缓存：已过期但未删除的数据",
+  "statement": "TTL 缓存里有已过期、尚未物理删除的数据。",
+  "question": "len()、keys() 和「容量满了吗」该怎么对待它们？",
+  "point": "对外当它不存在",
+  "options": [
+   "当作不存在：先做到期清理再回答",
+   "照实计入：len 返回内部真实条目数",
+   "len 不计入，但容量判断仍按物理条目数"
+  ],
+  "correct": 0,
+  "why": "尸体会让容量提前触发，去淘汰还活着的数据，悄悄拉垮命中率。",
+  "topic": "lld::problems-ttl-cache-expired-is-invisible"
+ },
+ {
+  "source": "problems-ttl-cache-evict-by-policy-or-deadline",
+  "title": "TTL 缓存：容量满时淘汰谁",
+  "statement": "TTL 缓存容量满了：有人主张按 LRU 赶人，有人主张先赶走马上要过期的那条。",
+  "question": "这个分歧在代码里怎么落？",
+  "point": "同一条接缝，两种实现",
+  "options": [
+   "同一个淘汰接口两种实现，插入时传截止时刻",
+   "写死 LRU，快过期的条目靠到期清理自然让位",
+   "写死最近截止优先，因为它损失的未来命中最少",
+   "两种淘汰各做一个缓存类，由调用方二选一"
+  ],
+  "correct": 0,
+  "why": "两个答案都合理，所以不该写死；过期时刻是「该让谁先走」的合法输入，LRU 可以选择无视。",
+  "topic": "lld::problems-ttl-cache-evict-by-policy-or-deadline"
+ },
+ {
+  "source": "problems-ttl-cache-single-flight",
+  "title": "TTL 缓存：热点 key 过期的回源",
+  "statement": "热点 key 刚过期，一百个线程同时未命中，都要去回源数据库。",
+  "question": "回源该怎么组织，顺序上的关键是什么？",
+  "point": "单飞，先写缓存再唤醒",
+  "options": [
+   "每 key 一个在途标记，领跑者回源，先写缓存再唤醒",
+   "整个 get_or_load 持全局锁，回源期间其他线程排队",
+   "每 key 一个在途标记，领跑者先唤醒等待者再写缓存"
+  ],
+  "correct": 0,
+  "why": "全局锁下做 I/O 会让其他 key 一起停；先唤醒后写缓存，等待者仍未命中，踩踏只是推迟。",
+  "topic": "lld::problems-ttl-cache-single-flight"
+ },
+ {
+  "source": "problems-ttl-cache-stats-and-callback-refuse-patterns",
+  "title": "TTL 缓存：命中率统计与淘汰回调",
+  "statement": "给缓存加命中率统计，以及数据被淘汰时通知监听者。",
+  "question": "统计和淘汰回调各该怎么做？",
+  "point": "内部计数，事件带值锁外发",
+  "options": [
+   "缓存内部计数；回调事件带值，在锁外执行",
+   "装饰器包一层统计；回调只带 key，在锁内执行",
+   "装饰器包一层统计；回调事件带值，在锁外执行",
+   "缓存内部计数；回调只带 key，在锁外执行"
+  ],
+  "correct": 0,
+  "why": "过期和淘汰发生在内部，外层装饰器看不见；只带 key 时监听者回查，数据已经没了。",
+  "topic": "lld::problems-ttl-cache-stats-and-callback-refuse-patterns"
+ },
+ {
+  "source": "problems-text-editor-buffer-choice",
+  "title": "文本编辑器：正文用什么结构存",
+  "statement": "编辑器要打开几 MB 的源文件，撤销已用增量实现，面试里要在 80 行内写对；真实打字多是局部连续编辑。",
+  "question": "正文存储选哪种结构最划算？",
+  "point": "押注编辑是局部的",
+  "options": [
+   "gap buffer，空洞停在光标处，连续编辑摊销 O(1)",
+   "单个 Python str，每次插入拼接前后两段",
+   "piece table，原文不复制，可 mmap 大文件"
+  ],
+  "correct": 0,
+  "why": "str 每敲一个字符复制整篇；piece table 的廉价快照在增量撤销下用不上，只剩实现负担。",
+  "topic": "lld::problems-text-editor-buffer-choice"
+ },
+ {
+  "source": "problems-text-editor-gap-shrink",
+  "title": "文本编辑器：gap buffer 的内存回收",
+  "statement": "gap buffer 编辑器打开 10 MB 文件，删到只剩 100 个字；删除的实现是把空洞向右扩大。",
+  "question": "只有扩大空洞、没有收回空洞，会发生什么？",
+  "point": "容器要答得出何时缩回",
+  "options": [
+   "底层数组仍占 10 MB，空洞比文本大得多",
+   "光标每次移动都要搬运整个空洞",
+   "后续插入没有空位，每次都要重新扩容"
+  ],
+  "correct": 0,
+  "why": "删除只是把空洞变大，一个字节也没还给内存；空洞超过文本长度时要收缩。",
+  "topic": "lld::problems-text-editor-gap-shrink"
+ },
+ {
+  "source": "problems-text-editor-one-edit-record",
+  "title": "文本编辑器：撤销命令在 Python 里的形状",
+  "statement": "撤销用命令模式，常见写法是 Insert、Delete、Replace 几个命令类加一个抽象基类。",
+  "question": "Python 里更好的形状是什么，逆操作怎么得到？",
+  "point": "三种操作其实是一次 splice",
+  "options": [
+   "一个冻结 dataclass，逆操作把删除与插入文本对调",
+   "每个命令类各自实现 undo，由抽象基类统一调度",
+   "一个 Edit 加 kind 字段，插入删除替换分支处理"
+  ],
+  "correct": 0,
+  "why": "插入、删除、替换都是 splice，逆操作只是字段对调，没有分支和多态；命令类只在业务逻辑不同时才有内容。",
+  "topic": "lld::problems-text-editor-one-edit-record"
+ },
+ {
+  "source": "problems-text-editor-command-vs-memento",
+  "title": "文本编辑器：撤销用命令还是备忘录",
+  "statement": "编辑器的撤销要在命令（只存增量）和备忘录（存整份快照）之间选，文件可达 10 MB。",
+  "question": "主机制怎么选，哪块状态仍适合存快照？",
+  "point": "命令为主，小状态用快照",
+  "options": [
+   "命令为主，光标这类小而难反推的状态存快照",
+   "备忘录为主，只有文件特别大时才改用命令",
+   "命令为主，光标位置由逆操作自动推算回去"
+  ],
+  "correct": 0,
+  "why": "备忘录每次编辑存整篇；命令只存改动。光标只有两三个整数，撤销时无法从逆操作反推。",
+  "topic": "lld::problems-text-editor-command-vs-memento"
+ },
+ {
+  "source": "problems-text-editor-redo-cleared-on-new-edit",
+  "title": "文本编辑器：撤销后又输入",
+  "statement": "用户撤销了三次，然后敲了一个字。",
+  "question": "那三步重做该怎么处理，不处理会怎样？",
+  "point": "新编辑清空重做栈",
+  "options": [
+   "丢弃；保留会把旧编辑静悄悄写到错位置",
+   "保留；重做时会直接抛异常，提示用户历史已失效",
+   "丢弃；保留的后果只是重做按钮多亮几次而已",
+   "保留；重做栈与新编辑按时间顺序合并成一条"
+  ],
+  "correct": 0,
+  "why": "历史已分叉，要重做的未来不存在；保留的后果不是报错，而是内容被悄悄写错位置。",
+  "topic": "lld::problems-text-editor-redo-cleared-on-new-edit"
+ },
+ {
+  "source": "problems-text-editor-cursor-clears-selection",
+  "title": "文本编辑器：光标、选区与撤销",
+  "statement": "编辑器有选区时，输入会替换选中的文字。",
+  "question": "移动光标后选区怎么办，撤销要恢复哪些状态？",
+  "point": "清选区，恢复光标",
+  "options": [
+   "清掉选区；撤销要恢复光标，不恢复剪贴板",
+   "保留选区；撤销要恢复光标，也要恢复剪贴板",
+   "清掉选区；撤销只恢复正文，光标位置不用管",
+   "保留选区，等下一次输入时再判断它是否有效"
+  ],
+  "correct": 0,
+  "why": "选区不清，下次输入会替换远处文字；光标不恢复会逐次漂移；撤销撤的是文档，不是剪贴板。",
+  "topic": "lld::problems-text-editor-cursor-clears-selection"
+ },
+ {
+  "source": "problems-text-editor-coalescing-intent",
+  "title": "文本编辑器：连续击键合并成一个撤销单元",
+  "statement": "要把连续击键并成一个撤销单元。有人只看两次插入是不是首尾相接。",
+  "question": "这个判断为什么不够，合并该由谁决定？",
+  "point": "意图只有调用方知道",
+  "options": [
+   "相邻不等于同一意图；由调用方传 coalesce 开关",
+   "首尾相接还要看时间间隔；由历史栈按超时自行判断",
+   "相邻的插入本来就该合并；只需要再加一个长度上限"
+  ],
+  "correct": 0,
+  "why": "两次程序化插入也可能首尾相接，却是独立操作；让历史栈去猜只会猜错。",
+  "topic": "lld::problems-text-editor-coalescing-intent"
+ },
+ {
+  "source": "problems-text-editor-undo-unit-reverse-order",
+  "title": "文本编辑器：替换全部的撤销单元",
+  "statement": "文本里有多处匹配，「替换全部」要整批做成一个撤销单元。",
+  "question": "这一批编辑怎么存、怎么执行、怎么撤销？",
+  "point": "右起执行，逆序撤销",
+  "options": [
+   "一个 tuple 压栈，从右往左替换，逆序撤销",
+   "一个 tuple 压栈，从左往右替换，顺序撤销",
+   "每处匹配各压一栈，撤销时要连按很多次",
+   "一个 tuple 压栈，从右往左替换，顺序撤销"
+  ],
+  "correct": 0,
+  "why": "右起替换，每处起点仍按原文算；后执行的编辑改变了先执行者的下标，所以撤销要倒着来。",
+  "topic": "lld::problems-text-editor-undo-unit-reverse-order"
+ },
+ {
+  "source": "problems-text-editor-history-knows-no-document",
+  "title": "文本编辑器：撤销栈与文档的关系",
+  "statement": "编辑器有一个撤销栈 History 和一个 Document，撤销最需要密集测试。",
+  "question": "undo() 该直接改文档，还是怎样？",
+  "point": "History 不认识文档",
+  "options": [
+   "只返回应按序执行的逆编辑，由门面交文档应用",
+   "持有文档，直接调用文档的方法应用逆编辑",
+   "只返回撤销后的完整文本，由门面整体替换文档"
+  ],
+  "correct": 0,
+  "why": "History 不认识 Document，就能单独构造和断言，也能复用到绘图、表格等别的可撤销系统。",
+  "topic": "lld::problems-text-editor-history-knows-no-document"
+ },
+ {
+  "source": "problems-text-editor-random-model-test",
+  "title": "文本编辑器：撤销重做的测试方法",
+  "statement": "撤销重做的 bug 几乎都藏在手写不出的操作组合里，比如在刚撤销过的位置删除。",
+  "question": "用什么测试方法最能把它们逼出来？",
+  "point": "随机序列对照朴素模型",
+  "options": [
+   "固定种子的随机操作序列，每步对照朴素参照模型",
+   "为每对操作组合手写一条用例，把组合穷举完",
+   "不固定种子的随机测试，失败后靠日志去复现"
+  ],
+  "correct": 0,
+  "why": "朴素模型慢但显然正确，可检验聪明的实现；固定种子保证失败可复现。",
+  "topic": "lld::problems-text-editor-random-model-test"
+ },
+ {
+  "source": "problems-logger-two-level-thresholds",
+  "title": "日志框架：两层级别阈值",
+  "statement": "日志框架里 logger 有一个级别阈值，每个 handler 也有自己的阈值。",
+  "question": "为什么两层都要，各管什么？",
+  "point": "一层省开销，一层分流",
+  "options": [
+   "logger 层省开销，handler 层按目的地分流",
+   "logger 层按目的地分流，handler 层省开销",
+   "只留 handler 层就够，关掉的 debug 开销可忽略"
+  ],
+  "correct": 0,
+  "why": "logger 在造记录前判一次，关掉的调用只花一次比较；不同目的地不同门槛只能由 handler 自己说了算。",
+  "topic": "lld::problems-logger-two-level-thresholds"
+ },
+ {
+  "source": "problems-logger-chain-vs-handler-list",
+  "title": "日志框架：责任链还是 handler 列表",
+  "statement": "日志要同时送到控制台、文件和告警三个目的地。",
+  "question": "用责任链串起 handler，还是 logger 直接持有列表？",
+  "point": "广播用列表",
+  "options": [
+   "列表；链是接住就停，日志要的是广播",
+   "责任链；每个 handler 处理后继续往下传",
+   "责任链；按级别由第一个够格的 handler 接住"
+  ],
+  "correct": 0,
+  "why": "责任链的核心是处理者接下后就停；套用到广播就得删掉这条规则，剩下的只是带指针的列表。",
+  "topic": "lld::problems-logger-chain-vs-handler-list"
+ },
+ {
+  "source": "problems-logger-formatter-split-from-handler",
+  "title": "日志框架：handler 的 emit 收什么",
+  "statement": "日志框架里「写到哪」（handler）和「写成什么样」（formatter）可以合成一个类，也可以拆开；handler 要按级别分流，比如 ERROR 走 stderr。",
+  "question": "合成一个类有什么后果？拆开后 emit 该收什么？",
+  "point": "拆开用加法，emit 带记录",
+  "options": [
+   "类数相乘；emit 同时收字符串与原始记录",
+   "类数相乘；emit 只收格式化好的字符串",
+   "类数相加；emit 只收格式化好的字符串",
+   "类数相加；emit 只收原始记录，自己格式化"
+  ],
+  "correct": 0,
+  "why": "合并是格式数×目的地数个类；只给字符串就得去行里搜 [ERROR]，换 JSON 格式即失效。",
+  "topic": "lld::problems-logger-formatter-split-from-handler"
+ },
+ {
+  "source": "problems-logger-effective-level-and-notset",
+  "title": "日志框架：有效级别怎么算",
+  "statement": "绝大多数 logger 不单独配级别，沿祖先链继承；没设过的记作 None。",
+  "question": "有效级别怎么算？根 logger 有什么要求？",
+  "point": "取第一个显式级别，根要有值",
+  "options": [
+   "上溯取第一个显式设过的；根必须有具体级别",
+   "上溯取祖先链上最低的；根必须有具体级别",
+   "只看父 logger 的级别；根必须有具体级别",
+   "上溯取第一个显式设过的；根可以保持 None"
+  ],
+  "correct": 0,
+  "why": "取第一个显式值；根必须有具体级别（默认 WARNING），递归才有底，None 也才不会与 0 混淆。",
+  "topic": "lld::problems-logger-effective-level-and-notset"
+ },
+ {
+  "source": "problems-logger-propagation-ignores-ancestor-level",
+  "title": "日志框架：祖先级别会截断传播吗",
+  "statement": "app 的级别设为 CRITICAL，子 logger app.db 的级别允许 DEBUG；挂在 app 上的 handler 阈值是 DEBUG。",
+  "question": "app.db 的一条 DEBUG 记录能到达这个 handler 吗？",
+  "point": "级别只在源头判一次",
+  "options": [
+   "能：级别只在产生记录的 logger 上判一次",
+   "不能：传播时每个祖先 logger 都会再比一次级别",
+   "不能：子 logger 的级别不能低于父 logger"
+  ],
+  "correct": 0,
+  "why": "向上传播只看 handler 自己的阈值；要截断传播用 propagate = False，不是调高祖先级别。",
+  "topic": "lld::problems-logger-propagation-ignores-ancestor-level"
+ },
+ {
+  "source": "problems-logger-handlers-tuple-and-gil",
+  "title": "日志框架：热路径上的元组与 GIL",
+  "statement": "分发路径每秒跑很多次，handler 集合存成元组，增删时整体替换。",
+  "question": "为什么读者不用加锁？GIL 帮了多少？",
+  "point": "GIL 不保护读改写",
+  "options": [
+   "换元组是一次赋值；GIL 不保护读改写复合操作",
+   "GIL 让整个分发循环不被打断，列表也一样安全",
+   "元组遍历永远更快；GIL 保证 += 是原子的",
+   "list.append 是原子的，所以追加后检查长度也是"
+  ],
+  "correct": 0,
+  "why": "读者读到完整的旧或新元组；self._dropped += 1 是读、加、写三步，GIL 不保护。",
+  "topic": "lld::problems-logger-handlers-tuple-and-gil"
+ },
+ {
+  "source": "problems-logger-async-close-contract",
+  "title": "日志框架：异步 handler 的关闭",
+  "statement": "异步 handler 用有界队列加一个工作线程；队列满时 put 会阻塞，内层 handler 抛异常时工作线程要拿同一把锁记账。",
+  "question": "close() 该怎样收尾，才不丢最后几条也不死锁？",
+  "point": "拒收、等在途、哨兵、排空",
+  "options": [
+   "先拒收，等在途 put 完，再放哨兵、排空、join",
+   "持检查锁直接 put，再放哨兵、排空、join",
+   "先放哨兵、再拒收新记录，最后 join 线程",
+   "拒收后立即 join，队列里剩余的记录直接丢弃"
+  ],
+  "correct": 0,
+  "why": "持锁 put 遇满队列会和要同锁的工作线程互等；哨兵之后入队的记录没人消费。",
+  "topic": "lld::problems-logger-async-close-contract"
+ },
+ {
+  "source": "problems-logger-drop-must-be-counted",
+  "title": "日志框架：队列满时丢弃",
+  "statement": "异步 handler 用有界队列把写盘挪出业务线程，队列满了，选择丢弃以保护业务线程。",
+  "question": "丢弃时必须同时做什么？",
+  "point": "丢弃必须计数",
+  "options": [
+   "给丢弃计数，并暴露成可读属性",
+   "改成无界队列，保证一条不丢",
+   "丢弃时静默返回，避免日志干扰业务"
+  ],
+  "correct": 0,
+  "why": "没有计数的丢弃会让排查者以为那段时间什么也没发生；无界队列只是把丢日志换成吃光内存。",
+  "topic": "lld::problems-logger-drop-must-be-counted"
+ },
+ {
+  "source": "problems-logger-filter-is-a-plain-function",
+  "title": "日志框架：过滤器的类型",
+  "statement": "要支持丢掉 /healthz 访问日志这类规则，且加规则时不许改 logger 的代码。",
+  "question": "过滤器在 Python 里该怎么定义？",
+  "point": "单方法接口就是函数",
+  "options": [
+   "函数类型 Callable[[LogRecord], bool]",
+   "抽象基类 Filter(ABC)，每条规则写一个子类",
+   "给 handler 派生子类，各自重写 emit 来过滤"
+  ],
+  "correct": 0,
+  "why": "只有一个方法、没有共享实现的接口，在 Python 里就是函数；需要状态时闭包或 __call__ 照样满足。",
+  "topic": "lld::problems-logger-filter-is-a-plain-function"
+ },
+ {
+  "source": "problems-notification-service-reliability-belongs-to-dispatcher",
+  "title": "通知服务：可靠性逻辑写在哪",
+  "statement": "多渠道通知（email、SMS、push）要加重试、限流、去重和优先级。",
+  "question": "这些逻辑写在哪里？",
+  "point": "共享的归派发器",
+  "options": [
+   "写在派发器里；跨渠道的策略不属于任何渠道",
+   "给每个渠道各套一条装饰器栈，各自重试与限流",
+   "每个渠道自己实现这些逻辑，派发器只负责转发"
+  ],
+  "correct": 0,
+  "why": "装饰器栈要每个渠道各包一遍，漏包就悄悄没重试；用户总限额和优先级跨渠道，无处可站。",
+  "topic": "lld::problems-notification-service-reliability-belongs-to-dispatcher"
+ },
+ {
+  "source": "problems-notification-service-channel-is-not-an-enum",
+  "title": "通知服务：渠道该不该用 Enum",
+  "statement": "通知渠道有 email、SMS、push，最后一关要求加一个 webhook 渠道且不改已有代码。",
+  "question": "渠道该怎么表示？",
+  "point": "开放集合不用 Enum",
+  "options": [
+   "字符串加 dict 注册表，缺 provider 要可观测",
+   "Enum，加渠道时在枚举里新增一项即可",
+   "字符串加注册表，缺 provider 时静默跳过它"
+  ],
+  "correct": 0,
+  "why": "渠道集合是开放的，Enum 要改已有代码；代价是拼错只在运行时暴露，所以缺 provider 必须是可见状态。",
+  "topic": "lld::problems-notification-service-channel-is-not-an-enum"
+ },
+ {
+  "source": "problems-notification-service-policies-before-the-queue",
+  "title": "通知服务：判断放在入队前还是发送时",
+  "statement": "通知要过偏好、静默时段、频次上限、模板渲染几道判断，之后入队由后台发送。",
+  "question": "这些判断放在哪一步，内部顺序怎么排？",
+  "point": "入队前判完，先便宜后贵",
+  "options": [
+   "入队前判完，由便宜到贵，渲染放最后",
+   "发送时再判，入队环节只管排队不做判断",
+   "入队前判偏好，频次上限留到发送时再判",
+   "入队前判完，但先渲染模板再看偏好设置"
+  ],
+  "correct": 0,
+  "why": "重试不必再走限额，否则重试会被重复计入频次；便宜的先判，被抑制的通知不白渲染。",
+  "topic": "lld::problems-notification-service-policies-before-the-queue"
+ },
+ {
+  "source": "problems-notification-service-quiet-hours-and-urgent",
+  "title": "通知服务：静默时段与紧急通知",
+  "statement": "用户设了 22:00–07:00 免打扰，一次性验证码恰好在这个时段触发。",
+  "question": "这条验证码该怎么处理，规则写在哪？",
+  "point": "紧急通知穿透静默",
+  "options": [
+   "穿透静默；规则集中在一个判定函数里",
+   "一律挡下，延后到静默时段结束之后再发送",
+   "穿透静默时段，但由每个调用方各自来判断",
+   "挡下后重试三次，三次仍然失败就进入死信"
+  ],
+  "correct": 0,
+  "why": "验证码不会因免打扰而发不出去；规则散在调用方的 if 里，迟早有一个漏掉。",
+  "topic": "lld::problems-notification-service-quiet-hours-and-urgent"
+ },
+ {
+  "source": "problems-notification-service-priority-lanes-and-quota",
+  "title": "通知服务：优先级排队结构",
+  "statement": "要保证营销群发不会把验证码挤在后面，又不能让营销永远发不出去。",
+  "question": "排队结构该怎么定？",
+  "point": "分道队列加配额",
+  "options": [
+   "每优先级一条队列，连发 quota 条后让低优先级过一条",
+   "一个 heapq 存 (优先级, 序号, 信封)，永远先取最高",
+   "一条 FIFO 队列，验证码靠先入队来保证靠前",
+   "每个优先级一条队列，严格从高到低且不设配额"
+  ],
+  "correct": 0,
+  "why": "heapq 在高优先级持续涌入时会饿死低优先级；配额无穷大就退化成严格优先级，成为可配置的取舍。",
+  "topic": "lld::problems-notification-service-priority-lanes-and-quota"
+ },
+ {
+  "source": "problems-notification-service-transient-vs-permanent",
+  "title": "通知服务：瞬时失败与永久失败",
+  "statement": "渠道发送会失败，有的是超时和 502，有的是地址非法。",
+  "question": "为什么必须把失败分类，用什么承载区分？",
+  "point": "可重试与不可重试",
+  "options": [
+   "瞬时失败退避重试，永久失败直接进死信；用异常类型区分",
+   "都按指数退避来重试，次数用尽之后才进死信",
+   "都直接进死信，之后全靠人工去逐条重放",
+   "瞬时失败重试，永久失败也重试但间隔更长一些"
+  ],
+  "correct": 0,
+  "why": "永久失败重试一百次结果相同；把网络抖动一次就丢进死信又浪费。异常类型让派发器据此分流。",
+  "topic": "lld::problems-notification-service-transient-vs-permanent"
+ },
+ {
+  "source": "problems-notification-service-backoff-uses-a-delay-heap",
+  "title": "通知服务：重试退避的结构",
+  "statement": "瞬时失败后要退避重试，有人在工作线程里直接 time.sleep(delay)。",
+  "question": "正确的结构是什么，入堆元组必须加什么？",
+  "point": "延迟堆加递增序号",
+  "options": [
+   "按到期时间排的延迟堆；元组加递增序号",
+   "按到期时间排的延迟堆；元组加尝试次数",
+   "延迟堆；不用加字段，信封自己就可比较",
+   "睡眠放进独立线程；堆里再加线程 id"
+  ],
+  "correct": 0,
+  "why": "sleep 让线程什么都干不了，测试还得真睡；同一时刻到期的记录会去比较不可比较的信封而抛 TypeError。",
+  "topic": "lld::problems-notification-service-backoff-uses-a-delay-heap"
+ },
+ {
+  "source": "problems-notification-service-idempotency-key-and-scope",
+  "title": "通知服务：幂等键的来源与粒度",
+  "statement": "通知请求可能因调用方超时被重发；一次请求会扇出到邮件和短信两个渠道。",
+  "question": "幂等键由谁提供，作用在什么粒度？",
+  "point": "调用方给，按请求加渠道",
+  "options": [
+   "调用方给 notification_id，粒度是请求加渠道",
+   "服务端 uuid4 生成，粒度是请求加渠道",
+   "调用方给 notification_id，粒度是整个请求",
+   "服务端按内容哈希生成，粒度是整个请求"
+  ],
+  "correct": 0,
+  "why": "只有调用方知道两次调用是不是同一件事；请求级的键会让短信的重试撞上邮件留下的记录。",
+  "topic": "lld::problems-notification-service-idempotency-key-and-scope"
+ },
+ {
+  "source": "problems-notification-service-claim-is-check-then-act",
+  "title": "通知服务：去重表的竞态",
+  "statement": "去重表写成 if key not in seen: seen.add(key); send()，调用方超时重发时可能并发进来。",
+  "question": "多线程下会出什么事，该怎么改？",
+  "point": "检查与占坑要原子",
+  "options": [
+   "两线程同时通过检查而双发；检查与占坑放进同一把锁",
+   "两线程同时通过检查而双发；只给 send 加锁",
+   "字典并发写会损坏；换成并发安全的字典",
+   "GIL 保证检查和添加不被切开，写法没问题"
+  ],
+  "correct": 0,
+  "why": "字典单个操作原子，「查了再写」是两个操作；只锁 send 拦不住两线程已通过检查。",
+  "topic": "lld::problems-notification-service-claim-is-check-then-act"
+ },
+ {
+  "source": "problems-notification-service-never-call-provider-under-lock",
+  "title": "通知服务：锁与外部渠道调用",
+  "statement": "派发线程要调用外部渠道的 provider.send(envelope)，服务里还有限流器、去重表、队列等组件各有加锁方法。",
+  "question": "派发线程调用 provider.send，该怎么处理服务的锁？",
+  "point": "锁外调用外部代码",
+  "options": [
+   "锁内只取 provider、改计数，send 在锁外调",
+   "整个派发过程持着服务锁，保证渠道调用串行",
+   "持服务锁调用，但给 send 设调用超时防卡死",
+   "持服务锁调用，各组件的锁按固定顺序获取"
+  ],
+  "correct": 0,
+  "why": "外部代码可能很慢、抛异常或回调，持锁调用是死锁配方；超时和锁序都治不了回调。",
+  "topic": "lld::problems-notification-service-never-call-provider-under-lock"
+ },
+ {
+  "source": "problems-tic-tac-toe-turn-is-derived",
+  "title": "井字棋：现在轮到谁",
+  "statement": "井字棋要知道现在轮到谁，要支持悔棋，将来可能扩到三个玩家。",
+  "question": "回合该怎么存？",
+  "point": "能推出的值不再存",
+  "options": [
+   "不存，由走子历史长度对玩家数取模算出",
+   "存一个字段，每走一手就翻转一次",
+   "存一个字段，悔棋时再手工翻回去",
+   "存玩家下标，每手加一，满了归零"
+  ],
+  "correct": 0,
+  "why": "悔棋自动正确、人数不写死；任何存下来的回合都多一条要手工维持的不变式。",
+  "topic": "lld::problems-tic-tac-toe-turn-is-derived"
+ },
+ {
+  "source": "problems-tic-tac-toe-illegal-move-order",
+  "title": "井字棋：非法着法的处理",
+  "statement": "玩家把子落在已有子的格子上，系统报了错，但轮次已被切走，他白白损失一手。",
+  "question": "怎么从结构上杜绝，非法着法怎么报？",
+  "point": "校验通过才算一手",
+  "options": [
+   "校验通过、盘面改动后才算一手；抛有名字的异常",
+   "先切回合再校验，非法时切回来；返回 False",
+   "校验通过、盘面改动后才算一手；返回 False",
+   "先校验再切回合，非法时返回 None 让调用方重试"
+  ],
+  "correct": 0,
+  "why": "没有一手进历史，回合就没动过；裸布尔值会逼调用方重做校验才知道是哪种失败。",
+  "topic": "lld::problems-tic-tac-toe-illegal-move-order"
+ },
+ {
+  "source": "problems-tic-tac-toe-o1-only-when-k-equals-n",
+  "title": "井字棋：O(1) 判胜的前提",
+  "statement": "N×N 棋盘用每行、每列、两条对角线的计数器判胜负。",
+  "question": "O(1) 判定在什么前提下成立？改成连 K 子（K < N）呢？",
+  "point": "只在 K = N 时成立",
+  "options": [
+   "只在 K = N 成立；K < N 要从落点向四个方向扫",
+   "任何 K 都成立；每手最多改 4 个计数器",
+   "只在 K < N 成立；K = N 时线太少要扫描",
+   "只在 N 为奇数时成立，对角线才有中心格"
+  ],
+  "correct": 0,
+  "why": "K = N 时可能获胜的线固定 2N+2 条，一手最多落在 4 条上；K < N 时线段是 O(N²) 级。",
+  "topic": "lld::problems-tic-tac-toe-o1-only-when-k-equals-n"
+ },
+ {
+  "source": "problems-tic-tac-toe-counter-must-shrink",
+  "title": "井字棋：悔棋时的计数器",
+  "statement": "胜负判定用一个 dict 记录每条线上某个符号的个数，并要支持悔棋。",
+  "question": "撤销一手时，除了把计数减一，还必须做什么？",
+  "point": "减到 0 要删键",
+  "options": [
+   "减到 0 时把这个键删掉，字典才保持有界",
+   "把值为 0 的键留着，重做时省得重建",
+   "把计数换成 Counter，减到 0 会自动消失"
+  ],
+  "correct": 0,
+  "why": "归零就删键，字典大小才等于有子的线数；留着 0 会让它只增不减，不变式失效。",
+  "topic": "lld::problems-tic-tac-toe-counter-must-shrink"
+ }
+]

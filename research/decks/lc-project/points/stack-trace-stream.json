@@ -1,0 +1,637 @@
+[
+ {
+  "kp": "stack-trace-stream.read-story",
+  "title": "题目背景：流式调用栈处理器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-api-records",
+  "title": "README（一）：公开接口与 records.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-convert",
+  "title": "README（二）：转换与帧的身份",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-confirm",
+  "title": "README（三）：确认 N 次",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-stream-compress",
+  "title": "README（四）：惰性流与压缩",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-validate",
+  "title": "README（五）：先校验，再改状态",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-snapshot",
+  "title": "README（六）：快照与恢复",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-invalid-snapshot",
+  "title": "README（七）：非法快照",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-template",
+  "title": "service.py：起始代码",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-tests",
+  "title": "test_client.py：五条公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.read-reflection",
+  "title": "REFLECTION.essay：三个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-provided",
+  "title": "起始代码已经给了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-run",
+  "title": "怎么运行",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-time",
+  "title": "建议用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-return-types",
+  "title": "三个入口的返回",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-record-fields",
+  "title": "三个记录的字段",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-example-last-row",
+  "title": "README 示例的最后一行",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-test-pins",
+  "title": "三条测试各钉什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-no-assert-raises",
+  "title": "公开测试里的 ValueError",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-call-wrapper",
+  "title": "self.call 的作用",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-reflection-topics",
+  "title": "REFLECTION 三问",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-locked",
+  "title": "哪些文件带 locked",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recall-starter-red",
+  "title": "起始代码的测试结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-stack-trace-stream"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.identity-full-prefix",
+  "title": "栈帧由完整有序前缀识别，不是只看名字",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.recursive-frames",
+  "title": "递归的同名帧在不同深度是不同的帧",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.end-before-start-order",
+  "title": "一个采样内先结束后开始：旧后缀叶到根，新后缀根到叶",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.transition-table"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.empty-stack-closes",
+  "title": "空栈结束全部已开始的帧，叶到根",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.equal-stack-silent",
+  "title": "栈完全相同不产生事件（含两个空栈）",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.event-timestamp-and-name",
+  "title": "事件用当前采样的时间戳和原样的名字",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.no-end-at-exhaustion",
+  "title": "输入耗尽不补结束事件，不猜两个采样之间的调用",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "reading.predict-behaviour"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.confirmations-type",
+  "title": "confirmations 必须是精确类型 int 且为正，bool 也拒绝",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "python.data-model"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.nth-sample-no-backdate",
+  "title": "连续第 N 次才开始，用确认那个采样的时间戳，不回填",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.parent-keeps-streak",
+  "title": "保留的父帧在子帧变化时保留自己的连续次数",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.break-resets-streak",
+  "title": "中断一次就清零，分开的几段不累加",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.confirmed-ends-at-once",
+  "title": "已确认的帧在前缀消失的那个采样立刻结束",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.unconfirmed-no-end",
+  "title": "从未确认的帧没有 end 事件",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.converters-independent",
+  "title": "每个转换器的状态互相独立，不放在模块全局",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.confirmed-from-streak",
+  "title": "快照没有已开始标志：已确认 = 次数等于 N",
+  "kind": "rule",
+  "leaves": [
+   "fsm.persistence",
+   "data.invariants",
+   "fsm.flags-to-states"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.first-start-boundary",
+  "title": "保留的前缀里还没确认的层，这次可能刚满 N，要算进 start",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "fsm.guards-actions"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.state-fields",
+  "title": "状态只有上一个栈、每层连续次数和上一个时间戳",
+  "kind": "mechanism",
+  "leaves": [
+   "performance.data-structures",
+   "parsing-io.streams"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.lazy-before-iteration",
+  "title": "convert_samples 开始迭代之前不读任何采样",
+  "kind": "rule",
+  "leaves": [
+   "python.context-iterators",
+   "api.paging-iteration"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.one-sample-at-a-time",
+  "title": "当前采样的事件还没产完就不读下一个采样",
+  "kind": "rule",
+  "leaves": [
+   "python.context-iterators",
+   "bank.structures.iterators"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.no-history",
+  "title": "不保留全部历史：流过的采样不会被转换器持有",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.streams",
+   "debugging.memory"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.eager-confirmations-check",
+  "title": "convert_samples 在调用时就校验 confirmations，不读采样",
+  "kind": "decision",
+  "leaves": [
+   "api.paging-iteration",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.compress-first-different",
+  "title": "compress_samples 读到第一个不同的采样就产出前一段",
+  "kind": "rule",
+  "leaves": [
+   "python.context-iterators",
+   "bank.structures.iterators"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.compress-run-fields",
+  "title": "StackRun 的 start/end 是首尾采样的时间，count 是采样个数",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.compress-edges",
+  "title": "不相邻的相同栈是两段，空栈合法，空输入无输出，压缩不做确认过滤",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "bank.practical.log-processing"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.ts-exact-type",
+  "title": "时间戳必须是精确类型 int 或 float，bool 和其他类型拒绝",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.ts-finite-nonneg",
+  "title": "时间戳必须有限且非负，NaN 与无穷拒绝",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.ts-strictly-increasing",
+  "title": "时间戳在一条流内严格递增，重复与倒退都拒绝",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.ts-bigint-exact",
+  "title": "大整数按精确数值比较，不转成 float",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.ts-mixed-exact",
+  "title": "int 与 float 混合比较按精确数值，不互相转换",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.isfinite-float-only",
+  "title": "isfinite 只对 float 调用，大整数会溢出",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.stack-names",
+  "title": "栈必须是由非空字符串组成的 list 或 tuple，空白与 Unicode 名字合法",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.validate-order",
+  "title": "先校验并复制整个栈，再算事件，最后一次性写状态",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.failed-feed-keeps-ts",
+  "title": "失败的 feed 不消耗它的时间戳，也不影响连续次数",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.stack-copied",
+  "title": "校验时复制整个栈，调用方之后再改列表不影响状态",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.compress-validates",
+  "title": "compress_samples 读取时做同样的校验，已经产出的结果不撤回",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.snapshot-shape",
+  "title": "snapshot 恰好五个键，空流 last_ts 为 None，空栈采样后是它的时间戳",
+  "kind": "rule",
+  "leaves": [
+   "fsm.persistence",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.snapshot-pending-previous",
+  "title": "快照里的 previous 含未确认的帧",
+  "kind": "rule",
+  "leaves": [
+   "fsm.persistence",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.streak-cap",
+  "title": "streaks 封顶 N，已确认就是次数等于 N",
+  "kind": "number",
+  "leaves": [
+   "fsm.persistence",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.restore-no-events",
+  "title": "from_snapshot 不产生事件，续跑与不中断输出相同，时间戳须更大",
+  "kind": "rule",
+  "leaves": [
+   "fsm.persistence",
+   "fsm.testing"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.resume-keeps-streaks",
+  "title": "快照的 streaks 带着未确认帧的进度，恢复不能丢",
+  "kind": "pitfall",
+  "leaves": [
+   "fsm.persistence",
+   "fsm.testing"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.invalid-snapshot",
+  "title": "非法快照的结构规则：五键、version、等长、last_ts 与数组的搭配",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fsm.persistence"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.snapshot-streak-rule",
+  "title": "快照次数在 1..N，且父层不小于子层",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "fsm.persistence"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.snapshot-ownership",
+  "title": "快照与恢复出的状态不和调用方、也不和别的转换器共享列表",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.reflection-unrecoverable",
+  "title": "采样还原不了：比采样间隔短的调用、采样之间的起止时刻、相同栈之间的返回再调用",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "reading.predict-behaviour"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.reflection-window",
+  "title": "只看最后 N 个采样的处理器丢掉窗口之前的确认状态",
+  "kind": "number",
+  "leaves": [
+   "parsing-io.streams",
+   "fsm.persistence"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.out-of-order",
+  "title": "乱序采样在转换器前用有界重排缓冲和水位线处理",
+  "kind": "decision",
+  "leaves": [
+   "bank.practical.log-processing",
+   "performance.data-structures"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.test-name-set",
+  "title": "测试要用换根、递归、换序的输入，才挡得住只按名字比较的实现",
+  "kind": "test",
+  "leaves": [
+   "data.value-entity",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.test-resume-all-points",
+  "title": "用随机流和每个快照点证明续跑相同，而不是只测几个例子",
+  "kind": "test",
+  "leaves": [
+   "fsm.testing",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.test-history-oracle",
+  "title": "参照模型只看完整历史、直接照定义算，不带状态，用来对照增量实现",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.testable-design"
+  ]
+ },
+ {
+  "kp": "stack-trace-stream.agent-order",
+  "title": "给编程智能体的指令：先改写规则为断言，一次一个失败测试，自己定确认与快照的语义",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.specs"
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+{"kp": "api.graphql-n-plus-one", "verdict": "ok"}
+{"kp": "api.graphql-defense", "verdict": "ok"}
+{"kp": "api.grpc-ops", "verdict": "ok"}
+{"kp": "recon.diff-causes", "verdict": "ok"}
+{"kp": "recon.timing-tradeoff", "verdict": "ok"}
+{"kp": "recon.short-deposit-triage", "verdict": "ok", "more": "例：交易报告里有一行“拒付 −48.20”而我方没收到争议通知，补记拒付分录就对平了。", "note": "old more claimed chargebacks are missed 'when callbacks are lost' and 'only file reconciliation exposes them': an inference, off the triage point"}
+{"kp": "ai.prompt-versioning", "verdict": "ok"}
+{"kp": "ms.tcc", "verdict": "ok", "more": "Try 用条件更新（where 可用额 >= 30）防超扣，另建以事务号为唯一键的冻结记录，供幂等和对账。", "note": "old more (Confirm/Cancel retried, so idempotent) opens a second topic; replaced with the Try-side design from the source card"}
+{"kp": "kv.log-engine", "verdict": "ok"}
+{"kp": "kv.crash-recovery", "verdict": "ok"}
+{"kp": "kv.partition-routing", "verdict": "ok"}
+{"kp": "kv.raft-lease-read", "verdict": "ok"}
+{"kp": "kv.big-value-manifest", "verdict": "ok"}
+{"kp": "kv.node-count-qps", "verdict": "fix", "card": {"kp": "kv.node-count-qps", "fmt": "mc", "q": "N=3 的键值库：数据 3.6 TB，单盘 500 GB；峰值 55.6 万 QPS，单机 1 万次/秒。节点数按什么估？", "opts": ["按 QPS，写要打到 3 个副本", "按容量，装下 3.6 TB 即可", "按 QPS，一个请求只算一次"], "why": "每个写发给全部副本，节点级操作量被放大；容量只给出下限。", "more": "读只联系 R=2 个副本，读多时放大系数在 2 到 3 之间，所以按 3 倍估是偏保守的。", "based_on": ["hi-sdx-kv-qps-sizing"]}, "note": "old options were three arithmetic formulas; now they test which constraint binds and that replication multiplies the work (two real mistakes: capacity-bound, ignoring replication); more now the 2-3x read-heavy factor from the source"}
+{"kp": "nfeed.hybrid-fanout-threshold", "verdict": "ok"}
+{"kp": "nfeed.write-fanout-worker-batching", "verdict": "ok"}
+{"kp": "nfeed.inbox-ids-only-lazy-maintenance", "verdict": "ok"}
+{"kp": "nfeed.follow-graph-two-directions", "verdict": "ok"}
+{"kp": "nfeed.cursor-boundary-merge", "verdict": "ok"}
+{"kp": "contention.aba-version-choice", "verdict": "fix", "card": {"kp": "contention.aba-version-choice", "fmt": "mc", "q": "乐观并发更新餐厅平均分，同一秒内可能有多次写。版本值用什么？", "opts": ["专用计数列，每次写加一", "点评数 review_count", "最后修改时间（秒）"], "why": "删一条再来一条，点评数回到原值（ABA）；同秒多次写，秒级时间会撞值。", "more": "无法加列时，把读到的所有字段放进 WHERE，或用数据库内置行版本，如 Postgres 的 xmin。", "based_on": ["hi-c-sd-dealing-with-contention-n09-occ-version-choice", "hi-c-sd-dealing-with-contention-x07-aba-version"]}, "note": "stem named the ABA mechanism, which gave away the review_count option; moved it to why so the card tests ABA; seconds-timestamp stays ruled out by the stated same-second writes"}

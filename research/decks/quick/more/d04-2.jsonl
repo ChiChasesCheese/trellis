@@ -1,0 +1,20 @@
+{"kp": "obs.exemplars", "more": "示例点每个桶只留少量代表样本，不能按用户或订单检索；要查某个具体请求，仍得去追踪系统按条件搜。"}
+{"kp": "cap.conflict-resolution", "more": "墓碑不能永久保留，清理前要等所有副本都已看到删除，否则被删的商品会再次复活。"}
+{"kp": "leet.sandbox-hardening", "more": "最外层隔离换内核隔离要付少量启动开销，而且不替代前几项：资源上限与超时照样要设。"}
+{"kp": "leet.code-exec-options", "more": "复用容器要保证每次环境干净：用预热池轮换，跑完即销毁，别让上一份代码的文件留给下一份。"}
+{"kp": "leet.test-harness", "more": "此法的维护成本：链表、图等每种结构都要先约定序列化格式，并在每种语言的 harness 里各实现一遍。"}
+{"kp": "leet.rank-key", "more": "放进 Redis 有序集合时压成一个分数：解题数×10000−最后解出秒数（例：90 分钟赛制，5400 秒远小于 10000）。"}
+{"kp": "book.vendor-adapter-three-tiers", "more": "适配层按书商独立部署，新书商先过契约测试和沙箱，一家出问题不波及别家。"}
+{"kp": "book.external-stock-no-promise", "more": "别为省时间同时向前两名并发下单：两家都成交就重复购买，通常不值得。"}
+{"kp": "book.who-collects-payment", "more": "对照：书商自己收款时，平台只传支付令牌，没有资金风险，只对订单状态负责。"}
+{"kp": "cap.consistency-spectrum", "more": "需求若只是用户改完资料能立刻看到自己的改动，读己之写就够，不必付强一致的性能代价。"}
+{"kp": "api.rbac-ratelimit", "more": "响应里通常带 Retry-After，告诉客户端多久后再试，免得被限流的客户端立刻重试把压力顶回来。"}
+{"kp": "shard.cross-shard-query", "more": "局部各取 K 个再合并之所以精确，前提是每个帖子只在一个分片上、点赞数不跨分片拆分。"}
+{"kp": "idx.compaction", "more": "调高压实速度也不行：它和线上读写抢同一份 CPU 与磁盘，延迟更差；Discord 的 Cassandra 就陷入这种循环。"}
+{"kp": "bd.bloom-sizing", "more": "哈希函数个数 k 约为每元素比特数×ln2：1% 时约 7 个，0.1%（约 14.4 比特）时约 10 个。"}
+{"kp": "paycor.atomic-boundary", "more": "向外部渠道扣款不在本地事务内、无法回滚，只能靠补偿（退款）加重试与对账。"}
+{"kp": "prox.candidate-filter", "more": "例：5 位 geohash（格约 4.9 km 见方）取 9 格查 2 km 半径，候选区约 216 km²，是圆的约 17 倍。"}
+{"kp": "net.latency-physics", "more": "这只是下限，没算处理时间；对比附近服务器不到 1 ms，跨洋请求常在 80 ms 以上。"}
+{"kp": "ch.rebalance-strategies", "more": "反过来，规模可预估又求简单时，总数固定最省事：整分区换节点，键到分区的映射永不变，如 Kafka 分区。"}
+{"kp": "num.app-server-numbers", "more": "CPU 不是唯一信号：响应延迟超过 SLA、内存持续 70–80%、网络带宽逼近实例上限，同样该扩。"}
+{"kp": "prox.geohash-precision", "more": "例：北纬 60 度时 5 字符格子宽只剩约 2.45 km，覆盖 2 km 但余量薄；更高纬度要换更短前缀。"}

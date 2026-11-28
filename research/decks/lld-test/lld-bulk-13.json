@@ -1,0 +1,943 @@
+[
+ {
+  "source": "hi-c-lld-oop-concepts-n04-inheritance",
+  "title": "共享实现的继承带来什么风险",
+  "statement": "团队靠继承共享了一批实现，父类每次改动，几个子类就跟着出错。",
+  "question": "要降低这种连带破坏，更安全的默认做法是什么？",
+  "point": "继承换组合加接口",
+  "options": [
+   "接口定义行为，各类独立实现，用持有对象来组合",
+   "把共用代码继续上移到更高一层的父类里统一维护",
+   "用多重继承把共用部分拆给几个不同的父类来管"
+  ],
+  "correct": 0,
+  "why": "子类依赖父类实现是紧耦合（脆弱基类）；接口加组合仍有多态，却不必把类塞进父子关系。",
+  "topic": "lld::hi-c-lld-oop-concepts-n04-inheritance"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-n05-inherit-works",
+  "title": "银行账户：继承站得住脚吗",
+  "statement": "SavingsAccount 和 CheckingAccount 的余额、存取款、交易历史逻辑完全一样，各自只多一个字段。",
+  "question": "这里用继承共享逻辑合理吗？依据是什么？",
+  "point": "稳定共享且只扩展",
+  "options": [
+   "合理：实现稳定且都需要，子类只扩展不覆盖",
+   "不合理：账户类型会增加，应各自实现再组合",
+   "合理：两个类的字段名相同，继承能省掉重复",
+   "不合理：储蓄账户的取款规则应由子类重写"
+  ],
+  "correct": 0,
+  "why": "共享的实现稳定有意义，子类没有改变父类行为；一旦要靠重写换行为，才该离开继承。",
+  "topic": "lld::hi-c-lld-oop-concepts-n05-inherit-works"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-n06-inherit-breaks",
+  "title": "子类重写出完全不同的实现",
+  "statement": "ElectricCar 继承 Car，重写 start_engine 给出完全不同的实现，因为电动车没有发动机。",
+  "question": "这个现象在设计上是什么信号？",
+  "point": "继承不表达行为变化",
+  "options": [
+   "在用继承表达行为变化，该把行为抽出来再组合",
+   "父类方法写得过长，应拆成更小的方法后再继承",
+   "方法应在父类里改成抽象方法，让各子类各自去实现",
+   "继承层次太浅，应再加一层中间类让两边过渡"
+  ],
+  "correct": 0,
+  "why": "继承适合共享实现，不适合表达行为差异；抽成接口后组合，新增行为只加一个类。",
+  "topic": "lld::hi-c-lld-oop-concepts-n06-inherit-breaks"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-n07-oop-wrap",
+  "title": "面试里不点名的四个概念",
+  "question": "面试中不必点名四个概念时，设计里应体现哪四个动作？",
+  "point": "概念落到设计动作",
+  "options": [
+   "字段私有、接口表达变化、对象自处理、默认组合",
+   "字段公开、接口表达变化、按类型 switch、默认继承",
+   "字段私有、接口表达变化、按类型 switch、默认继承",
+   "字段私有、具体类表达变化、对象自处理、默认继承"
+  ],
+  "correct": 0,
+  "why": "私有加方法才有地方执行规则；多态是不写类型分支；继承只在稳定共享实现时才用。",
+  "topic": "lld::hi-c-lld-oop-concepts-n07-oop-wrap"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-x02-choose-compose",
+  "title": "三种通知渠道的失败重试",
+  "statement": "邮件、短信、推送都要失败重试三次，之后还想给个别渠道叠加限流、日志。",
+  "question": "重试逻辑放在哪里？",
+  "point": "重试做成包装组件",
+  "options": [
+   "RetryingChannel 包住渠道，可叠加其他包装",
+   "写在 Notifier 基类里，各渠道子类只实现发送一步",
+   "写在 Notifier 基类里，限流和日志再各派生子类"
+  ],
+  "correct": 0,
+  "why": "重试是正交的横切行为；放基类则每个渠道绑在固定流程上，基类一改全受影响。",
+  "topic": "lld::hi-c-lld-oop-concepts-x02-choose-compose"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-x04-abstraction-level",
+  "title": "两个接口哪个抽象得好",
+  "statement": "两个接口：Handler.handle(request) 和 PaymentMethod.process(amount)。",
+  "question": "哪个抽象得好？判断依据是什么？",
+  "point": "操作名要有含义",
+  "options": [
+   "PaymentMethod：操作含义明确，调用方不管实现",
+   "Handler：足够通用，什么请求都能塞进去处理",
+   "两个都好：只要定义了接口就算隐藏了实现",
+   "PaymentMethod：应再加 set_api_key 配置方法"
+  ],
+  "correct": 0,
+  "why": "空泛的 handle 让实现者各行其是；接口里泄露 set_api_key 这类实现细节是反向的坏信号。",
+  "topic": "lld::hi-c-lld-oop-concepts-x04-abstraction-level"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-x05-fragile-base",
+  "title": "重写了两个方法后的计数",
+  "statement": "Base.add_all 循环调用 self.add。Counting 重写 add（n 加 1）和 add_all（n 加 len，再调 super）。",
+  "question": "Counting().add_all([1, 2, 3]) 之后 n 是多少，为什么？",
+  "point": "依赖父类实现细节",
+  "options": [
+   "6：父类 add_all 内部又调用了被重写的 add",
+   "3：重写的 add_all 已加过长度，父类不再计数",
+   "3：父类里的 self.add 绑定的是 Base.add"
+  ],
+  "correct": 0,
+  "why": "self.add 会分派到子类的 add，每个元素再数一次，3 加 3 得 6；子类依赖了父类的内部实现。",
+  "topic": "lld::hi-c-lld-oop-concepts-x05-fragile-base"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-x06-hybrid-car",
+  "title": "已有 ElectricCar 后再加混合动力",
+  "statement": "已有 Car 与 ElectricCar(Car)，现在要加混合动力车。",
+  "question": "怎样建模，才能让 Car 的代码保持不变？",
+  "point": "动力系统做成组件",
+  "options": [
+   "Car 持有 Drivetrain，混合动力加新类",
+   "HybridCar 同时继承 Car 与 ElectricCar",
+   "HybridCar 继承 ElectricCar 并重写启动",
+   "Car 加 mode 字段，启动里按模式分支判断"
+  ],
+  "correct": 0,
+  "why": "继承要么多重继承引入菱形，要么重写启动；组合只新增一个类，启动顺序放在 HybridDrivetrain。",
+  "topic": "lld::hi-c-lld-oop-concepts-x06-hybrid-car"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-x07-requirement-to-concept",
+  "title": "三句需求各暗示什么概念",
+  "statement": "需求：(1)支持多种支付方式 (2)余额不能为负 (3)不同车型占不同尺寸车位。",
+  "question": "三句话依次暗示哪个概念？",
+  "point": "先问变化的是什么",
+  "options": [
+   "(1)抽象加多态 (2)封装 (3)多态",
+   "(1)继承 (2)封装 (3)多态",
+   "(1)抽象加多态 (2)抽象 (3)继承",
+   "(1)多态 (2)封装 (3)继承"
+  ],
+  "correct": 0,
+  "why": "支付方式是变化点，要接口；规则要有地方执行，靠私有加 withdraw；车型自己说出尺寸，不写类型判断。",
+  "topic": "lld::hi-c-lld-oop-concepts-x07-requirement-to-concept"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-b01-py-encapsulation",
+  "title": "返回内部集合：复制还是视图",
+  "statement": "Lot 要返回内部的车位列表（很小，调用方要稳定快照）和价格表（很大，调用方只读，接受随内部变化）。",
+  "question": "两个返回值各用什么方式？",
+  "point": "小集合复制大集合视图",
+  "options": [
+   "车位复制成 tuple，价格表用只读视图",
+   "两个都用只读视图，避免复制带来的开销",
+   "车位用只读视图，价格表整份复制一遍",
+   "两个都直接返回，靠下划线前缀约定不去改"
+  ],
+  "correct": 0,
+  "why": "复制是 O(n) 但与内部脱钩，视图 O(1) 却随内部变化；单下划线只是约定，不会阻止修改。",
+  "topic": "lld::hi-c-lld-oop-concepts-b01-py-encapsulation"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-b02-py-mro",
+  "title": "多重继承里 super() 调的是谁",
+  "statement": "A.hello 返回 'A'；Loud：super().hello().upper()+'!'；Polite：'please '+super().hello()；Both(Loud, Polite)",
+  "question": "Both().hello() 的结果是什么？",
+  "point": "super 按 MRO 找下一个",
+  "options": [
+   "PLEASE A!",
+   "A!",
+   "please A!"
+  ],
+  "correct": 0,
+  "why": "MRO 是 Both、Loud、Polite、A：Loud 的 super() 指向 Polite，所以先加 please 再整体转大写。",
+  "topic": "lld::hi-c-lld-oop-concepts-b02-py-mro"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-b03-py-dispatch",
+  "title": "类型稳定但操作不断增加",
+  "statement": "一个编译器的节点类型固定，但遍历、检查、打印等操作会不断新增。",
+  "question": "用哪种组织方式，新增操作的改动最小？",
+  "point": "稳定类型选分派",
+  "options": [
+   "singledispatch 分派函数，新增操作加个函数",
+   "每个节点类里各加一个方法，新增操作要改遍所有类",
+   "类里用 isinstance 链判断，操作写在一个方法中"
+  ],
+  "correct": 0,
+  "why": "分派函数新增操作只加函数，代价是新增类型要补注册；类型常增长时才反过来用类内方法。",
+  "topic": "lld::hi-c-lld-oop-concepts-b03-py-dispatch"
+ },
+ {
+  "source": "hi-c-lld-patterns-n03-factory",
+  "title": "支持不同通知类型",
+  "statement": "需求写着“支持不同通知类型”，要把创建逻辑集中起来；面试时间有限，只写最小可用的版本。",
+  "question": "应该写哪种 Factory？",
+  "point": "写简单工厂",
+  "options": [
+   "简单工厂：create(type) 集中创建",
+   "工厂方法：由子类重写创建方法，各管一种对象",
+   "抽象工厂：创建一整族相关的对象，彼此配套"
+  ],
+  "correct": 0,
+  "why": "简单工厂已满足需求；工厂方法和抽象工厂更复杂，面试几乎不会被要求。",
+  "topic": "lld::hi-c-lld-patterns-n03-factory"
+ },
+ {
+  "source": "hi-c-lld-patterns-n04-builder",
+  "title": "三个必填字段的对象",
+  "statement": "一个领域对象只有三个必填字段，没有可选配置，题目也没描述复杂对象。",
+  "question": "要不要为它写 Builder？",
+  "point": "多数题不用 Builder",
+  "options": [
+   "不用，普通构造函数就够",
+   "要，链式设置加 build() 更规范",
+   "要，Builder 是创建型模式的标配"
+  ],
+  "correct": 0,
+  "why": "Builder 用来避免十个参数一半为空；多数对象只有二到四个必填字段，普通构造函数更直接。",
+  "topic": "lld::hi-c-lld-patterns-n04-builder"
+ },
+ {
+  "source": "hi-c-lld-patterns-n05-singleton",
+  "title": "这里要用单例吗",
+  "statement": "需求没有要求整个系统只能有一个实例，面试官问“这里要用单例吗”。",
+  "question": "默认怎么答，理由是什么？",
+  "point": "默认不用单例",
+  "options": [
+   "不用：单例藏依赖、难换成假对象，传参更清楚",
+   "用：共享资源就该全系统只有一个，还更省内存",
+   "用：单例让调用方的依赖一目了然，更好测试"
+  ],
+  "correct": 0,
+  "why": "单例把依赖藏在全局里，测试难替换；通过构造函数传入则依赖明确，Python 里模块级实例即够。",
+  "topic": "lld::hi-c-lld-patterns-n05-singleton"
+ },
+ {
+  "source": "hi-c-lld-patterns-n06-decorator",
+  "title": "写入前可选压缩、加密、日志",
+  "statement": "写入文件前，压缩、加密、日志要按运行时配置任意组合，顺序也可能不同。",
+  "question": "选哪种结构来叠加这些行为？",
+  "point": "运行时叠加用装饰器",
+  "options": [
+   "Decorator：同一接口，层层包住另一个对象",
+   "Strategy：三个可替换的行为对象，选一个",
+   "Facade：一个协调类把三个步骤藏在入口后",
+   "为每种组合各写一个子类，共 7 个类"
+  ],
+  "correct": 0,
+  "why": "装饰器可任意堆叠，不必为每种组合建类；子类只适合设计期固定的稳定变体。",
+  "topic": "lld::hi-c-lld-patterns-n06-decorator"
+ },
+ {
+  "source": "hi-c-lld-patterns-n07-facade",
+  "title": "从零设计的协调类",
+  "statement": "井字棋里 Game 协调棋盘、玩家和状态，对外只暴露 make_move。",
+  "question": "还需要再写一个 Facade 类包住 Game 吗？",
+  "point": "协调类就是门面",
+  "options": [
+   "不需要，这个协调类本身就是 Facade",
+   "需要，另写 GameFacade 隐藏 Game 的内部",
+   "需要，不写 Facade 就不算用了模式"
+  ],
+  "correct": 0,
+  "why": "从零设计干净的协调类时结构恰好就是门面；名字只在包装难用的已有子系统时才真正有用。",
+  "topic": "lld::hi-c-lld-patterns-n07-facade"
+ },
+ {
+  "source": "hi-c-lld-patterns-n08-strategy",
+  "title": "结账里的支付方式分支",
+  "statement": "结账函数里有一串 if/elif 判断支付方式，每新增一种方式就要再加一支。",
+  "question": "怎么重构才符合 Strategy？",
+  "point": "持有策略并委托",
+  "options": [
+   "购物车持有 PaymentStrategy，结账时委托",
+   "写工厂 create(type)，使用处仍按类型分支",
+   "给 ShoppingCart 为每种支付方式派生子类",
+   "把分支挪进一个 pay(type) 工具函数里"
+  ],
+  "correct": 0,
+  "why": "换策略就是换对象，多态取代分支；只写工厂或搬走分支，使用处的条件判断仍然在。",
+  "topic": "lld::hi-c-lld-patterns-n08-strategy"
+ },
+ {
+  "source": "hi-c-lld-patterns-n09-observer",
+  "title": "下单后多个系统要知道",
+  "statement": "用户下单后，库存、通知、分析系统都要知道，以后还会加新的订阅方。",
+  "question": "怎样设计，加新订阅方时不用改订单对象？",
+  "point": "订阅者列表加 notify",
+  "options": [
+   "订单维护订阅列表，变化时遍历调用 update",
+   "下单方法里依次直接调用库存、通知、分析",
+   "订阅方继承订单类，各自重写下单这个方法",
+   "订单按订阅方类型 switch，决定调用谁"
+  ],
+  "correct": 0,
+  "why": "被观察者不必知道谁在听、有多少个；直接调用或按类型分支都要在新增时改订单对象。",
+  "topic": "lld::hi-c-lld-patterns-n09-observer"
+ },
+ {
+  "source": "hi-c-lld-patterns-n10-state-machine",
+  "title": "自动售货机的状态类结构",
+  "statement": "自动售货机的行为随当前状态变化，转换规则复杂，用状态模式实现。",
+  "question": "类应该怎么划分？",
+  "point": "每状态一类自转换",
+  "options": [
+   "每状态一类，全动作都实现，自己指定下一态",
+   "每状态一类，只实现合法动作，外部控制器切换",
+   "一个类加状态字段，每个动作里 switch 状态"
+  ],
+  "correct": 0,
+  "why": "不合法的动作由状态自己提示，转换由状态指定，就不用到处检查当前状态。",
+  "topic": "lld::hi-c-lld-patterns-n10-state-machine"
+ },
+ {
+  "source": "hi-c-lld-patterns-n11-wrap-up",
+  "title": "一个设计里用几个模式",
+  "question": "面试级的设计里用几个模式合适？超出说明什么？",
+  "point": "0 到 2 个模式",
+  "options": [
+   "0 到 2 个；超过 2 个多半是硬套",
+   "至少 3 个，创建、结构、行为各取一个",
+   "越多越体现功底，堆到五个最好",
+   "1 个，且必须是 Singleton 或 Factory"
+  ],
+  "correct": 0,
+  "why": "先把问题解干净，再在合适时顺势起名；堆三个以上多半是过度设计。",
+  "topic": "lld::hi-c-lld-patterns-n11-wrap-up"
+ },
+ {
+  "source": "hi-c-lld-patterns-x01-phrase-to-pattern",
+  "title": "五句需求对应哪个模式",
+  "statement": "需求：(1)不同通知类型 (2)价格变动通知多个窗口 (3)订单有多个状态 (4)日志加密压缩任意组合 (5)不同折扣规则。",
+  "question": "五句话依次对应哪个模式？",
+  "point": "先说变化的是什么",
+  "options": [
+   "工厂或策略/观察者/状态机/装饰器/策略",
+   "工厂或策略/观察者/策略/装饰器/状态机",
+   "工厂或策略/装饰器/状态机/观察者/策略",
+   "工厂或策略/观察者/状态机/装饰器/工厂"
+  ],
+  "correct": 0,
+  "why": "变化的是创建的类、行为、状态或叠加的功能：状态用状态机，叠加用装饰器，折扣规则是行为。",
+  "topic": "lld::hi-c-lld-patterns-x01-phrase-to-pattern"
+ },
+ {
+  "source": "hi-c-lld-patterns-x02-factory-vs-strategy",
+  "title": "信用卡与 PayPal，之后加加密货币",
+  "statement": "用户可以选信用卡或 PayPal 付款，之后可能加加密货币。",
+  "question": "工厂和策略分别出现在哪个环节？",
+  "point": "工厂造策略负责做法",
+  "options": [
+   "策略决定用哪种做法，工厂决定造哪个对象",
+   "工厂决定用哪种做法，策略决定造哪个对象",
+   "两者是同一回事，写一个就够",
+   "只写工厂，使用处仍按类型 if/else"
+  ],
+  "correct": 0,
+  "why": "策略是 pay 的多种实现，由购物车委托；工厂按用户选择造策略对象。只写工厂分支仍在。",
+  "topic": "lld::hi-c-lld-patterns-x02-factory-vs-strategy"
+ },
+ {
+  "source": "hi-c-lld-patterns-x03-decorator-count",
+  "title": "三种可选增强的组合数量",
+  "statement": "通知有日志、加密、压缩三种可选增强，可任意组合开关。",
+  "question": "子类要覆盖全部组合需几个，Decorator 共需几个类？",
+  "point": "组合爆炸对比线性",
+  "options": [
+   "7 个子类；Decorator 共 4 个类",
+   "3 个子类；Decorator 共 4 个类",
+   "6 个子类；Decorator 共 4 个类",
+   "7 个子类；Decorator 共 7 个类"
+  ],
+  "correct": 0,
+  "why": "2³=8 种开关，去掉全关的基础款是 7 个，再加一个功能翻倍；Decorator 是 3 个装饰器加 1 个基础类。",
+  "topic": "lld::hi-c-lld-patterns-x03-decorator-count"
+ },
+ {
+  "source": "hi-c-lld-patterns-x05-observer-failure",
+  "title": "通知时观察者出问题",
+  "statement": "Stock.notify 遍历观察者列表调用 update。(a)第二个观察者抛异常；(b)某观察者在回调里 detach(self)。",
+  "question": "分别会发生什么？",
+  "point": "异常中断与边遍历边删",
+  "options": [
+   "(a)后面的收不到 (b)跳过下一个观察者",
+   "(a)后面的照常收到 (b)跳过下一个观察者",
+   "(a)后面的收不到 (b)重复通知下一个观察者"
+  ],
+  "correct": 0,
+  "why": "异常直接传出，后面的没被调用；边遍历边删列表，后一个元素前移而被跳过。修法是遍历副本并逐个捕获。",
+  "topic": "lld::hi-c-lld-patterns-x05-observer-failure"
+ },
+ {
+  "source": "hi-c-lld-patterns-x06-singleton-answer",
+  "title": "日志器要不要做成单例",
+  "statement": "面试官问：“日志器要不要做成单例？”",
+  "question": "哪种回答最稳妥？",
+  "point": "日志器传入不强制",
+  "options": [
+   "不强制，构造函数传入；必须全局就用模块级实例",
+   "必须单例，并且要完整写出双重检查加锁版本",
+   "要单例，日志状态本来就该在各测试间共享使用",
+   "不强制，各个类自己创建一个 Logger"
+  ],
+  "correct": 0,
+  "why": "单例隐藏依赖，测试换不成假日志器，状态在测试间泄漏；只有需求明确要唯一资源时才做单例。",
+  "topic": "lld::hi-c-lld-patterns-x06-singleton-answer"
+ },
+ {
+  "source": "hi-c-lld-patterns-x07-facade-name",
+  "title": "被问到这是什么模式",
+  "statement": "你的 Game 类协调 Board、Player 和状态，对外只暴露 make_move、get_state。面试官问“这是什么模式”。",
+  "question": "怎么答比较合适？",
+  "point": "是门面但不必宣布",
+  "options": [
+   "这是门面，对外只露两个方法，回合规则集中在这里",
+   "先宣布用了 Facade，再另造一层门面类",
+   "是门面，并把 Board 自己的数据规则也收进来",
+   "只是普通的类，不属于任何模式"
+  ],
+  "correct": 0,
+  "why": "门面只协调，Board 的数据规则仍归 Board；不要为了名字去构造没必要的门面。",
+  "topic": "lld::hi-c-lld-patterns-x07-facade-name"
+ },
+ {
+  "source": "hi-c-lld-patterns-x08-over-patterned",
+  "title": "停车场里五个模式怎么删",
+  "statement": "停车场设计里你用了 Singleton、Factory、Builder、Observer、Strategy，面试官让你只留真正需要的。",
+  "question": "怎么删？",
+  "point": "答不出问题就删",
+  "options": [
+   "逐个问解决什么问题，答不出就删，最后留 0 到 2 个",
+   "保留创建型，删掉 Observer 和 Strategy",
+   "只留名气最大的 Singleton 和 Factory",
+   "五个全留，每个都讲清实现细节"
+  ],
+  "correct": 0,
+  "why": "留下的每个要对应一条需求，如计费规则可切换留 Strategy；Singleton 和 Builder 在这里都可删。",
+  "topic": "lld::hi-c-lld-patterns-x08-over-patterned"
+ },
+ {
+  "source": "hi-c-lld-patterns-x09-strategy-vs-state",
+  "title": "类图几乎相同的两个模式",
+  "question": "Strategy 和 State 的类图几乎一样，核心区别在哪？",
+  "point": "谁来切换行为",
+  "options": [
+   "策略由外部选择，状态由对象在转换时自己切换",
+   "策略在编译期选定，状态在运行时才切换",
+   "策略覆盖一组动作，状态通常只有一个操作而已",
+   "策略之间互相指定下一个，状态之间互不相关"
+  ],
+  "correct": 0,
+  "why": "策略一般只有一个操作且彼此无关；状态覆盖一组动作，彼此知道并指定下一个状态。",
+  "topic": "lld::hi-c-lld-patterns-x09-strategy-vs-state"
+ },
+ {
+  "source": "hi-c-lld-patterns-b01-observer-weak",
+  "title": "长期运行的 Observer 泄漏与故障",
+  "statement": "Stock 长期运行，订阅者会不断增减，个别回调还会抛异常。",
+  "question": "哪组做法能同时防住泄漏和故障？",
+  "point": "弱引用快照隔离",
+  "options": [
+   "弱引用存订阅者，遍历快照，逐个捕获异常",
+   "强引用存订阅者，遍历快照，逐个捕获异常",
+   "弱引用存订阅者，直接遍历原集合，逐个捕获",
+   "弱引用存订阅者，遍历快照，异常往外抛"
+  ],
+  "correct": 0,
+  "why": "强引用会让用完的订阅者不被回收；不遍历快照，通知时退订会出错；异常外抛则后面的收不到。",
+  "topic": "lld::hi-c-lld-patterns-b01-observer-weak"
+ },
+ {
+  "source": "hi-c-lld-patterns-b02-py-decorator",
+  "title": "两个 @ 装饰器叠在一起",
+  "statement": "greet 上面写 @log，下面紧挨着 @upper；upper 和 log 都包住 greet 原函数的调用。",
+  "question": "这相当于什么？调用 greet 时谁先执行？",
+  "point": "装饰器由内向外包",
+  "options": [
+   "log(upper(greet))，最上面的 log 先执行",
+   "upper(log(greet))，最下面的 upper 先执行",
+   "log(upper(greet))，最下面的 upper 先执行",
+   "upper(log(greet))，最上面的 log 先执行"
+  ],
+  "correct": 0,
+  "why": "离函数最近的先包，等价 log(upper(greet))；调用时外层 log 先执行，再进入 upper。",
+  "topic": "lld::hi-c-lld-patterns-b02-py-decorator"
+ },
+ {
+  "source": "hi-c-lld-patterns-b03-py-creational",
+  "title": "用 __new__ 实现的单例",
+  "question": "第二次 Conn() 之后，a.queries 是什么？",
+  "point": "单例会重跑 __init__",
+  "options": [
+   "空列表：同一对象，但 __init__ 又执行了一遍",
+   "[\"q\"]：__init__ 只在首次创建时执行",
+   "[\"q\"]：第二次 Conn() 得到的是另一个对象",
+   "[\"q\"]：单线程不会丢，只有并发时才会丢"
+  ],
+  "correct": 0,
+  "why": "每次调用 Conn() 都会执行 __init__，状态被清空；更好用模块级实例或注入。",
+  "statement": "Conn 用 __new__ 缓存唯一实例，__init__ 里写 self.queries = []。a = Conn() 后追加 \"q\"，再调用一次 Conn()。",
+  "topic": "lld::hi-c-lld-patterns-b03-py-creational"
+ },
+ {
+  "source": "hi-x-strategy-pattern-1-mechanism",
+  "title": "淘汰策略接入键值存储",
+  "statement": "键值存储持有数据，要接入可替换的淘汰策略，由外层把具体策略注入进来。",
+  "question": "策略对象应该持有什么？",
+  "point": "策略不拥有数据",
+  "options": [
+   "只维护“谁该先走”的元数据，数据由存储持有",
+   "持有一份数据副本，自己直接删除被淘汰的那个键",
+   "持有存储的引用，自己改完数据再通知存储去更新",
+   "持有时钟，自己直接读系统时间来决定淘汰谁"
+  ],
+  "correct": 0,
+  "why": "策略只回答一个问题；越界改数据会让策略与存储互相耦合，替换一个就牵动另一个。",
+  "topic": "lld::hi-x-strategy-pattern-1-mechanism"
+ },
+ {
+  "source": "hi-x-strategy-pattern-2-compare",
+  "title": "限流器里的几种算法",
+  "statement": "固定窗口、滑动窗口日志、令牌桶是可替换的状态机，各自只管单个 key。",
+  "question": "并发和时间源放在哪里处理？",
+  "point": "有状态策略边界定义",
+  "options": [
+   "外层给每个 key 加锁，单调时钟注入到策略边界",
+   "策略内部自己加一把锁，并直接读取系统时钟来判定",
+   "外层给每个 key 加锁，策略里直接读系统时钟",
+   "不加锁，每次判定只读一次墙钟来保证先后顺序"
+  ],
+  "correct": 0,
+  "why": "策略有状态，所以锁和时间源必须在边界上说清；读写不在同一临界区就会超额放行。",
+  "topic": "lld::hi-x-strategy-pattern-2-compare"
+ },
+ {
+  "source": "hi-x-strategy-pattern-3-choose",
+  "title": "任务调度器的触发规则",
+  "statement": "调度器要支持一次、固定频率、cron 三种触发方式，由可替换的规则表达。",
+  "question": "这里的策略回答什么问题，配合什么结构？",
+  "point": "规则输出时间点",
+  "options": [
+   "回答下一次什么时候触发，配合定时堆",
+   "回答这次放不放行，配合令牌桶",
+   "回答这条费用是多少，配合规则链",
+   "回答谁是下一个受害者，配合 LRU"
+  ],
+  "correct": 0,
+  "why": "这类策略输出的是一个时间点，不是选择，必须和定时堆配合；其他三项是别的题里策略回答的问题。",
+  "topic": "lld::hi-x-strategy-pattern-3-choose"
+ },
+ {
+  "source": "hi-x-strategy-pattern-4-pitfalls",
+  "title": "限流器放行超额",
+  "statement": "限流器里两个线程同时读到旧计数，双双放行，总数超过额度。",
+  "question": "这是策略模式的哪种错误，怎么修？",
+  "point": "有状态策略要管并发",
+  "options": [
+   "没管并发；每个 key 加锁，读判定写成一个临界区",
+   "读了系统时钟；注入单调时钟，测试里用假时钟替换",
+   "策略越界；让每个策略只回答一个问题，不碰别的",
+   "淘汰与过期混为一谈；惰性过期和主动过期并用"
+  ],
+  "correct": 0,
+  "why": "错在读、判定、写分步执行；加锁让三步不可分割。其他三项是同表里别的错误。",
+  "topic": "lld::hi-x-strategy-pattern-4-pitfalls"
+ },
+ {
+  "source": "hi-x-lld-concurrency-locking-1-common",
+  "title": "并发设计必须守住的不变量",
+  "statement": "类设计题被追问：多个线程并发调用这个类怎么办。",
+  "question": "设计时必须守住哪三条不变量？",
+  "point": "检查修改不可分",
+  "options": [
+   "检查与修改不可分割；持锁短；锁间无环",
+   "读与写各自原子；持锁短；锁间无环",
+   "检查与修改不可分割；锁内可调下游；锁间无环",
+   "检查与修改不可分割；持锁短；多把锁的顺序不必固定"
+  ],
+  "correct": 0,
+  "why": "各自原子的读和写仍会让两个线程读到旧值；锁内调下游使慢调用拖垮所有线程；锁成环会死锁。",
+  "topic": "lld::hi-x-lld-concurrency-locking-1-common"
+ },
+ {
+  "source": "hi-x-lld-concurrency-locking-2-compare",
+  "title": "几十万商户的限流锁",
+  "statement": "按商户限流，几十万个令牌桶互相独立，锁的数量和内存都要受控。",
+  "question": "锁怎么设？",
+  "point": "海量独立 key 分段锁",
+  "options": [
+   "按商户名哈希分段加锁，不同商户尽量不互相阻塞",
+   "一把全局锁，让所有商户的请求都串行最稳妥",
+   "读写锁，allow 只取读锁来提高整体并发度",
+   "每个商户一把独立锁，锁随令牌桶一直保留着"
+  ],
+  "correct": 0,
+  "why": "分段锁的数量固定、内存小；allow 会改令牌桶，读锁不够，全局锁则让所有商户互相阻塞。",
+  "topic": "lld::hi-x-lld-concurrency-locking-2-compare"
+ },
+ {
+  "source": "hi-x-lld-concurrency-locking-3-choose",
+  "title": "半开期探测下游",
+  "statement": "熔断器在半开期要调用下游探测，下游调用可能很慢。",
+  "question": "锁该怎么用？",
+  "point": "不持锁调用下游",
+  "options": [
+   "调用时不持锁，回报时重新加锁并核对状态代号",
+   "全程持锁调用下游，只要给调用加上超时就行",
+   "调用时不持锁，回报时直接更新状态不用核对",
+   "每次探测前先加锁，探测结果一律只计入指标"
+  ],
+  "correct": 0,
+  "why": "持锁调用会让所有线程排队；不核对代号，状态变化后才返回的旧结果会把在途数减成负数。",
+  "topic": "lld::hi-x-lld-concurrency-locking-3-choose"
+ },
+ {
+  "source": "hi-x-lld-concurrency-locking-4-pitfall",
+  "title": "LRU 的 get 只加读锁",
+  "statement": "带 LRU 淘汰的缓存，get 只拿读锁，多个线程同时读。",
+  "question": "这会出什么问题？",
+  "point": "读也会改结构",
+  "options": [
+   "get 要移动链表节点，并发读也在改结构，链表会损坏",
+   "只是偶尔会读到旧值，链表的结构本身不会受影响",
+   "没有问题，因为读操作并不会改变任何数据",
+   "命中率会有所下降，但链表的结构不会受影响"
+  ],
+  "correct": 0,
+  "why": "LRU 的读会改变顺序，所以 get 也要写锁，或按键哈希分段加锁。",
+  "topic": "lld::hi-x-lld-concurrency-locking-4-pitfall"
+ },
+ {
+  "source": "hi-x-ordered-structures-lru-1-mechanism",
+  "title": "最近使用淘汰的数据结构",
+  "statement": "缓存按最近使用淘汰，查找、摘除、追加、丢最旧都要 O(1)。",
+  "question": "用什么结构，访问和淘汰各对应什么操作？",
+  "point": "哈希表加双向链表",
+  "options": [
+   "哈希表加双向链表；访问 move_to_end，淘汰取第一个",
+   "数组；访问时先删除再追加到末尾，淘汰时删下标 0",
+   "最小堆按访问时间排序；访问时更新时间，淘汰取堆顶元素",
+   "频次桶；访问时挪到 f+1 桶，淘汰最小频次的那个桶"
+  ],
+  "correct": 0,
+  "why": "数组查重和移动是 O(n)，堆不能 O(1) 摘任意元素，频次桶是按使用频次淘汰的 LFU。",
+  "topic": "lld::hi-x-ordered-structures-lru-1-mechanism"
+ },
+ {
+  "source": "hi-x-ordered-structures-lru-2-compare",
+  "title": "Top-K 榜按什么分片",
+  "statement": "Top-K 热门榜分片统计，各分片维护前 K，再归并得到全局前 K。",
+  "question": "按什么分区，全局前 K 才必在各分片前 K 的并集里？",
+  "point": "按对象 ID 分区",
+  "options": [
+   "按对象 ID 分区，同一对象的计数落在同一分片",
+   "按时间窗口分区，每个分片只管其中一段时间的事件",
+   "随机分区，让各个分片之间的负载最均匀",
+   "按事件到达的先后顺序轮流分给各分片"
+  ],
+  "correct": 0,
+  "why": "其他分区会让同一对象的计数散在多个分片，各分片的前 K 就不足以决定全局前 K。",
+  "topic": "lld::hi-x-ordered-structures-lru-2-compare"
+ },
+ {
+  "source": "hi-x-ordered-structures-lru-3-choose",
+  "title": "按频次淘汰的存储",
+  "statement": "键值存储要按使用频次淘汰，访问和淘汰都要 O(1)。",
+  "question": "用什么结构？",
+  "point": "频次桶加最小频次",
+  "options": [
+   "频次到键集合的桶，加记住当前最小频次",
+   "淘汰时扫描所有键，找出最小频次",
+   "最小堆按频次排序，访问时更新堆内元素",
+   "哈希表加双向链表，按最近使用排序"
+  ],
+  "correct": 0,
+  "why": "访问把键从 f 桶挪到 f+1 桶是 O(1)，淘汰直接取最小频次的桶；扫描是 O(n)，链表是 LRU。",
+  "topic": "lld::hi-x-ordered-structures-lru-3-choose"
+ },
+ {
+  "source": "hi-x-ordered-structures-lru-4-pitfalls",
+  "title": "调度器里取消一个任务",
+  "statement": "任务调度器用最小堆按触发时间排序，用户会取消尚未触发的任务。",
+  "question": "取消时怎么处理这个任务？",
+  "point": "惰性删除加重建",
+  "options": [
+   "只打标记，到堆顶丢弃，已取消超过一半就重建堆",
+   "在堆里找到这个任务，然后直接把它从堆中删除",
+   "只打标记，永不重建清理，等它到堆顶时才丢弃"
+  ],
+  "correct": 0,
+  "why": "堆里删任意元素是 O(n)；只打标记不重建，已取消的垃圾会越积越多。",
+  "topic": "lld::hi-x-ordered-structures-lru-4-pitfalls"
+ },
+ {
+  "source": "hi-x-injected-clock-testability-1-mechanism",
+  "title": "令牌桶遇到系统时间回拨",
+  "statement": "令牌桶按“现在减上次”补令牌；生产机器的 NTP 偶尔把系统时间回拨几秒。",
+  "question": "读墙钟会怎样？更稳的做法是什么？",
+  "point": "注入单调时钟",
+  "options": [
+   "补充量变成负数；默认注入单调时钟",
+   "补充量变成 0，令牌桶只是偏慢一点；无需任何处理",
+   "补充量翻倍，令牌会多放；给令牌桶加个上限即可"
+  ],
+  "correct": 0,
+  "why": "回拨时差值为负，令牌被扣掉；单调时钟只向前走，测试里还能换成可拨动的假时钟。",
+  "topic": "lld::hi-x-injected-clock-testability-1-mechanism"
+ },
+ {
+  "source": "hi-x-injected-clock-testability-2-compare",
+  "title": "熔断器冷却的测试",
+  "statement": "熔断器打开后的冷却时间依赖时钟，测试里已用假时钟拨过冷却期。",
+  "question": "除了时间，测试重点还应放在哪里？",
+  "point": "并发下的状态迁移",
+  "options": [
+   "多线程抢半开探测名额，是否只放一个",
+   "夏令时的间隙与重叠、时区换算是否正确",
+   "时钟回拨时令牌补充量是否仍不为负数",
+   "每个价格上穿事件是否最多通知一次"
+  ],
+  "correct": 0,
+  "why": "熔断器的难点是并发下状态迁移；其余三项分别是日期库、限流器、股价提醒的测试重点。",
+  "topic": "lld::hi-x-injected-clock-testability-2-compare"
+ },
+ {
+  "source": "hi-x-injected-clock-testability-3-choose",
+  "title": "每天 9 点触发的调度测试",
+  "statement": "任务调度器要支持“每天 9 点”这种绝对时刻触发，并有后台计时线程。",
+  "question": "怎样设计，才能确定性地测试？",
+  "point": "now 参数加同步推进",
+  "options": [
+   "规则收 now 算下次，另给 run_pending(now)",
+   "规则内部读系统时间，测试里 sleep 等到点再断言",
+   "规则接收 now，测试仍等计时线程在真实时间触发",
+   "注入单调时钟，补充量用 max(0, …) 防回拨"
+  ],
+  "correct": 0,
+  "why": "绝对时刻由规则从 now 算出，同步入口让测试不依赖线程调度；max(0, …) 是度量时长场景的做法。",
+  "topic": "lld::hi-x-injected-clock-testability-3-choose"
+ },
+ {
+  "source": "hi-x-money-value-objects-rounding-1-common",
+  "title": "10000 分拆成 3 期",
+  "statement": "一笔 10000 分要拆成 3 期，每期金额都是整数分。",
+  "question": "怎么拆，才能让各期之和等于总额？",
+  "point": "先整除余数固定吸收",
+  "options": [
+   "先 divmod 得 3333 余 1，余数由固定的一期吸收",
+   "每期各自四舍五入成整数分，每期都得 3333",
+   "每期按 3333.33 记，各期累计用浮点数相加",
+   "每期都向上取整成 3334，合计 10002"
+  ],
+  "correct": 0,
+  "why": "各自取整合计 9999，少 1 分；余数的去处必须固定，各实现才一致。",
+  "topic": "lld::hi-x-money-value-objects-rounding-1-common"
+ },
+ {
+  "source": "hi-x-money-value-objects-rounding-2-compare",
+  "title": "实时展示与周结算两条路径",
+  "statement": "直播礼物的主播分成，既要实时展示，又要周结算；每份 7 个币的 35% 是 2.45 个币。",
+  "question": "怎样让两条路径保持一致，且不系统性丢币？",
+  "point": "只取整一次",
+  "options": [
+   "统一整数最小单位，周期汇总值取整一次，余数记入下期",
+   "实时每份取整后展示，周结算再对每份取整汇总",
+   "实时用浮点数估算展示，周结算才改用整数",
+   "周结算向实时展示的取整值看齐，一切以实时为准"
+  ],
+  "correct": 0,
+  "why": "每份向下取整成 2 就损失 18.4%，累成系统性缺口；只在汇总值取整一次，余数记入下期。",
+  "topic": "lld::hi-x-money-value-objects-rounding-2-compare"
+ },
+ {
+  "source": "hi-x-money-value-objects-rounding-3-choose",
+  "title": "账户之间转钱的记账方式",
+  "statement": "钱在账户之间移动，还会写错需要纠正，涉及美元和林吉特。",
+  "question": "记账怎么设计？",
+  "point": "带符号分录守恒",
+  "options": [
+   "带符号金额，各币种的腿分别和为 0，纠错写冲正分录",
+   "正数金额，余额直接覆盖更新，写错就改旧分录",
+   "带符号金额，美元与林吉特的腿合并求和为 0",
+   "带符号金额，写错了就直接改旧分录再重新计算"
+  ],
+  "correct": 0,
+  "why": "币种不同的腿相加毫无意义；改旧分录会让审计链断掉，追加冲正分录才能复现。",
+  "topic": "lld::hi-x-money-value-objects-rounding-3-choose"
+ },
+ {
+  "source": "hi-x-money-value-objects-rounding-4-pitfall",
+  "title": "月末起算的分期到期日",
+  "statement": "分期从 1 月 31 日起算，每月一期，要算第 2 期的到期日。",
+  "question": "怎么算才对，结果是哪天？",
+  "point": "每期从起点计算",
+  "options": [
+   "3 月 31 日：从起始日加 2 个月再截断",
+   "3 月 28 日：用上一期到期日再加一个月",
+   "4 月 30 日：从起始日加 3 个月再截断"
+  ],
+  "correct": 0,
+  "why": "逐期累加时 1 月 31 日变 2 月 28 日，再变 3 月 28 日，永远回不到月末。",
+  "topic": "lld::hi-x-money-value-objects-rounding-4-pitfall"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n01-whole-answer",
+  "title": "停车场出场流程",
+  "statement": "ParkingLot 里有占用集合和活跃票表两份状态，必须同进同出。",
+  "question": "出场该怎么做，才能防住无效票和重复出场？",
+  "point": "取票删票再释放",
+  "options": [
+   "先取出并删除票，取不到就拒绝，再从占用集合移除车位",
+   "先从占用集合里移除车位，再去校验这张票",
+   "取出票后只移除占用集合，票仍留在表里以备日后查询"
+  ],
+  "correct": 0,
+  "why": "票是一次性的，取不到就是无效或已用；已用票的车位可能已分给别人，先释放会放走别人的车。",
+  "topic": "lld::hi-c-lld-parking-lot-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n02-clarify",
+  "title": "拿到“设计停车场”先问什么",
+  "statement": "面试官只说“设计一个停车场”。",
+  "question": "澄清阶段应该围绕哪四类问题？",
+  "point": "澄清四类问题",
+  "options": [
+   "系统做什么、怎么处理错误、范围外、以后会变什么",
+   "类怎么划分、用什么设计模式、范围外、以后会变什么",
+   "系统做什么、怎么处理错误、范围外、并发规模多大",
+   "系统做什么、类怎么划分、用什么设计模式、范围外"
+  ],
+  "correct": 0,
+  "why": "澄清是定需求，不是定类和模式；别问二十个边界，丢票这类只问一个表明你想到出错。",
+  "topic": "lld::hi-c-lld-parking-lot-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n03-final-reqs",
+  "title": "需求写得具体的作用",
+  "statement": "需求写明：按小时向上取整、所有车型同一费率、已用过的票拒绝出场。",
+  "question": "这三句话分别落到实现的哪里？",
+  "point": "需求句落到实现",
+  "options": [
+   "前两句定计费函数的写法，第三句要求出场后作废票",
+   "前两句定票里存哪些字段，第三句定占用集合的结构",
+   "前两句定车型枚举，第三句要求进场前先验票",
+   "三句都只影响测试用例的写法，实现不受影响"
+  ],
+  "correct": 0,
+  "why": "向上取整和同一费率决定计费函数；“已用过”决定出场后要把票作废，需求阶段说定实现就不摇摆。",
+  "topic": "lld::hi-c-lld-parking-lot-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n04-entities",
+  "title": "车辆、车位、票、停车场谁建类",
+  "question": "这四个名词里哪些建类，哪个做枚举？",
+  "point": "系统外的用枚举",
+  "options": [
+   "车位、票、停车场建类，车辆做枚举",
+   "四个都建类，车辆也要有自己的类",
+   "车位、停车场建类，票用字典，车辆做枚举",
+   "车辆、车位、停车场建类，票只是几个字段"
+  ],
+  "correct": 0,
+  "why": "车辆在系统外，只用类型标签匹配车位；票是系统自己创建并维护的会话记录，值得打包成类。",
+  "topic": "lld::hi-c-lld-parking-lot-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n05-lot-class",
+  "title": "ParkingLot 的费率与方法",
+  "statement": "停车场类要有小时费率，对外暴露方法；需求里没有提到查询状态。",
+  "question": "费率和方法怎么处理？",
+  "point": "费率入构造参数",
+  "options": [
+   "费率放构造参数；不加查询方法，只留 enter 和 exit",
+   "费率放全局常量；加 get_available_spots 方便测试",
+   "费率每次 exit 时由调用方传入；不加查询方法",
+   "费率放构造参数；加 get_available_spots 方便看板"
+  ],
+  "correct": 0,
+  "why": "定价是系统级策略，放构造参数既可建多个实例又好测；没有需求的查询方法只会破坏封装。",
+  "topic": "lld::hi-c-lld-parking-lot-n05-lot-class"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n06-occupancy",
+  "title": "占用状态放在 Lot 的集合里",
+  "statement": "选择在 ParkingLot 里维护“被占用车位”的集合，而不是放在车位上或从票推算。",
+  "question": "这个选择的好处和代价是什么？",
+  "point": "纯数据车位加冗余索引",
+  "options": [
+   "车位保持纯数据、O(1) 判断；代价是集合与票表要同步",
+   "车位自己知道、查找直观；代价是标志与票两处要同步",
+   "没有冗余、概念最干净；代价是每次进场要扫全部票来建集合",
+   "车位保持纯数据；代价是加并发时要锁住整个票表"
+  ],
+  "correct": 0,
+  "why": "集合与票表是冗余索引，必须同进同出。其余三项是另外两种做法各自的好处和代价。",
+  "topic": "lld::hi-c-lld-parking-lot-n06-occupancy"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n07-money",
+  "title": "小时费率 5.47 美元怎么存",
+  "statement": "停车场按小时计费，费率是 5.47 美元。",
+  "question": "费率和费用用什么表示？",
+  "point": "整数最小货币单位",
+  "options": [
+   "整数 547 分，全程整数运算，展示时才转成元",
+   "浮点 5.47，最后用 round 取整到两位",
+   "浮点数，每步运算后都立刻 round 到两位",
+   "字符串 “5.47”，每次运算时再转成浮点数"
+  ],
+  "correct": 0,
+  "why": "0.1 这类小数无法被二进制精确表示，会累积出 0.30000000000000004；整数分则始终精确。",
+  "topic": "lld::hi-c-lld-parking-lot-n07-money"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n08-spot-enums",
+  "title": "摩托车位满了能停汽车位",
+  "statement": "需求变了：摩托车位满时，摩托车也可以停汽车位。",
+  "question": "怎样改动最小？",
+  "point": "车型到车位类型映射",
+  "options": [
+   "车型到可用车位类型的映射集中一处，只改这里",
+   "给车位类加 is_motorcycle_ok 标志",
+   "在 enter 里按车型 if/else，多找一遍车位",
+   "把车型和车位类型合并成一个枚举"
+  ],
+  "correct": 0,
+  "why": "两个枚举把“车的类型”和“位的类型”分开，规则才表达成“车型能用哪些位类型”，只改映射。",
+  "topic": "lld::hi-c-lld-parking-lot-n08-spot-enums"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n09-ticket",
+  "title": "Ticket 的字段设计",
+  "statement": "票要记录车位和进场时间；出场时用进场时间做减法算时长。",
+  "question": "票的字段怎么设计？",
+  "point": "存编号且只读",
+  "options": [
+   "存车位编号，进场时间用可做减法的值，字段只读",
+   "存 ParkingSpot 对象，进场时间存格式化字符串，字段只读",
+   "存车位编号，进场时间可变，出场时把它改成离场时间",
+   "存 ParkingSpot 对象，进场存毫秒时间戳，字段可变"
+  ],
+  "correct": 0,
+  "why": "票是记录不是导航对象，存引用会让它伸手调车位方法；创建后只读才是值对象。",
+  "topic": "lld::hi-c-lld-parking-lot-n09-ticket"
+ }
+]

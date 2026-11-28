@@ -46,7 +46,17 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-HOME = ROOT / "sources/local/quiz"
+HOME = ROOT / "sources/local/quiz"   # local: results, state, todo files, the unmerged writer parts
+# The authored half of the derived decks is in git: research/decks/<deck>/ (env DECKS_HOME moves it). Question records
+# (recog.jsonl, lld.jsonl, ai.jsonl), merged question chunks (<set>-bulk-NN.json) and ai-groups.json live there.
+DECKS = Path(os.environ.get("DECKS_HOME") or ROOT / "research/decks")
+DECK_DIR = {"recog": "recog", "lld": "lld-test", "ai": "ai-test"}
+
+
+def authored(name: str) -> Path:
+    """Where a file of the derived decks lives: the tracked folder for authored data, else the local folder."""
+    m = re.match(r"(recog|lld|ai)(\.jsonl|-bulk-\d+\.json|-groups\.json)$", name)
+    return DECKS / DECK_DIR[m.group(1)] / name if m else HOME / name
 CONFIG = ROOT / "sources/local/plan/config.json"
 COLLECTION = Path(os.path.expanduser("~/Library/Application Support/Anki2/User 1/collection.anki2"))
 DECK = "1 每日测验"
@@ -88,7 +98,7 @@ def plain(field: str, limit: int) -> str:
 
 
 def jsonl(name: str) -> list[dict]:
-    f = HOME / name
+    f = authored(name)
     return [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()] if f.exists() else []
 
 
@@ -211,6 +221,12 @@ def with_graph(tree: dict[str, dict]) -> dict[str, dict]:
 def lc_number(title: str) -> str:
     m = re.search(r"LC (\d+)", title)
     return m.group(1) if m else ""
+
+
+def from_tags(kind: str, q: dict, tree: dict[str, dict]) -> list[str]:
+    """`from::<vault card id>`: the card a derived note is built on (the problem's tree card `lct-<slug>` for a recognition question)."""
+    own = tree.get(lc_number(q.get("title", ""))) if kind == "recog" else None
+    return [f"from::lct-{own['slug']}"] if own else []
 
 
 def refresh_full() -> int:
@@ -470,13 +486,15 @@ def import_questions(path: Path, kind: str = "quiz", update: bool = False, only_
             updated += 1
             continue
         notes.append({"deckName": target, "modelName": several if multi else choice, "fields": fields,
-                      "tags": [cfg["tag"], f"{cfg['tag']}::{today}", f"{cfg['tag']}::id::{qid}", f"{cfg['tag']}::leaf::{q['topic']}"],
+                      "tags": [cfg["tag"], f"{cfg['tag']}::{today}", f"{cfg['tag']}::id::{qid}", f"{cfg['tag']}::leaf::{q['topic']}",
+                               *from_tags(kind, q, tree if kind == "recog" else {})],
                       "options": {"allowDuplicate": True}})
         records.append({"id": qid, "date": today, "topic": q["topic"], "point": q["point"], "source": source, "home": home,
                         "title": q.get("title", "")})
     if notes:
         ids = anki("addNotes", notes=notes)
-        with (HOME / cfg["questions"]).open("a", encoding="utf-8") as fh:
+        authored(cfg["questions"]).parent.mkdir(parents=True, exist_ok=True)
+        with authored(cfg["questions"]).open("a", encoding="utf-8") as fh:
             for rec, nid in zip(records, ids):
                 fh.write(json.dumps({**rec, "note": nid}, ensure_ascii=False) + "\n")
         anki("sync")

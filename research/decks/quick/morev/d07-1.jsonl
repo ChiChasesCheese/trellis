@@ -1,0 +1,20 @@
+{"kp": "bound.capped-zset", "verdict": "ok"}
+{"kp": "rt.protocol-choice", "verdict": "ok"}
+{"kp": "bound.zset-vs-list", "verdict": "ok"}
+{"kp": "cap.choose-c-or-a", "verdict": "ok"}
+{"kp": "kafka.commit-timing", "verdict": "ok"}
+{"kp": "flink.idempotent-sink", "verdict": "fix", "more": "除幂等 upsert 外还可用事务性汇：写入绑定检查点，检查点成功才提交，更重，延迟随检查点间隔增大。", "note": "'另一种' had no referent on the card; named the alternative explicitly"}
+{"kp": "dcache.node-sizing", "verdict": "ok"}
+{"kp": "redis.zset-skiplist", "verdict": "ok"}
+{"kp": "cap.per-feature-mixed", "verdict": "fix", "more": "票务读写比约 100:1：浏览走缓存扛高读量，一致性的代价（Postgres 事务、座位锁）只付在少量订票写入上。", "note": "old line only restated the answer's '可略旧'; replaced with the read/write ratio and where the cost of consistency lands"}
+{"kp": "lb.shard-by-score-range", "verdict": "fix", "more": "玩家分数跨区间时先写新片再删旧片，所以读时要按玩家去重。", "note": "two ideas in one line (ZCARD caching and cross-range move); kept one with its consequence"}
+{"kp": "lb.events-source-of-truth", "verdict": "ok"}
+{"kp": "tm.waiting-room", "verdict": "ok"}
+{"kp": "contention.scenario-mapping", "verdict": "ok"}
+{"kp": "dcache.hot-key-replicas", "verdict": "fix", "more": "读热点份数按单节点上限算：如 10 万读/秒、单机 2 万，至少 5 份；每份利用率限 70% 则约 7.1，取 8 份。", "note": "'留 30% 余量' was a loose rewording of 'utilisation at most 70%'; arithmetic stated explicitly (100000/(20000*0.7)=7.1)"}
+{"kp": "dcache.shard-router", "verdict": "ok"}
+{"kp": "dcache.fanout-qps", "verdict": "ok"}
+{"kp": "news.ingest-order", "verdict": "ok"}
+{"kp": "news.adaptive-polling", "verdict": "fix", "more": "频率越高越要对同一出版商限速、遵守 robots 规则、标明 User-Agent，否则可能压垮小站被封 IP。", "note": "three-item list mixing 上下限 (not in any source card) with politeness rules; kept one sourced idea"}
+{"kp": "news.near-dup", "verdict": "ok"}
+{"kp": "prox.moving-store", "verdict": "ok"}

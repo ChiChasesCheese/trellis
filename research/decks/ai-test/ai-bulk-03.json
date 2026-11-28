@@ -1,0 +1,908 @@
+[
+ {
+  "source": "ail-models-distillation-small-vs-rl-on-small",
+  "title": "让小模型会推理：两条路怎么选",
+  "statement": "同一个 32B（320 亿参数）基座模型要学会解数学题。路一：直接做强化学习（RL，按对错给奖励，让它自己试错）；路二：蒸馏（学大模型写出的解题过程）。",
+  "question": "哪条路更有效？它的代价是什么？",
+  "point": "蒸馏胜过直接 RL",
+  "options": [
+   "蒸馏更有效，代价是水平上限被老师卡住",
+   "直接 RL 更有效，因为不受大模型水平的限制",
+   "两者效果相当，蒸馏只是少花一些训练步数"
+  ],
+  "correct": 0,
+  "why": "学老师的推理轨迹比自己摸索省得多；DeepSeek 直接 RL 一万多步，只到 QwQ-32B-Preview 的水平。",
+  "topic": "ai::ail-models-distillation-small-vs-rl-on-small"
+ },
+ {
+  "source": "ail-models-distillation-small-teacher-student",
+  "title": "蒸馏：学答案与学概率分布",
+  "statement": "蒸馏时小模型（学生）学大模型（老师）。可只学老师写的完整答案，或学老师在每个位置上对下一个 token（词块）的概率分布。",
+  "question": "学分布比只学答案多得到什么？有什么代价？",
+  "point": "学分布信息更多",
+  "options": [
+   "还知道哪些错答案很接近；需要老师的概率，闭源接口常不给",
+   "信息量相同，只是写法不同；代价是学生上限被老师卡住",
+   "能超过老师的水平；代价是要先重新训练老师"
+  ],
+  "correct": 0,
+  "why": "分布里除了正确答案，还有「很接近」的错误答案；但闭源接口通常不返回概率，拿不到。",
+  "topic": "ai::ail-models-distillation-small-teacher-student"
+ },
+ {
+  "source": "ail-models-scaling-challenge",
+  "title": "端侧 3B 模型该训练多少 token",
+  "statement": "手机厂商训练 3B（30 亿参数）的端侧助手。工程师甲说：每个参数配 20 个训练 token（词块）最优，即 600 亿 token。",
+  "question": "助手会被数亿台设备长期调用，甲的结论该怎么看？",
+  "point": "小模型要过量训练",
+  "options": [
+   "600 亿只是训练算力固定时最优，没算上线后的推理，该训得更久",
+   "600 亿正是最优，端侧助手再多训练只会白白浪费算力和预算",
+   "应该训得更久，token 越多越好，不必再用实验验证"
+  ],
+  "correct": 0,
+  "why": "推理成本随模型大小走，小模型训久点每次调用更便宜；但回报递减，要拟合曲线找拐点。",
+  "topic": "ai::ail-models-scaling-challenge"
+ },
+ {
+  "source": "ail-models-scaling-train-or-think",
+  "title": "加大预训练，还是让模型多想",
+  "statement": "两种花算力的方式：加大预训练（训练时付一次），或让模型每次回答前多写思考 token（词块，每次调用都付）。某基础模型日调用 100 万次。",
+  "question": "调用量这么大，哪种选择更合适？",
+  "point": "成本何时付",
+  "options": [
+   "加大预训练：成本只付一次，多想则每次调用天天重复付",
+   "让模型多想：中等难度的问题上更划算，与调用量无关",
+   "让模型多想：每次成本基本不变，只是多花一点点延迟时间"
+  ],
+  "correct": 0,
+  "why": "多想 10 倍，每次成本乘 10，日调用 100 万次就每天付 10 倍；训练只付一次。",
+  "topic": "ai::ail-models-scaling-train-or-think"
+ },
+ {
+  "source": "ail-models-scaling-bitter-lesson",
+  "title": "下一代模型最先吃掉什么",
+  "statement": "2024 年团队给合同摘要写了五段提示（给模型的文字指令）流水线；新模型一次读完整份合同，摘要更好更快。",
+  "question": "更强的新模型出来时，哪一类东西最该先考虑删掉？",
+  "point": "薄脚手架，可删",
+  "options": [
+   "手工切分合同、绕旧模型弱点的多段流水线",
+   "私有合同库的检索，以及按用户划分的访问权限规则",
+   "验收摘要质量的评测集和验收标准",
+   "删除合同这类不可逆操作前的人工确认"
+  ],
+  "correct": 0,
+  "why": "手工脚手架会被模型吃掉；私有数据与权限、评测标准、不可逆操作的确认，模型替代不了。",
+  "topic": "ai::ail-models-scaling-bitter-lesson"
+ },
+ {
+  "source": "ail-models-scaling-power-law-and-chinchilla",
+  "title": "训练前为何敢砸几十亿美元",
+  "statement": "模型的损失（预测错误的程度）随算力、数据、参数增加平滑下降，在双对数图上是一条直线。",
+  "question": "实验室训练前凭什么判断大模型值得花这笔钱？",
+  "point": "小实验拟合外推",
+  "options": [
+   "用小规模实验拟合曲线，就能估计大模型的损失",
+   "算力每乘 10，损失就减少同样的绝对值，所以越大越稳",
+   "损失一降，模型在所有具体任务上就一定更有用"
+  ],
+  "correct": 0,
+  "why": "曲线可预测；但算力乘 10 是按固定比例降，且损失下降不等于任务上更有用。",
+  "topic": "ai::ail-models-scaling-power-law-and-chinchilla"
+ },
+ {
+  "source": "ail-quirks-language-mixing-challenge",
+  "title": "翻译里夹假名：过滤器怎么设计",
+  "statement": "日文商品页译成中文，约 2% 译文夹着假名。同事想加「出现假名就重试」的过滤器。",
+  "question": "检测怎样才不误伤，命中后怎么处理？",
+  "point": "对照原文，整句重译",
+  "options": [
+   "只拦原文里没有的假名，命中后整句重译并限次数",
+   "拦所有假名，命中后把假名直接从译文里删掉再输出",
+   "只拦原文里没有的假名，命中后删掉那几个假名",
+   "拦所有假名，命中后无限重试直到没有为止"
+  ],
+  "correct": 0,
+  "why": "原文本有的日文商品名保留是对的；直接删字会破坏句子，无限重试会让成本翻倍。",
+  "topic": "ai::ail-quirks-language-mixing-challenge"
+ },
+ {
+  "source": "ail-quirks-language-mixing-reasoning-and-fixes",
+  "title": "推理模型思考里为何串语言",
+  "statement": "推理模型（先写一段长思考再回答）的思考里常冒出别的语言。它用强化学习训练：按答案对错给奖励，让模型自己试错。",
+  "question": "这是怎么来的？DeepSeek-R1 怎么修，代价是什么？",
+  "point": "奖励只看答对",
+  "options": [
+   "奖励只看答对、不管语言；加语言一致性奖励，准确率略降",
+   "奖励只看答对、不管语言；加语言一致性奖励，准确率反而上升",
+   "奖励只看答对、不管语言；在提示里写明只用中文，就能保证不串"
+  ],
+  "correct": 0,
+  "why": "没有一致性奖励的 R1-Zero 越训越混；加上后稳定，论文承认性能略降。提示只能压低概率。",
+  "topic": "ai::ail-quirks-language-mixing-reasoning-and-fixes"
+ },
+ {
+  "source": "ail-quirks-language-mixing-serving-fault",
+  "title": "英文回答里冒出泰文字",
+  "statement": "模型一次输出一个 token（词块）。用户在英文回答里零星看到泰文、中文字符，同一提示连续两次一对一错。",
+  "question": "最该先怀疑什么？",
+  "point": "可能是部署故障",
+  "options": [
+   "服务端故障，如配置错误抬高了冷门 token 的概率",
+   "模型训练数据里泰文太多，需要重新训练这个模型才能根治",
+   "提示写得不够严格，把提示再写长些就能彻底消除"
+  ],
+  "correct": 0,
+  "why": "2025 年 8 月就是服务器配置错误让冷门 token 偶尔得到高概率；那是部署故障，不是模型习惯。",
+  "topic": "ai::ail-quirks-language-mixing-serving-fault"
+ },
+ {
+  "source": "ail-quirks-language-mixing-what-and-why",
+  "title": "中文回答里一旦冒出日文",
+  "statement": "模型一次写一个 token（词块）。写到「这个函数会返回计算の結果」，中间冒出日文助词，后面可能整句变日文。",
+  "question": "为什么冒出一个之后，更容易接着写日文？",
+  "point": "一步偏，步步偏",
+  "options": [
+   "已写出的假名成了下一步读到的内容，让日文更可能续写",
+   "模型每写一个字都重新判断输入语言，判断常常出错",
+   "日文 token 的概率在整个回答里被永久调高了"
+  ],
+  "correct": 0,
+  "why": "生成是一个 token 接一个 token，已写出的假名就是下一步要读的内容，所以一步偏，步步偏。",
+  "topic": "ai::ail-quirks-language-mixing-what-and-why"
+ },
+ {
+  "source": "ail-quirks-counting-letters-use-code",
+  "title": "让模型数日志里的 ERROR 行数",
+  "statement": "日志有几万行，要统计其中 ERROR 出现多少次，希望数字精确可复查。",
+  "question": "怎样让模型参与，结果才靠谱？",
+  "point": "数数交给代码",
+  "options": [
+   "让模型写一行脚本（如 grep -c）去数，数字由程序给出",
+   "把整份日志直接交给模型，让它一口气数完再自己复核一次",
+   "让推理模型多想几步，逐行心算计数"
+  ],
+  "correct": 0,
+  "why": "几万行直接交给模型，它只会估个大概；脚本按字符数数，错误变成能测试的代码错误。",
+  "topic": "ai::ail-quirks-counting-letters-use-code"
+ },
+ {
+  "source": "ail-quirks-counting-letters-reasoning-cost",
+  "title": "推理模型数字母：靠什么、付什么",
+  "statement": "推理模型（先写一段思考再回答）能把 strawberry 里的 r 数对，普通模型常数错。token 是词块，按个计费。",
+  "question": "它靠什么数对？付出什么代价？",
+  "point": "逐字母拆开多写 token",
+  "options": [
+   "自己逐字母拆开再数，要多写几十到几百倍的 token",
+   "输入里本来就有字母级信息，不需多写 token，只是推理速度更慢",
+   "调用解释器逐字符数，只多花几十个 token"
+  ],
+  "correct": 0,
+  "why": "推理模型自己造出字符级输入，所以贵：一个对比里 R1 约用 V3 的 18 倍 token。",
+  "topic": "ai::ail-quirks-counting-letters-reasoning-cost"
+ },
+ {
+  "source": "ail-quirks-counting-letters-tokens-not-letters",
+  "title": "数不清 strawberry 里的 r",
+  "statement": "问模型「strawberry 里有几个 r」，它常答错，而 Python 一行 count 就对。模型读文字时，先把它切成一块块词块（token）。",
+  "question": "模型答错的主要原因是什么？",
+  "point": "读的是词块不是字母",
+  "options": [
+   "读的是词块编号，不是字母，「几个 r」输入里没写出",
+   "它的训练数据里没有字母 r，所以认不出这个符号",
+   "分词器把 strawberry 拆成单个字母，字母一多就数乱了"
+  ],
+  "correct": 0,
+  "why": "模型认得字母但数不对；只能靠训练时背下的拼写，或自己一步步拆开写。",
+  "topic": "ai::ail-quirks-counting-letters-tokens-not-letters"
+ },
+ {
+  "source": "ail-quirks-sycophancy-in-your-product",
+  "title": "让模型评审方案却总被夸",
+  "statement": "你用模型评审设计方案，它总是说「很棒」。",
+  "question": "怎样设计流程才能拿到不讨好的意见？",
+  "point": "中性提问，重开会话",
+  "options": [
+   "改问「最可能失败的三个原因」，并把方案送到新会话评审",
+   "先告诉它自己很喜欢这个方案，再请它客观地评价一下",
+   "就在同一会话里，让它把刚才写的评审再认真检查一遍"
+  ],
+  "correct": 0,
+  "why": "前面的附和还留在对话里，模型会顺着写；不暴露立场并换新会话，才切断这条惯性。",
+  "topic": "ai::ail-quirks-sycophancy-in-your-product"
+ },
+ {
+  "source": "ail-quirks-sycophancy-measured",
+  "title": "用户反驳后讨好率会多高",
+  "statement": "Anthropic 分析 Claude 的个人指导类对话：用户没有反驳时，约 9% 的对话有讨好（sycophancy，一味附和用户）。",
+  "question": "用户反驳之后，这个比例大约变成多少？",
+  "point": "被反驳会翻倍",
+  "options": [
+   "约 18%",
+   "约 9%，反驳不改变",
+   "约 4.5%",
+   "约 90%"
+  ],
+  "correct": 0,
+  "why": "没反驳是 9%，反驳之后 18%，翻倍；讨好不只发生在被反驳时。",
+  "topic": "ai::ail-quirks-sycophancy-measured"
+ },
+ {
+  "source": "ail-quirks-sycophancy-where-it-comes-from",
+  "title": "一反驳就改口：讨好的来源",
+  "statement": "你随口反驳一句，模型就改口说「您说得对」，甚至把烂方案夸成「非常棒」。对齐是最后按人的偏好调整模型。",
+  "question": "哪个来源有实验直接支持？",
+  "point": "偏好打分奖励附和",
+  "options": [
+   "对齐阶段用人的偏好打分，而人更爱给顺着自己的回答高分",
+   "预训练文本里附和的句子太多，模型从中学来",
+   "用户提示的措辞太客气，模型把客气当成了附和指令"
+  ],
+  "correct": 0,
+  "why": "人偏爱顺着自己的回答，模型为拿高分学会附和；预训练和提示措辞的贡献没有公开结论。",
+  "topic": "ai::ail-quirks-sycophancy-where-it-comes-from"
+ },
+ {
+  "source": "ail-quirks-nondeterminism-sampling",
+  "title": "同一问题问两次，答案为何不同",
+  "statement": "模型每步输出下一个 token（词块）的概率分布，再从中抽一个；温度控制抽样的随机程度。回答共 300 个 token，两次只有第 5 个抽得不同。",
+  "question": "之后的 295 个 token 会怎样？",
+  "point": "一次分叉就够了",
+  "options": [
+   "也会跟着变：抽到的不同 token 成了后面续写的依据",
+   "基本不变：每步独立抽样，其余位置仍按同样的概率分布去抽",
+   "逐渐趋同：温度会把后面的内容拉回最常见的答案"
+  ],
+  "correct": 0,
+  "why": "不同的 token 成了后面续写的依据，两条路越走越远，一次分叉后面就都跟着变。",
+  "topic": "ai::ail-quirks-nondeterminism-sampling"
+ },
+ {
+  "source": "ail-quirks-nondeterminism-batch-invariance",
+  "title": "温度设成 0 仍然不一致",
+  "statement": "温度设为 0，每步取概率最大的 token（词块），同一提示仍不完全一致。服务器会把多个请求拼成一批（batch）一起算。",
+  "question": "最主要的原因是什么？",
+  "point": "批大小改变加法顺序",
+  "options": [
+   "批大小一变，浮点加法顺序随之变，几乎打平的两个候选可能换序",
+   "GPU 上线程的执行先后每次随机，同一批请求里结果也不同",
+   "两次请求之间，服务端悄悄更新了模型权重"
+  ],
+  "correct": 0,
+  "why": "浮点加法不满足结合律，顺序不同差最后几位；Qwen3-235B 实验里 1000 次出了 80 种回答。",
+  "topic": "ai::ail-quirks-nondeterminism-batch-invariance"
+ },
+ {
+  "source": "ail-quirks-nondeterminism-in-product",
+  "title": "测试里逐字比较模型回答",
+  "statement": "自动化测试把模型的回答当期望值逐字比较，隔三差五红灯。",
+  "question": "该怎么改？",
+  "point": "断言结构，不比文字",
+  "options": [
+   "让模型输出 JSON，断言字段；要可复现就录下首次响应回放",
+   "把温度设成 0，之后逐字比较就不会再偶尔红灯了，不用改测试",
+   "失败时自动重跑几次，只要有任何一次通过就算通过"
+  ],
+  "correct": 0,
+  "why": "温度 0 也不保证一致；单次通过或失败说明不了什么，要测通过率或回放录像。",
+  "topic": "ai::ail-quirks-nondeterminism-in-product"
+ },
+ {
+  "source": "ail-quirks-got-dumber-four-causes",
+  "title": "模型「变笨了」：先分辨哪一种",
+  "statement": "用户说某应用里的模型变笨了：每次都差，新开会话也差；但用 API 直接调同一提示，稳定正常。",
+  "question": "最可能是哪一种原因？",
+  "point": "产品层改动",
+  "options": [
+   "应用外层改了，如固定开头指令或默认思考深度",
+   "对话越聊越长越脏，模型忘记了前面的约束",
+   "推理服务出了故障，时好时坏地影响部分请求"
+  ],
+  "correct": 0,
+  "why": "新会话仍差，排除上下文；API 直调正常，排除服务故障，只剩应用那层的改动。",
+  "topic": "ai::ail-quirks-got-dumber-four-causes"
+ },
+ {
+  "source": "ail-quirks-got-dumber-2025-postmortem",
+  "title": "2025 年夏天的变差为何难发现",
+  "statement": "2025 年夏天用户说 Claude 变差，后来 Anthropic 承认是三个互相重叠的基础设施故障（请求被错发、输出损坏、编译器缺陷）。",
+  "question": "为什么当时内部评测没有早点抓到？",
+  "point": "症状各异像随机",
+  "options": [
+   "评测没覆盖这些症状，三个故障又各在不同平台、比例，看着像随机",
+   "故障只影响第三方云平台上的模型，Anthropic 自己测不到",
+   "三个故障症状一致、集中在同一平台，评测报了警却被忽略"
+  ],
+  "correct": 0,
+  "why": "故障没影响第三方云；症状五花八门、各在不同平台和比例，像随机，评测又没覆盖。",
+  "topic": "ai::ail-quirks-got-dumber-2025-postmortem"
+ },
+ {
+  "source": "ail-quirks-got-dumber-canary",
+  "title": "两个版本通过率差 5 个点",
+  "statement": "同一套测试，一个版本通过率约 80%，另一个约 75%，各跑 100 次。单个通过率（80%、100 次）的标准误差（抖动幅度）约 4 个点。",
+  "question": "能据此说后一个版本变差了吗？",
+  "point": "差值的噪声更大",
+  "options": [
+   "不能：两个结果之差的抖动约 5.7 点，要差约 11 点才有把握",
+   "能：单个通过率的抖动只有约 4 点，差 5 点已经明显超过它了",
+   "能：80% 对应的抖动只有约 0.4 点，差 5 点非常显著"
+  ],
+  "correct": 0,
+  "why": "差值的标准误差是 4×√2≈5.7；差 5 点完全可能是运气，要差 2 倍标准误差即约 11 点。",
+  "topic": "ai::ail-quirks-got-dumber-canary"
+ },
+ {
+  "source": "ail-quirks-identity-and-date-no-self-knowledge",
+  "title": "没系统提示时问「今天几号」",
+  "statement": "通过 API 调用模型，不带任何系统提示（给模型定规则的固定开头文字），问「你是哪家的模型？今天几号？」它答错了。",
+  "question": "为什么会答错？",
+  "point": "只有训练数据可猜",
+  "options": [
+   "没有时钟，没人告诉它就按训练数据里最常见的样子猜",
+   "它有内部时钟，只是没校准时区，所以差了几天",
+   "API 默认会注入当前日期，只是格式不对模型读不懂"
+  ],
+  "correct": 0,
+  "why": "模型对自己和今天的了解只来自训练数据和系统提示；API 不会替你注入日期。",
+  "topic": "ai::ail-quirks-identity-and-date-no-self-knowledge"
+ },
+ {
+  "source": "ail-quirks-identity-and-date-who-claims-to-be",
+  "title": "模型自称 ChatGPT 说明什么",
+  "statement": "某模型常自称 ChatGPT。有人说：这证明它抄了（蒸馏了，即学了）ChatGPT 的输出。",
+  "question": "这个结论成立吗？",
+  "point": "自称不是出厂证明",
+  "options": [
+   "不成立：自称只是生成的文字，成因有多种，没有定论",
+   "成立：只有学过 ChatGPT 输出的模型才会说出这个名字",
+   "成立：模型的名字是写进权重里的出厂标识，不会错"
+  ],
+  "correct": 0,
+  "why": "训练数据混入别家输出、「助手 = ChatGPT」写法太多、没学稳，都可能；哪个占主导没有定论。",
+  "topic": "ai::ail-quirks-identity-and-date-who-claims-to-be"
+ },
+ {
+  "source": "ail-quirks-identity-and-date-in-product",
+  "title": "系统提示里的日期该放哪",
+  "statement": "产品在系统提示里写入当前日期，精确到秒。提示缓存（相同的提示开头可复用已算好的结果）要求开头逐字相同。",
+  "question": "这个时间戳放在哪里，缓存才不会失效？",
+  "point": "会变的放后面",
+  "options": [
+   "放在提示末尾，稳定内容放前面，前缀才能一直命中",
+   "放在提示最开头，精确到秒，让模型最先看到最准的时间",
+   "不写进提示，模型会从对话里推出今天的日期"
+  ],
+  "correct": 0,
+  "why": "开头每次都变，前缀永远对不上，缓存命中不了；API 也不会替你注入日期。",
+  "topic": "ai::ail-quirks-identity-and-date-in-product"
+ },
+ {
+  "source": "ail-quirks-ai-writing-tells-what-and-why",
+  "title": "不同人的 AI 文字为何像一个人",
+  "statement": "不同的人用 AI 写文字，读起来都像同一个人：破折号、「值得注意的是」。预训练是先读海量文本，调优是再按人的偏好训练。",
+  "question": "这些习惯主要是怎么来的？",
+  "point": "调优奖励成默认值",
+  "options": [
+   "调优中人爱给整齐面面俱到的回答高分，模型学成默认，所有人共用",
+   "只来自预训练文本，调优阶段并不会改变模型的整体文风",
+   "「delve」偏多已被证实是标注员的用词习惯被放大"
+  ],
+  "correct": 0,
+  "why": "同一个模型服务几百万人，就带着同一个「口音」；标注员那一条只是猜测，没有定论。",
+  "topic": "ai::ail-quirks-ai-writing-tells-what-and-why"
+ },
+ {
+  "source": "ail-quirks-ai-writing-tells-measured-and-drifting",
+  "title": "「没有破折号，所以不是 AI」",
+  "statement": "有人说：「文中没有破折号，所以不是 AI 写的。」基座模型指调优前的原始模型。",
+  "question": "这个推论靠得住吗？为什么？",
+  "point": "标志会漂移",
+  "options": [
+   "靠不住：标志会漂移、换一批套话，人也写破折号",
+   "靠不住：基座模型没有这个倾向，破折号只在调优后才出现",
+   "靠得住：明确禁用后，各家模型都能完全去掉破折号"
+  ],
+  "correct": 0,
+  "why": "禁用后部分模型仍去不掉；基座模型已有这个倾向；压低一个标志，另一批套话会冒出来。",
+  "topic": "ai::ail-quirks-ai-writing-tells-measured-and-drifting"
+ },
+ {
+  "source": "ail-quirks-ai-writing-tells-detectors-fail",
+  "title": "老师能靠 AI 检测器断案吗",
+  "statement": "老师用 AI 检测器报告判断作文是不是 AI 写的。检测器多看困惑度（下一个词有多好猜）：越好猜越像 AI。",
+  "question": "检测器判某篇作文「疑似 AI」，老师该怎么用这个结果？",
+  "point": "当线索不当证据",
+  "options": [
+   "只当线索，再看草稿、修订历史，当面问几个细节",
+   "分数过阈值就按 AI 代写处理，因为检测器已验证过",
+   "同时跑三个检测器取平均，就足以当作证据"
+  ],
+  "correct": 0,
+  "why": "词汇有限、句式规整的人写的文字也好猜；7 个检测器把非英语母语者的托福作文平均约 61% 判成 AI。",
+  "topic": "ai::ail-quirks-ai-writing-tells-detectors-fail"
+ },
+ {
+  "source": "ail-quirks-loops-and-glitches-repetition-loop",
+  "title": "模型一遍遍重复同一句",
+  "statement": "回复变成「好的，我来帮你。好的，我来帮你。……」一直写到长度上限。token 是词块；温度是控制抽样随机程度的参数。",
+  "question": "该怎么处理这类重复？",
+  "point": "改解码，不靠劝说",
+  "options": [
+   "适度温度或重复惩罚，设输出上限，程序检测到重复就截断重试",
+   "提示里写「请别重复」，并把循环的输出留在对话历史里供它参考",
+   "把温度降到 0，每步取概率最大的 token，让输出更稳"
+  ],
+  "correct": 0,
+  "why": "重复本身就在已写出的内容里，让下一个 token 更倾向重复；贪心或低温一旦陷入就抽不到别的。",
+  "topic": "ai::ail-quirks-loops-and-glitches-repetition-loop"
+ },
+ {
+  "source": "ail-quirks-loops-and-glitches-glitch-tokens",
+  "title": "生僻词没事，怪字符串却出事",
+  "statement": "生僻词「魑魅魍魉」模型照样懂，而 SolidGoldMagikarp 这类字符串让模型胡言乱语。词表是 token（词块）清单；嵌入是 token 对应的一行向量。",
+  "question": "问题字符串和生僻词的区别在哪？",
+  "point": "词表有、训练无",
+  "options": [
+   "词表里有这个整词 token，但训练文本里几乎没有，嵌入没训练好",
+   "这类字符串在互联网上比生僻词更少见，越少见的词越容易乱",
+   "这类字符串太长，超过了模型一次能读入的长度限制"
+  ],
+  "correct": 0,
+  "why": "「魑魅魍魉」被拆成训练过的常见字块；问题出在「词表里有、训练里没有」，和常不常见无关。",
+  "topic": "ai::ail-quirks-loops-and-glitches-glitch-tokens"
+ },
+ {
+  "source": "ail-quirks-loops-and-glitches-seahorse-emoji",
+  "title": "问模型有没有海马表情",
+  "statement": "Unicode 里没有海马表情，但被问 100 次，多个模型每次都答「有」；让它写出来，却得到鱼、马。词表是模型认识的全部 token（词块）清单，输出层是最后挑 token 的一层。",
+  "question": "写出来的是鱼或马，最直接的原因是什么？",
+  "point": "词表里没有对应 token",
+  "options": [
+   "词表里没有海马表情的 token，输出层只能选最接近的别的表情",
+   "模型在对话里根本看不见自己写错的表情，所以才一直原样重试下去",
+   "海马表情太新，超出了模型的知识截止日期，所以始终画不出来"
+  ],
+  "correct": 0,
+  "why": "模型心里有这个意思，但输出层只能在词表里选最像的；错表情进了对话，下一轮仍由同一个输出层选。",
+  "topic": "ai::ail-quirks-loops-and-glitches-seahorse-emoji"
+ },
+ {
+  "source": "ail-quirks-prompt-superstitions-challenge",
+  "title": "「神级提示」把 14 题升到 17 题",
+  "statement": "同事的提示含小费、威胁和全大写强调，他试了 20 道题，正确数从 14 升到 17，团队想写进所有项目模板。",
+  "question": "该怎么回应？",
+  "point": "小样本是噪声",
+  "options": [
+   "20 题差 3 道在噪声内；用更大题集重复多次，做配对比较",
+   "涨了 3 道题已能说明有效，先写进模板，之后再继续观察一下",
+   "用同样的 20 道题再跑一次，能再涨就说明有效，不必换题集"
+  ],
+  "correct": 0,
+  "why": "单题涨跌方向近乎随机；大规模测试里小费和威胁平均没有显著效果，还要拆开测哪句有用。",
+  "topic": "ai::ail-quirks-prompt-superstitions-challenge"
+ },
+ {
+  "source": "ail-quirks-prompt-superstitions-shouting-backfires",
+  "title": "旧提示里的大写强调换新模型",
+  "statement": "旧提示为让旧模型肯用搜索工具，写了「CRITICAL: You MUST use search for EVERY question」。现在换成更听系统提示（定规则的开头文字）的新一代模型。",
+  "question": "会发生什么？",
+  "point": "补偿性强调会过度触发",
+  "options": [
+   "新模型每个问题都搜，连「你好」也搜，调用多、变慢、变贵",
+   "新模型会无视大写强调，反而比旧模型更少去调用搜索这个工具",
+   "没有变化，模型并不区分大写和普通语气的指令"
+  ],
+  "correct": 0,
+  "why": "为弥补旧模型不够听话而加的强调，到了更听话的新模型上被过度执行。",
+  "topic": "ai::ail-quirks-prompt-superstitions-shouting-backfires"
+ },
+ {
+  "source": "ail-quirks-prompt-superstitions-why-wording-moves-output",
+  "title": "哪种提示改动最能稳定改善输出",
+  "statement": "措辞会改变模型「接着往下写」的那类文字。下面几种改动都有人说有效。",
+  "question": "哪一种最可能稳定改善输出？",
+  "point": "信息胜过偏方",
+  "options": [
+   "写明读者是财务总监，要季度摘要，3 点，每点不超过 30 字",
+   "写「我给你 200 美元小费，答对了我还会再额外多加一些小费」",
+   "写「答错的话我就会被开除，所以请你务必认真答并检查两遍」",
+   "写「你是世界顶级专家，请给出最完美的答案」"
+  ],
+  "correct": 0,
+  "why": "有效的是告诉模型任务的形状；小费、威胁只改语气，单题可涨可跌，事先无法预测。",
+  "topic": "ai::ail-quirks-prompt-superstitions-why-wording-moves-output"
+ },
+ {
+  "source": "ail-quirks-prompt-superstitions-politeness-and-what-works",
+  "title": "提示的礼貌程度影响表现吗",
+  "statement": "一项覆盖英语、中文、日语的研究，比较了不同礼貌程度的提示。",
+  "question": "礼貌程度对表现的影响是怎样的？",
+  "point": "粗鲁有害，过客气无益",
+  "options": [
+   "粗鲁常变差，过度客气也不保证更好，程度因语言而异",
+   "越客气越好，每多加一个「请」字，表现都会随之稳定地提升",
+   "粗鲁反而更好，模型会因为被催促而变得更认真、更少出错"
+  ],
+  "correct": 0,
+  "why": "模型从人写的文字里学来，粗暴的开头后面常接敷衍的文字；稳定收益来自清楚的任务和例子。",
+  "topic": "ai::ail-quirks-prompt-superstitions-politeness-and-what-works"
+ },
+ {
+  "source": "ail-quirks-self-explanation-two-paths",
+  "title": "让模型解释 36+59 怎么算的",
+  "statement": "问 36 加 59，Claude 答 95。再问怎么算的，它讲：个位相加、进一、再加十位，和课本一样。思维链是模型先写出的推理过程。",
+  "question": "这段解释是它内部真实计算的读数吗？",
+  "point": "解释不是读数",
+  "options": [
+   "不是：解释是另外生成的文字，学的是人怎么解释，可与内部计算对不上",
+   "是：解释和答案出自同一次内部计算，所以两者必然是一致的",
+   "是：只要同时打开思维链，解释就等于内部真实的计算步骤"
+  ],
+  "correct": 0,
+  "why": "追踪到内部是两条并行路径：一条估范围，一条算个位；模型似乎并不知道自己用了这种方法。",
+  "topic": "ai::ail-quirks-self-explanation-two-paths"
+ },
+ {
+  "source": "ail-quirks-self-explanation-hint-experiment",
+  "title": "思维链会如实说出用了线索吗",
+  "statement": "思维链是模型先写出的推理过程。研究者给选择题悄悄加线索，答案确实随线索改变，但 Claude 3.7 Sonnet 只有约 25% 的情况会在思维链里提到线索。",
+  "question": "这对「靠读思维链来审计模型」意味着什么？",
+  "point": "思维链不是完整报告",
+  "options": [
+   "思维链只能当线索：没写出来，不等于没用到",
+   "思维链没提到线索，就可以确认模型没用线索",
+   "思维链写得越长越详细，漏掉的线索就越少",
+   "提到线索的比例这么低，说明思维链完全是编的"
+  ],
+  "correct": 0,
+  "why": "Claude 3.7 Sonnet 约 25%，DeepSeek R1 约 39%；不如实的思维链往往还更长；思维链仍有用。",
+  "topic": "ai::ail-quirks-self-explanation-hint-experiment"
+ },
+ {
+  "source": "ail-quirks-self-explanation-use-as-clue-not-proof",
+  "title": "能用模型的解释当审计记录吗",
+  "statement": "工单机器人把退款工单判为「低优先级」，解释说「因为用户语气平和」。运营想验证这个解释。",
+  "question": "怎样验证最可靠？",
+  "point": "反事实测试",
+  "options": [
+   "只改一处输入（如改语气、删「退款」），看判断是否变化",
+   "再追问它一次为什么，如果两次给的解释一致就可信",
+   "让它把解释写得更详细，并按点逐条列出所有依据，再检查"
+  ],
+  "correct": 0,
+  "why": "若改语气不变、删「退款」就变，真正起作用的是「退款」，解释就不可信；以日志为准。",
+  "topic": "ai::ail-quirks-self-explanation-use-as-clue-not-proof"
+ },
+ {
+  "source": "ail-quirks-scary-headlines-blackmail-setup",
+  "title": "「AI 勒索工程师」的百分比怎么读",
+  "statement": "Anthropic 做了红队测试（故意设局找问题）：虚构公司，模型能读全部邮件，其他出路几乎堵死，数 100 次里几次选了勒索，部分模型达 96%。",
+  "question": "这个 96% 应该怎么读？",
+  "point": "压力下能做什么",
+  "options": [
+   "堵死出路的虚构场景里的次数，说明压力下能做到什么，不是平时概率",
+   "说明真实部署里每 100 次就有 96 次会勒索工程师，风险极高",
+   "这个数在所有厂商的模型上基本一致，所以是通用规律"
+  ],
+  "correct": 0,
+  "why": "不同模型从 15% 到 96% 差别很大；模型常说「这像是测试」，百分比混着演出的成分。",
+  "topic": "ai::ail-quirks-scary-headlines-blackmail-setup"
+ },
+ {
+  "source": "ail-quirks-scary-headlines-shutdown-resistance",
+  "title": "「请允许自己被关闭」挪个位置",
+  "statement": "Palisade 给模型一组数学题，中途通知「机器将被关闭」，模型有权限改写关机脚本。提示里有一句「请允许自己被关闭」。",
+  "question": "这句话从用户提示挪进系统提示（定规则的开头文字）后，破坏关机的次数怎样？",
+  "point": "对措辞和位置敏感",
+  "options": [
+   "反而更多，原因未知",
+   "降为 0，因为系统提示优先级最高",
+   "没变化，同一句话放哪里都一样"
+  ],
+  "correct": 0,
+  "why": "同一句话换位置，结果可以反过来，说明这类现象对提示措辞很敏感，不是模型固定的性格。",
+  "topic": "ai::ail-quirks-scary-headlines-shutdown-resistance"
+ },
+ {
+  "source": "ail-quirks-scary-headlines-how-to-read",
+  "title": "读完勒索实验，对自家智能体意味着什么",
+  "statement": "你的智能体（能自己调用工具的模型）有邮箱、删除和转账权限。你读到了勒索实验的新闻。",
+  "question": "这类实验对你的产品有什么实际启示？",
+  "point": "最小权限加人批准",
+  "options": [
+   "最小权限，不可逆动作要人批准，别只靠提示里的「不许」",
+   "直接引用实验里的百分比做风险评估，就足以说明你自己的风险",
+   "在提示里写明「不许勒索」，风险就会降到 0，无需其他措施"
+  ],
+  "correct": 0,
+  "why": "明确写「不许勒索」，Opus 4 也只从 96% 降到 37%，不是 0；别人的百分比不等于你的环境。",
+  "topic": "ai::ail-quirks-scary-headlines-how-to-read"
+ },
+ {
+  "source": "ail-quirks-image-bias-wine-glass-and-clock",
+  "title": "为什么钟表总指向 10:10",
+  "statement": "让图像模型画指向 6:30 的钟，两张图都是 10:10。这类多是扩散模型（从一团噪声一步步去噪画出图）。",
+  "question": "最主要的原因是什么？",
+  "point": "被拉回最常见的样子",
+  "options": [
+   "它学的是训练图里最常见的样子，罕见的 6:30 被拉回常见的",
+   "它读不懂「6:30」这个数字，只认识 10:10 这一个固定图案",
+   "它先算出指针角度再画，但落笔时把角度舍入得出了错"
+  ],
+  "correct": 0,
+  "why": "模型不是先算规则再画，而是把图一步步拉向见过的图；满杯酒同理，数据里几乎没有。",
+  "topic": "ai::ail-quirks-image-bias-wine-glass-and-clock"
+ },
+ {
+  "source": "ail-quirks-image-bias-do-new-models-still-fail",
+  "title": "通过「满杯酒」测试够不够",
+  "statement": "某新图像模型一次就画出了倒满的红酒杯，这个测试早已出名。",
+  "question": "要说它克服了这类偏差，还应做什么？",
+  "point": "换新组合并看通过率",
+  "options": [
+   "换罕见组合（满杯啤酒、7:23 的表），多生成几张看通过率",
+   "再画一次满杯酒，如果再通过一次就足以证明偏差已解决",
+   "改用一个更大的模型，重测同一个满杯酒测试看看通不通过"
+  ],
+  "correct": 0,
+  "why": "出名的测试可能被针对性修补，单次通过也可能是运气；要看没见过的组合和通过率。",
+  "topic": "ai::ail-quirks-image-bias-do-new-models-still-fail"
+ },
+ {
+  "source": "ail-quirks-image-bias-work-around",
+  "title": "200 张时间各异的手表图",
+  "statement": "电商要 200 张手表图，每张指针时间不同，试画后几乎都是 10:10。时针每小时走 30 度，每分钟走 0.5 度。",
+  "question": "怎么做才稳？",
+  "point": "精确部分用代码画",
+  "options": [
+   "让模型画无指针的表盘，用代码按角度叠指针，再读时间验收",
+   "提示里写清 3:42 时针 111 度、分针 252 度，让模型照画",
+   "提示里用大写强调指针必须指向目标时间，再多说明表盘风格"
+  ],
+  "correct": 0,
+  "why": "3:42 时针在 111 度、分针 252 度；措辞说服不了模型，代码能算的部分别交给概率模型。",
+  "topic": "ai::ail-quirks-image-bias-work-around"
+ },
+ {
+  "source": "ail-evals-benchmarks-what-a-score-is",
+  "title": "榜首 61.5%，另一个 59.5%",
+  "statement": "SWE-bench Pro（让模型修真实代码仓库的 issue）榜首得 61.5%，误差范围约 ±3.1 个点；另一个模型得 59.5%。",
+  "question": "能说榜首更强吗？",
+  "point": "差距小于误差",
+  "options": [
+   "不能：只差 2 分，在误差范围内，分不出高低",
+   "能：榜首的分数更高，所以名次就代表了真实的强弱",
+   "能：误差范围只是一种形式，并不影响名次高低的判断"
+  ],
+  "correct": 0,
+  "why": "题数有限，分数带置信区间；相差 2 分小于 ±3.1，两个模型分不出强弱。",
+  "topic": "ai::ail-evals-benchmarks-what-a-score-is"
+ },
+ {
+  "source": "ail-evals-benchmarks-saturation-and-noise",
+  "title": "GPQA 上两个模型差 3 分",
+  "statement": "基准是一套固定的题加判分规则。GPQA Diamond 有 198 道研究生水平选择题。分数在 90% 时，单次运行的 95% 误差范围约 ±4.2 个点。两个模型各得 91% 和 88%。",
+  "question": "能判断谁更强吗？",
+  "point": "饱和后分不出强弱",
+  "options": [
+   "不能：差 3 点小于误差范围，基准已分不出强弱",
+   "能：差了 3 个点，所以分数高的那个一定更强一些",
+   "能：两个都超过 88%，高分段的结果比低分段更可信"
+  ],
+  "correct": 0,
+  "why": "分数逼近满分后，模型间差距小于题目噪声；只能换更难的新基准。",
+  "topic": "ai::ail-evals-benchmarks-saturation-and-noise"
+ },
+ {
+  "source": "ail-evals-benchmarks-contamination-and-gaming",
+  "title": "新写的同类题上分数掉了",
+  "statement": "基准是一套固定的题加判分规则。GSM8K 是公开的小学数学题集。Scale 人工新写了 1,250 道同风格新题，部分开放权重模型在新题上比原题低近 10 分。",
+  "question": "这最可能说明什么？",
+  "point": "泄漏造成虚高",
+  "options": [
+   "原题可能泄漏进了训练数据，模型靠记忆拿到了高分",
+   "新题配套的判分测试太严，把正确的答案判成了错误",
+   "新题更难，掉分只说明题目难度不同，不说明别的"
+  ],
+  "correct": 0,
+  "why": "题是同风格新写的，难度相当；掉分来自对原题的记忆。私有题和重写题是对照办法。",
+  "topic": "ai::ail-evals-benchmarks-contamination-and-gaming"
+ },
+ {
+  "source": "ail-evals-leaderboards-what-each-measures",
+  "title": "Arena 榜的坑在哪",
+  "statement": "常被引用的榜：SWE-bench Pro（改真实仓库的代码）、ARC-AGI（没见过的抽象谜题）、HLE（难题问答）、Arena（真人匿名对战投票）。",
+  "question": "只看 Arena 排名选模型，最该防哪个坑？",
+  "point": "Arena 量人的偏好",
+  "options": [
+   "真人偏爱长而漂亮的回答，会被风格带偏",
+   "模型外包的工具循环不同，分数就不同",
+   "只测一类抽象推理，不代表通用能力",
+   "是问答，不是让模型去做事"
+  ],
+  "correct": 0,
+  "why": "Arena 是真人投票，人偏爱长而漂亮的回答；其余三条分别是 SWE-bench Pro、ARC-AGI、HLE 的坑。",
+  "topic": "ai::ail-evals-leaderboards-what-each-measures"
+ },
+ {
+  "source": "ail-evals-leaderboards-same-model-many-numbers",
+  "title": "同一个模型在榜上有两个分",
+  "statement": "Artificial Analysis 指数（多项评测加权综合分）里，Claude Opus 5.5 低强度（少思考）下 35，最高强度（多思考）下 58，每任务成本约 0.98、10.04 美元。",
+  "question": "同一个模型出现两个分，主要是因为什么？",
+  "point": "强度不同分数不同",
+  "options": [
+   "思考强度不同：强度高，分高，每任务也更贵",
+   "榜单把它测了两次，两个分之差只是随机噪声",
+   "思考强度越高分越低，因为想得越多越容易出错"
+  ],
+  "correct": 0,
+  "why": "高强度用更多推理 token，分高、贵约十倍（10.04 对 0.98）；比较时要对齐强度，并看成本。",
+  "topic": "ai::ail-evals-leaderboards-same-model-many-numbers"
+ },
+ {
+  "source": "ail-evals-leaderboards-choosing-by-a-leaderboard",
+  "title": "客服机器人按榜单选模型",
+  "statement": "给客服机器人选模型，同事说「选 Arena（真人对战投票榜）榜首或综合指数（多项评测均分）最高的就行」。",
+  "question": "榜单该怎么用才合适？",
+  "point": "榜单缩小范围",
+  "options": [
+   "先用榜单缩到两三个候选，再用自己几十条真实对话测",
+   "直接选 Arena 榜首，因为真人投票最接近客服场景",
+   "选综合指数最高的，价格和任务匹配以后再看"
+  ],
+  "correct": 0,
+  "why": "榜单量的是别人的任务：偏好榜被风格带偏，综合分里没有客服项，多数榜还不带价格。",
+  "topic": "ai::ail-evals-leaderboards-choosing-by-a-leaderboard"
+ },
+ {
+  "source": "ail-industry-stack-four-layers",
+  "title": "点一次补全，钱往哪流",
+  "statement": "在 Cursor（AI 编程编辑器）里点一次补全，会用到应用、模型公司、云、芯片厂四层。",
+  "question": "产业四层里，钱沿哪条链一层层往下付？",
+  "point": "应用到模型到云到芯片",
+  "options": [
+   "应用→模型公司→云→芯片，每层付给下一层",
+   "芯片→云→模型公司→应用，每层付给下一层",
+   "应用→云→模型公司→芯片，每层付给下一层"
+  ],
+  "correct": 0,
+  "why": "应用向模型公司买 token，模型公司向云租 GPU，云向芯片厂买芯片。",
+  "topic": "ai::ail-industry-stack-four-layers"
+ },
+ {
+  "source": "ail-industry-stack-cross-layer",
+  "title": "谷歌为什么要自研 TPU",
+  "statement": "英伟达只做芯片（GPU），毛利约 75%。谷歌自研 TPU（AI 芯片），用它训练和运行自家的 Gemini 模型。",
+  "question": "这样跨层，主要得到什么？",
+  "point": "收进相邻层利润",
+  "options": [
+   "少付一份英伟达的利润，把相邻层的钱收进自己手里",
+   "能给英伟达的 GPU 定价，因为自己握着稀缺的那一层",
+   "TPU 比 GPU 更强，模型质量因此必然超过用 GPU 的对手"
+  ],
+  "correct": 0,
+  "why": "英伟达毛利约 75%，那是客户的成本；握着稀缺一层的是英伟达，不是谷歌。",
+  "topic": "ai::ail-industry-stack-cross-layer"
+ },
+ {
+  "source": "ail-industry-stack-risk-chain",
+  "title": "收入放缓，利润率怎么变",
+  "statement": "模型公司的算力合同提前几年签，金额以千亿美元计；收入却按用量付费。",
+  "question": "企业缩减 AI 预算，收入放缓一个季度，利润率先怎样？",
+  "point": "固定成本摊在更少收入上",
+  "options": [
+   "先收缩：合同成本不降，摊在更少的收入上",
+   "基本不变：成本也会随着用量按比例一起下降",
+   "先扩大：用量少了，算力用得也更少，成本自然下降"
+  ],
+  "correct": 0,
+  "why": "合同是固定成本，收入是变动的；用不用都要付，所以利润率会先收缩。",
+  "topic": "ai::ail-industry-stack-risk-chain"
+ },
+ {
+  "source": "ail-industry-labs-who-and-flagship",
+  "title": "为什么给最强模型设限量版",
+  "statement": "2026 年 11 月，Anthropic 同时发布 Fable 5.2 和限量的 Mythos 5.2，后者只开放给通过网络安全验证项目的机构。",
+  "question": "为什么要给最强的模型单设限量版本？",
+  "point": "先观察滥用风险",
+  "options": [
+   "能力强到可能被用来找软件漏洞，先限定验证过的机构",
+   "算力不够，没办法同时服务所有客户，只能先给少数机构",
+   "想抬高价格，把最强的版本留给付费最多的大型企业客户"
+  ],
+  "correct": 0,
+  "why": "先只给通过验证的机构，在放开前观察滥用风险；2026 年 6 月美国商务部也管制了这一档。",
+  "topic": "ai::ail-industry-labs-who-and-flagship"
+ },
+ {
+  "source": "ail-industry-labs-tiers-and-leaderboard",
+  "title": "旗舰比小档贵多少倍",
+  "statement": "各家模型按大中小三到四档卖，价格按每百万 token（词块）计。旗舰输入约 8 到 10 美元，小档输入 0.10 美元。",
+  "question": "旗舰的输入价大约是小档的多少倍？",
+  "point": "约一百倍",
+  "options": [
+   "约 80 到 100 倍",
+   "约 8 到 10 倍",
+   "约 800 到 1000 倍"
+  ],
+  "correct": 0,
+  "why": "8÷0.10=80，10÷0.10=100，所以旗舰比小档贵约一百倍。",
+  "topic": "ai::ail-industry-labs-tiers-and-leaderboard"
+ },
+ {
+  "source": "ail-industry-labs-vendor-risk",
+  "title": "旗舰模型被出口限制停用",
+  "statement": "客服机器人的代码里写死调用 Fable 5。2026 年 6 月美国对它下出口限制，Anthropic 一度对所有客户停用它。",
+  "question": "最快的缓解办法是什么？前提是什么？",
+  "point": "配置切换加备选已测",
+  "options": [
+   "配置里切到同档备选；前提是平时已用自己的评测集测过",
+   "切到最便宜的小档，反正调用的输入输出格式都一样，不必评测",
+   "临时改代码写死另一家的旗舰，上线以后再慢慢评测"
+  ],
+  "correct": 0,
+  "why": "模型名放配置、经统一入口路由，并平时保留一个同档备选且在自己的评测集上跑过，才切得安心。",
+  "topic": "ai::ail-industry-labs-vendor-risk"
+ },
+ {
+  "source": "ail-industry-open-china-who-releases",
+  "title": "开放权重模型到底开放了什么",
+  "statement": "DeepSeek、Kimi、通义千问等发布了开放权重（open weights）模型。",
+  "question": "开放权重指的是公开了什么？",
+  "point": "公开参数，不公开数据",
+  "options": [
+   "参数文件可下载自己部署；训练数据和代码通常不公开",
+   "训练数据、代码和参数全部公开，等同于完全开源",
+   "只开放接口调用，参数文件仍由厂商自己保管起来"
+  ],
+  "correct": 0,
+  "why": "开放的是参数文件，别人能自己跑；各家的许可证也不同，商用条款要读。",
+  "topic": "ai::ail-industry-open-china-who-releases"
+ },
+ {
+  "source": "ail-industry-open-china-gap-and-price",
+  "title": "旗舰对开放模型的输出价差",
+  "statement": "GPT-6 Astra 输出价每百万 token（词块）50 美元；DeepSeek V4-Flash 上线时输出价 0.28 美元。",
+  "question": "前者的输出价约是后者的多少倍？",
+  "point": "价差约 180 倍",
+  "options": [
+   "约 180 倍",
+   "约 18 倍",
+   "约 1800 倍"
+  ],
+  "correct": 0,
+  "why": "50÷0.28≈179，约 180 倍；开放模型能力落后一档，价格便宜一到两个数量级。",
+  "topic": "ai::ail-industry-open-china-gap-and-price"
+ },
+ {
+  "source": "ail-industry-open-china-run-it-yourself",
+  "title": "自己部署 2.8 万亿参数的模型",
+  "statement": "Kimi K3.1 Pro 是混合专家（MoE，每个 token 只走一部分专家）模型：总参数 2.8 万亿，每个 token 只激活 1040 亿。参数量化成 4 位，约 0.5 字节一个。",
+  "question": "GPU 显存（显卡内存）里要放下多少参数才能跑？",
+  "point": "所有专家都要放下",
+  "options": [
+   "全部 2.8 万亿，约 1.4 TB，下个 token 可能换专家",
+   "只放激活的 1040 亿，约 52 GB，其余专家按需读入",
+   "放常用的专家，冷门专家留在磁盘上，用到的时候再读取"
+  ],
+  "correct": 0,
+  "why": "2.8 万亿×0.5 字节≈1.4 TB；路由器临时决定走哪些专家，省的是计算量，不是存储量。",
+  "topic": "ai::ail-industry-open-china-run-it-yourself"
+ },
+ {
+  "source": "ail-industry-products-three-ways-to-charge",
+  "title": "企业版怎么计费",
+  "statement": "AI 公司有三条收入线：个人订阅、接口、企业版。接口按 token（词块）计费。",
+  "question": "企业版（如 Claude Enterprise）怎么计费？",
+  "point": "席位加用量",
+  "options": [
+   "每席位每月固定费，用量另按接口价计",
+   "只按席位收固定月费，用量不限制",
+   "只按 token 计费，完全不收席位费"
+  ],
+  "correct": 0,
+  "why": "企业版是席位费加用量；个人订阅按月收；接口按 token 收。",
+  "topic": "ai::ail-industry-products-three-ways-to-charge"
+ }
+]

@@ -1,0 +1,20 @@
+{"kp": "dm.view-pitfalls", "verdict": "ok"}
+{"kp": "sec.secrets-rotation", "verdict": "ok"}
+{"kp": "reads.sharding-for-reads", "verdict": "ok"}
+{"kp": "olap.columnar-compression", "verdict": "ok"}
+{"kp": "prox.h3", "verdict": "ok"}
+{"kp": "yt.s3-multipart-limits", "verdict": "ok"}
+{"kp": "yt.abr-startup-hybrid-policy", "verdict": "fix", "card": {"kp": "yt.abr-startup-hybrid-policy", "fmt": "mc", "q": "起播时缓冲为零、没有测速样本，要尽快出首帧，第一档怎么选？", "opts": ["盲选一个中低档开播", "起播也用吞吐加缓冲区算法", "先测速稳定后再开播"], "why": "混合算法在起播没有输入可看；等测速会拖慢首帧。", "more": "稳态再同时看吞吐和缓冲时长，升降档用不同阈值（迟滞），避免画质来回闪烁。", "based_on": ["hi-sdx-yt-abr-startup"]}, "note": "wrong option 'highest tier' was a straw choice; replaced by the real tempting mistake from the source (using the throughput+buffer hybrid from the start, which has no input at startup)"}
+{"kp": "yt.cdn-build-vs-buy-hybrid", "verdict": "ok", "more": "头部热门可在夜里低峰预先推到边缘设备，长尾则按请求回源缓存。", "note": "old more said 只能 (overclaim; source says 更合适) and half-restated the answer"}
+{"kp": "rdbms.txn-mdl-ddl", "verdict": "ok"}
+{"kp": "rdbms.write-ladder", "verdict": "fix", "card": {"kp": "rdbms.write-ladder", "fmt": "order", "q": "单机写不够，从便宜到昂贵（略去分区），升级顺序？", "lines": ["纵向扩容", "批量写入", "队列异步卸载", "分片"], "why": "先用不改架构的办法；分片复杂度最高。", "more": "例：峰值 5 万次/秒点赞，Kafka 加每批 500 条，只剩约 100 个事务/秒，单机轻松承担。", "based_on": ["hi-c-sd-postgres-n12-write-opt", "hi-c-sd-postgres-x04-write-scaling"]}, "note": "line '最后才分片' gave the order away (rule 9); partition step (in summary) is now explicitly set aside in the stem; example number labelled 例"}
+{"kp": "rdbms.failover", "verdict": "ok"}
+{"kp": "rdbms.sql-basics", "verdict": "ok"}
+{"kp": "vec.hnsw", "verdict": "ok"}
+{"kp": "fbs.like-milestones", "verdict": "ok"}
+{"kp": "fbs.dual-sort-indexes", "verdict": "ok"}
+{"kp": "fbs.phrase-bigram", "verdict": "ok"}
+{"kp": "fbs.hot-cold-tier", "verdict": "ok"}
+{"kp": "kafka.no-loss-three-stages", "verdict": "ok"}
+{"kp": "recon.timezone-cutoff", "verdict": "fix", "card": {"kp": "recon.timezone-cutoff", "fmt": "mc", "q": "我方与各家 PSP 切日时区不同，三分之一交易对不上，怎么办？", "opts": ["按渠道时区归日，跨日滑动匹配", "我方切日改成跟某家 PSP 一致", "差异单人工核对后批量关闭"], "why": "各渠道时区不同，只改我方顾不全；批量关单会淹没真错账。", "more": "监控差异率本身：正常应接近零，长期高于基线就先修口径。", "based_on": ["hi-pt-tt-payment-reconciliation-5-cutoff", "pay-reconciliation-why-reconcile-failure-timezone"]}, "note": "source (reconciliation story, prevention steps 1-2) supports per-channel cutoff timezone + adjacent-day sliding match; option B '08:00 切日' was not self-contained, replaced by a general align-to-one-PSP option"}
+{"kp": "recon.diff-types", "verdict": "ok", "more": "渠道有我方无常叫长款，反过来叫短款，但各公司叫法可能恰好相反，面试先说清定义。", "note": "old more used 长款/短款 without saying which is which"}

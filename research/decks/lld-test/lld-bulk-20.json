@@ -1,0 +1,954 @@
+[
+ {
+  "source": "hi-pt-battleship-game-design-7-view-copy",
+  "title": "海战棋：board_view 看对手棋盘",
+  "statement": "玩家 A 调用 board_view 查看玩家 B 的棋盘。B 有一艘船在 (0,0)，该格还没被打过。",
+  "question": "(0,0) 在 A 看到的视图里显示什么？视图怎么返回？",
+  "point": "视图不泄露、返回副本",
+  "options": [
+   "显示 . 未知；每次新拼一份列表返回",
+   "显示 #；每次新拼一份列表返回",
+   "显示 .；直接返回内部列表，省一次拷贝",
+   "显示 o 落空；每次新拼一份列表返回"
+  ],
+  "correct": 0,
+  "why": "只有 viewer==owner 才显示 #；返回内部列表则调用方能改坏棋盘。",
+  "topic": "lld::hi-pt-battleship-game-design-7-view-copy"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-8-touching",
+  "title": "海战棋：船相邻的判定",
+  "statement": "touching_allowed=False。己方已有一艘船占着 (2,2)，现在要放的新船有一格在 (3,3)。",
+  "question": "(3,3) 这一格该怎么判？",
+  "point": "相邻含斜角，只查己方",
+  "options": [
+   "拒绝：查九宫格，斜角相邻也算",
+   "放行：只查上下左右四格，斜角不算",
+   "拒绝：九宫格里对手的船也要一起查",
+   "放行：只有该格本身被占才算冲突"
+  ],
+  "correct": 0,
+  "why": "对 dr、dc 取 -1、0、1 查九宫格，(3,3) 与 (2,2) 斜角相邻；对手棋盘是分开的，不查。",
+  "topic": "lld::hi-pt-battleship-game-design-8-touching"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-9-salvo-validate",
+  "title": "海战棋：齐射含重复坐标",
+  "statement": "一回合一次打出若干发，作为一个整体处理。现在一次齐射 3 发，第 3 发的坐标与第 1 发相同。",
+  "question": "fire_salvo 之后，棋盘和回合是什么状态？",
+  "point": "齐射先整体校验",
+  "options": [
+   "抛 AlreadyFiredError；3 发都没落盘，不换人",
+   "抛 AlreadyFiredError；前 2 发已落盘，不换人",
+   "前 2 发落盘，重复那发被忽略，然后换人",
+   "抛 AlreadyFiredError；前 2 发已落盘，已换人"
+  ],
+  "correct": 0,
+  "why": "先逐发校验（含齐射内互相重复，用 seen）通过才统一 _apply；非法操作不改棋盘不耗回合。",
+  "topic": "lld::hi-pt-battleship-game-design-9-salvo-validate"
+ },
+ {
+  "source": "hi-pt-battleship-game-design-10-ai-decoupled",
+  "title": "海战棋：加 AI 对手的边界",
+  "statement": "要给海战棋加一个电脑对手。",
+  "question": "引擎 Game 怎么处理，AI 与它怎样交互？",
+  "point": "AI 只通过视图和开火",
+  "options": [
+   "Game 不改；AI 读 board_view，返回下一发坐标",
+   "在 Game 里加 AI 分支，直接读双方内部棋盘",
+   "Game 不改；AI 读对手内部的船位表选坐标",
+   "给 Game 加 ai_move 方法，对战循环写在 Game 里"
+  ],
+  "correct": 0,
+  "why": "对战循环在 Game 之外，AI 只拿到自己能看到的视图；联网时客户端同样拿不到对手内部状态。",
+  "topic": "lld::hi-pt-battleship-game-design-10-ai-decoupled"
+ },
+ {
+  "source": "hi-qb-api-circuit-breaker",
+  "title": "熔断器：慢请求遇上半开探测",
+  "statement": "半开，名额 1，成功门槛 1。线程 X 已持探测名额在调下游；此前关闭期发出的慢请求 A 现在失败返回。",
+  "question": "A 返回后线程 Y 调用 call，随后 X 成功。Y 的结果和最终状态？",
+  "point": "代号隔离旧结果，名额限探测",
+  "options": [
+   "A 只计指标；Y 被拒绝或降级；X 成功后关闭",
+   "A 当作探测失败，回到打开；X 的成功被忽略",
+   "A 只计指标；Y 作为第二个探测放行；X 成功后关闭",
+   "A 使在途数减一，Y 因此被放行；X 成功后关闭"
+  ],
+  "correct": 0,
+  "why": "代号不符，A 只计指标不动在途数，名额仍满，Y 被拒；X 成功达门槛回关闭。",
+  "topic": "lld::hi-qb-api-circuit-breaker"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-1-three-states",
+  "title": "熔断器：半开期探测失败",
+  "statement": "状态 HALF_OPEN，连续成功门槛为 2，每次只放 1 个探测。第 1 次探测成功，第 2 次探测失败。",
+  "question": "熔断器接下来处于什么状态？",
+  "point": "半开任一失败即回打开",
+  "options": [
+   "回到打开，冷却时间重新计时",
+   "回到关闭，因为已经成功过一次",
+   "仍是半开，保留第 1 次成功继续探测",
+   "回到打开，沿用上一轮剩下的冷却时间"
+  ],
+  "correct": 0,
+  "why": "半开期任何一次探测失败立刻回到打开并重新计时；成功要累计到门槛才回关闭。",
+  "topic": "lld::hi-pt-api-circuit-breaker-1-three-states"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-2-enum-vs-class",
+  "title": "熔断器：状态表示与降级注入",
+  "statement": "熔断器有三种状态，行为差异只出现在放行判断和结果回报两处；调用方还要能指定降级逻辑。",
+  "question": "状态怎么表示，降级怎么传入？",
+  "point": "枚举加策略回调",
+  "options": [
+   "状态用枚举加条件分支；降级作回调传入 call",
+   "每个状态做成类；降级写死在 call 里",
+   "状态用枚举；降级靠子类覆盖 call 实现",
+   "每个状态做成类；降级作回调传入 call"
+  ],
+  "correct": 0,
+  "why": "分支只有两处，枚举更直接；降级用策略注入，没有回调时抛 CircuitOpenError。",
+  "topic": "lld::hi-pt-api-circuit-breaker-2-enum-vs-class"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-3-no-lock-call",
+  "title": "熔断器：call 里锁的用法",
+  "statement": "call 要判断放行、调用下游、记录结果。下游偶尔一次调用慢到 30 秒。",
+  "question": "锁该怎样用？",
+  "point": "不持锁调下游",
+  "options": [
+   "锁内取许可，锁外调下游，锁内回报并核对代号",
+   "整个 call 持一把锁，计数与调用保持一致",
+   "锁内取许可，锁外调下游，回报结果不加锁",
+   "只在调下游前后各加锁，取许可不加锁"
+  ],
+  "correct": 0,
+  "why": "锁内调下游，一次慢调用会让所有线程排队；回报时重新加锁并核对代号，防止迟到旧结果。",
+  "topic": "lld::hi-pt-api-circuit-breaker-3-no-lock-call"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-4-half-open-thundering",
+  "title": "熔断器：冷却结束的惊群",
+  "statement": "OPEN 冷却刚结束，50 个线程同时调用，half_open_max_calls=1。",
+  "question": "怎样保证只有 1 个探测去碰下游？",
+  "point": "锁内检查并占名额",
+  "options": [
+   "取许可时在锁内检查在途数，满了就拒绝，否则占名额",
+   "不加锁先读一下在途探测数，没满就放行",
+   "全部放行，等下游返回后只保留最先到达的那个探测结果",
+   "调用下游之后再检查，超出的结果丢弃"
+  ],
+  "correct": 0,
+  "why": "检查和占名额必须在锁内一步完成；先检查后操作会放进多个探测，下游又被打垮。",
+  "topic": "lld::hi-pt-api-circuit-breaker-4-half-open-thundering"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-5-generation-id",
+  "title": "熔断器：迟到的旧结果",
+  "statement": "线程 A 在关闭状态发出慢请求，期间熔断器已打开又进入半开。现在 A 的失败结果才返回。",
+  "question": "熔断器该怎么处理这个结果？",
+  "point": "代号不符只计指标",
+  "options": [
+   "代号与领取时不同，只计指标，状态不变",
+   "当作一次半开探测失败，状态回到打开",
+   "先把在途探测数减一，再按失败处理",
+   "直接丢弃，指标和状态都不记录"
+  ],
+  "correct": 0,
+  "why": "旧结果若改状态，会把在途数减成负数或把旧失败当探测失败；每次转换代号加一用来识别。",
+  "topic": "lld::hi-pt-api-circuit-breaker-5-generation-id"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-6-failure-detection",
+  "title": "熔断器：连续失败与失败率",
+  "statement": "流量很高，下游每 3 次调用稳定地失败 2 次、成功 1 次，穿插出现。",
+  "question": "阈值 A：连续失败 5 次；阈值 B：窗口失败率超 50%（样本够）。哪个会熔断？",
+  "point": "穿插成功时连续计数失灵",
+  "options": [
+   "只有 B 会，连续失败数永远到不了 5",
+   "A、B 都会，两种判法对穿插没有差别",
+   "只有 A 会，因为失败次数本身很多",
+   "两者都不会，每组里的成功会清零计数"
+  ],
+  "correct": 0,
+  "why": "失败率约 67% 超过 50%；连续失败最多 2 次，穿插的成功使 A 永远触发不了。",
+  "topic": "lld::hi-pt-api-circuit-breaker-6-failure-detection"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-7-what-counts-fail",
+  "title": "熔断器：哪些结果计为失败",
+  "statement": "某下游一部分请求因参数错误返回 4xx；另一个下游不报错，但每次都耗时极长。",
+  "question": "这两类调用在熔断器里分别怎么计？",
+  "point": "4xx 不算，慢调用靠超时",
+  "options": [
+   "4xx 不计；慢调用超耗时阈值计失败，前提是有超时",
+   "4xx 计失败；慢调用没报错就不计，因为没有异常可统计",
+   "4xx 不计；慢调用不报错就不计，靠限流处理",
+   "4xx 与慢调用都计失败，不分原因"
+  ],
+  "correct": 0,
+  "why": "业务 4xx 不应触发熔断；慢调用要计失败才能防拖死线程池，而这需要先有超时。",
+  "topic": "lld::hi-pt-api-circuit-breaker-7-what-counts-fail"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-9-fallback-metrics",
+  "title": "熔断器：降级函数的要求",
+  "statement": "下游被熔断时，调用方要拿到一个降级结果。",
+  "question": "fallback 怎样写才不违背熔断的目的？",
+  "point": "降级快且不依赖同下游",
+  "options": [
+   "返回缓存旧值或默认值，不依赖同一下游，自己不抛异常",
+   "改调同一下游的另一个接口，失败时抛异常",
+   "返回缓存旧值，缓存过期时再回源到同一个下游刷新一次",
+   "返回默认值，但把异常往上抛给调用方处理"
+  ],
+  "correct": 0,
+  "why": "降级要快且不依赖同一个下游，本身不能抛异常，否则熔断的目的落空。",
+  "topic": "lld::hi-pt-api-circuit-breaker-9-fallback-metrics"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-11-with-retry-timeout",
+  "title": "熔断器：重试放在哪一层",
+  "statement": "一次调用配了重试与熔断器；重试途中熔断器转为打开。",
+  "question": "重试应放在熔断器的哪一侧，打开之后会怎样？",
+  "point": "重试在熔断之外",
+  "options": [
+   "外侧：每次重试都重新过熔断，打开后立刻被拒",
+   "内侧：同一次调用的重试绕过熔断，继续打下游",
+   "内侧：重试被熔断逐次挡住，下游不再被打"
+  ],
+  "correct": 0,
+  "why": "重试在外侧，每次都重新过熔断，打开后立刻被拒；放在内侧，同一次调用内的重试绕过熔断，继续冲击下游。",
+  "topic": "lld::hi-pt-api-circuit-breaker-11-with-retry-timeout"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-10-granularity",
+  "title": "熔断器：粒度与部署",
+  "statement": "一个依赖有多个下游服务，每个下游有多个接口，应用部署了多个实例。",
+  "question": "熔断器按什么粒度配，状态放在哪里？",
+  "point": "下游加关键接口，进程内",
+  "options": [
+   "按下游服务加关键接口，各进程各自维护，配舱壁",
+   "每个接口各配一个，不需要舱壁",
+   "整个依赖共用一个熔断器，集群共享状态存进共享存储",
+   "每个实例一个，覆盖所有下游"
+  ],
+  "correct": 0,
+  "why": "太粗一个坏接口拖垮整个下游，太细样本不足；共享状态多一个故障点，通常不做。",
+  "topic": "lld::hi-pt-api-circuit-breaker-10-granularity"
+ },
+ {
+  "source": "hi-pt-api-circuit-breaker-8-backoff-cooldown",
+  "title": "熔断器：冷却时间指数退避",
+  "statement": "初始冷却 10 秒；每次半开探测失败就把冷却时间翻倍，上限 60 秒。下游一直故障。",
+  "question": "第一次打开算起，连续 4 次探测失败后，第 5 次打开的冷却是多久？",
+  "point": "退避翻倍并封顶",
+  "options": [
+   "60 秒，从第 4 次打开起已封顶",
+   "160 秒，一路翻倍没有上限",
+   "40 秒，少算了一次翻倍",
+   "10 秒，每次回到初始值"
+  ],
+  "correct": 0,
+  "why": "冷却依次 10、20、40，再翻倍得 80 被截成 60，第 5 次仍是 60；固定值才每次不变。",
+  "topic": "lld::hi-pt-api-circuit-breaker-8-backoff-cooldown"
+ },
+ {
+  "source": "hi-qb-grocery-subscription-orders",
+  "title": "生鲜订阅：库存够、余额不足的一期",
+  "statement": "某订阅本期转换：库存足够预留，钱包余额不够扣款。",
+  "question": "_convert 怎么收尾，这个订阅的 next_run 怎么办？",
+  "point": "可撤销在前，成败都推进",
+  "options": [
+   "归还刚预留的库存，订单记因余额跳过，next_run 照常推进",
+   "保留预留的库存，等用户充值，next_run 暂不推进",
+   "归还库存，不留订单记录，next_run 照常推进",
+   "归还库存，next_run 不推进，下次 run_due 再试这一期"
+  ],
+  "correct": 0,
+  "why": "先预留后扣款，余额不足归还预留；失败要可区分，且无论成败都推进，否则同一期无限重试。",
+  "topic": "lld::hi-qb-grocery-subscription-orders"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-1-small-txn",
+  "title": "生鲜订阅：这题的难点在哪",
+  "statement": "订阅到期要自动转成订单，转换时要同时检查库存和钱包余额。面试官问这题真正的难点。",
+  "question": "你应该把讲解重点放在哪里？",
+  "point": "难点在步骤顺序与补偿",
+  "options": [
+   "两个资源的步骤顺序、失败补偿、重跑不重复下单",
+   "订阅、订单、库存、钱包各类的数量与继承层次",
+   "金额的浮点精度，其余只是常规增删改查",
+   "库存对象内部锁的写法，别的步骤都很简单"
+  ],
+  "correct": 0,
+  "why": "这是跨库存和钱包的小事务，难点不在类的数量，而在顺序、补偿和幂等。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-1-small-txn"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-2-entities",
+  "title": "生鲜订阅：转换逻辑放哪个类",
+  "statement": "设计里有 Subscription、Order、Inventory、Wallet、SubscriptionService 几个类。",
+  "question": "run_due 与 _convert、reserve、debit 各归谁？",
+  "point": "服务编排，资源各管各",
+  "options": [
+   "服务编排；Inventory 预留；Wallet 扣款",
+   "Subscription 自己负责转换，并调用库存和钱包",
+   "Order 持有 reserve 与 debit，创建时自己完成",
+   "Inventory 既管库存预留，也管钱包扣款"
+  ],
+  "correct": 0,
+  "why": "Subscription 只存状态，规则跟着状态走：库存规则在 Inventory，余额规则在 Wallet，服务只编排。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-2-entities"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-3-idempotency-key",
+  "title": "生鲜订阅：定时任务重跑",
+  "statement": "某订阅 11-01 那一期已经转成订单。当天定时任务因故重跑了一遍。",
+  "question": "_convert 一开始该怎么保证不产生第二张订单？",
+  "point": "先查 (sub_id, cycle)",
+  "options": [
+   "先按 (sub_id, cycle) 查订单，有则返回",
+   "先预留库存并扣款，成功后再查订单是否已存在",
+   "只按 sub_id 查是否已有订单，有就返回它",
+   "只按 cycle 日期查订单，有就返回它"
+  ],
+  "correct": 0,
+  "why": "幂等键是 (sub_id, cycle)；只按 sub_id 会挡掉下一期，只按 cycle 会让不同订阅互相挡，先扣款再查则已重复扣。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-3-idempotency-key"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-4-step-order",
+  "title": "生鲜订阅：预留与扣款的先后",
+  "statement": "_convert 要预留库存并扣钱包，两步都可能失败。",
+  "question": "两步怎么排，失败后怎么收尾？",
+  "point": "可撤销的在前",
+  "options": [
+   "先预留库存再扣款；余额不足就归还库存",
+   "先扣款再预留库存；库存不足就退款",
+   "先预留库存再扣款；余额不足时保留预留",
+   "两步并行发起，哪个先失败就取消另一个"
+  ],
+  "correct": 0,
+  "why": "可撤销的步骤在前，扣款放最后；反过来退款本身还可能失败，补偿链更长更危险。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-4-step-order"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-5-catch-up",
+  "title": "生鲜订阅：停机后补跑多期",
+  "statement": "每周订阅，next_run 为 11-01，服务停机到 11-22 才恢复，今天跑 run_due。第 1 期因库存不足失败。",
+  "question": "run_due 怎么处理这个订阅，next_run 最后是？",
+  "point": "逐期补跑，成败都推进",
+  "options": [
+   "补 4 期，失败也推进，next_run 为 11-29",
+   "只出今天一张订单，next_run 设为 11-29",
+   "补 4 期；失败的第 1 期不推进，留在 11-01",
+   "补 4 期；只有全部成功才推进 next_run"
+  ],
+  "correct": 0,
+  "why": "11-01、08、15、22 共 4 期；无论成败都推进 next_run，否则同一期被无限重复尝试。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-5-catch-up"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-6-atomic-reserve",
+  "title": "生鲜订阅：按商品加锁防死锁",
+  "statement": "规模变大后按商品加锁。订单甲含商品 [X, Y]，订单乙含 [Y, X]，同时开始预留。",
+  "question": "怎样加锁才不会死锁？",
+  "point": "按商品 ID 排序加锁",
+  "options": [
+   "都先按商品 ID 排序，再逐个加锁",
+   "各按自己明细里的顺序逐个加锁，拿不到就等",
+   "只锁明细里的第一个商品，其余靠扣减时再判",
+   "先拿钱包锁，再按明细顺序逐个加库存锁"
+  ],
+  "correct": 0,
+  "why": "甲锁 X 等 Y、乙锁 Y 等 X 会死锁；统一按商品 ID 排序，大家以同一顺序拿锁。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-6-atomic-reserve"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-7-crash-recovery",
+  "title": "生鲜订阅：预留后崩溃重跑",
+  "statement": "同一个数据库里，任务在预留库存之后、保存订单之前崩溃，重启后重跑。",
+  "question": "怎样保证不重复扣库存？",
+  "point": "同一事务或幂等键",
+  "options": [
+   "预留扣款写订单同一事务，或每步带幂等键",
+   "重启时先把所有预留都加回库存，再整体重跑",
+   "重跑前看库存是否被预留过，预留过就跳过",
+   "崩溃的任务不再重跑，留待下一期再转换订阅"
+  ],
+  "correct": 0,
+  "why": "同一事务要么都成要么都不成；幂等键让重试不再次扣减。凭库存数字无法知道是谁预留的。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-7-crash-recovery"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-8-failure-policy",
+  "title": "生鲜订阅：余额不足的重试逻辑",
+  "statement": "余额不足有三种产品策略：跳过并通知、宽限期内重试、连续几期失败后暂停订阅。",
+  "question": "这些策略怎样落进代码？",
+  "point": "失败策略可替换",
+  "options": [
+   "FailurePolicy 接口承接，转换返回可区分失败",
+   "在转换代码里按失败原因 if/else 分别实现三种策略并写死",
+   "转换代码里循环重试 3 次，次数写死在代码里",
+   "失败时静默丢弃，留到下一期再试一次"
+  ],
+  "correct": 0,
+  "why": "失败策略是产品策略，不写死在转换代码里；失败结果要可区分，不能静默丢失。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-8-failure-policy"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-10-scheduling-scale",
+  "title": "生鲜订阅：转换期间用户改订阅",
+  "statement": "_convert 正在处理某订阅，用户此时修改了订阅内容；产品没要求修改立即生效。",
+  "question": "转换该怎么读订阅，这次修改什么时候生效？",
+  "point": "读快照，修改下一期生效",
+  "options": [
+   "读带版本号的快照；修改只影响下一期",
+   "发现被改就立刻按新内容重做本期",
+   "直接读内存里同一个订阅对象，修改立即生效"
+  ],
+  "correct": 0,
+  "why": "快照保证一次转换看到一致的内容；要立即生效则转换前重新读取并检查版本。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-10-scheduling-scale"
+ },
+ {
+  "source": "hi-pt-grocery-subscription-orders-9-money-price",
+  "title": "生鲜订阅：金额与价格",
+  "statement": "订阅创建时单价 10.00，转换时涨到 12.00。产品没有承诺价格保护。",
+  "question": "这一期按什么价扣，金额用什么表示？",
+  "point": "转换时现价，整数分",
+  "options": [
+   "按 12.00 扣，金额用整数分存 1200",
+   "按 10.00 扣，金额用浮点存 10.0",
+   "按 12.00 扣，金额用浮点存 12.0",
+   "按 10.00 扣，金额用整数分存 1000"
+  ],
+  "correct": 0,
+  "why": "价格创建时不锁定，转换按当时价；金额用整数分，避免浮点误差。",
+  "topic": "lld::hi-pt-grocery-subscription-orders-9-money-price"
+ },
+ {
+  "source": "hi-qb-credit-token-balance",
+  "title": "额度账本：迟到发放的影响",
+  "statement": "已入账：g1（第0天发放 10，第10天到期）、c1（第2天扣 6）。迟到到达：g2（第1天发放 10，第5天到期）。",
+  "question": "接受 g2 后，c1 取自哪个包，第 2 天余额是多少？",
+  "point": "迟到事件改分配不改总额",
+  "options": [
+   "c1 改取自 g2，第 2 天余额 14",
+   "c1 仍取自 g1，第 2 天余额 14",
+   "c1 改取自 g2，第 2 天余额 8",
+   "c1 仍取自 g1，g2 只算后续额度"
+  ],
+  "correct": 0,
+  "why": "重放时先扣先到期的 g2；分配变了总额不变：10+10-6=14。收到就扣减的账本做不到。",
+  "topic": "lld::hi-qb-credit-token-balance"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-1-events-not-balance",
+  "title": "额度账本：账本里存什么",
+  "statement": "扣费（时间戳 2）先到，发放（时间戳 1）后到，扣费仍应成功。",
+  "question": "账本里该存什么？",
+  "point": "存事件，重放出结果",
+  "options": [
+   "只存发放和扣费事件，余额与分配按时间排序重放得出",
+   "存每个包的剩余额度，迟到时回滚再重做",
+   "存每个包的剩余额度，并给每次扣减记一条日志用于对账",
+   "存事件，同时存每包剩余额度作为主数据，两份同步"
+  ],
+  "correct": 0,
+  "why": "直接扣减假设事件按时间到达，迟到会让已做的分配变错；事件是事实，余额是派生视图。",
+  "topic": "lld::hi-pt-credit-token-balance-1-events-not-balance"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-2-replay-pure",
+  "title": "额度账本：写操作失败时账本不变",
+  "statement": "grant 和 charge 接受前，必须保证所有已接受的扣费仍能全额扣下，失败时账本原封不动。",
+  "question": "怎样实现？",
+  "point": "纯函数重放，试跑再提交",
+  "options": [
+   "_replay 是纯函数，先对副本试跑，通过才提交",
+   "先改真实事件表再重放，失败时手工回滚",
+   "先看总余额够不够，够就直接写入事件表",
+   "_replay 写成方法直接改 self 的分配，失败时恢复备份"
+  ],
+  "correct": 0,
+  "why": "写成方法就没法对副本试跑，失败要手工回滚；只看总余额看不出迟到事件对后面扣费的影响。",
+  "topic": "lld::hi-pt-credit-token-balance-2-replay-pure"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-3-heap-lazy",
+  "title": "额度账本：重放时挑哪个包扣",
+  "statement": "重放扣费时要先扣快到期的包，时间在重放里只往前走。",
+  "question": "用什么结构挑包，过期的包怎么处理？",
+  "point": "最小堆加惰性删除",
+  "options": [
+   "到期时间做键的最小堆，堆顶过期就弹出",
+   "到期时间做键的最小堆，过期包留在堆里继续被扣",
+   "按发放时间排序的堆，先发放的包先被扣",
+   "最大堆，到期最晚的包先被扣"
+  ],
+  "correct": 0,
+  "why": "过期的包不会再有效，浮到堆顶才删，每个包最多进出堆各一次。",
+  "topic": "lld::hi-pt-credit-token-balance-3-heap-lazy"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-4-sort-key",
+  "title": "额度账本：同一时刻的先后",
+  "statement": "包 A 还剩 5、第 2 天到期；包 B 在第 2 天发放 10。按第 2 天时点查询余额。",
+  "question": "第 2 天的可用余额是多少？",
+  "point": "发放含、到期不含",
+  "options": [
+   "10：B 已生效，A 在到期时刻失效",
+   "15：A 在到期时刻仍可用，B 已生效",
+   "5：B 要晚一刻才生效，A 仍可用",
+   "0：A 已失效，B 要到下一天才生效"
+  ],
+  "correct": 0,
+  "why": "发放时刻含、到期时刻不含：第 2 天到期的包与第 2 天生效的包，第 2 天只算后者。",
+  "topic": "lld::hi-pt-credit-token-balance-4-sort-key"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-5-accept-rule",
+  "title": "额度账本：迟到的扣费收不收",
+  "statement": "已入账：g1（第0天发放 10）、c1（第3天扣 8，已告知调用方成功）。迟到到达：c2（第1天扣 5）。",
+  "question": "账本该接受 c2 吗？",
+  "point": "重放后仍全额扣下才接受",
+  "options": [
+   "拒绝：接受后 c1 只剩 5 可扣",
+   "接受：c2 时间更早，应排在 c1 前面",
+   "拒绝：c2 的时间戳早于已有的事件",
+   "接受：c1 不够的部分记作欠款"
+  ],
+  "correct": 0,
+  "why": "重放后 10-5=5<8，已告知成功的 c1 事后会失败；一律拒绝则会丢掉正常的乱序账。",
+  "topic": "lld::hi-pt-credit-token-balance-5-accept-rule"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-6-replay-cost",
+  "title": "额度账本：重放的代价",
+  "statement": "账本每接受一个新事件，就把全部事件重新排序重放。事件数从 2000 逐个写到 4000。",
+  "question": "与写到 2000 个相比，总耗时大约变成几倍？",
+  "point": "总代价随 E 平方增长",
+  "options": [
+   "约 4 倍，总代价随事件数平方增长",
+   "约 2 倍，每个事件只比之前多处理一次",
+   "约 8 倍，总代价随事件数立方增长",
+   "约 1 倍，重放只看受影响的事件"
+  ],
+  "correct": 0,
+  "why": "逐个写入共 O(E² log E)，事件数翻倍耗时约翻四倍；检查点才能避免全量重放。",
+  "topic": "lld::hi-pt-credit-token-balance-6-replay-cost"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-7-idempotent",
+  "title": "额度账本：重复的扣费请求",
+  "statement": "charge_id=c9 已扣 5 并入账。网络重试又送来 c9。",
+  "question": "同样扣 5、与改成扣 7，两种请求分别怎么处理？",
+  "point": "同 id 同参返回，异参冲突",
+  "options": [
+   "扣 5 返回原分配，扣 7 抛 ConflictError",
+   "扣 5 再扣一次；扣 7 覆盖旧事件，以后一次请求的金额为准",
+   "两者都只按 id 去重，一律返回第一次的分配",
+   "扣 5 返回原分配；扣 7 当作新扣费另记一笔"
+  ],
+  "correct": 0,
+  "why": "同 id 同参数不再扣第二次；只按 id 去重会让不同金额被悄悄忽略，要抛 ConflictError。",
+  "topic": "lld::hi-pt-credit-token-balance-7-idempotent"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-8-frozen-eq",
+  "title": "额度账本：事件对象怎么定义",
+  "statement": "幂等判断只写了一句 old != new，事件对象要能按字段比较，入账后还不能被别处改动。",
+  "question": "事件类该怎么定义？",
+  "point": "冻结 dataclass 按值比较",
+  "options": [
+   "frozen dataclass，自带按字段比较",
+   "没有 __eq__ 的普通类，字段可随意读写",
+   "frozen dataclass，但 eq=False，不可变",
+   "可变 dataclass，靠使用者约定不去改它"
+  ],
+  "correct": 0,
+  "why": "frozen dataclass 自带按值比较且不可变，别处改不了；还能用 replace 生成改过的副本。",
+  "topic": "lld::hi-pt-credit-token-balance-8-frozen-eq"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-9-namedtuple",
+  "title": "额度账本：分配项用什么类型",
+  "statement": "charge 返回分配列表，每项是（包 id，金额）。调用方既要 for gid, amount in … 拆包，又要按字段名读取。",
+  "question": "每项用什么类型？",
+  "point": "NamedTuple 兼顾拆包与字段名",
+  "options": [
+   "NamedTuple，字段 grant_id、amount",
+   "普通元组 (grant_id, amount)，由调用方记住位置",
+   "普通 dataclass，字段名清楚，拆包要另外实现",
+   "字典 {grant_id, amount}，按键名读取"
+  ],
+  "correct": 0,
+  "why": "NamedTuple 可拆包、有字段名，还能与元组比较排序；普通元组靠位置，数据类默认不能拆包。",
+  "topic": "lld::hi-pt-credit-token-balance-9-namedtuple"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-10-shortfall",
+  "title": "额度账本：余额不够时的语义",
+  "statement": "账本里只有一个 10 的包，现在来一笔扣 25。",
+  "question": "整笔拒绝与尽力而为两种语义，各是什么结果？",
+  "point": "整笔拒绝账本不变",
+  "options": [
+   "拒绝：抛异常、账本不变；尽力：扣 10",
+   "拒绝：先扣 10 再抛异常；尽力：直接抛异常",
+   "两种都扣 10，余额 0，只是返回值不同",
+   "拒绝：账本不变；尽力：先扣 25，余额记 -15"
+  ],
+  "correct": 0,
+  "why": "整笔拒绝在 _replay 末尾 raise，账本不变；尽力而为删掉那两行，只取到手的 10。",
+  "topic": "lld::hi-pt-credit-token-balance-10-shortfall"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-11-revoke",
+  "title": "额度账本：作废额度包",
+  "statement": "要作废包 g1：从第 5 天起它剩余的额度失效，已经扣掉的不追回。",
+  "question": "在现有设计里怎么加这个功能？",
+  "point": "提前到期加试跑提交",
+  "options": [
+   "replace 出第 5 天到期的新包，走 _commit",
+   "直接删掉 g1 事件，再重放",
+   "把 g1 的剩余额度直接记为 0，已有扣费的分配记录全都保持不动",
+   "新增 Revoke 事件，只改当前余额，不重放"
+  ],
+  "correct": 0,
+  "why": "作废等价于提前到期，复用副本重放再提交；某笔已有扣费凑不够就拒绝。删事件会追回已扣的。",
+  "topic": "lld::hi-pt-credit-token-balance-11-revoke"
+ },
+ {
+  "source": "hi-pt-credit-token-balance-12-inclusive-window",
+  "title": "额度账本：闭区间换算",
+  "statement": "时间是离散整数。题面说包在 [t, t+有效期] 内都可用（含右端点），内部到期时刻不含。包在 t=3 发放，有效期 4。",
+  "question": "内部的 expires_at 应取多少？",
+  "point": "右端点含则加一",
+  "options": [
+   "8：第 7 天仍可花，第 8 天起失效",
+   "7：第 7 天起失效，右端点不可花",
+   "9：第 8 天仍可花，第 9 天起才失效，多算一天",
+   "6：第 6 天起失效，少花一天"
+  ],
+  "correct": 0,
+  "why": "到期时刻不含，所以右端点之后一个单位才失效：3+4+1=8。",
+  "topic": "lld::hi-pt-credit-token-balance-12-inclusive-window"
+ },
+ {
+  "source": "hi-qb-spreadsheet-engine",
+  "title": "电子表格：多线程下的写保护",
+  "statement": "引擎要能被多个线程同时调用 set 和 get。",
+  "question": "写操作怎么保护？",
+  "point": "写操作一把全局写锁",
+  "options": [
+   "set 持一把全局写锁，写操作串行",
+   "每个格子一把锁，set 只锁被写的格子",
+   "解析和写入各自加锁，查环不加锁",
+   "不加锁，每次写入都是单个字典赋值"
+  ],
+  "correct": 0,
+  "why": "查环要读别的格子的依赖：两线程各锁一格会同时放进 A1=B1、B1=A1；故全局写锁串行。",
+  "topic": "lld::hi-qb-spreadsheet-engine"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-1-set-order",
+  "title": "电子表格：set 内部的顺序",
+  "statement": "set(cell, raw) 要做四件事：校验格子名、解析公式、检查成环、写入。语法错误和成环都要保证表格原样。",
+  "question": "这四步怎么排？",
+  "point": "先校验后提交",
+  "options": [
+   "格子名、解析、查环在前，最后才写入",
+   "格子名、解析在前，先写入，再查环，成环回滚",
+   "先写 _deps，再解析和查环，失败时恢复旧的 _deps",
+   "先写 _node，再校验格子名和解析，最后查环"
+  ],
+  "correct": 0,
+  "why": "所有可能失败的步骤排在任何写入之前；边写边查要手工回滚边表和缓存，漏一处就留脏状态。",
+  "topic": "lld::hi-pt-spreadsheet-engine-1-set-order"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-2-ast-match",
+  "title": "电子表格：公式存成什么",
+  "statement": "set 时拿到公式字符串 =A1+B2*3，以后每次 get 都要用到它。",
+  "question": "公式该存成什么，节点怎么表示？",
+  "point": "存解析好的不可变语法树",
+  "options": [
+   "语法树，frozen dataclass 节点加 match",
+   "原始字符串，每次 get 都重新解析，错误要到读值时才报",
+   "语法树，节点是元组，靠下标取各个字段",
+   "语法树，节点是可变对象，求值时顺手改字段"
+  ],
+  "correct": 0,
+  "why": "存语法树错误在 set 当场报；frozen dataclass 可比较可哈希，元组靠下标改字段顺序就悄悄出错。",
+  "topic": "lld::hi-pt-spreadsheet-engine-2-ast-match"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-3-cycle-detect",
+  "title": "电子表格：菱形引用算不算环",
+  "statement": "已有 B1、C1 都读 A1。现在 set D1 为读 B1 和 C1 的公式；然后再 set A1 为读 D1 的公式。",
+  "question": "这两次 set，引擎各自接受还是拒绝？",
+  "point": "菱形不是环，走回自己才是",
+  "options": [
+   "D1 接受（菱形不是环）；A1 拒绝（成环）",
+   "D1 拒绝，因为 A1 被走到了两次；A1 也是拒绝",
+   "两次都接受，环到读值时才报错",
+   "D1 接受；A1 接受，因为 A1 已经有值"
+  ],
+  "correct": 0,
+  "why": "只问能不能走回被写的格子；seen 集合避免重复展开。set A1 时 D1→B1→A1 走回自己，是环。",
+  "topic": "lld::hi-pt-spreadsheet-engine-3-cycle-detect"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-4-lazy-blowup",
+  "title": "电子表格：不缓存的惰性求值",
+  "statement": "A1 是常数，A2 = A1+A1，A3 = A2+A2，一路写到 A20。get 是递归求值，不缓存。",
+  "question": "一次 get(\"A20\") 大约调用多少次 evaluate（每个语法树节点算一次）？",
+  "point": "菱形下每层翻倍",
+  "options": [
+   "约 200 万次，每多一层翻倍",
+   "约 20 次，每个格子只算一次",
+   "约 400 次，随层数的平方增长",
+   "约 20 万次，随层数的立方增长"
+  ],
+  "correct": 0,
+  "why": "每个格子在菱形里被读两次，每多一层调用数翻倍；缓存每格的值并增量重算才能避免。",
+  "topic": "lld::hi-pt-spreadsheet-engine-4-lazy-blowup"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-5-inject-read",
+  "title": "电子表格：求值函数的签名",
+  "statement": "惰性求值与缓存求值要共用同一个 evaluate，不改解析也不改求值函数。",
+  "question": "evaluate 的签名怎么设计？",
+  "point": "把读格子的方式作为参数传入",
+  "options": [
+   "evaluate(node, read)，传入读格子函数",
+   "evaluate(node)，直接读 self._val，策略另写",
+   "evaluate(node, cells)，传整张表，自己递归求值"
+  ],
+  "correct": 0,
+  "why": "求值不知道格子存在哪；直接写 self._val[cell]，惰性和缓存就得各写一套。",
+  "topic": "lld::hi-pt-spreadsheet-engine-5-inject-read"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-6-error-value",
+  "title": "电子表格：重算时除以零",
+  "statement": "B1 是 =1/A1，C1 读 B1。把 A1 改成 0，触发重算。",
+  "question": "B1 除以零后，重算怎么处理？",
+  "point": "出错即值",
+  "options": [
+   "存 EvalError 到 B1 缓存，C1 读到也存成错误",
+   "让 EvalError 抛出，本次重算在中途停下，其余下游不动",
+   "B1 保留旧值，C1 继续用旧值计算",
+   "B1 存成 0，C1 照常计算"
+  ],
+  "correct": 0,
+  "why": "抛出去会让重算停在中途，其余下游留旧值而不一致；错误即值，上游改好后整条链自然恢复。",
+  "topic": "lld::hi-pt-spreadsheet-engine-6-error-value"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-7-topo-recalc",
+  "title": "电子表格：菱形下的增量重算",
+  "statement": "A1=1，B1=A1+1，C1=A1+2，D1=B1+C1，值都已缓存。把 A1 改成 10。",
+  "question": "怎样重算，之后读到的 D1 是？",
+  "point": "拓扑序各算一次",
+  "options": [
+   "反向边后序得拓扑序，各算一次，D1=23",
+   "按发现顺序 B1、D1、C1 重算，D1=14",
+   "只重算直接读 A1 的 B1、C1，D1 保持旧值 5"
+  ],
+  "correct": 0,
+  "why": "拓扑序保证 D1 在 B1、C1 之后：11+12=23；按发现顺序 D1 会用旧 C1=3，得 11+3=14。",
+  "topic": "lld::hi-pt-spreadsheet-engine-7-topo-recalc"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-8-precedence",
+  "title": "电子表格：解析器怎样处理优先级",
+  "statement": "解析 =A1+B1*2-3 要乘除先于加减，同级运算符左结合。",
+  "question": "解析器怎样安排？",
+  "point": "一层一个优先级，同级用循环",
+  "options": [
+   "加减一层调乘除一层，同级用 while 循环",
+   "同样分层，但同级读到运算符后递归调用自己",
+   "加减乘除放在同一层函数里，按从左到右先遇到先算",
+   "乘除一层调加减一层，层次倒过来"
+  ],
+  "correct": 0,
+  "why": "优先级越高调用链越深，先把操作数收走；同级递归会变成右结合，10-3-2 会得 9 而不是 5。",
+  "topic": "lld::hi-pt-spreadsheet-engine-8-precedence"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-9-rewire",
+  "title": "电子表格：改线要摘旧边",
+  "statement": "已有 C1==A1+B1，用 _deps 和反向边 _users 记依赖。现在把 C1 改成 =D1。",
+  "question": "set 里必须多做什么？",
+  "point": "先摘旧反向边再登记新依赖",
+  "options": [
+   "先从 A1、B1 的 _users 摘掉 C1，再登记 D1",
+   "只把 C1 登记到 D1 的 _users，旧边留着无害",
+   "只删掉 C1 的 _node，_users 下次 get 重建",
+   "摘旧边，并拒绝登记，因为 D1 是空格子"
+  ],
+  "correct": 0,
+  "why": "忘了摘旧边会误报环或白白多算；空格子也允许有 _users，否则先写公式后填引用就失效。",
+  "topic": "lld::hi-pt-spreadsheet-engine-9-rewire"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-10-range-gen",
+  "title": "电子表格：区间的依赖登记",
+  "statement": "A1:B3 里只有 A1 有值，其余格子为空。公式 =SUM(A1:B3) 要能随这些格子的变化更新。",
+  "question": "这个区间的依赖怎么登记？",
+  "point": "展开成每格，空格也登记",
+  "options": [
+   "展开成 6 个格子的依赖，空格子也登记",
+   "展开成 6 个格子，但空格子留到有值时再登记",
+   "登记起点 A1 和终点 B3 两条依赖",
+   "展开成 3 个格子，每行登记一个"
+  ],
+  "correct": 0,
+  "why": "区间展开成覆盖的每个格子（2 列×3 行=6），空格子也登记，之后填值才会触发重算。",
+  "topic": "lld::hi-pt-spreadsheet-engine-10-range-gen"
+ },
+ {
+  "source": "hi-pt-spreadsheet-engine-11-iter-postorder",
+  "title": "电子表格：5000 格链上递归遍历",
+  "statement": "一条 5,000 格的引用链，改源头格，下游用递归后序遍历收集重算顺序。",
+  "question": "会发生什么，怎么在不改其余逻辑的前提下修？",
+  "point": "手写栈保持后序",
+  "options": [
+   "RecursionError；手写栈，迭代器耗尽才入表",
+   "RecursionError；手写栈，但格子一入栈就先入表",
+   "正常运行，Python 会自动做尾递归优化",
+   "正常运行，默认递归深度够 5000 层，无需修改"
+  ],
+  "correct": 0,
+  "why": "默认递归深度约 1000；迭代器耗尽才轮到自己入表，仍是后序。一入栈就入表会变成前序。",
+  "topic": "lld::hi-pt-spreadsheet-engine-11-iter-postorder"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n01-whole-answer",
+  "title": "电影票：多座位订座的原子性",
+  "statement": "某场次已有一张订单占了 A5、A6。现在另一个用户订 A6、A7。",
+  "question": "这次预订的结果，A7 的状态是？",
+  "point": "多座位全成或全败",
+  "options": [
+   "整单失败，A7 仍然空着",
+   "A6 失败，A7 成功占住",
+   "整单成功，A6 由两张订单共用",
+   "整单失败，但 A7 被临时占住"
+  ],
+  "correct": 0,
+  "why": "场次锁内「校验合法、没被占、再追加」是一步完成，多座位全成或全败。",
+  "topic": "lld::hi-c-lld-bookmyshow-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n02-clarify",
+  "title": "电影票：选具体座位带来的设计",
+  "statement": "澄清时得知：用户在座位图上挑具体座位，可以一次订多个。",
+  "question": "这个答案对设计意味着什么？",
+  "point": "按座位记录可用性",
+  "options": [
+   "按座位记录可用性，能报告哪些座位可选",
+   "每场只存剩余票数，订座时扣减",
+   "还要实现座位图的渲染界面，放在核心范围内"
+  ],
+  "correct": 0,
+  "why": "用户选具体座位，不能只存票数；座位图界面不在范围内，只要系统能报告可选座位。",
+  "topic": "lld::hi-c-lld-bookmyshow-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n03-final-reqs",
+  "title": "电影票：并发需求决定哪部分设计",
+  "statement": "最终需求里有一条：同一座位被并发预订时，恰好一个成功。",
+  "question": "这条需求直接决定哪部分设计？",
+  "point": "并发要求决定 Showtime",
+  "options": [
+   "Showtime：座位状态集中，检查与登记原子",
+   "Movie：给电影对象加锁，防止并发搜索时数据被改",
+   "支付：加支付状态机，处理并发的扣款请求",
+   "影院：按影厅分片，各自独立处理"
+  ],
+  "correct": 0,
+  "why": "状态集中在场次里，检查与修改原子；写进需求就不会到最后才想起并发。支付在范围外。",
+  "topic": "lld::hi-c-lld-bookmyshow-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n04-entities",
+  "title": "电影票：哪个候选不做成类",
+  "statement": "所有影厅共用同一座位布局（A–Z 行、每行 0–20 号）。",
+  "question": "下面哪个候选应降级成场次上的字符串字段，而不是类？",
+  "point": "无独立状态不做类",
+  "options": [
+   "影厅（如 3 号厅）",
+   "场次（某片某时间的一次放映）",
+   "订单（含确认号与座位列表）",
+   "影院（含场次列表）"
+  ],
+  "correct": 0,
+  "why": "布局统一，影厅没有各不相同的状态，只是个标签；场次、订单、影院都有状态或要被查询。",
+  "topic": "lld::hi-c-lld-bookmyshow-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n05-booking-system",
+  "title": "电影票：search 返回什么",
+  "statement": "用户按片名搜索，要知道在哪家影院、几点能订。",
+  "question": "BookingSystem.search(title) 该返回什么？",
+  "point": "搜索返回未开场的场次",
+  "options": [
+   "所有匹配电影的未开场场次",
+   "匹配的电影对象列表，再逐部查场次",
+   "匹配电影的全部场次，含已开场的",
+   "匹配电影所在的影院列表"
+  ],
+  "correct": 0,
+  "why": "用户要的是「在哪儿、几点能订」；只返回电影名还得再查一轮。",
+  "topic": "lld::hi-c-lld-bookmyshow-n05-booking-system"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n06-theater-movie",
+  "title": "电影票：Movie 的 id 与标题",
+  "statement": "同名电影存在，如 1984 年和 2021 年的《沙丘》，用户按标题搜索。",
+  "question": "Movie 要不要带 id？标题和 id 各管什么？",
+  "point": "标题不唯一，id 区分",
+  "options": [
+   "要：id 区分电影，标题给用户搜",
+   "不要：标题就是电影的唯一标识",
+   "要：id 给用户搜，标题用来区分"
+  ],
+  "correct": 0,
+  "why": "标题不唯一，所以 id 区分电影、标题给用户搜；Theater 只存 id、名字、场次列表。",
+  "topic": "lld::hi-c-lld-bookmyshow-n06-theater-movie"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n07-showtime-state",
+  "title": "电影票：取消订单时场次改几处",
+  "statement": "场次里记录订单列表，订单里含它订的座位。取消订单 R（占 A5、A6）。",
+  "question": "场次需要改几处数据？",
+  "point": "订单列表即座位状态",
+  "options": [
+   "一处：从订单列表删掉 R，座位随之空出",
+   "两处：删订单，再把 A5、A6 从已占集合删除",
+   "一处：把 R 标记为已取消，可用座位仍按全部订单算"
+  ],
+  "correct": 0,
+  "why": "订单就是座位状态，一份数据两种用途；订座是追加一条，取消是删一条，没有一致性问题。",
+  "topic": "lld::hi-c-lld-bookmyshow-n07-showtime-state"
+ },
+ {
+  "source": "hi-c-lld-bookmyshow-n08-reservation",
+  "title": "电影票：取消逻辑放在哪里",
+  "statement": "取消时用户只给确认号。取消要把座位还回可用池，也就是改场次的订单列表。",
+  "question": "订单对象怎么设计，取消逻辑放哪？",
+  "point": "反向引用，取消在场次上",
+  "options": [
+   "订单带指向场次的反向引用，取消逻辑在场次上",
+   "订单带反向引用，订单自己的 cancel() 直接改场次列表",
+   "订单不带引用，由 BookingSystem 改场次的订单列表"
+  ],
+  "correct": 0,
+  "why": "订单没有（也不该有）场次列表的访问权，否则两个对象在改同一份数据；反向引用用来找到场次。",
+  "topic": "lld::hi-c-lld-bookmyshow-n08-reservation"
+ }
+]

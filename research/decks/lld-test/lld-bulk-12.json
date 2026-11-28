@@ -1,0 +1,905 @@
+[
+ {
+  "source": "hi-c-lld-delivery-n04-class-state",
+  "title": "井字棋：类的状态从哪里来",
+  "statement": "需求：两人轮流落子；胜负或棋盘满则结束。现在要设计井字棋的各个类。",
+  "question": "先从哪个类下手，各类的状态怎么定？",
+  "point": "状态从需求推出",
+  "options": [
+   "先写协调者 Game，每个字段都能追溯到一条需求",
+   "先写 Board、Player，Game 的字段最后补齐",
+   "先写协调者 Game，字段凭经验一次加全"
+  ],
+  "correct": 0,
+  "why": "「轮流落子」推出当前玩家，「胜负或棋盘满」推出状态枚举与赢家；追溯不到需求的字段不加。",
+  "topic": "lld::hi-c-lld-delivery-n04-class-state"
+ },
+ {
+  "source": "hi-c-lld-patterns-n02-categories",
+  "title": "模式分类：该从哪一类里挑",
+  "statement": "代码里到处直接 new FileLogger，对象的创建细节散落各处，绑死在这个具体类上。",
+  "question": "这个麻烦属于哪一类，该先从哪类模式里找？",
+  "point": "先判麻烦再选模式",
+  "options": [
+   "创建型：把构造细节藏起来，如 Factory",
+   "结构型：理顺类之间的连接，如 Facade",
+   "行为型：分配对象间的职责，如 Strategy"
+  ],
+  "correct": 0,
+  "why": "麻烦出在「怎么造对象」，所以看创建型；Facade 管连接，Strategy 管协作与职责。",
+  "topic": "lld::hi-c-lld-patterns-n02-categories"
+ },
+ {
+  "source": "hi-c-lld-delivery-n01-overview",
+  "title": "35 分钟 LLD 面试的时间分配",
+  "statement": "面试总共约 35 分钟，从拿到一句话题目开始。",
+  "question": "怎样分配各步用时，才能避开常见的失败？",
+  "point": "五步节奏",
+  "options": [
+   "需求 5、实体 3、类设计 10–15、实现 10、扩展 5",
+   "需求和实体各打磨十分钟，类设计与实现挤在最后几分钟",
+   "跳过需求和实体，直接开始写代码，边界情况边写边补"
+  ],
+  "correct": 0,
+  "why": "类设计占大头；一头扎进代码或抠需求细节，都会让真正的设计没时间展示。",
+  "topic": "lld::hi-c-lld-delivery-n01-overview"
+ },
+ {
+  "source": "hi-c-lld-delivery-n06-implementation",
+  "title": "实现阶段：写多少、写哪些",
+  "statement": "类骨架已经画完，轮到实现关键方法；面试官没说要写到什么程度。",
+  "question": "实现阶段怎么开始？",
+  "point": "先问程度再选方法",
+  "options": [
+   "先问要写多细，只写体现协作与状态转换的方法",
+   "把每个方法都写成完整代码，包括所有 getter",
+   "用面试官看着更熟悉的语言写，免得他读不懂"
+  ],
+  "correct": 0,
+  "why": "面试官通常会点名要哪几个方法；语言用自己最熟的，别为迎合对方换陌生的。",
+  "topic": "lld::hi-c-lld-delivery-n06-implementation"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n02-kiss",
+  "title": "支付处理：何时该加复杂度",
+  "statement": "支付处理目前只支持信用卡，一个条件分支就能搞定。",
+  "question": "什么情况出现时，才值得引入策略模式？",
+  "point": "简单方案失效再加",
+  "options": [
+   "简单方案已失效：加一种支付方式就要改五处",
+   "想让设计显得专业，展示自己懂得多种模式",
+   "预计以后还会加支付方式，所以先把接口搭好备用"
+  ],
+  "correct": 0,
+  "why": "KISS：简单方案失效才加复杂度；为展示或为猜测的未来提前搭，正是被违反的情形。",
+  "topic": "lld::hi-c-lld-design-principles-n02-kiss"
+ },
+ {
+  "source": "hi-c-lld-delivery-n03-entities",
+  "title": "从需求名词里挑实体",
+  "statement": "需求里扫出十几个名词，白板放不下这么多类。",
+  "question": "怎样决定哪些名词成为独立的类？",
+  "point": "有状态或规则才独立",
+  "options": [
+   "有会变的状态或要执行的规则，才独立成类，其余做字段",
+   "现实里能单独指出来的东西都独立成类，方便对应",
+   "每个名词都建一个类，这样每个类职责最单一"
+  ],
+  "correct": 0,
+  "why": "只是附着在别的东西上的信息做字段，否则会拆出一堆微型对象。",
+  "topic": "lld::hi-c-lld-delivery-n03-entities"
+ },
+ {
+  "source": "hi-c-lld-introduction-n02-vs-system-design",
+  "title": "网约车题：这一轮要产出什么",
+  "statement": "面试官说这是低层设计（LLD）轮，题目是设计网约车后端。",
+  "question": "白板上最后该留下什么？",
+  "point": "LLD 产出类与转换",
+  "options": [
+   "Trip、TripState 等类的状态与转换规则",
+   "匹配、计价、位置三个服务，再加上队列与数据库",
+   "按每秒订单量估算存储与带宽，再决定数据如何分片"
+  ],
+  "correct": 0,
+  "why": "LLD 是一栋楼的施工图：类、方法、状态转换；服务拆分和分片是系统设计的内容。",
+  "topic": "lld::hi-c-lld-introduction-n02-vs-system-design"
+ },
+ {
+  "source": "hi-c-lld-patterns-n01-stance",
+  "title": "面试里怎么对待设计模式",
+  "statement": "你在白板上刚画完需求对应的初版设计。",
+  "question": "设计模式应该什么时候、怎样进入你的方案？",
+  "point": "模式是结果不是起点",
+  "options": [
+   "设计自然长出某个结构后，再用模式名称呼它",
+   "先选好要展示的模式，再围绕它来组织整个设计",
+   "把常见的二十三个模式尽量都用上，显得全面"
+  ],
+  "correct": 0,
+  "why": "模式是好设计自然长出的结构的名字；硬塞是过度设计的信号，实际被问到的约五个。",
+  "topic": "lld::hi-c-lld-patterns-n01-stance"
+ },
+ {
+  "source": "hi-c-lld-delivery-n05-class-behavior",
+  "title": "落子前两条判断：各放哪个类",
+  "statement": "井字棋里 Game 协调对局，Board 持有格子。落子前要判两件事：游戏是否已结束、格子是否被占。",
+  "question": "这两条规则各放哪个类？",
+  "point": "规则跟着状态走",
+  "options": [
+   "对局是否结束归 Game，格子是否被占归 Board",
+   "两条都归 Game，Board 只暴露格子的 getter",
+   "两条都归 Board，Game 只转发调用"
+  ],
+  "correct": 0,
+  "why": "生命周期规则归协调者，数据规则归持有数据的类；只给 getter 让 Game 代判，规则会散落。",
+  "topic": "lld::hi-c-lld-delivery-n05-class-behavior"
+ },
+ {
+  "source": "hi-c-lld-delivery-n02-requirements",
+  "title": "拿到一句话题目，先问什么",
+  "statement": "题目只有一句：「设计井字棋」。",
+  "question": "前几分钟的提问该覆盖哪些方面？",
+  "point": "四类提问加范围外",
+  "options": [
+   "能做哪些操作、何时结束、非法输入、范围外",
+   "棋盘用二维数组还是一维、胜负怎么判断",
+   "日活多大、要不要分片、数据存哪个库",
+   "只问要不要界面、AI 对手、联网和撤销"
+  ],
+  "correct": 0,
+  "why": "四个主题加范围外清单，才让需求能被设计；跳进数据结构或规模都是后面的事。",
+  "topic": "lld::hi-c-lld-delivery-n02-requirements"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n01-overview",
+  "title": "两条原则互相拉扯时怎么答",
+  "statement": "你的设计里，DRY 要求抽出共享代码，KISS 要求先保持简单。",
+  "question": "面试官问你怎么取舍，怎样回答最有分量？",
+  "point": "说清为何让步",
+  "options": [
+   "说清在这里为什么让一条原则服从另一条",
+   "把两条原则的缩写和含义一字不差地完整报一遍",
+   "只讲与自己设计相符的那条，不提另一条"
+  ],
+  "correct": 0,
+  "why": "原则是做决定的工具，会互相冲突；面试官看应用与取舍，不看能否报出缩写。",
+  "topic": "lld::hi-c-lld-design-principles-n01-overview"
+ },
+ {
+  "source": "hi-c-lld-introduction-n01-guide",
+  "title": "LLD 备考路线应该教什么",
+  "statement": "你要为 LLD 面试设计一条「够用就好」的备考路线。",
+  "question": "路线的取向应该是哪一种？",
+  "point": "为快速决策服务",
+  "options": [
+   "服务现场决策：组合优于继承，只讲真会出现的模式",
+   "覆盖全部二十三个经典模式，按教科书顺序逐个讲",
+   "以深层类继承层级为主线，组合只当补充内容"
+  ],
+  "correct": 0,
+  "why": "现代写法是组合优于继承、简单状态优于深层层级；模式大全和深层继承落不到面试里。",
+  "topic": "lld::hi-c-lld-introduction-n01-guide"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-n01-encapsulation",
+  "title": "Inventory 怎么交出商品列表",
+  "statement": "Inventory 的商品列表是私有字段，外部要读取全部商品。",
+  "question": "读取方法应该怎么返回？",
+  "point": "不交出内部集合",
+  "options": [
+   "返回副本或只读视图，不交出内部列表本身",
+   "直接返回内部列表，反正这个字段已经是私有的",
+   "把字段改成公开，省掉访问方法"
+  ],
+  "correct": 0,
+  "why": "交出内部集合的引用，外部就能绕过方法直接改它，封装形同虚设。",
+  "topic": "lld::hi-c-lld-oop-concepts-n01-encapsulation"
+ },
+ {
+  "source": "hi-c-lld-introduction-n03-variants",
+  "title": "面试官没说写伪代码还是真代码",
+  "statement": "你要设计一个功能，面试官没说代码写到什么程度，也没提设计模式。",
+  "question": "开场先怎么处理？",
+  "point": "先问清再决定",
+  "options": [
+   "先问要伪代码还是真代码，再决定写到什么程度",
+   "默认写能编译的完整代码，伪代码显得不专业",
+   "默认写结构化伪代码，真代码是别的地区才会要的"
+  ],
+  "correct": 0,
+  "why": "代码形式因公司而异；差异不改变备考主线，直接问清比按地区猜更稳。",
+  "topic": "lld::hi-c-lld-introduction-n03-variants"
+ },
+ {
+  "source": "hi-c-lld-introduction-n04-assess-core",
+  "title": "三项评分里哪一项分量最重",
+  "statement": "LLD 面试评分有问题分析、类设计、代码质量等项。",
+  "question": "其中哪一项分量最重，原因是什么？",
+  "point": "类设计分量最重",
+  "options": [
+   "类设计：职责、签名、所有权、边界是否合理",
+   "问题分析：提炼实体、澄清问题、框定范围",
+   "代码质量：封装、状态管理、命名、依赖方向"
+  ],
+  "correct": 0,
+  "why": "类设计决定职责、所有权与边界；它好则后面每一步都顺，差则处处受阻，所以分量最重。",
+  "topic": "lld::hi-c-lld-introduction-n04-assess-core"
+ },
+ {
+  "source": "hi-c-lld-introduction-n05-assess-evolve",
+  "title": "追加小需求：怎样的初始设计得分",
+  "statement": "面试官在你做完后会追加一个小需求，看设计能否吸收它。",
+  "question": "怎样的初始设计更受奖励？",
+  "point": "边界清晰易适应",
+  "options": [
+   "职责边界清晰，新需求进来只改一两个类",
+   "把能想到的未来需求都预先做成抽象接口以防万一",
+   "只求眼前能跑，追加需求时整体重写"
+  ],
+  "correct": 0,
+  "why": "奖励容易适应的设计；预判所有未来只会白添复杂度，重写说明变化点散在多处。",
+  "topic": "lld::hi-c-lld-introduction-n05-assess-evolve"
+ },
+ {
+  "source": "hi-c-lld-introduction-n06-trip-sketch",
+  "title": "行程 Trip：怎样建模状态转换",
+  "statement": "行程有已请求、已派单、行驶中、已完成、已取消等状态，动作有派单、开始、完成、取消。",
+  "question": "怎样建模，才能让非法的状态转换进不来？",
+  "point": "枚举加转换前校验",
+  "options": [
+   "用一个状态枚举，每个动作先校验当前状态，不合法就抛错",
+   "每种状态一个布尔字段，动作里各自置位",
+   "用状态枚举，动作直接改值，顺序由调用方保证"
+  ],
+  "correct": 0,
+  "why": "布尔组合会出现互相矛盾的状态；动作先校验，才能把非法转换挡在门外。",
+  "topic": "lld::hi-c-lld-introduction-n06-trip-sketch"
+ },
+ {
+  "source": "hi-c-lld-introduction-x01-wrong-altitude",
+  "title": "网约车题：讲着讲着跑偏了",
+  "statement": "这一轮是低层设计，题目是设计网约车后端，你却在讲 Kafka 分区和数据库分片。",
+  "question": "怎么把话题拉回来？",
+  "point": "回到类与状态",
+  "options": [
+   "圈定行程生命周期，列出实体，谈状态与方法",
+   "把分片讲完整，再补一句 Trip 类的字段",
+   "先讲服务拓扑，再补类设计，两层都展示"
+  ],
+  "correct": 0,
+  "why": "这一轮要的是单机内的代码结构；扩容和分片是系统设计的主题，开头确认一句可防跑偏。",
+  "topic": "lld::hi-c-lld-introduction-x01-wrong-altitude"
+ },
+ {
+  "source": "hi-c-lld-introduction-x02-diagnose-dimension",
+  "title": "两个毛病各丢在哪个评分维度",
+  "statement": "候选人甲不提问就开始写；候选人乙沉默地写了二十分钟。",
+  "question": "两人分别主要丢在哪个维度？",
+  "point": "失误对应维度",
+  "options": [
+   "甲丢的是问题分析，乙丢的是沟通",
+   "甲丢的是沟通，乙丢的是问题分析",
+   "甲丢的是问题分析，乙丢的是代码质量"
+  ],
+  "correct": 0,
+  "why": "不提问是没做问题分析；沉默让面试官看不到思考，丢的是沟通。",
+  "topic": "lld::hi-c-lld-introduction-x02-diagnose-dimension"
+ },
+ {
+  "source": "hi-c-lld-introduction-x03-absorb-change",
+  "title": "面试官说：再加一个拼车功能",
+  "statement": "基础设计已写完，面试官说「再加一个拼车功能」。",
+  "question": "怎样回答更好？",
+  "point": "指出边界而非重写",
+  "options": [
+   "指出哪些类不变，只在统一的状态入口加一个概念",
+   "说这得重写一部分，因为拼车和原设计差别较大",
+   "说一开始就为拼车预留了抽象，现在一行不用改"
+  ],
+  "correct": 0,
+  "why": "评分看设计能否吸收变化；重写暴露变化点散在多处，预留一切则白添复杂度。",
+  "topic": "lld::hi-c-lld-introduction-x03-absorb-change"
+ },
+ {
+  "source": "hi-c-lld-introduction-x04-asia-vague",
+  "title": "亚洲公司：含糊题目加点名模式",
+  "statement": "题目只有「设计图书馆系统」，面试官还要你说用了哪些设计模式。",
+  "question": "你怎么应对？",
+  "point": "先控范围再点名",
+  "options": [
+   "先问清核心操作与规则，再点名贴切的模式",
+   "不向面试官提问，直接按自己想象的图书馆功能设计",
+   "为显得熟悉，给每个类都配一个模式名"
+  ],
+  "correct": 0,
+  "why": "含糊时由你提问、提炼约束；这类公司常直接问模式，要能点名并说清为何贴切。",
+  "topic": "lld::hi-c-lld-introduction-x04-asia-vague"
+ },
+ {
+  "source": "hi-c-lld-introduction-x05-senior-vs-mid",
+  "title": "资深与中级：被连续追问「如果」",
+  "statement": "面试官在你的设计上连续追问好几个「如果……」。",
+  "question": "资深候选人比中级多做了什么？",
+  "point": "指出边界不重写",
+  "options": [
+   "每次都指出变化落在设计的哪里，而不是重写",
+   "每个「如果」都把设计推倒，按新需求重画一版",
+   "坚持原设计一点不改，向面试官证明第一版就是对的"
+  ],
+  "correct": 0,
+  "why": "资深能指出边界并随追问调整；推倒重画暴露变化点散在多处，拒不调整也显不出成熟。",
+  "topic": "lld::hi-c-lld-introduction-x05-senior-vs-mid"
+ },
+ {
+  "source": "hi-c-lld-introduction-b01-machine-coding",
+  "title": "限时写出可运行代码的一轮",
+  "statement": "一到两小时，要在编辑器里写出一个能跑通的完整小系统。",
+  "question": "怎样安排写代码的顺序？",
+  "point": "先跑通再补全",
+  "options": [
+   "先搭最小可跑的主流程，再补边界，始终保持可运行",
+   "先设计好完整的抽象层，再一次性把实现填进去",
+   "先写全所有边界处理，最后一起联调看能否跑通"
+  ],
+  "correct": 0,
+  "why": "评分偏向能运行；宁可少功能但跑得通，也不要一堆跑不起来的抽象。",
+  "topic": "lld::hi-c-lld-introduction-b01-machine-coding"
+ },
+ {
+  "source": "hi-c-lld-introduction-b02-seams",
+  "title": "面试设计不显得玩具的做法",
+  "statement": "面试刻意省掉了持久化、认证和部署。",
+  "question": "为了不让设计显得是玩具，资深候选人会怎么做？",
+  "point": "留接缝不实现",
+  "options": [
+   "存储、时钟做成注入的接口，并说明省略了什么",
+   "把数据库、认证和部署都做一个简化版实现",
+   "只专注题目要求的类，生产相关的一概不提"
+  ],
+  "correct": 0,
+  "why": "留接缝而不实现；说清省略了什么比假装不存在更可信，也便于测试。",
+  "topic": "lld::hi-c-lld-introduction-b02-seams"
+ },
+ {
+  "source": "hi-c-lld-introduction-b03-trip-table",
+  "title": "Python 状态机：合法转换怎么存",
+  "statement": "Trip 有新建、进行中、完成三个状态，以后还会不断加状态和动作。",
+  "question": "转换方法怎么写，规则才可枚举、可测试？",
+  "point": "转换表加查表校验",
+  "options": [
+   "字典存 (状态, 动作) 到下一状态，查不到就抛错",
+   "转换方法里用 if/elif 链逐个列出每种合法转换",
+   "动作里直接给状态赋新值，非法顺序靠调用方自觉"
+  ],
+  "correct": 0,
+  "why": "规则是数据，可枚举、可测试，加状态不改控制流；if 链每加一种就要改一处。",
+  "topic": "lld::hi-c-lld-introduction-b03-trip-table"
+ },
+ {
+  "source": "hi-c-lld-delivery-n07-verification",
+  "title": "写完核心方法后的最后两分钟",
+  "statement": "井字棋的落子方法已经写完，离结束还有一两分钟。",
+  "question": "这时该怎么做？",
+  "point": "走一个简单场景",
+  "options": [
+   "挑一个简单场景，逐步写出每步操作后的状态变化",
+   "挑最复杂的几个边界组合，一次性把全部情况都覆盖掉",
+   "把代码从头默读一遍，确认没有笔误"
+  ],
+  "correct": 0,
+  "why": "逐步跟踪状态，能在面试官之前抓到忘记换人、转换顺序错这类逻辑错误。",
+  "topic": "lld::hi-c-lld-delivery-n07-verification"
+ },
+ {
+  "source": "hi-c-lld-delivery-n08-extensibility",
+  "title": "井字棋做完：被问怎么加撤销",
+  "statement": "井字棋用 makeMove 落子，写完后面试官问：如果要加撤销怎么办？",
+  "question": "怎样回答最好？",
+  "point": "指出让变化干净的点",
+  "options": [
+   "指出变更集中在一个入口，在入口加命令历史栈",
+   "说要在每个改状态的方法里，各自存一份旧状态",
+   "说这在范围外，当前设计里不用支持撤销功能"
+  ],
+  "correct": 0,
+  "why": "状态变更隔离在一处，才能在入口记下旧状态、undo() 弹栈恢复，其余代码不动。",
+  "topic": "lld::hi-c-lld-delivery-n08-extensibility"
+ },
+ {
+  "source": "hi-c-lld-delivery-n09-uml",
+  "title": "面试官点名要求画 UML",
+  "statement": "你的打法是类的状态加方法列表，面试官却点名要求画 UML。",
+  "question": "怎么应对？",
+  "point": "先问简化表示行不行",
+  "options": [
+   "先问用简化的类表示行不行，通常都可以",
+   "直接拒绝，并向面试官解释 UML 早已过时了",
+   "按标准符号画全，含可见性与多重性"
+  ],
+  "correct": 0,
+  "why": "要求多半出于习惯，先问一句简化表示行不行；面试要边想边改，重形式只添负担。",
+  "topic": "lld::hi-c-lld-delivery-n09-uml"
+ },
+ {
+  "source": "hi-c-lld-delivery-x01-time-overrun",
+  "title": "第 20 分钟了：类设计还没开始",
+  "statement": "你还在打磨需求和实体的措辞，面试时间已过大半。",
+  "question": "接下来先保什么、砍什么？",
+  "point": "先保协调者与核心方法",
+  "options": [
+   "先保协调者类与核心方法，需求定稿，次要类口述",
+   "继续打磨措辞，定稿后再从头走一遍流程",
+   "先写全 getter 与边角校验，核心方法留到最后"
+  ],
+  "correct": 0,
+  "why": "评分的主体是协调者的状态与关键操作；次要类细节交给口述，扩展也只口头回答。",
+  "topic": "lld::hi-c-lld-delivery-x01-time-overrun"
+ },
+ {
+  "source": "hi-c-lld-delivery-x02-entity-filter",
+  "title": "停车场：哪些名词成为独立实体",
+  "statement": "「车辆进场时分配车位」。名词有 Car、LicensePlate、Spot、Ticket、ParkingLot。",
+  "question": "按「有状态或规则才独立」，该怎么划分？",
+  "point": "筛出独立实体",
+  "options": [
+   "ParkingLot、Spot、Ticket 独立，车牌做字段",
+   "五个名词都独立成类，保证每个类职责单一",
+   "仅 ParkingLot、Spot 独立，Ticket 作字段"
+  ],
+  "correct": 0,
+  "why": "Ticket 随进出变化、记录入场时间与车位，要独立；车牌只是车辆的信息，作字段。",
+  "topic": "lld::hi-c-lld-delivery-x02-entity-filter"
+ },
+ {
+  "source": "hi-c-lld-delivery-x03-rule-placement",
+  "title": "格子是否被占：这条判断放哪",
+  "statement": "井字棋的 Game.makeMove 要判断目标格子是否已被占。",
+  "question": "该怎么写，Game 还应管什么？",
+  "point": "数据规则归持有者",
+  "options": [
+   "Board 提供 can_place；Game 管是否结束与轮到谁",
+   "Game 直接读 board.cells 判断，Board 只存数据",
+   "是否被占和是否结束都移进 Board，Game 只转发"
+  ],
+  "correct": 0,
+  "why": "读 cells 会依赖 Board 的内部表示且规则散落；生命周期规则归 Game，数据规则归 Board。",
+  "topic": "lld::hi-c-lld-delivery-x03-rule-placement"
+ },
+ {
+  "source": "hi-c-lld-delivery-x04-derive-state",
+  "title": "咖啡机：状态、行为与规则归属",
+  "statement": "需求：能做咖啡和意式浓缩，原料不足时拒绝，出品后扣减原料。",
+  "question": "CoffeeMachine 怎么设计？",
+  "point": "库存的规则归持有者",
+  "options": [
+   "持有配方表和库存，make 内部检查库存并扣减",
+   "持有配方表和库存，由调用方先查 stock() 判断",
+   "只持有各原料库存，配方放在调用方的代码里"
+  ],
+  "correct": 0,
+  "why": "两种饮品要配方表，拒绝与扣减要库存；库存够不够，由持有库存的类自己回答。",
+  "topic": "lld::hi-c-lld-delivery-x04-derive-state"
+ },
+ {
+  "source": "hi-c-lld-delivery-x05-trace-bug",
+  "title": "落子方法：走一遍就能发现的错",
+  "statement": "落子方法先把当前玩家换成对手，再检查获胜，并把 winner 设为 current_player。",
+  "question": "X 落子并连成一线，会怎样？根因是什么？",
+  "point": "跟踪状态抓顺序错",
+  "options": [
+   "winner 被记成 O，根因是换人先于记赢家",
+   "winner 记成 X，但落子后没有换人",
+   "winner 被记成 O，根因是获胜检测判错了棋盘"
+  ],
+  "correct": 0,
+  "why": "换人后 current_player 已是 O；应先判胜负并用落子的 player 记赢家，再换人。",
+  "topic": "lld::hi-c-lld-delivery-x05-trace-bug"
+ },
+ {
+  "source": "hi-c-lld-delivery-x06-map-extension",
+  "title": "井字棋固定 3×3：改成 N×N",
+  "statement": "原设计把棋盘固定为 3×3，Board 构造时写死大小；面试官要求改成 N×N。",
+  "question": "改动应落在哪里？",
+  "point": "尺寸参数加检测泛化",
+  "options": [
+   "Board 尺寸做成构造参数，胜负检测同步泛化，Game 不动",
+   "只把 Board 里的 3 改成构造参数，胜负检测不动",
+   "Game 里加尺寸字段，Board 内部仍按 3×3"
+  ],
+  "correct": 0,
+  "why": "尺寸原本在范围外，所以第一步要写清；只改尺寸，按 3×3 写的胜负检测会出错。",
+  "topic": "lld::hi-c-lld-delivery-x06-map-extension"
+ },
+ {
+  "source": "hi-c-lld-delivery-x07-interrupted",
+  "title": "类骨架刚画完，被问线程并发",
+  "statement": "你刚画完类骨架，面试官问「如果两个线程同时落子会怎样」，实现还没开始。",
+  "question": "怎么回应？",
+  "point": "简短答再带回节奏",
+  "options": [
+   "简短答：读改写要加锁罩住 makeMove，再请求回主线",
+   "说并发不在这次的范围内，坚持先完成实现再谈这个问题",
+   "当场展开锁、CAS 与队列等几种并发方案的优劣比较"
+  ],
+  "correct": 0,
+  "why": "不对抗：简短答结论，再请求先完成主流程，之后回来细化，节奏仍在自己手里。",
+  "topic": "lld::hi-c-lld-delivery-x07-interrupted"
+ },
+ {
+  "source": "hi-c-lld-delivery-b01-typed-result",
+  "title": "makeMove 返回 False：局限在哪",
+  "statement": "UI 想提示玩家是「游戏已结束」「不是你的回合」还是「格子被占」。",
+  "question": "要让 UI 分得清三种拒绝，makeMove 该怎样返回？",
+  "point": "用结果枚举区分原因",
+  "options": [
+   "返回结果枚举（成功与各类拒绝各一值），或抛领域异常",
+   "仍返回 False，原因写进日志给开发者看",
+   "仍返回 False，UI 根据当前状态自己推断原因"
+  ],
+  "correct": 0,
+  "why": "False 分不清三种拒绝；枚举或领域异常都能区分，枚举更好：可预期情形不必当异常。",
+  "topic": "lld::hi-c-lld-delivery-b01-typed-result"
+ },
+ {
+  "source": "hi-c-lld-delivery-b02-invariant-tests",
+  "title": "把场景走查变成可重复的保障",
+  "statement": "井字棋的场景走查只是口头验证，现在要落到生产。",
+  "question": "怎样把同样的思路变成可重复的测试？",
+  "point": "场景变测试加不变量",
+  "options": [
+   "场景写成单元测试，随机操作序列每步查不变量",
+   "每次发布前，由工程师按走查的步骤手工再走一遍",
+   "随机操作序列跑完整局，只在终局检查不变量"
+  ],
+  "correct": 0,
+  "why": "不变量（单一当前玩家、结束后拒绝落子）要每步都查；只查终局会漏掉中途的破坏。",
+  "topic": "lld::hi-c-lld-delivery-b02-invariant-tests"
+ },
+ {
+  "source": "hi-c-lld-delivery-b03-undo-design",
+  "title": "Python 撤销：快照怎么写才不出错",
+  "statement": "用历史栈保存棋盘快照实现撤销，落子失败时也不能弄脏历史。",
+  "question": "Board 和 move 该怎么写？",
+  "point": "不可变加先算后入栈",
+  "options": [
+   "Board 不可变；先算新棋盘，成功后旧棋盘入栈",
+   "Board 可变；每次落子前先把它的引用直接压入历史栈",
+   "Board 不可变；先把旧棋盘入栈，再校验落子"
+  ],
+  "correct": 0,
+  "why": "可变对象的引用入栈会被后续落子改掉；先入栈再校验，失败时历史里多出一条脏记录。",
+  "topic": "lld::hi-c-lld-delivery-b03-undo-design"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n03-dry",
+  "title": "DRY 和 KISS 冲突时怎么说",
+  "statement": "一段校验以后可能多处用到，眼下只有 User 在用。",
+  "question": "面试里怎么回答最有分量？",
+  "point": "重复到三四处再抽",
+  "options": [
+   "先放 User 里，说明重复到三四处再抽共享校验器",
+   "现在就抽共享校验器，因为 DRY 总是优先于 KISS",
+   "一律不抽，因为 KISS 总是优先于 DRY"
+  ],
+  "correct": 0,
+  "why": "没有唯一正解：早期抽取徒增复杂，重复到三四处再抽；说某条「总是」优先，就是一刀切。",
+  "topic": "lld::hi-c-lld-design-principles-n03-dry"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n04-yagni",
+  "title": "停车场：要不要预留代客泊车",
+  "statement": "需求里没有代客泊车和充电桩，你在设计停车场的初版。",
+  "question": "对这些没写的功能怎么处理？",
+  "point": "只实现眼前需要的",
+  "options": [
+   "只实现需求里有的，被问扩展时再讲怎么改",
+   "给每个方向都预先留好扩展口，被问时直接展示出来",
+   "设计时完全不考虑扩展，被追问就说不支持"
+  ],
+  "correct": 0,
+  "why": "未来需求多半形状不同，提前建造只剩死代码；可以想扩展，但只实现眼前的。",
+  "topic": "lld::hi-c-lld-design-principles-n04-yagni"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n05-soc",
+  "title": "play() 里混着显示、输入、规则",
+  "statement": "井字棋的 play() 一个方法里循环打印棋盘、读取输入、判断胜负。",
+  "question": "怎么拆，才符合关注点分离？",
+  "point": "各管一件事互不知情",
+  "options": [
+   "拆成规则、显示、输入三个类，主类通过构造参数接收",
+   "拆成三个类，但规则类判完胜负后，直接去调用显示类打印",
+   "让 Game 同时继承规则、显示、输入三个基类"
+  ],
+  "correct": 0,
+  "why": "每部分只管一件事且不了解别部分内部；规则类直接去打印，就把显示与规则又绑在了一起。",
+  "topic": "lld::hi-c-lld-design-principles-n05-soc"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n06-demeter",
+  "title": "三层 getter 链：怎么改",
+  "statement": "调用方写了 order.getCustomer().getAddress().getZipCode()。",
+  "question": "这一行有什么问题，怎么改？",
+  "point": "别穿过对象去够",
+  "options": [
+   "在 Order 上提供返回邮编的方法，由订单内部导航",
+   "拆成三行局部变量，逐层取出再使用，链条不再连写",
+   "让 Order 直接暴露 customer 字段，少绕一层"
+  ],
+  "correct": 0,
+  "why": "调用方同时知道订单有客户、客户有地址，任一层结构变了就坏；改成直接问订单要邮编。",
+  "topic": "lld::hi-c-lld-design-principles-n06-demeter"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n07-solid-note",
+  "title": "给简单需求硬加接口：符合 SOLID？",
+  "statement": "题目用一个简单类就够，你想加几层接口来「符合 SOLID」。",
+  "question": "面试里怎么看这件事？",
+  "point": "原则是工具不是硬指标",
+  "options": [
+   "简单方案够用时硬加抽象违反 KISS，确实需要再用",
+   "SOLID 是面试的硬性要求，接口加得越全越显得专业",
+   "SOLID 在现代语言里已过时，面试里一概不提"
+  ],
+  "correct": 0,
+  "why": "SOLID 诞生于 Java 鼎盛期；现代更倾向组合和函数，要能说出何时是在为复杂而复杂。",
+  "topic": "lld::hi-c-lld-design-principles-n07-solid-note"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n09-ocp",
+  "title": "支付处理器：每加一种方式改一次",
+  "statement": "处理器用 if/elif 按支付类型分支，现在要加加密货币支付。",
+  "question": "怎么改，以后加方式才不用动处理器？",
+  "point": "抽象加各自实现",
+  "options": [
+   "定义 PaymentMethod 抽象，各自实现，处理器只调用它",
+   "把分支挪进单独的函数，函数里仍按类型 elif",
+   "把 if/elif 换成 match 语句，分支更清晰"
+  ],
+  "correct": 0,
+  "why": "新增一种方式只是新增一个类，旧代码一行不改；只是换写法的分支，每加一种仍要改。",
+  "topic": "lld::hi-c-lld-design-principles-n09-ocp"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n10-lsp",
+  "title": "Penguin 继承 Bird，fly() 抛异常",
+  "statement": "Bird 有 fly() 方法，Penguin 继承它并在 fly() 里抛异常。",
+  "question": "怎么改，才不破坏替换性？",
+  "point": "不属于全体的行为下放",
+  "options": [
+   "Bird 只留共有行为，会飞的放进 FlyingBird",
+   "Penguin 的 fly() 改成什么都不做，不再抛出异常了",
+   "调用方遇到 Penguin 时先判断类型再决定调不调"
+  ],
+  "correct": 0,
+  "why": "子类不能破坏父类承诺；空实现或类型特判都说明承诺没兑现，应把「会飞」移出基类。",
+  "topic": "lld::hi-c-lld-design-principles-n10-lsp"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n11-isp",
+  "title": "Robot 被迫实现 eat 和 sleep",
+  "statement": "Worker 接口含 work、eat、sleep 三个方法，Robot 只会 work。",
+  "question": "怎么拆？",
+  "point": "小而内聚的接口",
+  "options": [
+   "按能力拆小接口，Robot 只实现 work，Human 实现全部",
+   "保留 Worker，Robot 的 eat、sleep 留空或抛异常",
+   "让 Robot 继承 Human，再覆盖掉用不到的方法"
+  ],
+  "correct": 0,
+  "why": "被迫写用不到的方法，就会出现空实现或抛异常；接口按能力拆小，类按需组合。",
+  "topic": "lld::hi-c-lld-design-principles-n11-isp"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n12-dip",
+  "title": "依赖倒置里被「倒置」的是什么",
+  "statement": "NotificationService 不再自己创建 EmailSender，而是接收一个 MessageSender 接口。",
+  "question": "DIP 里「倒置」的是什么？",
+  "point": "契约由业务方先定",
+  "options": [
+   "接口先按业务需要定义，再让各种实现去适配它",
+   "对象由谁创建：业务类不再自己 new，改由外部传入",
+   "调用方向：原本业务调实现，现在实现调业务"
+  ],
+  "correct": 0,
+  "why": "倒置的是契约谁来定；外部传入是依赖注入，相关但不是同一件事。",
+  "topic": "lld::hi-c-lld-design-principles-n12-dip"
+ },
+ {
+  "source": "hi-c-lld-design-principles-n13-cheat-sheet",
+  "title": "按症状想到该用哪条原则",
+  "statement": "(1) 一个类有多个改动理由；(2) 每加一种变体就要改旧代码。",
+  "question": "各该想到哪条原则？",
+  "point": "症状对应原则",
+  "options": [
+   "(1) SRP，(2) OCP",
+   "(1) OCP，(2) SRP",
+   "(1) SRP，(2) DIP",
+   "(1) ISP，(2) OCP"
+  ],
+  "correct": 0,
+  "why": "多个改动理由就按变化原因拆（SRP）；加变体就改旧代码，要用抽象让新需求不碰旧代码（OCP）。",
+  "topic": "lld::hi-c-lld-design-principles-n13-cheat-sheet"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x01-smell-to-principle",
+  "title": "两个症状各违反哪条原则",
+  "statement": "(1) 业务类里直接 new 数据库连接；(2) 业务方法里拼 HTML。",
+  "question": "各违反哪条原则？",
+  "point": "症状对应原则",
+  "options": [
+   "(1) DIP，(2) 关注点分离",
+   "(1) 关注点分离，(2) DIP",
+   "(1) DIP，(2) 迪米特",
+   "(1) OCP，(2) 关注点分离"
+  ],
+  "correct": 0,
+  "why": "业务类自己 new 具体实现，没有依赖抽象（DIP）；业务里拼显示内容，混了关注点。",
+  "topic": "lld::hi-c-lld-design-principles-x01-smell-to-principle"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x02-when-strategy",
+  "title": "只有一种计费：要不要上策略",
+  "statement": "停车场现在只有按小时计费一种规则。",
+  "question": "要不要引入 PricingStrategy 接口？",
+  "point": "出现第二种规则再抽",
+  "options": [
+   "不引入，计费集中在一个方法，出现第二种再抽",
+   "引入，为以后可能出现的计费规则先留好位置",
+   "不引入，哪里用到计费就在哪里直接内联公式"
+  ],
+  "correct": 0,
+  "why": "只有一种规则，一个方法就够（KISS、YAGNI）；出现第二、第三种且要切换时再引入。",
+  "topic": "lld::hi-c-lld-design-principles-x02-when-strategy"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x03-false-dry",
+  "title": "两段手机号校验：要不要合并",
+  "statement": "用户注册和收货地址各有一段手机号校验，文本几乎一样。",
+  "question": "要不要抽成共享函数？怎么判断？",
+  "point": "同一概念才合并",
+  "options": [
+   "看是不是同一概念、会不会因同一原因一起改",
+   "按文本相似度判断，相似就合并，不相似就分开",
+   "无论是否同源，只要重复就抽成共享函数"
+  ],
+  "correct": 0,
+  "why": "注册只收本国号码、收货可收国际号码时，现在恰好一样，合并后一处改动会误伤另一处。",
+  "topic": "lld::hi-c-lld-design-principles-x03-false-dry"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x04-lsp-square",
+  "title": "正方形继承矩形：断言结果",
+  "statement": "Square 继承 Rectangle，两个 setter 都改成同时设宽和高。调用方：set_width(5); set_height(2); assert area() == 10。",
+  "question": "传入 Square 会怎样，该怎么看？",
+  "point": "子类破坏父类承诺",
+  "options": [
+   "面积 4，断言失败：子类破坏了父类宽高可独立设置的承诺",
+   "面积 10，断言通过：Square 行为与父类一致",
+   "面积 4，断言失败：改 Square 的 setter 就行"
+  ],
+  "correct": 0,
+  "why": "两个 setter 都同时改宽高，最后设成 2，面积 2×2=4；改 setter 治不了，要换掉继承。",
+  "topic": "lld::hi-c-lld-design-principles-x04-lsp-square"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x05-dip-vs-di",
+  "title": "构造参数传入 EmailSender 算 DIP 吗",
+  "statement": "NotificationService 的构造函数是 __init__(self, sender: EmailSender)。",
+  "question": "这满足依赖注入吗？满足 DIP 吗？",
+  "point": "注入不等于倒置",
+  "options": [
+   "满足依赖注入；DIP 只算一半，类型仍是具体类",
+   "两者都满足，因为依赖已经由外部传入而不是内部创建",
+   "满足 DIP，但不算依赖注入，因为没有用框架"
+  ],
+  "correct": 0,
+  "why": "依赖由外部传入就是注入；类型标注仍是具体 EmailSender，业务类还知道邮件细节，应换成抽象类型。",
+  "topic": "lld::hi-c-lld-design-principles-x05-dip-vs-di"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x06-demeter-judge",
+  "title": "三种链式调用：哪些算违规",
+  "statement": "(a) order.customer.address.zip；(b) query.where(..).limit(10)；(c) xs.stream().filter(..).map(..)",
+  "question": "哪些违反迪米特法则？",
+  "point": "看是否泄露内部结构",
+  "options": [
+   "只有 (a)：(b)(c) 是流水线，没泄露内部结构",
+   "(a)(b)(c) 都违反，因为链越长，耦合就越大",
+   "(a)(b) 违反，只要连续点号调用超过两次就算违规"
+  ],
+  "correct": 0,
+  "why": "判据是链上对象类型是否变化并泄露内部组织；(a) 一路穿过 Order、Customer、Address 三种对象。",
+  "topic": "lld::hi-c-lld-design-principles-x06-demeter-judge"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x07-name-principles",
+  "title": "被问「用了哪些设计原则」",
+  "statement": "设计结束，面试官问：你用到了哪些设计原则？",
+  "question": "怎样回答更加分？",
+  "point": "用决策说明原则",
+  "options": [
+   "拿一两个具体决定对应原则，并说出哪条让了步",
+   "按缩写表逐条报出每一条原则，证明自己确实背过",
+   "只报一两条原则名，不提具体决定与取舍"
+  ],
+  "correct": 0,
+  "why": "面试官要的是应用不是背诵；用具体决定说明原则，并讲取舍，挑最有分量的一两个讲。",
+  "topic": "lld::hi-c-lld-design-principles-x07-name-principles"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x08-isp-printer",
+  "title": "多功能打印机接口拆开后怎么用",
+  "statement": "Machine 接口拆成 Printer、Scanner、Fax 三个；基础款打印机只实现 Printer。",
+  "question": "只需打印的 run 函数，参数该怎么声明？",
+  "point": "只声明需要的能力",
+  "options": [
+   "声明为 Printer，基础款和多功能机都能传",
+   "声明为拆分前的 Machine，保证各项能力都齐全",
+   "声明为三者合并的组合接口，保证能力齐全"
+  ],
+  "correct": 0,
+  "why": "使用方只声明自己需要的能力，基础款才能传入；总是一起用时才合成组合接口。",
+  "topic": "lld::hi-c-lld-design-principles-x08-isp-printer"
+ },
+ {
+  "source": "hi-c-lld-design-principles-x09-over-split",
+  "title": "Report 拆得太碎：拆到哪合适",
+  "statement": "你把 Report 拆成内容生成、PDF 格式化、文件写入、门面四个类，面试官说太碎。",
+  "question": "怎么判断该拆到哪？",
+  "point": "按改动理由拆",
+  "options": [
+   "看改动理由是否不同，PDF 库与存储才该拆",
+   "每个方法单独拆成一个类，类拆得越小就越好维护",
+   "按方法个数拆，一个类超过五个方法就拆开"
+  ],
+  "correct": 0,
+  "why": "判据是「改动的理由」而不是方法个数；题目只要文本时一个类够了，拆了违反 KISS。",
+  "topic": "lld::hi-c-lld-design-principles-x09-over-split"
+ },
+ {
+  "source": "hi-c-lld-design-principles-b01-protocol-vs-abc",
+  "title": "Python 抽象：漏写 send 何时报错",
+  "statement": "两个实现类都漏写了 send：一个继承 ABC 抽象，一个只按 Protocol 的形状，没有继承。",
+  "question": "各在什么时候出问题？",
+  "point": "ABC 实例化时查",
+  "options": [
+   "ABC 实例化即 TypeError；Protocol 只由检查器查",
+   "两者都会在实例化时抛 TypeError，运行前就暴露",
+   "ABC 运行时不查；Protocol 实例化即 TypeError"
+  ],
+  "correct": 0,
+  "why": "ABC 元类在实例化时检查抽象方法；Protocol 只给类型检查器用，运行时不强制。",
+  "topic": "lld::hi-c-lld-design-principles-b01-protocol-vs-abc"
+ },
+ {
+  "source": "hi-c-lld-design-principles-b02-callable-registry",
+  "title": "注册表里查不到新增的费率",
+  "statement": "FEES 靠 @fee 装饰器在导入时登记；新费率 crypto 写在新文件 crypto.py，其余代码没动。",
+  "question": "charge('crypto', 100) 抛 KeyError，最可能是什么原因？",
+  "point": "注册靠导入副作用",
+  "options": [
+   "没有任何地方导入 crypto.py，装饰器没执行",
+   "装饰器只能登记类，登记不了函数",
+   "装饰器要等第一次调用 charge 时才登记"
+  ],
+  "correct": 0,
+  "why": "注册发生在模块导入时，没被导入就查不到；这是靠导入副作用注册的代价。",
+  "topic": "lld::hi-c-lld-design-principles-b02-callable-registry"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-n03-polymorphism",
+  "title": "按车辆类型 switch 改成多态",
+  "statement": "停车场按车辆类型用 switch 算费，你打算改成 Vehicle 接口加各自实现。",
+  "question": "这样改换来什么，要付出什么？",
+  "point": "多态的收益与代价",
+  "options": [
+   "加类型只需新增一个类；实现多了更难追踪调试",
+   "加类型仍要改调用方；代价是运行会更慢一些",
+   "加类型只需新增一个类；没有任何代价，所以总该用"
+  ],
+  "correct": 0,
+  "why": "调用方不变是收益；实现越多越难追踪和调试，有的公司偏好显式分支，要能说出两边取舍。",
+  "topic": "lld::hi-c-lld-oop-concepts-n03-polymorphism"
+ }
+]

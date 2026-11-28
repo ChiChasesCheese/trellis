@@ -1,0 +1,20 @@
+{"kp": "foodrev.milestone-payout-ledger", "verdict": "ok"}
+{"kp": "foodrev.one-vote-upsert-delta", "verdict": "ok"}
+{"kp": "contention.choose-tool-order", "verdict": "ok"}
+{"kp": "contention.dont-overcomplicate", "verdict": "ok"}
+{"kp": "tsdb.retention", "verdict": "ok"}
+{"kp": "topk.massive-data", "verdict": "ok"}
+{"kp": "metrics.series-churn", "verdict": "ok"}
+{"kp": "metrics.catchup-lag", "verdict": "fix", "card": {"kp": "metrics.catchup-lag", "fmt": "mc", "q": "摄入链路宕机 5 分钟，利用率 90%，追平要 45 分钟。告警怎么办？", "opts": ["跳到最新位点，旧数据后台补", "按序追完积压再评估告警", "暂停告警评估，追平后再恢复"], "why": "追赶 = 停机×u/(1−u)；落后的告警没有意义。", "based_on": ["hi-c-sd-metrics-monitoring-x03-catchup-math", "hi-c-sd-metrics-monitoring-n07-ingest-backlog"]}, "note": "Formula cloze (not a number or mechanism name, rule 13) missed the design half 'drop old data rather than lag'; now taps that decision with the formula kept in why."}
+{"kp": "metrics.freshness-open-bucket", "verdict": "ok"}
+{"kp": "agent.multi-agent", "verdict": "ok"}
+{"kp": "rdbms.page-split", "verdict": "ok"}
+{"kp": "bd.when-probabilistic", "verdict": "ok"}
+{"kp": "bd.hll", "verdict": "ok"}
+{"kp": "cap.nfr-first-question", "verdict": "ok"}
+{"kp": "cache.fill-race", "verdict": "ok"}
+{"kp": "ecom.buy-box-event-recompute", "verdict": "ok"}
+{"kp": "ecom.cart-merge-once", "verdict": "fix", "card": {"kp": "ecom.cart-merge-once", "fmt": "mc", "q": "登录时匿名车并入账号车，合并可能重试。同一报价数量不同，怎么合？", "opts": ["取较大数量", "两边数量相加", "以账号车为准"], "why": "最大值幂等，重试不变；求和翻倍，以账号为准丢加购。", "based_on": ["hi-sdx-ecom-cart-merge"]}, "note": "Sum was 'partly right' without the retry condition; stem now states it, and why explains both wrong options."}
+{"kp": "ms.when-workflow", "verdict": "ok"}
+{"kp": "mr.three-region-quorum", "verdict": "ok"}
+{"kp": "prox.rtree", "verdict": "ok"}

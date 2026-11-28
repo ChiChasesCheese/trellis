@@ -1,0 +1,959 @@
+[
+ {
+  "source": "msd-llm-platform-inference-service-test-strategy",
+  "title": "推理服务测试：事故用例加在哪一层",
+  "statement": "线上事故：用户关掉流式页面后，服务端仍为他生成回答，GPU 白占。测试四层：组件（每次提交）、接口（每次构建，小模型）、系统（全尺寸集群）、生产。",
+  "question": "这条回归用例应加在最低的哪一层、怎么测？",
+  "point": "事故落在最低可抓层",
+  "options": [
+   "接口层：读几块后断开，查运行中请求是否回落",
+   "组件层：给令牌桶预扣与退还写单元测试",
+   "系统层：全尺寸集群上以 70% 负载连跑 24 小时",
+   "生产层：每分钟从各区域发固定请求做合成探测"
+  ],
+  "correct": 0,
+  "why": "小模型的接口测试就能复现断开，最低层最早最便宜；组件层碰不到连接断开，系统层要跑几小时。",
+  "topic": "ai::msd-llm-platform-inference-service-test-strategy"
+ },
+ {
+  "source": "msd-llm-platform-inference-service-qualify-capacity",
+  "title": "上线前验证集群容量",
+  "statement": "单个副本（同一模型的一份运行实例）压测：8 请求/s 时 p95 刚满足 SLO，9 请求/s 时超标。目标峰值 500 请求/s。",
+  "question": "怎样得出可签发的集群容量结论？",
+  "point": "单副本拐点再整集群验证",
+  "options": [
+   "按 8 算约 63 个加余量，整集群按 1.2–1.5 倍峰值验证",
+   "按 9 算出约 56 个副本，副本数够了就不再单独验证整个集群",
+   "按 8 算出约 63 个，副本线性叠加就够了，不再跑整集群",
+   "用固定并发压单副本测出最大吞吐，再乘以副本数得出结论"
+  ],
+  "correct": 0,
+  "why": "拐点取仍满足 SLO 的 8；整集群才暴露路由不均等问题（可能只到 400），线性叠加漏掉这一步。",
+  "topic": "ai::msd-llm-platform-inference-service-qualify-capacity"
+ },
+ {
+  "source": "msd-llm-platform-gateway-routing-overview",
+  "title": "网关两段：哪件事归选择器",
+  "statement": "20 个模型、300 个团队共用网关。网关分两段：无状态的 API 层，和每个副本池（同一模型的多份运行实例）前的端点选择器。",
+  "question": "下面哪件事该由后一段（选择器）做？",
+  "point": "选副本归选择器",
+  "options": [
+   "按排队、显存、缓存复用给副本打分",
+   "鉴权，并把模型名解析成副本池",
+   "按组织、项目、key 三级扣配额",
+   "记录用量事件，供报表统计"
+  ],
+  "correct": 0,
+  "why": "选副本要读各副本的排队、显存、缓存等实时状态；鉴权、模型名解析、配额和用量记录在无状态 API 层做。",
+  "topic": "ai::msd-llm-platform-gateway-routing-overview"
+ },
+ {
+  "source": "msd-llm-platform-gateway-routing-endpoint-picker",
+  "title": "热门前缀把请求全引向一个副本",
+  "statement": "所有请求共用 3,000 词元（文字片段）的系统提示。选择器按已缓存开头的比例打分，请求全涌向同一个副本。",
+  "question": "怎样避免这个副本被压垮，又不丢掉缓存收益？",
+  "point": "缓存分设排队上限",
+  "options": [
+   "设排队上限，超过后忽略缓存分、按负载选",
+   "永久关闭缓存分，所有请求只按负载选副本",
+   "按会话固定副本，用一致性哈希保证命中缓存",
+   "把请求按轮询平均分给全部副本"
+  ],
+  "correct": 0,
+  "why": "上限内享受缓存收益，超限才按负载退让；永久关掉丢了收益，会话哈希完全不看负载。",
+  "topic": "ai::msd-llm-platform-gateway-routing-endpoint-picker"
+ },
+ {
+  "source": "msd-llm-platform-gateway-routing-fairness",
+  "title": "一个租户的离线任务拖慢所有人",
+  "statement": "某团队每秒发 300 个请求占满共享模型池，其他团队聊天首字延迟从 0.5 秒涨到 8 秒；它的配额并没超。词元指文字片段。",
+  "question": "怎样让单个租户不能拖垮其他租户？",
+  "point": "按词元的租户公平队列",
+  "options": [
+   "池前按租户分子队列，按词元轮流出队，副本有空位才放行",
+   "给 300 个团队各配一组独立 GPU 副本，谁也不和别人共用池",
+   "各租户按请求个数轮流出队，每轮每人放行一个请求",
+   "网关一股脑全部放行，由引擎内部按到达顺序处理"
+  ],
+  "correct": 0,
+  "why": "配额只管总量，管不住同一刻占多少；按词元计、网关放行，大请求才不占便宜。独占 GPU 利用率极低。",
+  "topic": "ai::msd-llm-platform-gateway-routing-fairness"
+ },
+ {
+  "source": "msd-llm-platform-gateway-routing-hierarchical-quota",
+  "title": "三级配额：三个桶一起扣",
+  "statement": "配额分组织、项目、key 三级，每级一个令牌桶，30 个网关实例并发扣减，计数放在 Redis Cluster。",
+  "question": "怎样保证一次请求要么三个桶都扣、要么都不扣？",
+  "point": "同分片加 Lua 原子扣",
+  "options": [
+   "三个键用组织 ID 作哈希标签落同分片，一段 Lua 原子扣完",
+   "网关依次对三个键各发一条扣减，失败再补加回",
+   "每个网关实例按 30 分之一的额度在本地各扣各的，不用 Redis",
+   "用每分钟零点重置的固定窗口计数，三级分别计"
+  ],
+  "correct": 0,
+  "why": "同一分片加 Lua 才能原子操作三个键；逐条扣减在并发时会留下扣了一半的状态。",
+  "topic": "ai::msd-llm-platform-gateway-routing-hierarchical-quota"
+ },
+ {
+  "source": "msd-llm-platform-gateway-routing-multi-lora",
+  "title": "上百个微调版本怎么部署",
+  "statement": "100 个团队在同一个 8B 底座模型上各做 LoRA 微调（只训练一小组附加参数，即适配器，挂在底座上用），多数版本日请求只有几百个。",
+  "question": "怎样部署和路由才不浪费 GPU？",
+  "point": "共享底座、按适配器路由",
+  "options": [
+   "少数底座副本同挂多个适配器，请求去已加载它的副本",
+   "每个版本先合并进底座，再各自单独部署一组独立的 GPU 副本",
+   "每个底座副本都常驻挂上全部 100 个适配器",
+   "适配器都放对象存储，每个请求现场拉取再加载"
+  ],
+  "correct": 0,
+  "why": "适配器只有几十到几百 MB，共享底座最省卡；合并后每版本至少一张卡，全挂会超出批次可同用的适配器数而反复换入换出。",
+  "topic": "ai::msd-llm-platform-gateway-routing-multi-lora"
+ },
+ {
+  "source": "msd-llm-platform-gateway-routing-testing",
+  "title": "网关上线前的测试怎么搭",
+  "statement": "要测配额边界、嘈杂邻居公平性、网关自己增加的延迟，以及前缀缓存（复用相同开头输入的计算结果）命中率。引擎指真正跑模型的程序；模拟引擎按设定延迟返回假结果。",
+  "question": "测试用的模型引擎怎样配？",
+  "point": "模拟引擎为主，缓存用真引擎",
+  "options": [
+   "前三项用 CPU 上的模拟引擎，缓存命中率才用真引擎",
+   "四项都接真实 GPU 引擎，否则数字不可信",
+   "四项都用模拟引擎，缓存命中率按设定值给出",
+   "配额与公平用模拟引擎，而网关自身开销改接真实 GPU 引擎测"
+  ],
+  "correct": 0,
+  "why": "模拟引擎便宜可重复，零延迟才量得出网关自身开销；命中率依赖真实缓存。真引擎的延迟会淹没网关开销。",
+  "topic": "ai::msd-llm-platform-gateway-routing-testing"
+ },
+ {
+  "source": "msd-llm-platform-autoscaling-overview",
+  "title": "扩容来不及的那几分钟怎么办",
+  "statement": "70B 模型副本冷启动（从决定扩容到能接流量）要几分钟，而流量 10 分钟内可能翻倍。",
+  "question": "怎样不让用户在扩容完成前大面积失败？",
+  "point": "保底余量加准入控制",
+  "options": [
+   "留按突发幅度算的保底和热备副本，再用准入控制兜底",
+   "把扩容阈值调得更敏感，副本仍随用随起",
+   "按 GPU 利用率 80% 触发扩容，越早越好",
+   "冷启动压到 2 分钟后，就不再留保底副本"
+  ],
+  "correct": 0,
+  "why": "冷启动再快也要一两分钟，突发先靠已就绪的保底和热备吃下，超出部分由准入控制限流；更早触发仍要等冷启动。",
+  "topic": "ai::msd-llm-platform-autoscaling-overview"
+ },
+ {
+  "source": "msd-llm-platform-autoscaling-signals",
+  "title": "推理副本扩缩容看什么指标",
+  "statement": "只有 5 路请求在跑时，GPU 利用率读数也接近 100%，副本却远没到容量。",
+  "question": "扩缩容应主要盯哪个指标？",
+  "point": "在途请求数而非利用率",
+  "options": [
+   "每副本在途请求数，目标值由压测倒推",
+   "GPU 利用率到 80% 就扩容，低于 40% 就缩容",
+   "只看排队数，为 0 就认为副本空闲而缩容",
+   "每秒请求数，按每个副本固定承担 8 个来折算"
+  ],
+  "correct": 0,
+  "why": "在途数直接反映还能接多少；利用率只表示有没有计算在跑；满载但没人排队时排队数也是 0；每个请求的长短差很大，请求数不等于负载。",
+  "topic": "ai::msd-llm-platform-autoscaling-signals"
+ },
+ {
+  "source": "msd-llm-platform-autoscaling-cold-start",
+  "title": "70B 副本冷启动从 15 分钟压到 2 分钟",
+  "statement": "冷启动由节点供给、镜像拉取、权重获取（权重：模型参数文件，约 140 GB）、加载进显存、编译预热五段相加。",
+  "question": "目标 2 分钟以内，该怎么做？",
+  "point": "每段对症压缩",
+  "options": [
+   "热备节点、预拉镜像、本地盘或流式读权重、缓存编译",
+   "只把权重放节点本地盘，节点和镜像仍现场准备",
+   "只换更快的对象存储网络，节点、镜像、预热各段保持原样",
+   "只保留热备节点，镜像与权重仍然到节点上再现场拉取"
+  ],
+  "correct": 0,
+  "why": "五段手段各不同，只压一段到不了 2 分钟：仅节点供给就要 3–10 分钟。",
+  "topic": "ai::msd-llm-platform-autoscaling-cold-start"
+ },
+ {
+  "source": "msd-llm-platform-autoscaling-headroom-scaledown",
+  "title": "保底副本：为冷启动期间的涨幅留多少",
+  "statement": "当前需要 20 个副本；新副本要 5 分钟才就绪；过去 30 天任意 5 分钟内流量最大涨幅为 30%。",
+  "question": "为此至少多留几个已就绪副本（故障余量另算）？",
+  "point": "余量等于冷启动期间的涨幅",
+  "options": [
+   "6 个：5 分钟后需求涨到 26，比现在多 6",
+   "26 个：直接留到 5 分钟后预计的总需求量",
+   "2 个：只留 N+2 的故障余量，不为涨幅留",
+   "14 个：按 20 × 70% 估算 5 分钟后的需求"
+  ],
+  "correct": 0,
+  "why": "余量是冷启动这段时间里可能增长的量：20×1.3=26，多 6 个；26 是总数，N+2 是另一项。",
+  "topic": "ai::msd-llm-platform-autoscaling-headroom-scaledown"
+ },
+ {
+  "source": "msd-llm-platform-autoscaling-testing",
+  "title": "改扩缩容目标值：上线前怎么比新旧",
+  "statement": "扩缩策略的目标值从 2 调到 3，要在上线前用数字比较新旧策略的取舍（违约分钟：超出延迟目标的分钟数；GPU 小时：花掉的卡时，即成本）。",
+  "question": "用什么方法、比较哪几项？",
+  "point": "离线重放历史指标",
+  "options": [
+   "离线重放 30 天历史指标，比违约分钟、GPU 小时、扩缩次数",
+   "在预发集群各回放一次阶跃流量，比较首字延迟",
+   "只比较新旧策略在同一时段的平均 GPU 利用率高低",
+   "比较两个策略各自在真集群里的冷启动耗时与加载方式"
+  ],
+  "correct": 0,
+  "why": "目标值改的是违约、成本、抖动的取舍；一次阶跃只见一个场景，算不出 GPU 小时；利用率与冷启动也表达不了。",
+  "topic": "ai::msd-llm-platform-autoscaling-testing"
+ },
+ {
+  "source": "msd-llm-platform-model-release-overview",
+  "title": "每月上新模型：发布单位与回滚",
+  "statement": "模型、引擎（跑模型的程序）、量化方案（参数改用更少的位存）、硬件配置都会变；权重指模型参数文件。线上回滚要在 5 分钟内完成。",
+  "question": "发布单位和回滚方式怎么设计？",
+  "point": "不可变清单加别名",
+  "options": [
+   "带哈希的不可变清单，上线与回滚都只切别名",
+   "原地覆盖权重文件，回滚时从备份拷回",
+   "滚动替换副本，出问题再逐个换回旧版",
+   "回滚时重新构建上一版权重和引擎再部署"
+  ],
+  "correct": 0,
+  "why": "清单把全部组成固定、旧清单热备，切别名几秒生效；滚动替换后旧版已不在，回滚要重新加载权重。",
+  "topic": "ai::msd-llm-platform-model-release-overview"
+ },
+ {
+  "source": "msd-llm-platform-model-release-artifact",
+  "title": "测的和上线的是不是同一份",
+  "statement": "测试用的是某人本地转换的权重（模型参数文件）；上线时流水线又转换一次，工具版本不同，输出就不同。",
+  "question": "怎样保证测过的就是上线的？",
+  "point": "只转换一次，按哈希引用",
+  "options": [
+   "只转换一次，产物按内容哈希存只读库并按哈希引用",
+   "上线时用测试时那份转换脚本和参数，再完整转换一遍",
+   "只对原始权重文件校验 SHA-256，转换产物不再校验",
+   "把权重直接打进镜像，镜像统一打上 latest 标签部署"
+  ],
+  "correct": 0,
+  "why": "内容寻址加只读，保证所有关卡和上线用的是同一份；重新转换会因工具、依赖不同而变。",
+  "topic": "ai::msd-llm-platform-model-release-artifact"
+ },
+ {
+  "source": "msd-llm-platform-model-release-gates",
+  "title": "性能关卡的阈值怎么定",
+  "statement": "性能关卡把新版本的首字延迟和吞吐，与该配置的历史基线逐格比较。",
+  "question": "阈值该怎么设，才既不误杀又不放过退化？",
+  "point": "阈值来自测得的噪声",
+  "options": [
+   "按重复跑测出的噪声设阈值，并同时与最初签发版比",
+   "凭经验取基线的 90% 作阈值，运行结果低于它就阻断",
+   "任何一次运行低于基线就阻断，不留任何容忍空间",
+   "按重复跑测出的噪声设阈值，但只与上一版比较"
+  ],
+  "correct": 0,
+  "why": "只与上一版比较，每次慢一点会累计成大退化，所以还要与最初签发的版本比；阈值取基线减 2–3 个标准差。",
+  "topic": "ai::msd-llm-platform-model-release-gates"
+ },
+ {
+  "source": "msd-llm-platform-model-release-canary-rollback",
+  "title": "新模型全量前的线上放量与回滚",
+  "statement": "新旧清单作为同一别名下的两个副本组并存，用户会进行多轮对话。",
+  "question": "流量怎么分、出问题怎么回滚？",
+  "point": "会话哈希分流，权重回滚",
+  "options": [
+   "按会话 ID 哈希分流；回滚把新组流量比例调为 0，旧组仍热备",
+   "按请求随机分流；回滚时重新加载旧模型文件",
+   "按会话哈希分流；全量后立刻缩掉旧组，回滚时再重起旧副本",
+   "按请求随机分流；回滚把新组流量比例调为 0"
+  ],
+  "correct": 0,
+  "why": "同一会话固定一组，不会在新旧模型间跳；旧组热备 24 小时，回滚只改流量比例，几秒生效。",
+  "topic": "ai::msd-llm-platform-model-release-canary-rollback"
+ },
+ {
+  "source": "msd-llm-platform-model-release-engine-matrix",
+  "title": "引擎升级影响全部组合，怎么选测什么",
+  "statement": "15 个模型、每个 2–3 种配置、2 种 GPU，约 75 个组合；全跑完整关卡要几十个 GPU 天。冒烟指几分钟的启动与输出检查；引擎指跑模型的程序。",
+  "question": "两周一次的引擎升级怎么验证？",
+  "point": "代表组合加全覆盖冒烟",
+  "options": [
+   "按风险特征分组，每组选代表跑完整关卡，全部跑冒烟",
+   "只测流量最大的那个模型，通过了就放行全部组合",
+   "只对每组代表跑完整关卡，其余组合不做任何测试",
+   "引擎升级与当月新模型一起发布，合并成一次验证"
+  ],
+  "correct": 0,
+  "why": "代表组合抓结构性问题，全覆盖冒烟抓启动失败与大偏差；不同结构走不同代码路径，一个模型过不代表全部。",
+  "topic": "ai::msd-llm-platform-model-release-engine-matrix"
+ },
+ {
+  "source": "msd-llm-platform-model-release-testing",
+  "title": "流水线总是全绿，怎么证明它有效",
+  "statement": "发布流水线连续几个月每次都是全绿。",
+  "question": "怎么证明它真能拦住坏版本？",
+  "point": "注入已知缺陷",
+  "options": [
+   "定期注入已知缺陷做成坏版本，看是否在预期关卡被拦",
+   "统计近三个月通过率，是否一直不低于 95%",
+   "把各关卡阈值收紧，直到流水线偶尔出现红灯为止",
+   "每份绿色证据安排另一个人再复核一遍"
+  ],
+  "correct": 0,
+  "why": "只有拦住已知坏版本，才说明能拦未知的；全绿可能是测错了东西、阈值太松或检查被跳过。",
+  "topic": "ai::msd-llm-platform-model-release-testing"
+ },
+ {
+  "source": "msd-llm-platform-eval-platform-overview",
+  "title": "评委升级后重新打分，不重新生成",
+  "statement": "评测平台每天生成约 300 万条回答，用评委模型（另一个强模型按规则给回答打分）评分；评委刚升级。",
+  "question": "怎样重新打分，又不重做 300 万次生成？",
+  "point": "生成与打分分离",
+  "options": [
+   "生成与打分分离，回答已缓存，只重新打分",
+   "整批重新生成，保证回答和打分用同一套版本",
+   "把评委版本写进回答缓存的键，换版本就重新生成",
+   "只重打最近一次运行，历史结果保持原来的分数"
+  ],
+  "correct": 0,
+  "why": "评委版本只影响打分，不影响回答；写进生成缓存的键会白白重算，只重打最近一次则历史分不可比。",
+  "topic": "ai::msd-llm-platform-eval-platform-overview"
+ },
+ {
+  "source": "msd-llm-platform-eval-platform-scheduling-cache",
+  "title": "执行器中途崩溃：每题恰好一次",
+  "statement": "一次评测运行有 6 万题，拆成几百个分片，由多个执行器并发处理。",
+  "question": "执行器崩溃后，怎样保证不漏题也不重复算？",
+  "point": "租约加回答缓存",
+  "options": [
+   "分片靠租约领取，过期后别人接手，已缓存的题跳过",
+   "每题一个任务放进消息队列，崩溃后重新投递",
+   "崩溃的分片直接标为失败，运行结果注明不完整",
+   "崩溃的执行器重启后重跑自己领的整个分片，结果追加保存"
+  ],
+  "correct": 0,
+  "why": "租约让分片不会卡死，回答缓存让重做无害；每题一任务开销太大，直接标失败会悄悄少算几百题。",
+  "topic": "ai::msd-llm-platform-eval-platform-scheduling-cache"
+ },
+ {
+  "source": "msd-llm-platform-eval-platform-datasets",
+  "title": "数学评测从 72 涨到 78，可信吗",
+  "statement": "评测集（一组带标准答案的题）里有人改了几十道题，还有些题出现在新模型的训练数据里。",
+  "question": "评测集该怎样管，分数才可比？",
+  "point": "版本不可变加保留集",
+  "options": [
+   "改题发新版本，另留从不公开的保留集并查重叠",
+   "发现错题就直接改原文件，在变更日志里记上一笔",
+   "只用公开基准，分数越高就说明模型能力越强",
+   "出新版本后，用新题重算并覆盖所有旧的结果记录"
+  ],
+  "correct": 0,
+  "why": "每次修改都让历史分数不可比，所以出新版本；保留集和训练数据重叠检测挡住刷榜与污染。",
+  "topic": "ai::msd-llm-platform-eval-platform-datasets"
+ },
+ {
+  "source": "msd-llm-platform-eval-platform-scoring-compare",
+  "title": "平均退化 1.5 分，该不该阻断",
+  "statement": "新旧版本逐题配对，平均差 −1.5 分，95% 置信区间 [−2.4, −0.6]（真实差值大概率落在的范围）；可接受的最大退化是 1 分。",
+  "question": "平台应怎么处理？",
+  "point": "整个区间越线才阻断",
+  "options": [
+   "标为需关注，不阻断：区间上界 −0.6 没低于 −1",
+   "阻断：平均差 −1.5 已经超过可接受的 1 分",
+   "阻断：区间下界 −2.4 已经低于 −1 这条线",
+   "放行：区间里包含 −0.6，说明退化其实很小"
+  ],
+  "correct": 0,
+  "why": "只有整个区间低于 −1 才说明确实退化超限；这里真实退化可能只有 0.6，所以只标需关注。",
+  "topic": "ai::msd-llm-platform-eval-platform-scoring-compare"
+ },
+ {
+  "source": "msd-llm-platform-eval-platform-testing",
+  "title": "评测平台自己算对了吗",
+  "statement": "发布决策完全依赖评测平台的分数；平台自己可能漏题、打分错、缓存串了。",
+  "question": "怎样用端到端测试发现这些问题？",
+  "point": "答案已知的假模型",
+  "options": [
+   "答案已知的假模型：全对满分、全空零分、按比例得分",
+   "拿最新的线上模型跑一遍，分数看着合理就算正确",
+   "只给打分器写单元测试，其余部分靠运行日志判断",
+   "与线上模型上个月的分数对比，差不多就算对"
+  ],
+  "correct": 0,
+  "why": "假模型让正确分数事先已知，漏题、错位、缓存串都会让分数偏离；真实模型的分数没有标准值可比。",
+  "topic": "ai::msd-llm-platform-eval-platform-testing"
+ },
+ {
+  "source": "msd-llm-platform-multi-region-capacity-overview",
+  "title": "三区域部署：失去最大区域要多备多少",
+  "statement": "70B 模型共需 75 个副本（同一模型的运行实例），东区 34 个。要扛住东区整体故障，其中 30% 流量可丢弃（批量、免费层）。",
+  "question": "东区故障余量约该补多少个副本？",
+  "point": "余量扣掉可丢弃流量",
+  "options": [
+   "约 24 个：补东区 34 个的 70%",
+   "34 个：把东区副本全部补齐",
+   "约 10 个：按东区的 30% 补",
+   "0 个：推理无状态，流量切走即可"
+  ],
+  "correct": 0,
+  "why": "34×70%≈24，另 30% 用可丢弃流量抵掉；无状态只表示不丢数据，剩下的区域仍要有算力。",
+  "topic": "ai::msd-llm-platform-multi-region-capacity-overview"
+ },
+ {
+  "source": "msd-llm-platform-multi-region-capacity-capacity-model",
+  "title": "单副本吞吐怎么压测才能用来算卡",
+  "statement": "用固定短输入压到最高吞吐 6,000 词元（文字片段）/秒，打算据此算全局副本数。",
+  "question": "这个数字该怎样重新测？",
+  "point": "真实分布，取 SLO 点",
+  "options": [
+   "真实长度分布，按到达速率施压，取刚满足 SLO 的点",
+   "仍用固定短输入，取峰值吞吐后再打八折留一点余量",
+   "用平均长度的固定请求，在固定并发数下压测吞吐",
+   "取厂商公布的吞吐数字，不在自己的负载上再测一遍"
+  ],
+  "correct": 0,
+  "why": "固定短输入会高估 2–3 倍；要取满足 SLO 的点而不是最大吞吐点，按到达速率施压才看得到真实排队。",
+  "topic": "ai::msd-llm-platform-multi-region-capacity-capacity-model"
+ },
+ {
+  "source": "msd-llm-platform-multi-region-capacity-global-routing",
+  "title": "东区整体故障：流量切走与降级顺序",
+  "statement": "三区域部署，东区整个故障，剩下的区域容量不够扛全部流量；流量里有批量任务、免费层、付费交互三类。",
+  "question": "控制面该怎么处理？",
+  "point": "切权重加按序降级",
+  "options": [
+   "东区权重降为 0，容量不够就先停批量、再限免费层",
+   "东区权重降为 0，不分类型，所有流量平等排队",
+   "东区权重降为 0，先让付费交互的新会话排队",
+   "保留东区权重，等客户端超时后再自行重试"
+  ],
+  "correct": 0,
+  "why": "区域失效时把它的权重降为 0，并按事先定好的顺序释放容量：批量、免费层、最后才是付费交互新会话。",
+  "topic": "ai::msd-llm-platform-multi-region-capacity-global-routing"
+ },
+ {
+  "source": "msd-llm-platform-multi-region-capacity-cross-region-release",
+  "title": "各区域版本不同时怎么比新旧",
+  "statement": "新版本先发西区，东区还在旧版本；有人想比较两个区域的质量指标。",
+  "question": "怎样判断新版本比旧版本好不好？",
+  "point": "区域内同期对比",
+  "options": [
+   "每个区域内部，拿新旧版本做同期对比",
+   "直接比西区新版与东区旧版的指标",
+   "等三个区域发完，与上月全局指标比",
+   "只看西区绝对错误率是否低于历史均值"
+  ],
+  "correct": 0,
+  "why": "区域间用户群不同，跨区比较会把地域差异当成模型差异；区域内同期对比才可靠。",
+  "topic": "ai::msd-llm-platform-multi-region-capacity-cross-region-release"
+ },
+ {
+  "source": "msd-llm-platform-multi-region-capacity-testing",
+  "title": "怎样证明区域故障后剩余区域扛得住",
+  "statement": "容量与切流方案已写进文档，要证明一个区域挂了之后剩下的区域真的扛得住。",
+  "question": "怎么证明？",
+  "point": "区域故障演练",
+  "options": [
+   "定期真切走一个区域，按事先写好的预期逐项计时验证",
+   "按容量模型算出余量足够，在评审会上由负责人签字确认",
+   "压测单个副本，乘以剩余区域的副本数",
+   "在测试环境杀掉一个副本，观察是否恢复"
+  ],
+  "correct": 0,
+  "why": "没演练过的切流方案只是假设；演练要事先写好预期（切流时长、延迟上限、欧洲请求不出欧区）再逐项测。",
+  "topic": "ai::msd-llm-platform-multi-region-capacity-testing"
+ },
+ {
+  "source": "msd-llm-platform-observability-overview",
+  "title": "首字延迟变差：该查哪种数据",
+  "statement": "昨晚首字延迟（请求到第一个字出现）p95 上升，想知道是哪些租户、哪种长度的请求变慢。",
+  "question": "该从哪里查？",
+  "point": "宽事件按维度钻取",
+  "options": [
+   "查每请求一条的结构化记录，按租户和长度聚合",
+   "给指标加租户、长度标签，在看板里分组",
+   "打开所有请求的追踪，一条条看时间分解",
+   "在网关的文本日志里 grep 租户名，再统计出现的行数"
+  ],
+  "correct": 0,
+  "why": "任意维度的钻取交给事件库；指标加高基数标签会让序列数爆炸；追踪看的是单个请求的时间分解。",
+  "topic": "ai::msd-llm-platform-observability-overview"
+ },
+ {
+  "source": "msd-llm-platform-observability-metrics-cardinality",
+  "title": "给指标加 tenant 和 request_id 标签吗",
+  "statement": "有人提议给所有指标都加 tenant 和 request_id 标签方便排查。规模：500 个副本、300 个租户，每个直方图约 15 个桶。",
+  "question": "该同意吗？",
+  "point": "高基数不进指标标签",
+  "options": [
+   "不同意：标签只放低基数维度，租户和请求 ID 放事件表",
+   "只加 tenant，不加请求 ID，300 个值不算高基数",
+   "两个都加，再缩短指标保留时间来省存储",
+   "只给直方图指标加，计数器不加，从而减少序列数"
+  ],
+  "correct": 0,
+  "why": "tenant 乘上去最坏约 225 万条序列，request_id 则无限增长，都会拖垮 Prometheus；高基数维度交给事件库。",
+  "topic": "ai::msd-llm-platform-observability-metrics-cardinality"
+ },
+ {
+  "source": "msd-llm-platform-observability-tracing",
+  "title": "追踪数据太大：怎么采样",
+  "statement": "客户投诉一个请求首字花了 6 秒，要几分钟内查出时间花在哪；全量保存追踪成本太高。",
+  "question": "追踪该怎么采样？",
+  "point": "尾部采样",
+  "options": [
+   "请求结束后再决定：慢的、出错的全留，正常的留 1%",
+   "请求开始时就随机留 1%，其余的直接丢弃",
+   "只保留出错请求的追踪，慢请求只记在指标里",
+   "每生成一个字就打一个跨度，再整体只留 1%"
+  ],
+  "correct": 0,
+  "why": "慢请求必须留住才能定位；开始时随机采样会把 99% 的慢请求丢掉，正好丢掉最需要的。",
+  "topic": "ai::msd-llm-platform-observability-tracing"
+ },
+ {
+  "source": "msd-llm-platform-observability-cost",
+  "title": "每百万输出词元的成本报多少",
+  "statement": "单卡每小时 2.5 美元；8B 模型压测峰值每小时可产 900 万输出词元（文字片段）；全天平均只跑到峰值的 40%。",
+  "question": "给财务报每百万输出词元的成本，约多少？",
+  "point": "分母用实际产出",
+  "options": [
+   "约 0.69 美元：按实际每小时产出 360 万算",
+   "约 0.28 美元：按压测峰值每小时产出 900 万算",
+   "约 0.11 美元：把 40% 乘在成本上再除以 900 万",
+   "约 2.5 美元：每小时成本就是每百万的成本"
+  ],
+  "correct": 0,
+  "why": "分母要用实际产出 360 万/小时，2.5÷3.6≈0.69；用压测峰值得 0.28，会低估成本，定价亏本。",
+  "topic": "ai::msd-llm-platform-observability-cost"
+ },
+ {
+  "source": "msd-llm-platform-observability-alerting",
+  "title": "告警半夜乱响：怎么改规则",
+  "statement": "现规则：首字 p95 超 1 秒持续 5 分钟就叫醒值班，每周半夜响好几次、多数自己恢复。SLO 99.9% 即错误预算 0.1%（允许的失败份额）；消耗速度指预算被烧掉的快慢。",
+  "question": "怎么改最合理？",
+  "point": "按错误预算消耗速度告警",
+  "options": [
+   "按错误预算消耗速度告警，长短两个窗口同时超标才叫醒",
+   "把持续时间从 5 分钟加长到 30 分钟再叫醒",
+   "把阈值从 1 秒放宽到 2 秒，其余规则保持不变",
+   "改看平均首字延迟，平均值超标才叫醒值班"
+  ],
+  "correct": 0,
+  "why": "小抖动烧的预算少，不该叫醒；大故障烧得快，短窗口能抓到。只加长时间会推迟真故障，放宽阈值或看平均会漏长尾。",
+  "topic": "ai::msd-llm-platform-observability-alerting"
+ },
+ {
+  "source": "msd-llm-platform-observability-testing",
+  "title": "告警规则真的会响吗",
+  "statement": "告警规则：1 小时与 5 分钟窗口的错误预算消耗速度（坏请求比例 ÷ 0.1%）都大于 14.4 就叫醒值班。",
+  "question": "上线前怎样验证它会响、且送对人？",
+  "point": "故障注入验证告警",
+  "options": [
+   "注入 2% 慢请求，断言规则在预期时间触发并送对值班",
+   "等线上下次真的出了事故，再回头看当时有没有响",
+   "把阈值临时调到极低，看看告警通道能不能被触发",
+   "让值班同事逐条审阅规则里各个阈值是否合理"
+  ],
+  "correct": 0,
+  "why": "已知大小的坏请求比例能断言触发时间与对象（2% 相当于消耗速度 20 倍）；调低阈值只证明通道通。",
+  "topic": "ai::msd-llm-platform-observability-testing"
+ },
+ {
+  "source": "msd-serving-batch-vs-online-two-modes",
+  "title": "点击后的下一屏商品：批量还是在线",
+  "statement": "批量预测：提前算好存进表，请求时只查表。在线预测：请求来了才现算。用户刚点了跑鞋，下一屏要出相关商品。",
+  "question": "该用哪种？",
+  "point": "新点击要在线算",
+  "options": [
+   "在线：要把这次点击算进去，输入事先不可知",
+   "批量：每晚算好每人 100 个商品，下一屏直接查表",
+   "批量，但把计算频率提高到每小时重算一次",
+   "批量：用户点击后的结果晚一天出现也可以"
+  ],
+  "correct": 0,
+  "why": "刚发生的点击事先不知道，批量结果看不到它；每小时重算也看不到这一刻的点击。",
+  "topic": "ai::msd-serving-batch-vs-online-two-modes"
+ },
+ {
+  "source": "msd-serving-batch-vs-online-tradeoff-numbers",
+  "title": "批量与在线各要多少张卡",
+  "statement": "1 亿用户，每次预测占一张卡 5 ms；批量每晚 4 小时算完；在线峰值 2 万次/秒。",
+  "question": "批量与在线至少各需约多少张卡？",
+  "point": "批量错峰，在线按峰值",
+  "options": [
+   "批量约 35 张，在线至少 100 张",
+   "批量约 139 张，在线至少 100 张",
+   "批量约 35 张，在线也约 35 张",
+   "批量约 100 张，在线约 35 张"
+  ],
+  "correct": 0,
+  "why": "批量 1 亿×5ms=50 万 GPU 秒，除以 4 小时≈35；在线 2 万×5ms=100 张同时忙，且要按峰值常驻。",
+  "topic": "ai::msd-serving-batch-vs-online-tradeoff-numbers"
+ },
+ {
+  "source": "msd-serving-batch-vs-online-hybrid",
+  "title": "推荐：既要新鲜又不能全库现算",
+  "statement": "商品有上百万个，用户这一秒的点击也要影响排序，但不可能每次请求都给全部商品现场打分。",
+  "question": "批量与在线怎样组合？",
+  "point": "批量召回在线精排",
+  "options": [
+   "离线先算好每人几百个候选，请求时用更准的模型现场排序",
+   "每次请求现场给每个商品逐个打分，再取前 20 个",
+   "每晚算好每人的最终排序，请求时只查表，不用模型计算",
+   "离线与在线各写一套特征（模型输入）算法"
+  ],
+  "correct": 0,
+  "why": "候选量小才能在毫秒内现场精排并带上这一秒的点击；全量现算太贵，只查表看不到新点击，两套特征定义会不一致。",
+  "topic": "ai::msd-serving-batch-vs-online-hybrid"
+ },
+ {
+  "source": "msd-serving-batch-vs-online-failure-modes",
+  "title": "批量任务失败了却没人知道",
+  "statement": "每晚任务把推荐结果写入表，线上只读表。某晚任务因上游表没就绪失败，三天后才从业务报表发现点击率下降。",
+  "question": "什么监控能最早发现这类安静的失败？",
+  "point": "监控结果年龄",
+  "options": [
+   "监控当前在用结果的年龄，超 26 小时报警",
+   "监控任务是否成功，失败了就报警，成功就不管",
+   "监控线上接口错误率，超过 1% 就报警",
+   "每天早上 9 点人工看一次点击率走势"
+  ],
+  "correct": 0,
+  "why": "任务可能成功地写出空结果，线上读旧表也不报错；只有结果年龄直接反映新鲜度。",
+  "topic": "ai::msd-serving-batch-vs-online-failure-modes"
+ },
+ {
+  "source": "msd-serving-batch-vs-online-spoken",
+  "title": "生成任务：批量还是在线",
+  "statement": "给 1,000 万件商品各生成一段大模型卖点文案，商品库是固定的，商家明早上班前看到即可。",
+  "question": "该用批量还是在线预测，依据是什么？",
+  "point": "输入有限、可晚到就批量",
+  "options": [
+   "批量：输入有限，晚几小时可接受，不必按峰值备卡",
+   "在线：大模型生成文字很慢，必须在请求到来时现场算",
+   "在线：1,000 万件太多，批量一晚上算不完",
+   "在线：商家要随时看到刚改过的商品对应的文案"
+  ],
+  "correct": 0,
+  "why": "输入有限且能接受小时级旧结果就批量，请求时只查表、不按峰值备卡；大模型生成也能批量。",
+  "topic": "ai::msd-serving-batch-vs-online-spoken"
+ },
+ {
+  "source": "msd-serving-architecture-request-path",
+  "title": "欺诈打分上线后线上分数偏离离线",
+  "statement": "链路：网关→预测服务（取特征）→前处理（原始字段转成模型要的格式）→模型服务器→后处理。离线评测很准，线上分数明显偏。",
+  "question": "最该先排查哪一环？",
+  "point": "前处理与训练一致",
+  "options": [
+   "前处理：是否与训练时用同一份代码",
+   "后处理：拦截阈值 0.9 是否定得太高",
+   "网关：请求是否都带上了 request_id",
+   "预测日志：是否异步写进了 Kafka"
+  ],
+  "correct": 0,
+  "why": "前处理与训练不一致，模型线上看到的数就变了；阈值、request_id、日志写入都不改变模型的输入。",
+  "topic": "ai::msd-serving-architecture-request-path"
+ },
+ {
+  "source": "msd-serving-architecture-model-servers",
+  "title": "上线大模型：引擎与平台怎么分工",
+  "statement": "引擎：一个进程里把模型放进 GPU、凑批、跑计算（如 vLLM）；编排：串起多步流程（如 Ray Serve）；平台：在 Kubernetes 上管上线、分流、扩缩（如 KServe）。",
+  "question": "要金丝雀分流和回滚，单卡又要快，怎么搭？",
+  "point": "平台管上线，引擎管单卡",
+  "options": [
+   "KServe 管上线、分流与回滚，Pod 里用 vLLM",
+   "只用 vLLM，它自带上线、分流、回滚和扩缩容",
+   "只用 KServe，它决定单卡怎么凑批和管显存",
+   "用 Ray Serve 做金丝雀分流，因为它能加减副本"
+  ],
+  "correct": 0,
+  "why": "引擎决定单卡快不快，平台决定上线、回滚和扩容稳不稳；Ray Serve 管的是多步串联，不是分流。",
+  "topic": "ai::msd-serving-architecture-model-servers"
+ },
+ {
+  "source": "msd-serving-architecture-sync-async-stream",
+  "title": "给一万篇文档做摘要：接口形状",
+  "statement": "每篇摘要要几秒，整批要几十分钟到几小时才算完；调用方不需要立刻看到结果。",
+  "question": "接口应怎么设计？",
+  "point": "长任务走异步",
+  "options": [
+   "异步：提交返回 job_id，客户端轮询或收回调",
+   "同步：把超时调到 3600 秒，等结果一次性返回",
+   "流式：连接保持几小时，边算边把每篇结果推送给客户端"
+  ],
+  "correct": 0,
+  "why": "长任务走同步会撞上负载均衡的空闲超时，连接断了 GPU 还在白算；异步靠任务表加队列，可重试。",
+  "topic": "ai::msd-serving-architecture-sync-async-stream"
+ },
+ {
+  "source": "msd-serving-architecture-inference-graph",
+  "title": "文档问答的多个模型怎么部署",
+  "statement": "请求依次经过嵌入模型（文字变数字向量）、向量检索、重排模型（给候选逐对打分，每请求约 50 对）和大语言模型。",
+  "question": "这几个模型该怎样部署？",
+  "point": "独立部署加编排",
+  "options": [
+   "各自独立部署，由编排服务串联，副本数分别算",
+   "塞进同一个进程同一张卡，省掉全部网络往返",
+   "放进同一个 Pod，一起扩缩、一起发布",
+   "每个模型各占一整台多卡机器，互不干扰"
+  ],
+  "correct": 0,
+  "why": "资源和负载差别大：重排负载是大模型的 50 倍，换重排模型不该重启加载了几十 GB 权重的大模型。",
+  "topic": "ai::msd-serving-architecture-inference-graph"
+ },
+ {
+  "source": "msd-serving-architecture-readiness-failure",
+  "title": "新 Pod 一启动就收流量，前几分钟全超时",
+  "statement": "7B 模型的权重（模型参数文件）约 14 GB，要下载、读入内存、拷进显存并预热，1–5 分钟才能用。",
+  "question": "探针该怎么配？",
+  "point": "三种探针各管一件事",
+  "options": [
+   "启动探针等加载；就绪查能否推理；存活只查进程",
+   "就绪探针只检查 HTTP 端口能连上",
+   "存活探针里每次都跑一遍推理，保证模型随时可用",
+   "只设存活探针：每 10 秒查一次，连续 60 次失败才重启"
+  ],
+  "correct": 0,
+  "why": "端口通不等于模型就绪；存活探针里跑推理，高负载变慢会被误杀重启，引发雪崩。",
+  "topic": "ai::msd-serving-architecture-readiness-failure"
+ },
+ {
+  "source": "msd-serving-architecture-spoken",
+  "title": "上线几个月后分数悄悄变差",
+  "statement": "欺诈打分服务上线几个月后，欺诈拦截率慢慢下滑，却没有任何告警。",
+  "question": "上线时应补上哪项监控才能早发现？",
+  "point": "监控预测分数的分布",
+  "options": [
+   "预测分数的分布，随时间与上线初期对比",
+   "把延迟告警阈值从 200 ms 收紧到 100 ms",
+   "把错误率告警阈值收紧到 0.1%",
+   "加上各副本 CPU 与显存占用告警"
+  ],
+  "correct": 0,
+  "why": "模型可以不报错、不变慢地变差；只有预测分数的分布变化能显出来，延迟、错误率和资源告警都看不到。",
+  "topic": "ai::msd-serving-architecture-spoken"
+ },
+ {
+  "source": "msd-serving-compression-three-methods",
+  "title": "7B 模型想更小更快：最先试哪种",
+  "statement": "7B 模型（70 亿参数）每个参数用 16 位存，权重（全部参数）14 GB；想先试最便宜的办法。",
+  "question": "最先试哪种，它改变了什么？",
+  "point": "量化最便宜",
+  "options": [
+   "量化：参数个数不变，每个数用更少的位存",
+   "蒸馏：另训一个小模型去模仿原模型的输出",
+   "结构化剪枝：删掉整层或整列，删完即可直接使用",
+   "非结构化剪枝：把一半参数置零，立刻就能变快"
+  ],
+  "correct": 0,
+  "why": "量化不用重训，几小时可出版本（16 位到 4 位约 3.5 GB）；蒸馏要大量训练，剪枝通常还要再训练恢复精度。",
+  "topic": "ai::msd-serving-compression-three-methods"
+ },
+ {
+  "source": "msd-serving-compression-distillation",
+  "title": "蒸馏里的温度起什么作用",
+  "statement": "蒸馏：小模型（学生）学大模型（老师）输出的概率。老师对一张图输出：猫 0.90、狗 0.08、汽车 0.0001。",
+  "question": "把老师的分数先除以 T=4 再算概率，起什么作用？",
+  "point": "温度摊平分布",
+  "options": [
+   "摊平分布、放大小概率，类别间相似关系更明显",
+   "让老师更确定，把猫的概率进一步推向 1",
+   "让学生每步的梯度变大，从而训练得更快",
+   "部署时学生也保持 T=4，输出才和训练时一致"
+  ],
+  "correct": 0,
+  "why": "T 大分布变平，狗 0.08 这类小概率才被学生看到；训练时师生同用 T，部署时学生回到 T=1。",
+  "topic": "ai::msd-serving-compression-distillation"
+ },
+ {
+  "source": "msd-serving-compression-pruning",
+  "title": "一半参数置零，为什么 GPU 上没变快",
+  "statement": "把大模型矩阵里绝对值小的 50% 参数零散置零，在 GPU 上速度几乎没变，文件大小也没变。",
+  "question": "要真正提速，该怎样剪？",
+  "point": "删整块才提速",
+  "options": [
+   "删整行整列或整层，剩下仍是更小的完整矩阵",
+   "把零散置零的比例提到 60%，矩阵乘法就开始跳过零",
+   "把零散置零的参数改存稀疏格式，任何比例都划算",
+   "只删最小的 10% 参数，保持零散分布，再训练一遍"
+  ],
+  "correct": 0,
+  "why": "矩阵乘法按整块算，零也照乘；零散稀疏通常要到 90% 以上才划算，删整块才是更小的稠密矩阵。",
+  "topic": "ai::msd-serving-compression-pruning"
+ },
+ {
+  "source": "msd-serving-compression-verify",
+  "title": "总分只掉 0.5，用户却投诉代码变差",
+  "statement": "压缩后的模型在公开评测集总分只降 0.5 个点，上线后代码题和小语种明显变差；评测集里英文问答占 90%。",
+  "question": "上线前应怎样验证？",
+  "point": "按切片设阈值",
+  "options": [
+   "按任务、语言、长度分切片设阈值，并回放真实流量",
+   "把总分阈值收紧到最多只允许下降 0.2 个点",
+   "把评测集题量扩大十倍，仍然只看一个总分",
+   "用压缩时校准调参用的同一批数据重新再评一遍"
+  ],
+  "correct": 0,
+  "why": "总分是加权平均，占比小的代码和小语种退化被英文问答稀释；要分切片设阈值。收紧总分、加题量都不改变这点。",
+  "topic": "ai::msd-serving-compression-verify"
+ },
+ {
+  "source": "msd-serving-compression-spoken",
+  "title": "显存带宽读满：怎么提速",
+  "statement": "7B 模型（70 亿参数）权重（全部参数）14 GB。大模型每生成一个词元（文字片段）都要把全部权重从显存读一遍。压测显示显存带宽读满，算力和显存容量有富余。",
+  "question": "怎样提速？",
+  "point": "瓶颈在读权重，就缩权重",
+  "options": [
+   "把权重变小，如量化到 8 位，每步少读一半",
+   "换算力更强、带宽不变的新一代 GPU",
+   "换显存容量更大、带宽不变的 GPU"
+  ],
+  "correct": 0,
+  "why": "瓶颈是每步读权重，权重变小就直接变快（14 GB 到 7 GB）；更强算力或更大容量解决的是别的瓶颈。",
+  "topic": "ai::msd-serving-compression-spoken"
+ },
+ {
+  "source": "msd-serving-edge-vs-cloud-what",
+  "title": "把 30 亿参数模型放进手机",
+  "statement": "端侧推理：模型文件装在手机里，在本机处理器上直接算。手机内存 8–16 GB 且与其他 App 共享；量化指每个参数改用更少的位存。",
+  "question": "上线前大致要做哪些事？",
+  "point": "量化、转格式、真机测",
+  "options": [
+   "量化到 4–8 位，转格式，在多档真机上测",
+   "量化后只在模拟器上测延迟和内存，通过就发布",
+   "不压缩，16 位约 6 GB 的模型直接打进 App",
+   "量化后不转格式，原文件直接放进手机运行"
+  ],
+  "correct": 0,
+  "why": "30 亿参数 4 位约 1.5 GB；运行格式要转换；模拟器没有真实 NPU、内存与散热，要在高中低端真机上测。",
+  "topic": "ai::msd-serving-edge-vs-cloud-what"
+ },
+ {
+  "source": "msd-serving-edge-vs-cloud-numbers",
+  "title": "手机上每秒能生成多少词元",
+  "statement": "30 亿参数的模型每个参数用 4 位存；手机内存带宽约 60 GB/s。生成每个词元（文字片段）都要把全部权重读一遍，只服务一个人。",
+  "question": "速度上限约每秒多少个词元？",
+  "point": "带宽除以权重大小",
+  "options": [
+   "约 40 个：权重 1.5 GB，60 ÷ 1.5",
+   "约 10 个：参数按 16 位存，权重 6 GB",
+   "约 5 个：把 4 位当成 4 字节，权重 12 GB",
+   "约 20 个：把 4 位当成 1 字节，权重 3 GB"
+  ],
+  "correct": 0,
+  "why": "30 亿×0.5 字节=1.5 GB，60÷1.5=40；其他是位数换算错。实际还要和屏幕、相机共享带宽。",
+  "topic": "ai::msd-serving-edge-vs-cloud-numbers"
+ },
+ {
+  "source": "msd-serving-edge-vs-cloud-hybrid",
+  "title": "端侧没把握时，含支付信息的请求去哪",
+  "statement": "端云协同：手机放小模型，云端放大模型；规则之一是端侧没把握就上云。一条含支付信息的短消息，端侧没把握；脱敏指去掉可识别信息。",
+  "question": "这条请求怎么路由？",
+  "point": "隐私优先于把握程度",
+  "options": [
+   "不直接上云：留在端侧，或先脱敏再上云",
+   "按没把握规则直接上云，云端回答更准",
+   "先上云处理，处理完再通知用户已经处理过",
+   "按没把握规则上云，只加密传输，不做脱敏"
+  ],
+  "correct": 0,
+  "why": "隐私标签优先于把握程度：支付、健康等敏感内容强制端侧或脱敏后再上云；只加密传输不够，还要合规审查。",
+  "topic": "ai::msd-serving-edge-vs-cloud-hybrid"
+ },
+ {
+  "source": "msd-serving-edge-vs-cloud-release-testing",
+  "title": "新端侧模型在某款手机上崩溃",
+  "statement": "新模型已推送给几千万台手机，某款手机型号上开始闪退。",
+  "question": "怎样回滚？",
+  "point": "服务端配置切回旧模型",
+  "options": [
+   "服务端改配置，对该机型关新模型，切回本地旧模型",
+   "发布新版 App，把内置的模型文件换回旧版本",
+   "通知用户手动卸载后重新安装 App，再重新下载模型",
+   "回滚云端的服务模型，端侧的模型保持原样不动"
+  ],
+  "correct": 0,
+  "why": "模型下发由服务端配置控制，设备保留上一版文件，下次拉配置就切回，不用等 App 更新。",
+  "topic": "ai::msd-serving-edge-vs-cloud-release-testing"
+ },
+ {
+  "source": "msd-serving-caching-fallback-cache-layers",
+  "title": "客服机器人哪层缓存命中率低",
+  "statement": "每个请求是约 2,000 词元（文字片段）的固定系统说明加一句用户问题；聊天里用户的话几乎不重复。",
+  "question": "哪一层缓存的命中率通常最低？",
+  "point": "精确结果缓存命中低",
+  "options": [
+   "精确结果缓存：要整个输入一字不差才命中",
+   "前缀缓存：只复用开头，问题不同就整体不命中",
+   "语义缓存：措辞不同的问题查不到，命中比精确还低"
+  ],
+  "correct": 0,
+  "why": "聊天输入几乎不重复，精确缓存要整个输入相同；前缀缓存复用固定开头，语义缓存按意思相近命中。",
+  "topic": "ai::msd-serving-caching-fallback-cache-layers"
+ },
+ {
+  "source": "msd-serving-caching-fallback-semantic-cache",
+  "title": "语义缓存把别人的订单回答给了我",
+  "statement": "语义缓存按问题向量（句子变成的一串数字）的相似度命中。用户问“我的订单到哪了”，命中了另一个用户的缓存回答。",
+  "question": "怎样防止这类错误？",
+  "point": "按用户隔离、个人问题不缓存",
+  "options": [
+   "缓存键含租户与用户范围，个人数据类问题不进缓存",
+   "把相似度阈值从 0.95 提到 0.99",
+   "给每条缓存设 24 小时过期时间",
+   "换更大的向量模型，让向量区分得更精细"
+  ],
+  "correct": 0,
+  "why": "两个人问同一句话，向量几乎一样，提阈值也拦不住；答案因人而异的问题必须按用户隔离或不缓存。",
+  "topic": "ai::msd-serving-caching-fallback-semantic-cache"
+ },
+ {
+  "source": "msd-serving-caching-fallback-timeouts-ladder",
+  "title": "回答流到一半，主模型卡住了",
+  "statement": "聊天回答已向用户流出一半，主模型停止产出；备用的是小一号的模型。",
+  "question": "该怎么处理？",
+  "point": "首字后不切换",
+  "options": [
+   "不切换，提示回答中断，让用户重试",
+   "立即切到小模型，从头生成并覆盖已显示的内容",
+   "切到小模型，接着已输出的内容继续往下写",
+   "一直等主模型，直到整个请求的总超时"
+  ],
+  "correct": 0,
+  "why": "已输出内容无法无缝接续，切换会前后风格不一致；只有首字之前超时才能无感切换。",
+  "topic": "ai::msd-serving-caching-fallback-timeouts-ladder"
+ },
+ {
+  "source": "msd-serving-caching-fallback-failures",
+  "title": "主集群故障，备用集群也被压垮",
+  "statement": "主模型集群故障，全部流量瞬间切到备用的小模型集群，而它只按 10% 流量备了容量，随即也被压垮。",
+  "question": "怎样预防这种连锁故障？",
+  "point": "备用要有容量或限流",
+  "options": [
+   "备用按全量备容量，或配合优先级限流，付费用户先走",
+   "把熔断阈值调高，让更多请求继续去试主集群",
+   "缩短主集群超时，更快切到备用集群",
+   "切流前先预热备用集群的缓存"
+  ],
+  "correct": 0,
+  "why": "备用路径容量不够就会接着垮；要么按全量备，要么用优先级和限流压住流量。预热缓存和更早切换都不增加容量。",
+  "topic": "ai::msd-serving-caching-fallback-failures"
+ },
+ {
+  "source": "msd-serving-caching-fallback-spoken",
+  "title": "前缀缓存之后：下一步开哪层",
+  "statement": "客服机器人已开前缀缓存（复用相同开头输入的计算）。重复请求很多且温度为 0（输出固定）；另有 FAQ 类问题措辞各异。想继续省钱。",
+  "question": "下一步怎样引入缓存？",
+  "point": "从安全到激进",
+  "options": [
+   "先开精确结果缓存；语义缓存最后，限 FAQ 与同租户",
+   "直接开语义缓存，它命中最多，精确缓存不必开了",
+   "所有租户共用一个语义缓存，相似度阈值取 0.9",
+   "精确结果缓存对各种温度的请求都开"
+  ],
+  "correct": 0,
+  "why": "精确缓存只对温度 0 的重复请求有效、不改输出；语义缓存可能答非所问，最后才开，限 FAQ 与同租户。",
+  "topic": "ai::msd-serving-caching-fallback-spoken"
+ }
+]

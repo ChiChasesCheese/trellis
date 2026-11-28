@@ -1,0 +1,20 @@
+{"kp": "sw.queue-burst-absorption", "verdict": "ok"}
+{"kp": "rt.ordering", "verdict": "ok"}
+{"kp": "sw.hot-key-dynamic-split", "verdict": "ok"}
+{"kp": "pplat.fail-open-closed", "verdict": "ok"}
+{"kp": "obs.p99-alerting", "verdict": "ok"}
+{"kp": "paycor.sm-cas", "verdict": "fix", "card": {"kp": "paycor.sm-cas", "fmt": "cloze", "text": "订单状态流转写成 `UPDATE ... WHERE state='CREATED'`，靠{{c1::影响行数}}（1 还是 0）判断抢没抢到。", "why": "行锁让并发请求排队，后到者看到状态已变，影响 0 行；不能先 SELECT 再 UPDATE。", "based_on": ["bagu-payment-system-2-state-machine"]}, "note": "blank '0 行' was guessable from 'first wins'; now blanks the mechanism (affected-row count decides success)"}
+{"kp": "rank.sorted-set-score", "verdict": "fix", "card": {"kp": "rank.sorted-set-score", "fmt": "qa", "q": "榜单解题数多者在前、同数则用时短者在前，两个排序键怎么放进有序集合？", "a": "编码成一个分数：解题数 × 大常数 − 用时", "why": "重算后用 ZADD 覆盖；ZINCRBY 重试会重复计分。", "based_on": ["hi-c-sd-leetcode-x01-rank-key", "hi-pt-realtime-game-leaderboard-9-tie-break"]}, "note": "answer was the example constant 10^7; now tests the mechanism (pack both keys into one comparable score) and keeps the ZADD-over-ZINCRBY rule"}
+{"kp": "once.incr-not-enough", "verdict": "ok"}
+{"kp": "swp.webhook-normal-path", "verdict": "fix", "card": {"kp": "swp.webhook-normal-path", "fmt": "cloze", "text": "收到 webhook 后，把 pending 改成终态和修改钱包放进{{c1::同一个事务}}，已是终态就不处理。", "why": "提交之后才返回 200；重复和迟到的 webhook 都是空操作。", "based_on": ["hi-fix-recon-sweep-01-webhook-normal-path"]}, "note": "blank '提交之后' was guessable from grammar and a side detail; now blanks the core: status and wallet change in one transaction"}
+{"kp": "swp.stale-selection-rule", "verdict": "fix", "card": {"kp": "swp.stale-selection-rule", "fmt": "mc", "q": "五亿行的转账表，每天兜底扫描丢失的回调，该选哪些行？", "opts": ["pending 且创建超过 1 小时", "全表逐行核对", "最近 1 小时内的 pending"], "why": "(status, created_at) 索引范围扫描，不用全表；每行套用 webhook 的事务。", "based_on": ["hi-fix-recon-sweep-02-sweep-selection"]}, "note": "option '全部 pending' was only wasteful, not wrong (partly right); replaced with a full-table scan on a 500M-row table, which the input rules out"}
+{"kp": "swp.cadence-from-window", "verdict": "fix", "card": {"kp": "swp.cadence-from-window", "fmt": "qa", "q": "兜底扫描多久跑一次，凭什么定？", "a": "由回调须在多久内补上的窗口推出", "why": "24 小时内补上就每天跑，缩到 1 小时就每小时跑；任务要有心跳。", "based_on": ["hi-fix-recon-sweep-03-cadence-and-rate"]}, "note": "answer 'every day' was a guessable derived figure; the point is that cadence is derived from the recovery window"}
+{"kp": "bound.expiry-score", "verdict": "ok"}
+{"kp": "obs.three-pillars", "verdict": "ok"}
+{"kp": "once.atomic-claim", "verdict": "ok"}
+{"kp": "rel.downstream-protection", "verdict": "ok"}
+{"kp": "dm.entities-keys", "verdict": "fix", "card": {"kp": "dm.entities-keys", "fmt": "flaw", "q": "订单表和用户表分到不同的库后，数据库外键照样能保证订单指向的用户存在。", "a": "外键不能跨库生效；引用完整性要在应用层校验，再靠对账兜底。", "why": "同库内外键保证完整性，但有写成本。", "based_on": ["hi-pt-photo-storage-sharing-3-entities"]}, "note": "blank '应用层' was guessable from grammar; flaw card tests the same fact so a non-expert cannot guess"}
+{"kp": "gfm.write-then-charge", "verdict": "ok"}
+{"kp": "ms.reserve-confirm", "verdict": "ok"}
+{"kp": "cdc.what-is-cdc", "verdict": "ok"}
+{"kp": "rank.verify-at-source", "verdict": "ok"}
