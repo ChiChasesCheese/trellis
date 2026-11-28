@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { DomainDoc } from "../contract";
 import type { Tree } from "../tree";
+import { summaryOf } from "../tree";
 import { shortTitle } from "../catalogue";
 import { fill, useT } from "../strings";
 import { Strip } from "./Strip";
@@ -11,7 +12,9 @@ import "./Present.css";
 export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree; exit: () => void }) {
   const t = useT();
   const [i, setI] = useState(0);
-  const slides = tree.roots;
+  // a branch with no cards has nothing to show: the walk skips it (unless no branch has cards)
+  const withCards = tree.roots.filter((n) => n.cards > 0);
+  const slides = withCards.length ? withCards : tree.roots;
   const last = slides.length - 1;
   const go = (d: number) => setI((x) => Math.max(0, Math.min(last, x + d)));
   const down = useRef<number | null>(null);
@@ -62,7 +65,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
       <div class="pres-body">
         <section class="pres-slide" aria-live="polite">
           <h1>{s.title}</h1>
-          {s.summary && <p class="sum">{s.summary}</p>}
+          {summaryOf(s) && <p class="sum">{summaryOf(s)}</p>}
           <div class="figure">
             <b>{s.studied ?? 0}</b>
             <span>{fill(t.figureStudied, { n: s.cards })}</span>

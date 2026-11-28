@@ -112,3 +112,8 @@ export function visibleRows(tree: Tree, open: Set<string>, cl?: CardLevel): Row[
   walk(tree.roots);
   return rows;
 }
+
+const bare = (s: string) => s.replace(/[\s（）()、，,：:·.-]/g, "").toLowerCase();
+/** A node's summary when it says something its title does not; many projected nodes repeat the title word for word. */
+export const summaryOf = (n: { title: string; summary?: string | null }): string | null =>
+  n.summary && bare(n.summary) !== bare(n.title) ? n.summary : null;

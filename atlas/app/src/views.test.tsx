@@ -230,6 +230,18 @@ describe("present", () => {
     await waitFor(() => expect(location.hash).toBe("#/d/alpha"));
   });
 
+  it("skips a branch with no cards: there is nothing on that slide", async () => {
+    go("#/present/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => expect(h1()).toBe("难点"));
+    fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => expect(h1()).toBe("富文本")); // 空缺 has no card
+  });
+
   it("swipes", async () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader()} />);

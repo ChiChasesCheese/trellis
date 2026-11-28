@@ -62,3 +62,13 @@ describe("sorting", () => {
     expect(ids("studied").at(-1)).toBe("beta");
   });
 });
+
+describe("summaryOf", () => {
+  it("drops a summary that only repeats the title, keeps one that adds something", async () => {
+    const { summaryOf } = await import("./tree");
+    expect(summaryOf({ title: "重点补强（Weak Spots）", summary: "重点补强（Weak Spots）" })).toBeNull();
+    expect(summaryOf({ title: "Kafka 存储", summary: "kafka存储" })).toBeNull();
+    expect(summaryOf({ title: "Kafka 存储", summary: "日志段、索引与保留" })).toBe("日志段、索引与保留");
+    expect(summaryOf({ title: "x", summary: "" })).toBeNull();
+  });
+});

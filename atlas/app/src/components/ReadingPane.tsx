@@ -1,6 +1,6 @@
 import type { CardLine, DomainDoc, Site } from "../contract";
 import type { Tree, TNode } from "../tree";
-import { ancestors } from "../tree";
+import { ancestors, summaryOf } from "../tree";
 import { shortTitle } from "../catalogue";
 import { pct } from "../strip";
 import { safeHttpUrl } from "../sanitize";
@@ -133,7 +133,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
       )}
       {node.ready && <p class="line">{t.readyLine}</p>}
       {flags.includes("uncovered") && <p class="line">{t.uncoveredLine}</p>}
-      {node.summary && <p class="summary">{node.summary}</p>}
+      {summaryOf(node) && <p class="summary">{summaryOf(node)}</p>}
 
       {node.requires.length > 0 && (
         <>
