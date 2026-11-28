@@ -40,5 +40,6 @@ overview: [../README.md](../README.md). Agent rules and repository map: [../AGEN
 | [0012](adr/0012-naming-and-layout-for-new-content.md) | Naming and layout for new content |
 | [0013](adr/0013-a-branchs-own-cards-are-its-overview.md) | A branch's own cards are its overview |
 | [0014](adr/0014-the-atlas-reads-a-snapshot-and-traces-stay-local.md) | The Atlas reads a Snapshot; Traces stay local |
+| [0015](adr/0015-the-atlas-is-a-static-app-over-a-versioned-contract.md) | The Atlas is a static app over a versioned contract |
 
 - [The study system (Trellis 1.0)](explanation/study-system.md): one source per thing, daily decks, sprint decks, scheduled tasks, Anki full-sync rules, privacy.
