@@ -9,7 +9,7 @@ default:
 # trellis package: validate every skeleton, card ledger intact, run tests/, no dead wikilinks
 test:
     uv run trellis --all validate
-    uv run trellis ids --check
+    uv run trellis ids --check --against HEAD
     uv run --with pytest python -m pytest -q
     python3 -B scripts/check_wikilinks.py
 

@@ -21,14 +21,12 @@ from pathlib import Path
 from typing import Callable
 
 from . import ledger
-from .anki import DEFAULT_URL, invoke
+from .anki import ARCHIVE_DECK, DEFAULT_URL, RETIRED_TAG, invoke
 from .atlas import tracked_files
 from .project import via_nodes
 from .skeleton import Skeleton, SkeletonError, load_skeleton
 
 RETIRED_DIR = "research/retired"
-ARCHIVE_DECK = "📦 其他::归档"
-RETIRED_TAG = "trellis::retired"
 RECORD = "sources/local/audit/archive/trellis-retire.json"   # anki_archive.py --restore trellis-retire
 RESERVED_TAGS = ("id", "from", "src", "trellis")
 BATCH = 200
@@ -82,14 +80,16 @@ class RetirePlan:
     dest: str
     notes: list[int]
     cards: list[int]
+    moved: bool = False        # the file is already under research/retired/ (a resumed retire)
 
 
 def plan_retire(root: Path, cards: list[ledger.CardFile], call: Callable | None, url: str = DEFAULT_URL
                 ) -> list[RetirePlan]:
     plans = []
     for card in cards:
-        dest = f"{RETIRED_DIR}/{card.domain}/{Path(card.path).name}"
-        if (root / dest).exists():
+        moved = card.path.startswith(RETIRED_DIR + "/")
+        dest = card.path if moved else f"{RETIRED_DIR}/{card.domain}/{Path(card.path).name}"
+        if not moved and (root / dest).exists():
             raise RestructureError(f"{dest} already exists; {card.id} cannot be retired there")
         notes: list[int] = []
         cids: list[int] = []
@@ -97,7 +97,7 @@ def plan_retire(root: Path, cards: list[ledger.CardFile], call: Callable | None,
             for note in notes_of(card.id, call, url):
                 notes.append(note["noteId"])
                 cids += note.get("cards") or []
-        plans.append(RetirePlan(card, dest, notes, cids))
+        plans.append(RetirePlan(card, dest, notes, cids, moved))
     if len({p.dest for p in plans}) != len(plans):
         raise RestructureError("two cards share a file name inside one domain; retire them in separate runs")
     return plans
@@ -105,7 +105,8 @@ def plan_retire(root: Path, cards: list[ledger.CardFile], call: Callable | None,
 
 def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str = DEFAULT_URL) -> int:
     """Suspend, tag and move the notes' cards to the archive deck. Records where each card came from, so
-    `scripts/anki_archive.py --restore trellis-retire` can put them back. Returns the number of notes."""
+    `scripts/anki_archive.py --restore trellis-retire` can put them back. A card already in the archive deck (a
+    resumed retire) adds nothing to the record: its own suspension is not "was suspended". Returns the number of notes."""
     cids = [c for p in plans for c in p.cards]
     notes = sorted({n for p in plans for n in p.notes})
     if not cids:
@@ -117,6 +118,8 @@ def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str 
     record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else \
         {"query": "trellis retire", "decks": {}, "notes": [], "was_suspended": []}
     for row in info:
+        if row["deckName"] == ARCHIVE_DECK or row["deckName"].startswith(ARCHIVE_DECK + "::"):
+            continue                          # archived by an earlier run: its record is already there
         record["decks"].setdefault(str(row["cardId"]), row["deckName"])
         if row.get("queue") == -1 and row["cardId"] not in record["was_suspended"]:
             record["was_suspended"].append(row["cardId"])
@@ -134,31 +137,36 @@ def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str 
 
 def retire(root: str | Path, patterns: list[str], reason: str, call: Callable | None = invoke,
            url: str = DEFAULT_URL, *, dry_run: bool = False, say: Callable[[str], None] = print) -> list[str]:
-    """Retire the cards. Anki first (archive, never delete), then the files, then the ledger; `call=None` skips Anki
-    (a card that was never pushed). Returns the retired ids."""
+    """Retire the cards, one at a time: its notes in Anki (archive, never delete), then its file, then its ledger
+    line, so a crash leaves finished cards finished and the rest untouched. Running it again resumes: a card whose
+    file is already under research/retired/ is accepted. The Anki sync comes last and is best-effort (a busy
+    collection only costs a warning). `call=None` skips Anki (a card that was never pushed). Returns the ids."""
     root = Path(root)
     reason = ledger._clean(reason)
     if not reason:
         raise RestructureError("--reason is required")
-    cards = select_cards(ledger.scan(root), patterns)
-    plans = plan_retire(root, cards, call, url)
+    cards = ledger.scan(root)
+    seen = {c.id for c in cards}
+    cards += [c for c in ledger.scan_retired_files(root) if c.id not in seen]
+    plans = plan_retire(root, select_cards(cards, patterns), call, url)
     for p in plans:
-        say(f"{'would retire' if dry_run else 'retire'} {p.card.id} ({p.card.domain}): {p.card.path} -> {p.dest}; "
-            f"{len(p.notes)} note(s) in Anki")
+        say(f"{'would retire' if dry_run else 'retire'} {p.card.id} ({p.card.domain}): {p.card.path} -> {p.dest}"
+            f"{' (already moved)' if p.moved else ''}; {len(p.notes)} note(s) in Anki")
     if dry_run:
         return [p.card.id for p in plans]
-    if call is not None:
-        archive_notes(root, plans, call, url)
-        call("sync", url)
-    entries = ledger.read_ledger(root)
     for p in plans:
-        dest = root / p.dest
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.move(str(root / p.card.path), str(dest))
-        entry = entries.get(p.card.id) or ledger.Entry(p.card.id, p.card.domain, ledger.LIVE)
-        entry.status, entry.note = ledger.RETIRED, reason
-        entries[p.card.id] = entry
-    ledger.write_ledger(root, entries)
+        if call is not None:
+            archive_notes(root, [p], call, url)
+        if not p.moved:
+            dest = root / p.dest
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(root / p.card.path), str(dest))
+        ledger.mark(root, p.card.id, status=ledger.RETIRED, note=reason, default_domain=p.card.domain)
+    if call is not None:
+        try:
+            call("sync", url)
+        except Exception as exc:                 # the cards are archived and the files moved; sync can wait
+            say(f"warning: Anki sync failed ({exc}); the retire is done, sync Anki yourself")
     return [p.card.id for p in plans]
 
 
@@ -284,53 +292,103 @@ def _node_tag(domain: str, node: str) -> str:
     return domain + "::" + node.replace(".", "::")
 
 
-def anki_moves(plans: list[MovePlan], eff: Skeleton, call: Callable, url: str = DEFAULT_URL,
-               *, dry_run: bool = False, say: Callable[[str], None] = print) -> int:
-    """Re-tag and re-deck the notes of moved cards. Only addTags / removeTags / changeDeck / createDeck."""
-    moved = 0
+@dataclass
+class NoteMove:
+    item_id: str
+    note_id: int
+    new_tag: str
+    stale: list[str]
+    deck: str
+    cards: list[int]          # the cards to move to `deck`; the others keep their deck and only the tags change
+    kept: list[int]
+
+
+def check_anki_targets(plans: list[MovePlan], eff: Skeleton) -> None:
+    """Pure: every plan's target node must exist in the skeleton Anki sees the domain through."""
     for plan in plans:
         node_id = plan.to_nodes[0]
         if node_id not in eff.by_id:
             raise RestructureError(f"{plan.item.id}: node {node_id!r} is not in {eff.domain}, the skeleton Anki sees it through")
+
+
+def _old_deck(root: Path, plan: MovePlan, cache: dict) -> str | None:
+    """The deck the build put this card in: its old node's deck under the old domain's skeleton (None if unknowable)."""
+    domain = plan.item.domain
+    if domain not in cache:
+        try:
+            cache[domain] = _load_target(root, domain)[1]
+        except (RestructureError, SkeletonError, OSError):
+            cache[domain] = None
+    old = cache[domain]
+    node = plan.item.nodes[0] if plan.item.nodes else ""
+    if old is None or node not in old.by_id:
+        return None
+    return old.deck_name(old.by_id[node])
+
+
+def plan_anki_moves(root: Path, plans: list[MovePlan], eff: Skeleton, call: Callable, url: str = DEFAULT_URL
+                    ) -> list[NoteMove]:
+    """Read-only against Anki: what to re-tag and which cards to re-deck. A card changes deck only when it sits in
+    the deck its old node gave it under the old skeleton (where the build put it, `Skeleton.deck_name`, own decks and
+    deck moves included); a card a daily script or a test deck took elsewhere keeps that deck and is only re-tagged."""
+    check_anki_targets(plans, eff)
+    cache: dict = {}
+    out: list[NoteMove] = []
+    for plan in plans:
+        node_id = plan.to_nodes[0]
         new_tag = _node_tag(eff.domain, node_id)
         deck = eff.deck_name(eff.by_id[node_id])
+        old_deck = _old_deck(root, plan, cache)
         old_suffix = plan.item.nodes[0].replace(".", "::") if plan.item.nodes else ""
         for note in notes_of(plan.item.id, call, url):
             tags = note.get("tags") or []
             stale = [t for t in tags if t != new_tag and "::" in t and t.split("::")[0] not in RESERVED_TAGS
                      and old_suffix and t.split("::", 1)[1] == old_suffix]
-            say(f"{'would re-tag' if dry_run else 're-tag'} note {note['noteId']} ({plan.item.id}): "
-                f"-{' -'.join(stale) or 'nothing'} +{new_tag}; {len(note.get('cards') or [])} card(s) -> {deck}")
-            moved += 1
-            if dry_run:
-                continue
-            call("addTags", url, notes=[note["noteId"]], tags=new_tag)
-            if stale:
-                call("removeTags", url, notes=[note["noteId"]], tags=" ".join(stale))
-            call("createDeck", url, deck=deck)
-            call("changeDeck", url, cards=note.get("cards") or [], deck=deck)
-    return moved
+            cids = note.get("cards") or []
+            rows = {r["cardId"]: r["deckName"] for r in call("cardsInfo", url, cards=cids)} if cids else {}
+            go = [c for c in cids if old_deck is not None and rows.get(c) == old_deck]
+            out.append(NoteMove(plan.item.id, note["noteId"], new_tag, stale, deck, go, [c for c in cids if c not in go]))
+    return out
+
+
+def apply_anki_moves(moves: list[NoteMove], call: Callable, url: str = DEFAULT_URL) -> None:
+    for m in moves:
+        call("addTags", url, notes=[m.note_id], tags=m.new_tag)
+        if m.stale:
+            call("removeTags", url, notes=[m.note_id], tags=" ".join(m.stale))
+        if m.cards:
+            call("createDeck", url, deck=m.deck)
+            call("changeDeck", url, cards=m.cards, deck=m.deck)
 
 
 def move(root: str | Path, patterns: list[str], to: str, *, kind: str = "card", anki: bool = False,
          call: Callable | None = invoke, url: str = DEFAULT_URL, dry_run: bool = False,
          say: Callable[[str], None] = print) -> list[str]:
-    """Move files (ids unchanged) and, for cards with `anki`, their notes. Every check runs before the first change."""
+    """Move files (ids unchanged) and, for cards with `anki`, their notes. Everything is computed and checked first
+    (the new file texts, each plan's node and deck, Anki's current state by read-only queries); then Anki changes,
+    then the files, then the ledger, then a best-effort sync."""
     root = Path(root)
     if anki and kind != "card":
         raise RestructureError("--anki applies to cards; readings and drills are not in Anki")
     plans, target, eff = plan_move(root, kind, patterns, to)
-    for p in plans:
-        say(f"{'would move' if dry_run else 'move'} {kind} {p.item.id}: {p.item.path} -> {p.dest}"
-            f"  (node {', '.join(p.to_nodes)})")
+    texts = {p.item.id: rewrite_nodes((root / p.item.path).read_text(encoding="utf-8"), kind, p.to_nodes)
+             for p in plans}
+    moves: list[NoteMove] = []
     if anki:
         if call is None:
             raise RestructureError("--anki needs a client")
-        anki_moves(plans, eff, call, url, dry_run=dry_run, say=say)
+        moves = plan_anki_moves(root, plans, eff, call, url)
+    for p in plans:
+        say(f"{'would move' if dry_run else 'move'} {kind} {p.item.id}: {p.item.path} -> {p.dest}"
+            f"  (node {', '.join(p.to_nodes)})")
+    for m in moves:
+        say(f"{'would re-tag' if dry_run else 're-tag'} note {m.note_id} ({m.item_id}): "
+            f"-{' -'.join(m.stale) or 'nothing'} +{m.new_tag}; {len(m.cards)} card(s) -> {m.deck}"
+            + (f", {len(m.kept)} keep their deck" if m.kept else ""))
     if dry_run:
         return [p.item.id for p in plans]
-    texts = {p.item.id: rewrite_nodes((root / p.item.path).read_text(encoding="utf-8"), kind, p.to_nodes)
-             for p in plans}
+    if moves:
+        apply_anki_moves(moves, call, url)
     for p in plans:
         dest = root / p.dest
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -345,5 +403,8 @@ def move(root: str | Path, patterns: list[str], to: str, *, kind: str = "card", 
             entries[p.item.id] = entry
         ledger.write_ledger(root, entries)
     if anki and call is not None:
-        call("sync", url)
+        try:
+            call("sync", url)
+        except Exception as exc:
+            say(f"warning: Anki sync failed ({exc}); the move is done, sync Anki yourself")
     return [p.item.id for p in plans]

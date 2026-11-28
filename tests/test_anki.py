@@ -1,3 +1,5 @@
+import re
+
 from trellis.anki import align
 from trellis.skeleton import load_skeleton
 
@@ -32,9 +34,8 @@ class FakeAnki:
             q = params["query"]
             if q.startswith("tag:"):
                 tag = q.split()[0][len("tag:"):]
-                exclude_deck = q.split('-deck:"')[1].rstrip('"')
-                return [cid for cid, t in self.tags.items()
-                        if t == tag and cid not in self.decks.get(exclude_deck, [])]
+                skip = {c for d in re.findall(r'-deck:"([^"]*)"', q) for c in self.decks.get(d, [])}
+                return [cid for cid, t in self.tags.items() if t == tag and cid not in skip]
             deck = q.split('deck:"')[1].rstrip('"')
             return [cid for name, cards in self.decks.items()
                     if name == deck or name.startswith(deck + "::")

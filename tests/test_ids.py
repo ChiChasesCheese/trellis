@@ -238,3 +238,185 @@ def test_move_a_reading_sets_nodes(repo):
     restructure.move(repo, ["r1"], "other:alpha.two", kind="reading", call=None, say=lambda _: None)
     text = (repo / "vault/other/readings/r1.md").read_text(encoding="utf-8")
     assert "nodes: [alpha.two]" in text and "# R1" in text
+
+
+# -- round 2: the review's findings --------------------------------------------------------------
+
+from trellis.anki import AnkiConnectError
+from trellis.skeleton import load_skeleton
+
+
+def test_align_does_not_undo_retire(repo):
+    update(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="Demo::01 Alpha::One", reps=4)
+    fake.add_note("card-b", tags=["demo::alpha::two"], deck="Demo::01 Alpha::One")      # mis-decked: align fixes it
+    restructure.retire(repo, ["card-a"], "dup", call=client(fake), say=lambda _: None)
+    assert fake.card_of("card-a")["deckName"] == "📦 其他::归档"
+    out = anki.align(load_skeleton(repo / "skeleton/demo.yaml"), call=client(fake))
+    assert out["moved"] == 1
+    assert fake.card_of("card-a")["deckName"] == "📦 其他::归档" and fake.card_of("card-a")["queue"] == -1
+    assert fake.card_of("card-b")["deckName"] == "Demo::01 Alpha::Two"
+
+
+def _snapshot(fake):
+    return ({g: (n["noteId"], list(n["tags"])) for g, n in fake.notes.items()},
+            {c: r["deckName"] for c, r in fake.cards.items()})
+
+
+def test_move_checks_everything_before_the_first_anki_change(repo):
+    update(repo)
+    (repo / "vault/demo/cards/card-b.md").write_text("---\nid: card-b\n---\n## Q\nq\n## A\na\n", encoding="utf-8")
+    track(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="Demo::01 Alpha::One")
+    fake.add_note("card-b", tags=["demo::alpha::two"], deck="Demo::01 Alpha::Two")
+    before = _snapshot(fake)
+    with pytest.raises(RestructureError, match="node line"):
+        restructure.move(repo, ["card-a", "card-b"], "other:alpha.two", anki=True, call=client(fake),
+                         say=lambda _: None)
+    assert _snapshot(fake) == before
+    assert not {"addTags", "removeTags", "changeDeck", "createDeck", "sync"} & set(fake.calls)
+    assert (repo / "vault/demo/cards/card-a.md").exists() and not (repo / "vault/other").exists()
+    assert ledger.read_ledger(repo)["card-a"].domain == "demo"
+
+
+def test_move_anki_failure_leaves_files_alone(repo):
+    update(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="Demo::01 Alpha::One")
+
+    def broken(action, url=None, **params):
+        if action == "changeDeck":
+            raise AnkiConnectError("boom")
+        return fake(action, **params)
+
+    with pytest.raises(AnkiConnectError):
+        restructure.move(repo, ["card-a"], "other:alpha.two", anki=True, call=broken, say=lambda _: None)
+    assert (repo / "vault/demo/cards/card-a.md").exists() and not (repo / "vault/other").exists()
+    assert ledger.read_ledger(repo)["card-a"].domain == "demo"
+
+
+def test_retire_survives_a_busy_sync_and_writes_each_ledger_line(repo):
+    update(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", deck="Demo", reps=2)
+    fake.add_note("card-b", deck="Demo")
+
+    def busy(action, url=None, **params):
+        if action == "sync":
+            raise AnkiConnectError("Collection lifecycle operation is active")
+        return fake(action, **params)
+
+    out = []
+    done = restructure.retire(repo, ["card-*"], "x", call=busy, say=out.append)
+    assert done == ["card-a", "card-b"]
+    assert (repo / "research/retired/demo/card-a.md").exists() and (repo / "research/retired/demo/card-b.md").exists()
+    entries = ledger.read_ledger(repo)
+    assert entries["card-a"].status == entries["card-b"].status == "retired"
+    assert any("sync failed" in line for line in out)
+    assert fake.calls.count("sync") == 0 or fake.calls[-1] == "sync"        # sync is only ever the last call
+
+
+def test_retire_resumes_after_a_crash_and_records_correctly(repo):
+    update(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", deck="Demo::Pre")
+    fake.add_note("card-b", deck="Demo::Pre")
+    fake.cards[fake.note("card-a")["noteId"] * 10]["queue"] = -1      # card-a was suspended by hand beforehand
+    state = {"armed": True}
+
+    def crashy(action, url=None, **params):
+        if action == "addTags" and fake.note("card-b")["noteId"] in params["notes"] and state["armed"]:
+            state["armed"] = False
+            raise OSError("connection reset")          # card-b is archived and suspended, its file not yet moved
+        return fake(action, **params)
+
+    with pytest.raises(OSError):
+        restructure.retire(repo, ["card-*"], "dup", call=crashy, say=lambda _: None)
+    assert (repo / "research/retired/demo/card-a.md").exists() and (repo / "vault/demo/cards/card-b.md").exists()
+    assert ledger.read_ledger(repo)["card-a"].status == "retired" and ledger.read_ledger(repo)["card-b"].status == "live"
+    assert fake.card_of("card-b")["deckName"] == "📦 其他::归档"
+
+    done = restructure.retire(repo, ["card-a", "card-b"], "dup", call=client(fake), say=lambda _: None)
+    assert done == ["card-a", "card-b"]
+    assert (repo / "research/retired/demo/card-b.md").exists() and not (repo / "vault/demo/cards/card-b.md").exists()
+    assert {e.status for e in ledger.read_ledger(repo).values()} == {"retired"}
+    import json
+    record = json.loads((repo / restructure.RECORD).read_text(encoding="utf-8"))
+    a, b = fake.note("card-a")["noteId"] * 10, fake.note("card-b")["noteId"] * 10
+    assert record["was_suspended"] == [a]                       # card-b's own suspension is not "was suspended"
+    assert record["decks"] == {str(a): "Demo::Pre", str(b): "Demo::Pre"}
+    assert ledger.check(ledger.read_ledger(repo), ledger.scan(repo), ledger.scan_retired(repo)) == []
+
+
+def test_move_changes_a_deck_only_where_the_build_put_the_card(repo):
+    update(repo)
+    sk = repo / "skeleton/demo.yaml"
+    sk.write_text(sk.read_text(encoding="utf-8") + "own_decks:\n  alpha.two: Special::Own\n", encoding="utf-8")
+    fake = FakeAnki()
+    fake.add_note("card-a", tags=["demo::alpha::one"], deck="5 Daily")             # a daily script took it
+    fake.add_note("card-b", tags=["demo::alpha::two"], deck="Special::Own")        # its own deck: where the build put it
+    restructure.move(repo, ["card-a", "card-b"], "other:alpha.one", anki=True, call=client(fake), say=lambda _: None)
+    assert fake.card_of("card-a")["deckName"] == "5 Daily"                        # kept
+    assert "other::alpha::one" in fake.note("card-a")["tags"] and "demo::alpha::one" not in fake.note("card-a")["tags"]
+    assert fake.card_of("card-b")["deckName"] == "Other::01 Alpha::One"            # moved
+    assert "other::alpha::one" in fake.note("card-b")["tags"]
+
+
+def test_ids_check_against_a_ref_finds_deleted_lines(repo):
+    update(repo)
+    git(repo, "add", "-A")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "ledger")
+    assert ledger.check_history(repo, "HEAD") == []
+    path = repo / "cards.lock"
+    path.write_text("".join(line for line in path.read_text(encoding="utf-8").splitlines(True)
+                            if not line.startswith("card-b")), encoding="utf-8")
+    assert ledger.check_history(repo, "HEAD") == ["ledger line for card-b was deleted since HEAD"]
+    with pytest.raises(ledger.LedgerError):
+        ledger.check_history(repo, "no-such-ref")
+
+
+def test_ids_cli_against(repo, capsys):
+    from trellis import cli
+    update(repo)
+    git(repo, "add", "-A")
+    git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "ledger")
+    assert cli.main(["--root", str(repo), "ids", "--check", "--against", "HEAD"]) == 0
+    assert cli.main(["--root", str(repo), "ids", "--check", "--against", "0" * 40]) == 0   # new branch: skipped
+    (repo / "cards.lock").write_text("card-a\tdemo\tlive\t\n", encoding="utf-8")
+    assert cli.main(["--root", str(repo), "ids", "--check", "--against", "HEAD"]) == 1
+    assert "ledger line for card-b was deleted" in capsys.readouterr().out
+
+
+def test_the_ledger_sees_deck_card_ids_and_retired_folders(repo):
+    path = repo / "research/decks/quick/cards/d01.jsonl"
+    path.parent.mkdir(parents=True)
+    path.write_text('{"kp": "x", "fmt": "cloze"}\n{"id": "q-1", "kp": "y"}\n', encoding="utf-8")
+    track(repo)
+    extra = ledger.scan_extra(repo)
+    assert [(c.id, c.domain) for c in extra] == [("q-1", "deck:quick")]
+    update(repo)
+    retired = repo / "research/retired/demo/card-a.md"
+    retired.parent.mkdir(parents=True)
+    (repo / "vault/demo/cards/card-a.md").rename(retired)          # moved by hand
+    assert ledger.check(ledger.read_ledger(repo), ledger.scan(repo)) != []
+    assert ledger.check(ledger.read_ledger(repo), ledger.scan(repo), ledger.scan_retired(repo)) == []
+    entries, _ = ledger.update(ledger.read_ledger(repo), ledger.scan(repo), ledger.scan_retired(repo))
+    assert entries["card-a"].status == "retired"
+
+
+def test_delete_notes_counts_a_reset_card_as_reviewed(tmp_path):
+    fake = FakeAnki()
+    reset = fake.add_note("reset")
+    fake.reset("reset")                                    # forgetCards: reps 0, type new, revlog kept
+    lapsed = fake.add_note("lapsed")
+    fake.card_of("lapsed").update(lapses=1)
+    typed = fake.add_note("typed")
+    fake.card_of("typed").update(type=1)
+    fresh = fake.add_note("fresh")
+    for note in (reset, lapsed, typed):
+        with pytest.raises(anki.ReviewedNotes):
+            anki.delete_notes([note], call=client(fake))
+    assert "deleteNotes" not in fake.calls
+    assert anki.delete_notes([fresh], call=client(fake))["deleted"] == 1

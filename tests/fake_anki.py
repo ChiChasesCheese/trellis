@@ -33,6 +33,7 @@ class FakeAnki:
         self.presets: dict[int, dict] = {1: copy.deepcopy(DEFAULT_PRESET)}
         self.deck_preset: dict[str, int] = {}
         self.calls: list[str] = []
+        self.revlog: dict[int, list[dict]] = {}
 
     # -- what AnkiConnect answers ------------------------------------------------
     def __call__(self, action, url=None, **params):
@@ -131,11 +132,41 @@ class FakeAnki:
         return [dict(self.cards[c]) for c in cards]
 
     def _findCards(self, query):
-        if "-deck:" in query:
-            return []                        # align: every card is already in its deck
+        if "-deck:" in query:                # align: tag:X -tag:X::* -tag:Y ... -deck:"D" ...
+            return self._align_search(query)
         if query.startswith('deck:"'):
             return [c["cardId"] for c in self._under(query[6:-1])]
         raise AssertionError(f"unexpected search {query!r}")
+
+    def _align_search(self, query):
+        import re
+        pos = re.findall(r'(?<![-\w])tag:(\S+)', query)
+        neg = re.findall(r'-tag:(\S+)', query)
+        decks = re.findall(r'-deck:"([^"]*)"', query)
+
+        def has(tags, pat):
+            if pat.endswith("*"):
+                return any(t.startswith(pat[:-1]) for t in tags)
+            return any(t == pat or t.startswith(pat + "::") for t in tags)
+
+        out = []
+        for n in self.notes.values():
+            if not all(has(n["tags"], p) for p in pos) or any(has(n["tags"], p) for p in neg):
+                continue
+            for c in self.cards.values():
+                if c["note"] == n["noteId"] and not any(c["deckName"] == d or c["deckName"].startswith(d + "::")
+                                                        for d in decks):
+                    out.append(c["cardId"])
+        return out
+
+    def _getReviewsOfCards(self, cards):
+        return {str(c): list(self.revlog.get(c, [])) for c in cards}
+
+    def reset(self, card_id: str):
+        """What forgetCards leaves: a new card, the revlog kept."""
+        card = self.card_of(card_id)
+        self.revlog.setdefault(card["cardId"], []).append({"id": 1, "ease": 3})
+        card.update(reps=0, lapses=0, interval=0, type=0, queue=0)
 
     def _deckNames(self):
         names = set()

@@ -34,7 +34,10 @@ Anki --snapshot--> snapshots/<date>.json -----^
 | Add a view | one component in `atlas/`, reading data the contract already ships | app |
 
 Run `trellis ids --update` after cards are added or moved and commit `cards.lock` with them; `trellis ids --check` runs
-in CI and in `just test`.
+in CI and in `just test`; with `--against REF` it also proves no ledger line was deleted since that commit (the ledger
+guards the vault, this guards the ledger). `trellis retire` can be re-run after a crash, and `trellis move --anki`
+re-decks a card only when it still sits in the deck its old node gave it; cards a daily script dealt elsewhere are
+only re-tagged.
 
 ## What not to do
 

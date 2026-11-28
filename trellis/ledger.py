@@ -7,11 +7,24 @@ card whose `replaces:` names it). A line is never deleted, so a card that vanish
 retired or replaced is a loss `check` can name. Only files git tracks count, like `trellis/atlas.py`.
 
 `scan` reads the frontmatter of every tracked card file; `update` and `check` are pure over its result.
+
+The ledger guards the vault; `check_history` guards the ledger itself: every id in the file as of a git ref must still
+be in the working file (`trellis ids --check --against REF`), so a deleted or rewritten line cannot slip through.
+
+Card files outside `vault/`, decided folder by folder:
+  * `research/decks/<deck>/cards/**.jsonl|json` (the test and quick decks' card data): a record that carries a string
+    `id` is a card with an identity, so it counts like a vault card (domain `deck:<deck>`). Today none carries one;
+    these cards get their ids at import, so the scan finds nothing, and starts guarding them the day an id is written.
+  * `research/retired/**.md`: cards `trellis retire` moved out. They are never live, but their ids are accounted for:
+    a ledger line still `live` whose file sits there is not lost, and `update` marks it `retired`.
+  * `research/companies/*/cards/`: company problem records (`arm-lc305`), not Anki cards; not scanned.
 """
 
 from __future__ import annotations
 
+import json
 import re
+import subprocess
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -140,6 +153,93 @@ def scan(root: str | Path, tracked: set[str] | None = None) -> list[CardFile]:
     return out
 
 
+DECK_CARD_PATH = re.compile(r"^research/decks/([^/]+)/cards/.+\.(?:jsonl|json)$")
+RETIRED_PATH = re.compile(r"^research/retired/([^/]+)/.+\.md$")
+
+
+def scan_extra(root: str | Path, tracked: set[str] | None = None) -> list[CardFile]:
+    """Card records outside `vault/` that carry an `id` (see the module docstring for which folders and why)."""
+    root = Path(root)
+    tracked = tracked_files(root) if tracked is None else tracked
+    out: list[CardFile] = []
+    for rel in sorted(tracked):
+        m = DECK_CARD_PATH.match(rel)
+        if not m or not (root / rel).is_file():
+            continue
+        try:
+            text = (root / rel).read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        rows: list = []
+        if rel.endswith(".jsonl"):
+            for line in text.splitlines():
+                try:
+                    rows.append(json.loads(line))
+                except ValueError:
+                    continue
+        else:
+            try:
+                data = json.loads(text)
+            except ValueError:
+                continue
+            rows = data if isinstance(data, list) else []
+        for row in rows:
+            if isinstance(row, dict) and isinstance(row.get("id"), str):
+                out.append(CardFile(row["id"], rel, f"deck:{m.group(1)}"))
+    return out
+
+
+def scan_retired_files(root: str | Path) -> list[CardFile]:
+    """Every card file under research/retired/, read from disk (a file just moved is not tracked yet)."""
+    root = Path(root)
+    out: list[CardFile] = []
+    base = root / "research" / "retired"
+    if not base.is_dir():
+        return out
+    for path in sorted(base.rglob("*.md")):
+        rel = path.relative_to(root).as_posix()
+        m = RETIRED_PATH.match(rel)
+        if not m:
+            continue
+        try:
+            fm = _FRONT.match(path.read_text(encoding="utf-8"))
+            meta = yaml.load(fm.group(1), Loader=_LOADER) if fm else None
+        except (OSError, UnicodeDecodeError, yaml.YAMLError):
+            continue
+        if isinstance(meta, dict) and isinstance(meta.get("id"), str):
+            out.append(CardFile(meta["id"], rel, m.group(1), node=str(meta.get("node") or "")))
+    return out
+
+
+def scan_retired(root: str | Path) -> dict[str, str]:
+    """id -> domain of every card file under research/retired/."""
+    out: dict[str, str] = {}
+    for c in scan_retired_files(root):
+        out.setdefault(c.id, c.domain)
+    return out
+
+
+def history_ids(root: str | Path, ref: str) -> set[str]:
+    """Every id in `cards.lock` as of the git ref (empty when the ref has no ledger yet)."""
+    try:
+        proc = subprocess.run(["git", "show", f"{ref}:{LEDGER_NAME}"], cwd=root, capture_output=True, text=True,
+                              check=False)
+    except OSError as exc:
+        raise LedgerError(f"cannot run git: {exc}") from None
+    if proc.returncode != 0:
+        err = proc.stderr.strip()
+        if "exists on disk, but not in" in err or "does not exist in" in err:
+            return set()
+        raise LedgerError(f"git show {ref}:{LEDGER_NAME} failed: {err or proc.returncode}")
+    return {ln.split("\t", 1)[0] for ln in proc.stdout.splitlines() if ln.strip()}
+
+
+def check_history(root: str | Path, ref: str, entries: dict[str, Entry] | None = None) -> list[str]:
+    """One line per id the ledger had at `ref` and no longer has: lines are never deleted."""
+    entries = read_ledger(root) if entries is None else entries
+    return [f"ledger line for {cid} was deleted since {ref}" for cid in sorted(history_ids(root, ref) - set(entries))]
+
+
 def _live(cards: list[CardFile]) -> dict[str, CardFile]:
     live: dict[str, CardFile] = {}
     for c in cards:
@@ -158,11 +258,18 @@ def _replacers(cards: list[CardFile]) -> dict[str, list[str]]:
 
 # -- update ---------------------------------------------------------------------------------------
 
-def update(entries: dict[str, Entry], cards: list[CardFile]) -> tuple[dict[str, Entry], list[str]]:
-    """The ledger after this scan, and one line per change. Lines are added and re-marked, never removed."""
+def update(entries: dict[str, Entry], cards: list[CardFile], retired: dict[str, str] | None = None
+           ) -> tuple[dict[str, Entry], list[str]]:
+    """The ledger after this scan, and one line per change. Lines are added and re-marked, never removed.
+    `retired` (id -> domain, from `scan_retired`) marks a still-`live` line whose file was moved there by hand."""
     out = {i: Entry(e.id, e.domain, e.status, e.note) for i, e in entries.items()}
     changes: list[str] = []
     live = _live(cards)
+    for cid, domain in (retired or {}).items():
+        old = out.get(cid)
+        if cid not in live and (old is None or old.status == LIVE):
+            out[cid] = Entry(cid, old.domain if old else domain, RETIRED, "moved to research/retired")
+            changes.append(f"~ {cid}  retired (file under research/retired)")
     for cid, card in live.items():
         old = out.get(cid)
         if old is None:
@@ -191,7 +298,7 @@ def update(entries: dict[str, Entry], cards: list[CardFile]) -> tuple[dict[str, 
 
 # -- check ----------------------------------------------------------------------------------------
 
-def check(entries: dict[str, Entry], cards: list[CardFile]) -> list[str]:
+def check(entries: dict[str, Entry], cards: list[CardFile], retired: dict[str, str] | None = None) -> list[str]:
     """One line per offence; empty means the history is intact."""
     problems: list[str] = []
     by_id: dict[str, list[str]] = {}
@@ -207,7 +314,7 @@ def check(entries: dict[str, Entry], cards: list[CardFile]) -> list[str]:
     for cid, entry in sorted(entries.items()):
         if entry.status != LIVE or cid in by_id:
             continue
-        if cid in replacers:
+        if cid in replacers or cid in (retired or {}):
             continue
         problems.append(f"lost {cid} ({entry.domain}): in the ledger as live, gone from the vault, "
                         "neither retired nor named by a card's `replaces:`")

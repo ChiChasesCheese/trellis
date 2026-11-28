@@ -30,6 +30,8 @@ from .traces import (TYPE_RELEARNING, Trace, TraceFile, card_id_from_tags,
 DEFAULT_URL = "http://127.0.0.1:8765"
 # A note mirrored from a deck another tool owns; see trellis/adopt.py.
 ADOPTED_TAG = "trellis::adopted"
+RETIRED_TAG = "trellis::retired"      # set by `trellis retire`; align leaves these cards where they are
+ARCHIVE_DECK = "📦 其他::归档"
 
 
 class AnkiConnectError(RuntimeError):
@@ -99,8 +101,10 @@ def align(skeleton: Skeleton, call: Callable = invoke, url: str = DEFAULT_URL) -
         # tag:X also matches child tags, so exclude them — a card belongs
         # to exactly the deck of the node its own tag names. An adopted
         # note was authored by another tool and stays in the deck that
-        # tool put it in.
-        query = f'tag:{tag} -tag:{tag}::* -tag:{ADOPTED_TAG} -deck:"{_quoted(deck)}"'
+        # tool put it in. A retired card (`trellis retire`) is parked in the
+        # archive deck on purpose and keeps its node tag: leave it there.
+        query = (f'tag:{tag} -tag:{tag}::* -tag:{ADOPTED_TAG} -tag:{RETIRED_TAG} '
+                 f'-deck:"{_quoted(ARCHIVE_DECK)}" -deck:"{_quoted(deck)}"')
         card_ids = call("findCards", url, query=query)
         if card_ids:
             call("createDeck", url, deck=deck)
@@ -347,11 +351,17 @@ def _safe_name(deck: str) -> str:
     return "".join(c if c.isalnum() or c in "-_" else "_" for c in deck) or "deck"
 
 
+def _has_history(row: dict) -> bool:
+    """A card row that shows it was studied: reps, lapses or a type other than new (0)."""
+    return bool(int(row.get("reps") or 0) > 0 or int(row.get("lapses") or 0) > 0 or int(row.get("type") or 0) != 0)
+
+
 def delete_notes(notes: list[int], call: Callable = invoke, url: str = DEFAULT_URL, *,
                  lose_history: bool = False, backup: str | Path | None = None) -> dict:
     """The only place in Trellis that deletes notes (a test greps for any other `deleteNotes`).
 
-    A note with a review on any of its cards is never deleted unless the caller says `lose_history=True` and names a
+    A note with a review on any of its cards (reps, lapses, a non-new type, or any revlog entry, so a card reset
+    with `forgetCards` still counts) is never deleted unless the caller says `lose_history=True` and names a
     `backup` directory: each deck the notes sit in is then exported there with its scheduling first, so the history
     can be imported back. Retiring a reviewed note means `trellis retire`, which archives it instead. Returns
     {'deleted': n, 'reviewed': n, 'exported': [paths]}."""
@@ -364,7 +374,12 @@ def delete_notes(notes: list[int], call: Callable = invoke, url: str = DEFAULT_U
     rows = []
     for start in range(0, len(cards), BATCH):
         rows += call("cardsInfo", url, cards=cards[start:start + BATCH])
-    reviewed = {int(r["note"]) for r in rows if int(r.get("reps") or 0) > 0}
+    reviewed = {int(r["note"]) for r in rows if _has_history(r)}
+    revlog: dict = {}
+    for start in range(0, len(cards), BATCH):         # a card reset with forgetCards keeps its revlog
+        revlog.update(call("getReviewsOfCards", url, cards=cards[start:start + BATCH]) or {})
+    owner = {int(r["cardId"]): int(r["note"]) for r in rows}
+    reviewed |= {owner[int(c)] for c, log in revlog.items() if log and int(c) in owner}
     exported: list[str] = []
     if reviewed:
         if not (lose_history and backup):

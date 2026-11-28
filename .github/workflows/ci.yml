@@ -24,12 +24,28 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0       # `ids --check --against` reads cards.lock at the push's parent
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
       - run: pip install -e .[dev]
       - run: trellis --all validate
       - run: trellis ids --check
+      - name: Card ledger history (no line of cards.lock was deleted)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Push: the previous tip (all zeros on a new branch, a missing sha after a force-push: skip).
+          # Pull request: the target branch.
+          if [ "$EVENT" = pull_request ]; then ref="origin/$BASE_REF"; else ref="$BEFORE"; fi
+          if [ -z "$ref" ] || [ "$ref" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$ref^{commit}" 2>/dev/null; then
+            echo "no previous tip to compare with; skipped"
+          else
+            trellis ids --check --against "$ref"
+          fi
       - run: python scripts/check_card_format.py
       - run: pytest -q
       - run: trellis --all build
