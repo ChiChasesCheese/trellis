@@ -34,6 +34,7 @@ export function Overview({ index, daily, sort, onSort }: { index: IndexDoc; dail
           </>
         )}
       </p>
+      {site.tagline?.trim() && <p class="ov-tagline">{site.tagline.trim()}</p>}
       <CatalogueTable domains={ds} sort={sort} onSort={onSort} />
       <h2>{t.heatTitle}</h2>
       {has && Object.keys(daily.daily).length ? (

@@ -24,11 +24,13 @@
 .cat td.ready .num { color: var(--ink); font-weight: 500; }
 .cat td.ready .num.zero { color: var(--faint); font-weight: 400; }
 .cat th.ready button { color: var(--ink); }
-.cat .strip-s { display: none; }
+.cat .strip-s, .cat .rdy-s { display: none; }
 @media (max-width: 700px) {
   .cat .hide-s { display: none; }
   .cat td, .cat th button { padding-left: var(--s1); padding-right: var(--s1); }
   .cat td.strip-cell { display: none; }
   .cat th.strip-cell { display: none; }
+  /* the 可以开始 column is gone on a phone, its count is not: a second line under the title, in ink */
+  .cat .rdy-s { display: block; font: 500 12.5px / 1.4 var(--sans); color: var(--ink); margin-top: 2px; }
   .cat .strip-s { display: block; margin-top: 6px; } /* the strip rides under the name where its column is gone */
 }

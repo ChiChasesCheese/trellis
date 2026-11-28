@@ -15,6 +15,15 @@ export interface View {
 
 /** Below this the labels cannot be read; above 1 a small map would only be blown up. */
 export const MIN_SCALE = 0.8;
+/** No label is drawn below this many screen pixels on a phone. */
+export const MIN_LABEL_PX = 11;
+/** The smallest label font on a phone, in CSS pixels at scale 1 (the card count on a node: MindMap.css). */
+export const PHONE_SMALLEST_FONT = 13;
+/** The least scale a view allows: 0.8 everywhere; on a phone the one at which the smallest label is still 11 px. Below
+ * it the map pans instead of shrinking. */
+export function minScaleFor(view: View): number {
+  return view.width <= 700 ? Math.max(MIN_SCALE, MIN_LABEL_PX / PHONE_SMALLEST_FONT) : MIN_SCALE;
+}
 export const MAX_SCALE = 1;
 /** Room around the framed labels, in screen pixels, so none touches the stage edge. */
 export const MARGIN = 28;
@@ -59,6 +68,7 @@ export function fitScale(box: Box, view: View, margin = MARGIN): number {
  * and siblings; the selection with its parent; the selection alone. The first that fits at a readable scale (>= 0.8) wins,
  * and the scale never goes above 1. */
 export function frameFor(g: Group, view: View, margin = MARGIN): Frame {
+  const min = minScaleFor(view);
   const tries: [FrameMode, Box | null][] = [
     ["whole", g.whole],
     ["family", g.parent ? union([g.node, g.parent, ...g.siblings]) : null],
@@ -67,11 +77,29 @@ export function frameFor(g: Group, view: View, margin = MARGIN): Frame {
   for (const [mode, box] of tries) {
     if (!box) continue;
     const raw = fitScale(box, view, margin);
-    if (raw >= MIN_SCALE) return { k: Math.min(raw, MAX_SCALE), cx: box.x + box.width / 2, cy: box.y + box.height / 2, mode };
+    if (raw >= min) return { k: Math.min(raw, MAX_SCALE), cx: box.x + box.width / 2, cy: box.y + box.height / 2, mode };
   }
   const raw = fitScale(g.node, view, margin);
-  return { k: Math.min(Math.max(raw, MIN_SCALE), MAX_SCALE), cx: g.node.x + g.node.width / 2, cy: g.node.y + g.node.height / 2, mode: "node" };
+  return { k: Math.min(Math.max(raw, min), MAX_SCALE), cx: g.node.x + g.node.width / 2, cy: g.node.y + g.node.height / 2, mode: "node" };
 }
+
+/** The whole map at its own size, or, on a phone, when that would be below the view's least scale, at that scale with the map's left
+ * edge (the root) at the stage's left and the map's middle height centred: the reader pans from there. */
+export function fitWhole(whole: Box, view: View, margin = MARGIN): Frame {
+  const min = view.width <= 700 ? minScaleFor(view) : 0; // a desktop shows the whole map however small it gets
+  const raw = fitScale(whole, view, margin);
+  if (raw >= min) return { k: Math.min(raw, MAX_SCALE), cx: whole.x + whole.width / 2, cy: whole.y + whole.height / 2, mode: "whole" };
+  return { k: min, cx: whole.x + (view.width / 2 - margin) / min, cy: whole.y + whole.height / 2, mode: "whole" };
+}
+
+/** Whether a new selection is brought into view: when its node changes, or when a card is chosen where only the node was
+ * (the node was framed with its neighbours, not with its cards). Previous / next card inside one node never re-pans. */
+export function needsFrame(prev: { node: string; card: boolean }, next: { node: string; card: boolean }): boolean {
+  return prev.node !== next.node || (!prev.card && next.card);
+}
+
+/** markmap's draw time: none for the first draw (the connectors would fade in out of nothing) or with reduced motion. */
+export const drawDuration = (first: boolean, reduced: boolean): number => (first || reduced ? 0 : 200);
 
 /** A node of the map's data as markmap holds it after a draw. */
 export interface MData {

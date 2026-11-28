@@ -37,9 +37,16 @@ revealing a card back; respect reduced motion.
 Desktop: header 56 · catalogue 280 (navigation serves content) · map/table (focal) · reading pane 340. The toolbar is one line (title, view, depth, cards, slides); the map's legend sits inside the map, bottom-left.
 Search is not a view of the tree: while the box has text the stage is a results list (count "N 处", nodes then cards, match in `<mark>` = bold + underline, path in faint text); choosing a row clears the query and the tree returns with the choice framed (map: the node, its parent and siblings at scale 0.8–1; a card: its leaf and sibling cards). The selected label carries a well, a ring, the underline and weight 600, never colour alone.
 ≤1100: pane moves under the map. ≤700: catalogue becomes a horizontal shelf, table is the default view, node rows carry a compact strip under the title, toolbar controls and breadcrumb links are 44 px tall (the title takes the first toolbar line, the controls share the next).
+Reading a card: its previous / i of n / next bar is sticky at the pane's bottom (solid, a top rule), so a long card never
+needs scrolling to move on; previous/next inside one leaf does not move the map (it re-frames only when the node changes).
+≤1100: a 44 px "← 回到地图" row above the path. ≤700: the path is one line (domain and node keep their room, middle stops
+ellipsised; `›` is each stop's own marker, never a line of its own); every link and button in the pane and header is
+≥ 44 px; the overview keeps "N 可开始" in ink under each title; the map never draws a label below 11 px (it pans instead).
+Headings: `word-break: keep-all; line-break: strict`, so mixed CJK/Latin titles do not break inside a word.
 
 ## Components
 Catalogue (sortable: studied, reach, cards, leaves, order; the 可以开始 column in ink; the whole row is one stretched link) · Strip · Results (search list) · Skeleton (three ghost rows while a view loads) · MindMap (markmap, fold depth 2/3/4/all) ·
 TreeTable (details/summary, columns: node, strip, studied/cards, hold) · ReadingPane (path, title, figure, strip,
 hold line, requires / required-by, children, CardStack) · CardStack (front, "看背面" reveals back) · Heatmap (26-week
-SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen walk of top branches).
+SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen walk of top branches; at most 20 children a slide, then
+"+N 个") · Crumb (the path) · Overview tagline (optional, `site.tagline`, one muted sentence under the total).

@@ -1,7 +1,7 @@
 import type { IndexDomain, SortKey } from "../contract";
 import { readyCount, shortTitle, sortDomains, weakCount } from "../catalogue";
 import { pct } from "../strip";
-import { useT, type Strings } from "../strings";
+import { fill, useT, type Strings } from "../strings";
 import { Strip } from "./Strip";
 import "./CatalogueTable.css";
 
@@ -49,6 +49,7 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
             <tr key={d.id}>
               <td class="name">
                 <a href={`#/d/${encodeURIComponent(d.id)}`}>{shortTitle(d.title)}</a>
+                {rdy > 0 && <span class="rdy-s">{fill(t.readyShort, { n: rdy })}</span>}
                 <span class="strip-s" aria-hidden="true">
                   <Strip studied={d.studied} cards={d.cards} max={20} />
                 </span>

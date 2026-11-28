@@ -8,6 +8,9 @@ import { Strip } from "./Strip";
 import "./ReadingPane.css";
 import "./Present.css";
 
+/** A slide lists this many children; the rest is a count. A slide is read at a glance, not scrolled. */
+export const SLIDE_KIDS = 20;
+
 /** Full-screen walk through the top-level branches. Arrows or swipe move, Esc leaves. */
 export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree; exit: () => void }) {
   const t = useT();
@@ -72,15 +75,18 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
           </div>
           <Strip studied={s.studied} cards={s.cards} max={32} big />
           {s.kids.length > 0 && (
-            <ul class="kids">
-              {s.kids.map((k) => (
-                <li key={k.id}>
-                  <span style="font-size:13.5px">{k.title}</span>
-                  <span class="num">{k.studied ?? 0}/{k.cards}</span>
-                  <Strip studied={k.studied} cards={k.cards} max={24} />
-                </li>
-              ))}
-            </ul>
+            <>
+              <ul class="kids">
+                {s.kids.slice(0, SLIDE_KIDS).map((k) => (
+                  <li key={k.id}>
+                    <span style="font-size:13.5px">{k.title}</span>
+                    <span class="num">{k.studied ?? 0}/{k.cards}</span>
+                    <Strip studied={k.studied} cards={k.cards} max={24} />
+                  </li>
+                ))}
+              </ul>
+              {s.kids.length > SLIDE_KIDS && <p class="more">{fill(t.moreKids, { n: s.kids.length - SLIDE_KIDS })}</p>}
+            </>
           )}
         </section>
       </div>

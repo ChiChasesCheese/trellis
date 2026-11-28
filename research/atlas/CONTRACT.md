@@ -31,12 +31,13 @@ origin (`?data=https://…`) must allow cross-origin `GET` (CORS) for these file
 ## site.json (new, `trellis.site/1`)
 ```json
 {"schema":"trellis.site/1","title":"Trellis","lang":"zh","expand_depth":2,"sort":"studied","show_next":true,
+ "tagline":"one muted sentence under the overview total (optional: the key is absent when `atlas.yaml` has none)",
  "generated_at":"…","snapshot_date":"2026-11-28"|null,
  "thresholds":{"mature_days":21,"weak_below":0.55,"seals_at":0.45,"min_seen":3},
  "definitions":{"reach":"…","hold":"…","weak":"…","ready":"…","sealed":"…"},
  "schemas":{"index":1,"domain":1,"card":1,"daily":1,"history":1,"site":1}}
 ```
-From `atlas.yaml` `site:` (title, expand_depth, sort, show_next; defaults as above) and `trellis/hold.py` constants.
+From `atlas.yaml` `site:` (title, expand_depth, sort, show_next, tagline; defaults as above, the tagline empty and then left out of the file) and `trellis/hold.py` constants.
 Definitions are one Chinese sentence each (no filler); `hold` says it is a proxy from review intervals, not measured recall.
 Their numbers (21 days, 3 cards, 0.55, 0.45) are formatted from the constants in `trellis/hold.py`, never typed twice.
 

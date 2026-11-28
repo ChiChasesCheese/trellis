@@ -32,7 +32,7 @@ SCHEMA_KINDS = ("index", "domain", "card", "card-where", "card-find", "snapshot"
 
 DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the snapshot date
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
-SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True}
+SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True, "tagline": ""}
 SITE_SORTS = ("studied", "skeleton")
 DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold changes the sentence; the key names the
                      # term (a page prints its own label above the text, so the text does not repeat the name)
@@ -104,13 +104,17 @@ def site_block(site: dict | None, snapshot_date: str | None, generated_at: str, 
     cfg = {**SITE_DEFAULTS, **{k: v for k, v in (site or {}).items() if k in SITE_DEFAULTS}}
     if cfg["sort"] not in SITE_SORTS:
         raise ValueError(f"site.sort must be one of {SITE_SORTS}, not {cfg['sort']!r}")
-    return {"schema": "trellis.site/1", "title": str(cfg["title"]), "lang": lang,
-            "expand_depth": int(cfg["expand_depth"]), "sort": cfg["sort"], "show_next": bool(cfg["show_next"]),
-            "generated_at": generated_at or snapshot_date or "", "snapshot_date": snapshot_date,
-            "thresholds": {"mature_days": MATURE_DAYS, "weak_below": WEAK_BELOW, "seals_at": SEALS_AT,
-                           "min_seen": MIN_SEEN},
-            "definitions": dict(DEFINITIONS),
-            "schemas": {k: 1 for k in SCHEMA_KINDS if k != "snapshot"}}
+    block = {"schema": "trellis.site/1", "title": str(cfg["title"]), "lang": lang,
+             "expand_depth": int(cfg["expand_depth"]), "sort": cfg["sort"], "show_next": bool(cfg["show_next"]),
+             "generated_at": generated_at or snapshot_date or "", "snapshot_date": snapshot_date,
+             "thresholds": {"mature_days": MATURE_DAYS, "weak_below": WEAK_BELOW, "seals_at": SEALS_AT,
+                            "min_seen": MIN_SEEN},
+             "definitions": dict(DEFINITIONS),
+             "schemas": {k: 1 for k in SCHEMA_KINDS if k != "snapshot"}}
+    tagline = str(cfg["tagline"] or "").strip()
+    if tagline:                                  # optional: absent unless the owner wrote one
+        block["tagline"] = tagline
+    return block
 
 
 def last_days(daily: dict[str, int], end: str | None, days: int = DAILY_DAYS) -> dict[str, int]:

@@ -5,7 +5,7 @@ import { cardLabel, rowLabel, sharedLead } from "../cards";
 import { reachLevel, stripHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
-import { frameFor, locate, type MData } from "../framing";
+import { drawDuration, fitWhole, frameFor, locate, needsFrame, type MData } from "../framing";
 import "./MindMap.css";
 
 // markmap and its d3 are a separate chunk: this module is itself imported lazily, only for the map view.
@@ -43,12 +43,21 @@ type DataProps = Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" 
  * and its sibling cards), at a scale between 0.8 and 1 (`framing.ts`). Nothing selected: fit the whole map.
  * The scale is set first and the point centred second, both at once: a transition on the same element would be cut
  * short by the next one. */
+/** The whole map in view: at its own size when it reads, else at the view's least scale, panned from the root (a phone never
+ * draws a label below 11 px). Set directly, not through markmap's `fit`, which would shrink without that floor. */
+function fitAll(m: Markmap, el: SVGSVGElement): void {
+  const r = m.state.rect;
+  const f = fitWhole({ x: r.x1, y: r.y1, width: r.x2 - r.x1, height: r.y2 - r.y1 }, { width: el.clientWidth, height: el.clientHeight });
+  m.svg.call(m.zoom.scaleTo, f.k);
+  m.svg.call(m.zoom.translateTo, f.cx, f.cy);
+}
+
 async function frame(m: Markmap, el: SVGSVGElement, want: { nid?: string; cid?: string }): Promise<void> {
   const root = m.state.data as MData | undefined;
   // the card itself when it is drawn, else the leaf that holds it (a card in a folded or not yet loaded leaf)
   const g = root && ((want.cid && locate(root, { cid: want.cid })) || (want.nid && locate(root, { nid: want.nid })));
   if (!g) {
-    await m.fit();
+    fitAll(m, el);
     return;
   }
   const r = m.state.rect;
@@ -110,7 +119,7 @@ export default function MindMap(p: MapProps) {
   latest.current = p;
   // the selection the map last drew, and the node the reader last clicked on the map: a selection that was not made by
   // that click (a link, a search result, a card's way back, previous / next) is brought into view; a click is not
-  const drawn = useRef("");
+  const drawn = useRef({ node: "", card: false });
   const clicked = useRef<{ id: string; at: number } | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -124,7 +133,7 @@ export default function MindMap(p: MapProps) {
         // an unstudied line has its own token
         return l <= 0 ? css("--map-line") : css(`--leaf-${Math.max(p.theme === "dark" ? 3 : 4, l)}`);
       },
-      duration: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : 200,
+      duration: drawDuration(false, !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches),
       maxWidth: 360,
       paddingX: 10,
       spacingVertical: 8,
@@ -138,15 +147,16 @@ export default function MindMap(p: MapProps) {
       if (!mm.current) {
         // created empty and drawn here: Markmap.create(svg, opts, data) fits on its own after the first draw, which
         // would land after (and undo) the framing of a linked node below
-        const m = Markmap.create(svg.current, opts as never);
+        const m = Markmap.create(svg.current, { ...opts, duration: drawDuration(true, false) } as never);
         const el = svg.current;
         // d3-zoom would read the svg's width and height attributes (there are none: the CSS sizes it)
         m.zoom.extent(() => [[0, 0], [el.clientWidth, el.clientHeight]]);
-        drawn.current = p.selectedCard ?? p.selected ?? "";
+        drawn.current = { node: p.selected ?? "", card: !!p.selectedCard };
         const want = { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined };
         void m
           .setData(data)
-          .then(() => (alive.current && el.isConnected ? (want.nid || want.cid ? frame(m, el, want) : m.fit()) : undefined))
+          .then(() => (alive.current && el.isConnected ? (want.nid || want.cid ? frame(m, el, want) : fitAll(m, el)) : undefined))
+          .then(() => alive.current && m.setOptions(opts as never))
           .catch(() => undefined);
         // markmap folds a node itself when its circle is clicked; the page hears of it, so a redraw keeps the fold
         const fold = m.toggleNode.bind(m);
@@ -163,12 +173,15 @@ export default function MindMap(p: MapProps) {
         m.setOptions(opts as never);
         const refit = fitKey.current !== key;
         fitKey.current = key;
-        const now = p.selectedCard ?? p.selected ?? "";
-        const changed = now !== drawn.current;
+        // previous / next inside one node is the same framing (the leaf and its cards are in view): only another node,
+        // or a card chosen where only the node was, brings the selection into view
+        const now = { node: p.selected ?? "", card: !!p.selectedCard };
+        const changed = needsFrame(drawn.current, now);
+        const here = p.selectedCard ?? p.selected ?? "";
         drawn.current = now;
-        const own = !!clicked.current && clicked.current.id === now && Date.now() - clicked.current.at < 2000;
+        const own = !!clicked.current && clicked.current.id === here && Date.now() - clicked.current.at < 2000;
         if (changed) clicked.current = null;
-        const show = refit || (changed && !!now && !own);
+        const show = refit || (changed && !!now.node && !own);
         const afterFold = folded.current;
         folded.current = false;
         // markmap measures the svg to fit it: never once the view is gone (a switch to the directory)
@@ -180,7 +193,7 @@ export default function MindMap(p: MapProps) {
             // a fold the user made may grow the map past the edge: refit only then, never on a plain selection
             if (afterFold) {
               await new Promise((r) => setTimeout(r, 260));
-              if (live() && clipped(svg.current)) await m.fit();
+              if (live() && clipped(svg.current)) fitAll(m, svg.current!);
             }
           })
           .catch(() => undefined);

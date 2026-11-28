@@ -41,7 +41,7 @@ class AtlasConfig:
     allow_domains: set[str] = field(default_factory=set)    # a bare entry: the whole domain
     strip_tags: list[str] = field(default_factory=list)
     deny_words: list[str] = field(default_factory=list)     # words that fail the export when found in published content
-    site: dict = field(default_factory=dict)                # title, expand_depth, sort, show_next -> site.json
+    site: dict = field(default_factory=dict)                # title, expand_depth, sort, show_next, tagline -> site.json
 
 
 def load_config(root: str | Path) -> AtlasConfig:

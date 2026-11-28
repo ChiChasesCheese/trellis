@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/pre
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { App } from "./App";
 import { Results } from "./components/Results";
+import { PaneStrip } from "./components/ReadingPane";
 import type { ResultList } from "./results";
 import { createLoader } from "./loader";
 import { BASE, SOURCE, fakeFetch, fixtureJson, fixtureLoader } from "./testkit";
@@ -375,6 +376,83 @@ describe("present", () => {
     fireEvent.touchStart(dlg, { touches: [{ clientX: 300 }] });
     fireEvent.touchEnd(dlg, { changedTouches: [{ clientX: 100 }] });
     await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("难点"));
+  });
+});
+
+describe("round 5", () => {
+  const manyKids = (extra: number) => (d: any) => {
+    const kid = d.nodes.find((n: any) => n.id === "basics.one");
+    for (let i = 0; i < extra; i++) d.nodes.push({ ...kid, id: `basics.extra${i}`, title: `额外 ${i}`, order: 100 + i });
+    return d;
+  };
+
+  it("a slide lists 20 children, then a faint count of the rest", async () => {
+    go("#/present/alpha");
+    render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />); // 3 + 66 = 69 under 基础
+    await screen.findByRole("dialog");
+    await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(20));
+    expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+49 个");
+  });
+
+  it("a slide with 20 children or fewer has no count row", async () => {
+    go("#/present/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("dialog");
+    expect(document.querySelector(".pres-slide .more")).toBeNull();
+  });
+
+  it("the path is a list: domain, the stops between, the node; no separator span of its own", async () => {
+    go("#/d/alpha/n/basics.two");
+    render(<App loader={fixtureLoader()} />);
+    await waitFor(() => expect(document.querySelector(".pane .crumb")).toBeTruthy());
+    const li = [...document.querySelectorAll(".pane .crumb ol > li")];
+    expect(li.map((x) => x.className)).toEqual(["crumb-first", "crumb-mid", "crumb-last"]);
+    expect(li.map((x) => x.textContent)).toEqual([li[0]!.textContent, "基础", "第二课"]);
+    expect(document.querySelectorAll(".pane .crumb span").length).toBe(0);
+    expect(document.querySelector(".pane .crumb-last a")!.getAttribute("aria-current")).toBe("location");
+  });
+
+  it("a card keeps the way back: 回到地图 goes to the card's node", async () => {
+    go("#/d/alpha/c/alpha-one-3");
+    render(<App loader={fixtureLoader()} />);
+    const btn = await screen.findByRole("button", { name: /回到地图/ });
+    fireEvent.click(btn);
+    await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/basics.one"));
+  });
+
+  it("the overview shows the owner's tagline when site.json has one, and nothing when it has none", async () => {
+    const { unmount } = render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("link", { name: /甲 Alpha/ });
+    expect(document.querySelector(".ov-tagline")).toBeNull();
+    unmount();
+    render(<App loader={fixtureLoader({ "site.json": (s: any) => ({ ...s, tagline: "  一句话。  " }) })} />);
+    await screen.findByRole("link", { name: /甲 Alpha/ });
+    expect(document.querySelector(".ov-tagline")!.textContent).toBe("一句话。");
+  });
+
+  it("a blank tagline draws no line", async () => {
+    render(<App loader={fixtureLoader({ "site.json": (s: any) => ({ ...s, tagline: "   " }) })} />);
+    await screen.findByRole("link", { name: /甲 Alpha/ });
+    expect(document.querySelector(".ov-tagline")).toBeNull();
+  });
+
+  it("a domain's ready count rides under its title (the phone's column is gone)", async () => {
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("link", { name: /甲 Alpha/ });
+    const idx = fixtureJson("index.json").domains as { id: string; ready_count?: number }[];
+    const want = idx.filter((d) => (d.ready_count ?? 0) > 0).length;
+    expect(want).toBeGreaterThan(0);
+    const lines = [...document.querySelectorAll(".cat td.name .rdy-s")].map((e) => e.textContent);
+    expect(lines.length).toBe(want);
+    for (const l of lines) expect(l).toMatch(/^\d+ 可开始$/);
+  });
+
+  it("the pane's strip says its scale only when a tick stands for several cards", () => {
+    const { unmount } = render(<PaneStrip studied={10} cards={100} />);
+    expect(document.querySelector(".strip-row .scale")!.textContent).toBe("每格约 3 张");
+    unmount();
+    render(<PaneStrip studied={10} cards={20} />);
+    expect(document.querySelector(".strip-row .scale")).toBeNull();
   });
 });
 

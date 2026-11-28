@@ -17,4 +17,7 @@
   .hdr .sum, .hdr .grow { display: none; }
   .hdr .search { width: auto; flex: 1; min-width: 0; }
   .hdr .push { margin-left: auto; }
+  /* touch: the search box and the theme button are 44 px targets (the header grows from 56 to fit them) */
+  .hdr .search { height: 44px; }
+  .hdr .btn { height: 44px; min-width: 44px; }
 }

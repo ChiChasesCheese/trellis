@@ -24,9 +24,13 @@
 .ix--whole { padding: var(--s4); margin-top: var(--s3); }
 .ix--whole .ix-q { font-size: 15px; line-height: 1.6; }
 .ix--whole .ix-a { font-size: 14px; line-height: 1.6; }
-.cardnav { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin: var(--s3) 0 0; }
+/* previous / i of n / next stays at the foot of the pane (the screen, on a phone), so a long card never has to be scrolled to move on */
+.cardnav { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: var(--s2);
+  margin: var(--s3) calc(-1 * var(--s4)) 0; padding: var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom, 0px));
+  background: var(--stock); border-top: 1px solid var(--rule); }
 .cardnav .btn { min-width: 84px; }
 @media (max-width: 700px) { .cardnav .btn { height: 44px; } }
 .ix .diagram { margin: var(--s2) 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--stock); padding: var(--s2); }
 .ix .diagram svg { display: block; max-width: none; height: auto; }
 .ix .diagram-note { font-size: var(--t-meta); color: var(--faint); margin: var(--s1) 0 0; }
+@media (max-width: 700px) { .ix-open { display: inline-flex; align-items: center; min-height: 44px; } }

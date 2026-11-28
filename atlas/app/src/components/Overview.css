@@ -2,6 +2,7 @@
 .ov-total { font-size: var(--t-h4); color: var(--pencil); margin: 0 0 var(--s6); line-height: 1.4; }
 .ov-total b { color: var(--graphite); font: 600 var(--t-h1) / 1 var(--mono); letter-spacing: -0.02em; margin: 0 2px; }
 .ov-total .asof { font-size: 13px; color: var(--faint); margin-left: var(--s2); white-space: nowrap; }
+.ov-tagline { font-size: 13px; color: var(--faint); margin: calc(-1 * var(--s4)) 0 var(--s6); max-width: 60ch; }
 .ov h2 { font-size: var(--t-meta); color: var(--faint); font-weight: 500; margin: var(--s8) 0 var(--s2); }
 .defs { margin-top: var(--s8); font-size: 13px; color: var(--pencil); }
 .defs summary { cursor: pointer; font-size: var(--t-meta); color: var(--faint); font-weight: 500; min-height: 32px; }

@@ -18,6 +18,10 @@
 .tt-row--branch .tt-pick { font-weight: 500; }
 .tt-row[aria-selected="true"] { background: var(--card); box-shadow: inset 2px 0 0 var(--ink); }
 .tt-row--weak .tt-pick { text-decoration: underline wavy var(--blight); text-underline-offset: 4px; }
+/* on a wide screen the strip column takes its share of the free room, so the signature is not squeezed beside an empty name column */
+@media (min-width: 1200px) {
+  .tt-row { grid-template-columns: minmax(0, 1.2fr) minmax(120px, 1fr) 72px 64px; }
+}
 @media (max-width: 700px) {
   .tt { padding: var(--s1) var(--s2) var(--s8); }
   .tt-row { grid-template-columns: minmax(0, 1fr) 72px 56px; gap: 0 var(--s2); }

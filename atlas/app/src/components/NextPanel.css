@@ -8,3 +8,4 @@
 .next .why { font-size: var(--t-meta); color: var(--faint); flex: none; white-space: nowrap; }
 .next .why--tag { border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); padding: 0 var(--s1); line-height: 1.6; }
 .next p { margin: var(--s2) 0 0; font-size: 12.5px; color: var(--pencil); }
+@media (max-width: 700px) { .next li a { display: flex; align-items: center; min-height: 44px; } }

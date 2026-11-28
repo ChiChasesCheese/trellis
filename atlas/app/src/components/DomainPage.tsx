@@ -128,6 +128,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
 
   // on a narrow screen the reading pane sits under the map: bring it into view when the selection changes
   const first = useRef(true);
+  const back = useRef(false);
   useEffect(() => {
     const narrowPane = window.innerWidth <= 1100;
     if (first.current) {
@@ -156,6 +157,13 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
         events.forEach((e) => window.removeEventListener(e, quit));
       };
     }
+    if (back.current) {
+      // "回到地图": the reader asked for the map, not for the pane
+      back.current = false;
+      window.scrollTo?.({ top: 0 });
+      return;
+    }
+    // no room is added below a short card: the page scrolls as far as it goes and the pane ends at the screen's foot
     if (narrowPane && (node || card)) document.querySelector(".pane")?.scrollIntoView?.({ block: "start" });
   }, [node, card]);
 
@@ -170,6 +178,13 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
     location.hash = hash;
   };
   const go = (nodeId: string | null) => goTo(hrefFor({ name: "domain", id, node: nodeId, card: null }));
+  // under the map (<= 1100 px): from a card to its node with the map framed on it, from a node to the top of the page
+  const toMap = () => {
+    if (card && cardNode) {
+      back.current = true;
+      go(cardNode);
+    } else window.scrollTo?.({ top: 0 });
+  };
   const goCard = (cardId: string) => goTo(hrefFor({ name: "domain", id, node: null, card: cardId }));
   // choosing a result: the query clears so the tree comes back, with the choice selected (and framed)
   const pickNode = (nodeId: string) => (onQuery(""), go(nodeId));
@@ -284,6 +299,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           siblings={store.bodies.byNode.get(cardNode) ?? [cardObj]}
           external={external}
           go={go}
+          toMap={toMap}
           goCard={goCard}
         />
       ) : card ? (
@@ -308,6 +324,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           external={external}
           hasSnapshot={hasSnapshot}
           go={go}
+          toMap={toMap}
         />
       )}
     </div>

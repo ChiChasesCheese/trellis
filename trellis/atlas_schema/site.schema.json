@@ -39,6 +39,9 @@
   "show_next": {
    "type": "boolean"
   },
+  "tagline": {
+   "type": "string"
+  },
   "generated_at": {
    "type": "string"
   },

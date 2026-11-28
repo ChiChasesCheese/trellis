@@ -412,7 +412,11 @@ test.describe("phone", () => {
     // the card's own branch file, found through where.json, never the whole domain's cards.jsonl
     expect(asked.filter((u) => u.includes("/d/alpha/"))).toEqual(expect.arrayContaining(["/atlas-data/d/alpha/cards/where.json", "/atlas-data/d/alpha/cards/media.jsonl"]));
     expect(asked.some((u) => u.endsWith("/d/alpha/cards.jsonl"))).toBe(false);
-    await expect.poll(() => page.evaluate(() => Math.round(document.querySelector(".pane")!.getBoundingClientRect().top))).toBeLessThan(8);
+    // a short card cannot reach the top (no blank room is added below it): the page then ends where the pane ends
+    await expect.poll(() => page.evaluate(() => {
+      const top = document.querySelector(".pane")!.getBoundingClientRect().top;
+      return top < 120 || scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+    })).toBe(true);
     await page.getByRole("button", { name: "看背面" }).click();
     const svg = page.locator(".ix-a figure.diagram svg");
     await expect(svg).toBeVisible({ timeout: 15_000 });
@@ -430,6 +434,205 @@ test.describe("phone", () => {
     });
     expect(m).toEqual({ nested: false, cut: false });
     await expect(page.locator(".bar .wide-only")).toBeHidden(); // the pane keeps its own link to the slides
+  });
+});
+
+/** Serve a data file edited by `edit` (the page asks for it by a path ending in `path`). */
+async function patch(page: Page, path: string, edit: (text: string) => string) {
+  await page.route(`**/atlas-data/${path}`, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: edit(await res.text()) });
+  });
+}
+const cardsWithLongFront = (text: string) =>
+  text.replace('"q": "流程"', `"q": "流程\\n\\n${Array.from({ length: 40 }, (_, i) => `第 ${i + 1} 行说明，让这张卡高过一屏。`).join("\\n\\n")}"`);
+
+test.describe("round 5: the approved review's should-fix items", () => {
+  test("1440x900: previous / next / i of n stays at the pane's foot on the diagram card, and moving on does not re-pan the map", async ({ page }) => {
+    await page.goto("/#/d/alpha/c/alpha-one-1");
+    await expect(page.locator(".pane--card .ix--whole")).toBeVisible();
+    const nav = page.locator(".cardnav");
+    const inView = () => nav.evaluate((e) => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+    expect(await inView()).toBe(true);
+    await expectFramed(page, ".mm svg foreignObject .nc.sel", ".mm svg foreignObject .nn[data-id='basics.one']");
+    const k = () => page.evaluate(() => document.querySelector(".mm svg > g")!.getAttribute("transform"));
+    const before = await k();
+    await page.getByRole("button", { name: /下一张/ }).click();
+    await expect(page).toHaveURL(/alpha-one-2$/);
+    await expect(page.locator(".pane--card .ix-q")).toContainText("第一课问题 2");
+    await sync(page);
+    expect(await k()).toBe(before); // same leaf: the map keeps its framing
+    // another node does re-frame
+    await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+    await expect(page.locator(".pane--card .ix-q")).toContainText("流程");
+    await expect(page.locator(".cardnav")).toBeVisible();
+    expect(await inView()).toBe(true);
+  });
+
+  test("the mermaid card (tall, with its back open) keeps the nav in view at 1440x900", async ({ page }) => {
+    await patch(page, "d/alpha/cards/media.jsonl", cardsWithLongFront);
+    await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+    await page.getByRole("button", { name: "看背面" }).click();
+    await expect(page.locator(".ix-a figure.diagram svg")).toBeVisible({ timeout: 15_000 });
+    const m = await page.evaluate(() => {
+      const pane = document.querySelector(".pane")!;
+      const r = document.querySelector(".cardnav")!.getBoundingClientRect();
+      return { scrolls: pane.scrollHeight > pane.clientHeight + 40, visible: r.top >= 0 && r.bottom <= innerHeight + 1 };
+    });
+    expect(m).toEqual({ scrolls: true, visible: true });
+  });
+
+  test("present: a slide with 69 children lists 20 and counts the other 49, and nothing scrolls inside", async ({ page }) => {
+    await patch(page, "d/alpha.json", (t) => {
+      const d = JSON.parse(t);
+      const kid = d.nodes.find((n: { id: string }) => n.id === "basics.one");
+      for (let i = 0; i < 66; i++) d.nodes.push({ ...kid, id: `basics.extra${i}`, title: `额外 ${i}`, order: 100 + i });
+      return JSON.stringify(d);
+    });
+    await page.goto("/#/present/alpha");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("基础");
+    await expect(page.locator(".pres-slide .kids li")).toHaveCount(20);
+    await expect(page.locator(".pres-slide .more")).toHaveText("+49 个");
+    const gap = await page.evaluate(() => {
+      const last = document.querySelector(".pres-slide .more")!.getBoundingClientRect().bottom;
+      const nav = document.querySelector(".pres-nav .btn")!.getBoundingClientRect().top;
+      const body = document.querySelector(".pres-body") as HTMLElement;
+      return { gap: nav - last, inner: body.scrollHeight > body.clientHeight + 1 };
+    });
+    expect(gap.gap).toBeGreaterThanOrEqual(24);
+    expect(gap.inner).toBe(false);
+  });
+
+  test("a tagline in site.json shows under the overview total, and none shows nothing", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+    await expect(page.locator(".ov-tagline")).toHaveCount(0);
+    await patch(page, "site.json", (t) => JSON.stringify({ ...JSON.parse(t), tagline: "一句话说明这是什么。" }));
+    await page.goto("/#/");
+    await page.reload();
+    await expect(page.locator(".ov-tagline")).toHaveText("一句话说明这是什么。");
+  });
+
+  test.describe("phone", () => {
+    test.use({ viewport: { width: 390, height: 844 } });
+
+    test("390x844: the card route has a one-line path, a 44 px way back to the map, the card within 120 px of the top, no blank under a short card", async ({ page }) => {
+      await patch(page, "d/alpha/cards/media.jsonl", cardsWithLongFront);
+      await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+      await expect(page.locator(".pane .ix--whole")).toBeVisible();
+      await expect.poll(() => page.evaluate(() => Math.round(document.querySelector(".pane")!.getBoundingClientRect().top))).toBeLessThan(8);
+      const m = await page.evaluate(() => {
+        const ol = document.querySelector(".pane .crumb ol")!.getBoundingClientRect();
+        const tops = [...document.querySelectorAll(".pane .crumb li")].map((e) => Math.round(e.getBoundingClientRect().top));
+        const back = document.querySelector(".pane .tomap")!.getBoundingClientRect();
+        const card = document.querySelector(".pane .ix--whole")!.getBoundingClientRect();
+        return { oneLine: new Set(tops).size === 1 && ol.height <= 46, back: Math.round(back.height), cardTop: Math.round(card.top) };
+      });
+      expect(m.oneLine).toBe(true);
+      expect(m.back).toBeGreaterThanOrEqual(44);
+      expect(m.cardTop).toBeLessThan(160); // the pane's own 44 + 44 px rows and its padding come first
+    });
+
+    test("390x844: a short card leaves no blank screen below it", async ({ page }) => {
+      await page.goto("/#/d/alpha/c/alpha-one-1");
+      await expect(page.locator(".pane .ix--whole")).toBeVisible();
+      await page.waitForTimeout(600);
+      const left = await page.evaluate(() => document.documentElement.scrollHeight - document.querySelector(".pane")!.getBoundingClientRect().bottom - scrollY);
+      expect(left).toBeLessThan(100);
+    });
+
+    test("390x844: the card nav is in view without scrolling the page, and 回到地图 returns to the node", async ({ page }) => {
+      await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+      await expect(page.locator(".pane .ix--whole")).toBeVisible();
+      // the page scrolls to the card on its own; the nav is then at the screen's foot with no scrolling by the reader
+      await expect.poll(() => page.locator(".cardnav").evaluate((e) => { const b = e.getBoundingClientRect(); return b.top >= 0 && b.bottom <= innerHeight + 1; })).toBe(true);
+      await page.getByRole("button", { name: /回到地图/ }).click();
+      await expect(page).toHaveURL(/#\/d\/alpha\/n\/media\.mermaid$/);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(5);
+    });
+
+    test("390x844: every link and button in the pane, the header search and the theme button are 44 px tall", async ({ page }) => {
+      await patch(page, "d/alpha.json", (t) => {
+        const d = JSON.parse(t);
+        d.nodes.find((n: { id: string }) => n.id === "basics.one").readings = [{ title: "一篇阅读", url: "https://example.com/a" }];
+        return JSON.stringify(d);
+      });
+      const heights = () =>
+        page.evaluate(() => {
+          const out: [string, number][] = [];
+          const sel = ".pane a, .pane button, .hdr .search, .hdr .btn";
+          for (const e of document.querySelectorAll(sel)) {
+            if (e.closest(".ix-q, .ix-a, .summary, .diagram")) continue; // card prose keeps its inline links
+            const r = e.getBoundingClientRect();
+            if (r.width > 0) out.push([`${e.tagName}.${(e as HTMLElement).className}:${(e.textContent ?? "").slice(0, 10)}`, Math.round(r.height)]);
+          }
+          return out;
+        });
+      for (const route of ["#/d/alpha/n/basics.one", "#/d/alpha/n/basics.two", "#/d/alpha/c/alpha-one-2", "#/d/alpha"]) {
+        await page.goto("/" + route);
+        await expect(page.locator(".pane")).toBeVisible();
+        await expect(page.locator(".pane .tomap, .pane .sec a").first()).toBeVisible();
+        if (route.includes("one")) await expect(page.locator(".pane .readings a")).toHaveCount(route.endsWith("basics.one") ? 1 : 0);
+        const hs = await heights();
+        expect(hs.length).toBeGreaterThan(2);
+        for (const [what, h] of hs) expect(h, `${route}: ${what}`).toBeGreaterThanOrEqual(44);
+      }
+    });
+
+    test("390x844: the overview keeps the 可开始 count as a line under the domain title, in ink", async ({ page }) => {
+      await page.goto("/");
+      await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+      const m = await page.evaluate(() => {
+        const row = [...document.querySelectorAll(".cat tbody tr")].find((r) => r.querySelector(".rdy-s"))!;
+        const a = row.querySelector("td.name a")!.getBoundingClientRect();
+        const r = row.querySelector(".rdy-s")!;
+        const b = r.getBoundingClientRect();
+        return { text: r.textContent, under: b.top >= a.bottom - 1, };
+      });
+      expect(m.text).toMatch(/\d+ 可开始/);
+      expect(m.under).toBe(true);
+    });
+
+    test("390x844: the map never draws a label below 11 px: whole map and a framed node alike", async ({ page }) => {
+      await page.goto("/#/d/gamma");
+      await page.getByRole("button", { name: "地图", exact: true }).click();
+      await expect(page.locator(".mm .nn").first()).toBeVisible();
+      await sync(page);
+      const smallest = () =>
+        page.evaluate(() => {
+          const k = Number(/scale\(([\d.]+)/.exec(document.querySelector(".mm svg > g")!.getAttribute("transform") ?? "")?.[1] ?? 0);
+          const px = [...document.querySelectorAll(".mm .nn .t, .mm .nn .c, .mm .nc")].map((e) => parseFloat(getComputedStyle(e).fontSize) * k);
+          return { k, min: Math.min(...px) };
+        });
+      const whole = await smallest();
+      expect(whole.min).toBeGreaterThanOrEqual(10.95);
+      await page.goto("/#/d/gamma/n/weak.w2");
+      await sync(page);
+      const framed = await smallest();
+      expect(framed.min).toBeGreaterThanOrEqual(10.95);
+      expect(framed.k).toBeLessThanOrEqual(1.0001);
+    });
+
+    test("390x844: a long mixed Chinese and English title keeps each English word whole", async ({ page }) => {
+      const title = "幂等键与只生效一次（Idempotency Keys / Exactly-once Effect）";
+      await patch(page, "d/alpha.json", (t) => JSON.stringify({ ...JSON.parse(t), nodes: JSON.parse(t).nodes.map((n: { id: string }) => (n.id === "basics.one" ? { ...n, title } : n)) }));
+      await page.goto("/#/d/alpha/n/basics.one");
+      const h2 = page.locator(".pane h2");
+      await expect(h2).toHaveText(title);
+      const m = await h2.evaluate((e) => {
+        const words = ["Idempotency", "Keys", "Exactly-once", "Effect"];
+        const range = document.createRange();
+        const tn = e.firstChild as Text;
+        const broken = words.filter((w) => {
+          const i = tn.data.indexOf(w);
+          range.setStart(tn, i);
+          range.setEnd(tn, i + w.length);
+          return range.getClientRects().length > 1 && new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size > 1 && !w.includes("-");
+        });
+        return { broken, over: e.scrollWidth > e.clientWidth };
+      });
+      expect(m).toEqual({ broken: [], over: false });
+    });
   });
 });
 

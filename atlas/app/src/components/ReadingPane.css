@@ -1,7 +1,12 @@
 .pane { border-left: 1px solid var(--rule); overflow-y: auto; padding: var(--s4); min-width: 0; }
-.crumb { font-size: var(--t-meta); color: var(--faint); margin: 0 0 var(--s1); overflow-wrap: anywhere; }
+/* the path: a list whose stops carry their own `›`, so a separator never wraps onto a line alone */
+.crumb { font-size: var(--t-meta); color: var(--faint); margin: 0 0 var(--s1); }
+.crumb ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: baseline; }
+.crumb li { overflow-wrap: anywhere; min-width: 0; }
+.crumb li:not(:last-child)::after { content: "›"; margin: 0 var(--s1); } /* trailing: a wrap never starts a line with it */
 .crumb a { color: var(--faint); }
-.pane h2 { font-size: var(--t-h3); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 var(--s3); }
+.tomap { display: none; }
+.pane h2 { overflow-wrap: break-word; font-size: var(--t-h3); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 var(--s3); }
 .figure { display: flex; align-items: baseline; gap: var(--s2); margin: 0 0 var(--s2); }
 .figure b { font: 500 var(--t-h2) / 1 var(--mono); letter-spacing: -0.02em; }
 .figure span { color: var(--pencil); font-size: 13px; }
@@ -19,15 +24,33 @@
 .readings { margin: 0; padding-left: 1.2em; font-size: 13px; }
 .back-link { all: unset; cursor: pointer; color: var(--ink); font-size: 12.5px; }
 .back-link:hover { text-decoration: underline; }
-@media (max-width: 700px) {
-  /* the path is a row of links a thumb has to hit: each is 44 px tall */
-  .crumb { display: flex; flex-wrap: wrap; align-items: center; }
-  .crumb > span { display: inline-flex; align-items: center; }
-  .crumb a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s1); }
-}
+.strip-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+.strip-row .scale { font-size: var(--t-meta); color: var(--faint); white-space: nowrap; }
 @media (max-width: 1100px) {
   .pane { border-left: 0; border-top: 1px solid var(--rule); grid-column: 1 / -1;
-    min-height: 100dvh; } /* room to bring the pane to the top of the screen, however short the card */
+    overflow: visible; } /* in the page's flow: a scroll box here would stop the card nav from sticking to the screen's foot */
+  .tomap { all: unset; box-sizing: border-box; display: flex; align-items: center; width: 100%; min-height: 44px; cursor: pointer;
+    color: var(--ink); font-size: 13px; }
+  .tomap:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+}
+@media (max-width: 700px) {
+  /* the path is one line a thumb can hit: the domain and the node keep their room, the stops between are cut with an ellipsis */
+  .crumb ol { flex-wrap: nowrap; align-items: center; }
+  .crumb li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; display: flex; align-items: center; }
+  .crumb li > a { display: block; min-height: 44px; line-height: 44px; padding: 0 var(--s1); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .crumb .crumb-first { flex: 0 0 auto; max-width: 36%; }
+  .crumb .crumb-mid { flex: 0 100 auto; min-width: 0; }
+  .crumb .crumb-last { flex: 0 1 auto; }
+  .crumb li:not(:last-child)::after { margin: 0; flex: none; }
+  /* every link and button in the pane is a 44 px target (card prose keeps its inline links) */
+  .kids a, .kids button.link { display: flex; align-items: center; min-height: 44px; }
+  .kids li { align-items: center; }
+  .kids li .strip { margin-bottom: var(--s2); }
+  .readings { list-style: none; padding-left: 0; }
+  .readings li { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--rule); }
+  .readings a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
+  .pane .sec a, .pane .back-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .pane .btn { height: 44px; }
 }
 .sec--back { margin-top: var(--s4); }
 .sec--back a { font-size: 12.5px; font-weight: 400; }

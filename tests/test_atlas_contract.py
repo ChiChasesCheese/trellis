@@ -103,6 +103,18 @@ def test_site_defaults_apply_without_a_site_block(published, tmp_path):
     site = load(tmp_path / "o" / "site.json")
     assert (site["title"], site["expand_depth"], site["sort"], site["show_next"]) == ("Trellis", 2, "studied", True)
     assert site["snapshot_date"] is None
+    assert "tagline" not in site                    # optional: left out until the owner writes one
+
+
+def test_site_tagline_is_optional_and_additive(published, tmp_path):
+    pub, _ = published
+    export(pub, [], tmp_path / "a", site={"tagline": "  一句话说明这是什么  "}, private=None)
+    site = load(tmp_path / "a" / "site.json")
+    assert site["tagline"] == "一句话说明这是什么"
+    jsonschema = pytest.importorskip("jsonschema")
+    jsonschema.Draft202012Validator(json.loads(schema_text("site"))).validate(site)
+    export(pub, [], tmp_path / "b", site={"tagline": "   "}, private=None)
+    assert "tagline" not in load(tmp_path / "b" / "site.json")
 
 
 # -- ready, sealed, bearing ----------------------------------------------------------------------
