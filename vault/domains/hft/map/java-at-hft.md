@@ -1,7 +1,7 @@
 %% trellis:begin %%
 # 为什么 HFT 公司招 Java 工程师
 
-Java 在 Headlands 这类交易公司里做什么、为什么选它、和 C++ 怎么分工、能做到多快，以及面试时可以讲的观点。
+Java 在高频交易公司里做什么、为什么选它、和 C++ 怎么分工、能做到多快，以及面试时可以讲的观点。
 
 ## Topics
 - [[domains/hft/map/java-at-hft.where-java|Java 在交易公司里用在哪里]]
