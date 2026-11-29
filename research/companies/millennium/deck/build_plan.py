@@ -153,6 +153,82 @@ LC_ASKED = ["add-bold-tag-in-string"]   # 2026-11-29, from the 合并区间 lear
 OTHER_SPRINTS = [ROOT / "sources/local/lc-project/plan.json"]   # cards those decks hold stay there
 SIBLINGS = 8   # same-pattern problems per leaf: 19 problems open about a hundred
 
+# Order (Chi, 2026-11-29: 「着重关注真实高频题，按照题目频次顺序重排 deck，后面放补全内容的领域」). Three groups:
+# Millennium originals by how often they were reported, then the problems reported practical questions map to, then
+# the common high-frequency points no report reaches (by all-company frequency). A sub-deck takes the rank of its best
+# target. Each report is (source, first-hand?, "YYYY-MM" or ""); a first-hand report counts 2, any other 1; ties go to
+# first-hand, then the newer report, then the order written here.
+REPORTS = {
+    "rotting-oranges": [("Chi's own LEaD R1", 1, "2026-10"), ("Blind: a simple graph question", 0, "")],
+    "trapping-rain-water": [("LC Discuss 7423863 R1", 1, "2025-12"), ("TechPrep", 0, "2026-01")],
+    "container-with-most-water": [("LC Discuss 7423863 R1", 1, "2025-12"), ("TechPrep", 0, "2026-01")],
+    "subarray-sums-divisible-by-k": [("LC Discuss 7423863 R2", 1, "2025-12"), ("TechPrep", 0, "2026-01")],
+    "valid-parentheses": [("tag lists", 0, ""), ("StealthCoder", 0, ""), ("PracHub warm-up", 0, "2026-02")],
+    "add-strings": [("1p3a 1090775 phone screen", 1, "")],
+    "group-anagrams": [("tag lists", 0, ""), ("PracHub anagram store", 0, "2026-02")],
+    "merge-intervals": [("TechPrep", 0, "2026-01"), ("tag lists", 0, "")],
+    "best-time-to-buy-and-sell-stock": [("tag lists 100", 0, ""), ("StealthCoder", 0, "")],
+    "lru-cache": [("tag lists", 0, ""), ("QuantVault", 0, "")],
+    "longest-substring-without-repeating-characters": [("QuantVault OA", 0, "2026-07")],
+    "minimum-window-substring": [("QuantVault OA", 0, "2026-07")],
+    "excel-sheet-column-title": [("QuantVault OA", 0, "2026-07")],
+    "excel-sheet-column-number": [("QuantVault OA", 0, "2026-07")],
+    "count-palindromic-subsequences": [("tag lists 100", 0, "")],
+    "collect-coins-in-a-tree": [("tag lists 87.5", 0, "")],
+    "remove-invalid-parentheses": [("tag lists 75", 0, "")],
+    "word-break": [("tag lists 75", 0, "")],
+    "path-sum-iii": [("tag lists 75", 0, "")],
+    "validate-binary-search-tree": [("tag lists 75", 0, "")],
+    "design-circular-queue": [("tag lists 75", 0, "")],
+    "powx-n": [("StealthCoder", 0, "")],
+    "find-the-smallest-divisor-given-a-threshold": [("StealthCoder", 0, "")],
+    "broken-calculator": [("StealthCoder", 0, "")],
+    "partition-array-into-two-arrays-to-minimize-sum-difference": [("StealthCoder", 0, "")],
+    "palindromic-substrings": [("StealthCoder", 0, "")],
+    "find-median-from-data-stream": [("QuantVault", 0, "")],
+    "maximal-square": [("QuantVault intern OA", 0, "")],
+    "subarray-sum-equals-k": [("follow-up of LC 974", 0, "")],
+}
+MAPPED = {   # the practical question each one stands for
+    "number-of-orders-in-the-backlog": [("PracHub order book", 0, "2026-11"), ("TechPrep LLD order book", 0, "2026-01")],
+    "design-hashmap": [("1p3a 660546 HashMap collisions", 1, "")],
+    "number-of-islands": [("Blind: a simple graph question", 0, "")],
+    "course-schedule": [("Blind: a simple graph question", 0, "")],
+    "top-k-frequent-elements": [("PracHub top K of a stream", 0, "")],
+    "add-two-numbers": [("follow-up of the 1p3a big-integer question", 0, "")],
+    "trapping-rain-water-ii": [("follow-up of LC 42", 0, "")],
+    "design-hit-counter": [("TechPrep rate limiter", 0, "")],
+    "max-chunks-to-make-sorted-ii": [("QuantVault Subsegment Sort", 0, "")],
+    "max-chunks-to-make-sorted": [("QuantVault Subsegment Sort", 0, "")],
+}
+GROUPS = {1: "1 Millennium 原题", 2: "2 实用题对应的力扣题", 3: "3 常规高频补全"}
+
+
+def regroup(lc: list[dict]) -> list[dict]:
+    """Relabel the leaf sub-decks into the three groups, each in its own order, numbered 01… inside its group."""
+    breadth = {s: p.get("breadth", 0) for s, p in
+               json.loads((ROOT / "sources/local/lc/analysis.json").read_text(encoding="utf-8"))["problems"].items()}
+
+    def rank(srcs: list, order: int) -> tuple:
+        return (sum(2 if fh else 1 for _, fh, _ in srcs), max(fh for _, fh, _ in srcs),
+                max(int(d.replace("-", "") or 0) for _, _, d in srcs), -order)
+    keyed = []
+    for p in lc:
+        targets = [i[4:] for i in p["ids"] if i.startswith("lct-") and not i.startswith("lct-learn")]
+        name = p["label"].split(" ", 1)[1]
+        for g, table in ((1, REPORTS), (2, MAPPED)):
+            hits = [rank(table[t], list(table).index(t)) for t in targets if t in table]
+            if hits:
+                keyed.append((g, max(hits), name, p["ids"]))
+                break
+        else:
+            keyed.append((3, (max((breadth.get(t, 0) for t in targets), default=0),), name, p["ids"]))
+    out, seen = [], {}
+    for g, key, name, ids in sorted(keyed, key=lambda x: (x[0], tuple(-v for v in x[1]))):
+        seen[g] = seen.get(g, 0) + 1
+        out.append({"label": f"{GROUPS[g]}::{seen[g]:02d} {name}", "ids": ids})
+    return out
+
 
 def lc_plan(targets: list[str]) -> list[dict]:
     """One sub-deck per pattern (tree leaf), in the order its first target is listed: the leaf's learning card, the
@@ -224,7 +300,7 @@ def main() -> int:
     gaps = more + [s for s in LC_GAPS if s not in more]
     lc = lc_plan(gaps + [s for s in LC_ASKED if s not in gaps])
     held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
-    lc = [{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc]
+    lc = regroup([{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc])
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
