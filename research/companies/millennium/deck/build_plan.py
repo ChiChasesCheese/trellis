@@ -114,7 +114,7 @@ LC_RECENT = ["design-circular-queue", "longest-substring-without-repeating-chara
 LC_MORE = [
     "add-strings", "multiply-strings",            # big integers as strings (1p3a C++ phone screen) and its follow-up
     "add-two-numbers",                            # the same carry on a linked list
-    "number-of-islands", "rotting-oranges",       # "a simple graph question, BFS/DFS" (Blind)
+    "number-of-islands", "rotting-oranges",       # "a simple graph question" (Blind); 994 = Chi's own R1, 2026-10-05
     "course-schedule", "clone-graph",
     "top-k-frequent-elements", "top-k-frequent-words",   # top K elements of a large stream (PracHub)
     "kth-largest-element-in-a-stream",

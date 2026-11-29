@@ -25,21 +25,28 @@ def max_sum_submatrix(matrix, k):
     m, n = len(matrix), len(matrix[0])
     ans = float('-inf')
     for top in range(m):
-        col = [0] * n                # 上下行之间按列相加
+        col = [0] * n  # top..bottom 的列和
         for bottom in range(top, m):
             for j in range(n):
                 col[j] += matrix[bottom][j]
-            pre, cur = [0], 0            # pre：有序前缀和
-            for x in col:
-                cur += x
-                i = bisect_left(pre, cur - k)  # >= cur-k
-                if i < len(pre):
-                    ans = max(ans, cur - pre[i])
-                insort(pre, cur)
+            ans = max(ans, best_le_k(col, k))
     return ans
+
+# 一维：和 <= k 的最大子数组和
+def best_le_k(arr, k):
+    best = float('-inf')
+    pre, cur = [0], 0  # pre：有序的前缀和
+    for x in arr:
+        cur += x
+        # 最小的 pre[i] >= cur - k，差最大
+        i = bisect_left(pre, cur - k)
+        if i < len(pre):
+            best = max(best, cur - pre[i])
+        insort(pre, cur)
+    return best
 ```
 
-**复杂度。** 时间 `O(m²·n·log n)`（`insort` 为 `O(n)` 时实际略高），空间 `O(n)`。
+**复杂度。** 时间：`insort` 往列表中间插是 `O(n)`，所以是 `O(m²·n²)`；`pre` 换成 `SortedList` 才是 `O(m²·n·log n)`。空间 `O(n)`。
 
 **易错点。**
 - 前缀和列表没放初始的 `0`：以第一列开头的子数组就漏了。
@@ -49,5 +56,6 @@ def max_sum_submatrix(matrix, k):
 **追问。**
 - 没有 `k` 的限制时？：就是二维最大子矩阵和，一维退化为 Kadane，`O(m²·n)`。
 - 为什么要有序结构？：要在「之前的前缀和」里找最接近 `cur - k` 的一个，是典型的有序集合查询。
+- 元素全是正数时？：列和也全正，前缀和严格递增，用不着有序结构和 `insort`。`best_le_k` 换成滑动窗口：右端加进来，和超过 `k` 就移左端，窗口非空就更新答案，总时间 `O(m²·n)`。
 
 **同模式。** LC 1074 元素和为目标值的子矩阵数量、LC 560 和为 K 的子数组、LC 53 最大子数组和、LC 85 最大矩形

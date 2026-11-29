@@ -2,7 +2,7 @@
 
 **日期：** 2026-09-21 · **输入：** `catalog/raw/{inbox,official_lead,github_repos,coding_first_round,process_and_rounds,interviewer,sources_index}.md`
 **排序：** `RANK.md` → `tools/pareto.py` → `PARETO.md`。**当前轮次 = 第一轮 45 min（Webex + HackerRank，一位 SWE）**，`--focus` 权重给"第一轮"。
-**口径：** `#refs` = 独立来源数（同一候选人跨站 1；聚合站互抄 1；同一帖里的 base + follow-up 1）。**LEaD 专属题目一手报道 = 0**，全部行来自 Millennium SWE / QD-Python 岗位，按"与 45 min 单人 HackerRank 实时编码的相关度"入表。
+**口径：** `#refs` = 独立来源数（同一候选人跨站 1；聚合站互抄 1；同一帖里的 base + follow-up 1）。**LEaD 专属题目一手报道 = 1**（2026-11-29 补：Chi 本人 R1 = LC 994，见文末），全部行来自 Millennium SWE / QD-Python 岗位，按"与 45 min 单人 HackerRank 实时编码的相关度"入表。
 
 ## 格式事实（细节与 URL 在 raw/）
 
@@ -72,3 +72,8 @@
 - **New practical questions (PracHub, 2026-11, medium; order book attribution medium-low):** order book matching engine (pc11), floating-point equality `0.9 - 0.8`, mutable hash keys in Java HashSet/ArrayList, unbounded session cache with a thread stop flag, client-service protocols at scale. OA content (QuantVault 2026-10, low-medium): PnL calculation (pc12), permutation divisible by 8 (pc13), spreadsheet-column notation (LC 168), sliding-window substring (LC 3, 76); technical rounds: Python async debugging, streaming quote buffer (pc14).
 - **Later rounds (general Millennium SWE, no LEaD first-hand):** onsite with 2 technical interviews and 1 short behavioural (Miami, offer July, Glassdoor snippet); 45-minute full-stack round with project Q&A and reading the output of three Java snippets (1p3a 2026-11-20, summary); PM / pod-fit final for pod roles (QuantVault, low-medium).
 - **Company (high unless marked):** 2025 +10.5%; 2026 YTD +5.7% at end of October, about $95bn; AI lab (June 2026); Anthropic digital risk analyst and broad Claude Code use (August 2026, both official pages read); digital twins (September 2026); co-CIO retires end of 2026; ~15% stake sold Nov 2025 at ~$14bn valuation.
+
+## 2026-11-29 亲历（`raw/inbox.md` §4）
+
+- **Chi 本人 LEaD R1（2026-10-05）= LC 994 Rotting Oranges**，网格多源 BFS，通过。pc12 "a simple graph question (BFS/DFS)" 由此坐实；后续轮次的编码题可能同样是 LC medium 图 / 网格题。Deck 7 的 `24 网格图 BFS` 放的就是 994 和同叶子 8 道高频题。
+

@@ -23,3 +23,8 @@
 2. 没有提到 OA、Caliper 或任何 take-home：LEaD 通道从简历筛直接进人面。
 3. 面试官是 SWE 而非 recruiter/HM：题目由他决定，"实用题为主 / LC medium 也可能"两手都要准备。
 4. 邮件没写时长上限以外的任何内容；**回复邮件时可以礼貌问一句 "Is there anything specific I should prepare for the live-coding portion (language, topics)?"**——这是允许的，且候选人报道里 recruiter 会答"backend-focused: Python, SQL, maybe system design"（Blind 2conkwxc 摘要）。
+
+## 4. R1 亲历（Chi 口述，2026-11-29）
+
+- 2026-10-05 LEaD R1（45 min，Webex + HackerRank）的编码题是 **LC 994 Rotting Oranges**（网格多源 BFS）。结果：通过，下一步是 2026-11-30 的 recruiter call。**[高]**
+- 这是 LEaD 本身的第一条一手题目报道，和 Blind "第一轮一道简单图题（LC medium）" 一致（`coding_first_round.md` §3）。
