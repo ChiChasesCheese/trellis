@@ -130,6 +130,25 @@ LC_MORE = [
     "maximum-size-subarray-sum-equals-k",         # longest subarray, follow-up of LC 974 / 560
     "max-consecutive-ones-iii",                   # Intelligent Substring: longest window with <= k bad (QuantVault OA)
 ]
+# Chi (2026-11-29): the common high-frequency points no Millennium report reaches must be in the deck too: the
+# textbook problems of each such point, appended last so the reported material comes first.
+LC_GAPS = [
+    "network-delay-time", "evaluate-division",                      # shortest path, weighted union-find
+    "house-robber", "longest-increasing-subsequence", "longest-common-subsequence", "edit-distance",
+    "coin-change", "unique-paths", "best-time-to-buy-and-sell-stock-ii",   # DP: intro, LIS/LCS, knapsack, grid, state machine
+    "kth-largest-element-in-an-array",                              # quickselect / heap
+    "find-first-and-last-position-of-element-in-sorted-array", "search-in-rotated-sorted-array",
+    "search-a-2d-matrix",                                           # binary search
+    "reverse-linked-list", "reverse-nodes-in-k-group",              # linked list
+    "binary-tree-level-order-traversal", "lowest-common-ancestor-of-a-binary-tree",
+    "binary-tree-maximum-path-sum",                                 # binary tree
+    "permutations", "subsets", "combination-sum", "word-search", "generate-parentheses",   # backtracking
+    "daily-temperatures", "largest-rectangle-in-histogram",         # monotonic stack
+    "implement-trie-prefix-tree", "word-search-ii",                 # trie
+    "meeting-rooms-ii",                                             # difference array / sweep
+    "single-number",                                                # bits
+]
+OTHER_SPRINTS = [ROOT / "sources/local/lc-project/plan.json"]   # cards those decks hold stay there
 SIBLINGS = 8   # same-pattern problems per leaf: 19 problems open about a hundred
 
 
@@ -199,7 +218,10 @@ def main() -> int:
     ]
     tagged = [i[4:] for i in anki_ids('"tag:公司::Millennium"', 99) if i[4:] not in LC_SEEN]
     first = LC_SEEN + tagged + [s for s in LC_RECENT if s not in LC_SEEN + tagged]
-    lc = lc_plan(first + [s for s in LC_MORE if s not in first])
+    more = first + [s for s in LC_MORE if s not in first]
+    lc = lc_plan(more + [s for s in LC_GAPS if s not in more])
+    held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
+    lc = [{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
