@@ -1,7 +1,8 @@
 """Snapshot: where every published node stands on one date (ADR 0014).
 
-The only thing that leaves the machine of what Anki knows. It holds per-node aggregates and per-day review counts,
-never a card id with a time, never a timestamp finer than a day. The Traces it is computed from stay local.
+The only thing that leaves the machine of what Anki knows. It holds per-node aggregates, per-day review counts and,
+per node, the ids of its own cards studied by that day (`seen`, ADR 0017), never a time finer than a day, never a
+review's interval, ease or answer. The Traces it is computed from stay local.
 
 Reach counts a card as studied when its own Anki card has been reviewed, or when a derived note built on it has:
 a test question's back is the card itself (CONTEXT.md, "Reach"). A derived note (a test question, a quick card, a
@@ -206,8 +207,11 @@ def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str
     studied: dict[str, int] = {}
     judged: dict[str, int] = {}
     due_n: dict[str, int] = {}
+    seen: dict[str, list[str]] = {}          # a node's own cards studied at least once (ADR 0017)
     for card in pub.cards:
         reached = card.id in traces and traces[card.id].reps > 0
+        if reached:
+            seen.setdefault(card.node, []).append(card.id)
         has_verdict = verdict(traces.get(card.id)) in (TAKEN, SLIPPED)
         for n in sk.by_id[card.node].path():
             cards[n.id] = cards.get(n.id, 0) + 1
@@ -230,6 +234,8 @@ def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str
             entry["judged"] = judged[node.id]
         if due_n.get(node.id):
             entry["due"] = due_n[node.id]
+        if seen.get(node.id):
+            entry["seen"] = sorted(seen[node.id])
         s = leaf.get(node.id)
         hold = s.hold if s is not None else a.node_hold.get(node.id)
         if hold is not None:
@@ -259,7 +265,7 @@ def build_snapshot(published: dict[str, PublishedDomain], call: Callable, date: 
         domains[domain] = domain_standing(pub, card_traces(pub.cards, own, tests), due_card_ids(pub.cards, due))
     # reviews per day of the published cards only: what is studied outside the Atlas does not show on it
     behind = anki_cards_of([c for pub in published.values() for c in pub.cards], ids)
-    return {"schema": SCHEMA, "date": date or _date.today().isoformat(),
+    return {"schema": SCHEMA, "date": date or _date.today().isoformat(), "per_card": True,
             "domains": domains, "daily": reviews_by_day(call, url, behind)}
 
 
@@ -267,7 +273,10 @@ def dumps(snapshot: dict) -> str:
     """JSON with one line per node, so a day's diff in git reads node by node."""
     def j(x) -> str:
         return json.dumps(x, ensure_ascii=False, separators=(",", ":"))
-    lines = ["{", f'"schema":{j(snapshot["schema"])},', f'"date":{j(snapshot["date"])},', '"domains":{']
+    lines = ["{", f'"schema":{j(snapshot["schema"])},', f'"date":{j(snapshot["date"])},']
+    if snapshot.get("per_card"):          # nodes carry `seen` (ADR 0017); older Snapshots do not say which cards
+        lines.append('"per_card":true,')
+    lines.append('"domains":{')
     blocks = []
     for domain, block in snapshot["domains"].items():
         head = {k: v for k, v in block.items() if k != "nodes"}

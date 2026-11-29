@@ -27,7 +27,8 @@ REACH_DEFINITION = ("学过（Reach）：一个节点下被学过至少一次的
 SUMMARY = ("Trellis is a skeleton-constrained knowledge base: one mind map per subject, and every study card hangs "
            "off a node of that map. Reach is the share of a node's cards that have been studied at least once "
            "(a card counts once it, or the test question built on it, has been reviewed); Hold measures whether "
-           "what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node.")
+           "what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node, "
+           "with the cards studied so far.")
 SCHEMA_KINDS = ("index", "domain", "card", "card-where", "card-find", "snapshot", "history", "daily", "site")
 
 DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the snapshot date
@@ -217,6 +218,7 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
     files = Files()
     latest = snapshots[-1] if snapshots else None
     snap_date = latest["date"] if latest else None
+    per_card = bool((latest or {}).get("per_card"))   # a Snapshot that names its studied cards (ADR 0017)
     when = generated_at or snap_date or ""
 
     index_rows = []
@@ -228,6 +230,9 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
         snap = (latest or {}).get("domains", {}).get(domain)
         snap_nodes = (snap or {}).get("nodes", {})
         subtree: dict[str, int] = {}
+        own: dict[str, set[str]] = {}
+        for card in pub.cards:
+            own.setdefault(card.node, set()).add(card.id)
         for card in pub.cards:
             for n in sk.by_id[card.node].path():
                 subtree[n.id] = subtree.get(n.id, 0) + 1
@@ -269,6 +274,9 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
                     on.add("sealed")
                 flags = [f for f in FLAG_ORDER if f in on] + sorted(on - set(FLAG_ORDER))
             lvl = level(studied, cards)
+            # the node's own cards studied by the Snapshot's date; null when the Snapshot does not say (ADR 0017)
+            seen = (sorted(i for i in entry.get("seen", []) if i in own.get(node.id, ()))
+                    if snap is not None and per_card else None)
             nodes.append({
                 "id": node.id, "parent": node.parent.id if node.parent else None, "title": node.title,
                 "summary": node.summary, "core": node.core,
@@ -276,7 +284,7 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
                 "depth": len(node.path()) - 1, "order": order, "leaf": node.is_leaf,
                 "cards": cards, "studied": studied, "reach": reach, "level": lvl, "hold": hold,
                 "judged": judged, "due": due, "bearing": bear.get(node.id, 0), "ready": ready,
-                "sealed_by": sealed, "flags": flags, "readings": readings.get(node.id, []),
+                "sealed_by": sealed, "flags": flags, "readings": readings.get(node.id, []), "seen": seen,
             })
         for n in nodes:
             if n["ready"] and ("sealed" in n["flags"] or n["sealed_by"]):
