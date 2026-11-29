@@ -5,6 +5,8 @@ export interface TNode extends NodeDoc {
   kids: TNode[];
   /** 0 for a top-level branch */
   level: number;
+  /** `seen` as a set; null when the Snapshot does not say which cards are studied */
+  seenIds: Set<string> | null;
 }
 
 export interface Tree {
@@ -14,7 +16,7 @@ export interface Tree {
 
 export function buildTree(nodes: NodeDoc[]): Tree {
   const byId = new Map<string, TNode>();
-  for (const n of nodes) byId.set(n.id, { ...n, kids: [], level: 0 });
+  for (const n of nodes) byId.set(n.id, { ...n, kids: [], level: 0, seenIds: Array.isArray(n.seen) ? new Set(n.seen) : null });
   const roots: TNode[] = [];
   for (const n of nodes) {
     const t = byId.get(n.id)!;
@@ -25,6 +27,9 @@ export function buildTree(nodes: NodeDoc[]): Tree {
   mark(roots, 0);
   return { roots, byId };
 }
+
+/** Whether a card on `n` has been studied; null when the Snapshot does not say (no Snapshot, or an older one). */
+export const cardSeen = (n: TNode | null | undefined, cardId: string): boolean | null => (n?.seenIds ? n.seenIds.has(cardId) : null);
 
 /** Ancestors, nearest parent first, by following `parent` (ids need not share a prefix). */
 export function ancestors(tree: Tree, id: string): TNode[] {

@@ -225,6 +225,16 @@
       "items": {
        "type": "string"
       }
+     },
+     "seen": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "description": "optional: ids of the node's own cards studied at least once by the Snapshot's date; null (or absent) when the Snapshot does not say (ADR 0017)"
      }
     }
    }

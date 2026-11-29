@@ -4,3 +4,5 @@
 .strip i.on { box-shadow: none; background: var(--fill, var(--leaf-4)); }
 .strip--big i { width: 7px; height: 13px; }
 .strip--bare { width: 42px; height: 9px; border: 1px dashed var(--tick-empty); border-radius: 2px; }
+/* one card's tick (ADR 0017): it leads the card's label wherever a card is listed */
+.strip--card { margin-right: 6px; vertical-align: -1px; }

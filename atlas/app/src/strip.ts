@@ -45,4 +45,11 @@ export function stripHtml(studied: number | null | undefined, cards: number, max
   return `<span class="strip" style="--fill:var(--leaf-${lvl})" title="${esc(stripLabel(studied, cards, max, tr))}">${items}</span>`;
 }
 
+/** One card's tick (ADR 0017): filled when studied, empty when not, nothing when the Snapshot does not say. */
+export function tickHtml(seen: boolean | null, tr: Strings = getStrings("zh")): string {
+  if (seen == null) return "";
+  const label = esc(seen ? tr.cardSeen : tr.cardUnseen);
+  return `<span class="strip strip--card" style="--fill:var(--leaf-5)" title="${label}"><i${seen ? ' class="on"' : ""}></i></span>`;
+}
+
 export const pct = (x: number | null | undefined): string => (x == null ? "–" : Math.round(100 * x) + "%");

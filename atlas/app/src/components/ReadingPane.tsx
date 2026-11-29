@@ -107,7 +107,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
   ) : own.length ? (
     <>
       <p class="sec">{t.secCards}</p>
-      <CardStack key={node.id} cards={own} external={external} domainId={domain.id} />
+      <CardStack key={node.id} cards={own} external={external} domainId={domain.id} node={node} />
     </>
   ) : cards.state !== "ok" ? (
     <>

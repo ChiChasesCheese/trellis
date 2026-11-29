@@ -46,6 +46,8 @@ export interface NodeDoc {
   hold: number | null;
   flags: string[];
   readings: Reading[];
+  /** the node's own cards studied by the Snapshot's date; null or absent when the Snapshot does not say (ADR 0017) */
+  seen?: string[] | null;
   judged?: number | null;
   due?: number | null;
   bearing?: number | null;

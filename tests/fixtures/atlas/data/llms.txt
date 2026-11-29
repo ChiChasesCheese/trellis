@@ -1,6 +1,6 @@
 # Trellis Atlas
 
-> Trellis is a skeleton-constrained knowledge base: one mind map per subject, and every study card hangs off a node of that map. Reach is the share of a node's cards that have been studied at least once (a card counts once it, or the test question built on it, has been reviewed); Hold measures whether what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node.
+> Trellis is a skeleton-constrained knowledge base: one mind map per subject, and every study card hangs off a node of that map. Reach is the share of a node's cards that have been studied at least once (a card counts once it, or the test question built on it, has been reviewed); Hold measures whether what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node, with the cards studied so far.
 
 ## Data
 

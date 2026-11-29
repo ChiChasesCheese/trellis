@@ -259,8 +259,8 @@ _Avoid_: mastery, progress, completion, coverage (that is Card coverage)
 
 **Snapshot**:
 Where every published node stands on one date: its Reach, its Hold, and whether it is a Weakness, uncovered
-or sealed, together with how many cards were studied that day. Aggregated per node and dated to the day,
-it is what leaves the machine; the Traces it is computed from stay local.
+or sealed, together with how many cards were studied that day and which of its own cards have been studied (ADR 0017).
+Dated to the day and never finer, it is what leaves the machine; the Traces it is computed from stay local.
 _Avoid_: export, dump, stats, report
 
 **Card ledger**:

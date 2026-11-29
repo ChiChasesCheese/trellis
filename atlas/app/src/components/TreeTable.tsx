@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "preact/hooks";
 import type { CardLevel, Tree } from "../tree";
-import { hasCardRows, visibleRows } from "../tree";
+import { cardSeen, hasCardRows, visibleRows } from "../tree";
 import { cardLabel, rowLabel, sharedLead } from "../cards";
 import { pct } from "../strip";
 import { useT } from "../strings";
-import { Strip } from "./Strip";
+import { CardTick, SeenSr, Strip } from "./Strip";
 import "./TreeTable.css";
 
 interface Props {
@@ -80,7 +80,9 @@ export function TreeTable({ tree, open, selected, selectedCard, cl, onSelect, on
             >
               <span role="gridcell" class="tt-name" style={`padding-left:${row.level * 14 + 28}px`}>
                 <button class="tt-pick" onClick={() => onSelectCard(c.id)} title={cardLabel(c)}>
+                  <CardTick seen={cardSeen(row.n, c.id)} quiet />
                   {rowLabel(cardLabel(c), leadOf(c.node))}
+                  <SeenSr seen={cardSeen(row.n, c.id)} />
                 </button>
               </span>
               <span role="gridcell" class="tt-strip" />

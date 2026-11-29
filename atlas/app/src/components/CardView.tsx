@@ -1,5 +1,5 @@
 import type { CardLine } from "../contract";
-import type { Tree, TNode } from "../tree";
+import { cardSeen, type Tree, type TNode } from "../tree";
 import { fill, useT } from "../strings";
 import { Card } from "./CardStack";
 import { BackToMap, Crumb } from "./Crumb";
@@ -32,7 +32,7 @@ export function CardView({ domainId, domainTitle, tree, node, card, siblings, ex
     <aside class="pane pane--card" aria-live="polite">
       <BackToMap onClick={toMap} label={t.backToMap} />
       <Crumb domainId={domainId} domainTitle={domainTitle} tree={tree} node={node} go={go} />
-      <Card key={card.id} card={card} external={external} whole />
+      <Card key={card.id} card={card} external={external} whole seen={cardSeen(node, card.id)} />
       <div class="cardnav">
         <button class="btn" disabled={!prev} onClick={() => prev && goCard(prev.id)}>
           ← {t.prevCard}

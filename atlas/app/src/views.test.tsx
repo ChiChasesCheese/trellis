@@ -491,7 +491,7 @@ describe("cards in the tree", () => {
     await screen.findByRole("treegrid");
     expect(f.calls.some((c) => c.includes("cards"))).toBe(false);
     await openLeaf();
-    for (const n of [1, 2, 3, 4]) expect(await screen.findByRole("button", { name: `第一课问题 ${n}` })).toBeTruthy();
+    for (const n of [1, 2, 3, 4]) expect(await screen.findByRole("button", { name: `第一课问题 ${n}，学过` })).toBeTruthy();
     // rows come from the find index; no branch file is read for them
     expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/find.json"]);
   });
@@ -502,7 +502,7 @@ describe("cards in the tree", () => {
     render(<App loader={createLoader(SOURCE, { fetchImpl: f, delayMs: 1 })} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    fireEvent.click(await screen.findByRole("button", { name: "第一课问题 1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "第一课问题 1，学过" }));
     await screen.findByText("1 / 4");
     expect(document.querySelector(".pane--card .ix-q")!.textContent).toContain("第一课问题 1");
     expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/find.json", "d/alpha/cards/where.json", "d/alpha/cards/basics.jsonl"]);
@@ -518,7 +518,7 @@ describe("cards in the tree", () => {
     await screen.findByRole("treegrid");
     await openLeaf();
     fireEvent.click(await screen.findByRole("button", { name: /第一课$/ }));
-    await screen.findByRole("button", { name: "第一课问题 1" });
+    await screen.findByRole("button", { name: "第一课问题 1，学过" });
     expect(document.querySelector(".pane .ix")).toBeNull();
     await waitFor(() => expect(document.querySelector(".pane p.loading"), document.querySelector(".pane")?.outerHTML).toBeTruthy());
     release();
@@ -531,7 +531,7 @@ describe("cards in the tree", () => {
     render(<App loader={createLoader(SOURCE, { fetchImpl: f, delayMs: 1 })} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    await screen.findByRole("button", { name: "第一课问题 1" });
+    await screen.findByRole("button", { name: "第一课问题 1，学过" });
     expect(f.calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/basics.jsonl"]);
   });
 
@@ -540,11 +540,11 @@ describe("cards in the tree", () => {
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
     await openLeaf(); // opens 基础 by hand, then 第一课
-    await screen.findByRole("button", { name: "第一课问题 1" });
+    await screen.findByRole("button", { name: "第一课问题 1，学过" });
     fireEvent.click(screen.getByRole("button", { name: /第二课/ }));
     await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/basics.two"));
     // 基础 is now also an ancestor of the selection: a flip of the default would have closed it
-    expect(screen.getByRole("button", { name: "第一课问题 1" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "第一课问题 1，学过" })).toBeTruthy();
     // and the branch holding the selection can still be closed by hand
     const top = screen.getByRole("button", { name: /^基础/ }).closest('[role="row"]') as HTMLElement;
     fireEvent.click(within(top).getByRole("button", { name: "收起" }));
@@ -572,7 +572,7 @@ describe("cards in the tree", () => {
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    fireEvent.click(await screen.findByRole("button", { name: "第一课问题 1" }));
+    fireEvent.click(await screen.findByRole("button", { name: "第一课问题 1，学过" }));
     expect(location.hash).toBe("#/d/alpha/c/alpha-one-1");
     await screen.findByText("1 / 4");
     const pane = document.querySelector(".pane--card") as HTMLElement;
@@ -608,11 +608,11 @@ describe("cards in the tree", () => {
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    await screen.findByRole("button", { name: "第一课问题 1" });
+    await screen.findByRole("button", { name: "第一课问题 1，学过" });
     fireEvent.click(screen.getByRole("button", { name: "卡片" }));
-    expect(screen.queryByRole("button", { name: "第一课问题 1" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "第一课问题 1，学过" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "卡片" }));
-    expect(await screen.findByRole("button", { name: "第一课问题 1" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "第一课问题 1，学过" })).toBeTruthy();
   });
 
   it("search lists card titles from the find index, and says when nothing matches", async () => {
@@ -636,7 +636,7 @@ describe("cards in the tree", () => {
     render(<App loader={createLoader(SOURCE, { fetchImpl: spy, delayMs: 1 })} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    await screen.findByRole("button", { name: "第一课问题 1" });
+    await screen.findByRole("button", { name: "第一课问题 1，学过" });
     expect(calls.filter((c) => c.includes("cards"))).toEqual(["d/alpha/cards/find.json"]);
   });
 

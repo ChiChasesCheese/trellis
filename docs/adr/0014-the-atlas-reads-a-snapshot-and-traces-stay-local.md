@@ -6,7 +6,7 @@ It is built in three layers that only talk through files: the engine (`trellis e
 (JSON, Markdown, JSON Schema), and the views (an Astro site) read only that contract, never the vault or a
 skeleton. Agents read the same contract, so what a person sees and what an agent parses cannot drift apart.
 
-What it shows of the learning is a **Snapshot**, never a Trace. A Snapshot is per node and dated to the day:
+What it shows of the learning is a **Snapshot**, never a Trace (ADR 0017 adds which cards are studied). A Snapshot is per node and dated to the day:
 Reach, Hold, the Weakness, uncovered and sealed flags, and how many cards were studied that day. Traces carry
 per-card millisecond review times, which tell anyone when Chi studies and sleeps; they leave git and stay on the
 machine that pulls them, and the committed Snapshot history becomes the dated record of a subject being learned

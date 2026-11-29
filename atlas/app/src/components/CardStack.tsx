@@ -4,6 +4,8 @@ import { useThemeName } from "../context";
 import { renderDiagrams } from "../diagrams";
 import { renderCard } from "../sanitize";
 import { fill, useT } from "../strings";
+import { cardSeen, type TNode } from "../tree";
+import { CardTick } from "./Strip";
 import "./CardStack.css";
 
 const PAGE = 12;
@@ -11,7 +13,7 @@ const PAGE = 12;
 export const cardHref = (domain: string, card: string) => `#/d/${encodeURIComponent(domain)}/c/${encodeURIComponent(card)}`;
 
 /** One card: the front, and the back on request. `whole` is the single-card page (bigger type, no link to itself). */
-export function Card({ card, external, whole = false, href }: { card: CardLine; external: boolean; whole?: boolean; href?: string }) {
+export function Card({ card, external, whole = false, href, seen = null }: { card: CardLine; external: boolean; whole?: boolean; href?: string; seen?: boolean | null }) {
   const t = useT();
   const [back, setBack] = useState(false);
   const q = useMemo(() => renderCard(card.q, { external }), [card.q, external]);
@@ -35,6 +37,12 @@ export function Card({ card, external, whole = false, href }: { card: CardLine; 
         <button class="ix-flip" aria-expanded={back} aria-controls={id} onClick={() => setBack(!back)}>
           {back ? t.unflip : t.flip}
         </button>
+        {seen != null && (
+          <span class={`ix-seen${seen ? " ix-seen--on" : ""}`}>
+            <CardTick seen={seen} quiet />
+            {seen ? t.cardSeen : t.cardUnseen}
+          </span>
+        )}
         {href && (
           <a class="ix-open" href={href}>
             {t.openCard}
@@ -45,14 +53,14 @@ export function Card({ card, external, whole = false, href }: { card: CardLine; 
   );
 }
 
-export function CardStack({ cards, external, domainId }: { cards: CardLine[]; external: boolean; domainId: string }) {
+export function CardStack({ cards, external, domainId, node = null }: { cards: CardLine[]; external: boolean; domainId: string; node?: TNode | null }) {
   const t = useT();
   const [shown, setShown] = useState(PAGE);
   if (!cards.length) return <p class="empty">{t.nodeNoCards}</p>;
   return (
     <div>
       {cards.slice(0, shown).map((c) => (
-        <Card key={c.id} card={c} external={external} href={cardHref(domainId, c.id)} />
+        <Card key={c.id} card={c} external={external} href={cardHref(domainId, c.id)} seen={cardSeen(node, c.id)} />
       ))}
       {cards.length > shown && (
         <button class="btn" onClick={() => setShown(shown + PAGE)}>

@@ -3,7 +3,8 @@ import { cardLabel } from "../cards";
 import { hrefFor } from "../router";
 import { splitMatch, type Hit, type ResultList } from "../results";
 import { fill, rich, useT } from "../strings";
-import { Strip } from "./Strip";
+import { cardSeen } from "../tree";
+import { CardTick, SeenSr, Strip } from "./Strip";
 import "./Results.css";
 
 interface Props {
@@ -94,7 +95,9 @@ export function Results({ domainId, query, list, waiting, onNode, onCard, onClea
               >
                 <span class="res-main">
                   <span class="res-title">
+                    {h.kind === "card" && <CardTick seen={cardSeen(h.n, h.card.id)} quiet />}
                     <Marked text={h.kind === "node" ? h.n.title : cardLabel(h.card)} query={query} />
+                    {h.kind === "card" && <SeenSr seen={cardSeen(h.n, h.card.id)} />}
                   </span>
                   {h.kind === "node" && (
                     <span class="res-tail">

@@ -259,7 +259,7 @@ def test_reach_counts_a_test_question_by_the_sha1_rule(repo):
     assert set(TEST_SETS) == {"lld", "ai"}
 
 
-def test_snapshot_holds_only_aggregates_and_days(repo):
+def test_snapshot_holds_aggregates_days_and_the_studied_published_cards_only(repo):
     _, published, _ = published_of(repo)
     # an Anki card that is not published (a-premium-secret, a deck outside the Atlas) adds nothing to the days
     anki = AnkiStub(own={"a-one-1": 3, "a-premium-secret": 9},
@@ -267,12 +267,41 @@ def test_snapshot_holds_only_aggregates_and_days(repo):
     snap = build_snapshot({"alpha": published["alpha"]}, anki, date="2026-11-28")
     text = dumps(snap)
     assert json.loads(text) == snap
-    assert "a-one-1" not in text and "a-two-1" not in text                       # no card ids at all
+    # a card id appears only in `seen`, only for a published card that was studied (ADR 0017)
+    assert text.count("a-one-1") == 1 and '"seen":["a-one-1"]' in text
+    assert "a-two-1" not in text and "a-premium-secret" not in text
     assert re.findall(r"\d{4}-\d{2}-\d{2}[T ]\d", text) == []                    # nothing finer than a day
     assert not re.search(r"\b1[5-9]\d{8}\b", text)                               # no epoch seconds
     assert snap["daily"] == {"2026-11-27": 29}
     # zero and empty keys are omitted
     assert all(e for e in snap["domains"]["alpha"]["nodes"].values())
+
+
+def test_seen_lists_a_nodes_own_studied_cards_counting_test_questions(repo):
+    _, published, _ = published_of(repo)
+    qid = question_id("tlld", "a-two-1")
+    anki = AnkiStub(own={"a-one-2": 2, "a-one-1": 1}, tests=[("tlld", qid, 2)])
+    snap = build_snapshot({"alpha": published["alpha"]}, anki, date="2026-11-28")
+    nodes = snap["domains"]["alpha"]["nodes"]
+    assert snap["per_card"] is True and dumps(snap).splitlines()[3] == '"per_card":true,'
+    assert nodes["basics.one"]["seen"] == ["a-one-1", "a-one-2"]          # sorted, the node's own cards
+    assert nodes["basics.two"]["seen"] == ["a-two-1"]                     # studied through its test question
+    assert "seen" not in nodes["basics"]                                  # a parent lists none of its children's
+    assert "seen" not in nodes["gear.button"]                             # none studied: omitted
+
+
+def test_export_names_studied_cards_per_node_only_when_the_snapshot_does(repo, tmp_path):
+    _, published, _ = published_of(repo)
+    snap = build_snapshot(published, AnkiStub(own={"a-one-1": 3}), date="2026-11-28")
+    snap["domains"]["alpha"]["nodes"]["basics.one"]["seen"].append("a-gone-1")   # a card no longer published
+    write_snapshot(repo, snap)
+    export(published, load_snapshots(repo), tmp_path / "o")
+    by_id = {n["id"]: n for n in json.loads((tmp_path / "o/d/alpha.json").read_text())["nodes"]}
+    assert by_id["basics.one"]["seen"] == ["a-one-1"] and by_id["basics.two"]["seen"] == []
+    old = {k: v for k, v in snap.items() if k != "per_card"}                # a Snapshot from before ADR 0017
+    write_snapshot(repo, old)
+    export(published, load_snapshots(repo), tmp_path / "p")
+    assert all(n["seen"] is None for n in json.loads((tmp_path / "p/d/alpha.json").read_text())["nodes"])
 
 
 def test_uncovered_leaf_is_flagged_and_snapshot_is_written(repo):

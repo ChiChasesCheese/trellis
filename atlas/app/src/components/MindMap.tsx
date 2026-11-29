@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLevel, Tree, TNode } from "../tree";
-import { hasCardRows } from "../tree";
+import { cardSeen, hasCardRows } from "../tree";
 import { cardLabel, rowLabel, sharedLead } from "../cards";
-import { reachLevel, stripHtml } from "../strip";
+import { reachLevel, stripHtml, tickHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
 import { drawDuration, fitWhole, frameFor, locate, needsFrame, type MData } from "../framing";
@@ -84,7 +84,7 @@ export function toMapData(p: DataProps, t: Strings, o: LabelOpts = {}): MNode {
     if (own?.length) {
       const lead = sharedLead(own.map(cardLabel));
       return own.map((c) => ({
-        content: `<span class="nc${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}" title="${esc(say(cardLabel(c)))}">${esc(say(rowLabel(cardLabel(c), lead)))}</span>`,
+        content: `<span class="nc${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}" title="${esc(say(cardLabel(c)))}">${tickHtml(cardSeen(n, c.id), t)}${esc(say(rowLabel(cardLabel(c), lead)))}</span>`,
         payload: { lvl: -2, fold: 0, cid: c.id },
         children: [],
       }));

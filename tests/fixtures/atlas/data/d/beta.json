@@ -26,7 +26,8 @@
    "ready": null,
    "sealed_by": null,
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": null
   },
   {
    "id": "part.a",
@@ -50,7 +51,8 @@
    "ready": null,
    "sealed_by": null,
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": null
   },
   {
    "id": "part.b",
@@ -74,7 +76,8 @@
    "ready": null,
    "sealed_by": null,
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": null
   },
   {
    "id": "part.c",
@@ -98,7 +101,8 @@
    "ready": null,
    "sealed_by": null,
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": null
   }
  ],
  "leaves": 3,

@@ -14,6 +14,8 @@
 .ix ul, .ix ol { padding-left: 1.3em; margin: 0 0 var(--s2); }
 .ix-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
 .ix-open { font-size: 12.5px; color: var(--faint); }
+.ix-seen { font-size: 12.5px; color: var(--faint); margin-right: auto; display: inline-flex; align-items: center; }
+.ix-seen--on { color: var(--pencil); }
 .ix-open:hover { color: var(--ink); }
 .ix-flip { border: 0; background: transparent; color: var(--ink); font-size: 12.5px; cursor: pointer; padding: var(--s1) 0; min-height: 44px; }
 .ix-flip:hover { text-decoration: underline; }

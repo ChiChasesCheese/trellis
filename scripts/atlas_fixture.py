@@ -152,7 +152,8 @@ def build(out: Path) -> None:
         snap_domains[name] = domain_standing(published[name], traces, due)
     last = date.fromisoformat(TODAY)
     daily = {(last - timedelta(days=n)).isoformat(): (n * 7) % 31 + 1 for n in range(200)}     # 200 days: export keeps 182
-    snap = {"schema": "trellis.snapshot/1", "date": TODAY, "domains": snap_domains, "daily": dict(sorted(daily.items()))}
+    snap = {"schema": "trellis.snapshot/1", "date": TODAY, "per_card": True, "domains": snap_domains,
+            "daily": dict(sorted(daily.items()))}
     (src / "snapshots").mkdir()
     (src / "snapshots" / f"{TODAY}.json").write_text(dumps(snap), encoding="utf-8")
     export(published, load_snapshots(src), data, generated_at=GENERATED_AT, site=config.site, private=None)

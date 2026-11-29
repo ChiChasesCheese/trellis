@@ -26,7 +26,8 @@
    "ready": false,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "basics.one",
@@ -53,7 +54,13 @@
    "ready": false,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": [
+    "alpha-one-1",
+    "alpha-one-2",
+    "alpha-one-3",
+    "alpha-one-4"
+   ]
   },
   {
    "id": "basics.two",
@@ -79,7 +86,8 @@
    "ready": true,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "basics.three",
@@ -105,7 +113,10 @@
    "ready": false,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": [
+    "alpha-three-1"
+   ]
   },
   {
    "id": "hard",
@@ -129,7 +140,8 @@
    "ready": false,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "hard.weak",
@@ -157,7 +169,12 @@
    "flags": [
     "weak"
    ],
-   "readings": []
+   "readings": [],
+   "seen": [
+    "alpha-weak-1",
+    "alpha-weak-2",
+    "alpha-weak-3"
+   ]
   },
   {
    "id": "hard.sealed",
@@ -187,7 +204,8 @@
    "flags": [
     "sealed"
    ],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "hard.svg",
@@ -211,7 +229,8 @@
    "ready": true,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "gap",
@@ -235,7 +254,8 @@
    "ready": false,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "gap.empty",
@@ -261,7 +281,8 @@
    "flags": [
     "uncovered"
    ],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "media",
@@ -285,7 +306,8 @@
    "ready": false,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "media.mermaid",
@@ -309,7 +331,8 @@
    "ready": true,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   },
   {
    "id": "media.hostile",
@@ -333,7 +356,8 @@
    "ready": true,
    "sealed_by": [],
    "flags": [],
-   "readings": []
+   "readings": [],
+   "seen": []
   }
  ],
  "leaves": 9,

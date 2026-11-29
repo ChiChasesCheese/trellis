@@ -43,10 +43,14 @@ Their numbers (21 days, 3 cards, 0.55, 0.45) are formatted from the constants in
 
 ## Snapshot (per node, additive)
 `judged`: cards with a verdict (taken or slipped); `due`: cards due today or overdue. Both aggregates, omitted when 0.
+`seen` (2026-11-28, ADR 0017): the ids of the node's own cards studied at least once by the Snapshot's date, sorted,
+omitted when none; the file says `"per_card": true` when its nodes carry it (older Snapshots do not).
 
 ## d/<domain>.json nodes (additive)
 `judged`, `due`, `bearing` (nodes reaching it through `requires` on the published skeleton), `ready` (bool),
-`sealed_by` (ids of unheld prerequisites), `required_by` (ids that list it in `requires`).
+`sealed_by` (ids of unheld prerequisites), `required_by` (ids that list it in `requires`), `seen` (optional: the
+node's own published cards studied by the Snapshot's date; `null` or absent when the Snapshot does not say, so a
+reader shows no per-card state rather than "not studied").
 **ready** = leaf, `cards > 0`, `studied == 0`, not sealed, and every `requires` target has `hold >= seals_at`
 (a prerequisite with no hold does not hold). **sealed** is decided in the export alone, from the exported `hold` of each
 prerequisite and `seals_at`: `sealed_by` lists the prerequisites with a hold below the bar (none without a hold), and a
