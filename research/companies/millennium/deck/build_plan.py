@@ -148,6 +148,8 @@ LC_GAPS = [
     "meeting-rooms-ii",                                             # difference array / sweep
     "single-number",                                                # bits
 ]
+# Problems Chi met on a card's back and asked to study on their own card (they join their leaf's sub-deck).
+LC_ASKED = ["add-bold-tag-in-string"]   # 2026-11-29, from the 合并区间 learning card
 OTHER_SPRINTS = [ROOT / "sources/local/lc-project/plan.json"]   # cards those decks hold stay there
 SIBLINGS = 8   # same-pattern problems per leaf: 19 problems open about a hundred
 
@@ -219,7 +221,8 @@ def main() -> int:
     tagged = [i[4:] for i in anki_ids('"tag:公司::Millennium"', 99) if i[4:] not in LC_SEEN]
     first = LC_SEEN + tagged + [s for s in LC_RECENT if s not in LC_SEEN + tagged]
     more = first + [s for s in LC_MORE if s not in first]
-    lc = lc_plan(more + [s for s in LC_GAPS if s not in more])
+    gaps = more + [s for s in LC_GAPS if s not in more]
+    lc = lc_plan(gaps + [s for s in LC_ASKED if s not in gaps])
     held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
     lc = [{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc]
     OUT.mkdir(parents=True, exist_ok=True)

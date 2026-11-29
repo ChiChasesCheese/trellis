@@ -237,7 +237,7 @@ def refresh_full() -> int:
         if GRAPH_CSS not in css:
             mark = css.find("/* ---- test decks: where the card sits")
             anki("updateModelStyling", model={"name": name, "css": (css[:mark] if mark >= 0 else css).rstrip() + "\n" + GRAPH_CSS})
-    nids = anki("findNotes", query=f'"deck:{SETS["recog"]["deck"]}" tag:recog')
+    nids = anki("findNotes", query="tag:recog")   # wherever they sit: sprint decks borrow them
     changed, missing = 0, []
     for i in range(0, len(nids), 200):
         for n in anki("notesInfo", notes=nids[i:i + 200]):
