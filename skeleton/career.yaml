@@ -447,5 +447,25 @@ nodes:
     title: Market backdrop & myths
     summary: 跳槽溢价会消失，几个流传但站不住的说法
     core: false
+  - id: t09.hiring-committees-leveling
+    title: Hiring committees & leveling
+    summary: 谁定录用和级别：Google HC、Meta 定级与 team match、Amazon 复盘与 bar raiser，怎么争到更高一级
+    core: true
+  - id: t09.promotion-in-practice
+    title: Promotion in practice
+    summary: 提名窗口、委员会按名额排序、经理在会上替你说话、评审前换经理或转组的影响
+    core: true
+  - id: t09.taxes-benefits
+    title: Taxes & benefits
+    summary: RSU 预扣税的缺口、ESPP 与回看、401(k) 与 mega backdoor Roth，各家差在哪
+    core: true
+  - id: t09.severance-exits
+    title: Severance & exits
+    summary: 各家遣散公式、通知期里的归属与医保、离职协议的考虑期，离职日期是杠杆
+    core: true
+  - id: t09.private-equity-liquidity
+    title: Private equity & liquidity
+    summary: AI 实验室与未上市公司的股权、tender offer、变现的条件和风险
+    core: false
   summary: Big Tech insider（大厂内幕）
   order: 9

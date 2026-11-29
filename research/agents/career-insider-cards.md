@@ -84,3 +84,22 @@ uv run python scripts/check_mermaid.py <your card files>
   No Anki, no git, no subagents, no web.
 - Final message: cards per leaf, how many carry a diagram, new terms you defined inline (term → card id), and any
   finding you skipped and why.
+
+## Wave 2 (2026-11-29)
+
+Sources: `research/domains/career/insider/wave2-{hiring-leveling,inside,money-exit-visa}.md`, as corrected by
+`verify-wave2-a.md` / `verify-wave2-b.md`. Lessons from the wave-1 review (`verify-cards.md`, 33 of 67 cards fixed)
+are now rules:
+
+- An inference stays an inference: write 「推测：」 before it. A conclusion, mechanism or action may never claim more
+  than the finding (a sample of 7 stays 7; "most IC6s who resigned" stays that; a memo that says a range includes X
+  does not say what managers do with it).
+- Check the direction of every cause and effect you write; quote a source's own words when its logic looks odd
+  instead of explaining it.
+- D findings (one first-hand post) may become cards: say on the card in one clause who said it and when, and why it
+  is plausible; never present it as a company rule.
+- A wave-2 finding that repeats a fact already on a t09 card: do not write a second card. Add the new detail (a date,
+  a number, a mechanism) to the existing card if that card sits in one of your leaves; otherwise list it in your
+  report for the orchestrator.
+- New leaves: `t09.hiring-committees-leveling`, `t09.promotion-in-practice`, `t09.taxes-benefits`,
+  `t09.severance-exits`, `t09.private-equity-liquidity`; green-card and H-1B findings go to `t09.visa-realities`.

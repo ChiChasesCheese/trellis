@@ -119,6 +119,11 @@
 - * Where to work — AI 溢价、地点与远程、留存、创业公司期权的真实结果 〔出处：research/domains/career/insider/strategy-worldview.md〕
 - Visa realities — H-1B 新费用、按工资加权抽签、被裁后的宽限期 〔出处：research/domains/career/insider/strategy-worldview.md、evaluation-promotion.md〕
 - Market backdrop & myths — 跳槽溢价会消失，几个流传但站不住的说法 〔出处：research/domains/career/insider/ 三份文件的背景与流传说法〕
+- * Hiring committees & leveling — 谁定录用和级别：Google HC、Meta 定级与 team match、Amazon 复盘与 bar raiser，怎么争到更高一级 〔出处：research/domains/career/insider/wave2-hiring-leveling.md〕
+- * Promotion in practice — 提名窗口、委员会按名额排序、经理在会上替你说话、评审前换经理或转组的影响 〔出处：research/domains/career/insider/wave2-inside.md〕
+- * Taxes & benefits — RSU 预扣税的缺口、ESPP 与回看、401(k) 与 mega backdoor Roth，各家差在哪 〔出处：research/domains/career/insider/wave2-money-exit-visa.md〕
+- * Severance & exits — 各家遣散公式、通知期里的归属与医保、离职协议的考虑期，离职日期是杠杆 〔出处：research/domains/career/insider/wave2-money-exit-visa.md、wave2-inside.md〕
+- Private equity & liquidity — AI 实验室与未上市公司的股权、tender offer、变现的条件和风险 〔出处：research/domains/career/insider/wave2-money-exit-visa.md〕
 
 ## 不收（out of scope）
 - 具体 offer 数字、公司薪酬 — 随时间变化，只教读数据的方法
