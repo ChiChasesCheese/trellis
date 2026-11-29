@@ -103,3 +103,18 @@ are now rules:
   report for the orchestrator.
 - New leaves: `t09.hiring-committees-leveling`, `t09.promotion-in-practice`, `t09.taxes-benefits`,
   `t09.severance-exits`, `t09.private-equity-liquidity`; green-card and H-1B findings go to `t09.visa-realities`.
+
+## 禁区 (t10, 2026-11-29)
+
+Sources: `research/domains/career/redlines/{getting-hired,on-the-job}.md`. Leaves: the 11 under `t10` in
+`skeleton/career.yaml`; cards in `vault/domains/career/cards/t10/`, ids `car-rl-<slug>`, tags `[禁区]`.
+
+Front: `**<English term> · <中文角度>**｜禁区 · <红线|灰色> · <grade>` and a concrete situation (「同事说他把
+另一家的口头数字说成书面 offer 拿到了加价。会出什么事？」).
+Back, in order: **结论：** / **别人在干啥：** (behaviour, prevalence, trend with dates) / **公司怎么查：** (mechanism,
+company) / **案例与后果：** (named cases, outcome, legal basis) / **正路：** (the legitimate move that gets most of the
+benefit, concrete: what to say, show, in which order) / **边界：** / folded 出处 with grade.
+
+Never write operational steps for a red-line act (forging, evading detection, injection payloads, hiding a second
+job): describe it as public reporting does and put the depth into detection, consequences and 正路. All wave-2
+rules above apply (inferences marked 推测, no widened samples, D findings say who said it).

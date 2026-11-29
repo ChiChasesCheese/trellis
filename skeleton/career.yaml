@@ -469,3 +469,52 @@ nodes:
     core: false
   summary: Big Tech insider（大厂内幕）
   order: 9
+- id: t10
+  title: Gray zone & red lines（禁区）
+  children:
+  - id: t10.competing-offers-leverage
+    title: Competing offers & leverage
+    summary: 谎报 offer 怎么被核实，真杠杆怎么造
+    core: true
+  - id: t10.background-checks-titles
+    title: Background checks & titles
+    summary: 背调查什么，职级和日期夸大，事后被开
+    core: true
+  - id: t10.salary-history-pay-transparency
+    title: Salary history & pay transparency
+    summary: 什么可以不说，什么算撒谎
+    core: true
+  - id: t10.fake-identities-proxy-interviews
+    title: Fake identities & proxy interviews
+    summary: 代面、深度伪造、朝鲜 IT 工人与 laptop farm
+    core: true
+  - id: t10.ai-interview-cheating
+    title: AI interview cheating
+    summary: Interview Coder、Cluely，怎么被发现，回归现场面试与允许 AI 的面试
+    core: true
+  - id: t10.resume-prompt-injection-ats
+    title: Resume prompt injection & ATS
+    summary: 隐藏文字与 AI 筛选
+    core: true
+  - id: t10.referrals-nepotism
+    title: Referrals & nepotism
+    summary: 卖内推、裙带关系、利益冲突政策
+    core: true
+  - id: t10.overemployment
+    title: Overemployment
+    summary: 偷偷同时两份全职，怎么被发现，法律风险
+    core: true
+  - id: t10.monitoring-productivity-theater
+    title: Monitoring & productivity theater
+    summary: 工牌、鼠标抖动器、活动监控
+    core: true
+  - id: t10.promotion-credit-gaming
+    title: Promotion & credit gaming
+    summary: 晋升材料注水、抢功，校准怎么识破
+    core: true
+  - id: t10.leaving-with-code-data-or-people
+    title: Leaving with code, data or people
+    summary: 商业秘密、DLP、竞业与挖人
+    core: true
+  summary: Gray zone & red lines（禁区）
+  order: 10

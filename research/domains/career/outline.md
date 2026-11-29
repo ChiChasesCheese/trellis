@@ -125,6 +125,19 @@
 - * Severance & exits — 各家遣散公式、通知期里的归属与医保、离职协议的考虑期，离职日期是杠杆 〔出处：research/domains/career/insider/wave2-money-exit-visa.md、wave2-inside.md〕
 - Private equity & liquidity — AI 实验室与未上市公司的股权、tender offer、变现的条件和风险 〔出处：research/domains/career/insider/wave2-money-exit-visa.md〕
 
+## 十、Gray zone & red lines（禁区）
+- * Competing offers & leverage — 谎报 offer 怎么被核实，真杠杆怎么造 〔出处：research/domains/career/redlines/getting-hired.md〕
+- * Background checks & titles — 背调查什么，职级和日期夸大，事后被开 〔出处：research/domains/career/redlines/getting-hired.md〕
+- * Salary history & pay transparency — 什么可以不说，什么算撒谎 〔出处：research/domains/career/redlines/getting-hired.md〕
+- * Fake identities & proxy interviews — 代面、深度伪造、朝鲜 IT 工人与 laptop farm 〔出处：research/domains/career/redlines/getting-hired.md〕
+- * AI interview cheating — Interview Coder、Cluely，怎么被发现，回归现场面试与允许 AI 的面试 〔出处：research/domains/career/redlines/getting-hired.md〕
+- * Resume prompt injection & ATS — 隐藏文字与 AI 筛选 〔出处：research/domains/career/redlines/getting-hired.md〕
+- * Referrals & nepotism — 卖内推、裙带关系、利益冲突政策 〔出处：research/domains/career/redlines/getting-hired.md、on-the-job.md〕
+- * Overemployment — 偷偷同时两份全职，怎么被发现，法律风险 〔出处：research/domains/career/redlines/on-the-job.md〕
+- * Monitoring & productivity theater — 工牌、鼠标抖动器、活动监控 〔出处：research/domains/career/redlines/on-the-job.md〕
+- * Promotion & credit gaming — 晋升材料注水、抢功，校准怎么识破 〔出处：research/domains/career/redlines/on-the-job.md〕
+- * Leaving with code, data or people — 商业秘密、DLP、竞业与挖人 〔出处：research/domains/career/redlines/on-the-job.md〕
+
 ## 不收（out of scope）
 - 具体 offer 数字、公司薪酬 — 随时间变化，只教读数据的方法
 - 税务与法律咨询、签证细节 — 需专业人士
