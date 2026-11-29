@@ -396,3 +396,56 @@ nodes:
     core: false
   summary: Managing your manager
   order: 8
+- id: t09
+  title: Big Tech insider（大厂内幕）
+  children:
+  - id: t09.level-is-the-lever
+    title: Level is the lever
+    summary: 级别台阶远大于能谈出来的钱，同级跨公司差约 2 倍，级别在谈钱前就定了
+    core: true
+  - id: t09.offer-mechanics
+    title: Offer mechanics
+    summary: 带内定价、竞争 offer 是唯一的例外筹码、team match 与降级、招聘方 KPI
+    core: true
+  - id: t09.vesting-money-dates
+    title: Vesting & money dates
+    summary: 前置与后置归属、第四年断崖、股价波动、奖金在职日
+    core: true
+  - id: t09.refreshers-retention
+    title: Refreshers & retention
+    summary: 续发收紧并向高评级集中、离职挽留股票、反 offer 的说法
+    core: true
+  - id: t09.rating-distributions
+    title: Rating distributions
+    summary: Meta、Google、Amazon 的强制或预期分布，打分者效应
+    core: true
+  - id: t09.promotion-economics
+    title: Promotion economics
+    summary: 晋升名额随公司增长，每升一级值多少
+    core: true
+  - id: t09.pip-managed-exits
+    title: PIP & managed exits
+    summary: Focus/Pivot、非遗憾流失、不予重新录用
+    core: true
+  - id: t09.layoff-selection
+    title: Layoff selection
+    summary: 先看组织再看个人，2022–2026 各家裁员实际怎么挑人
+    core: true
+  - id: t09.hiring-channels
+    title: Hiring channels
+    summary: 内推的转化率、出身信号、弱关系
+    core: true
+  - id: t09.where-to-work
+    title: Where to work
+    summary: AI 溢价、地点与远程、留存、创业公司期权的真实结果
+    core: true
+  - id: t09.visa-realities
+    title: Visa realities
+    summary: H-1B 新费用、按工资加权抽签、被裁后的宽限期
+    core: false
+  - id: t09.market-backdrop-myths
+    title: Market backdrop & myths
+    summary: 跳槽溢价会消失，几个流传但站不住的说法
+    core: false
+  summary: Big Tech insider（大厂内幕）
+  order: 9

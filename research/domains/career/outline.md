@@ -106,6 +106,20 @@
 - Reorgs & manager change 〔出处：无书，https://hbr.org/2023/02/navigating-uncertainty-about-your-role-during-a-reorg〕
 - Showing results upward 〔出处：se-guidebook Ch.2 §2、§3 Keep a Work Log〕
 
+## 九、Big Tech insider（大厂内幕）
+- * Level is the lever — 级别台阶远大于能谈出来的钱，同级跨公司差约 2 倍，级别在谈钱前就定了 〔出处：research/domains/career/insider/money-mobility.md、strategy-worldview.md〕
+- * Offer mechanics — 带内定价、竞争 offer 是唯一的例外筹码、team match 与降级、招聘方 KPI 〔出处：research/domains/career/insider/money-mobility.md〕
+- * Vesting & money dates — 前置与后置归属、第四年断崖、股价波动、奖金在职日 〔出处：research/domains/career/insider/money-mobility.md〕
+- * Refreshers & retention — 续发收紧并向高评级集中、离职挽留股票、反 offer 的说法 〔出处：research/domains/career/insider/money-mobility.md〕
+- * Rating distributions — Meta、Google、Amazon 的强制或预期分布，打分者效应 〔出处：research/domains/career/insider/evaluation-promotion.md〕
+- * Promotion economics — 晋升名额随公司增长，每升一级值多少 〔出处：research/domains/career/insider/evaluation-promotion.md〕
+- * PIP & managed exits — Focus/Pivot、非遗憾流失、不予重新录用 〔出处：research/domains/career/insider/evaluation-promotion.md〕
+- * Layoff selection — 先看组织再看个人，2022–2026 各家裁员实际怎么挑人 〔出处：research/domains/career/insider/evaluation-promotion.md〕
+- * Hiring channels — 内推的转化率、出身信号、弱关系 〔出处：research/domains/career/insider/strategy-worldview.md〕
+- * Where to work — AI 溢价、地点与远程、留存、创业公司期权的真实结果 〔出处：research/domains/career/insider/strategy-worldview.md〕
+- Visa realities — H-1B 新费用、按工资加权抽签、被裁后的宽限期 〔出处：research/domains/career/insider/strategy-worldview.md、evaluation-promotion.md〕
+- Market backdrop & myths — 跳槽溢价会消失，几个流传但站不住的说法 〔出处：research/domains/career/insider/ 三份文件的背景与流传说法〕
+
 ## 不收（out of scope）
 - 具体 offer 数字、公司薪酬 — 随时间变化，只教读数据的方法
 - 税务与法律咨询、签证细节 — 需专业人士
