@@ -1287,3 +1287,10 @@
 {"id": "recog-1fc480cfa7", "date": "2026-11-22", "topic": "leetcode-tree::find-and-replace-pattern", "point": "双射要两个方向", "source": [], "home": "", "title": "LC 890 查找和替换模式", "note": 1795343318240}
 {"id": "recog-c5d9f49dae", "date": "2026-11-22", "topic": "leetcode-tree::count-good-meals", "point": "两数之和换成多个目标", "source": [], "home": "", "title": "LC 1711 大餐计数", "note": 1795343318241}
 {"id": "recog-e07efeddc1", "date": "2026-11-22", "topic": "leetcode-tree::rearrange-characters-to-make-target-string", "point": "短板字符决定份数", "source": [], "home": "", "title": "LC 2287 重排字符形成目标字符串", "note": 1795343318242}
+{"id": "recog-7ce47fdd56", "date": "2026-11-28", "topic": "leetcode-tree::count-palindromic-subsequences", "point": "枚举中间，左右配对", "source": [], "home": "", "title": "LC 2484 统计回文子序列数目", "note": 1795939077948}
+{"id": "recog-3dc494ec60", "date": "2026-11-28", "topic": "leetcode-tree::broken-calculator", "point": "逆向思维，每步无悔", "source": [], "home": "", "title": "LC 991 坏了的计算器", "note": 1795939077949}
+{"id": "recog-cb7cab6411", "date": "2026-11-28", "topic": "leetcode-tree::maximum-subarray-with-equal-products", "point": "数据小就直接枚举", "source": [], "home": "", "title": "LC 3411 最长乘积等价子数组", "note": 1795939077950}
+{"id": "recog-bebe8c6397", "date": "2026-11-28", "topic": "leetcode-tree::reordered-power-of-2", "point": "重排只看数字多重集", "source": [], "home": "", "title": "LC 869 重新排序得到 2 的幂", "note": 1795939077951}
+{"id": "recog-c5d3a8e455", "date": "2026-11-28", "topic": "leetcode-tree::stone-removal-game", "point": "没有选择就直接模拟", "source": [], "home": "", "title": "LC 3360 移除石头游戏", "note": 1795939077952}
+{"id": "recog-b9437f7450", "date": "2026-11-28", "topic": "leetcode-tree::number-of-orders-in-the-backlog", "point": "两侧各留最优价的堆", "source": [], "home": "", "title": "LC 1801 积压订单中的订单总数", "note": 1795939077953}
+{"id": "recog-43a4eb7962", "date": "2026-11-28", "topic": "leetcode-tree::collect-coins-in-a-tree", "point": "剥叶子缩小树", "source": [], "home": "", "title": "LC 2603 收集树中金币", "note": 1795939077954}

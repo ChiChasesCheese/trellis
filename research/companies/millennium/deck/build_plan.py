@@ -105,9 +105,31 @@ def _anki_ids(query: str, limit: int) -> list[str]:
 
 
 # The 2026-11 refresh: problems in the company tag lists and the recent OA reports (sliding-window substring, spreadsheet
-# column notation) that the September kit did not have; 2484 and 2603 are not on the tree and are left out.
+# column notation) that the September kit did not have (2484 and 2603 joined the tree on 2026-11-28, in LC_MORE).
 LC_RECENT = ["design-circular-queue", "longest-substring-without-repeating-characters", "minimum-window-substring",
              "excel-sheet-column-title"]
+# Chi (2026-11-28): every problem ever reported, LeetCode originals and the LeetCode problem each reported practical
+# question maps to, each on its tree leaf with that leaf's most asked problems. Appended after the first 23, so the
+# sub-decks he is studying keep their numbers; a target whose leaf is already a sub-deck joins it.
+LC_MORE = [
+    "add-strings", "multiply-strings",            # big integers as strings (1p3a C++ phone screen) and its follow-up
+    "add-two-numbers",                            # the same carry on a linked list
+    "number-of-islands", "rotting-oranges",       # "a simple graph question, BFS/DFS" (Blind)
+    "course-schedule", "clone-graph",
+    "top-k-frequent-elements", "top-k-frequent-words",   # top K elements of a large stream (PracHub)
+    "kth-largest-element-in-a-stream",
+    "number-of-orders-in-the-backlog",            # order book matching (PracHub 2026-11, TechPrep LLD)
+    "seat-reservation-manager",                   # assign the next free integer seat (QuantVault)
+    "design-hashmap",                             # HashMap collision handling (1p3a phone screen)
+    "collect-coins-in-a-tree", "count-palindromic-subsequences",   # company tag lists, hard
+    "broken-calculator", "reordered-power-of-2",  # StealthCoder list; permutation divisible by 8 (QuantVault OA)
+    "excel-sheet-column-number",                  # spreadsheet column number <-> notation (QuantVault OA)
+    "design-hit-counter",                         # rate limiter (TechPrep LLD)
+    "max-chunks-to-make-sorted-ii", "max-chunks-to-make-sorted",   # Subsegment Sort (QuantVault intern OA)
+    "trapping-rain-water-ii",                     # 2-D follow-up of LC 42
+    "maximum-size-subarray-sum-equals-k",         # longest subarray, follow-up of LC 974 / 560
+    "max-consecutive-ones-iii",                   # Intelligent Substring: longest window with <= k bad (QuantVault OA)
+]
 SIBLINGS = 8   # same-pattern problems per leaf: 19 problems open about a hundred
 
 
@@ -176,7 +198,8 @@ def main() -> int:
          + anki_ids('"deck:职业发展与谈判::06 Negotiation"', 99)},
     ]
     tagged = [i[4:] for i in anki_ids('"tag:公司::Millennium"', 99) if i[4:] not in LC_SEEN]
-    lc = lc_plan(LC_SEEN + tagged + [s for s in LC_RECENT if s not in LC_SEEN + tagged])
+    first = LC_SEEN + tagged + [s for s in LC_RECENT if s not in LC_SEEN + tagged]
+    lc = lc_plan(first + [s for s in LC_MORE if s not in first])
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
