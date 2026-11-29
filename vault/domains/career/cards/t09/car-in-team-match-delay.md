@@ -11,7 +11,7 @@ tags: [内幕]
 Meta 面试都过了，却说还要做 team match（候选人和有招人名额的团队互相面谈、选定团队）。别家 offer 下周到期，怎么办？
 
 ## A
-**结论：** Meta 在 2024 年把团队匹配改成 offer 之前的必经步骤，可能拖几个月，其他 offer 会过期。
+**结论：** Meta 在 2024 年把团队匹配改成 offer 之前的必经步骤；有 Staff 候选人通过技术轮后等了四个月，其他 offer 过期。
 
 **数字：**
 - Pragmatic Engineer 2025 年 4 月：Meta 2024 年改流程，删掉大部分 bootcamp，最终 offer 前必须团队匹配；一位 Staff 候选人通过全部技术轮后等了四个月，其他 offer 过期；纽约尤其慢。
@@ -20,7 +20,7 @@ Meta 面试都过了，却说还要做 team match（候选人和有招人名额�
 
 ```mermaid
 flowchart TD
-  A["技术轮通过"] --> B["团队匹配<br/>数周到数月"]
+  A["技术轮通过"] --> B["团队匹配<br/>可能数月"]
   B --> C["最终 offer"]
   D["别家 offer<br/>截止日"] --> E["过期风险"]
   B --> E

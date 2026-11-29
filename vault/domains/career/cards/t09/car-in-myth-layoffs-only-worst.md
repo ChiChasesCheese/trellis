@@ -27,7 +27,7 @@ flowchart TD
 
 **怎么用：** 先判断你的单位会不会被砍，细节见 Google 2023 一卡。
 
-**边界：** 没有公开的个人选择数据。
+**边界：** 没有公开的个人选择数据；「先砍单位再选人」是对 Google 和 Meta 材料的归纳，不是公司说过的规则。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

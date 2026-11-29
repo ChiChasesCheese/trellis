@@ -22,7 +22,7 @@ Google 说自己「不强制分布」。但 2022 年改了评审系统之后，�
 
 五档：Not enough、Moderate、Significant、Outstanding、Transformative Impact；多数人在中间的 Significant Impact；晋升仍每年两个周期。
 
-**机制：** 公司口径是不强制，但预计低档比例从 2% 提到 6%，在经理层面就是一个目标；前两档变窄，意味着「很好」也要被校准会（calibration）上更强的人比下去。
+**机制：** 公司口径是不强制，但预计低档比例从 2% 提到 6%，在经理层面很可能被当成目标（推测）；前两档变窄，意味着「很好」也要被校准会（calibration）上更强的人比下去。
 
 **怎么用：**
 - 目标定在「Significant 的上沿」没有价值：要么证明 Outstanding，要么确保别被放进低档。

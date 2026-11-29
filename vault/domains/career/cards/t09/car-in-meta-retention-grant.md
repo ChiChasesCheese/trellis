@@ -11,7 +11,7 @@ tags: [内幕]
 一位 Meta IC6 递了辞职信，手里有 Anthropic 的 offer。Meta 会还价吗？
 
 ## A
-**结论：** 会。Pragmatic Engineer 访谈的 7 位已递辞职的 IC6/IC7 里，多数拿到了 $400K 到 $1M+ 的 retention grant（离职触发的挽留股票），一般三年归属。
+**结论：** 会。Pragmatic Engineer（访谈 7 位已递辞职的 IC6/IC7）称，大部分递交辞职的 IC6 拿到了 $400K 到 $1M+ 的 retention grant（离职触发的挽留股票），一般三年归属。
 
 **数字：**
 - 大部分递交辞职的 IC6 拿到 $400K 到 $1M+，三年归属。
