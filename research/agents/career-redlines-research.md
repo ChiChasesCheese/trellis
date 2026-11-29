@@ -41,3 +41,18 @@ the depth on detection, consequences and the legitimate alternative.
 15–25 findings. About 30 searches and 30 fetches. Write finding by finding (resume rule: continue after the last).
 No subagents, no git, no Anki. Final message: file path, counts per grade and per 类别, five most valuable findings,
 three least sure.
+
+## Wave 2 (2026-11-29): mechanisms, detection detail, gray-zone playbooks
+
+Chi agreed to this scope after the red-line boundary was explained. Two outputs:
+
+- `research/domains/career/redlines/wave2-mechanisms.md`: **how each red-line scheme works, as public reporting,
+  court filings and vendors' own product pages describe it** (enough to understand what each defence is aimed at),
+  and **detection in detail**: what interviewers probe, which signals platforms publish, which fields a background
+  check compares, what The Work Number returns, how DLP and badge data are used. Still no "how to do it undetected".
+- `research/domains/career/redlines/wave2-playbooks.md`: **gray-zone moves as executable steps** — sequence, timing,
+  exact phrasing that is true, what to show, what to put in writing, the law that protects or limits each step
+  (check statutes on official or reputable legal pages; date the check).
+
+Same per-finding format as wave 1, plus a line `- 步骤：` for playbooks (numbered, concrete). 15–20 findings each,
+about 30 searches and 30 fetches.
