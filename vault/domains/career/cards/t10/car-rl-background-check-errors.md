@@ -15,7 +15,7 @@ tags: [禁区]
 
 **别人在干啥：** Allied Universal 和 Lowe's 被起诉，指控其未让申请人先看背景报告就撤 offer（均为指控，尚未判决）。Blind 上有 Google、Microsoft 的候选人称 offer 因就业历史不符被撤（D，无法核实）。
 
-**公司怎么查：** 见 `car-rl-background-check-what-is-verified`。
+**公司怎么查：** 见 `car-rl-background-check-what-is-verified`；法定的通知、副本、争议和 30 天重查流程见 `car-rl-mech-fcra-process`。
 
 **案例与后果：** 律师指南说，多数州没有可靠的追偿路径，即使起诉也很难拿回损失。
 

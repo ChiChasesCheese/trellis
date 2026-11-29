@@ -23,3 +23,28 @@ Checked against `getting-hired.md` and `on-the-job.md`. All 41 ids unique and ma
 Checked and left unchanged (numbers, dates, court outcomes, labels and grades match): ai-cheating-prevalence, ai-lab-poaching-suits, apple-matching-gifts (charged, no judgment, stated), apple-oppo-suit (alleged), background-check-errors, background-check-what-is-verified, ca-moonlighting-law, company-ai-rules, conn-referral-share, ding-google-trade-secrets (convicted Jan; espionage counts vacated Aug; sentence), google-offer-proof, immigration-misrepresentation, in-person-return, levandowski-waymo, meta-leak-firings, mouse-jiggler, nepot-apprentice-suit (alleged, outcome unknown), nepot-relatives-policy, paid-referrals, platform-detection, promotion-inflation, referral-bonus-fraud, resume-hidden-prompts, rto-badge-data, salary-history-ban, salary-history-lie.
 
 Noted, not changed: the t10 leaf `referrals-nepotism` uses steps 1, 2, 10, 11, 12 (order still valid). The RippleHire fraud signals and the 「内推薅羊毛」 finding in `on-the-job.md` are only partly carried (by `paid-referrals` and `referral-bonus-fraud`).
+
+## Wave 2
+
+Second reader of the 36 wave-2 禁区 cards (17 `car-rl-play-*`, 9 `car-rl-mech-*`, 10 extended) against `wave2-playbooks.md`, `wave2-mechanisms.md` and, for first-round facts, `getting-hired.md` / `on-the-job.md`. 17 cards changed, 19 passed unchanged. plain_style, phone_diagrams, check_mermaid ok on the changed cards.
+
+Changed:
+- `car-rl-play-decline-salary-history`: removed the CA §1197.5 claim (marked "from the task brief", not in the source); the CA §432.3 voluntary-disclosure point is now attributed to the researcher's memory, with the HR Dive conflict kept.
+- `car-rl-play-share-current-pay`: same §1197.5 removal; same attribution fix for the "voluntary and unprompted" reading.
+- `car-rl-play-offer-verification`: the confidentiality step asked the recruiter of the company that is checking the offer; the source's own wording says A's recruiter, but the confidentiality bound is the issuing company's. Now the issuing recruiter, with the source's wording and 「推测」 stated. The "keep it confidential" line is now conditional on being true.
+- `car-rl-play-extension-request`: the process finishing on [date] must be real (stated in the step); "被拉黑" now tied to its only source (anonymoushn, D) instead of a vague "individuals".
+- `car-rl-play-verbal-only`: the boundary claim that verbal numbers may differ from the written offer was not in the source; now marked 推测.
+- `car-rl-play-align-timelines`: "start the slowest two first" became the source's "Google/Meta team match first" (the scenario has Amazon, whose slow stage is days).
+- `car-rl-play-ai-rules-by-stage`: grade C to B/C (Anthropic page read in full, B).
+- `car-rl-mech-ats-fraud-signals`: "none of the three has a public statement" became "not found" (source wording).
+- `car-rl-mech-deepfake-verification`: added check date, not-legal-advice, and that Foley was read only as an article.
+- `car-rl-mech-latency-gaze`: "thinking aloud works for human and flag" is an inference; marked 推测, no public data.
+- `car-rl-mech-overemployment-telemetry`: named Doshi where he first appears.
+- `car-rl-mech-fcra-process`: the SC Data Center ruling was read only via SHRM; stated.
+- `car-rl-platform-detection`: "platforms cannot see the desktop" was stated as fact although HackerRank has a desktop app mode with 「系统级锁定」; now excepted, and the browser-mode claim marked 推测.
+- `car-rl-resume-hidden-prompts`: "常被直接淘汰" now attributed to Built In, no statistics.
+- `car-rl-equifax-work-number`: conclusion "查得出来" widened one company's self-audit; now "有些情况下查得出来". Unclear 2025-blog sentence rewritten.
+- `car-rl-proxy-interview-deepfake`: removed the Unit 42 aside naming the face source and the hardest build step (more than feasibility needs).
+- `car-rl-background-check-what-is-verified`: added check date and not-legal-advice for the FCRA mention.
+
+Checked and left as is (numbers, dates, cases match the source): the other 10 playbook cards, `mech-background-check-timing`, `mech-dprk-device-telemetry`, `mech-fbi-psa-indicators`, `mech-work-number-data`, `roy-lee-cluely`, `ai-cheating-prevalence`, `company-ai-rules`, `dprk-it-workers`, `amazon-dprk-screening`. Open point: `car-rl-mech-deepfake-verification` carries 红线 though the source marks that finding "—" (mechanism); kept because the act it defends against is the red line.

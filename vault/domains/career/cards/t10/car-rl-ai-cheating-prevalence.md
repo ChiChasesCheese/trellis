@@ -27,16 +27,26 @@ tags: [禁区]
 - Apple：更偏实际问题
 - Netflix：没变
 
+最可靠的「检测」是追问，不是发现工具。Karat（面试外包平台，2026-03-11 页面，称看过 50 万场以上技术面试，自报）列出六个信号，几乎都是「答案和理由对不上」：
+1. 频繁看屏幕外或切窗口
+2. 一次写完整段解法、没有迭代
+3. 不讨论思路就直接给最优解
+4. 解释和代码对不上，追问后答案前后不一
+5. 大段代码一次性出现，缩进或命名风格突变
+6. 对边界情况、失败场景、测试毫无意识
+
+Karat 强调没有单个信号是决定性的，最强的指标是候选人能否为自己的决定辩护。追问套路：问为什么选这个数据结构；输入规模扩大十倍会怎样；改一个假设后哪里要改；怎么测试。把要求改一点点，看他能不能在现有代码上改。这些让「把题目读给模型」露馅，因为模型给的是最终答案，不是能被现场改题的理解。Karat 面试官还会开录像、去背景滤镜、让候选人做核验手势。IEEE Spectrum（2026-07-13）转述 AI 语音招聘公司 Ginger 的信号：眼动、持续的回答延迟、切标签、语音听起来像 AI，加上预设问题和实时生成的追问。
+
 Meta 是唯一做公司级改动的：面试官必须标注疑似作弊并写理由，候选人在大多数面试里要共享整个屏幕并关闭背景虚化。Microsoft 部分团队在试检测工具，不是全公司。
 
 **案例与后果：** 见 `car-rl-roy-lee-cluely`。
 
 **正路：** 想用 AI，只在明确允许的轮次用（见 `car-rl-company-ai-rules`）；其他轮次把 AI 当训练对手，不要在场内用。
 
-**边界：** 63 人自选样本；对 Meta 做法的描述在来源里没有逐条核实；「红线」仅指在禁止 AI 的面试里。
+**边界：** Karat 的信号是厂商自述，没有误判率；63 人自选样本；对 Meta 做法的描述在来源里没有逐条核实；「红线」仅指在禁止 AI 的面试里。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 
-证据 C：Pragmatic Engineer 2025-09-18 https://newsletter.pragmaticengineer.com/p/the-pulse-146 ；Proctor360（转述 Fabric，未核实）https://proctor360.com/blog/ai-proctoring-online-hiring-exams
+证据 C：Pragmatic Engineer 2025-09-18 https://newsletter.pragmaticengineer.com/p/the-pulse-146 ；Karat 2026-03-11 https://karat.com/detect-ai-use-technical-interviews/ ；IEEE Spectrum 2026-07-13 https://spectrum.ieee.org/technical-interview-ai-arms-race ；Proctor360（转述 Fabric，未核实）https://proctor360.com/blog/ai-proctoring-online-hiring-exams
 
 </details>
