@@ -13,7 +13,7 @@
 - "Thank you for your time, and I look forward to the **next step**."
 
 
-Braintree → downstream → Snowflake → Exceptional → quant platform → insider → production rigor。
+Braintree → downstream → Snowflake → Exceptional → quant platform → insider → production rigor。****
 
 **1. 我是谁**
 
@@ -54,3 +54,6 @@ Braintree → downstream → Snowflake → Exceptional → quant platform → in
 
 - "Happy to go deeper on any of it."
 
+HC
+Next Rounds
+After rotation, next of next job will be?
