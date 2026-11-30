@@ -37,7 +37,7 @@
 **5. 业余项目**
 
 - Own **quant research platform**: data, research, backtest, risk, live layers
-- Built in **Python** with **Claude Code** as pair
+- Built in **Python** with **Claude Code** as pair. I built guardrails, tests, specs and review loops, to keep it correct.
 - Key skill: **keep the layers separate** so they coordinate cleanly
 
 **6. 为什么是 Millennium**
@@ -50,4 +50,3 @@
 
 - "Happy to go deeper on any of it."
 
-**别说**：MBTI，"more secure"（想说的是 more challenging），"I'm an outsider"（改成 "I want to see it from the inside"）。
