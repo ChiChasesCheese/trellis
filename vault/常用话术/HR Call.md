@@ -21,6 +21,7 @@
 **2. 团队做什么**
 
 - Fees: **calculate → settle → pay out**
+- downstream of the downstream
 - Across **PayPal, Venmo, Braintree**; merchants like **Uber, Airbnb**; on par with **Stripe**
 
 **3. 规模**
@@ -44,6 +45,7 @@
 
 - Quant project → want to see how a **real fund works under the hood**
 - Payments = finance's **middle and back office** → natural bridge
+- I can bring **production rigor**: dirty data, reconciliation, owning a pipeline end to end.
 - **LEaD rotation** = see the whole stack
 
 **7. 收尾**
