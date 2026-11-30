@@ -13,6 +13,8 @@
 - "Thank you for your time, and I look forward to the **next step**."
 
 
+Braintree → downstream → Snowflake → Exceptional → quant platform → insider → production rigor。
+
 **1. 我是谁**
 
 - Chi, backend SWE @ **PayPal Braintree**
