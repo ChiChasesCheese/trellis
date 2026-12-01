@@ -150,6 +150,17 @@ LC_GAPS = [
 ]
 # Problems Chi met on a card's back and asked to study on their own card (they join their leaf's sub-deck).
 LC_ASKED = ["add-bold-tag-in-string"]   # 2026-11-29, from the 合并区间 learning card
+# Chi (2026-12-01): the patterns of the whole industry's 75 most asked problems (GitHub company-wise frequency summed
+# over every company) that the deck lacked, each in the same shape as the rest; appended after the group-3 sub-decks so
+# the numbers he studies keep.
+LC_TOP = ["longest-common-prefix", "maximum-subarray", "sliding-window-maximum", "spiral-matrix", "decode-string",
+          "move-zeroes", "string-compression", "insert-delete-getrandom-o1", "text-justification", "min-stack",
+          "sort-colors", "valid-anagram", "longest-consecutive-sequence", "word-ladder", "merge-sorted-array",
+          "climbing-stairs", "palindrome-number", "asteroid-collision", "rotate-image", "product-of-array-except-self",
+          "integer-to-roman", "gas-station", "first-missing-positive", "basic-calculator-ii", "happy-number",
+          "rotate-array", "valid-sudoku", "longest-valid-parentheses"]
+PATTERNS = "00 模式卡"   # Chi (2026-12-01): every learning card in one sub-deck, a pass over all patterns before 1-3,
+# ordered by topic as the knowledge tree lists them (a topic's patterns together, basic before advanced)
 OTHER_SPRINTS = [ROOT / "sources/local/lc-project/plan.json"]   # cards those decks hold stay there
 SIBLINGS = 8   # same-pattern problems per leaf: 19 problems open about a hundred
 
@@ -221,8 +232,9 @@ def regroup(lc: list[dict]) -> list[dict]:
             if hits:
                 keyed.append((g, max(hits), name, p["ids"]))
                 break
-        else:
-            keyed.append((3, (max((breadth.get(t, 0) for t in targets), default=0),), name, p["ids"]))
+        else:   # the LC_TOP patterns come after the group's earlier sub-decks
+            keyed.append((3, (0 if targets and all(t in LC_TOP for t in targets) else 1,
+                              max((breadth.get(t, 0) for t in targets), default=0)), name, p["ids"]))
     out, seen = [], {}
     for g, key, name, ids in sorted(keyed, key=lambda x: (x[0], tuple(-v for v in x[1]))):
         seen[g] = seen.get(g, 0) + 1
@@ -298,9 +310,14 @@ def main() -> int:
     first = LC_SEEN + tagged + [s for s in LC_RECENT if s not in LC_SEEN + tagged]
     more = first + [s for s in LC_MORE if s not in first]
     gaps = more + [s for s in LC_GAPS if s not in more]
-    lc = lc_plan(gaps + [s for s in LC_ASKED if s not in gaps])
+    asked = gaps + [s for s in LC_ASKED if s not in gaps]
+    lc = lc_plan(asked + [s for s in LC_TOP if s not in asked])
     held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
     lc = regroup([{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc])
+    learn = {i for p in lc for i in p["ids"] if i.startswith("lct-learn-")}
+    import lc_tree
+    tree_order = [lc_tree.card_id(leaf["id"]) for lst in lc_tree.build()["lists"] for _, leaf in lc_tree.leaves(lst)]
+    lc = [{"label": PATTERNS, "ids": [i for i in tree_order if i in learn]}] + [{"label": p["label"], "ids": [i for i in p["ids"] if i not in learn]} for p in lc]
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
