@@ -11,9 +11,10 @@ Dimensions of a problem:
 
 Importance of a problem: GitHub company-wise frequency only (liquidslr/leetcode-company-wise-problems: 470 companies,
 LeetCode Premium frequency 0-100 per company and window, cloned to sources/local/lc/github/):
-    0.6 x target   max over TikTok, ByteDance of 0.5 x All + 0.5 x max(30 days, 3 months, 6 months), /100
-  + 0.4 x breadth  sum over all companies of All / 100, divided by the largest such sum (Two Sum)
-Weights in sources/local/lc/config.json. The same score over every problem in the repository gives the deck's coverage
+    1.0 x breadth  sum over all companies of All / 100, divided by the largest such sum (Two Sum)
+  + 0.0 x target   max over TikTok, ByteDance of 0.5 x All + 0.5 x max(30 days, 3 months, 6 months), /100
+The target term was 0.6 during the TikTok prep; Chi set it to 0 on 2026-12-01 so all practice follows what the whole
+industry asks. Weights can be overridden in sources/local/lc/config.json. The same score over every problem in the repository gives the deck's coverage
 of what is asked (bank_coverage) and the 80/20 line.
 
 Mastery of a problem: the mean card mastery (trellis/plan.card_mastery) over the Anki cards that open its solution.
@@ -40,7 +41,7 @@ from trellis.traces import Trace  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
 from lc_data import DECKS, GH, LC, OUT, PLAN_DECKS, call, classic_lists, github_frequency, recent_slugs  # noqa: E402
 
-DEFAULT = {"w_target": 0.6, "w_breadth": 0.4}
+DEFAULT = {"w_target": 0.0, "w_breadth": 1.0}
 
 IDIOMS = {  # id -> (Chinese name, matcher over (module, attr) calls / names / node types)
     "heapq": "heapq 堆操作", "bisect": "bisect 二分插入", "deque": "deque 双端队列", "defaultdict": "defaultdict",

@@ -171,7 +171,14 @@ def build() -> dict:
             placed |= set(extra)
             leaf["problems"] = ours + extra
     weight = {slug: p["importance"] for slug, p in probs.items()}
-    weight.update({c["slug"]: c.get("importance", 0.0) for v in exp.values() for c in v})
+    # expand.json stores the importance of the day it was written; score its problems again with today's weights
+    # (analysis.json for those that have joined the bank, the same formula over the GitHub frequency for the rest)
+    rest = {c["slug"] for v in exp.values() for c in v} - set(weight)
+    if rest:
+        import lc_analysis
+        from lc_data import github_frequency
+        freq, cfg = github_frequency(), analysis["config"]
+        weight.update({s: lc_analysis.importance(freq[s], cfg) if s in freq else 0.0 for s in rest})
     lists = prioritize(lists, weight)
     every = sorted({s for lst in lists for _, x in leaves(lst) for s in x["problems"]}, key=lambda s: -weight.get(s, 0.0))
     total, acc, core = sum(weight.get(s, 0.0) for s in every) or 1.0, 0.0, []
