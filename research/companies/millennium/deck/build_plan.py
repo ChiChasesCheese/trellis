@@ -159,6 +159,20 @@ LC_TOP = ["longest-common-prefix", "maximum-subarray", "sliding-window-maximum",
           "climbing-stairs", "palindrome-number", "asteroid-collision", "rotate-image", "product-of-array-except-self",
           "integer-to-roman", "gas-station", "first-missing-positive", "basic-calculator-ii", "happy-number",
           "rotate-array", "valid-sudoku", "longest-valid-parentheses"]
+# Chi (2026-12-02, "可以"): the problems of the hot lists (top 100 by frequency, Hot 100, Blind 75, NeetCode 150,
+# Top Interview 150; 250 in all) the deck still lacked, binary-tree and linked-list ones only (66 were missing; DP, bits
+# and the rest wait); their patterns join 00 and their problems 01 / 02.
+LC_HOT = [
+    "serialize-and-deserialize-binary-tree", "copy-list-with-random-pointer", "maximum-depth-of-binary-tree",
+    "remove-nth-node-from-end-of-list", "binary-tree-right-side-view", "intersection-of-two-linked-lists",
+    "rotate-list", "symmetric-tree", "construct-binary-tree-from-preorder-and-inorder-traversal",
+    "balanced-binary-tree", "sort-list", "same-tree", "convert-sorted-array-to-binary-search-tree",
+    "binary-tree-inorder-traversal", "invert-binary-tree", "binary-search-tree-iterator",
+    "remove-duplicates-from-sorted-list-ii", "sum-root-to-leaf-numbers", "path-sum",
+    "flatten-binary-tree-to-linked-list", "subtree-of-another-tree", "count-complete-tree-nodes",
+    "populating-next-right-pointers-in-each-node-ii", "construct-binary-tree-from-inorder-and-postorder-traversal",
+    "construct-quad-tree", "partition-list", "count-good-nodes-in-binary-tree",
+]
 PATTERNS = "00 模式卡"   # Chi (2026-12-01): every learning card in one sub-deck, a pass over all patterns before 1-3,
 # ordered by topic as the knowledge tree lists them (a topic's patterns together, basic before advanced)
 OTHER_SPRINTS = [ROOT / "sources/local/lc-project/plan.json"]   # cards those decks hold stay there
@@ -391,7 +405,8 @@ def main() -> int:
     more = first + [s for s in LC_MORE if s not in first]
     gaps = more + [s for s in LC_GAPS if s not in more]
     asked = gaps + [s for s in LC_ASKED if s not in gaps]
-    lc = lc_plan(asked + [s for s in LC_TOP if s not in asked])
+    top = asked + [s for s in LC_TOP if s not in asked]
+    lc = lc_plan(top + [s for s in LC_HOT if s not in top])
     held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
     lc = regroup([{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc])
     learn = {i for p in lc for i in p["ids"] if i.startswith("lct-learn-")}
