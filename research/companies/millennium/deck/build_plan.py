@@ -283,8 +283,51 @@ def lc_plan(targets: list[str]) -> list[dict]:
     return plan
 
 
+def mark() -> int:
+    """Badges on the cards (Chi, 2026-12-02: 「millennium 题加个 tag 让我知道」). Tags `标记::` show under the crumb
+    (trellis/build.py MARKS): a problem Millennium asked (REPORTS or its company tag list) gets `Millennium 原题`, one a
+    reported practical question maps to `Millennium 实用题`, on its tree card and its recognition questions; a pattern's
+    learning card names them (`Millennium 原题：LC 2484`). Rerun after the lists change; it replaces its old tags."""
+    import daily_quiz as dq
+    import lc_tree
+    num = {c["slug"]: n for n, c in dq.tree_cards().items()}
+    orig = set(REPORTS) | {i[4:] for i in anki_ids('"tag:公司::Millennium"', 99)}
+    mapped = (set(MAPPED) | set(LC_MORE)) - orig
+    leaf_of = {}
+    for lst in lc_tree.build()["lists"]:
+        for _, leaf in lc_tree.leaves(lst):
+            for s in leaf["problems"]:
+                leaf_of.setdefault(s, leaf["id"])
+    tags: dict[str, set[str]] = {}   # id:: query -> tags
+    by_leaf: dict[tuple[str, str], list[str]] = {}
+    for kind, slugs in (("原题", orig), ("实用题", mapped)):
+        for s in sorted(slugs, key=lambda s: int(num.get(s, 0))):
+            if s not in num:
+                continue
+            for q in (f'"tag:id::lct-{s}"', f'"tag:from::lct-{s}" tag:recog'):
+                tags.setdefault(q, set()).add(f"标记::Millennium_{kind}")
+            if s in leaf_of:
+                by_leaf.setdefault((leaf_of[s], kind), []).append(f"LC_{num[s]}")
+    for (lid, kind), lcs in by_leaf.items():
+        tags.setdefault(f'"tag:id::{lc_tree.card_id(lid)}"', set()).add(f"标记::Millennium_{kind}：{'、'.join(lcs)}")
+    old = call("findNotes", query='"tag:标记::Millennium*"')
+    for i in range(0, len(old), 400):
+        for n in call("notesInfo", notes=old[i:i + 400]):
+            call("removeTags", notes=[n["noteId"]], tags=" ".join(t for t in n["tags"] if t.startswith("标记::Millennium")))
+    count = 0
+    for q, ts in tags.items():
+        nids = call("findNotes", query=q)
+        if nids:
+            call("addTags", notes=nids, tags=" ".join(sorted(ts)))
+            count += len(nids)
+    print(f"{len(orig)} originals, {len(mapped)} mapped, {len(by_leaf)} learning-card badges; {count} notes tagged")
+    return 0
+
+
 def main() -> int:
-    bt = ROOT / "vault/private/braintree/cards"
+    if "--mark" in sys.argv:
+        return mark()
+    bt =ROOT / "vault/private/braintree/cards"
     bt_ids = [fm(f)["id"] for s in BT_SLUGS for f in sorted((bt / s).glob("*.md"))] if bt.exists() else []
     tour = [f"hi-ov-{s}-{k}" for s in TOUR for k in ("1-map", "2-options", "3-when")]
     plan = [

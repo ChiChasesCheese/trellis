@@ -163,9 +163,9 @@ def refresh(domain: str, dry: bool, add: str | None = None) -> None:
 
 def style() -> None:
     """CSS and template text of the two note types, from the code. Editing a template's text syncs normally."""
-    from trellis.build import CSS, _cloze_model, _qa_model
+    from trellis.build import _cloze_model, _qa_model
     for m in (_qa_model(), _cloze_model()):
-        call("updateModelStyling", model={"name": m.name, "css": CSS})
+        call("updateModelStyling", model={"name": m.name, "css": m.css})
         t = m.templates[0]
         call("updateModelTemplates", model={"name": m.name, "templates": {t["name"]: {"Front": t["qfmt"], "Back": t["afmt"]}}})
         print(m.name, "styled")

@@ -182,6 +182,32 @@ def ensure_models() -> None:
         fields = [f for f in anki("modelFieldNames", modelName=base) if f not in ("Note", "NoteAnswer")] + ["Full", "Note", "NoteAnswer"]
         anki("createModel", modelName=name, inOrderFields=fields, css=anki("modelStyling", modelName=base)["css"] + FULL_CSS + GRAPH_CSS,
              cardTemplates=[{"Name": "Choice", "Front": tpl["Front"], "Back": tpl["Back"].replace(mark, mark + FULL_BLOCK)}])
+    ensure_marks()
+
+
+def ensure_marks() -> None:
+    """The `标记::` badges of trellis/build.py (MARKS) under the crumb of both recognition note types, front and back.
+    Template text and CSS only, so it syncs normally; a template that already has them is left alone."""
+    sys.path.insert(0, str(ROOT))
+    from trellis.build import MARKS, MARKS_CSS
+    for name in SETS["recog"]["models"]:
+        tpls = anki("modelTemplates", modelName=name)
+        new = {}
+        for t, sides in tpls.items():
+            out = {}
+            for side, text in sides.items():
+                if 'class="marks"' not in text and '<div class="crumb">' in text:
+                    head, _, rest = text.partition('<div class="crumb">')
+                    crumb, _, tail = rest.partition("</div>")
+                    text = f'{head}<div class="crumb">{crumb}</div>{MARKS}{tail}'
+                out[side] = text
+            if out != sides:
+                new[t] = out
+        if new:
+            anki("updateModelTemplates", model={"name": name, "templates": new})
+        css = anki("modelStyling", modelName=name)["css"]
+        if ".marks .mk" not in css:
+            anki("updateModelStyling", model={"name": name, "css": css + MARKS_CSS})
 
 
 def tree_cards() -> dict[str, dict]:

@@ -790,6 +790,20 @@ NOTE_BLOCK = ('{{#NoteAnswer}}<div class="qnote">{{#Note}}<div class="qn"><b cla
               '{{^NoteAnswer}}{{#Note}}<div class="qnote"><div class="qn"><b class="qk">疑问</b>{{Note}}</div>'
               '<div class="qn-wait">解答待生成</div></div>{{/Note}}{{/NoteAnswer}}')
 
+# Badges from the note's `标记::` tags (标记::Millennium_原题 -> "Millennium 原题"): a sprint marks the problems one
+# company asked without touching card text. Filled by script, so a card with no such tag shows nothing.
+MARKS = ('<div class="marks" data-t="{{Tags}}"></div><script>(function(){var d=document.querySelectorAll(".marks");'
+         'for(var i=0;i<d.length;i++){if(d[i].getAttribute("data-done"))continue;d[i].setAttribute("data-done","1");'
+         'var t=(d[i].getAttribute("data-t")||"").split(" ");for(var j=0;j<t.length;j++){if(t[j].indexOf("标记::")!==0)continue;'
+         'var b=document.createElement("span");b.className="mk";b.textContent=t[j].slice(4).replace(/_/g," ");d[i].appendChild(b);}}})();</script>')
+MARKS_CSS = """
+.marks { margin: -6px 0 12px; }
+.marks:empty { display: none; }
+.marks .mk { display: inline-block; font-size: 12px; line-height: 1.5; padding: 1px 9px; margin: 0 6px 4px 0;
+  border-radius: 10px; background: #fff1cc; color: #8a5a00; font-weight: 600; }
+.night_mode .marks .mk { background: rgba(255, 203, 107, 0.16); color: #ffcb6b; }
+"""
+
 _GRADE = '<div class="grade">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>'
 
 
@@ -800,10 +814,10 @@ def _qa_model() -> genanki.Model:
         fields=[{"name": f} for f in ("Question", "Answer", "Crumb", *note_fields())],
         templates=[{
             "name": "QA",
-            "qfmt": '<div class="crumb">{{Crumb}}</div>{{Question}}',
+            "qfmt": '<div class="crumb">{{Crumb}}</div>' + MARKS + '{{Question}}',
             "afmt": '{{FrontSide}}<hr id="answer">{{Answer}}' + (NOTE_BLOCK if note_fields() else "") + _GRADE,
         }],
-        css=CSS,
+        css=CSS + MARKS_CSS,
     )
 
 
@@ -815,10 +829,10 @@ def _cloze_model() -> genanki.Model:
         fields=[{"name": f} for f in ("Text", "Crumb", *note_fields())],
         templates=[{
             "name": "Cloze",
-            "qfmt": '<div class="crumb">{{Crumb}}</div>{{cloze:Text}}',
-            "afmt": '<div class="crumb">{{Crumb}}</div>{{cloze:Text}}' + (NOTE_BLOCK if note_fields() else "") + _GRADE,
+            "qfmt": '<div class="crumb">{{Crumb}}</div>' + MARKS + '{{cloze:Text}}',
+            "afmt": '<div class="crumb">{{Crumb}}</div>' + MARKS + '{{cloze:Text}}' + (NOTE_BLOCK if note_fields() else "") + _GRADE,
         }],
-        css=CSS,
+        css=CSS + MARKS_CSS,
     )
 
 
