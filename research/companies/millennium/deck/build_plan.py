@@ -283,6 +283,43 @@ def lc_plan(targets: list[str]) -> list[dict]:
     return plan
 
 
+ANCHORS = "01 打桩"   # Chi (2026-12-02): learn a pattern, anchor it on two or three problems in a row, then mix
+MIXED = "02 识别混练"
+ANCHOR_MIN = 2
+
+
+def interleave(lc: list[dict], tree_order: list[str]) -> list[dict]:
+    """After 00 模式卡: each pattern's problem cards in the order 00 teaches the patterns (its targets, topped up to
+    ANCHOR_MIN with the leaf's most asked problems), then every recognition question in one shuffled sub-deck. Blocked
+    practice on one pattern teaches using it; telling patterns apart takes questions of different patterns mixed
+    (interleaved practice), and the problem card's crumb names its pattern, so only recognition questions are mixed."""
+    import random
+
+    import daily_quiz as dq
+    import lc_tree
+    have = {c["slug"] for c in dq.tree_cards().values()}
+    leaf_of, probs = {}, {}
+    for lst in lc_tree.build()["lists"]:
+        for _, leaf in lc_tree.leaves(lst):
+            probs[leaf["id"]] = [s for s in leaf["problems"] if s in have]
+            for s in leaf["problems"]:
+                leaf_of.setdefault(s, leaf["id"])
+    rank = {i: k for k, i in enumerate(tree_order)}
+    anchors, recog = [], []
+    for p in lc:
+        targets = [i[4:] for i in p["ids"] if i.startswith("lct-") and not i.startswith("lct-learn-")]
+        recog += [i for i in p["ids"] if not i.startswith("lct-")]
+        lid = next((i[len("lct-learn-"):] for i in p["ids"] if i.startswith("lct-learn-")), None)
+        leaf = next((leaf_of[t] for t in targets if t in leaf_of), None)
+        fill = [s for s in probs.get(leaf, []) if s not in targets][:max(0, ANCHOR_MIN - len(targets))]
+        key = rank.get(lc_tree.card_id(leaf), 10**6) if leaf else rank.get(f"lct-learn-{lid}", 10**6)
+        anchors.append((key, [f"lct-{s}" for s in targets + fill]))
+    ids = [i for _, xs in sorted(anchors, key=lambda a: a[0]) for i in xs]
+    recog = list(dict.fromkeys(recog))
+    random.Random(20261202).shuffle(recog)
+    return [{"label": ANCHORS, "ids": list(dict.fromkeys(ids))}, {"label": MIXED, "ids": recog}]
+
+
 def mark() -> int:
     """Badges on the cards (Chi, 2026-12-02: 「millennium 题加个 tag 让我知道」). Tags `标记::` show under the crumb
     (trellis/build.py MARKS): a problem Millennium asked (REPORTS or its company tag list) gets `Millennium 原题`, one a
@@ -360,7 +397,7 @@ def main() -> int:
     learn = {i for p in lc for i in p["ids"] if i.startswith("lct-learn-")}
     import lc_tree
     tree_order = [lc_tree.card_id(leaf["id"]) for lst in lc_tree.build()["lists"] for _, leaf in lc_tree.leaves(lst)]
-    lc = [{"label": PATTERNS, "ids": [i for i in tree_order if i in learn]}] + [{"label": p["label"], "ids": [i for i in p["ids"] if i not in learn]} for p in lc]
+    lc = [{"label": PATTERNS, "ids": [i for i in tree_order if i in learn]}] + interleave(lc, tree_order)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
