@@ -82,4 +82,4 @@ def word_break_ii(s, word_dict):     # LC 140
 - 断路后写 `continue`：`node` 已是 `None`，下一轮 `AttributeError`；应 `break`。
 - 拼句子时末尾多空格：`dfs(n)` 返回 `['']`，要判断 `rest` 是否为空。
 
-**对应题目。** LC 140 单词拆分 II
+**对应题目。** LC 140 单词拆分 II、LC 139 单词拆分

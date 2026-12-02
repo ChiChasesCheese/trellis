@@ -42,6 +42,9 @@ step: 1
 - **一句话** names the move a learner must recognise and execute, in plain Chinese, the English term in parentheses once.
 - **Code:** no imports, no type hints, at most 60 characters per line; comments explain the code, prose never restates it.
   Recursive DFS where a tree or graph is walked. The code must agree with the problem bodies (same approach).
+- **对应题目** lists every problem the card names anywhere (code comments, 例子, 要点, 易错点), not only the leaf's
+  main ones: the build folds each listed problem's statement and code under it, and Chi needs the code of every problem
+  the card mentions (2026-12-02). A named problem needs a body in `problems/`; `uv run python scripts/lc_refs.py` checks.
 - **要点** are what makes the technique work and when it applies (why it is right, the variants, how to spot it);
   **易错点** are real bugs with a tiny input that shows them where one exists.
 - Only terms taught earlier or defined in one line on the card. Chinese prose, spoken and direct; no citations, no meta

@@ -97,4 +97,4 @@ def word_break(s, words):
 - 字典用 `list` 查找：每次 `O(|dict|)`，先转 `set`。
 - 贪心遇词就切：`"aaaaaaa"`、`["aaaa","aaa"]` 先切 `aaa` 会失败，应为 `True`。
 
-**对应题目。** LC 139 单词拆分
+**对应题目。** LC 139 单词拆分、LC 140 单词拆分 II
