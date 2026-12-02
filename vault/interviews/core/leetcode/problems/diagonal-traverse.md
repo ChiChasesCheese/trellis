@@ -4,10 +4,10 @@ slug: diagonal-traverse
 ## Q
 **LC 498 对角线遍历**｜Medium
 
-按对角线之字形顺序（先右上、再左下交替）返回 `m×n` 矩阵的所有元素。
+按斜线之字形顺序返回 `m×n` 矩阵的所有元素：从左上角出发，沿第一条斜线往右上走，下一条往左下走，如此交替。例：`[[1,2,3],[4,5,6],[7,8,9]]` → `[1,2,4,7,5,3,6,8,9]`。
 
 ## A
-**一句话。** 同一反对角线上 `i+j` 相同：按 `i+j` 分组，偶数组反向输出。
+**一句话。** 同一条 `／` 斜线上 `i+j` 相同：按 `i+j` 分组。按行扫描时，组内是从右上往左下排的；偶数组要往右上走，所以反转。
 
 ```python
 def find_diagonal_order(mat):
@@ -15,7 +15,7 @@ def find_diagonal_order(mat):
     diag = defaultdict(list)
     for i, row in enumerate(mat):
         for j, v in enumerate(row):
-            diag[i + j].append(v)    # 组内从右上到左下
+            diag[i + j].append(v)  # 右上 → 左下
     res = []
     for d in range(m + n - 1):
         res.extend(diag[d] if d % 2 else reversed(diag[d]))
@@ -26,7 +26,7 @@ def find_diagonal_order(mat):
 
 **易错点。**
 - 完全不反向：`[[1,2,3],[4,5,6],[7,8,9]]` 得 `[1,2,4,3,5,7,6,8,9]`，应为 `[1,2,4,7,5,3,6,8,9]`。
-- 奇偶写反：起点向右上，所以 `d` 为偶数的组要反向。
+- 奇偶写反：第 2 组要输出 `7, 5, 3`（往右上），所以 `d` 为偶数的组要反转。
 - 单行或单列：每条对角线都只含一个元素，别假设至少 `2×2`。
 
 **追问。**

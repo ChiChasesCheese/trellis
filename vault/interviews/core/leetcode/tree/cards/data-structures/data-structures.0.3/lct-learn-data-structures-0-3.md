@@ -10,7 +10,7 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** 对角线上的格子，同一条反对角线 `i + j` 相同，同一条主对角线 `i - j` 相同；按这个值分组（或直接按和遍历）就能一条条走完。
+**一句话。** 同一条斜线上的格子有个不变量：`／` 方向的斜线（反对角线）上 `i + j` 相同，`＼` 方向的斜线（主对角线）上 `i - j` 相同。按这个值分组，就能一条条斜线走完。
 
 下图：格子里写的是 `i + j` 和 `i - j`；值相同的格子连成一条对角线。
 
@@ -65,10 +65,22 @@ step: 1
 <rect x="286" y="94" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="302" y="114" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">-1</text>
 <text x="254" y="18" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">i - j（主对角线）</text>
-<text x="84" y="150" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">i+j = 2：同一条 ↙ 线</text>
-<text x="254" y="150" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">i-j = 0：同一条 ↘ 线</text>
+<text x="84" y="150" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">i+j = 2：同一条 ／ 斜线</text>
+<text x="254" y="150" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">i-j = 0：同一条 ＼ 斜线</text>
 <text x="170" y="170" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">同一条线上的格子，这个值相同</text>
 </svg>
+
+**例子。** LC 498，`mat = [[1,2,3],[4,5,6],[7,8,9]]`，要的顺序是 `1,2,4,7,5,3,6,8,9`：从左上角出发，第一条斜线往右上走，下一条往左下走，交替。
+
+| `k = i + j` | 按 `i` 从小到大收集 | 输出 |
+|---|---|---|
+| 0 | `1` | `1` |
+| 1 | `2, 4` | `2, 4`（往左下，不反转） |
+| 2 | `3, 5, 7` | `7, 5, 3`（往右上，反转） |
+| 3 | `6, 8` | `6, 8` |
+| 4 | `9` | `9` |
+
+`i` 从小到大，就是从右上往左下走（行号变大、列号变小）。题目要偶数条往右上走，所以偶数条反转。
 
 ```python
 def diagonal_order(mat):
@@ -77,8 +89,9 @@ def diagonal_order(mat):
     for k in range(m + n - 1):       # k = i + j，共 m+n-1 条
         lo = max(0, k - n + 1)       # i 的取值范围
         hi = min(k, m - 1)
+        # i 从小到大收集：从右上往左下走
         line = [mat[i][k - i] for i in range(lo, hi + 1)]
-        if k % 2 == 0:               # 偶数条从下往上走，反向
+        if k % 2 == 0:   # 偶数条要从左下往右上：反转
             line.reverse()
         res += line
     return res
@@ -90,7 +103,7 @@ def diagonal_order(mat):
 - 要按顺序弹格子怎么改？：直接在 `i, j` 上走，撞墙时按方向换向，但分组写法更不容易错。
 
 **易错点。**
-- 方向与奇偶：LC 498 第一条（`k = 0`）向上，即 `k` 为偶数时要从下往上，列表正向收集就必须反转。
+- 方向与奇偶：第 0 条只有一格，方向看第 2 条：`7 → 5 → 3`，往右上。所以偶数条往右上、奇数条往左下；按 `i` 从小到大收集是往左下，偶数条要反转。
 - 范围写成 `range(0, k + 1)`：`i` 超出行数或 `j` 超出列数会越界，`[[1,2,3]]` 就会出错。
 - 非方阵：`m != n` 时斜线条数是 `m + n - 1`，别用 `2n - 1`。
 
