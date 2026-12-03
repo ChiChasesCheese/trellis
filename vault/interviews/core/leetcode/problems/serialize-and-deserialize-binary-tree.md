@@ -14,25 +14,22 @@ class Codec:
     def serialize(self, root):
         out = []
         def dfs(node):
-            if not node:
-                out.append("#")          # 空位也占一格
-                return
-            out.append(str(node.val))
-            dfs(node.left)
-            dfs(node.right)
+            # 空位也占一格
+            out.append(str(node.val) if node else "#")
+            if node:
+                dfs(node.left)
+                dfs(node.right)
         dfs(root)
         return ",".join(out)
 
     def deserialize(self, data):
-        tokens = iter(data.split(","))   # 只顺序消费一次
+        it = iter(data.split(","))       # 只顺序消费一次
         def build():
-            tok = next(tokens)
-            if tok == "#":
+            v = next(it)
+            if v == "#":
                 return None
-            node = TreeNode(int(tok))
-            node.left = build()          # 先左后右，与序列化一致
-            node.right = build()
-            return node
+            # 先左后右，与序列化一致
+            return TreeNode(int(v), build(), build())
         return build()
 ```
 
@@ -44,6 +41,7 @@ class Codec:
 - 链状树深 `10^4` 会 `RecursionError`，要调大递归上限或改层序。
 
 **追问。**
+- 还有别的写法吗？：`dfs` 里遇到空节点先追加 `#` 再提前返回，`build` 里先建节点再 `node.left = build()`、`node.right = build()`，更啰嗦但步骤分开。
 - 还有别的格式吗？：层序（BFS）加 `null`，LeetCode 的输入格式就是它。
 - 值是任意字符串、可能含逗号？：对标记列表做 `json.dumps`，或加长度前缀。
 

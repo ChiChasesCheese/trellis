@@ -11,19 +11,19 @@ slug: jump-game-ii
 
 ```python
 def jump(nums):
-    jumps = cur_end = farthest = 0
+    jumps = end = far = 0        # end：当前层的右边界
     for i in range(len(nums) - 1):   # 最后一格不用再跳
-        farthest = max(farthest, i + nums[i])
-        if i == cur_end:             # 这一层走完，必须再跳
+        far = max(far, i + nums[i])  # 本层能伸到的最远
+        if i == end:             # 本层走完，必须再跳一次
             jumps += 1
-            cur_end = farthest       # 下一层的右边界
+            end = far            # 下一层的右边界
     return jumps
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- 循环扫到最后一格：`i == cur_end` 会多计一跳，`[2,3,1,1,4]` 得 `3`，应为 `2`。
+- 循环扫到最后一格：`i == end` 会多计一跳，`[2,3,1,1,4]` 得 `3`，应为 `2`。
 - 每次跳到 `nums[j]` 最大的格子：该比的是 `j + nums[j]`。`[3,3,1,2,1,1]` 按值挑得 `3`，应为 `2`。
 
 **追问。**

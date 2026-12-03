@@ -4,30 +4,29 @@ slug: insert-into-a-sorted-circular-linked-list
 ## Q
 **LC 708 循环有序列表的插入**｜Medium
 
-给循环非降序链表中的任意一个节点 `head`，插入 `insertVal` 使其仍有序，返回原节点（空表则新建）。
+给循环非降序链表中的任意一个节点 `head`，插入 `val`（LeetCode 里叫 `insertVal`） 使其仍有序，返回原节点（空表则新建）。
 
 ## A
-**一句话。** 沿环走一圈找插入点：夹在 `cur<=val<=nxt` 中间，或在「最大→最小」的断点处。
+**一句话。** 沿环走一圈找插入点：夹在 `p.val <= val <= nxt.val` 中间，或在「最大→最小」的断点处。
 
 ```python
-def insert(head, insertVal):
-    node = Node(insertVal)
-    if head is None:
-        node.next = node
+def insert(head, val):
+    node = Node(val)
+    if not head:
+        node.next = node             # 空表：自己成环
         return node
-    cur = head
+    p = head
     while True:
-        nxt = cur.next
-        if cur.val <= insertVal <= nxt.val:
+        nxt = p.next
+        if p.val <= val <= nxt.val:   # 夹在中间
             break
-        if cur.val > nxt.val and (insertVal >= cur.val
-                                  or insertVal <= nxt.val):
-            break           # 断点：比最大还大或比最小还小
-        cur = nxt
-        if cur is head:     # 绕完一圈（全部相等），随便插
+        if p.val > nxt.val and not nxt.val < val < p.val:
+            break                    # 断点（最大 → 最小）处插入
+        p = nxt
+        if p is head:              # 走了一圈：全部相等
             break
-    node.next = cur.next
-    cur.next = node
+    node.next = p.next             # 先接后继
+    p.next = node                  # 再接前驱
     return head
 ```
 
@@ -35,7 +34,7 @@ def insert(head, insertVal):
 
 **易错点。**
 - 只写普通位置：新值比所有值都大或都小时找不到，一直转圈。
-- 单节点或全相等的环没有断点：靠 `cur is head` 终止，漏掉会死循环。
+- 单节点或全相等的环没有断点：靠 `p is head` 终止，漏掉会死循环。
 - 空链表忘了让新节点指向自己。
 
 **追问。**

@@ -62,13 +62,13 @@ def flood_fill(image, sr, sc, color):
         return image
     m, n = len(image), len(image[0])
 
-    def dfs(r, c):
-        if 0 <= r < m and 0 <= c < n and image[r][c] == old:
-            image[r][c] = color    # 兼作 visited
-            dfs(r + 1, c)
-            dfs(r - 1, c)
-            dfs(r, c + 1)
-            dfs(r, c - 1)
+    def dfs(i, j):
+        if 0 <= i < m and 0 <= j < n and image[i][j] == old:
+            image[i][j] = color    # 兼作 visited
+            dfs(i + 1, j)
+            dfs(i - 1, j)
+            dfs(i, j + 1)
+            dfs(i, j - 1)
 
     dfs(sr, sc)
     return image

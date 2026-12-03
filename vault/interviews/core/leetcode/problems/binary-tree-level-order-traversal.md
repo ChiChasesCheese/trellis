@@ -11,7 +11,7 @@ slug: binary-tree-level-order-traversal
 
 ```python
 def level_order(root):
-    res = []
+    ans = []
     q = deque([root] if root else [])
     while q:
         level = []
@@ -22,8 +22,8 @@ def level_order(root):
                 q.append(node.left)
             if node.right:
                 q.append(node.right)
-        res.append(level)
-    return res
+        ans.append(level)
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(w)`（`w` 为最宽一层）。
@@ -34,7 +34,7 @@ def level_order(root):
 - 空树返回 `[]`，不是 `[[]]`。
 
 **追问。**
-- 自底向上（LC 107）？：最后把 `res` 反转。
+- 自底向上（LC 107）？：最后把 `ans` 反转。
 - 最小深度（LC 111）？：BFS 遇到的第一个叶子所在层就是答案，可提前返回。
 
 **同模式。** LC 103 二叉树的锯齿形层序遍历、LC 199 二叉树的右视图、LC 515 在每个树行中找最大值、LC 429 N 叉树的层序遍历、LC 107 二叉树的层序遍历 II、LC 111 二叉树的最小深度

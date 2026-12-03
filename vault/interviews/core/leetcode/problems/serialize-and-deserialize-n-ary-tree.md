@@ -7,30 +7,27 @@ slug: serialize-and-deserialize-n-ary-tree
 把 N 叉树转成字符串，再还原成原树，格式自定，算法必须无状态（不能用成员变量保存状态）。
 
 ## A
-**一句话。** 先序遍历，每个结点写成「值 孩子个数」，读时先读这两个数再递归建那么多棵子树，不需要分隔符或空标记。
+**一句话。** 先序遍历，每个结点连写两个数「值，孩子个数」，读时 `val, k = next(it), next(it)`，再递归建 `k` 棵子树，不需要分隔符或空标记。
 
 ```python
 class Codec:
     def serialize(self, root):
         out = []
         def dfs(node):
-            out.append(f"{node.val} {len(node.children)}")
-            for kid in node.children:
-                dfs(kid)
+            out.append(node.val)
+            out.append(len(node.children))   # 个数自带边界
+            for child in node.children:
+                dfs(child)               # 先序
         if root:
             dfs(root)
-        return " ".join(out)
+        return " ".join(map(str, out))
 
     def deserialize(self, data):
-        if not data:             # "".split() 是空列表
-            return None
-        tokens = map(int, data.split())
+        it = iter(map(int, data.split()))
         def build():
-            node = Node(next(tokens), [])
-            for _ in range(next(tokens)):   # 读到几个孩子建几棵
-                node.children.append(build())
-            return node
-        return build()
+            val, k = next(it), next(it)  # 先读个数，再读 k 棵子树
+            return Node(val, [build() for _ in range(k)])
+        return build() if data else None
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
@@ -38,9 +35,10 @@ class Codec:
 **易错点。**
 - 只存先序的值：`1→[2,3]` 与 `1→2→3` 都是 `1 2 3`，不可逆，要加孩子个数。
 - 空树不判空：`"".split()` 为空，`next(tokens)` 抛 `StopIteration`。
-- 把迭代器存进 `self`：题面禁止，两次调用会互相污染。
+- 把迭代器 `it` 存进 `self`：题面禁止，两次调用会互相污染。
 
 **追问。**
+- 还有别的写法吗？：每个结点一次 `append(f"{val} {k}")`，`build` 里先建结点再循环 `k` 次追加孩子，读法相同，但要拆开建结点和接孩子两步。
 - 树高 1000 递归会爆吗？：会，调大递归上限，或改显式栈：序列化反着压孩子，反序列化用「结点栈加还缺几个孩子」并行栈。
 - 结点值是任意字符串？：用 `json.dumps` 嵌套列表，或给 token 加长度前缀。
 

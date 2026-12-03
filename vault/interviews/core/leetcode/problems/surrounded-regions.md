@@ -13,23 +13,23 @@ slug: surrounded-regions
 def solve(board):
     m, n = len(board), len(board[0])
 
-    def dfs(r, c):
-        if 0 <= r < m and 0 <= c < n and board[r][c] == "O":
-            board[r][c] = "#"        # 先标记，兼作 visited
-            dfs(r + 1, c)
-            dfs(r - 1, c)
-            dfs(r, c + 1)
-            dfs(r, c - 1)
+    def dfs(i, j):
+        if 0 <= i < m and 0 <= j < n and board[i][j] == "O":
+            board[i][j] = "#"        # 先标记，兼作 visited
+            dfs(i + 1, j)
+            dfs(i - 1, j)
+            dfs(i, j + 1)
+            dfs(i, j - 1)
 
-    for r in range(m):
-        dfs(r, 0)
-        dfs(r, n - 1)
-    for c in range(n):
-        dfs(0, c)
-        dfs(m - 1, c)
-    for r in range(m):
-        for c in range(n):
-            board[r][c] = "O" if board[r][c] == "#" else "X"
+    for i in range(m):
+        dfs(i, 0)
+        dfs(i, n - 1)
+    for j in range(n):
+        dfs(0, j)
+        dfs(m - 1, j)
+    for i in range(m):
+        for j in range(n):
+            board[i][j] = "O" if board[i][j] == "#" else "X"
 ```
 
 **复杂度。** 时间 `O(mn)`，空间 `O(mn)`。

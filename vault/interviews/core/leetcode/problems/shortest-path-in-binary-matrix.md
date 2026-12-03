@@ -7,39 +7,37 @@ slug: shortest-path-in-binary-matrix
 `n×n` 的 0/1 矩阵，只走 `0` 的格子、可沿 8 个方向，求左上到右下的最短路径经过的格子数，不存在返回 `-1`。
 
 ## A
-**一句话。** 无权最短路用 BFS：向 8 邻居逐层扩展，队列里带已走格子数，入队即标记。
+**一句话。** 无权最短路用 BFS：用 `dis` 网格（初值 `-1` 兼作未访问）向 8 邻居逐层扩展，入队即标记，答案直接读终点的 `dis`。
 
 ```python
 def shortest_path_binary_matrix(grid):
     n = len(grid)
-    if grid[0][0] or grid[n-1][n-1]:
+    if grid[0][0]:
         return -1
-    seen = [row[:] for row in grid]   # 1 = 障碍或已入队
-    seen[0][0] = 1
-    q = deque([(0, 0, 1)])            # 格子数从 1 起算
+    dis = [[-1] * n for _ in range(n)]  # -1 同时当未访问
+    dis[0][0] = 1                   # 格子数从 1 起算
+    q = deque([(0, 0)])
     while q:
-        r, c, d = q.popleft()
-        if r == n - 1 and c == n - 1:
-            return d
-        for dr in (-1, 0, 1):
-            for dc in (-1, 0, 1):
-                x, y = r + dr, c + dc
-                if not (0 <= x < n and 0 <= y < n):
-                    continue
-                if not seen[x][y]:
-                    seen[x][y] = 1
-                    q.append((x, y, d + 1))
-    return -1
+        i, j = q.popleft()
+        for x in range(i - 1, i + 2):       # 8 个方向
+            for y in range(j - 1, j + 2):
+                if (0 <= x < n and 0 <= y < n
+                        and grid[x][y] == 0
+                        and dis[x][y] < 0):
+                    dis[x][y] = dis[i][j] + 1   # 入队时就标记
+                    q.append((x, y))
+    return dis[n - 1][n - 1]        # 到不了就还是 -1
 ```
 
 **复杂度。** 时间 `O(n^2)`，空间 `O(n^2)`。
 
 **易错点。**
 - 只用 4 个方向：`[[0,1],[1,0]]` 得 `-1`，应为 `2`。
-- 不先查起点：`[[1,0],[0,0]]` 起点是障碍，应为 `-1`。
+- 不先查起点：`[[1,0],[0,0]]` 起点是障碍，却会从它出发得到 `2`，应为 `-1`。
 - 长度按边数算：起点就是第 1 格，`[[0]]` 答案是 `1`。
 
 **追问。**
+- 还有别的写法吗？：`seen` 拷贝一份网格当障碍加已访问，队列里带 `(行, 列, 格子数)`，不用 `dis` 网格，但要多带一个分量。
 - 怎么输出路径？：用 `parent` 字典兼作已访问集合，到终点后回溯。
 - 斜走代价 `√2` 呢？：不再是无权图，改用 Dijkstra。
 

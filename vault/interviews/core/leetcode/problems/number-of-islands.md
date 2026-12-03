@@ -7,7 +7,7 @@ slug: number-of-islands
 `'1'` 是陆地、`'0'` 是水的二维网格，数上下左右相连的陆地块（岛屿）有几个。
 
 ## A
-**一句话。** 扫描网格，每遇到一块未处理的陆地就计数加一，再用 DFS 把整座岛沉成 `'0'`。
+**一句话。** 扫描网格，每遇到一块未处理的陆地就计数加一，再用 `dfs(i, j)` 把整座岛置成 `'0'` 并返回岛的大小，大于 `0` 就是一座新岛。
 
 **图解。** 行优先扫描，遇到新陆地计数加一，再用 DFS 把整座岛沉掉。
 
@@ -47,26 +47,19 @@ slug: number-of-islands
 
 ```python
 def num_islands(grid):
-    rows, cols = len(grid), len(grid[0])
+    m, n = len(grid), len(grid[0])
 
-    def sink(r, c):
-        if not (0 <= r < rows and 0 <= c < cols):
-            return
-        if grid[r][c] != "1":
-            return
-        grid[r][c] = "0"       # 先沉再搜，同一格不会重复进入
-        sink(r + 1, c)
-        sink(r - 1, c)
-        sink(r, c + 1)
-        sink(r, c - 1)
+    def dfs(i, j):                  # 返回这块岛的大小
+        if not (0 <= i < m and 0 <= j < n
+                and grid[i][j] == "1"):
+            return 0                # 出界、水或已访问
+        grid[i][j] = "0"            # 置 "0" 即标记，再向四邻展开
+        return (1 + dfs(i - 1, j) + dfs(i + 1, j)
+                + dfs(i, j - 1) + dfs(i, j + 1))
 
-    count = 0
-    for r in range(rows):
-        for c in range(cols):
-            if grid[r][c] == "1":
-                count += 1
-                sink(r, c)
-    return count
+    # 每启动一次 dfs 吃掉一整座岛，大于 0 就是一座新岛
+    return sum(dfs(i, j) > 0
+               for i in range(m) for j in range(n))
 ```
 
 **复杂度。** 时间 `O(mn)`，空间 `O(mn)`。

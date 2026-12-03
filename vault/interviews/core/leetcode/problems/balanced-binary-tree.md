@@ -7,21 +7,18 @@ slug: balanced-binary-tree
 判断二叉树是否高度平衡：每个节点左右子树高度差的绝对值不超过 `1`。
 
 ## A
-**一句话。** 后序遍历自底向上算高度，发现某节点高度差大于 `1` 就返回哨兵 `-1` 一路上传。
+**一句话。** 后序遍历自底向上：先算左右高度 `l`、`r`，再用一个 `if` 判断孩子已失败（`-1`）或高度差大于 `1`，是就返回哨兵 `-1` 一路上传。
 
 ```python
 def is_balanced(root):
-    def height(node):
+    def height(node):                # 返回高度；不平衡返回 -1
         if node is None:
             return 0
         l = height(node.left)
-        if l == -1:
-            return -1
         r = height(node.right)
-        if r == -1 or abs(l - r) > 1:
-            return -1
+        if l == -1 or r == -1 or abs(l - r) > 1:
+            return -1                # 失败一路上传
         return max(l, r) + 1
-
     return height(root) != -1
 ```
 
@@ -29,9 +26,10 @@ def is_balanced(root):
 
 **易错点。**
 - 只比较根的左右高度：`[1,2,2,3,null,null,3,4,null,null,4]` 根两边高度相同，但内部节点 `2` 不平衡，应为 `False`，每个节点都要查。
-- 见到 `-1` 还继续算差：`-1` 会被当成高度参与比较，要立刻返回。
+- 只判 `abs(l - r) > 1`、不判孩子是否已是 `-1`：`-1` 被当成高度参与比较，`[1,2,null,3,null,4]`（左链四个节点）会得 `True`，应为 `False`。
 
 **追问。**
+- 还有别的写法吗？：算完 `l` 立刻判 `l == -1` 提前返回，再去算右子树，少走一棵子树，但要拆成两个 `if`。
 - 为什么不能每个节点单独求高度再比较？：每层重复求高度，最坏 `O(n²)`。
 - 把普通 BST 变平衡呢？：LC 1382，中序得有序数组，再取中点递归建树。
 

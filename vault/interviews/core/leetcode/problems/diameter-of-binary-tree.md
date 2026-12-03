@@ -7,28 +7,28 @@ slug: diameter-of-binary-tree
 求二叉树中任意两节点之间最长路径的边数（不一定过根）。
 
 ## A
-**一句话。** 后序遍历：以每个节点为最高点的最长路径是 `左高 + 右高`，全树取最大。
+**一句话。** 后序 `dfs` 返回向下最长链的节点数；以每个节点为最高点的最长路径是 `l + r`，用它更新外面的 `ans`，返回值只带一侧 `max(l, r) + 1`。
 
 ```python
 def diameter_of_binary_tree(root):
-    best = 0
+    ans = 0                          # 答案放在外面，和返回值分开
 
-    def height(node):          # 按节点数，空树为 0
-        nonlocal best
+    def dfs(node):                   # 返回向下最长链的节点数
+        nonlocal ans
         if node is None:
             return 0
-        lh, rh = height(node.left), height(node.right)
-        best = max(best, lh + rh)    # 过 node 的路径边数
-        return 1 + max(lh, rh)
+        l, r = dfs(node.left), dfs(node.right)
+        ans = max(ans, l + r)        # 以 node 为最高点的路径边数
+        return max(l, r) + 1         # 向上只能带一侧，不能分叉
 
-    height(root)
-    return best
+    dfs(root)
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(h)`。
 
 **易错点。**
-- 写成 `lh + rh + 1`：直径是边数，`[1,2,3,4,5]` 得 `4`，应为 `3`。
+- 写成 `l + r + 1`：直径是边数，`[1,2,3,4,5]` 得 `4`，应为 `3`。
 - 只算过根的路径：`5→3→2→4→6` 不经过根，只算根会漏掉。
 - 链状树深度 `10^4` 会 `RecursionError`，要调大递归上限或改迭代后序。
 

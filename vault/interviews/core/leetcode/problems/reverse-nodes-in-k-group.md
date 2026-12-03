@@ -7,35 +7,38 @@ slug: reverse-nodes-in-k-group
 链表每 `k` 个节点一组翻转，最后不足 `k` 个的保持原序；必须真正交换节点，不能改值。
 
 ## A
-**一句话。** 哑节点加迭代：先数够 `k` 个，再用反转链表翻这一段，`prev` 初值取下一组的头，翻完自动连上后面。
+**一句话。** 先数长度 `n`，`n >= k` 就翻一组：组内逐个把 `cur` 摘下来接到已反转部分前面，用 `p0` 记住段前节点，翻完把组尾接下一组、`p0` 接新头；不足 `k` 的尾组不动。
 
 ```python
 def reverse_k_group(head, k):
-    dummy = ListNode(0, head)
-    gp = dummy                   # 本组前一个节点
-    while True:
-        kth = gp
-        for _ in range(k):       # 数够 k 个，否则原样保留
-            kth = kth.next
-            if not kth:
-                return dummy.next
-        nxt_group = kth.next
-        prev, cur = nxt_group, gp.next   # prev 先指向下一组
-        while cur is not nxt_group:
-            cur.next, prev, cur = prev, cur, cur.next
-        tail = gp.next           # 原来的头，现在是组尾
-        gp.next = kth            # 上一组接新头
-        gp = tail
+    n, p = 0, head
+    while p:
+        n += 1; p = p.next           # 先数长度，不足 k 的尾组不动
+    dummy = ListNode(0, head)        # 哨兵：头会变
+    p0, cur = dummy, head
+    while n >= k:
+        n -= k
+        pre = None
+        for _ in range(k):
+            nxt = cur.next           # 先存后继，否则改向后断链
+            cur.next = pre
+            pre, cur = cur, nxt
+        tail = p0.next               # 原组首，现为组尾
+        tail.next = cur              # 组尾接下一组
+        p0.next = pre                # 前驱接本组新头
+        p0 = tail
+    return dummy.next
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- 不先数够 `k` 个：末尾不足的一组也被翻，`[1,2,3,4,5]`、`k=3` 得 `[3,2,1,5,4]`。
-- `prev` 初值写成 `None`：组尾指向空，后面全丢，`k=2` 只剩 `[2,1]`。
-- 忘记先存原来的头：它翻完是组尾，下一轮找不到起点。
+- 不先数长度：末尾不足的一组也被翻，`[1,2,3,4,5]`、`k=3` 得 `[3,2,1,5,4]`，应为 `[3,2,1,4,5]`。
+- 漏掉 `tail.next = cur`：组尾仍指向 `None`，后面全丢，`[1,2,3]`、`k=2` 得 `[2,1]`，应为 `[2,1,3]`。
+- `p0` 翻完不前进到 `tail`：下一组接错位置，`[1,2,3,4]`、`k=2` 得 `[4,3]`，应为 `[2,1,4,3]`。
 
 **追问。**
+- 还有别的写法吗？：不先数长度，每组先用 `kth` 指针走 `k` 步探够再翻，翻时 `prev` 初值取下一组的头，翻完自动连上后面，免去 `tail.next = cur`，但要边走边判够不够。
 - 不足的一组放在头部（从尾部分组）？：先整体反转，分组翻完再整体反转回来。
 - 允许 `O(k)` 额外空间？：`k` 个节点入栈，弹出时顺次连接。
 

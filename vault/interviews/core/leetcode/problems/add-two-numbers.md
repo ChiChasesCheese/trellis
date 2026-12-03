@@ -13,13 +13,10 @@ slug: add-two-numbers
 def add_two_numbers(l1, l2):
     dummy = tail = ListNode()
     carry = 0
-    while l1 or l2 or carry:     # 进位也算一轮
-        if l1:
-            carry += l1.val
-            l1 = l1.next
-        if l2:
-            carry += l2.val
-            l2 = l2.next
+    while l1 or l2 or carry:         # 最后的进位也要再算一轮
+        carry += (l1.val if l1 else 0)
+        carry += l2.val if l2 else 0
+        l1, l2 = l1 and l1.next, l2 and l2.next
         carry, d = divmod(carry, 10)
         tail.next = ListNode(d)
         tail = tail.next
@@ -30,9 +27,10 @@ def add_two_numbers(l1, l2):
 
 **易错点。**
 - 循环条件漏了 `carry`：`[5]+[5]` 得 `[0]`，应为 `[0,1]`。
-- 短链走完还读 `.val`：`[1,2,3]+[4]` 第二轮抛 `AttributeError`，要先判 `if l2`。
+- 短链走完还读 `.val`：`[1,2,3]+[4]` 第二轮抛 `AttributeError`，取值要写 `(l2.val if l2 else 0)`，前进要写 `l2 and l2.next`。
 
 **追问。**
+- 还有别的写法吗？：`if l1:` 和 `if l2:` 两个独立块各自累加并前进，不用条件表达式，但多写几行重复。
 - 改成正序存储（LC 445）且不许反转输入？：两链各入栈，从栈顶（个位）弹出相加，头插法建结果。
 - 为什么不转成整数再加？：Python 能过，定长整数语言会溢出；逐位模拟才通用。
 
