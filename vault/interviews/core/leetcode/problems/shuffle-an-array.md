@@ -18,20 +18,19 @@ class Solution:
         return self.original[:]
 
     def shuffle(self):
-        arr = self.original[:]      # 每次在新列表上洗
-        n = len(arr)
-        for i in range(n - 1):
-            j = random.randrange(i, n)
-            arr[i], arr[j] = arr[j], arr[i]
-        return arr
+        a = self.original[:]        # 每次在新列表上洗
+        for i in range(len(a)):
+            j = random.randint(i, len(a) - 1)  # 在 [i, n) 选
+            a[i], a[j] = a[j], a[i]
+        return a
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
 
 **易错点。**
-- 每位都从整个数组挑（`randrange(n)`）：共 `n^n` 种选择不能被 `n!` 整除，必不均匀，`n=3` 时部分排列占 `5/27`，部分占 `4/27`。
+- 每位都从整个数组挑（`randint(0, n - 1)`）：共 `n^n` 种选择不能被 `n!` 整除，必不均匀，`n=3` 时部分排列占 `5/27`，部分占 `4/27`。
 - 在同一列表上洗并返回它：两次 `shuffle()` 的结果是同一个对象，前一次被悄悄改掉。
-- `return random.shuffle(arr)`：它就地打乱并返回 `None`。
+- `return random.shuffle(a)`：它就地打乱并返回 `None`。
 
 **追问。**
 - 为什么均匀？：元素落在位置 `i` 的概率是 `(n-1)/n · (n-2)/(n-1) · … · 1/(n-i) = 1/n`。

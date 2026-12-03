@@ -11,17 +11,17 @@ slug: binary-tree-maximum-path-sum
 
 ```python
 def max_path_sum(root):
-    best = root.val              # 不能用 0：全负树答案为负
-    def gain(node):              # 从 node 向下的最大单链和
-        nonlocal best
-        if not node:
+    ans = -inf                   # 不能用 0：全负树答案为负
+    def dfs(node):               # 从 node 向下的最大单链和
+        nonlocal ans
+        if node is None:
             return 0
-        left = max(gain(node.left), 0)     # 负收益不要
-        right = max(gain(node.right), 0)
-        best = max(best, node.val + left + right)  # 顶
-        return node.val + max(left, right)  # 对父只能选一边
-    gain(root)
-    return best
+        l = max(dfs(node.left), 0)         # 负收益不要
+        r = max(dfs(node.right), 0)
+        ans = max(ans, node.val + l + r)   # 顶
+        return node.val + max(l, r)        # 对父只能选一边
+    dfs(root)
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(h)`。
@@ -29,7 +29,7 @@ def max_path_sum(root):
 **易错点。**
 - 没舍弃负增益：`[1,-2,3]` 得 `3`，应为 `4`。
 - 返回 `val + left + right`：拼出分叉路径，`[1,2,3,null,null,4,5]` 得 `15`，应为 `12`。
-- `best` 初值取 `0`：`[-3]` 应得 `-3`。
+- `ans` 初值取 `0`：`[-3]` 应得 `-3`。
 
 **追问。**
 - 链状树深 `3*10^4` 会爆栈吗？：会，CPython 递归上限约 1000，要调大上限或改显式栈（逆先序处理，孩子先于父亲）。

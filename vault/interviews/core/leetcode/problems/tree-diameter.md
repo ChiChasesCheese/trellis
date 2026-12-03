@@ -7,7 +7,7 @@ slug: tree-diameter
 给一棵无向树的边列表，求最长简单路径的边数。
 
 ## A
-**一句话。** 每条路径有个最高点：DFS 取每个节点向下最长的两条分支，两者之和的最大值就是直径。
+**一句话。** 每条路径有个最高点：DFS 取每个节点向下最长、次长两条分支（`m1`、`m2`），两者之和的最大值就是直径。
 
 ```python
 def tree_diameter(edges):
@@ -17,19 +17,15 @@ def tree_diameter(edges):
         g[v].append(u)
     ans = 0
 
-    def height(node, parent):    # node 向下最长路径的边数
+    def height(x, p):            # x 向下最长的边数
         nonlocal ans
-        top1 = top2 = 0
-        for nxt in g[node]:
-            if nxt == parent:
-                continue
-            h = height(nxt, node) + 1
-            if h > top1:
-                top1, top2 = h, top1
-            elif h > top2:
-                top2 = h
-        ans = max(ans, top1 + top2)   # 以 node 为最高点
-        return top1                   # 对父亲只能给一条分支
+        m1 = m2 = 0              # 最长、次长分支
+        for y in g[x]:
+            if y != p:
+                h = height(y, x) + 1
+                m1, m2 = max(m1, h), max(m2, min(m1, h))
+        ans = max(ans, m1 + m2)  # 以 x 为最高点
+        return m1                # 对父亲只给一条分支
 
     height(0, -1)
     return ans
@@ -38,8 +34,8 @@ def tree_diameter(edges):
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
 
 **易错点。**
-- 把 `top1 + top2` 返回给父亲：两条分支相加不是向下的路径，父亲再接就拐了回头弯，`[[0,1],[1,2],[1,3]]` 得 `3`，应为 `2`。
-- `top1`、`top2` 初值设成负无穷：缺的分支应算 `0`，`[[0,1]]` 会得到负数。
+- 把 `m1 + m2` 返回给父亲：两条分支相加不是向下的路径，父亲再接就拐了回头弯，`[[0,1],[1,2],[1,3]]` 得 `3`，应为 `2`。
+- `m1`、`m2` 初值设成负无穷：缺的分支应算 `0`，`[[0,1]]` 会得到负数。
 - 链状树深度 `10^4`：递归超过 CPython 默认上限，`RecursionError`。
 
 **追问。**

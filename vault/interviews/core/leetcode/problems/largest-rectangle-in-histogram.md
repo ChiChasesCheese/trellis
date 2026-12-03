@@ -7,30 +7,33 @@ slug: largest-rectangle-in-histogram
 给宽度都为 `1` 的柱子高度 `heights`，求柱状图中能勾勒出的最大矩形面积。
 
 ## A
-**一句话。** 单调递增栈：遇到更矮的柱子就弹出栈顶并结算面积，末尾补一根高 `0` 的哨兵清栈。
+**一句话。** 把每根柱子当最矮柱，向左右扩到第一个更矮的柱子为止：一次单调栈同时求出左右边界 `left`、`right`，面积是 `x * (right[i] - left[i] - 1)`，取最大。
 
 ```python
 def largest_rectangle_area(heights):
-    stack = []                   # 下标，高度严格递增
-    best = 0
-    for i, h in enumerate([*heights, 0]):   # 0 是哨兵
-        while stack and heights[stack[-1]] >= h:
-            height = heights[stack.pop()]   # 右边界是 i
-            left = stack[-1] if stack else -1
-            best = max(best, height * (i - left - 1))
-        stack.append(i)
-    return best
+    n = len(heights)
+    left = [-1] * n             # 左边最近的严格更矮者
+    right = [n] * n             # 右边最近的更矮或等高者
+    st = []                     # 下标，高度严格递增
+    for i, x in enumerate(heights):
+        while st and heights[st[-1]] >= x:
+            right[st.pop()] = i   # 栈顶被 i 终结：i 是它的右边界
+        if st:
+            left[i] = st[-1]    # 弹完后栈顶严格更矮：左边界
+        st.append(i)
+    return max((x * (right[i] - left[i] - 1)
+                for i, x in enumerate(heights)), default=0)
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
 
 **易错点。**
-- 没有哨兵：栈里剩下的柱子没人结算，`[2,4]` 返回 `0`，应为 `4`。
-- 宽度写成 `i - left`：漏掉 `- 1`，`[2,4]` 得 `8`，应为 `4`。
-- 栈空时 `left` 写成 `0`：应为 `-1`，表示延伸到最左边。
+- 默认边界写错：`right` 默认写成 `n - 1`，`[1,2,3,4,5]` 得 `6`，应为 `9`；`left` 默认写成 `0`，`[3]` 得 `0`，应为 `3`。
+- 宽度写成 `right[i] - left[i]`：漏掉 `- 1`，`[2,4]` 得 `8`，应为 `4`。
+- 弹出时写成 `left[st.pop()] = i`：右边界没人写，一直是默认的 `n`，`[2,4]` 得 `8`，应为 `4`。
 
 **追问。**
 - 01 矩阵里的最大全 1 矩形（LC 85）？：逐行把每列连续 1 的个数当柱高，每行调一次，`O(mn)`。
-- 不用栈怎么做？：左右各预处理「最近更矮」数组，再算 `高 × 宽` 取最大。
+- 还有别的写法吗？：单趟加哨兵，遍历 `[*heights, 0]`，弹出时当场结算面积（宽是 `i - st[-1] - 1`），不开 `left`、`right` 数组，但栈空时的左边界要单独判。
 
 **同模式。** LC 42 接雨水、LC 85 最大矩形、LC 739 每日温度、LC 907 子数组的最小值之和

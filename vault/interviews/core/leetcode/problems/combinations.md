@@ -7,33 +7,34 @@ slug: combinations
 给整数 `n` 和 `k`，返回 `[1, n]` 中所有 `k` 个数的组合。
 
 ## A
-**一句话。** 回溯：每次从「刚选的数 + 1」往后选，组合天然递增不重复，剩余的数不够凑满就剪枝。
+**一句话。** 回溯：从大到小选，`dfs(i)` 在 `1..i` 里再选 `d = k - len(path)` 个，选了 `j` 后只选更小的，组合天然不重复；`j < d` 时剩下的数不够凑满，循环下界直接停在 `d`。
 
 ```python
 def combine(n, k):
-    res, path = [], []
-    def dfs(start):
-        if len(path) == k:
-            res.append(path[:])
+    ans, path = [], []
+    def dfs(i):                  # 可选元素是 1..i
+        d = k - len(path)        # 还要选 d 个
+        if d == 0:
+            ans.append(path[:])  # 拷贝
             return
-        need = k - len(path)
-        for x in range(start, n - need + 2):   # 剪枝上界
-            path.append(x)
-            dfs(x + 1)
-            path.pop()
-    dfs(1)
-    return res
+        for j in range(i, d - 1, -1):  # j < d 时凑不够，不进
+            path.append(j)
+            dfs(j - 1)           # 只选更小的：集合不重复
+            path.pop()           # 恢复现场
+    dfs(n)
+    return ans
 ```
 
 **复杂度。** 时间 `O(k · C(n, k))`，空间 `O(k)`（不含输出）。
 
 **易错点。**
-- 上界写成 `n - need + 1`：`range` 右开，漏掉以最大数结尾的组合，`n = 4, k = 2` 缺三个。
-- 递归写成 `dfs(start + 1)` 或 `dfs(1)`：出现重复或排列，`n = 4, k = 2` 得 `12` 个而非 `6` 个。
+- 下界写成 `d + 1`：丢掉以 `1` 结尾的组合，`n = 4, k = 2` 得 `3` 个，应为 `6` 个。
+- 递归写成 `dfs(j)`：同一个数能再选一次，`n = 4, k = 2` 得 `9` 个且含 `[4,4]`，应为 `6` 个。
 - 收集结果时不拷贝 `path`：之后回溯会把已存的结果改掉。
 
 **追问。**
-- 每个数可重复选（LC 39）？：递归改成 `dfs(x)`。
+- 每个数可重复选（LC 39）？：把 `dfs(j - 1)` 改成 `dfs(j)`。
 - 输入有重复值（LC 40）？：排序后同层跳过相同值。
+- 还有别的写法吗？：正向 `dfs(start)`，每层从 `start` 往后选，上界剪到 `n - need + 1`（`range` 右开要写 `+ 2`），同样没有死枝，只是下标好错。
 
 **同模式。** LC 216 组合总和 III、LC 39 组合总和、LC 78 子集、LC 17 电话号码的字母组合、LC 40 组合总和 II

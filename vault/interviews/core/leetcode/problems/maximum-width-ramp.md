@@ -11,17 +11,17 @@ slug: maximum-width-ramp
 
 ```python
 def max_width_ramp(nums):
-    stack = []                 # 前缀最小值的下标，值严格递减
+    st = []                    # 前缀最小值的下标，值严格递减
     for i, x in enumerate(nums):
-        if not stack or x < nums[stack[-1]]:
-            stack.append(i)
-    best = 0
+        if not st or x < nums[st[-1]]:
+            st.append(i)
+    ans = 0
     for j in range(len(nums) - 1, -1, -1):   # 右端点从右往左
-        while stack and nums[stack[-1]] <= nums[j]:
-            best = max(best, j - stack.pop())
-        if not stack:
+        while st and nums[st[-1]] <= nums[j]:
+            ans = max(ans, j - st.pop())
+        if not st:
             break
-    return best
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
