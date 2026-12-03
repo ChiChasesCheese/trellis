@@ -17,15 +17,13 @@ def str_str(haystack, needle):
     for i in range(1, m):      # 自己匹配自己建表
         while k and needle[i] != needle[k]:
             k = fail[k - 1]
-        if needle[i] == needle[k]:
-            k += 1
+        k += needle[i] == needle[k]
         fail[i] = k
     k = 0                      # 已匹配 needle 的前 k 个字符
     for i, ch in enumerate(haystack):
         while k and ch != needle[k]:
             k = fail[k - 1]    # haystack 指针不回头
-        if ch == needle[k]:
-            k += 1
+        k += ch == needle[k]
         if k == m:
             return i - m + 1
     return -1

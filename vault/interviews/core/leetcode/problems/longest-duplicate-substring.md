@@ -7,39 +7,34 @@ slug: longest-duplicate-substring
 求 `s` 中出现至少两次（可重叠）的最长子串，没有返回 `""`。
 
 ## A
-**一句话。** 二分长度 `L`，每个 `L` 用滚动哈希（Rabin-Karp）在 `O(n)` 内查有没有重复窗口。
+**一句话。** 二分长度 `L`，每个 `L` 用滚动哈希（窗口当作 `B` 进制数，一格一滚入滚出）在 `O(n)` 内查有没有重复窗口。
 
 ```python
 def longest_dup_substring(s):
-    n = len(s)
-    nums = [ord(c) - 96 for c in s]
-    mod = (1 << 61) - 1
-    base = random.randrange(1 << 20, mod)   # 随机底数防卡哈希
-
-    def find(L):               # 返回重复窗口的起点，没有 -1
-        top = pow(base, L, mod)
-        h = 0
-        for x in nums[:L]:
-            h = (h * base + x) % mod
-        seen = {h: [0]}
-        for i in range(1, n - L + 1):
-            h = h * base - nums[i-1] * top + nums[i+L-1]
-            h %= mod
-            for j in seen.get(h, ()):
-                if s[j:j+L] == s[i:i+L]:    # 哈希同再逐字比对
-                    return i
-            seen.setdefault(h, []).append(i)
+    M = (1 << 61) - 1
+    B = random.randrange(10**6, M)   # 随机底数防卡哈希
+    def find(L):                     # 长 L 重复窗口的起点，无则 -1
+        top, h, seen = pow(B, L, M), 0, {}
+        for i, c in enumerate(s):
+            h = (h * B + ord(c)) % M           # 滚入
+            if i >= L:
+                h = (h - ord(s[i - L]) * top) % M   # 滚出
+            if i >= L - 1:
+                st = i - L + 1
+                for j in seen.get(h, ()):      # 哈希同再逐字比对
+                    if s[j:j + L] == s[st:st + L]:
+                        return st
+                seen.setdefault(h, []).append(st)
         return -1
-
-    lo, hi, start, best = 1, n - 1, 0, 0
-    while lo <= hi:
+    lo, hi, ans = 1, len(s) - 1, ""
+    while lo <= hi:                  # 有长 L 的重复必有长 L-1 的
         mid = (lo + hi) // 2
-        idx = find(mid)
-        if idx != -1:
-            start, best, lo = idx, mid, mid + 1
+        st = find(mid)
+        if st >= 0:
+            ans, lo = s[st:st + mid], mid + 1
         else:
             hi = mid - 1
-    return s[start:start + best]
+    return ans
 ```
 
 **复杂度。** 时间 `O(n log n)`（期望），空间 `O(n)`。

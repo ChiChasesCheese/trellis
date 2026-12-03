@@ -7,26 +7,27 @@ slug: find-all-anagrams-in-a-string
 返回 `s` 中所有是 `p` 的异位词的子串的起始下标。
 
 ## A
-**一句话。** 定长滑动窗口：计数表记录窗口还缺哪些字母，维护「计数非 0 的字母种数」，为 `0` 即异位词。
+**一句话。** 定长滑动窗口：计数表记录窗口还缺几个字母，维护「仍有缺口的字母种数」`less`，窗口长为 `|p|` 且 `less == 0` 即异位词。
 
 ```python
 def find_anagrams(s, p):
-    m = len(p)
-    need = Counter(p)    # 窗口还缺几个；负数表示多了
-    bad = len(need)      # need[c] != 0 的字母种数
+    k = len(p)
+    cnt = Counter(p)               # cnt[c] > 0：窗口里 c 还缺这么多
+    less = len(cnt)                # 仍有缺口的种类数
     ans = []
-
-    def shift(c, d):     # 窗口增减一个 c，返回 bad 的变化
-        was = need[c] != 0
-        need[c] += d
-        return (need[c] != 0) - was
-
-    for r, ch in enumerate(s):
-        bad += shift(ch, -1)              # 右端进
-        if r >= m:
-            bad += shift(s[r - m], +1)    # 左端出
-        if bad == 0:
-            ans.append(r - m + 1)
+    for i, c in enumerate(s):
+        cnt[c] -= 1                # 入：不在 p 里则变负
+        if cnt[c] == 0:
+            less -= 1              # 这种字母恰好补满
+        left = i - k + 1
+        if left < 0:               # 窗口还没长到 k
+            continue
+        if less == 0:              # 无缺口且长度为 k：必是异位词
+            ans.append(left)
+        out = s[left]              # 出：先判断再修改
+        if cnt[out] == 0:
+            less += 1
+        cnt[out] += 1
     return ans
 ```
 
@@ -34,11 +35,13 @@ def find_anagrams(s, p):
 
 **易错点。**
 - 只比较字母集合：`s="aab"`、`p="abb"` 集合相同，会返回 `[0]`，应为 `[]`。
-- 左端出窗口的时机：要等 `r >= m` 窗口满了再踢 `s[r-m]`，早踢晚踢都错。
-- 起始下标写成 `r`：`"abab"`、`"ab"` 得 `[1,2,3]`，应为 `[0,1,2]`。
+- 出窗口先加后判：`s="abab"`、`p="ab"` 应得 `[0,1,2]`，先 `cnt[out] += 1` 再判会只得 `[0]`。
+- 入窗口用 `<= 0` 判补满：`s="aab"`、`p="ab"` 应得 `[1]`，会得到 `[0]`。
+- 起始下标写成 `i`：`"abab"`、`"ab"` 得 `[1,2,3]`，应为 `[0,1,2]`。
 
 **追问。**
-- 只问是否存在（LC 567）？：第一次 `bad == 0` 就返回 `True`。
+- 还有别的写法吗？：把「增减一个并更新种数」抽成 `shift(c, d)` 函数，右端进、左端出各调一次，窗口满了再踢；短一点，但多一层函数。
+- 只问是否存在（LC 567）？：第一次 `less == 0` 就返回 `True`。
 - 同时匹配很多个 `p`？：每个 `p` 扫一遍是 `O(nk)`；一次扫描可用 Aho–Corasick 或计数向量哈希。
 
 **同模式。** LC 567 字符串的排列、LC 76 最小覆盖子串、LC 242 有效的字母异位词、LC 30 串联所有单词的子串

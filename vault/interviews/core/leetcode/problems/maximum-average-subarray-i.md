@@ -11,21 +11,26 @@ slug: maximum-average-subarray-i
 
 ```python
 def find_max_average(nums, k):
-    window = sum(nums[:k])
-    best = window
-    for i in range(k, len(nums)):
-        window += nums[i] - nums[i - k]  # 一进一出
-        best = max(best, window)
-    return best / k                      # 只在最后除一次
+    ans = -inf                      # 可能全为负，不能用 0 起步
+    cur = 0
+    for i, x in enumerate(nums):
+        cur += x                    # 1. 入
+        left = i - k + 1            # 窗口 [left, i] 恰有 k 个
+        if left < 0:                # 窗口还没长到 k
+            continue
+        ans = max(ans, cur)         # 2. 更新答案
+        cur -= nums[left]           # 3. 出
+    return ans / k                  # 只在最后除一次
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- `best` 初始化为 `0`：全负数时错，`[-1]`、`k=1` 得 `0.0`，应为 `-1.0`。
-- 滑出下标写错：应是 `i - k`，不是 `i - k + 1` 或 `i - 1`。
+- `ans` 初值写 `0`：全负数时错，`[-1]`、`k=1` 得 `0.0`，应为 `-1.0`。
+- 出窗口下标写成 `i - k`：`[1,2,3]`、`k=2` 应得 `2.5`，会在 `i = 1` 时减去 `nums[-1]`，得 `1.5`。
 
 **追问。**
+- 还有别的写法吗？：先算前 `k` 个的和，再 `for i in range(k, n)` 做 `cur += nums[i] - nums[i - k]`，少一个 `continue`，但初始窗口要写两遍。
 - 长度不固定、至少为 `k`（LC 644）？：二分平均值，配合前缀和判断是否存在平均不小于它的子数组。
 - 为什么不逐窗口求平均？：整数和比较更精确，也省除法。
 

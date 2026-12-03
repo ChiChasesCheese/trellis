@@ -7,35 +7,33 @@ slug: count-complete-subarrays-in-an-array
 子数组的不同元素个数等于整个数组的不同元素个数，就叫完全子数组。求完全子数组的数目。
 
 ## A
-**一句话。** 双指针：对每个左端找最小右端凑齐全部种类，其后所有右端都合法，一次加 `n - right + 1`。
+**一句话。** 越长越合法的计数窗口：每个右端点把 `left` 缩到刚好不合法，更靠左的 `left` 个左端点都合法，累加 `left`。
 
 ```python
 def count_complete_subarrays(nums):
-    n, total = len(nums), len(set(nums))
-    cnt = Counter()               # 窗口 nums[left:right]
-    ans = right = 0
-    for left in range(n):
-        while right < n and len(cnt) < total:
-            cnt[nums[right]] += 1     # 扩右直到凑齐
-            right += 1
-        if len(cnt) < total:      # 凑不齐，后面更不行
-            break
-        ans += n - right + 1
-        cnt[nums[left]] -= 1      # left 出窗口
-        if cnt[nums[left]] == 0:
-            del cnt[nums[left]]   # 归零要删键
+    total = len(set(nums))          # 整个数组的种类数
+    cnt = {}
+    ans = left = 0
+    for x in nums:
+        cnt[x] = cnt.get(x, 0) + 1          # 入
+        while len(cnt) == total:            # 合法：缩到不合法
+            out = nums[left]
+            cnt[out] -= 1                   # 出
+            if cnt[out] == 0:
+                del cnt[out]
+            left += 1
+        ans += left                 # 左端点 0..left-1 都合法
     return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(k)`。
 
 **易错点。**
-- 归零不删键：`len(cnt)` 虚高，`[1,3,1,2,2]` 算出 `10`，应为 `4`。
-- 写成 `n - right`：`right` 是开区间端点，少算一个，`[1,3,1,2,2]` 得 `2`。
-- 凑不齐时不 `break`：每个剩余的 `left` 都白加一次。
+- 累加 `right - left + 1`：那是「越短越合法」的写法，`[1,3,1,2,2]` 应得 `4`，会得到 `11`。
+- 归零不删键：`len(cnt)` 一直等于 `total`，`while` 把 `left` 推过头，`[1,3,1,2,2]` 得 `10`，应为 `4`。
 
 **追问。**
+- 还有别的写法吗？：枚举 `left`，右指针只前进，扩到凑齐种类后一次加 `n - right + 1`，凑不齐就 `break`；同为 `O(n)`，但两层指针和边界更绕。
 - 恰好 `k` 种的子数组数？：`atMost(k) - atMost(k-1)`，见 LC 992。
-- 求最短的完全子数组？：同一窗口，凑齐时用 `right - left` 取最小。
 
 **同模式。** LC 992 K 个不同整数的子数组、LC 930 和相同的二元子数组、LC 1248 统计优美子数组、LC 713 乘积小于 K 的子数组

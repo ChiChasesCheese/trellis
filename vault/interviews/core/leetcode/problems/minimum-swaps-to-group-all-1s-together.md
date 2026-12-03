@@ -11,22 +11,29 @@ slug: minimum-swaps-to-group-all-1s-together
 
 ```python
 def min_swaps(data):
-    w = sum(data)
-    cur = sum(data[:w])
-    best = cur
-    for i in range(w, len(data)):
-        cur += data[i] - data[i - w]   # 右进左出
-        best = max(best, cur)
-    return w - best
+    w = sum(data)                   # 窗口长度 = 1 的总数
+    if w == 0:                      # 没有 1，不用换
+        return 0
+    ans = 0                         # 窗口内 1 的最大个数
+    cur = 0
+    for i, x in enumerate(data):
+        cur += x                    # 1. 入
+        left = i - w + 1            # 窗口 [left, i] 恰有 w 个
+        if left < 0:                # 窗口还没长到 w
+            continue
+        ans = max(ans, cur)         # 2. 更新答案
+        cur -= data[left]           # 3. 出
+    return w - ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
 - 只试以第一个 `1` 开头的窗口：`[1,0,0,0,1,1,1]` 的窗口 `[0,1,1,1]` 只需 `1` 次，而首个窗口要 `3` 次。
-- 把初始窗口漏出候选：`best` 要用第一个窗口的 `cur` 初始化。
+- `w = 0` 不特判：`[0,0]` 应得 `0`，窗口长为 `0`，`left = i + 1` 在最后一步越界。
 
 **追问。**
+- 还有别的写法吗？：先单独算前 `w` 个的和，再 `for i in range(w, n)` 做 `cur += data[i] - data[i - w]`，少一个 `continue`，但初始窗口要写两遍。
 - 数组是环形（LC 2134）？：把前 `w - 1` 个元素接到末尾再滑窗。
 - 只允许交换相邻元素（LC 1703）？：要算每个 `1` 移到目标位置的距离和，以中位数为中心。
 

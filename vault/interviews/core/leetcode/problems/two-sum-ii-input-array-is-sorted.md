@@ -11,15 +11,15 @@ slug: two-sum-ii-input-array-is-sorted
 
 ```python
 def two_sum(numbers, target):
-    lo, hi = 0, len(numbers) - 1
-    while lo < hi:      # 两个下标必须不同
-        s = numbers[lo] + numbers[hi]
+    i, j = 0, len(numbers) - 1
+    while i < j:                    # 两个下标必须不同
+        s = numbers[i] + numbers[j]
         if s == target:
-            return [lo + 1, hi + 1]
+            return [i + 1, j + 1]
         if s < target:
-            lo += 1     # lo 配最大的 hi 都不够：淘汰 lo
+            i += 1                  # i 配最大的 j 都不够：淘汰 i
         else:
-            hi -= 1     # hi 配最小的 lo 都超了：淘汰 hi
+            j -= 1                  # j 配最小的 i 都超了：淘汰 j
     return []
 ```
 
@@ -27,8 +27,8 @@ def two_sum(numbers, target):
 
 **易错点。**
 - 返回 0 开始的下标：`([2,7,11,15], 9)` 得 `[0,1]`，应为 `[1,2]`。
-- 循环条件写成 `lo <= hi`：同一个元素被用两次。
-- 方向写反：`s < target` 时移右指针，会漏掉答案。
+- 循环条件写成 `i <= j`：同一个元素被用两次。
+- 方向写反：`s < target` 时移 `j`，会漏掉答案。
 
 **追问。**
 - 要输出所有不重复的解？：移动指针时跳过相同值（见三数之和）。

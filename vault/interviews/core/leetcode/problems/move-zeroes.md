@@ -7,16 +7,16 @@ slug: move-zeroes
 原地把数组中所有 `0` 移到末尾，保持非零元素的相对顺序。
 
 ## A
-**一句话。** 快慢双指针：`read` 扫描，遇到非零就与 `write` 处交换，`write` 前进。
+**一句话。** 读指针顺序扫，写指针 `w` 指向结果区的下一格：非零就写到 `nums[w]` 并 `w += 1`，扫完把 `nums[w:]` 补零。
 
 ```python
 def move_zeroes(nums):
-    write = 0   # nums[:write] 是已放好的非零元素
-    for read in range(len(nums)):
-        if nums[read] != 0:
-            nums[write], nums[read] = (nums[read],
-                                       nums[write])
-            write += 1
+    w = 0                           # nums[:w] 是已放好的非零元素
+    for x in nums:
+        if x != 0:
+            nums[w] = x             # 覆盖：w <= 读指针，不会丢数
+            w += 1
+    nums[w:] = [0] * (len(nums) - w)    # 剩下的位置补零
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
@@ -26,7 +26,6 @@ def move_zeroes(nums):
 - 边遍历边 `remove`：会跳过相邻元素，且是 `O(n^2)`。
 
 **追问。**
-- 为什么交换而不是覆盖？：交换保证 `nums[write:read]` 全是 `0`，一趟结束，不用补零。
-- 要把写入次数降到最少？：加 `write != read` 判断，只在前面有零时才交换。
+- 还有别的写法吗？：非零就与 `nums[w]` 交换再 `w += 1`，交换保证 `nums[w:读指针]` 全是 `0`，一趟结束不用补零；多一次写入，可加 `w != 读指针` 判断省掉。
 
 **同模式。** LC 27 移除元素、LC 26 删除有序数组中的重复项、LC 75 颜色分类

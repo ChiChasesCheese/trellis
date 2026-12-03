@@ -11,16 +11,16 @@ slug: container-with-most-water
 
 ```python
 def max_area(height):
-    left, right = 0, len(height) - 1
-    best = 0
-    while left < right:
-        h = min(height[left], height[right])   # 短板决定水位
-        best = max(best, h * (right - left))
-        if height[left] < height[right]:
-            left += 1          # 丢掉短板
+    i, j = 0, len(height) - 1
+    ans = 0
+    while i < j:
+        h = min(height[i], height[j])    # 短板决定水位
+        ans = max(ans, h * (j - i))
+        if height[i] < height[j]:
+            i += 1                 # 丢掉短板
         else:
-            right -= 1
-    return best
+            j -= 1
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。

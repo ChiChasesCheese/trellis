@@ -11,20 +11,20 @@ slug: longest-subarray-of-1s-after-deleting-one-element
 
 ```python
 def longest_subarray(nums):
-    left = zeros = best = 0
-    for r, x in enumerate(nums):
-        zeros += x == 0
-        while zeros > 1:               # 超过一个 0，左端前进
-            zeros -= nums[left] == 0
+    ans = left = zeros = 0
+    for right, x in enumerate(nums):
+        zeros += x == 0              # 入
+        while zeros > 1:             # 超过一个 0，缩
+            zeros -= nums[left] == 0 # 出
             left += 1
-        best = max(best, r - left)     # 窗口长度减去被删的一个
-    return best
+        ans = max(ans, right - left) # 窗口长度减去被删的一个
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- 忘了「必须删一个」：写 `r - left + 1`，`[1,1,1]` 得 `3`，应为 `2`。
+- 忘了「必须删一个」：写 `right - left + 1`，`[1,1,1]` 得 `3`，应为 `2`。
 - 条件写成 `zeros > 0`：窗口里一个 `0` 都不容，`[1,1,0,1]` 得 `1`，应为 `3`。
 - 收缩左端只改 `left` 不更新 `zeros`：计数和窗口脱节。
 

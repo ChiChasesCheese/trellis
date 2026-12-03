@@ -11,16 +11,14 @@ slug: max-consecutive-ones-iii
 
 ```python
 def longest_ones(nums, k):
-    best = left = zeros = 0    # zeros：窗口内 0 的个数
+    ans = left = zeros = 0   # zeros：窗口内 0 的个数
     for right, x in enumerate(nums):
-        if x == 0:
-            zeros += 1
-        while zeros > k:       # 0 太多，缩左端
-            if nums[left] == 0:
-                zeros -= 1
+        zeros += x == 0            # 入
+        while zeros > k:           # 0 太多，缩
+            zeros -= nums[left] == 0   # 出
             left += 1
-        best = max(best, right - left + 1)
-    return best
+        ans = max(ans, right - left + 1)
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。

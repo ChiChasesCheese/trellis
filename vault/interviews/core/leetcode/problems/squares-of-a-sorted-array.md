@@ -12,16 +12,16 @@ slug: squares-of-a-sorted-array
 ```python
 def sorted_squares(nums):
     n = len(nums)
-    res = [0] * n
-    l, r = 0, n - 1
-    for pos in range(n - 1, -1, -1):   # 从后往前填
-        if nums[l] ** 2 > nums[r] ** 2:
-            res[pos] = nums[l] ** 2
-            l += 1
+    ans = [0] * n
+    i, j = 0, n - 1
+    for k in range(n - 1, -1, -1):   # 从后往前填
+        if nums[i] ** 2 > nums[j] ** 2:
+            ans[k] = nums[i] ** 2
+            i += 1
         else:
-            res[pos] = nums[r] ** 2
-            r -= 1
-    return res
+            ans[k] = nums[j] ** 2
+            j -= 1
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
@@ -29,7 +29,7 @@ def sorted_squares(nums):
 **易错点。**
 - 从前往后填：较大的平方放在开头，结果是降序，`[-4,-1,0,3,10]` 得 `[100,16,9,1,0]`。
 - 比较原值而不是平方：`-4 < 3` 会选右边，得 `[16,1,0,9,100]`。
-- 循环写成 `while l < r`：`n = 1` 时一次不执行，结果停在 `[0]`。
+- 循环写成 `while i < j`：`n = 1` 时一次不执行，结果停在 `[0]`。
 
 **追问。**
 - 对有序数组套二次函数 `ax^2+bx+c` 再排序？：`a >= 0` 同样从两端取最大填后面，`a < 0` 取最小填前面（LC 360）。

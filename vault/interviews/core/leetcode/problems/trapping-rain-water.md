@@ -11,18 +11,18 @@ slug: trapping-rain-water
 
 ```python
 def trap(height):
-    left, right = 0, len(height) - 1
-    left_max = right_max = water = 0
-    while left < right:
-        if height[left] < height[right]:   # 左矮
-            left_max = max(left_max, height[left])
-            water += left_max - height[left]
-            left += 1
+    i, j = 0, len(height) - 1
+    left_max = right_max = ans = 0
+    while i < j:
+        if height[i] < height[j]:          # 左矮
+            left_max = max(left_max, height[i])
+            ans += left_max - height[i]
+            i += 1
         else:                              # 右矮或等
-            right_max = max(right_max, height[right])
-            water += right_max - height[right]
-            right -= 1
-    return water
+            right_max = max(right_max, height[j])
+            ans += right_max - height[j]
+            j -= 1
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
