@@ -13,22 +13,22 @@ slug: minimum-cost-for-tickets
 def min_cost_tickets(days, costs):
     travel = set(days)
     last = days[-1]
-    dp = [0] * (last + 1)    # dp[d]：覆盖前 d 天出行日的最小花费
+    f = [0] * (last + 1)     # f[d]：覆盖前 d 天出行日的最小花费
     for d in range(1, last + 1):
         if d not in travel:
-            dp[d] = dp[d-1]
-            continue
-        dp[d] = min(dp[d-1] + costs[0],
-                    dp[max(0, d-7)] + costs[1],
-                    dp[max(0, d-30)] + costs[2])
-    return dp[last]
+            f[d] = f[d - 1]      # 不出行，不用买票
+        else:                    # 最后一张票覆盖 1 / 7 / 30 天
+            f[d] = min(f[d - 1] + costs[0],
+                       f[max(0, d - 7)] + costs[1],
+                       f[max(0, d - 30)] + costs[2])
+    return f[last]
 ```
 
 **复杂度。** 时间 `O(max(days))`，空间 `O(max(days))`。
 
 **易错点。**
-- 回退下标不夹到 `0`：第 3 天读 `dp[-4]`，Python 负下标不报错，静默取到数组尾部。
-- 非出行日也做三选一：白付票价，应直接继承 `dp[d-1]`。
+- 回退下标不夹到 `0`：第 3 天读 `f[-4]`，Python 负下标不报错，静默取到数组尾部。
+- 非出行日也做三选一：白付票价，应直接继承 `f[d-1]`。
 - 7 日票覆盖 `d..d+7`：其实是 7 个自然日 `d..d+6`。
 
 **追问。**

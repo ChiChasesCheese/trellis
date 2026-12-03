@@ -23,21 +23,21 @@ flowchart TB
 
 ```python
 def find_order(num_courses, prerequisites):
-    graph = [[] for _ in range(num_courses)]
-    indegree = [0] * num_courses
-    for course, pre in prerequisites:
-        graph[pre].append(course)
-        indegree[course] += 1
-    queue = deque(i for i in range(num_courses)
-                  if indegree[i] == 0)
+    g = [[] for _ in range(num_courses)]
+    in_deg = [0] * num_courses
+    for y, x in prerequisites:       # x 必须排在 y 前面
+        g[x].append(y)
+        in_deg[y] += 1
+    q = deque(i for i in range(num_courses)
+              if in_deg[i] == 0)
     order = []
-    while queue:
-        cur = queue.popleft()
-        order.append(cur)        # 出队顺序即拓扑序
-        for nxt in graph[cur]:
-            indegree[nxt] -= 1
-            if indegree[nxt] == 0:
-                queue.append(nxt)
+    while q:
+        x = q.popleft()
+        order.append(x)              # 出队顺序即拓扑序
+        for y in g[x]:
+            in_deg[y] -= 1           # x 已完成，y 少一个前置
+            if in_deg[y] == 0:
+                q.append(y)
     return order if len(order) == num_courses else []
 ```
 

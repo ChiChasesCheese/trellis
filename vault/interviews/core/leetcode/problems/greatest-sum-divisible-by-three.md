@@ -7,20 +7,18 @@ slug: greatest-sum-divisible-by-three
 从整数数组 `nums` 中选一些数（可不选），使和能被 `3` 整除，求最大和。
 
 ## A
-**一句话。** 以「和模 3 的余数」为状态的 DP：每个数选或不选，选 `x` 从余数 `(r-x)%3` 转来。
+**一句话。** 多维 DP：把「和能被 3 整除」当作状态的第二维余数 `r`，`f[i][r]` 是前 `i` 个数、和模 3 为 `r` 的最大和，选 `x` 从余数 `(r-x)%3` 转来，不可达用 `-inf`。
 
 ```python
-def max_sum_div_three(nums):
+def max_sum_div_three(nums):     # 状态：(前 i 个, 和模 3)
     n = len(nums)
-    NEG = -10**18                 # 该余数凑不出
-    # dp[i][r]：前 i 个数、和模 3 为 r 的最大和
-    dp = [[NEG] * 3 for _ in range(n + 1)]
-    dp[0][0] = 0
-    for i, x in enumerate(nums, 1):
+    f = [[-inf] * 3 for _ in range(n + 1)]   # -inf：凑不出
+    f[0][0] = 0                  # 空集的和是 0，余 0
+    for i, x in enumerate(nums):
         for r in range(3):
-            dp[i][r] = max(dp[i-1][r],             # 不选
-                           dp[i-1][(r - x) % 3] + x)  # 选
-    return dp[n][0]
+            f[i+1][r] = max(f[i][r],              # 不选 x
+                            f[i][(r - x) % 3] + x)  # 选 x
+    return f[n][0]
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。

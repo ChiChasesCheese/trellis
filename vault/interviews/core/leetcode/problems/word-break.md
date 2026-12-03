@@ -7,24 +7,23 @@ slug: word-break
 判断字符串 `s` 能否拆成若干字典单词（可重复使用）。
 
 ## A
-**一句话。** 前缀 DP：`dp[i]` 为真当且仅当存在 `j` 使 `dp[j]` 为真且 `s[j:i]` 在字典里。
+**一句话。** 前缀 DP：`f[i]` 为真当且仅当存在 `j` 使 `f[j]` 为真且 `s[j:i]` 在字典里。
 
 ```python
 def word_break(s, word_dict):
-    words = set(word_dict)        # 集合查找
-    max_len = max(map(len, words))
-    dp = [True] + [False] * len(s)    # dp[i]：s[:i] 可拆
+    words = set(word_dict)       # 集合查找 O(1)
+    L = max(map(len, words))     # 最长单词：更远的切点不用看
+    f = [True] + [False] * len(s)    # f[i]：s[:i] 可拆
     for i in range(1, len(s) + 1):
-        lo = max(0, i - max_len)      # 切点只看最近 max_len 位
-        dp[i] = any(dp[j] and s[j:i] in words
-                    for j in range(lo, i))
-    return dp[-1]
+        f[i] = any(f[j] and s[j:i] in words
+                   for j in range(max(0, i - L), i))
+    return f[-1]
 ```
 
 **复杂度。** 时间 `O(n·L²)`（`L` 为最长单词），空间 `O(n)`。
 
 **易错点。**
-- `dp[0]` 不设 `True`：整张表全 `False`。
+- `f[0]` 不设 `True`：整张表全 `False`。
 - 字典用 `list` 查找：每次 `O(|dict|)`，先转 `set`。
 - 贪心遇词就切：`"aaaaaaa"`、`["aaaa","aaa"]` 先切 `aaa` 会失败，应为 `True`。
 

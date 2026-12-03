@@ -7,30 +7,32 @@ slug: longest-palindromic-subsequence
 求字符串 `s` 中最长回文子序列（不要求连续）的长度。
 
 ## A
-**一句话。** 区间 DP：两端相同则中间最优加 `2`，不同则丢掉一端取较大。
+**一句话。** 区间 DP：`dfs(i, j)` 是 `s[i..j]` 的最长回文子序列长度，两端相同则包住内层加 `2`，不同则丢掉一端取较大。
 
 ```python
 def longest_palindrome_subseq(s):
-    n = len(s)
-    dp = [[0] * n for _ in range(n)]  # s[i..j] 的答案
-    for i in range(n - 1, -1, -1):     # dp[i] 依赖 dp[i+1]
-        dp[i][i] = 1
-        for j in range(i + 1, n):
-            if s[i] == s[j]:
-                dp[i][j] = dp[i+1][j-1] + 2
-            else:
-                dp[i][j] = max(dp[i+1][j], dp[i][j-1])
-    return dp[0][n-1]
+    @cache
+    def dfs(i, j):               # s[i..j] 的最长回文子序列长度
+        if i > j:
+            return 0             # 空串
+        if i == j:
+            return 1             # 单个字符
+        if s[i] == s[j]:         # 两端相同：包住内层
+            return dfs(i + 1, j - 1) + 2
+        return max(dfs(i + 1, j), dfs(i, j - 1))   # 丢一端
+
+    return dfs(0, len(s) - 1)
 ```
 
 **复杂度。** 时间 `O(n²)`，空间 `O(n²)`。
 
 **易错点。**
 - 当成回文子串（要连续）：`"bbbab"` 得 `3`，应为 `4`。
-- `i` 从小到大遍历：读到的 `dp[i+1]` 还没算，`"bbbab"` 得 `2`。
-- 两端不同时写成只取 `dp[i+1][j-1]`：漏掉只丢一端的情况。
+- 漏掉 `i == j`：`"a"` 的 `dfs(0, 0)` 走相等分支得 `2`，应为 `1`。
+- 漏掉 `i > j`：`"aa"` 的 `dfs(1, 0)` 继续往下读 `s[2]`，`IndexError`。
 
 **追问。**
+- 还有别的写法吗？：自底向上填表，`i` 从大到小、`j` 从小到大（`j > i`），因为 `(i, j)` 依赖 `(i+1, *)` 与 `(i, j-1)`；没有递归深度问题（`n = 1000` 时 `dfs` 要调高递归上限）。
 - 能换成别的问题吗？：等于 `s` 与 `s[::-1]` 的最长公共子序列（LC 1143）。
 - 让串变回文的最少插入数？：`n - LPS`（LC 1312）。
 

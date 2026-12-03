@@ -27,17 +27,17 @@ flowchart TB
 ```python
 def find_circle_num(is_connected):
     n = len(is_connected)
-    seen = [False] * n
+    vis = [False] * n
 
     def dfs(i):
-        seen[i] = True               # 先标记再递归
+        vis[i] = True               # 先标记再递归
         for j in range(n):
-            if is_connected[i][j] and not seen[j]:
+            if is_connected[i][j] and not vis[j]:
                 dfs(j)
 
     res = 0
     for i in range(n):
-        if not seen[i]:
+        if not vis[i]:
             dfs(i)
             res += 1
     return res
@@ -47,7 +47,7 @@ def find_circle_num(is_connected):
 
 **易错点。**
 - 当网格做上下左右 DFS：`[[1,0,1],[0,1,0],[1,0,1]]` 得 `5`，应为 `2`；邻居是第 `i` 行里为 `1` 的城市。
-- 先递归后标记 `seen`：`is_connected[0][0] == 1`，`dfs(0)` 无限递归，`[[1]]` 都会崩。
+- 先递归后标记 `vis`：`is_connected[0][0] == 1`，`dfs(0)` 无限递归，`[[1]]` 都会崩。
 
 **追问。**
 - 边在线到来，每来一条边问当前省份数？：并查集，每条边 `O(α(n))`。

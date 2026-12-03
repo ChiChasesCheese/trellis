@@ -7,7 +7,7 @@ slug: stickers-to-spell-word
 每种贴纸数量无限，可剪下单个字母任意重排。求拼出 `target` 的最少贴纸数，做不到返回 `-1`（`len(target) <= 15`）。
 
 ## A
-**一句话。** 状态压缩 DP：`dp[mask]` 是盖住 `target` 中 `mask` 位置的最少贴纸数，每次只处理最低的未覆盖位置。
+**一句话。** 状态压缩 DP：`f[mask]` 是盖住 `target` 中 `mask` 位置的最少贴纸数，每次只处理最低的未覆盖位置。
 
 ```python
 def min_stickers(stickers, target):
@@ -18,10 +18,10 @@ def min_stickers(stickers, target):
         cnt = Counter(s)
         for ch in cnt:
             has[ch].append(cnt)
-    dp = [inf] * (1 << n)
-    dp[0] = 0
+    f = [inf] * (1 << n)
+    f[0] = 0
     for mask in range(full):
-        if dp[mask] == inf:
+        if f[mask] == inf:
             continue
         low = (~mask & (mask + 1)).bit_length() - 1
         for cnt in has[target[low]]:    # 只试能盖住 low 的
@@ -30,8 +30,8 @@ def min_stickers(stickers, target):
                 if not new >> i & 1 and left[ch] > 0:
                     left[ch] -= 1       # 能盖多少盖多少
                     new |= 1 << i
-            dp[new] = min(dp[new], dp[mask] + 1)
-    return -1 if dp[full] == inf else dp[full]
+            f[new] = min(f[new], f[mask] + 1)
+    return -1 if f[full] == inf else f[full]
 ```
 
 **复杂度。** 时间 `O(2^m·n·m)`，空间 `O(2^m)`（`m = len(target)`）。

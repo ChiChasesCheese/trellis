@@ -46,12 +46,12 @@ def count_squares(matrix):
     m, n = len(matrix), len(matrix[0])
     f = [[0] * (n + 1) for _ in range(m + 1)]  # 多一圈 0
     ans = 0
-    for i in range(m):
-        for j in range(n):
-            if matrix[i][j]:
-                f[i + 1][j + 1] = min(f[i][j], f[i][j + 1],
-                                      f[i + 1][j]) + 1
-                ans += f[i + 1][j + 1]   # 边长 1..f 各一个
+    for i, row in enumerate(matrix):
+        pre, cur = f[i], f[i + 1]
+        for j, x in enumerate(row):
+            if x:
+                cur[j+1] = 1 + min(pre[j], pre[j+1], cur[j])
+                ans += cur[j+1]      # 边长 1..f 各一个
     return ans
 ```
 

@@ -7,38 +7,35 @@ slug: partition-to-k-equal-sum-subsets
 能否把 `nums`（长度 `<= 16`）分成 `k` 个非空子集，且和都相等？
 
 ## A
-**一句话。** 状压 DP：`dp[mask]` 是用掉 `mask` 里的数后当前桶的已装量，装满就清零开新桶。
+**一句话。** 状压 DP：`f[mask]` 是用掉 `mask` 里的数后当前桶的已装量（`-1` 不可达），装满就清零开新桶。
 
 ```python
 def can_partition_k_subsets(nums, k):
-    total = sum(nums)
-    if total % k:
+    s = sum(nums)
+    if s % k:
         return False
-    target = total // k
-    nums.sort()                # 升序：当前数放不下，更大的也放不下
-    if nums[-1] > target:
+    t = s // k                       # 每个桶的目标和
+    nums.sort()
+    if nums[-1] > t:
         return False
     n = len(nums)
-    dp = [-1] * (1 << n)       # -1：mask 不可达
-    dp[0] = 0
+    f = [-1] * (1 << n)              # 当前桶已装量，-1 不可达
+    f[0] = 0
     for mask in range(1 << n):
-        if dp[mask] < 0:
+        if f[mask] < 0:
             continue
         for i, x in enumerate(nums):
-            if dp[mask] + x > target:
-                break
-            if mask >> i & 1:
-                continue
-            nxt = mask | 1 << i
-            if dp[nxt] < 0:
-                dp[nxt] = (dp[mask] + x) % target
-    return dp[-1] == 0
+            if f[mask] + x > t:
+                break                # 升序：后面的更放不下
+            if mask >> i & 1 == 0 and f[mask | 1 << i] < 0:
+                f[mask | 1 << i] = (f[mask] + x) % t  # 满则清零
+    return f[-1] == 0
 ```
 
 **复杂度。** 时间 `O(n·2^n)`，空间 `O(2^n)`。
 
 **易错点。**
-- 不检查 `sum % k`：`[1,1,1,1,1,1]`, `k=4`，`target` 取整成 `1`，错返回 `true`。
+- 不检查 `sum % k`：`[1,1,1,1,1,1]`, `k=4`，`t` 取整成 `1`，错返回 `true`。
 - 用 `0` 表示不可达：`0` 是合法状态（空桶或刚装满），要用 `-1`。
 - 大数优先一桶一桶贪心装：`[2,2,2,2,3,3]`, `k=2`，先装 `3+3` 失败，实际 `{3,2,2}` 两组可行。
 

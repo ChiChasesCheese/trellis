@@ -7,24 +7,27 @@ slug: swim-in-rising-water
 `n×n` 网格高度互不相同，时间 `t` 时水位为 `t`，相邻两格都被淹没才能游过去。求从左上到右下的最少时间。
 
 ## A
-**一句话。** 求路径上最大高度的最小值（瓶颈路径）：小根堆做 Dijkstra，邻格入堆的键是 `max(当前键, 邻格高度)`。
+**一句话。** 求路径上最大高度的最小值（瓶颈路径）：Dijkstra，`dis[x][y]` 是到该格所需的最低水位，邻格的键是 `max(当前键, 邻格高度)`，更小才更新、入堆，出堆过期就跳过。
 
 ```python
 def swim_in_water(grid):
     n = len(grid)
-    heap = [(grid[0][0], 0, 0)]   # (所需最低水位, 行, 列)
-    seen = {(0, 0)}
-    while heap:
-        t, x, y = heappop(heap)
+    dis = [[inf] * n for _ in range(n)]
+    dis[0][0] = grid[0][0]           # 起点高度要计入
+    h = [(grid[0][0], 0, 0)]         # (所需最低水位, 行, 列)
+    while h:
+        d, x, y = heappop(h)
         if x == y == n - 1:
-            return t
+            return d
+        if d > dis[x][y]:            # 过期的旧记录
+            continue
         for nx, ny in [(x+1, y), (x-1, y),
                        (x, y+1), (x, y-1)]:
-            if 0 <= nx < n and 0 <= ny < n \
-                    and (nx, ny) not in seen:
-                seen.add((nx, ny))
-                h = max(t, grid[nx][ny])
-                heappush(heap, (h, nx, ny))
+            if 0 <= nx < n and 0 <= ny < n:
+                nd = max(d, grid[nx][ny])    # 瓶颈：取路径最大值
+                if nd < dis[nx][ny]:
+                    dis[nx][ny] = nd
+                    heappush(h, (nd, nx, ny))
     return -1
 ```
 
@@ -36,6 +39,7 @@ def swim_in_water(grid):
 - 起点高度没计入（初始键写 `0`）：`[[3,0],[1,2]]` 得 `2`，应为 `3`。
 
 **追问。**
+- 还有别的写法吗？：入堆时就用 `seen` 标记，每格只入堆一次，不用 `dis`；出堆的键单调不减，之后发现同一格的键不会更小，所以不必松弛。
 - 不用堆怎么做？：二分水位加 BFS 判断连通，或并查集按高度逐格点亮。
 - 换成最小体力消耗路径（LC 1631）？：边权改为相邻高度差，键仍是路径最大边权。
 

@@ -12,28 +12,28 @@ slug: alien-dictionary
 ```python
 def alien_order(words):
     # 所有出现过的字母都是结点
-    graph = {ch: set() for w in words for ch in w}
-    indeg = dict.fromkeys(graph, 0)
+    g = {ch: set() for w in words for ch in w}
+    in_deg = dict.fromkeys(g, 0)
     for a, b in pairwise(words):
         for x, y in zip(a, b):
             if x != y:                # x 排在 y 前
-                if y not in graph[x]:
-                    graph[x].add(y)
-                    indeg[y] += 1
+                if y not in g[x]:
+                    g[x].add(y)
+                    in_deg[y] += 1
                 break
         else:
             if len(a) > len(b):       # 长词在其真前缀前：非法
                 return ""
-    q = deque(ch for ch, d in indeg.items() if d == 0)
+    q = deque(ch for ch, d in in_deg.items() if d == 0)
     order = []
     while q:
-        ch = q.popleft()
-        order.append(ch)
-        for nxt in graph[ch]:
-            indeg[nxt] -= 1
-            if indeg[nxt] == 0:
-                q.append(nxt)
-    if len(order) < len(graph):
+        x = q.popleft()
+        order.append(x)
+        for y in g[x]:
+            in_deg[y] -= 1            # x 已完成，y 少一个前置
+            if in_deg[y] == 0:
+                q.append(y)
+    if len(order) < len(g):
         return ""              # 没排完：有环
     return "".join(order)
 ```
@@ -43,7 +43,7 @@ def alien_order(words):
 **易错点。**
 - 漏掉前缀情形：`["abc","ab"]` 没有边，会返回 `"abc"`，应为 `""`。
 - 只从边里收集字母：`["z"]` 会丢掉 `z`，所有出现过的字母都要先登记。
-- 重复的边重复计入度：`["ab","ac","xb","xc"]` 里 `b→c` 出现两次，`indeg` 永远减不到 `0`，边要先判重。
+- 重复的边重复计入度：`["ab","ac","xb","xc"]` 里 `b→c` 出现两次，`in_deg` 永远减不到 `0`，边要先判重。
 
 **追问。**
 - 要字典序最小的合法顺序？：队列换成最小堆。
