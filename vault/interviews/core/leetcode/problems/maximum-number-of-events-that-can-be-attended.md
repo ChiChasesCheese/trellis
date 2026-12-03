@@ -11,23 +11,21 @@ slug: maximum-number-of-events-that-can-be-attended
 
 ```python
 def max_events(events):
-    events = sorted(events)       # 按开始日
-    heap = []                     # 可参加会议的结束日
-    i, n = 0, len(events)
-    day = count = 0
-    while i < n or heap:
-        if not heap:
-            day = events[i][0]    # 无会可参加，跳到下一个开始日
-        while i < n and events[i][0] <= day:
-            heappush(heap, events[i][1])
+    events.sort()                 # 按开始日排序
+    h, i, day, ans = [], 0, 0, 0  # h：已开始会议的结束日
+    while i < len(events) or h:
+        if not h:
+            day = events[i][0]    # 堆空：跳到下一场开始那天
+        while i < len(events) and events[i][0] <= day:
+            heappush(h, events[i][1])  # 今天可参加的入堆
             i += 1
-        while heap and heap[0] < day:
-            heappop(heap)         # 过期的扔掉
-        if heap:
-            heappop(heap)         # 参加结束最早的
-            count += 1
+        while h and h[0] < day:
+            heappop(h)            # 已结束：懒删除
+        if h:
+            heappop(h)            # 参加结束最早的那场
+            ans += 1
         day += 1
-    return count
+    return ans
 ```
 
 **复杂度。** 时间 `O(n log n)`，空间 `O(n)`。

@@ -7,19 +7,19 @@ slug: house-robber-ii
 房屋围成一圈，相邻两间不能都偷，求能偷到的最高金额。
 
 ## A
-**一句话。** 首尾相邻所以不会同时偷，拆成「去掉最后一间」和「去掉第一间」两条直线，各做一遍打家劫舍取大。
+**一句话。** 首尾相邻所以不会同时偷，拆成「去掉最后一间」和「去掉第一间」两条直线，各调一次打家劫舍 `rob`（入口是 `rob_circle`）取大。
 
 ```python
-def rob(nums):
-    def line(houses):
-        skip = take = 0        # 前一间不偷 / 偷到前一间的最优
-        for money in houses:
-            skip, take = take, max(take, skip + money)
-        return take
+def rob(nums):                    # 相邻两间不能同偷
+    skip = take = 0               # 不偷 / 偷到当前这间的最优
+    for x in nums:
+        skip, take = max(skip, take), skip + x
+    return max(skip, take)
 
-    if len(nums) == 1:         # 首尾是同一间
+def rob_circle(nums):             # LC 213 的入口：首尾相邻
+    if len(nums) == 1:            # 首尾是同一间
         return nums[0]
-    return max(line(nums[:-1]), line(nums[1:]))
+    return max(rob(nums[:-1]), rob(nums[1:]))
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
@@ -27,7 +27,7 @@ def rob(nums):
 **易错点。**
 - 当直线做：`[2,3,2]` 得 `4`（偷了两端），应为 `3`。
 - 漏掉 `n == 1`：`[5]` 两条直线都是空，得 `0`，应为 `5`。
-- `skip, take` 拆成两条赋值：会用到已被覆盖的 `take`。
+- `skip, take` 拆成两条赋值：`take` 用到了新的 `skip`，等于允许连续偷，`[1,2,3,1]` 得 `7`，应为 `4`。
 
 **追问。**
 - 返回具体偷了哪几间？：保留整张 `dp` 表从后往前回溯，两条直线各一次，取总额大的。

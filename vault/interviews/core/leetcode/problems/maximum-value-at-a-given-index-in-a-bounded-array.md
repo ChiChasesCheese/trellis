@@ -7,38 +7,39 @@ slug: maximum-value-at-a-given-index-in-a-bounded-array
 构造长度 `n` 的正整数数组，相邻元素之差不超过 `1`，总和不超过 `maxSum`。使 `nums[index]` 最大，返回这个最大值。
 
 ## A
-**一句话。** 二分答案：峰值为 `v` 时两侧逐格降 `1`、降到 `1` 后补 `1` 得最小和，找最小和不超过 `maxSum` 的最大 `v`。
+**一句话。** 二分答案求最大：`check(x)` = 峰值为 `x` 时最小总和 `<= maxSum`（两侧逐格降 `1`、降到 `1` 后补 `1`），虚拟数组是真…真假…假，在开区间 `(1, maxSum + 1)` 上找最后一个真，返回 `left`。
 
 ```python
 def max_value(n, index, max_sum):
-    def side(peak, length):      # 峰值一侧 length 格的最小和
-        if length >= peak - 1:   # 降到 1 后全补 1
-            tri = peak * (peak - 1) // 2
-            return tri + length - peak + 1
-        return (peak - 1 + peak - length) * length // 2
+    def side(x, cnt):            # 一侧 cnt 个数，递减到 1
+        if x - 1 >= cnt:
+            return (x - 1 + x - cnt) * cnt // 2
+        return x * (x - 1) // 2 + cnt - (x - 1)   # 触底补 1
 
-    def total(peak):
-        left = side(peak, index)
-        return peak + left + side(peak, n - 1 - index)
+    def check(x):                # 峰值 x 时总和是否 <= max_sum
+        total = x + side(x, index) + side(x, n - 1 - index)
+        return total <= max_sum
 
-    lo, hi = 1, max_sum
-    while lo < hi:
-        mid = (lo + hi + 1) // 2   # 上取整，避免死循环
-        if total(mid) <= max_sum:
-            lo = mid
+    left, right = 1, max_sum + 1  # left 真，right 假
+    while left + 1 < right:
+        mid = (left + right) // 2
+        if check(mid):
+            left = mid           # 真时更新 left，返回 left
         else:
-            hi = mid - 1
-    return lo
+            right = mid
+    return left
 ```
 
 **复杂度。** 时间 `O(log maxSum)`，空间 `O(1)`。
 
 **易错点。**
-- 一侧只用等差数列、不补 `1`：`(3, 0, 3)` 峰值 `2` 误判可行得 `2`，真实最小和是 `4`，应为 `1`。
-- `mid = (lo + hi) // 2` 配 `lo = mid`：`lo + 1 == hi` 时死循环，求最大可行要上取整。
-- `total` 里漏了峰值本身。
+- 返回了 `right`：`n = 4`、`index = 2`、`max_sum = 6` 应得 `2`，返回 `right` 会得到 `3`。
+- 触底时漏掉剩下的 `1`：`n = 3`、`index = 0`、`max_sum = 3` 应得 `1`，漏了会得到 `2`。
+- `right` 取 `max_sum`：`n = 1`、`max_sum = 10` 应得 `10`，会得到 `9`。
+- `check` 里漏了峰值本身：`n = 3`、`index = 1`、`max_sum = 3` 应得 `1`，漏了会得到 `2`。
 
 **追问。**
 - 相邻差上限改成 `d`？：每格最多降 `d`，等差数列公差换成 `d`。
+- 还有别的写法吗？：左闭右闭 `[lo, hi]`，`mid` 上取整配 `lo = mid` / `hi = mid - 1`，同样 `O(log maxSum)`，`mid` 忘了上取整就死循环。
 
 **同模式。** LC 875 爱吃香蕉的珂珂、LC 1011 在 D 天内送达包裹的能力、LC 69 x 的平方根、LC 2517 礼盒的最大甜蜜度

@@ -7,20 +7,19 @@ slug: dungeon-game
 骑士从网格左上走到右下（只能向右或向下），每格 `dungeon[i][j]` 加减血量，血量任何时刻必须 `>= 1`。求最低初始血量。
 
 ## A
-**一句话。** 从右下角倒推 DP：进入 `(i,j)` 前至少需要 `max(1, 后继所需的较小者 - dungeon[i][j])`。
+**一句话。** 从右下角倒推 DP：进入 `(i,j)` 前至少需要 `f[i][j] = max(1, min(f[i+1][j], f[i][j+1]) - d[i][j])`，`d` 即 `dungeon`。
 
 ```python
-def calculate_minimum_hp(dungeon):
-    m, n = len(dungeon), len(dungeon[0])
-    # dp[i][j]：进入 (i,j) 前至少要有的血量；多一圈哨兵
-    dp = [[inf] * (n + 1) for _ in range(m + 1)]
-    dp[m][n - 1] = dp[m - 1][n] = 1   # 仅终点的右、下是 1
+def calculate_minimum_hp(d):
+    m, n = len(d), len(d[0])
+    # f[i][j]：进入 (i, j) 前至少要有的血量；多一圈哨兵
+    f = [[inf] * (n + 1) for _ in range(m + 1)]
+    f[m][n - 1] = f[m - 1][n] = 1     # 仅终点的右、下是 1
     for i in range(m - 1, -1, -1):
         for j in range(n - 1, -1, -1):
-            need = (min(dp[i+1][j], dp[i][j+1])
-                    - dungeon[i][j])
-            dp[i][j] = max(1, need)   # 魔法球时 need 可能 <= 0
-    return dp[0][0]
+            need = min(f[i + 1][j], f[i][j + 1]) - d[i][j]
+            f[i][j] = max(1, need)    # 血量任何时刻 >= 1
+    return f[0][0]
 ```
 
 **复杂度。** 时间 `O(mn)`，空间 `O(mn)`。

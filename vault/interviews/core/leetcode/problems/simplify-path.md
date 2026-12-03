@@ -11,14 +11,14 @@ slug: simplify-path
 
 ```python
 def simplify_path(path):
-    stack = []
+    st = []
     for part in path.split('/'):
         if part == '..':
-            if stack:            # 根目录没有上一级
-                stack.pop()
+            if st:            # 根目录没有上一级
+                st.pop()
         elif part and part != '.':
-            stack.append(part)   # '...' 是合法名字
-    return '/' + '/'.join(stack)
+            st.append(part)   # '...' 是合法名字
+    return '/' + '/'.join(st)
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。

@@ -21,17 +21,17 @@ def get_results(queries):
             pos >>= 1
             tree[pos] = max(tree[2*pos], tree[2*pos+1])
 
-    def query_max(r):         # 下标 [0, r] 的最大值
-        res, lo, hi = 0, size, r + 1 + size
-        while lo < hi:
-            if lo & 1:
-                res = max(res, tree[lo])
-                lo += 1
-            if hi & 1:
-                hi -= 1
-                res = max(res, tree[hi])
-            lo >>= 1
-            hi >>= 1
+    def query_max(x):         # 下标 [0, x] 的最大值
+        res, l, r = 0, size, x + 1 + size
+        while l < r:
+            if l & 1:
+                res = max(res, tree[l])
+                l += 1
+            if r & 1:
+                r -= 1
+                res = max(res, tree[r])
+            l >>= 1
+            r >>= 1
         return res
 
     obs = [0]                 # 有序障碍物，原点当哨兵

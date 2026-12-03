@@ -7,36 +7,38 @@ slug: design-add-and-search-words-data-structure
 设计 `WordDictionary`：`addWord(word)` 加入单词，`search(word)` 判断是否匹配已加入的单词，其中 `'.'` 可匹配任意一个字母。
 
 ## A
-**一句话。** 字典树（Trie）存单词，搜索时遇到 `'.'` 就对所有孩子分支做 DFS。
+**一句话。** 字典树（Trie）存单词，`dfs(i, node)` 从 `node` 匹配 `word[i:]`，遇到 `'.'` 就把每个孩子都试一遍，走完要恰在词尾 `'$'`。
 
 ```python
 class WordDictionary:
     def __init__(self):
-        self.root = {}               # 键是字母，"$" 标记单词结束
+        self.root = {}            # 字符 -> 子节点；'$' 标记词尾
 
     def addWord(self, word):
-        node = self.root
-        for ch in word:
-            node = node.setdefault(ch, {})
-        node["$"] = {}
+        cur = self.root
+        for c in word:
+            cur = cur.setdefault(c, {})
+        cur['$'] = True           # 词尾标记
 
     def search(self, word):
-        def dfs(node, i):
+        def dfs(i, node):         # 从 node 匹配 word[i:]
             if i == len(word):
-                return "$" in node
-            ch = word[i]
-            if ch == ".":            # 通配：除 "$" 外每个孩子都试
-                return any(dfs(c, i + 1) for k, c in
-                           node.items() if k != "$")
-            return ch in node and dfs(node[ch], i + 1)
-        return dfs(self.root, 0)
+                return '$' in node    # 走完要恰在词尾
+            c = word[i]
+            if c == '.':          # 通配：每个孩子都试
+                for k, v in node.items():
+                    if k != '$' and dfs(i + 1, v):
+                        return True
+                return False
+            return c in node and dfs(i + 1, node[c])
+        return dfs(0, self.root)
 ```
 
 **复杂度。** 时间 `addWord` `O(L)`，`search` 最坏遍历整棵树，空间 `O(总字符数)`。
 
 **易错点。**
 - 没有结束标记：加入 `bad` 后 `search("ba")` 会返回 `True`，前缀不是单词。
-- 通配展开时没排除 `"$"`：`"$"` 被当成一个字母孩子，`search("badd")` 之类会出错。
+- 通配展开时没排除 `'$'`：加入 `bad` 后 `search("bad.")` 应为 `False`，不排除会把 `True` 当子节点往下走而抛 `TypeError`。
 
 **追问。**
 - 支持 `*` 匹配任意长度？：不能只靠 DFS，要用动态规划或带记忆的回溯（LC 10）。

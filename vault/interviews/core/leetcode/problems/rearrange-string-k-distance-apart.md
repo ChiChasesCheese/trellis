@@ -12,20 +12,20 @@ slug: rearrange-string-k-distance-apart
 ```python
 def rearrange_string(s, k):
     if k <= 1:
-        return s
-    heap = [(-c, ch) for ch, c in Counter(s).items()]
-    heapify(heap)
-    cool, res = deque(), []      # cool: (可再用的位置, -剩余, 字母)
+        return s                  # 没有间隔限制
+    h = [(-c, ch) for ch, c in Counter(s).items()]
+    heapify(h)                    # 最大堆：次数多的在堆顶
+    wait, res = deque(), []       # wait：(解冻位置, 负次数, 字符)
     for i in range(len(s)):
-        while cool and cool[0][0] <= i:
-            _, c, ch = cool.popleft()
-            heappush(heap, (c, ch))
-        if not heap:
+        while wait and wait[0][0] <= i:  # 冷却完毕，回到堆
+            _, c, ch = wait.popleft()
+            heappush(h, (c, ch))
+        if not h:                 # 没有可放的字符：无解
             return ""
-        c, ch = heappop(heap)
+        c, ch = heappop(h)
         res.append(ch)
-        if c + 1 < 0:            # 还有剩余才进冷却
-            cool.append((i + k, c + 1, ch))
+        if c + 1 < 0:             # 还有剩余：冷却 k 个位置
+            wait.append((i + k, c + 1, ch))
     return "".join(res)
 ```
 

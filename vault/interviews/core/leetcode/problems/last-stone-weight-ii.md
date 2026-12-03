@@ -13,15 +13,15 @@ slug: last-stone-weight-ii
 def last_stone_weight_ii(stones):
     n, total = len(stones), sum(stones)
     half = total // 2
-    # dp[i][s]：前 i 块能否凑出总重 s
-    dp = [[False] * (half + 1) for _ in range(n + 1)]
-    dp[0][0] = True
-    for i in range(1, n + 1):
-        w = stones[i - 1]
+    # f[i][s]：前 i 块能否凑出总重 s
+    f = [[False] * (half + 1) for _ in range(n + 1)]
+    f[0][0] = True
+    for i, w in enumerate(stones):
         for s in range(half + 1):
-            dp[i][s] = dp[i-1][s] or (
-                s >= w and dp[i-1][s-w])
-    best = max(s for s in range(half + 1) if dp[n][s])
+            f[i + 1][s] = f[i][s]          # 不选 w
+            if s >= w and f[i][s - w]:     # 选 w，只读上一行
+                f[i + 1][s] = True
+    best = max(s for s in range(half + 1) if f[n][s])
     return total - 2 * best
 ```
 
@@ -29,11 +29,11 @@ def last_stone_weight_ii(stones):
 
 **易错点。**
 - 贪心每次砸最重两块：`[31,26,33,21,40]` 得 `9`，应为 `5`。
-- 转移读本行 `dp[i][s-w]`：一块石头被用多次，`[1,3]` 得 `0`，应为 `2`。
-- 漏设 `dp[0][0] = True`：整张表全 `False`，`max()` 抛 `ValueError`。
+- 转移读本行 `f[i + 1][s - w]`：一块石头被用多次，`[1,3]` 得 `0`，应为 `2`。
+- 漏设 `f[0][0] = True`：整张表全 `False`，`max()` 抛 `ValueError`。
 
 **追问。**
-- 要输出具体分组？：从 `dp[n][best]` 回走，`dp[i-1][s]` 为真则不选第 `i` 块，否则选并 `s -= w`。
+- 要输出具体分组？：从 `f[n][best]` 回走，`f[i][s]` 为真则不选第 `i` 块，否则选并 `s -= w`。
 - 能更快吗？：用整数当位集，每块石头 `bits |= bits << w`。
 
 **同模式。** LC 416 分割等和子集、LC 494 目标和、LC 474 一和零、LC 1046 最后一块石头的重量

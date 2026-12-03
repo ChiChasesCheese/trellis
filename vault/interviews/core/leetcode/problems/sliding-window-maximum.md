@@ -1,5 +1,5 @@
 ---
-slug: sliding-window-maximum
+slug: sliding-q-maximum
 ---
 ## Q
 **LC 239 滑动窗口最大值**｜Hard
@@ -11,16 +11,16 @@ slug: sliding-window-maximum
 
 ```python
 def max_sliding_window(nums, k):
-    window = deque()             # 下标，对应值递减
+    q = deque()             # 下标，对应值递减
     ans = []
     for i, x in enumerate(nums):
-        while window and nums[window[-1]] <= x:
-            window.pop()         # 更小又更早离开，没机会了
-        window.append(i)
-        if window[0] <= i - k:   # 队首滑出窗口
-            window.popleft()
+        while q and nums[q[-1]] <= x:
+            q.pop()         # 更小又更早离开，没机会了
+        q.append(i)
+        if q[0] <= i - k:   # 队首滑出窗口
+            q.popleft()
         if i >= k - 1:           # 窗口满了才记录
-            ans.append(nums[window[0]])
+            ans.append(nums[q[0]])
     return ans
 ```
 

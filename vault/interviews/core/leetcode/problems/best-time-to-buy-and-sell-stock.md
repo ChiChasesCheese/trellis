@@ -7,7 +7,7 @@ slug: best-time-to-buy-and-sell-stock
 `prices[i]` 是第 `i` 天的股价，只能买一次、卖一次（先买后卖），求最大利润，不能获利返回 `0`。
 
 ## A
-**一句话。** 一遍扫描维护迄今最低价，把每天当作卖出日，取 `p - low` 的最大值。
+**一句话。** 枚举右（卖出日），摘要是左边的最低价 `low`：先结算 `p - low`，再把今天并进 `low`，一遍扫描。
 
 **图解。** 虚线是迄今最低价 `low`，每天都算一次 `p - low`，最大的是第 4 天卖出。
 
@@ -40,18 +40,18 @@ slug: best-time-to-buy-and-sell-stock
 
 ```python
 def max_profit(prices):
-    low, best = prices[0], 0     # low：迄今最低价
+    ans, low = 0, prices[0]      # low：左边的最低价
     for p in prices:
-        low = min(low, p)
-        best = max(best, p - low)
-    return best
+        ans = max(ans, p - low)  # 先结算（今天卖）
+        low = min(low, p)        # 再把今天放进摘要
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
 - 用全局最大减全局最小：`[3,10,1]` 得 `9`，最低点在最高点之后，应为 `7`。
-- `best` 初始化成负数：不能获利时应返回 `0`。
+- `low` 初值设成 `0`：`[7,6,4,3,1]` 应得 `0`，会得到 `7`；`ans` 初值也不能是负数。
 
 **追问。**
 - 可以交易任意多次（LC 122）？：累加所有相邻正差，`[7,1,5,3,6,4]` 得 `7`。

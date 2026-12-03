@@ -7,33 +7,31 @@ slug: delete-and-earn
 每次选一个 `nums[i]` 获得其点数，并删除所有等于 `nums[i]±1` 的元素，求最大总点数。
 
 ## A
-**一句话。** 选了数值 `v` 就一次拿走所有 `v`，按数值升序做打家劫舍：相邻数值二选一，不相邻随便选。
+**一句话。** 选了数值 `x` 就一次拿走所有 `x`：`gain[x] += x` 把数值当房子排成一行，相邻数值互斥，转成直线打家劫舍 `rob(gain)`。
 
 ```python
-def delete_and_earn(nums):
-    total = Counter(nums)
-    take = skip = 0           # 选 / 不选当前数值的最优
-    prev = None
-    for v in sorted(total):
-        gain = v * total[v]   # 一次拿走所有 v
-        if prev is not None and prev + 1 == v:
-            take, skip = skip + gain, max(take, skip)
-        else:                 # 不相邻：互不影响
-            m = max(take, skip)
-            take, skip = m + gain, m
-        prev = v
-    return max(take, skip)
+def rob(nums):                    # 相邻两间不能同偷
+    skip = take = 0               # 不偷 / 偷到当前这间的最优
+    for x in nums:
+        skip, take = max(skip, take), skip + x
+    return max(skip, take)
+
+def delete_and_earn(nums):        # 数值当房子，x 与 x±1 互斥
+    gain = [0] * (max(nums) + 1)
+    for x in nums:
+        gain[x] += x              # 选了 x 就拿走所有 x
+    return rob(gain)
 ```
 
-**复杂度。** 时间 `O(n + k log k)`，空间 `O(k)`。
+**复杂度。** 时间 `O(n + max(nums))`，空间 `O(max(nums))`。
 
 **易错点。**
-- 不相邻时仍用 `skip + gain`：`[1,3,5]` 得 `6`，应为 `9`。
-- 收益只算 `v`：`[2,2,3,3,3,4]` 得 `6`，应为 `9`，要乘个数。
-- 只比较相邻下标不比较数值差：相差 2 的数值没有冲突。
+- 收益只算 `x`：`gain[x] = x` 而不是累加，`[2,2,3,3,3,4]` 得 `6`，应为 `9`，要乘出现次数。
+- `gain` 长度写成 `max(nums)`：`[3]` 下标越界，要开 `max(nums) + 1`。
+- `rob` 里 `skip, take` 拆成两句赋值：`take` 用到新的 `skip`，`[2,3]` 得 `5`，应为 `3`。
 
 **追问。**
-- 值域非常大怎么办？：本解法按排序后的不同数值走，不依赖值域。
+- 还有别的写法吗？：按 `sorted(Counter(nums))` 的不同数值走，只有 `prev + 1 == v` 才互斥，不相邻就直接累加；不依赖值域（值域到 `10^9` 时只能这样），分支多一些。
 - 规则改成 `x±2` 也要删除？：冲突范围变长，状态要多记一位。
 
 **同模式。** LC 198 打家劫舍、LC 213 打家劫舍 II、LC 2320 统计放置房子的方式数、LC 983 最低票价

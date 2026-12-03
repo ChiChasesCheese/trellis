@@ -29,7 +29,7 @@ slug: minimum-add-to-make-parentheses-valid
 <text x="190.0" y="68.32" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">0</text>
 <rect x="210" y="52" width="40" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="230.0" y="68.32" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">1</text>
-<text x="82" y="68" text-anchor="end" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">open_cnt</text>
+<text x="82" y="68" text-anchor="end" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">bal</text>
 <rect x="90" y="84" width="40" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="110.0" y="100.32" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">0</text>
 <rect x="130" y="84" width="40" height="24" rx="2" fill="none" stroke="currentColor" stroke-width="1.2"/>
@@ -40,27 +40,27 @@ slug: minimum-add-to-make-parentheses-valid
 <text x="230.0" y="100.32" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">1</text>
 <text x="82" y="100" text-anchor="end" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">add</text>
 <text x="190.0" y="124" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">没得配 → 补 (</text>
-<text x="150" y="144" text-anchor="middle" font-size="11" font-family="sans-serif" fill="currentColor">答案 = add + open_cnt = 1 + 1 = 2</text>
+<text x="150" y="144" text-anchor="middle" font-size="11" font-family="sans-serif" fill="currentColor">答案 = add + bal = 1 + 1 = 2</text>
 </svg>
 
 ```python
 def min_add_to_make_valid(s):
-    open_cnt = add = 0  # 未配对的 '('；必须补的 '('
+    bal = add = 0  # 未配对的 '('；必须补的 '('
     for ch in s:
         if ch == "(":
-            open_cnt += 1
-        elif open_cnt:
-            open_cnt -= 1
+            bal += 1
+        elif bal:
+            bal -= 1
         else:
             add += 1
-    return add + open_cnt   # 剩下的 '(' 各补一个 ')'
+    return add + bal   # 剩下的 '(' 各补一个 ')'
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
 - 只比两种括号的个数：`")("` 得 `0`，应为 `2`，顺序也要对。
-- 忘了加结尾剩下的 `open_cnt`：`"((("` 得 `0`，应为 `3`。
+- 忘了加结尾剩下的 `bal`：`"((("` 得 `0`，应为 `3`。
 - 无法配对的 `)` 让计数变成负数：`")("` 先 `-1` 再 `0`，漏掉两次插入。
 
 **追问。**

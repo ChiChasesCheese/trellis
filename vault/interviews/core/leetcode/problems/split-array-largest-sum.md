@@ -7,7 +7,7 @@ slug: split-array-largest-sum
 把非负数组 `nums` 切成 `k` 个非空连续段，使各段和的最大值最小，求这个最小值。
 
 ## A
-**一句话。** 二分答案（每段和的上限 `cap`），贪心数最少要几段，段数 `<= k` 就够用。
+**一句话。** 二分盖子 `cap`：`check(cap)` = 每段和压在 `cap` 以下最少分的段数 `<= k`，随 `cap` 单调，在开区间 `(max - 1, sum)` 上找第一个真。
 
 **图解。** 二分的是上限 `cap`：`cap` 越大段数越少，满足「段数 ≤ k」的最小 `cap` 就是答案。
 
@@ -56,34 +56,36 @@ slug: split-array-largest-sum
 
 ```python
 def split_array(nums, k):
-    def groups(cap):           # 每段和 <= cap 时最少几段
-        cnt, cur = 1, 0
+    def check(cap):            # 每段和 <= cap，最少分几段 <= k
+        parts, cur = 1, 0
         for x in nums:
-            if cur + x > cap:
-                cnt += 1
+            if cur + x > cap:  # 放不下，另起一段
+                parts += 1
                 cur = 0
             cur += x
-        return cnt
+        return parts <= k      # 段数少可继续拆，最大值不变大
 
-    lo, hi = max(nums), sum(nums)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if groups(mid) <= k:   # 段数少可继续拆，最大值不变大
-            hi = mid
+    left = max(nums) - 1       # 盖子小于最大元素，一定压不住
+    right = sum(nums)          # 一整段一定压得住
+    while left + 1 < right:
+        mid = (left + right) // 2
+        if check(mid):
+            right = mid        # 压得住，试更低的盖子
         else:
-            lo = mid + 1
-    return lo
+            left = mid
+    return right
 ```
 
 **复杂度。** 时间 `O(n log sum)`，空间 `O(1)`。
 
 **易错点。**
-- 下界取 `0` 或 `1`：比 `cap` 大的元素被当成自己一段，`[1,4,4]`, `k=3` 得 `1`，应为 `4`。
-- 判定写成 `== k`：`[1,4,4]`, `k=3` 得 `9`，应为 `4`，条件是 `<= k`。
-- 区间写成 `lo <= hi` 却返回 `hi`：示例一得 `17`，应为 `18`。
+- `left` 取 `0`：`check` 不拦超大元素，`[1,4,4]`, `k=3` 得 `1`，应为 `4`。
+- 判定写成 `parts == k`：`[1,4,4]`, `k=3` 得 `9`，应为 `4`，条件是 `<= k`。
+- `parts` 起点写 `0`：`[5,5]`, `k=1` 在 `cap=5` 时误判可行，得 `5`，应为 `10`。
 
 **追问。**
 - 有负数呢？：贪心判定和单调性都失效，只能用划分 DP，`O(kn²)`。
 - 反过来最大化最小值呢？：同一框架，判定改成「能否凑出 `k` 份且每份至少 `cap`」，方向相反。
+- 还有别的写法吗？：左闭右开 `[lo, hi)`、`lo = mid + 1` / `hi = mid`，同样 `O(n log sum)`，加一减一要自己管。
 
 **同模式。** LC 1011 在 D 天内送达包裹的能力、LC 875 爱吃香蕉的珂珂、LC 1482 制作 m 束花所需的最少天数、LC 774 最小化去加油站的最大距离

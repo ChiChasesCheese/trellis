@@ -7,51 +7,52 @@ slug: regions-cut-by-slashes
 `n x n` 网格每格是 `/`、`\` 或空格，斜杠把格子切开，返回被分出的区域数。
 
 ## A
-**一句话。** 每格按对角线拆成上右下左 4 个三角形当结点，并查集按斜杠和相邻关系合并，剩下的集合数就是答案。
+**一句话。** 每格按对角线拆成上右下左 4 个三角形当结点，`UnionFind(4 * n * n)` 按斜杠和相邻关系 `merge`，答案是 `uf.cc`。
 
 ```python
+class UnionFind:
+    def __init__(self, n):
+        self.fa, self.cc = list(range(n)), n  # cc：连通块数
+
+    def find(self, x):
+        if self.fa[x] != x:
+            self.fa[x] = self.find(self.fa[x])
+        return self.fa[x]
+
+    def merge(self, a, b):
+        x, y = self.find(a), self.find(b)
+        if x != y:
+            self.fa[x] = y
+            self.cc -= 1
+
 def regions_by_slashes(grid):
     n = len(grid)
-    parent = list(range(4 * n * n))   # 每格 4 块：0上 1右 2下 3左
-    regions = 4 * n * n
-    def find(x):
-        while parent[x] != x:
-            parent[x] = parent[parent[x]]
-            x = parent[x]
-        return x
-    def union(a, b):
-        nonlocal regions
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            parent[ra] = rb
-            regions -= 1
-    for r in range(n):
-        for c in range(n):
-            t = (r * n + c) * 4
-            rt, b, lf = t + 1, t + 2, t + 3
-            ch = grid[r][c]
-            if ch == "/":
-                union(t, lf)
-                union(b, rt)
-            elif ch == "\\":
-                union(t, rt)
-                union(b, lf)
-            else:
-                union(t, rt)
-                union(rt, b)
-                union(b, lf)
-            if r + 1 < n:            # 下三角接下方的上三角
-                union(b, ((r + 1) * n + c) * 4)
-            if c + 1 < n:            # 右三角接右边的左三角
-                union(rt, (r * n + c + 1) * 4 + 3)
-    return regions
+    uf = UnionFind(4 * n * n)     # 每格 4 块：0上 1右 2下 3左
+    for i, row in enumerate(grid):
+        for j, ch in enumerate(row):
+            b = 4 * (i * n + j)
+            if ch == '/':
+                uf.merge(b, b + 3)
+                uf.merge(b + 1, b + 2)
+            elif ch == '\\':
+                uf.merge(b, b + 1)
+                uf.merge(b + 2, b + 3)
+            else:                 # 空格：四块全合并
+                uf.merge(b, b + 1)
+                uf.merge(b + 1, b + 2)
+                uf.merge(b + 2, b + 3)
+            if j + 1 < n:         # 右块接右邻格的左块
+                uf.merge(b + 1, b + 7)
+            if i + 1 < n:         # 下块接下邻格的上块
+                uf.merge(b + 2, b + 4 * n)
+    return uf.cc
 ```
 
 **复杂度。** 时间 `O(n²·α)`，空间 `O(n²)`。
 
 **易错点。**
 - 一格当一个结点：`["/"]` 得 `1`，应为 `2`。
-- 跨格连错方位：必须下接上、右接左。
+- 漏掉与邻格的合并：`[" /","  "]` 应得 `1`，只在格内合并会得 `5`；必须下块接下邻格的上块 `b + 4 * n`、右块接右邻格的左块 `b + 7`。
 - 反斜杠写成 `"\"`：语法错误，要写 `"\\"`。
 
 **追问。**

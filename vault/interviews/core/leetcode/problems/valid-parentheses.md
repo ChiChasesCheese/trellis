@@ -51,15 +51,14 @@ slug: valid-parentheses
 
 ```python
 def is_valid(s):
-    pairs = {")": "(", "]": "[", "}": "{"}
-    stack = []
+    pair = {")": "(", "]": "[", "}": "{"}
+    st = []
     for ch in s:
-        if ch in pairs:
-            if not stack or stack.pop() != pairs[ch]:
-                return False     # 栈空或类型对不上
-        else:
-            stack.append(ch)
-    return not stack             # 还有没闭合的左括号
+        if ch not in pair:
+            st.append(ch)        # 左括号入栈
+        elif not st or st.pop() != pair[ch]:
+            return False         # 栈空或类型对不上
+    return not st                # 还有没闭合的左括号
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。

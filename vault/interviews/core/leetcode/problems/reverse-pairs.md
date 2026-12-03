@@ -7,35 +7,35 @@ slug: reverse-pairs
 数出满足 `i < j` 且 `nums[i] > 2 * nums[j]` 的数对个数。
 
 ## A
-**一句话。** 归并排序：两半各自有序后，用单调右移的指针数出「左半 > 2×右半」的对数，再合并。
+**一句话。** 树状数组：离散化后从右往左扫，先查树里满足 `2y < x` 的 `y` 有几个（前缀和，阈值 `bisect_left(vals, (x + 1) // 2)`），再把 `x` 按自己的排名插进去。
 
 ```python
 def reverse_pairs(nums):
-    def sort_count(a):    # 返回 (排好序的 a, 翻转对数)
-        if len(a) <= 1:
-            return a, 0
-        mid = len(a) // 2
-        left, cl = sort_count(a[:mid])
-        right, cr = sort_count(a[mid:])
-        cross = j = 0
-        for x in left:    # x 变大，满足条件的 y 前缀只会变长
-            while j < len(right) and x > 2 * right[j]:
-                j += 1
-            cross += j
-        return sorted(left + right), cl + cr + cross
-
-    return sort_count(nums)[1]
+    vals = sorted(set(nums))      # 离散化：值 -> 1..m
+    m = len(vals)
+    tree = [0] * (m + 1)          # 树状数组：出现次数
+    ans = 0
+    for x in reversed(nums):      # 右边的数先入树
+        i = bisect_left(vals, (x + 1) // 2)  # 2y < x 的个数
+        while i > 0:              # 查询前缀和
+            ans += tree[i]
+            i &= i - 1
+        i = bisect_left(vals, x) + 1  # x 自己的排名
+        while i <= m:             # 单点加一
+            tree[i] += 1
+            i += i & -i
+    return ans
 ```
 
 **复杂度。** 时间 `O(n log n)`，空间 `O(n)`。
 
 **易错点。**
-- 条件写成 `>=`：`[1,3,2,3,1]` 得 `3`，应为 `2`；写成 `x > y` 就是普通逆序对。
-- 先合并再计数：合并后左右混在一起，指针不再单调。
-- 其他语言里 `2 * nums[j]` 对 `-2^31` 会溢出：要先转 `long`。
+- 阈值写成 `x // 2`：`[3,1]` 应得 `1`，会得 `0`；奇数 `x` 要向上取整，写 `(x + 1) // 2`。
+- 先插入再查询：负数满足 `2x < x`，会数到自己，`[-1]` 应得 `0`，会得 `1`。
+- 单点加一的下标忘了 `+ 1`：树状数组从 `1` 起，`i = 0` 时 `i & -i` 为 `0`，死循环。
 
 **追问。**
-- 能边合并边计数吗？：不能，合并比的是 `x` 与 `y`，计数比的是 `x` 与 `2y`，指针停点不同，要单独扫一遍。
-- 数据流在线处理呢？：树状数组或动态开点线段树，每次插入 `O(log n)`。
+- 还有别的写法吗？：归并排序，两半各自有序后用单调指针数出 `x > 2y` 的对数再合并，不用离散化；合并比的是 `x` 与 `y`、计数比的是 `x` 与 `2y`，要单独扫一遍。
+- 数据流在线处理呢？：值域未知就用动态开点线段树，每次插入 `O(log 值域)`。
 
 **同模式。** LC 315 计算右侧小于当前元素的个数、LC 327 区间和的个数、LC 912 排序数组、LC 148 排序链表

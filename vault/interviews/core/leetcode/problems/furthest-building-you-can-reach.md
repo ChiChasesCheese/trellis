@@ -11,17 +11,18 @@ slug: furthest-building-you-can-reach
 
 ```python
 def furthest_building(heights, bricks, ladders):
-    h = []    # 小根堆：当前用梯子的攀爬高度
-    for i in range(len(heights) - 1):
-        climb = heights[i + 1] - heights[i]
-        if climb <= 0:
-            continue
-        heappush(h, climb)          # 先假设用梯子
-        if len(h) > ladders:        # 梯子不够，最小的改用砖
-            bricks -= heappop(h)
-            if bricks < 0:
+    h = heights
+    pq = []                       # 小根堆：用了梯子的攀爬高度
+    for i in range(len(h) - 1):
+        d = h[i + 1] - h[i]
+        if d <= 0:
+            continue              # 下坡或平地免费
+        heappush(pq, d)           # 先假设用梯子
+        if len(pq) > ladders:     # 梯子不够：最小的一次反悔用砖
+            bricks -= heappop(pq)
+            if bricks < 0:        # 砖也不够，走不到 i + 1
                 return i
-    return len(heights) - 1
+    return len(h) - 1
 ```
 
 **复杂度。** 时间 `O(n log ladders)`，空间 `O(ladders)`。
