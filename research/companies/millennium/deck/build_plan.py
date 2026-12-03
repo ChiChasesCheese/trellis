@@ -303,6 +303,16 @@ MIXED = "02 识别混练"
 ANCHOR_MIN = 2
 
 
+def spread(ids: list[str], family: dict[str, str]) -> list[str]:
+    """Chi (2026-12-03): 「模式卡能不能打乱 别让二分卡片聚在一起」. Each family (top branch of the tree: 二分, 栈与数据结构,
+    DP, ...) keeps its own order, prerequisites first, and its cards are spaced evenly over the whole deck: the k-th of a
+    family's n cards sits at (k + 0.5) / n, ties broken by the tree's family order."""
+    fams = list(dict.fromkeys(family[i] for i in ids))
+    per = {f: [i for i in ids if family[i] == f] for f in fams}
+    keyed = [((k + 0.5) / len(per[f]), fams.index(f), i) for f in fams for k, i in enumerate(per[f])]
+    return [i for *_, i in sorted(keyed)]
+
+
 def interleave(lc: list[dict], tree_order: list[str]) -> list[dict]:
     """After 00 模式卡: each pattern's problem cards in the order 00 teaches the patterns (its targets, topped up to
     ANCHOR_MIN with the leaf's most asked problems), then every recognition question in one shuffled sub-deck. Blocked
@@ -432,8 +442,19 @@ def main() -> int:
     lc = regroup([{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc])
     learn = {i for p in lc for i in p["ids"] if i.startswith("lct-learn-")}
     import lc_tree
-    tree_order = [lc_tree.card_id(leaf["id"]) for lst in lc_tree.build()["lists"] for _, leaf in lc_tree.leaves(lst)]
-    lc = [{"label": PATTERNS, "ids": [i for i in tree_order if i in learn]}] + interleave(lc, tree_order)
+    leaves = [leaf["id"] for lst in lc_tree.build()["lists"] for _, leaf in lc_tree.leaves(lst)]
+    def fam(leaf_id: str) -> str:   # the two big branches split into their chapters (链表 / 二叉树 / 回溯, 前缀和 / 栈 …)
+        parts = leaf_id.split(".")
+        return ".".join(parts[:2]) if parts[0] in ("list-tree-backtracking", "data-structures") else parts[0]
+    ordered = [lc_tree.card_id(x) for x in leaves if lc_tree.card_id(x) in learn]
+    seen = set(_anki_ids(f'"deck:7 Millennium 力扣::{PATTERNS}" -is:new', 10**4))   # studied: keep, spread the rest
+    sub = {lc_tree.card_id(x): fam(x) for x in leaves}
+    top = {lc_tree.card_id(x): x.split(".")[0] for x in leaves}
+    rest = [i for i in ordered if i not in seen]
+    # two levels: a top branch's chapters alternate inside it (链表, 二叉树, 回溯 …), then the branches spread evenly
+    inner = [i for f in dict.fromkeys(top[i] for i in rest) for i in spread([j for j in rest if top[j] == f], sub)]
+    tree_order = [i for i in ordered if i in seen] + spread(inner, top)
+    lc = [{"label": PATTERNS, "ids": tree_order}] + interleave(lc, tree_order)
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
