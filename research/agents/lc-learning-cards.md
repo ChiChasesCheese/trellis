@@ -45,6 +45,10 @@ step: 1
 - **对应题目** lists every problem the card names anywhere (code comments, 例子, 要点, 易错点), not only the leaf's
   main ones: the build folds each listed problem's statement and code under it, and Chi needs the code of every problem
   the card mentions (2026-12-02). A named problem needs a body in `problems/`; `uv run python scripts/lc_refs.py` checks.
+- **One style per card** (Chi, 2026-12-02): every problem of the leaf folded under the card is written in the card's
+  template (same loop shape, same variable names for the same roles), so the card reads as one pattern applied N
+  times. A problem borrowed from another leaf keeps its own leaf's style. Example: 分组循环 (sliding-window.6) uses
+  `start = i` / inner loop to the group's end / 组后统计 in all seven bodies, none with `pairwise` or `i, j`.
 - **要点** are what makes the technique work and when it applies (why it is right, the variants, how to spot it);
   **易错点** are real bugs with a tiny input that shows them where one exists.
 - Only terms taught earlier or defined in one line on the card. Chinese prose, spoken and direct; no citations, no meta
