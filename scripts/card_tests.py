@@ -197,7 +197,7 @@ def ensure_deck(kind: str, src: list[dict]) -> None:
             anki("setDeckConfigId", decks=[cfg["deck"]], configId=cid)
             conf = anki("getDeckConfig", deck=cfg["deck"])
             conf["new"]["perDay"], conf["rev"]["perDay"] = int(cfg["per_day"]), 9999
-            conf["newGatherPriority"], conf["newSortOrder"], conf["newMix"] = 0, 1, 1   # sub-decks in order, then position; reviews first
+            conf["newGatherPriority"], conf["newSortOrder"], conf["newMix"] = 0, 1, 0   # sub-decks in order, then position; reviews mixed in (Chi 2026-12-03)
             conf["new"]["order"] = 1
             anki("saveDeckConfig", config=conf)
     cid = anki("getDeckConfig", deck=cfg["deck"])["id"]
