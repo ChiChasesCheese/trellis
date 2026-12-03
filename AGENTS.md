@@ -138,7 +138,7 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
 - **Citations and interview tails are folded**, never a body line: `scripts/card_normalize.py fold-source|fold-tail`.
 - **No new decks.** New topics become leaves of an existing deck (`research/domains/EXPANSION.md`); write cards only
   when Chi asks, and not while reviews are behind.
-- **One new-card budget for the focus decks.** Plan config `caps` (180 a day over the focus decks: 120 as before, 30 of them 算法模式识别, plus 20 each for `3 低层设计测验` and `AI 测验` since 2026-11-22, and `5 系统设计高频题` 10 → 30 since 2026-11-23; these are ceilings, Chi studies at his own pace; reviews first; every
+- **One new-card budget for the focus decks.** Plan config `caps` (180 a day over the focus decks: 120 as before, 30 of them 算法模式识别, plus 20 each for `3 低层设计测验` and `AI 测验` since 2026-11-22, and `5 系统设计高频题` 10 → 30 since 2026-11-23; these are ceilings, Chi studies at his own pace; reviews mixed in among new cards, never all first (Chi, 2026-12-03, `caps.mix` and `open_mix` = `mixed`); every
   other deck stays open at its normal pace — never zero a deck Chi may open) is applied by `scripts/daily_cap.py`, which
   `study_plan.py daily` runs last. Change the split there; a preset changed by hand is reset the next morning.
 - **Algorithms are studied in `2 算法模式识别`** (it replaced 今日算法): a recognition question on the front, the
@@ -310,7 +310,7 @@ uv run python scripts/deck_verdicts.py                 # reviewer verdicts (rese
 uv run python scripts/card_normalize.py <rules> <d> [--apply]      # mechanical fixes on vault cards; then anki_refresh.py <d>
 uv run python scripts/anki_field_fix.py unwrap '<query>' [--apply]   # the same for notes that live only in Anki
 uv run python scripts/card_len.py --over 700 <cards>   # answers longer than 700 CJK characters
-uv run python scripts/daily_cap.py [--apply]           # the day's new-card budget on every preset, reviews first
+uv run python scripts/daily_cap.py [--apply]           # the day's new-card budget on every preset, reviews mixed with new
 uv run python scripts/daily_quiz.py pick|import|settle|score   # 每日测验; `todo|import --set recog|full` for 算法模式识别
 uv run python scripts/card_tests.py status|todo|review|import-ready|full <set>   # 低层设计测验 (lld), AI 测验 (ai): one question per source card
 uv run python scripts/anki_archive.py '<query>' '<name>' [--apply]   # suspend + move to 📦 其他::归档; --restore '<name>'
