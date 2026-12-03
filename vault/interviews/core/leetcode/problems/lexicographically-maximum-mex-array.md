@@ -24,14 +24,15 @@ def max_mex_array(nums):
 
     ans, i = [], 0
     while i < n:
-        target = suffix_mex[i]  # 这一步能得到的最大值
-        got, j = set(), i
-        while len(got) < target:    # 最短前缀凑齐 0..target-1
-            if nums[j] < target:
-                got.add(nums[j])
-            j += 1
+        start, target = i, suffix_mex[i]    # 组前：这一步能得到的最大值
+        got = set()
+        while len(got) < target:            # 最短前缀凑齐 0..target-1
+            if nums[i] < target:
+                got.add(nums[i])
+            i += 1
+        if i == start:                      # target 为 0 时只取 1 个
+            i += 1
         ans.append(target)
-        i = max(j, i + 1)       # target 为 0 时只取 1 个
     return ans
 ```
 

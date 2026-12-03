@@ -11,16 +11,15 @@ slug: text-justification
 
 ```python
 def full_justify(words, max_width):
-    lines = []
-    i, n = 0, len(words)
+    lines, i, n = [], 0, len(words)
     while i < n:
-        j, used = i + 1, len(words[i])
-        while (j < n and
-               used + 1 + len(words[j]) <= max_width):
-            used += 1 + len(words[j])     # 能放就放
-            j += 1
-        line = words[i:j]
-        if j == n or len(line) == 1:      # 末行或单词行：左对齐
+        start, used = i, len(words[i])    # 组前：一行的第一个词
+        i += 1
+        while i < n and used + 1 + len(words[i]) <= max_width:
+            used += 1 + len(words[i])     # 能放就放
+            i += 1
+        line = words[start:i]             # 组后：排版这一行
+        if i == n or len(line) == 1:      # 末行或单词行：左对齐
             lines.append(" ".join(line).ljust(max_width))
         else:
             gaps = len(line) - 1
@@ -30,7 +29,6 @@ def full_justify(words, max_width):
             for k, w in enumerate(line[:-1]):
                 row += w + " " * (q + (k < r))
             lines.append(row + line[-1])
-        i = j
     return lines
 ```
 

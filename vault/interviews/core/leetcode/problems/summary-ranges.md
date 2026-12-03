@@ -7,28 +7,27 @@ slug: summary-ranges
 升序无重复数组，返回恰好覆盖所有数字的最小区间列表，`a != b` 写 `"a->b"`，否则写 `"a"`。
 
 ## A
-**一句话。** 双指针找每一段极长连续整数，`j` 向右延伸到断开，输出后令 `i = j + 1`。
+**一句话。** 分组循环：内层把连续整数走到尽头，组后按首尾输出，`i` 已停在下一组开头。
 
 ```python
 def summary_ranges(nums):
-    ans, i = [], 0
-    while i < len(nums):
-        j = i       # [i, j] 是当前连续段
-        while (j + 1 < len(nums)
-               and nums[j+1] == nums[j] + 1):
-            j += 1
-        ans.append(str(nums[i]) if i == j
-                   else f"{nums[i]}->{nums[j]}")
-        i = j + 1
+    ans, i, n = [], 0, len(nums)
+    while i < n:
+        start = i                   # 组前：记起点
+        i += 1                      # 组里至少一个，保证前进
+        while i < n and nums[i] == nums[i - 1] + 1:
+            i += 1                  # 走到这一组的尽头
+        a, b = nums[start], nums[i - 1]     # 组后：统计
+        ans.append(str(a) if a == b else f"{a}->{b}")
     return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- 下一段起点写 `i += 1`：`[0,1,2,4,5,7]` 会输出 `0->2`、`1->2`、`2`，段被重复。
-- 单元素段写成 `"7->7"`：要判 `i == j`。
-- `j + 1 < len(nums)` 放在 `and` 右边：`nums[j+1]` 越界。
+- 内层结束后又写 `i += 1`：跳过下一组的第一个数，`[0,1,2,4,5,7]` 得 `["0->2","5"]`。
+- 单元素组写成 `"7->7"`：要判 `a == b`。
+- `i < n` 放在 `and` 右边：最后一组走到末尾时 `nums[i]` 越界。
 
 **追问。**
 - 反过来输出缺失区间（LC 163）？：取相邻元素之间的间隙。

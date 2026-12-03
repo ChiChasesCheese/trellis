@@ -61,12 +61,13 @@ def summary_ranges(nums):           # LC 228：连续整数为一组
         ans.append(str(a) if a == b else f"{a}->{b}")
     return ans
 
-def count_binary(s):                # LC 696：连续相同字符为一组
-    ans = prev = i = 0
-    while i < len(s):
+def count_binary_substrings(s):    # LC 696：连续相同字符为一组
+    ans = prev = i = 0              # prev：上一组的长度
+    n = len(s)
+    while i < n:
         start = i
-        while i < len(s) and s[i] == s[start]:
-            i += 1
+        while i < n and s[i] == s[start]:
+            i += 1                  # 走到这一组的尽头
         ans += min(prev, i - start) # 相邻两组能拼出 min 个
         prev = i - start
     return ans
@@ -81,6 +82,6 @@ def count_binary(s):                # LC 696：连续相同字符为一组
 **易错点。**
 - 比较相邻元素却没先 `i += 1`：`nums = [0,2]` 时 `nums[0] == nums[-1] + 1` 为假，内层不动，外层死循环。
 - 最后一组漏统计：`nums = [0,1,2,4,5,7]` 应得 `["0->2","4->5","7"]`。
-- 696 忘了 `prev = cur`：`s = "00110011"` 应得 `6`，`s = "10101"` 应得 `4`。
+- 696 组后忘了更新 `prev`：`s = "00110011"` 应得 `6`，`s = "10101"` 应得 `4`。
 
 **对应题目。** LC 413 等差数列划分、LC 696 计数二进制子串、LC 2414 最长的字母序连续子字符串的长度、LC 3948 字典序最大的 MEX 数组（Lexicographically Maximum MEX Array）、LC 845 数组中的最长山脉、LC 228 汇总区间、LC 68 文本左右对齐
