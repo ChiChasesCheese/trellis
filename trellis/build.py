@@ -11,6 +11,7 @@ Stability guarantees that make re-import safe:
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 from pathlib import Path
@@ -185,6 +186,29 @@ def _expand_related(html: str, related: dict[int, tuple[str, str]], own: set[int
         return f"<li>{fold(m.group(1), n)}</li>"
 
     return _LI_LEAD_LC.sub(item, _RELATED_P.sub(para, html))
+
+
+# Extra problems folded onto a card by configuration, not by its text (Chi, 2026-12-03: a badge that names LC 768
+# must show 768 on the card). `research/decks/lc-extra-related.json`: {card id: [[label, [LC numbers]], ...]}, written
+# by a company's plan (`build_plan.py --mark`) and emptied when the sprint is over.
+EXTRA_RELATED = Path(__file__).resolve().parents[1] / "research" / "decks" / "lc-extra-related.json"
+
+
+def load_extra_related() -> dict[str, list]:
+    try:
+        return json.loads(EXTRA_RELATED.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _extra_related_html(groups: list, related: dict[int, tuple[str, str]], own: set[int]) -> str:
+    out = []
+    for label, nums in groups:
+        lis = [f'<li><details class="inline-example"><summary>{related[n][0]}</summary>{related[n][1]}</details></li>'
+               for n in nums if n in related and n not in own]
+        if lis:
+            out.append(f'<p><span class="label">{label}</span></p><ul class="related">{"".join(lis)}</ul>')
+    return "".join(out)
 
 
 def _blank_before_lists(text: str) -> str:
@@ -899,6 +923,7 @@ def build_package(
     # import, which is why `anki-push` sets it again afterwards (ADR 0010).
     links = _link_index(skeleton, cards, readings, lang) if skeleton.fold else {}
     index = kp_footers(skeleton, cards)
+    extra = load_extra_related() if related else {}
     for position, card in enumerate(sequence(skeleton, cards, order), start=1):
         node = skeleton.by_id[card.node]
         crumb = " › ".join(n.title for n in node.path())
@@ -918,7 +943,7 @@ def build_package(
         if card.type == "qa":
             note = genanki.Note(
                 model=qa_model,
-                fields=[_html(question), _html(answer, related, own, fold=skeleton.fold, fold_code=skeleton.fold_code, links=links, node=card.node) + index.get(card.id, "") + footer, crumb, *[""] * len(note_fields())],
+                fields=[_html(question), _html(answer, related, own, fold=skeleton.fold, fold_code=skeleton.fold_code, links=links, node=card.node) + _extra_related_html(extra.get(card.id, []), related or {}, own) + index.get(card.id, "") + footer, crumb, *[""] * len(note_fields())],
                 guid=genanki.guid_for(f"trellis:{card.id}"),
                 tags=tags,
                 due=position,

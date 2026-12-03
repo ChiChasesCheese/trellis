@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
+EXTRA = ROOT / "research/decks/lc-extra-related.json"   # trellis/build.py EXTRA_RELATED
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 from anki_refresh import call  # noqa: E402
@@ -359,8 +360,18 @@ def mark() -> int:
                 tags.setdefault(q, set()).add(f"标记::Millennium_{kind}")
             if s in leaf_of:
                 by_leaf.setdefault((leaf_of[s], kind), []).append(f"LC_{num[s]}")
+    learn_files = {p.stem: p for p in (ROOT / "vault/interviews/core/leetcode/tree/cards").rglob("lct-learn-*.md")}
+    extra: dict[str, list] = {}   # the badge's problems fold out on the learning card too (Chi, 2026-12-03)
     for (lid, kind), lcs in by_leaf.items():
-        tags.setdefault(f'"tag:id::{lc_tree.card_id(lid)}"', set()).add(f"标记::Millennium_{kind}：{'、'.join(lcs)}")
+        cid = lc_tree.card_id(lid)
+        tags.setdefault(f'"tag:id::{cid}"', set()).add(f"标记::Millennium_{kind}：{'、'.join(lcs)}")
+        text = learn_files[cid].read_text(encoding="utf-8") if cid in learn_files else ""
+        listed = re.search(r"^\*\*对应题目。\*\*(.*)$", text, re.M)
+        have = {int(x) for x in re.findall(r"LC\s*(\d+)", listed.group(1))} if listed else set()
+        nums = [int(x[3:]) for x in lcs if int(x[3:]) not in have]
+        if nums:
+            extra.setdefault(cid, []).append([f"Millennium {kind}", nums])
+    EXTRA.write_text(json.dumps(dict(sorted(extra.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     old = call("findNotes", query='"tag:标记::Millennium*"')
     for i in range(0, len(old), 400):
         for n in call("notesInfo", notes=old[i:i + 400]):
@@ -372,12 +383,22 @@ def mark() -> int:
             call("addTags", notes=nids, tags=" ".join(sorted(ts)))
             count += len(nids)
     print(f"{len(orig)} originals, {len(mapped)} mapped, {len(by_leaf)} learning-card badges; {count} notes tagged")
+    print(f"{sum(len(n) for g in extra.values() for _, n in g)} problems folded onto {len(extra)} learning cards"
+          " (research/decks/lc-extra-related.json); rebuild with anki_refresh.py leetcode-tree")
     return 0
 
 
 def main() -> int:
     if "--mark" in sys.argv:
         return mark()
+    if "--unmark" in sys.argv:   # after the interview: badges off, folded extras gone
+        old = call("findNotes", query='"tag:标记::Millennium*"')
+        for i in range(0, len(old), 400):
+            for n in call("notesInfo", notes=old[i:i + 400]):
+                call("removeTags", notes=[n["noteId"]], tags=" ".join(t for t in n["tags"] if t.startswith("标记::Millennium")))
+        EXTRA.write_text("{}\n", encoding="utf-8")
+        print(f"{len(old)} notes unmarked; lc-extra-related.json emptied; run anki_refresh.py leetcode-tree")
+        return 0
     bt =ROOT / "vault/private/braintree/cards"
     bt_ids = [fm(f)["id"] for s in BT_SLUGS for f in sorted((bt / s).glob("*.md"))] if bt.exists() else []
     tour = [f"hi-ov-{s}-{k}" for s in TOUR for k in ("1-map", "2-options", "3-when")]
