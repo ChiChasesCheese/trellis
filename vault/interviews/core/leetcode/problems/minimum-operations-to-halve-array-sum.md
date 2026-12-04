@@ -11,14 +11,13 @@ slug: minimum-operations-to-halve-array-sum
 
 ```python
 def halve_array(nums):
-    h = [-x for x in nums]
-    heapify(h)                         # 大顶堆：存负数
+    heapify_max(nums)                  # 原地建最大堆
     total = left = sum(nums)
     ops = 0
     while left > total / 2:            # 还没减掉一半
-        x = -heappop(h) / 2            # 最大的减半
+        x = nums[0] / 2                # 最大的减半
         left -= x
-        heappush(h, -x)
+        heapreplace_max(nums, x)       # 弹出再压入
         ops += 1
     return ops
 ```

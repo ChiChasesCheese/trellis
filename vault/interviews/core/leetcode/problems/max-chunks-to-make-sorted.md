@@ -21,18 +21,14 @@ flowchart TB
 
 ```python
 def max_chunks_to_sorted(arr):
-    mx = chunks = 0
-    for i, x in enumerate(arr):
-        mx = max(mx, x)          # 前缀最大值
-        if mx == i:              # 前 i+1 个数正好是 0..i
-            chunks += 1
-    return chunks
+    # 前缀最大值等于下标：前 i+1 个数正好是 0..i
+    return sum(mx == i for i, mx in enumerate(accumulate(arr, max)))
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- 比较 `mx` 和 `x`：要比的是前缀最大值与下标。
+- `accumulate` 忘了传 `max`：默认是前缀和，`[1,0,2,4,3]` 得 `1`，应为 `3`。
 - 把它套到有重复值的数组：重复值时不能用「最大值等于下标」，要换成 LC 768 的单调栈。
 
 **追问。**

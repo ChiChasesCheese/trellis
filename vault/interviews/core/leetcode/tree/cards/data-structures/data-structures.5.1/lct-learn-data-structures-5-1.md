@@ -10,16 +10,16 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** 堆 `O(log n)` 取出当前最值并放回新元素：「每步贪心处理当前最大（最小）并放回」用堆，「始终只关心前 `k` 大」用大小为 `k` 的最小堆，`heapq` 是最小堆，要最大堆就存负数。
+**一句话。** 堆 `O(log n)` 取出当前最值并放回新元素：「每步贪心处理当前最大（最小）并放回」用堆，「始终只关心前 `k` 大」用大小为 `k` 的最小堆，`heapq` 默认最小堆，最大堆用 3.14 起的 `heapify_max` / `heappop_max` / `heappush_max` / `heapreplace_max`（老版本才存负数）。
 
-下图：两种用法按题意选；`heapq` 是最小堆。
+下图：两种用法按题意选。
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 215">
 <polygon points="126.0,20.0 135.0,7.5 205.0,7.5 214.0,20.0 205.0,32.5 135.0,32.5" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="170" y="24.0" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">题目要什么？</text>
 <rect x="24.6" y="60.0" width="120.9" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="85" y="76.5" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">每步取最大并放回</text>
-<text x="85" y="91.5" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">堆存负数 = 最大堆</text>
+<text x="85" y="91.5" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">*_max = 最大堆</text>
 <rect x="32.1" y="120.0" width="105.8" height="40" rx="3" style="fill:var(--chip,rgba(59,111,212,0.12));stroke:var(--accent,#3b6fd4)" stroke-width="1.2"/>
 <text x="85" y="136.5" text-anchor="middle" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">pop 最重的两个</text>
 <text x="85" y="151.5" text-anchor="middle" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">差值 push 回去</text>
@@ -45,14 +45,13 @@ step: 1
 
 ```python
 def last_stone_weight(stones):       # LC 1046
-    h = [-x for x in stones]         # 最大堆：存负数
-    heapify(h)                       # O(n)，比逐个 push 快
-    while len(h) > 1:
-        a = -heappop(h)              # 最重
-        b = -heappop(h)              # 次重
+    heapify_max(stones)              # 原地建最大堆，O(n)
+    while len(stones) > 1:
+        a = heappop_max(stones)      # 最重
+        b = heappop_max(stones)      # 次重
         if a != b:
-            heappush(h, -(a - b))    # 差值放回；相等则同归于尽
-    return -h[0] if h else 0
+            heappush_max(stones, a - b)  # 差值放回；相等则同归于尽
+    return stones[0] if stones else 0
 class KthLargest:                    # LC 703
     def __init__(self, k, nums):
         self.k, self.h = k, []       # 最小堆，只留最大的 k 个
@@ -67,11 +66,11 @@ class KthLargest:                    # LC 703
 
 **要点。**
 - 为什么对？：堆是数组存的完全二叉树，根最小；`push` 向上、`pop` 向下交换，路径是树高 `O(log n)`。前 `k` 大的最小堆里，新元素不超过堆顶就至多第 `k + 1` 大，进不了前 `k`。
-- LC 2530 怎么改？：每次取最大 `x` 加分，用 `heapreplace(h, -((x + 2) // 3))` 换成 `ceil(x / 3)`。
+- LC 2530 怎么改？：每次取最大 `x` 加分，用 `heapreplace_max(h, (x + 2) // 3)` 换成 `ceil(x / 3)`。
 - LC 1834 怎么改？：按到达时间排序，指针把 `<= t` 的任务以 `(耗时, 下标)` 压堆；堆空就把 `t` 跳到下一个到达时间。
 
 **易错点。**
-- 最大堆忘了取反：`[2,7,4,1,8,1]` 应得 `1`；相等的两块不能放回，`[2,2]` 应得 `0`。
+- 最大堆混用小根堆的 `heappop`：`[2,7,4,1,8,1]` 应得 `1`；相等的两块不能放回，`[2,2]` 应得 `0`。
 - 向上取整写成 `x // 3 + 1`：`x = 3` 应得 `1`，会得 `2`；正确是 `(x + 2) // 3`。
 - LC 1834 堆空时不跳时间，或堆里不放下标：`[[5,2],[7,2]]` 应得 `[0,1]`，耗时相同时取下标小的。
 

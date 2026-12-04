@@ -11,21 +11,19 @@ slug: maximal-score-after-applying-k-operations
 
 ```python
 def max_kelements(nums, k):
-    heap = [-x for x in nums]         # 负数小根堆当最大堆
-    heapify(heap)
+    heapify_max(nums)                # 原地建最大堆
     score = 0
     for _ in range(k):
-        x = -heap[0]
-        score += x
-        heapreplace(heap, -((x + 2) // 3))   # 弹出再压入
+        score += nums[0]
+        heapreplace_max(nums, (nums[0] + 2) // 3)  # 换成 ceil(x/3)
     return score
 ```
 
 **复杂度。** 时间 `O(n + k log n)`，空间 `O(n)`。
 
 **易错点。**
-- 先 `heappush` 再 `heappop`：弹出的可能是刚压入的值，要先弹后压或用 `heapreplace`。
-- 压回时忘了取负：把最小值当成最大值。
+- 先压后弹（`heappushpop_max`）：弹出的可能是刚压入的值，要先弹后压，即 `heapreplace_max`。
+- 混用小根堆的 `heapreplace`：堆序乱掉，`[5,5,3]`、`k=3` 得 `8`，应为 `13`。
 
 **追问。**
 - 替换规则换成 `x // 2` 呢？：只要替换后不增且单调，贪心仍成立。

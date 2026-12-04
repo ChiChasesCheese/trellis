@@ -11,19 +11,18 @@ slug: remove-stones-to-minimize-the-total
 
 ```python
 def min_stone_sum(piles, k):
-    h = [-p for p in piles]
-    heapify(h)                         # 大顶堆：存负数
+    heapify_max(piles)                 # 原地建最大堆
     for _ in range(k):
-        x = -h[0]
-        heapreplace(h, -(x - x // 2))  # 剩下 ceil(x/2)，弹出再压入
-    return -sum(h)
+        x = piles[0]
+        heapreplace_max(piles, x - x // 2)  # 剩下 ceil(x/2)
+    return sum(piles)
 ```
 
 **复杂度。** 时间 `O(n + k log n)`，空间 `O(n)`。
 
 **易错点。**
 - 剩下的石子写成 `x // 2`：移除的是 `floor(x/2)`，剩下 `x - x // 2`，即向上取整的一半。
-- 堆里存正数：Python 是小顶堆，要存负数才能取最大。
+- 混用小根堆的 `heapreplace`：堆序乱掉，`[5,4]`、`k=3` 得 `5`，应为 `4`。
 - 每次对堆排序：`O(k·n log n)`，用堆是 `O(log n)` 每次。
 
 **追问。**

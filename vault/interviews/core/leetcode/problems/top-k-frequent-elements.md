@@ -43,12 +43,8 @@ def top_k_frequent(nums, k):
     buckets = [[] for _ in range(len(nums) + 1)]  # 下标 = 次数
     for x, c in count.items():
         buckets[c].append(x)
-    ans = []
-    for b in reversed(buckets):       # 高频到低频
-        ans += b
-        if len(ans) >= k:
-            return ans[:k]
-    return ans
+    # 从高频桶到低频桶摊平，取前 k 个
+    return [x for b in reversed(buckets) for x in b][:k]
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
@@ -60,5 +56,6 @@ def top_k_frequent(nums, k):
 **追问。**
 - 数据放不下内存？：按哈希分片各自统计 Top-K 再合并，近似用 Count-Min Sketch 加堆。
 - 同频次要按字典序？：改成 `sorted(count, key=lambda x: (-count[x], x))`。
+- 还有别的写法吗？：`nlargest(k, count, key=count.get)`，大小为 `k` 的堆，`O(n log k)`，两行。
 
 **同模式。** LC 215 数组中的第 K 个最大元素、LC 692 前 K 个高频单词、LC 973 最接近原点的 K 个点、LC 451 根据字符出现频率排序

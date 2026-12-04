@@ -11,12 +11,12 @@ slug: excel-sheet-column-title
 
 ```python
 def convert_to_title(columnNumber):
-    s = ''
+    s = []
     while columnNumber:
-        columnNumber -= 1                  # 1~26 变成 0~25
-        columnNumber, r = divmod(columnNumber, 26)
-        s = chr(65 + r) + s                # 低位先出，所以前插
-    return s
+        # 先减一：1~26 平移成 0~25
+        columnNumber, r = divmod(columnNumber - 1, 26)
+        s.append(chr(ord('A') + r))      # 低位先出
+    return ''.join(reversed(s))
 ```
 
 **复杂度。** 时间 `O(log₂₆ n)`，空间 `O(log₂₆ n)`。
@@ -24,7 +24,7 @@ def convert_to_title(columnNumber):
 **易错点。**
 - 直接 `n % 26`：余数 `0` 没有对应的字母，要先减一再取余。
 - 余数为 0 当 `Z` 却不把商减一：`52` 会得到 `BZ`，应为 `AZ`。
-- 把低位拼到后面：求出的是从低位到高位，要前插或最后反转。
+- 忘了反转：求出的是从低位到高位，`28` 得 `BA`，应为 `AB`。
 
 **追问。**
 - 反过来（列名转数字）呢？：`ans = ans * 26 + (c - 'A' + 1)`，这一边不需要平移。
