@@ -1,4 +1,5 @@
 """Build the Millennium sprint deck plans: uv run python research/companies/millennium/deck/build_plan.py
+    [--dry-run] [--add-freq=hot|all] [--order=freq]   (see FREQ_TOP; default = the deck as it is)
 
 Writes sources/local/plan/millennium/plan.json (deck 6 Millennium) and lc_plan.json (deck 7 Millennium 力扣) in the
 format scripts/company_deck.py deals: [{"label": "<NN part>", "ids": [card id, …]}, …]. The plans stay local: some
@@ -293,9 +294,105 @@ def lc_plan(targets: list[str]) -> list[dict]:
         if path[-1] == "基础":
             name = " · ".join(path[-3:-1])
         plan.append({"label": f"{k:02d} {name}", "ids": ids})
-    for nid, qid in tag:   # recognition notes carry recog::id:: tags; the sprint deck borrows by id::
+    for nid, qid in ([] if DRY else tag):   # recognition notes carry recog::id:: tags; the sprint deck borrows by id::
         call("addTags", notes=[nid], tags=f"id::{qid}")
     return plan
+
+
+DRY = "--dry-run" in sys.argv   # print what would change; write nothing, tag nothing
+FREQ_TOP = 96   # Chi (2026-12-04): the deck should hold the 96 patterns asked most, summed over every company
+
+
+def _arg(name: str, default: str) -> str:
+    return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), default)
+
+
+def leaf_freq() -> tuple[dict[str, float], dict[str, list[str]], set[str]]:
+    """All-company frequency (GitHub company-wise lists, summed) per learning-card leaf: share of the total, the leaf's
+    home problems most asked first, and the hot-list problems (top 100 by frequency, Hot 100, Blind 75, NeetCode 150,
+    Top Interview 150)."""
+    import csv
+
+    import lc_tree
+    freq: dict[str, float] = {}
+    for f in (ROOT / "sources/local/lc/github/leetcode-company-wise-problems").glob("*/5. All.csv"):
+        for r in csv.DictReader(f.open(encoding="utf-8")):
+            if r["Frequency"]:
+                s = r["Link"].rstrip("/").split("/")[-1]
+                freq[s] = freq.get(s, 0) + float(r["Frequency"])
+    cat = ROOT / "research/companies/tiktok/catalog"
+    meta = json.loads((cat / "lc_meta.json").read_text(encoding="utf-8"))
+    lists = json.loads((cat / "other_lists.json").read_text(encoding="utf-8"))
+    hot = set(sorted(freq, key=lambda x: -freq[x])[:100])
+    for k in ("LeetCode Hot 100", "Blind 75", "NeetCode 150", "Top Interview 150"):
+        hot |= {meta[str(int(x))]["slug"] for x in lists[k] if str(int(x)) in meta}
+    learn = {q.stem for q in (ROOT / "vault/interviews/core/leetcode/tree/cards").rglob("lct-learn-*.md")}
+    home, cand = {}, {}
+    for lst in lc_tree.build()["lists"]:
+        for _, leaf in lc_tree.leaves(lst):
+            for x in leaf["problems"]:
+                home.setdefault(x, leaf["id"])
+            for c in leaf["candidates"]:
+                cand.setdefault(c["slug"], leaf["id"])
+    total = sum(freq.values())
+    share: dict[str, float] = {}
+    probs: dict[str, list[str]] = {}
+    for x, v in sorted(freq.items(), key=lambda kv: -kv[1]):
+        leaf = home.get(x) or cand.get(x)
+        if leaf and lc_tree.card_id(leaf) in learn:
+            share[leaf] = share.get(leaf, 0) + v / total
+            if home.get(x) == leaf:
+                probs.setdefault(leaf, []).append(x)
+    return share, probs, hot
+
+
+def freq_targets(mode: str, targets: list[str]) -> list[str]:
+    """`--add-freq=hot|all`: problems that bring in the FREQ_TOP most asked patterns the deck lacks, two per pattern,
+    hot-list problems first. `hot` adds only patterns holding a hot-list problem (11 on 2026-12-04: 0-1 背包, 定长滑窗
+    进阶, 位运算基础, 最优划分, 最小化最大值, 重排元素, LCS 进阶, 区间 DP, 网格图 DP 进阶, KMP, 从最小/最大开始贪心);
+    `all` also the long-tail ones (8 more: 多维 DP, 字典序贪心, 单调栈最小字典序, 思维题 …)."""
+    if mode not in ("hot", "all"):
+        return []
+    import lc_tree
+    share, probs, hot = leaf_freq()
+    home = {}
+    for lst in lc_tree.build()["lists"]:
+        for _, leaf in lc_tree.leaves(lst):
+            for x in leaf["problems"]:
+                home.setdefault(x, leaf["id"])
+    have = {home[t] for t in targets if t in home}
+    out = []
+    for leaf in sorted(share, key=lambda x: -share[x])[:FREQ_TOP]:
+        if leaf in have:
+            continue
+        ps = probs.get(leaf, [])
+        hp = [x for x in ps if x in hot]
+        if mode == "hot" and not hp:
+            continue
+        pick = (hp + [x for x in ps if x not in hp])[:2]
+        if not pick:   # its asked problems all live on other leaves (e.g. greedy.5.2): nothing to anchor it on
+            print(f"  - {share[leaf]:.2%}  {leaf}  skipped: no home problem")
+            continue
+        out += pick
+        print(f"  + {share[leaf]:.2%}  {leaf}  {pick}")
+    return out
+
+
+def freq_order(rest: list[str], family: dict[str, str], chapter: dict[str, str], share: dict[str, float]) -> list[str]:
+    """`--order=freq`: unseen patterns most asked first, still spread: each chapter keeps the tree's order (basic before
+    advanced), the next card is the most asked chapter head whose top branch differs from the last two placed."""
+    queues: dict[str, list[str]] = {}
+    for i in rest:
+        queues.setdefault(chapter[i], []).append(i)
+    out: list[str] = []
+    while any(queues.values()):
+        heads = [q[0] for q in queues.values() if q]
+        recent = {family[i] for i in out[-2:]}
+        pool = [h for h in heads if family[h] not in recent] or heads
+        nxt = max(pool, key=lambda h: share.get(h, 0))
+        out.append(nxt)
+        queues[chapter[nxt]].pop(0)
+    return out
 
 
 ANCHORS = "01 打桩"   # Chi (2026-12-02): learn a pattern, anchor it on two or three problems in a row, then mix
@@ -437,7 +534,8 @@ def main() -> int:
     gaps = more + [s for s in LC_GAPS if s not in more]
     asked = gaps + [s for s in LC_ASKED if s not in gaps]
     top = asked + [s for s in LC_TOP if s not in asked]
-    lc = lc_plan(top + [s for s in LC_HOT if s not in top])
+    hot = top + [s for s in LC_HOT if s not in top]
+    lc = lc_plan(hot + [s for s in freq_targets(_arg("add-freq", "off"), hot) if s not in hot])
     held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
     lc = regroup([{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc])
     learn = {i for p in lc for i in p["ids"] if i.startswith("lct-learn-")}
@@ -453,8 +551,22 @@ def main() -> int:
     rest = [i for i in ordered if i not in seen]
     # two levels: a top branch's chapters alternate inside it (链表, 二叉树, 回溯 …), then the branches spread evenly
     inner = [i for f in dict.fromkeys(top[i] for i in rest) for i in spread([j for j in rest if top[j] == f], sub)]
-    tree_order = [i for i in ordered if i in seen] + spread(inner, top)
+    if _arg("order", "spread") == "freq":
+        share = {lc_tree.card_id(k): v for k, v in leaf_freq()[0].items()}
+        unseen = freq_order(rest, top, sub, share)
+    else:
+        unseen = spread(inner, top)
+    tree_order = [i for i in ordered if i in seen] + unseen
     lc = [{"label": PATTERNS, "ids": tree_order}] + interleave(lc, tree_order)
+    if DRY:
+        prev = json.loads((OUT / "lc_plan.json").read_text(encoding="utf-8"))
+        was = {p["label"]: p["ids"] for p in prev}
+        for p in lc:
+            new = [i for i in p["ids"] if i not in was.get(p["label"], [])]
+            print(f"{len(was.get(p['label'], [])):4} -> {len(p['ids']):4}  {p['label']}  (+{len(new)})")
+        print("00 order, unseen first 25:", [i[len("lct-learn-"):] for i in tree_order if i not in seen][:25])
+        print("dry run: nothing written, nothing tagged")
+        return 0
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=1), encoding="utf-8")
     (OUT / "lc_plan.json").write_text(json.dumps(lc, ensure_ascii=False, indent=1), encoding="utf-8")
