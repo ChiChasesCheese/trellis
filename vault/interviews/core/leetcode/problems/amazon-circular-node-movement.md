@@ -18,7 +18,7 @@ def min_gather_cost(cnt):
         P.append(P[-1] + x)
         Q.append(Q[-1] + x * j)
     h = n // 2                # 左边走 <= h 步，右边 <= n-1-h 步
-    best = float("inf")
+    best = inf
     for t in range(n, 2 * n):
         lo, hi = t - h, t + n - 1 - h    # 恰好 n 个节点
         left = t * (P[t + 1] - P[lo]) - (Q[t + 1] - Q[lo])

@@ -36,8 +36,7 @@ def valid_arrangement(pairs):
         path.append(u)             # 出边用完才入栈
     dfs(start)
     path.reverse()
-    return [[path[i], path[i + 1]]
-            for i in range(len(path) - 1)]
+    return [[a, b] for a, b in pairwise(path)]
 ```
 
 **复杂度。** 时间 `O(m)`，空间 `O(m)`。

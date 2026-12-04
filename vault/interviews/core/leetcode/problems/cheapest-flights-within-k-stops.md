@@ -11,7 +11,7 @@ slug: cheapest-flights-within-k-stops
 
 ```python
 def find_cheapest_price(n, flights, src, dst, k):
-    INF = float("inf")
+    INF = inf
     dp = [[INF] * n for _ in range(k + 2)]
     dp[0][src] = 0
     for t in range(1, k + 2):

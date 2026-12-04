@@ -17,7 +17,7 @@ class TaskScheduler:
 
     def addTask(self, task_id, timestamp):
         self.alive[task_id] = timestamp   # 重复加入即改时间戳
-        heapq.heappush(self.heap, (timestamp, task_id))
+        heappush(self.heap, (timestamp, task_id))
 
     def removeTask(self, task_id):
         return self.alive.pop(task_id, None) is not None
@@ -25,7 +25,7 @@ class TaskScheduler:
     def popTask(self, num):
         out = []
         while self.heap and len(out) < num:
-            ts, tid = heapq.heappop(self.heap)
+            ts, tid = heappop(self.heap)
             if self.alive.get(tid) != ts:   # 旧条目：跳过
                 continue
             del self.alive[tid]

@@ -42,13 +42,13 @@ def compute_area(ax1, ay1, ax2, ay2, bx1, by1, bx2, by2):
 
 def min_area_rect(points):           # 点集里轴对齐矩形
     seen = {tuple(p) for p in points}
-    best = float("inf")
+    best = inf
     for x1, y1 in seen:
         for x2, y2 in seen:          # 左下、右上当对角线
             if x1 < x2 and y1 < y2:
                 if (x1, y2) in seen and (x2, y1) in seen:
                     best = min(best, (x2 - x1) * (y2 - y1))
-    return 0 if best == float("inf") else best
+    return 0 if best == inf else best
 ```
 
 **要点。**

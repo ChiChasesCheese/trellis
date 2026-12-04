@@ -18,7 +18,7 @@ def min_cost(grid, recharge, fuel):
     best = [[-1] * n for _ in range(m)]   # 每格弹出过的最大油量
     heap = [(0, 0, 0, fuel)]      # (总代价, 行, 列, 剩余油量)
     while heap:
-        cost, r, c, left = heapq.heappop(heap)
+        cost, r, c, left = heappop(heap)
         if (r, c) == (m - 1, n - 1):
             return cost
         if left <= best[r][c]:    # 被支配
@@ -33,7 +33,7 @@ def min_cost(grid, recharge, fuel):
                 continue
             nf = fuel if (nr, nc) in recharge else left - 1
             ncost = cost + grid[nr][nc]
-            heapq.heappush(heap, (ncost, nr, nc, nf))
+            heappush(heap, (ncost, nr, nc, nf))
     return -1
 ```
 

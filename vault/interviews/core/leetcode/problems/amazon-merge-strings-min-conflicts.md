@@ -11,7 +11,7 @@ slug: amazon-merge-strings-min-conflicts
 
 ```python
 def min_conflicts(s, t):
-    m, n, INF = len(s), len(t), float("inf")
+    m, n, INF = len(s), len(t), inf
     if m + n == 0:
         return 0
     # dp[i][j][k]：用完 s[:i]、t[:j]，末字符来自 s(0)/t(1)

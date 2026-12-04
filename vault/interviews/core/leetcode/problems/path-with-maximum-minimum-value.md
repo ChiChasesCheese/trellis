@@ -12,12 +12,12 @@ slug: path-with-maximum-minimum-value
 ```python
 def maximum_minimum_path(grid):
     m, n = len(grid), len(grid[0])
-    heap = [(-grid[0][0], 0, 0)]       # 最大堆：存相反数
+    heap = [(grid[0][0], 0, 0)]        # 大根堆：(值, 格子)
     seen = {(0, 0)}
     best = grid[0][0]
     while heap:
-        v, i, j = heappop(heap)
-        best = min(best, -v)           # 路径的最小值
+        v, i, j = heappop_max(heap)
+        best = min(best, v)           # 路径的最小值
         if (i, j) == (m - 1, n - 1):
             return best
         for x, y in ((i + 1, j), (i - 1, j),
@@ -25,7 +25,7 @@ def maximum_minimum_path(grid):
             if (0 <= x < m and 0 <= y < n
                     and (x, y) not in seen):
                 seen.add((x, y))
-                heappush(heap, (-grid[x][y], x, y))
+                heappush_max(heap, (grid[x][y], x, y))
 ```
 
 **复杂度。** 时间 `O(mn log mn)`，空间 `O(mn)`。

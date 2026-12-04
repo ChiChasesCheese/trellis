@@ -24,6 +24,6 @@ def most_frequent(nums):
 
 **追问。**
 - 数据是流，随时回答？：维护计数和当前答案，新来 `x` 后若 `(count[x], -x)` 更大就更新，每次 `O(1)`。
-- 要前 `k` 个？：`heapq.nsmallest(k, count, key=lambda x: (-count[x], x))`。
+- 要前 `k` 个？：`nsmallest(k, count, key=lambda x: (-count[x], x))`。
 
 **同模式。** LC 347 前 K 个高频元素、LC 692 前 K 个高频单词、LC 895 最大频率栈、LC 169 多数元素

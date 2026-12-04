@@ -7,19 +7,19 @@ slug: max-stack
 设计栈，支持 `push`、`pop`、`top`、`peekMax`、`popMax`；`popMax` 移除最大元素，有多个时只移除最靠近栈顶的那个。
 
 ## A
-**一句话。** 每个元素带唯一编号，栈和最大堆（存 `(值, 编号)`）各自惰性删除，被另一边删掉的等浮到顶再丢。
+**一句话。** 每个元素带唯一编号，栈和大根堆（存 `(值, 编号)`）各自惰性删除，被另一边删掉的等浮到顶再丢。
 
 ```python
 class MaxStack:
     def __init__(self):
         self.stack = []          # (值, 编号)，栈顶在末尾
-        self.heap = []           # (-值, -编号)：同值时越新越先出
+        self.heap = []           # (值, 编号) 大根堆：同值时越新越先出
         self.removed = set()     # 已被任一边删除的编号
         self.nid = 0
 
     def push(self, x):
         self.stack.append((x, self.nid))
-        heapq.heappush(self.heap, (-x, -self.nid))
+        heappush_max(self.heap, (x, self.nid))
         self.nid += 1
 
     def _trim_stack(self):       # 栈顶若已被 popMax 删掉，丢弃
@@ -27,8 +27,8 @@ class MaxStack:
             self.stack.pop()
 
     def _trim_heap(self):        # 堆顶若已被 pop 删掉，丢弃
-        while -self.heap[0][1] in self.removed:
-            heapq.heappop(self.heap)
+        while self.heap[0][1] in self.removed:
+            heappop_max(self.heap)
 
     def pop(self):
         self._trim_stack()
@@ -42,20 +42,20 @@ class MaxStack:
 
     def peekMax(self):
         self._trim_heap()
-        return -self.heap[0][0]
+        return self.heap[0][0]
 
     def popMax(self):
         self._trim_heap()
-        nx, ni = heapq.heappop(self.heap)
-        self.removed.add(-ni)
-        return -nx
+        x, i = heappop_max(self.heap)
+        self.removed.add(i)
+        return x
 ```
 
 **复杂度。** `push`、`popMax`、`peekMax` 摊还 `O(log n)`，`pop`、`top` 摊还 `O(1)`，空间 `O(n)`。
 
 **易错点。**
 - 堆只存值不存编号：`popMax` 时没法告诉栈删哪一个。
-- 堆键写成 `(-值, 编号)`：同值时先出的是更深的那个，`push 5,1,5` 后 `popMax` 栈变 `[1,5]`，应为 `[5,1]`。
+- 堆键写成 `(值, -编号)`：同值时先出的是更深的那个，`push 5,1,5` 后 `popMax` 栈变 `[1,5]`，应为 `[5,1]`。
 - `top`、`pop` 忘了先清理栈顶：会返回已被 `popMax` 删掉的值。
 
 **追问。**

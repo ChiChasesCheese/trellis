@@ -34,7 +34,7 @@ def count_palindrome_paths(parent, s):
             ans += cnt[mask ^ (1 << b)]
         cnt[mask] += 1
         for v in children[u]:
-            dfs(v, mask ^ (1 << (ord(s[v]) - 97)))
+            dfs(v, mask ^ (1 << (ord(s[v]) - ord('a'))))
 
     dfs(0, 0)
     return ans

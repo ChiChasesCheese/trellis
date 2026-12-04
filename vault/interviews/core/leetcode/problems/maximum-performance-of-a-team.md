@@ -12,7 +12,7 @@ slug: maximum-performance-of-a-team
 ```python
 def max_performance(n, speed, efficiency, k):
     heap, total, best = [], 0, 0
-    for e, s in sorted(zip(efficiency, speed))[::-1]:
+    for e, s in sorted(zip(efficiency, speed), reverse=True):
         heappush(heap, s)
         total += s
         if len(heap) > k:

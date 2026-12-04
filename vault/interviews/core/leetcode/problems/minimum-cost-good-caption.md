@@ -16,7 +16,7 @@ def min_cost_good_caption(caption):
     n = len(caption)
     if n < 3:
         return ""
-    cap = [ord(ch) - 97 for ch in caption]
+    cap = [ord(ch) - ord('a') for ch in caption]
     W = 78                    # 每位 26 字母 × 3 档连续长度
     # h[i*W + c*3 + r]：第 i 位是 c、连续 r+1 个，补完右边的代价
     h = array("i", [INF]) * (n * W)
@@ -58,7 +58,7 @@ def min_cost_good_caption(caption):
                 continue
             step = abs(cap[i] - c)
             if acc + step + h[i * W + c * 3 + r] == best:
-                out.append(chr(97 + c))
+                out.append(chr(ord('a') + c))
                 acc, cur, run = acc + step, c, r + 1
                 break
     return "".join(out)

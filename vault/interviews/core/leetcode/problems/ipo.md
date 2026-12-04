@@ -12,15 +12,15 @@ slug: ipo
 ```python
 def find_maximized_capital(k, w, profits, capital):
     projects = sorted(zip(capital, profits))
-    afford = []     # 做得起的利润（取负，大根堆）
+    afford = []     # 做得起的利润（大根堆）
     i = 0
     for _ in range(k):
         while i < len(projects) and projects[i][0] <= w:
-            heapq.heappush(afford, -projects[i][1])
+            heappush_max(afford, projects[i][1])
             i += 1
         if not afford:      # 做不起，资本不会再涨
             break
-        w -= heapq.heappop(afford)
+        w += heappop_max(afford)
     return w
 ```
 
@@ -28,7 +28,7 @@ def find_maximized_capital(k, w, profits, capital):
 
 **易错点。**
 - 选资本要求最低的项目而不是利润最大的：`k=2, w=0, [1,2,3], [0,1,1]` 得 `3`，应为 `4`。
-- 堆为空不 `break`：`heappop` 空堆抛 `IndexError`。
+- 堆为空不 `break`：`heappop_max` 空堆抛 `IndexError`。
 - 只在循环前入堆一次：每做完一个项目资本变大，要重新推进指针，示例一得 `1`，应为 `4`。
 
 **追问。**

@@ -41,7 +41,7 @@ def shortest_superstring(words):
         mask, j = mask ^ (1 << j), pre[mask][j]
     order.reverse()
     res = words[order[0]]
-    for a, b in zip(order, order[1:]):
+    for a, b in pairwise(order):
         res += words[b][ov[a][b]:]   # 只拼上不重叠的部分
     return res
 ```

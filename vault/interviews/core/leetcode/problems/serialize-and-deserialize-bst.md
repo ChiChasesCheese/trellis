@@ -42,7 +42,7 @@ class Codec:
             node.left = build(lo, v)
             node.right = build(v, hi)
             return node
-        return build(float('-inf'), float('inf'))
+        return build(-inf, inf)
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。

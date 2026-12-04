@@ -30,7 +30,7 @@ step: 1
 <line x1="70" y1="78" x2="70" y2="84" stroke-width="1.2" style="stroke:var(--accent,#3b6fd4)"/>
 <line x1="190" y1="78" x2="190" y2="84" stroke-width="1.2" style="stroke:var(--accent,#3b6fd4)"/>
 <line x1="70" y1="78" x2="190" y2="78" stroke-width="1.2" style="stroke:var(--accent,#3b6fd4)"/>
-<text x="130.0" y="96" text-anchor="middle" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">left：最大堆（存负数）</text>
+<text x="130.0" y="96" text-anchor="middle" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">left：最大堆</text>
 <line x1="190" y1="78" x2="190" y2="84" stroke-width="1.2" style="stroke:var(--accent,#3b6fd4)"/>
 <line x1="270" y1="78" x2="270" y2="84" stroke-width="1.2" style="stroke:var(--accent,#3b6fd4)"/>
 <line x1="190" y1="78" x2="270" y2="78" stroke-width="1.2" style="stroke:var(--accent,#3b6fd4)"/>
@@ -44,30 +44,32 @@ step: 1
 ```python
 class MedianFinder:                  # LC 295，只增不删
     def __init__(self):
-        self.l, self.r = [], []      # l 存相反数：最大堆
+        self.l, self.r = [], []      # l 最大堆（*_max），r 最小堆
 
     def add_num(self, num):
         l, r = self.l, self.r
         if len(l) == len(r):
-            heappush(l, -heappushpop(r, num))    # 过右堆，最小搬左
+            heappush_max(l, heappushpop(r, num))  # 过右堆，最小搬左
         else:
-            heappush(r, -heappushpop(l, -num))   # 过左堆，最大搬右
+            heappush(r, heappushpop_max(l, num)) # 过左堆，最大搬右
 
     def find_median(self):
         l, r = self.l, self.r
         if len(l) > len(r):
-            return -l[0]
-        return (r[0] - l[0]) / 2
+            return l[0]
+        return (l[0] + r[0]) / 2
 ```
 
 **要点。**
 - 为什么对？：不变量一，`l` 比 `r` 多 0 或 1 个；不变量二，`l` 最大值不超过 `r` 最小值。先过对面再搬回来，同时保持两条，不用讨论 `num` 是大是小。
-- LC 480 怎么改？：堆不能删中间元素，用懒删除：`delayed[x] += 1` 只做标记，等浮到堆顶再弹；因堆长度里混有待删元素，另用 `lsz`、`rsz` 记有效个数，每次增删后按有效个数平衡并清理堆顶；元素归属看 `x <= -left[0]`。
+- LC 480 怎么改？：堆不能删中间元素，用懒删除：`delayed[x] += 1` 只做标记，等浮到堆顶再弹；因堆长度里混有待删元素，另用 `lsz`、`rsz` 记有效个数，每次增删后按有效个数平衡并清理堆顶；元素归属看 `x <= left[0]`。
 - 窗口长度为偶数怎么取？：两个堆顶的平均，是小数。
+- 平台不到 3.14？：没有 `*_max`，存相反数进小根堆，取出时再取负。
 
 **易错点。**
 - 不经过对面直接按大小放：依次加入 `5, 1, 3` 应得中位数 `3`，错写得 `5`。
-- 偶数个取平均写成整除：`1, 2` 应得 `1.5`；左堆存相反数却忘了取反，平均要写 `(r[0] - l[0]) / 2`。
+- `l` 漏写 `_max`，当成小根堆用：依次加入 `1, 2, 2` 应得 `2`，错写得 `1`。
+- 偶数个取平均写成整除：`1, 2` 应得 `1.5`，错写得 `1`。
 - LC 480 用 `len(heap)` 当大小，或平衡后不清理新露出的堆顶：`[1,3,-1,-3,5,3,6,7]`、`k = 3` 应得 `[1,-1,-1,3,5,6]`。
 
 **对应题目。** LC 295 数据流的中位数、LC 480 滑动窗口中位数

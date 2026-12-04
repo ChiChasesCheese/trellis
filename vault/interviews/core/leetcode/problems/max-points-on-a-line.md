@@ -19,7 +19,7 @@ def max_points(points):
         for j in range(i + 1, n):
             dx = points[j][0] - x1
             dy = points[j][1] - y1
-            g = math.gcd(dx, dy)     # 点不同，g > 0
+            g = gcd(dx, dy)          # 点不同，g > 0
             dx, dy = dx // g, dy // g
             if dx < 0 or (dx == 0 and dy < 0):
                 dx, dy = -dx, -dy    # 统一方向

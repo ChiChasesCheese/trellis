@@ -23,17 +23,17 @@ def maximum_safeness_factor(grid):
             if 0 <= x < n and 0 <= y < n and dis[x][y] < 0:
                 dis[x][y] = dis[i][j] + 1
                 q.append((x, y))
-    h = [(-dis[0][0], 0, 0)]
+    h = [(dis[0][0], 0, 0)]       # 大根堆：(安全值, 格子)
     seen = {(0, 0)}
     while h:                     # 堆顶是当前能到的最安全值
-        s, i, j = heappop(h)
+        s, i, j = heappop_max(h)
         if i == j == n - 1:
-            return -s
+            return s
         for x, y in (i+1, j), (i-1, j), (i, j+1), (i, j-1):
             if (0 <= x < n and 0 <= y < n
                     and (x, y) not in seen):
                 seen.add((x, y))
-                heappush(h, (max(s, -dis[x][y]), x, y))
+                heappush_max(h, (min(s, dis[x][y]), x, y))
 ```
 
 **复杂度。** 时间 `O(n^2 log n)`，空间 `O(n^2)`。

@@ -51,7 +51,7 @@ def top_k_frequent(nums, k):
 
 **易错点。**
 - 桶只开 `n` 个：`[1,1,1]` 频次为 `3`，`buckets[3]` 越界，要开 `n + 1`。
-- `heapq.nlargest(k, count)` 不带 `key`：按元素值取最大，`[1,1,1,2,2,3]`、`k=2` 得 `[3,2]`，应为 `[1,2]`，要 `key=count.get`。
+- `nlargest(k, count)` 不带 `key`：按元素值取最大，`[1,1,1,2,2,3]`、`k=2` 得 `[3,2]`，应为 `[1,2]`，要 `key=count.get`。
 
 **追问。**
 - 数据放不下内存？：按哈希分片各自统计 Top-K 再合并，近似用 Count-Min Sketch 加堆。

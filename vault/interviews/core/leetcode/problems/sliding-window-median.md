@@ -11,33 +11,33 @@ slug: sliding-window-median
 
 ```python
 def median_sliding_window(nums, k):
-    small = [-x for x in nums[:k]]    # 大顶堆（存相反数）
-    heapify(small)
+    small = nums[:k]                  # 大顶堆
+    heapify_max(small)
     large = []                        # 小顶堆
     for _ in range(k // 2):
-        heappush(large, -heappop(small))
+        heappush(large, heappop_max(small))
     delayed = Counter()               # 值 -> 还欠删几次
     def mid():
         if k % 2:
-            return float(-small[0])
-        return (-small[0] + large[0]) / 2
+            return float(small[0])
+        return (small[0] + large[0]) / 2
     res = [mid()]
     for out, new in zip(nums, nums[k:]):
         delayed[out] += 1
-        bal = -1 if out <= -small[0] else 1
-        if new <= -small[0]:
-            heappush(small, -new)
+        bal = -1 if out <= small[0] else 1
+        if new <= small[0]:
+            heappush_max(small, new)
             bal += 1
         else:
             heappush(large, new)
             bal -= 1
         if bal < 0:                   # small 少一个：从 large 补
-            heappush(small, -heappop(large))
+            heappush_max(small, heappop(large))
         elif bal > 0:
-            heappush(large, -heappop(small))
-        while small and delayed[-small[0]]:
-            delayed[-small[0]] -= 1
-            heappop(small)
+            heappush(large, heappop_max(small))
+        while small and delayed[small[0]]:
+            delayed[small[0]] -= 1
+            heappop_max(small)
         while large and delayed[large[0]]:
             delayed[large[0]] -= 1
             heappop(large)
@@ -49,7 +49,7 @@ def median_sliding_window(nums, k):
 
 **易错点。**
 - 只清一个堆的堆顶：两个堆顶都参与中位数，`[2,1,3]`、`k = 2` 会得 `[1.5, 1.5]`，应为 `[1.5, 2.0]`。
-- 判断滑出元素在哪个堆写成 `out < -small[0]`：相等时被误判进 `large`，计数失衡。
+- 判断滑出元素在哪个堆写成 `out < small[0]`：相等时被误判进 `large`，计数失衡。
 - 偶数窗口用 `//` 求平均：`[1,4,2,3]`、`k = 4` 得 `2`，应为 `2.5`。
 
 **追问。**

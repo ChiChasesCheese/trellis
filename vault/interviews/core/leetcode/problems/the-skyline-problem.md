@@ -30,15 +30,15 @@ slug: the-skyline-problem
 ```python
 def get_skyline(buildings):
     xs = sorted({x for b in buildings for x in b[:2]})
-    heap, i, res = [], 0, []           # 堆里放 (-高度, 右端)
+    heap, i, res = [], 0, []           # 大根堆，放 (高度, 右端)
     for x in xs:
         while i < len(buildings) and buildings[i][0] <= x:
             l, r, h = buildings[i]
-            heappush(heap, (-h, r))    # 左端到了：入堆
+            heappush_max(heap, (h, r))  # 左端到了：入堆
             i += 1
         while heap and heap[0][1] <= x:
-            heappop(heap)              # 堆顶已结束：懒删除
-        h = -heap[0][0] if heap else 0
+            heappop_max(heap)          # 堆顶已结束：懒删除
+        h = heap[0][0] if heap else 0
         if not res or res[-1][1] != h: # 高度变了才记点
             res.append([x, h])
     return res

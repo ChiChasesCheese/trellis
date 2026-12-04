@@ -23,12 +23,12 @@ flowchart TB
 ```python
 def schedule_course(courses):
     courses.sort(key=lambda c: c[1])     # 按截止日期
-    h, t = [], 0                         # 大顶堆(负数)，已选总时间
+    h, t = [], 0                         # 大顶堆(时长)，已选总时间
     for d, last in courses:
-        heappush(h, -d)
+        heappush_max(h, d)
         t += d
         if t > last:                     # 超时：扔掉最长的一门
-            t += heappop(h)              # 弹出的是 -最大时长
+            t -= heappop_max(h)
     return len(h)
 ```
 
@@ -37,7 +37,7 @@ def schedule_course(courses):
 **易错点。**
 - 按开始时间或时长排序：贪心的前提是按截止日期，早截止的先考虑。
 - 超时就丢掉当前这门：应丢耗时最长的那门，哪怕它不是当前的，这样总时间减少最多而课程数不变。
-- 堆里存正数：Python 是小顶堆，存负数才能取最大。
+- 用了小顶堆的 `heappop`：弹出的是最短的一门。`[[5,5],[4,6],[2,6]]` 得 `1`，应为 `2`。
 
 **追问。**
 - 为什么丢最长的不影响之前的可行性？：丢掉一门使总时间变短，之前每门课的完成时间只会提前，仍然满足各自的截止日。

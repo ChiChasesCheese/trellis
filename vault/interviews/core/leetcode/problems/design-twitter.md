@@ -21,20 +21,20 @@ class Twitter:
         self.tweets[userId].append((self.clock, tweetId))
 
     def getNewsFeed(self, userId):
-        heap = []     # (-时间, 推文 id, 用户, 下标)
+        heap = []     # (时间, 推文 id, 用户, 下标)，大根堆
         for u in self.following[userId] | {userId}:
             if self.tweets[u]:
                 i = len(self.tweets[u]) - 1
                 t, tid = self.tweets[u][i]
-                heap.append((-t, tid, u, i))
-        heapify(heap)
+                heap.append((t, tid, u, i))
+        heapify_max(heap)
         feed = []
         while heap and len(feed) < 10:
-            _, tid, u, i = heappop(heap)
+            _, tid, u, i = heappop_max(heap)
             feed.append(tid)
             if i > 0:                   # 补同一人更早的一条
                 t, prev = self.tweets[u][i - 1]
-                heappush(heap, (-t, prev, u, i - 1))
+                heappush_max(heap, (t, prev, u, i - 1))
         return feed
 
     def follow(self, followerId, followeeId):

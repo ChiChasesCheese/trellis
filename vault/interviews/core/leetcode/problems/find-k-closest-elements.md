@@ -29,7 +29,7 @@ def find_closest_elements(arr, k, x):
 - `right` 写成 `len(arr)`：`mid + k` 越界，`[1,2,3]`、`k=2`、`x=3` 报 `IndexError`；起点最大只能是 `n-k`。
 
 **追问。**
-- 数组没排序呢？：`heapq.nsmallest(k, arr, key=lambda a: (abs(a-x), a))`，`O(n log k)`。
+- 数组没排序呢？：`nsmallest(k, arr, key=lambda a: (abs(a-x), a))`，`O(n log k)`。
 - 另一种思路？：先二分找到 `x` 的位置，再双指针向两边扩展 `k` 步。
 - 还有别的写法吗？：左闭右开 `[lo, hi)`、`lo = mid + 1` / `hi = mid`，同样 `O(log(n-k))`，加一减一要自己管。
 

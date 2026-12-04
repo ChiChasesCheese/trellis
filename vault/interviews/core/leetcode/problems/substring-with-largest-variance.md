@@ -25,8 +25,7 @@ def largest_variance(s):
                 elif c == b:
                     f1 = max(f0, f1) - 1
                     f0 = max(f0 - 1, 0)
-                if f1 > ans:
-                    ans = f1
+                ans = max(ans, f1)
     return ans
 ```
 

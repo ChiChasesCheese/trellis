@@ -29,11 +29,11 @@ def equations_possible(equations):
             x = parent[x]
         return x
     for e in equations:                     # 先处理全部 ==
-        a, b = ord(e[0]) - 97, ord(e[3]) - 97
+        a, b = ord(e[0]) - ord('a'), ord(e[3]) - ord('a')
         if e[1] == '=':
             parent[find(a)] = find(b)
     for e in equations:                     # 再检查 !=
-        a, b = ord(e[0]) - 97, ord(e[3]) - 97
+        a, b = ord(e[0]) - ord('a'), ord(e[3]) - ord('a')
         if e[1] == '!' and find(a) == find(b):
             return False
     return True

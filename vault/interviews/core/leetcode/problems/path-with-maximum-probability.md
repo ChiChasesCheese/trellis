@@ -7,7 +7,7 @@ slug: path-with-maximum-probability
 无向图 `n` 个点，每条边 `edges[i]` 的成功概率为 `succProb[i]`。求从 `start_node` 到 `end_node` 成功概率最大的路径的概率（沿路概率相乘），没有路径返回 `0`。
 
 ## A
-**一句话。** Dijkstra 的乘法版：用最大堆（存负概率）每次取概率最大的点，用 `p·w` 去松弛邻居，概率不会因走更多边而变大，所以第一次弹出终点即最优。
+**一句话。** Dijkstra 的乘法版：用大根堆每次取概率最大的点，用 `p·w` 去松弛邻居，概率不会因走更多边而变大，所以第一次弹出终点即最优。
 
 **图解。** `0-1`（0.5）、`1-2`（0.5）、`0-2`（0.2）：走 `0→1→2` 得 0.25，比直达 0.2 大。
 
@@ -27,10 +27,9 @@ def max_probability(n, edges, prob, start, end):
         g[b].append((a, p))
     best = [0.0] * n
     best[start] = 1.0
-    pq = [(-1.0, start)]          # 大顶堆：存负概率
+    pq = [(1.0, start)]           # 大根堆：(概率, 点)
     while pq:
-        p, u = heappop(pq)
-        p = -p
+        p, u = heappop_max(pq)
         if u == end:
             return p
         if p < best[u]:
@@ -38,14 +37,14 @@ def max_probability(n, edges, prob, start, end):
         for v, w in g[u]:
             if p * w > best[v]:
                 best[v] = p * w
-                heappush(pq, (-best[v], v))
+                heappush_max(pq, (best[v], v))
     return 0.0
 ```
 
 **复杂度。** 时间 `O((n + m) log n)`，空间 `O(n + m)`。
 
 **易错点。**
-- 用最小堆直接存概率：Python 的堆是小顶堆，要存负数才能每次取最大。
+- 用了小根堆的 `heappop`：每次取到概率最小的点，`n=3`、边 `0-1`（0.5）、`1-2`（0.5）、`0-2`（0.2）得 `0.2`，应为 `0.25`。
 - 初始概率设成 `0`：起点概率应为 `1`，其余为 `0` 表示不可达。
 - 把概率相加：路径概率是各边概率的乘积。
 

@@ -14,11 +14,9 @@ def count_corner_rectangles(grid):
     cnt, ans = Counter(), 0
     for row in grid:
         ones = [j for j, v in enumerate(row) if v]
-        for a in range(len(ones)):
-            for b in range(a + 1, len(ones)):
-                p = (ones[a], ones[b])
-                ans += cnt[p]      # 之前每次出现都能和当前行配对
-                cnt[p] += 1
+        for p in combinations(ones, 2):
+            ans += cnt[p]          # 之前每次出现都能和当前行配对
+            cnt[p] += 1
     return ans
 ```
 

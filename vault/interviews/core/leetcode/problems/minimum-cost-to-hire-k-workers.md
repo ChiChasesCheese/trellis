@@ -12,12 +12,12 @@ slug: minimum-cost-to-hire-k-workers
 ```python
 def mincostToHireWorkers(quality, wage, k):
     ws = sorted(zip(quality, wage), key=lambda t: t[1]/t[0])
-    heap, tq, best = [], 0, inf   # 大根堆（存负数）、质量和
+    heap, tq, best = [], 0, inf   # 大根堆(质量)、质量和
     for q, w in ws:
-        heappush(heap, -q)
+        heappush_max(heap, q)
         tq += q
         if len(heap) > k:
-            tq += heappop(heap)   # 弹出质量最大的
+            tq -= heappop_max(heap)  # 弹出质量最大的
         if len(heap) == k:        # 当前人的比率是组内最大
             best = min(best, tq * w / q)
     return best

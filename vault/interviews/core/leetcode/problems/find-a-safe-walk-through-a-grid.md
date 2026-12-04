@@ -12,7 +12,7 @@ slug: find-a-safe-walk-through-a-grid
 ```python
 def find_safe_walk(grid, health):
     m, n = len(grid), len(grid[0])
-    cost = [[float("inf")] * n for _ in range(m)]
+    cost = [[inf] * n for _ in range(m)]
     cost[0][0] = grid[0][0]   # 起点也扣血
     dq = deque([(0, 0)])
     while dq:

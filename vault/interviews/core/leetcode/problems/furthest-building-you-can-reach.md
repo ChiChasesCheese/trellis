@@ -13,8 +13,8 @@ slug: furthest-building-you-can-reach
 def furthest_building(heights, bricks, ladders):
     h = heights
     pq = []                       # 小根堆：用了梯子的攀爬高度
-    for i in range(len(h) - 1):
-        d = h[i + 1] - h[i]
+    for i, (a, b) in enumerate(pairwise(h)):
+        d = b - a
         if d <= 0:
             continue              # 下坡或平地免费
         heappush(pq, d)           # 先假设用梯子

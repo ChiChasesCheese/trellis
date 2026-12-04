@@ -34,7 +34,7 @@ def largest_path_value(colors, edges):
     while q:
         u = q.popleft()
         seen += 1
-        dp[u][ord(colors[u]) - 97] += 1   # 算上自己的颜色
+        dp[u][ord(colors[u]) - ord('a')] += 1  # 算上自己的颜色
         best = max(best, max(dp[u]))
         for v in g[u]:
             for c in range(26):

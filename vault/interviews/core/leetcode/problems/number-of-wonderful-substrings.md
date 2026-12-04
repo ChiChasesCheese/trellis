@@ -26,7 +26,7 @@ def wonderful_substrings(word):
     cnt[0] = 1                     # 空前缀
     mask = ans = 0
     for c in word:
-        mask ^= 1 << (ord(c) - 97)
+        mask ^= 1 << (ord(c) - ord('a'))
         ans += cnt[mask]           # 全是偶数次
         for b in range(10):        # 恰有一个奇数次
             ans += cnt[mask ^ (1 << b)]

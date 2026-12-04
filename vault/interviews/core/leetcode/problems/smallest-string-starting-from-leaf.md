@@ -16,7 +16,7 @@ def smallest_from_leaf(root):
         nonlocal best
         if not node:
             return
-        suffix = chr(97 + node.val) + suffix   # 新结点放最前
+        suffix = chr(ord('a') + node.val) + suffix  # 新结点放最前
         if not node.left and not node.right:
             best = min(best, suffix)           # 到叶子：候选答案
         dfs(node.left, suffix)

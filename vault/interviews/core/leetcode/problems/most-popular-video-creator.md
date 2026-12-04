@@ -30,7 +30,7 @@ def most_popular_creator(creators, ids, views):
 - 拿单个视频播放量当流行度：流行度是总和。
 
 **追问。**
-- 返回前 `k` 个创作者？：`heapq.nlargest(k, ...)`，`O(n log k)`。
+- 返回前 `k` 个创作者？：`nlargest(k, ...)`，`O(n log k)`。
 - 数据流式到来？：额外维护当前最大流行度和创作者集合，新视频只会增大某人的流行度。
 
 **同模式。** LC 692 前 K 个高频单词、LC 347 前 K 个高频元素、LC 1636 按频率排序

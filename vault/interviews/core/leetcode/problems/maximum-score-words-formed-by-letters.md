@@ -20,7 +20,7 @@ def max_score_words(words, letters, score):
         if all(cnt[c] >= k for c, k in need.items()):
             for c, k in need.items():
                 cnt[c] -= k                # 选：扣掉字母
-            gain = sum(score[ord(c) - 97] for c in words[i])
+            gain = sum(score[ord(c) - ord('a')] for c in words[i])
             best = max(best, gain + dfs(i + 1))
             for c, k in need.items():
                 cnt[c] += k                # 回溯：还原

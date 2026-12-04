@@ -20,9 +20,9 @@ def get_order(tasks):
             t = tasks[order[p]][0]       # 空闲：时间跳到下一个到达
         while p < n and tasks[order[p]][0] <= t:
             i = order[p]
-            heapq.heappush(heap, (tasks[i][1], i))
+            heappush(heap, (tasks[i][1], i))
             p += 1
-        cost, i = heapq.heappop(heap)    # 最短优先，并列下标小
+        cost, i = heappop(heap)          # 最短优先，并列下标小
         t += cost
         res.append(i)
     return res

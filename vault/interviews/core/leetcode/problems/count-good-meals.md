@@ -12,12 +12,12 @@ slug: count-good-meals
 ```python
 def count_pairs(deliciousness):
     M = 10 ** 9 + 7
-    cnt = {}
+    cnt = Counter()
     ans = 0
     for x in deliciousness:
         for k in range(22):               # 和最大 2^21
-            ans += cnt.get((1 << k) - x, 0)
-        cnt[x] = cnt.get(x, 0) + 1        # 先查后存，不会配到自己
+            ans += cnt[(1 << k) - x]
+        cnt[x] += 1                       # 先查后存，不会配到自己
     return ans % M
 ```
 

@@ -24,14 +24,14 @@ class SellerScheduler:
             heap = self.heaps[seller_id] = []
             self.ring.append(seller_id)
         item = (prio, ts, next(self.seq), tid)
-        heapq.heappush(heap, item)
+        heappush(heap, item)
 
     def process_next_task(self):
         if not self.ring:
             return None
         seller = self.ring[0]
         heap = self.heaps[seller]
-        task_id = heapq.heappop(heap)[-1]
+        task_id = heappop(heap)[-1]
         self.served += 1
         if not heap:          # 处理完：退出，本轮作废
             self.ring.popleft()

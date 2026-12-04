@@ -30,7 +30,7 @@ def convert_to_title(n):              # LC 168
     while n:
         n -= 1                        # 没有 0：1..26 平移成 0..25
         n, r = divmod(n, 26)
-        s = chr(65 + r) + s           # 低位先出，前插
+        s = chr(ord('A') + r) + s     # 低位先出，前插
     return s
 
 def roman_to_int(s):                  # LC 13

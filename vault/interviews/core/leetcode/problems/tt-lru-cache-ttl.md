@@ -41,12 +41,12 @@ class LRUCacheTTL:
         self.data[key] = (value, now + ttl)
         self.data.move_to_end(key)
         self.version[key] = self.counter
-        heapq.heappush(self.expiry,
+        heappush(self.expiry,
                        (now + ttl, self.counter, key))
         if len(self.expiry) > 4 * self.cap + 16:  # 旧堆项太多
             self.expiry = [(e, self.version[k], k) for k,
                            (_, e) in self.data.items()]
-            heapq.heapify(self.expiry)
+            heapify(self.expiry)
 
     def _drop(self, key):
         del self.data[key]
@@ -54,7 +54,7 @@ class LRUCacheTTL:
 
     def _purge(self, now):
         while self.expiry and self.expiry[0][0] <= now:
-            _, ver, key = heapq.heappop(self.expiry)
+            _, ver, key = heappop(self.expiry)
             if self.version.get(key) == ver:  # 否则是旧堆项
                 self._drop(key)
 ```

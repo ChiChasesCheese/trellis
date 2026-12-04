@@ -23,7 +23,7 @@ flowchart TB
 ```python
 def max_sum_submatrix(matrix, k):
     m, n = len(matrix), len(matrix[0])
-    ans = float('-inf')
+    ans = -inf
     for top in range(m):
         col = [0] * n  # top..bottom 的列和
         for bottom in range(top, m):
@@ -34,7 +34,7 @@ def max_sum_submatrix(matrix, k):
 
 # 一维：和 <= k 的最大子数组和
 def best_le_k(arr, k):
-    best = float('-inf')
+    best = -inf
     pre, cur = [0], 0  # pre：有序的前缀和
     for x in arr:
         cur += x

@@ -11,7 +11,7 @@ slug: qing-wa-tiao-tai-jie-wen-ti-lcof
 
 ```python
 def num_ways(n):
-    MOD = 1_000_000_007
+    MOD = 10**9 + 7
     a, b = 1, 1              # a = f(i), b = f(i+1)
     for _ in range(n):
         a, b = b, (a + b) % MOD

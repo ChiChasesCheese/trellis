@@ -12,7 +12,7 @@ slug: longest-strictly-increasing-or-strictly-decreasing-subarray
 ```python
 def longest_monotonic(nums):
     inc = dec = best = 1    # 以当前元素结尾的递增 / 递减长度
-    for a, b in zip(nums, nums[1:]):
+    for a, b in pairwise(nums):
         inc = inc + 1 if b > a else 1
         dec = dec + 1 if b < a else 1
         best = max(best, inc, dec)

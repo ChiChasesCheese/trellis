@@ -16,7 +16,7 @@ def find_min_difference(timePoints):
     t = sorted(int(s[:2]) * 60 + int(s[3:])
                for s in timePoints)
     t.append(t[0] + 1440)             # 首尾相接成环
-    return min(b - a for a, b in zip(t, t[1:]))
+    return min(b - a for a, b in pairwise(t))
 ```
 
 **复杂度。** 时间 `O(n log n)`，空间 `O(n)`。

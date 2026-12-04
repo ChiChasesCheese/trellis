@@ -25,7 +25,7 @@ def sequence_reconstruction(nums, sequences):
     g = [[] for _ in range(n + 1)]
     indeg = [0] * (n + 1)
     for seq in sequences:
-        for a, b in zip(seq, seq[1:]):  # 相邻两个数定先后
+        for a, b in pairwise(seq):      # 相邻两个数定先后
             g[a].append(b)
             indeg[b] += 1
     q = [i for i in range(1, n + 1) if indeg[i] == 0]

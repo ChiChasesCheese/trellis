@@ -16,7 +16,7 @@ def similar_pairs(words):
     for w in words:
         mask = 0
         for ch in w:
-            mask |= 1 << (ord(ch) - 97)
+            mask |= 1 << (ord(ch) - ord('a'))
         pairs += seen[mask]     # 与之前每个同掩码单词配对
         seen[mask] += 1
     return pairs

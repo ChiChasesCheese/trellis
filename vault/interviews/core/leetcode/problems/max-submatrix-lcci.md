@@ -12,7 +12,7 @@ slug: max-submatrix-lcci
 ```python
 def get_max_matrix(matrix):
     rows, cols = len(matrix), len(matrix[0])
-    best, ans = float("-inf"), [0, 0, 0, 0]
+    best, ans = -inf, [0, 0, 0, 0]
     for top in range(rows):
         col = [0] * cols       # top..bottom 行的列和
         for bottom in range(top, rows):

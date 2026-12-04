@@ -12,13 +12,13 @@ slug: count-vowel-substrings-of-a-string
 ```python
 def count_vowel_substrings(word):
     ans = left = start = 0   # start：当前元音段起点
-    cnt = {}
+    cnt = Counter()
     for i, c in enumerate(word):
         if c not in "aeiou":        # 辅音：清空窗口，整段重置
-            cnt = {}
+            cnt = Counter()
             left = start = i + 1
             continue
-        cnt[c] = cnt.get(c, 0) + 1  # 入
+        cnt[c] += 1                 # 入
         while len(cnt) == 5:        # 五种齐全：缩到不齐
             out = word[left]
             cnt[out] -= 1           # 出

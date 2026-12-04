@@ -40,7 +40,7 @@ class AutocompleteSystem:
             self.node = self.node.kids.get(c)   # 不创建节点
         if not self.node:
             return []
-        top = heapq.nsmallest(
+        top = nsmallest(
             3, self.node.counts.items(),
             key=lambda kv: (-kv[1], kv[0]))
         return [s for s, _ in top]

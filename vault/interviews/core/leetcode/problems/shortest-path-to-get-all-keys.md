@@ -48,11 +48,11 @@ def shortest_path_all_keys(grid):
                 if c == "#":
                     continue
                 if c.isupper() and not (
-                        mask >> (ord(c) - 65)) & 1:
+                        mask >> (ord(c) - ord('A'))) & 1:
                     continue           # 没有对应的钥匙
                 nm = mask
                 if c.islower():
-                    nm |= 1 << (ord(c) - 97)
+                    nm |= 1 << (ord(c) - ord('a'))
                 if (x, y, nm) not in seen:
                     seen.add((x, y, nm))
                     q.append((x, y, nm))
@@ -64,7 +64,7 @@ def shortest_path_all_keys(grid):
 
 **易错点。**
 - 访问标记只按 `(行, 列)`：带着不同钥匙回到同一格是有意义的，状态必须含掩码。
-- 掩码位对不上：钥匙恰为前 `k` 个字母，`a` 是第 0 位，大写字母用 `ord(c) - 65` 对应同一位。
+- 掩码位对不上：钥匙恰为前 `k` 个字母，`a` 是第 0 位，大写字母用 `ord(c) - ord('A')` 对应同一位。
 - 步数多算一层：在取出结点时判断 `mask == full`，此时的 `step` 才是到达它的步数。
 
 **追问。**

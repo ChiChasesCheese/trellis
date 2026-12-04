@@ -11,7 +11,7 @@ slug: amazon-flip-zero-minimax-distance
 
 ```python
 def min_max_distance(grid):
-    m, n, INF = len(grid), len(grid[0]), float("inf")
+    m, n, INF = len(grid), len(grid[0]), inf
     d = [[0 if v else INF for v in row] for row in grid]
     q = deque((i, j) for i in range(m) for j in range(n)
               if grid[i][j])

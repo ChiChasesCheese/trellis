@@ -13,22 +13,22 @@ slug: longest-happy-string
 def longest_diverse_string(a, b, c):
     cnt = ((a, "a"), (b, "b"), (c, "c"))
     heap = [(-n, ch) for n, ch in cnt if n]  # 负数模拟大根堆
-    heapq.heapify(heap)          # 0 个的不入堆
+    heapify(heap)                # 0 个的不入堆
     out = []
     while heap:
-        n, ch = heapq.heappop(heap)
+        n, ch = heappop(heap)
         if out[-2:] == [ch, ch]: # 末尾已连两个，不能再放
             if not heap:
                 break            # 没有别的可垫，结束
-            n2, ch2 = heapq.heappop(heap)
+            n2, ch2 = heappop(heap)
             out.append(ch2)      # 垫一个次多的
             if n2 + 1:
-                heapq.heappush(heap, (n2 + 1, ch2))
-            heapq.heappush(heap, (n, ch))   # 最多的放回
+                heappush(heap, (n2 + 1, ch2))
+            heappush(heap, (n, ch))         # 最多的放回
         else:
             out.append(ch)
             if n + 1:
-                heapq.heappush(heap, (n + 1, ch))
+                heappush(heap, (n + 1, ch))
     return "".join(out)
 ```
 

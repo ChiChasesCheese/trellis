@@ -15,13 +15,13 @@ def minimum_cost(source, target, original, changed, cost):
     for i in range(26):
         d[i][i] = 0
     for a, b, c in zip(original, changed, cost):
-        a, b = ord(a) - 97, ord(b) - 97
+        a, b = ord(a) - ord('a'), ord(b) - ord('a')
         d[a][b] = min(d[a][b], c)       # 同一对可能有多条
     for k in range(26):
         for i in range(26):
             for j in range(26):
                 d[i][j] = min(d[i][j], d[i][k] + d[k][j])
-    ans = sum(d[ord(a) - 97][ord(b) - 97]
+    ans = sum(d[ord(a) - ord('a')][ord(b) - ord('a')]
               for a, b in zip(source, target))
     return -1 if ans == inf else ans
 ```

@@ -13,7 +13,7 @@ slug: merge-k-sorted-lists
 def merge_k_lists(lists):
     # (值, 链表编号, 节点)：编号保证不会去比较 ListNode
     heap = [(n.val, i, n) for i, n in enumerate(lists) if n]
-    heapq.heapify(heap)
+    heapify(heap)
     dummy = tail = ListNode()
     while heap:
         _, i, node = heap[0]
@@ -21,9 +21,9 @@ def merge_k_lists(lists):
         tail = node
         if node.next:            # 原地替换堆顶，只下沉一次
             nx = node.next
-            heapq.heapreplace(heap, (nx.val, i, nx))
+            heapreplace(heap, (nx.val, i, nx))
         else:
-            heapq.heappop(heap)
+            heappop(heap)
     return dummy.next
 ```
 
@@ -37,6 +37,6 @@ def merge_k_lists(lists):
 **追问。**
 - 分治怎么做？：两两合并，共 `log k` 轮，同样 `O(N log k)`，额外空间 `O(1)`。
 - 为什么不逐个顺序合并？：重复扫已合并部分，`O(N·k)`。
-- 输入是 `k` 个有序文件或迭代器？：`heapq.merge`，惰性产生，内存只与 `k` 有关。
+- 输入是 `k` 个有序文件或迭代器？：`merge`，惰性产生，内存只与 `k` 有关。
 
 **同模式。** LC 21 合并两个有序链表、LC 378 有序矩阵中第 K 小的元素、LC 373 查找和最小的 K 对数字、LC 632 最小区间

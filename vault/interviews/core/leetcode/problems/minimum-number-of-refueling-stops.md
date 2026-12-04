@@ -11,16 +11,16 @@ slug: minimum-number-of-refueling-stops
 
 ```python
 def min_refuel_stops(target, start, stations):
-    heap = []                     # 路过的站的油量（取负数）
+    heap = []                     # 路过的站的油量（大根堆）
     fuel = start                  # 当前能到的最远位置
     stops = 0
     for pos, gas in [*stations, [target, 0]]:  # 终点=油0的站
         while fuel < pos:         # 到不了：补油最多的站
             if not heap:
                 return -1
-            fuel -= heappop(heap)
+            fuel += heappop_max(heap)
             stops += 1
-        heappush(heap, -gas)
+        heappush_max(heap, gas)
     return stops
 ```
 

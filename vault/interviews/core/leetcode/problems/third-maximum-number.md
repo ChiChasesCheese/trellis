@@ -30,6 +30,6 @@ def third_max(nums):
 
 **追问。**
 - 推广到第 `k` 大不同值？：大小为 `k` 的最小堆加集合去重，`O(n log k)`。
-- 一行写法？：`heapq.nlargest(3, set(nums))`。
+- 一行写法？：`nlargest(3, set(nums))`。
 
 **同模式。** LC 215 数组中的第 K 个最大元素、LC 703 数据流中的第 K 大元素、LC 628 三个数的最大乘积

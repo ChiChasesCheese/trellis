@@ -45,10 +45,10 @@ step: 1
 
 ```python
 def longest_k_distinct(s, k):       # LC 340；LC 159 即 k = 2
-    cnt = {}
+    cnt = Counter()
     ans = left = 0
     for right, c in enumerate(s):
-        cnt[c] = cnt.get(c, 0) + 1          # 入
+        cnt[c] += 1                       # 入
         while len(cnt) > k:                 # 不合法：缩
             out = s[left]
             cnt[out] -= 1                   # 出

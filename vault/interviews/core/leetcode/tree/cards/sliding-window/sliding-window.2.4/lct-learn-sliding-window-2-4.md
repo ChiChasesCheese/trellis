@@ -48,11 +48,11 @@ def character_replacement(s, k):    # LC 424
     cnt = [0] * 26                  # 窗口内各字母个数
     left = max_cnt = 0              # max_cnt：历史最高频次，只增不减
     for right, c in enumerate(s):
-        i = ord(c) - 65
+        i = ord(c) - ord('A')
         cnt[i] += 1                         # 入
         max_cnt = max(max_cnt, cnt[i])      # 只有新进的字母能刷新纪录
         if right - left + 1 - max_cnt > k:  # 要改的字符数超限
-            cnt[ord(s[left]) - 65] -= 1     # 出一个，窗口整体右移
+            cnt[ord(s[left]) - ord('A')] -= 1  # 出一个，窗口整体右移
             left += 1
     return len(s) - left            # 最终窗口长度
 ```

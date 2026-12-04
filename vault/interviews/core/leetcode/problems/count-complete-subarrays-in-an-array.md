@@ -12,10 +12,10 @@ slug: count-complete-subarrays-in-an-array
 ```python
 def count_complete_subarrays(nums):
     total = len(set(nums))          # 整个数组的种类数
-    cnt = {}
+    cnt = Counter()
     ans = left = 0
     for x in nums:
-        cnt[x] = cnt.get(x, 0) + 1          # 入
+        cnt[x] += 1                         # 入
         while len(cnt) == total:            # 合法：缩到不合法
             out = nums[left]
             cnt[out] -= 1                   # 出

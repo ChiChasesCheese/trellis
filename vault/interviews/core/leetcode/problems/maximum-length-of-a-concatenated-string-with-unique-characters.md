@@ -15,7 +15,7 @@ def max_length(arr):
     for s in arr:
         m = 0
         for ch in s:
-            m |= 1 << (ord(ch) - 97)
+            m |= 1 << (ord(ch) - ord('a'))
         if m.bit_count() == len(s):   # 自带重复字母的串先剔除
             ms.append(m)
     ans = 0

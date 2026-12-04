@@ -12,13 +12,13 @@ slug: minimum-area-rectangle
 ```python
 def min_area_rect(points):
     seen = {tuple(p) for p in points}  # 列表不可哈希
-    best = float("inf")
+    best = inf
     for x1, y1 in seen:
         for x2, y2 in seen:      # 左下、右上当对角线
             if x1 < x2 and y1 < y2:
                 if (x1, y2) in seen and (x2, y1) in seen:
                     best = min(best, (x2 - x1) * (y2 - y1))
-    return 0 if best == float("inf") else best
+    return 0 if best == inf else best
 ```
 
 **复杂度。** 时间 `O(n²)`，空间 `O(n)`。

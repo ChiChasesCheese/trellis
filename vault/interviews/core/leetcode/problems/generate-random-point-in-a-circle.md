@@ -15,10 +15,10 @@ class Solution:
         self.r, self.x, self.y = radius, x_center, y_center
 
     def randPoint(self):
-        r = self.r * math.sqrt(random.random())  # 面积均匀
-        t = random.uniform(0, math.tau)
-        return [self.x + r * math.cos(t),
-                self.y + r * math.sin(t)]
+        r = self.r * sqrt(random.random())       # 面积均匀
+        t = random.uniform(0, tau)
+        return [self.x + r * cos(t),
+                self.y + r * sin(t)]
 ```
 
 **复杂度。** 时间每次 `O(1)`，空间 `O(1)`。

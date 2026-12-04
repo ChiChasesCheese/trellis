@@ -46,7 +46,7 @@ def can_make_subsequence(str1, str2):
     for c in str1:
         if j == len(str2):
             break
-        nxt = chr((ord(c) - 97 + 1) % 26 + 97)  # z 绕回 a
+        nxt = 'a' if c == 'z' else chr(ord(c) + 1)  # z 绕回 a
         if str2[j] in (c, nxt):  # 能匹配就贪心地用掉
             j += 1
     return j == len(str2)

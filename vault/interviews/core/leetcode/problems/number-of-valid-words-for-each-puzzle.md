@@ -15,15 +15,15 @@ def find_num_of_valid_words(words, puzzles):
     for w in words:
         mask = 0
         for c in w:
-            mask |= 1 << (ord(c) - 97)
+            mask |= 1 << (ord(c) - ord('a'))
         if mask.bit_count() <= 7:        # 超过 7 种字母不可能是谜底
             cnt[mask] += 1
     ans = []
     for p in puzzles:
-        first = 1 << (ord(p[0]) - 97)
+        first = 1 << (ord(p[0]) - ord('a'))
         rest = 0
         for c in p[1:]:
-            rest |= 1 << (ord(c) - 97)
+            rest |= 1 << (ord(c) - ord('a'))
         total, sub = cnt[first], rest    # 空子集 + 首字母
         while sub:
             total += cnt[sub | first]    # 子集必须带首字母

@@ -14,21 +14,21 @@ class StockPrice:
     def __init__(self):
         self.price = {}                # 时间 -> 当前价格
         self.latest = 0
-        self.hi, self.lo = [], []      # 大顶堆、小顶堆（惰性删除）
+        self.hi, self.lo = [], []      # 大根堆、小根堆（惰性删除）
 
     def update(self, timestamp, price):
         self.price[timestamp] = price
         self.latest = max(self.latest, timestamp)
-        heappush(self.hi, (-price, timestamp))
+        heappush_max(self.hi, (price, timestamp))
         heappush(self.lo, (price, timestamp))
 
     def current(self):
         return self.price[self.latest]
 
     def maximum(self):
-        while -self.hi[0][0] != self.price[self.hi[0][1]]:
-            heappop(self.hi)           # 已被更正的旧价格
-        return -self.hi[0][0]
+        while self.hi[0][0] != self.price[self.hi[0][1]]:
+            heappop_max(self.hi)           # 已被更正的旧价格
+        return self.hi[0][0]
 
     def minimum(self):
         while self.lo[0][0] != self.price[self.lo[0][1]]:

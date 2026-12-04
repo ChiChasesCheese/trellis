@@ -53,7 +53,7 @@ def similar_pairs(words):            # LC 2506：键 = 字母集合
     for w in words:
         mask = 0
         for ch in w:
-            mask |= 1 << (ord(ch) - 97)   # 重复字母不影响集合
+            mask |= 1 << (ord(ch) - ord('a'))  # 重复字母不影响集合
         ans += cnt[mask]             # 左边掩码相同的都能配对
         cnt[mask] += 1
     return ans

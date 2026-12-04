@@ -11,15 +11,13 @@ slug: minimum-window-substring
 
 ```python
 def min_window(s, t):
-    need = {}                       # need[c] > 0：窗口还缺 c
-    for c in t:
-        need[c] = need.get(c, 0) + 1
+    need = Counter(t)               # need[c] > 0：窗口还缺 c
     missing = len(t)                # 还缺的字符总数（计重）
     best, left = (inf, 0), 0
     for right, c in enumerate(s):
-        if need.get(c, 0) > 0:      # 补上一个缺口
+        if need[c] > 0:             # 补上一个缺口
             missing -= 1
-        need[c] = need.get(c, 0) - 1
+        need[c] -= 1
         while missing == 0:         # 已覆盖：先记录再缩
             best = min(best, (right - left + 1, left))
             out = s[left]

@@ -72,7 +72,7 @@ def range_sum(left, right):          # LC 303，闭区间
 
 
 def max_sub_array(nums):             # LC 53
-    ans = float('-inf')
+    ans = -inf
     min_pre = pre = 0                # min_pre 含空前缀 s[0]
     for x in nums:
         pre += x

@@ -19,16 +19,16 @@ def trap_rain_water(h):
             if r in (0, m - 1) or c in (0, n - 1):
                 heap.append((h[r][c], r, c))
                 seen[r][c] = True
-    heapq.heapify(heap)
+    heapify(heap)
     water = 0
     while heap:
-        level, r, c = heapq.heappop(heap)  # 最矮的围墙
+        level, r, c = heappop(heap)        # 最矮的围墙
         for x, y in (r+1, c), (r-1, c), (r, c+1), (r, c-1):
             if 0 <= x < m and 0 <= y < n and not seen[x][y]:
                 seen[x][y] = True
                 water += max(0, level - h[x][y])
                 top = max(level, h[x][y])
-                heapq.heappush(heap, (top, x, y))
+                heappush(heap, (top, x, y))
     return water
 ```
 

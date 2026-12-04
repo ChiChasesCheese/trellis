@@ -13,7 +13,7 @@ slug: longest-ideal-subsequence
 def longest_ideal_string(s, k):
     dp = [0] * 26                       # 以各字母结尾的最长长度
     for ch in s:
-        c = ord(ch) - 97
+        c = ord(ch) - ord('a')
         lo, hi = max(0, c - k), min(25, c + k)
         dp[c] = max(dp[lo:hi + 1]) + 1  # 接在任一相近字母后面
     return max(dp)
