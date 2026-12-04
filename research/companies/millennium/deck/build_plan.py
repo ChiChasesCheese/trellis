@@ -175,6 +175,8 @@ LC_HOT = [
     "populating-next-right-pointers-in-each-node-ii", "construct-binary-tree-from-inorder-and-postorder-traversal",
     "construct-quad-tree", "partition-list", "count-good-nodes-in-binary-tree",
 ]
+LC_KEPT = ["merge-k-sorted-lists", "binary-tree-zigzag-level-order-traversal", "logger-rate-limiter"]   # sent home by the
+# 2026-12-04 --add-freq=hot run before the keep rule existed
 PATTERNS = "00 模式卡"   # Chi (2026-12-01): every learning card in one sub-deck, a pass over all patterns before 1-3,
 # ordered by topic as the knowledge tree lists them (a topic's patterns together, basic before advanced)
 OTHER_SPRINTS = [ROOT / "sources/local/lc-project/plan.json"]   # cards those decks hold stay there
@@ -307,10 +309,10 @@ def _arg(name: str, default: str) -> str:
     return next((a.split("=", 1)[1] for a in sys.argv if a.startswith(f"--{name}=")), default)
 
 
-def leaf_freq() -> tuple[dict[str, float], dict[str, list[str]], set[str]]:
+def leaf_freq() -> tuple[dict[str, float], dict[str, list[str]], list[str]]:
     """All-company frequency (GitHub company-wise lists, summed) per learning-card leaf: share of the total, the leaf's
     home problems most asked first, and the hot-list problems (top 100 by frequency, Hot 100, Blind 75, NeetCode 150,
-    Top Interview 150)."""
+    Top Interview 150), most asked first."""
     import csv
 
     import lc_tree
@@ -343,7 +345,22 @@ def leaf_freq() -> tuple[dict[str, float], dict[str, list[str]], set[str]]:
             share[leaf] = share.get(leaf, 0) + v / total
             if home.get(x) == leaf:
                 probs.setdefault(leaf, []).append(x)
-    return share, probs, hot
+    return share, probs, sorted(hot, key=lambda x: -freq.get(x, 0))
+
+
+def plan_slugs() -> set[str]:
+    """Problems the current lc_plan.json already holds, as a tree card (lct-<slug>) or a recognition question."""
+    import daily_quiz as dq
+    f = OUT / "lc_plan.json"
+    if not f.exists():
+        return set()
+    ids = {i for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
+    n2s = {n: c["slug"] for n, c in dq.tree_cards().items()}
+    out = {i[4:] for i in ids if i.startswith("lct-") and not i.startswith("lct-learn-")}
+    for q in dq.jsonl("recog.jsonl"):
+        if q["id"] in ids and (s := n2s.get(dq.lc_number(q.get("title", "")))):
+            out.add(s)
+    return out
 
 
 def freq_targets(mode: str, targets: list[str]) -> list[str]:
@@ -360,8 +377,11 @@ def freq_targets(mode: str, targets: list[str]) -> list[str]:
         for _, leaf in lc_tree.leaves(lst):
             for x in leaf["problems"]:
                 home.setdefault(x, leaf["id"])
-    have = {home[t] for t in targets if t in home}
-    out = []
+    # Chi (2026-12-04, 「补！」): first every hot-list problem the deck lacks (43 of the 250), then patterns
+    held = set(targets) | plan_slugs()   # already in the deck as a problem card or a recognition question
+    out = [x for x in hot if x in home and x not in held]
+    print(f"  + {len(out)} hot-list problems: {out}")
+    have = {home[t] for t in targets + out if t in home}
     for leaf in sorted(share, key=lambda x: -share[x])[:FREQ_TOP]:
         if leaf in have:
             continue
@@ -535,6 +555,10 @@ def main() -> int:
     asked = gaps + [s for s in LC_ASKED if s not in gaps]
     top = asked + [s for s in LC_TOP if s not in asked]
     hot = top + [s for s in LC_HOT if s not in top]
+    # a problem card once dealt into 01 打桩 stays there (2026-12-04: new hot targets crowded out two studied fill-ins)
+    kept = [i[4:] for p in (json.loads((OUT / "lc_plan.json").read_text(encoding="utf-8")) if (OUT / "lc_plan.json").exists() else [])
+            if p["label"] == ANCHORS for i in p["ids"]] + LC_KEPT
+    hot += [s for s in dict.fromkeys(kept) if s not in hot]
     lc = lc_plan(hot + [s for s in freq_targets(_arg("add-freq", "off"), hot) if s not in hot])
     held = {i for f in OTHER_SPRINTS if f.exists() for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
     lc = regroup([{"label": p["label"], "ids": [i for i in p["ids"] if i not in held]} for p in lc])
