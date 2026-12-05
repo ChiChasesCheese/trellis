@@ -76,6 +76,6 @@ def topo_sort(n, edges):
 **它在哪儿。**
 - **Python `graphlib.TopologicalSorter`（3.9+）：** 每个节点记着还没完成的前置个数，个数为 `0` 的节点才能交出来；`done()` 一个节点后，把它指向的节点的计数减一。有环时抛 `CycleError`。与本卡的入度和队列同一做法，还能让多个无依赖的任务并行领取。
 - **Maven 多模块构建：** reactor 按模块间的依赖排出构建顺序；模块互相依赖形成环时直接报错 `The projects in the reactor contain a cyclic reference`，就是本卡「有环则排不完」的那种情形。
-- **systemd 的 `After=` / `Before=`：** 单元之间的先后要求组成一张图，启动时按拓扑顺序排任务；排序成环时日志会出现 `Found ordering cycle`，并丢掉环上一个对启动目标不是必需的任务来打破它（日志 `deleted to break ordering cycle`）。
+- **systemd 的 `After=` / `Before=`：** 单元之间的先后要求组成一张图，启动时按拓扑顺序排任务；排序成环时日志会出现 `Found ordering cycle`，并丢掉环上一个不影响启动目标的任务来打破它（日志 `deleted to break ordering cycle`）。
 
 **对应题目。** LC 210 课程表 II、LC 269 火星词典、LC 2603 收集树中金币、LC 2115 从给定原材料中找到所有可以做出的菜、LC 310 最小高度树
