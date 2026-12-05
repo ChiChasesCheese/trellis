@@ -19,6 +19,24 @@ to this leaf (and, when useful, one signal that looks similar but belongs elsewh
 **对应题目。** (unchanged)
 ```
 
+## 场景 v2 (Chi, 2026-12-05, on the bits card: 「这个场景最好有解决方案 然后能引导到出现的题」)
+
+场景 is 3–4 short sentences in three moves: (1) the real-program problem, (2) how this card's move solves it, in words
+(name the key operation, no code block), (3) which problems on this card are that same situation, by LC number, each
+with a few words on its twist. Only name problems already on the card's 对应题目 line. It stays its own paragraph,
+followed by a blank line. Example (bits.1):
+
+**场景。** 你在写一个位图索引，每个 64 位的字里一位代表一行，要数有几个 1、或依次取出每个 1 的位置，不想逐位扫 64 次。
+做法是每次用 `n & (n - 1)` 抹掉最低的那个 1，循环几次就有几个 1；要位置就先用 `n & -n` 把最低的 1 单独取出来。
+LC 191 就是数这个字里的 1；LC 231 问「是不是恰好只有一个 1」，抹一次看是否为 0；LC 338 对每个数都要个数，
+`i` 的个数等于 `i >> 1` 的个数加最低位。
+
+**一眼认出。** is a bullet list, one signal per line, the 「看着像但不是：…」 one last; blank line after the list.
+
+**Layout v3 (Chi, 2026-12-05: 「换行也尽量多点 尽量 bulletlist」).** 场景 is a bullet list: `- 问题：…`, `- 做法：…`, then one
+`- LC n：<twist>` per problem (2–4). 一句话 that enumerates parallel parts becomes a lead phrase plus one bullet per part.
+Prefer bullets over long paragraphs anywhere on the card.
+
 ## What makes a good 它在哪儿 bullet
 
 Chi approved the samples (2026-12-05): 「可以 干就完了 尽量别牵强附会 没有就算了」. So 它在哪儿 is **optional**: write it
