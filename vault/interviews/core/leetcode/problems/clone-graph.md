@@ -7,17 +7,18 @@ slug: clone-graph
 给无向连通图中一个节点，返回整张图的深拷贝（节点含 `val` 和 `neighbors`）。
 
 ## A
-**一句话。** 递归 DFS，哈希表 `copies` 既当 visited 又存「原节点 → 拷贝」，环在这里断开。
+**一句话。** 递归 DFS，进门先标记：哈希表 `copies` 既当 visited 又存「原节点 → 拷贝」，环在这里断开。
 
 ```python
 def clone_graph(node):
-    copies = {}                    # 原节点 -> 拷贝
+    copies = {}                    # 原节点 -> 拷贝，兼作 vis
 
-    def dfs(cur):
-        if cur in copies:
-            return copies[cur]
-        copies[cur] = clone = Node(cur.val)   # 先登记再递归
-        clone.neighbors = [dfs(nb) for nb in cur.neighbors]
+    def dfs(x):
+        if x in copies:
+            return copies[x]       # 已访问：直接返回它的拷贝
+        copies[x] = clone = Node(x.val)   # 进门先登记再递归
+        for y in x.neighbors:
+            clone.neighbors.append(dfs(y))
         return clone
 
     return dfs(node) if node else None

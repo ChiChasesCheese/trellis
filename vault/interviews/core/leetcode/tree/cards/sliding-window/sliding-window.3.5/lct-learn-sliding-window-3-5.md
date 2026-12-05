@@ -76,4 +76,4 @@ def sort_colors(nums):              # LC 75，值只有 0/1/2
 - 75 三次写入顺序错：`nums = [0,1]` 应得 `[0,1]`，必须先写 `2`，再 `1`，最后 `0`。
 - 41 用元组交换 `nums[i], nums[nums[i]-1] = ...`：`nums = [3,4,-1,1]` 会出错，先存 `j = nums[i] - 1`，并要求 `nums[j] != nums[i]`。
 
-**对应题目。** LC 442 数组中重复的数据、LC 41 缺失的第一个正数、LC 283 移动零、LC 80 删除有序数组中的重复项 II、LC 26 删除有序数组中的重复项（Remove Duplicates from Sorted Array）、LC 27 移除元素、LC 905 按奇偶排序数组、LC 75 颜色分类
+**对应题目。** LC 26 删除有序数组中的重复项（Remove Duplicates from Sorted Array）、LC 80 删除有序数组中的重复项 II、LC 75 颜色分类、LC 283 移动零、LC 443 压缩字符串、LC 41 缺失的第一个正数、LC 27 移除元素、LC 442 数组中重复的数据、LC 905 按奇偶排序数组

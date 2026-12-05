@@ -11,22 +11,35 @@ slug: maximum-number-of-occurrences-of-a-substring
 
 ```python
 def max_freq(s, max_letters, min_size, max_size):
-    cnt = Counter()
-    for i in range(len(s) - min_size + 1):
-        sub = s[i:i + min_size]       # 只看最短长度
-        if len(set(sub)) <= max_letters:
-            cnt[sub] += 1
-    return max(cnt.values(), default=0)
+    k = min_size                    # 只看最短长度的窗口
+    cnt = Counter()                 # 窗口里每个字母的个数
+    seen = Counter()                # 合法子串 -> 出现次数
+    kinds = 0                       # 窗口里不同字母数
+    for i, c in enumerate(s):
+        if cnt[c] == 0:
+            kinds += 1
+        cnt[c] += 1                 # 入
+        left = i - k + 1
+        if left < 0:
+            continue
+        if kinds <= max_letters:
+            seen[s[left:i + 1]] += 1
+        out = s[left]               # 出：先改再判
+        cnt[out] -= 1
+        if cnt[out] == 0:
+            kinds -= 1
+    return max(seen.values(), default=0)
 ```
 
-**复杂度。** 时间 `O(n·minSize)`，空间 `O(n·minSize)`。
+**复杂度。** 时间 `O(n·minSize)`（窗口更新 `O(1)`，取子串 `O(minSize)`），空间 `O(n·minSize)`。
 
 **易错点。**
 - 枚举所有长度 `minSize..maxSize`：多一层循环，且长度更大的永远不会更多。
 - 没有合法子串时 `max` 报错：要给 `default=0`。
+- 出窗口后个数降到 `0` 却不减 `kinds`：`s = "abab"`，`maxLetters = 2`，`minSize = 2` 应得 `2`，不减会得 `1`。
 
 **追问。**
-- 去掉 `set` 的开销？：滑动窗口维护字母计数和不同字母数，进一个出一个 `O(1)`。
+- 还有别的写法吗？：每个窗口直接 `len(set(s[i:i + k]))`，更短但每个窗口多 `O(minSize)`。
 - 子串比较太贵？：用滚动哈希把每个窗口变成一个整数再计数。
 
 **同模式。** LC 438 找到字符串中所有字母异位词、LC 3 无重复字符的最长子串、LC 1461 检查一个字符串是否包含所有长度为 K 的二进制子串

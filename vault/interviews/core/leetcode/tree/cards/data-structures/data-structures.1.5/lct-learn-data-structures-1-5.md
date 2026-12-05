@@ -43,26 +43,18 @@ class ProductOfNumbers:            # LC 1352
             return 0
         return self.pre[-1] // self.pre[-1 - k]
 
-def plates_between_candles(s, queries):   # LC 2055
-    n = len(s)
-    pre = [0] * (n + 1)          # 盘子前缀和
-    left = [-1] * n              # i 及左边最近的蜡烛
-    right = [n] * n              # i 及右边最近的蜡烛
-    for i, ch in enumerate(s):
-        pre[i + 1] = pre[i] + (ch == '*')
-        if ch == '|':
-            left[i] = i
-        elif i:
-            left[i] = left[i - 1]
-    for i in range(n - 1, -1, -1):
-        if s[i] == '|':
-            right[i] = i
-        elif i + 1 < n:
-            right[i] = right[i + 1]
-    ans = []
-    for l, r in queries:
-        a, b = right[l], left[r]     # 区间内最外两根蜡烛
-        ans.append(pre[b] - pre[a] if a < b else 0)
+def ways_to_make_fair(nums):   # LC 1664
+    n = len(nums)
+    pre = [[0, 0] for _ in range(n + 1)]  # 前 i 个里偶、奇下标的和
+    for i, x in enumerate(nums):
+        pre[i + 1] = pre[i][:]
+        pre[i + 1][i % 2] += x
+    ans = 0
+    for i in range(n):
+        # 左边 [0,i) 奇偶不变；右边 (i,n) 的奇偶互换
+        even = pre[i][0] + pre[n][1] - pre[i + 1][1]
+        odd = pre[i][1] + pre[n][0] - pre[i + 1][0]
+        ans += even == odd
     return ans
 ```
 
@@ -70,11 +62,11 @@ def plates_between_candles(s, queries):   # LC 2055
 - **“除掉自己”不用除法：** 总积除以 `nums[i]` 遇到 `0` 就崩；左边的积乘右边的积不需要除法，也适合不允许除法的题。
 - **一遍滚动代替一张表：** 后缀积不单独开数组，从右往左边走边乘，额外空间 `O(1)`（不计输出）。
 - **除法是前缀的逆运算：** 区间积 = 两个前缀积相除，和区间和 = 两个前缀和相减同构；前提是中间不能有 `0`，所以遇到 `0` 要重置。
-- **预处理“最近的”：** 每个位置存左边 / 右边最近的某种点，再配一个前缀计数，区间询问只看最外侧两个点。
+- **前缀按类别分开存：** LC 1664 偶、奇下标各一份前缀和；删掉 `i` 后右边的奇偶互换，所以右边的偶数位和 = 总的奇数位和 - 前 `i+1` 个的奇数位和。
 
 **易错点。**
 - **总积除以自己：** `[0,1,2]` 总积是 0，每个位置都除出 0 或除以零，正确答案是 `[2,0,0]`。
 - **前缀积没清零：** LC 1352 里 `add(0)` 后不重置，之后的 `getProduct` 会跨过 0 却返回非零，要在 `k >= len(pre)` 时返回 0。
-- **查询落在蜡烛外：** LC 2055 中 `a >= b` 表示区间内没有两根蜡烛（`"**|**"` 查 `[0,1]`），答案是 0，不能直接相减。
+- **右边奇偶没互换：** LC 1664，`nums = [1,1,1]` 应得 `3`，删掉任何一个剩 `[1,1]`，两边都是 1；右边仍按原奇偶算会得 `2`。
 
-**对应题目。** LC 238 除自身以外数组的乘积、LC 1352 最后 K 个数的乘积、LC 2055 蜡烛之间的盘子
+**对应题目。** LC 238 除自身以外数组的乘积、LC 1352 最后 K 个数的乘积、LC 1664 生成平衡数组的方案数、LC 2055 蜡烛之间的盘子

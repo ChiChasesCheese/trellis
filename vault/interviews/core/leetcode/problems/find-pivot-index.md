@@ -7,24 +7,25 @@ slug: find-pivot-index
 找最靠左的下标，使其左侧元素和等于右侧元素和（空侧视为 `0`），不存在返回 `-1`。
 
 ## A
-**一句话。** 前缀和：已知总和 `total`，扫到 `i` 时右侧和为 `total - left - nums[i]`，相等即是答案。
+**一句话。** 前缀和 `s`：下标 `i` 左侧和是 `s[i]`，右侧和是 `s[n] - s[i + 1]`，两者相等的最左 `i` 就是答案。
 
 ```python
 def pivot_index(nums):
-    total, left = sum(nums), 0
-    for i, x in enumerate(nums):
-        if left == total - left - x:
+    n = len(nums)
+    s = list(accumulate(nums, initial=0))   # s[0] = 0
+    for i in range(n):
+        # 左侧和 s[i]，右侧和 s[n] - s[i + 1]
+        if s[i] == s[n] - s[i + 1]:
             return i
-        left += x            # 先判断再累加
     return -1
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。
 
 **易错点。**
-- 先累加再判断，或没排除 `nums[i]`：`[1,7,3,6,5,6]` 得 `-1`，应为 `3`。
+- 右侧写成 `s[n] - s[i]`（多算了 `nums[i]`）：`[1,7,3,6,5,6]` 得 `-1`，应为 `3`。
 - 用「左和超过总和一半就停」剪枝：含负数时前缀和不单调，会漏答案。
-- 初始 `left` 写成 `nums[0]`：中心在最左端时左侧是空，应为 `0`。
+- 前缀和少了 `s[0] = 0`：中心在最左端时左侧是空，`[2,1,-1]` 应得 `0`。
 
 **追问。**
 - 要返回所有中心下标？：不提前返回，收集全部命中。

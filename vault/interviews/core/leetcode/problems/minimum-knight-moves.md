@@ -7,29 +7,25 @@ slug: minimum-knight-moves
 无限棋盘上骑士从 `(0, 0)` 走「日」字，求到 `(x, y)` 的最少步数。`|x| + |y| ≤ 300`。
 
 ## A
-**一句话。** 每步代价相同，BFS 第一次到达即最短；棋盘对称，把目标折到第一象限，搜索框限制在 `[-2, x+2] × [-2, y+2]`。
+**一句话。** 每步代价相同，BFS 第一次到达即最短；棋盘无限，用字典 `dis` 记步数兼作已访问，目标折到第一象限，搜索框限制在 `[-2, tx+2] × [-2, ty+2]`。
 
 ```python
 def min_knight_moves(x, y):
-    x, y = abs(x), abs(y)          # 对称，折到第一象限
+    tx, ty = abs(x), abs(y)        # 对称，折到第一象限
     moves = ((1, 2), (2, 1), (-1, 2), (-2, 1),
              (1, -2), (2, -1), (-1, -2), (-2, -1))
+    dis = {(0, 0): 0}              # 无限棋盘用字典，兼作已访问
     q = deque([(0, 0)])
-    seen = {(0, 0)}
-    steps = 0
     while q:
-        for _ in range(len(q)):    # 一层 = 一步
-            r, c = q.popleft()
-            if (r, c) == (x, y):
-                return steps
-            for dr, dc in moves:
-                nr, nc = r + dr, c + dc
-                if (-2 <= nr <= x + 2 and -2 <= nc <= y + 2
-                        and (nr, nc) not in seen):
-                    seen.add((nr, nc))
-                    q.append((nr, nc))
-        steps += 1
-```
+        i, j = q.popleft()
+        if (i, j) == (tx, ty):
+            return dis[i, j]
+        for dx, dy in moves:
+            x, y = i + dx, j + dy
+            if (-2 <= x <= tx + 2 and -2 <= y <= ty + 2
+                    and (x, y) not in dis):
+                dis[x, y] = dis[i, j] + 1   # 入队时就标记
+                q.append((x, y))
 
 **复杂度。** 时间 `O(xy)`，空间 `O(xy)`。
 

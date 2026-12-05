@@ -38,23 +38,21 @@ slug: path-with-minimum-effort
 ```python
 def minimum_effort_path(heights):
     m, n = len(heights), len(heights[0])
-    dist = [[inf] * n for _ in range(m)]
-    dist[0][0] = 0
-    pq = [(0, 0, 0)]
-    while pq:
-        d, i, j = heappop(pq)
+    dis = [[inf] * n for _ in range(m)]
+    dis[0][0] = 0
+    h = [(0, 0, 0)]                # (路径上的最大高度差, 行, 列)
+    while h:
+        d, i, j = heappop(h)
         if (i, j) == (m - 1, n - 1):
             return d               # 第一次弹出即最优
-        if d > dist[i][j]:
-            continue               # 过期条目
-        for x, y in ((i+1, j), (i-1, j),
-                     (i, j+1), (i, j-1)):
+        if d > dis[i][j]:          # 过期的旧记录
+            continue
+        for x, y in (i+1, j), (i-1, j), (i, j+1), (i, j-1):
             if 0 <= x < m and 0 <= y < n:
-                step = abs(heights[x][y] - heights[i][j])
-                nd = max(d, step)  # 代价取最大值
-                if nd < dist[x][y]:
-                    dist[x][y] = nd
-                    heappush(pq, (nd, x, y))
+                nd = max(d, abs(heights[x][y] - heights[i][j]))
+                if nd < dis[x][y]: # 代价取最大值，不是求和
+                    dis[x][y] = nd
+                    heappush(h, (nd, x, y))
 ```
 
 **复杂度。** 时间 `O(mn log(mn))`，空间 `O(mn)`。

@@ -23,11 +23,11 @@ flowchart TB
 
 ```python
 def k_closest(points, k):
-    heap = []                         # 距离取负：大根堆
+    heap = []                         # 大根堆，装 (距离², 下标)
     for i, (x, y) in enumerate(points):
-        heappush(heap, (-(x*x + y*y), i))   # 比平方，不用开方
+        heappush_max(heap, (x*x + y*y, i))  # 比平方，不用开方
         if len(heap) > k:
-            heappop(heap)             # 踢掉最远的
+            heappop_max(heap)         # 踢掉最远的
     return [points[i] for _, i in heap]
 ```
 

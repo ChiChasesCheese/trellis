@@ -7,11 +7,11 @@ slug: house-robber-iv
 一排房屋金额 `nums`，不能偷相邻的两间，至少偷 `k` 间。窃取能力 = 偷过的单间最大金额，求最小窃取能力。
 
 ## A
-**一句话。** 最小化最大值，二分能力 `c`：只偷金额 `<= c` 的房子，从左往右能偷就偷（贪心），数够 `k` 间即可行。
+**一句话。** 最小化最大值，二分能力：`check(c)` 只偷金额 `<= c` 的房子，从左往右能偷就偷（贪心），数够 `k` 间即可行；开区间 `check(left)` 假、`check(right)` 真。
 
 ```python
 def min_capability(nums, k):
-    def enough(c):              # 只偷 <= c 的，能偷够 k 间吗
+    def check(c):               # 只偷 <= c 的，能偷够 k 间吗
         cnt = i = 0
         while i < len(nums):
             if nums[i] <= c:
@@ -21,14 +21,14 @@ def min_capability(nums, k):
                 i += 1
         return cnt >= k
 
-    lo, hi = min(nums), max(nums)
-    while lo < hi:
-        mid = (lo + hi) // 2
-        if enough(mid):
-            hi = mid
+    left, right = min(nums) - 1, max(nums)  # check(left) 假，check(right) 真
+    while left + 1 < right:
+        mid = (left + right) // 2
+        if check(mid):
+            right = mid         # mid 可行，答案在 (left, mid]
         else:
-            lo = mid + 1
-    return lo
+            left = mid
+    return right
 ```
 
 **复杂度。** 时间 `O(n log U)`，空间 `O(1)`。
@@ -36,6 +36,7 @@ def min_capability(nums, k):
 **易错点。**
 - 用打家劫舍的金额和 DP 去判定：要的是间数，不是金额。
 - 判定里偷了一间只 `i += 1`：会连偷相邻的两间，可行性被高估。
+- `left` 取 `min(nums)`：`[1,9]`、`k = 1` 应得 `1`，`check(left)` 已真、破坏不变量，会得 `2`。
 
 **追问。**
 - 为什么能偷就偷是对的？：偷第 `i` 间最多挡住 `i+1`，若不偷 `i` 而偷 `i+1` 只会更晚，交换论证可知不亏。

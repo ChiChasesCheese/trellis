@@ -7,7 +7,7 @@ slug: maximum-nesting-depth-of-the-parentheses
 给一个括号匹配合法的表达式字符串，返回括号的最大嵌套深度。
 
 ## A
-**一句话。** 计数器代替栈：遇 `(` 加一并更新最大值，遇 `)` 减一，其他字符跳过。
+**一句话。** 计数器 `bal` 代替栈：遇 `(` 加一并更新最大值 `ans`，遇 `)` 减一，其他字符跳过。
 
 **图解。** 折线是扫描时的深度计数器，它的最高点就是答案。
 
@@ -43,14 +43,14 @@ slug: maximum-nesting-depth-of-the-parentheses
 
 ```python
 def max_depth(s):
-    depth = best = 0
-    for c in s:
-        if c == "(":
-            depth += 1
-            best = max(best, depth)
-        elif c == ")":
-            depth -= 1
-    return best
+    ans = bal = 0                  # bal：待配对的 (，即当前深度
+    for ch in s:
+        if ch == '(':
+            bal += 1
+            ans = max(ans, bal)    # 只在 ( 之后更新
+        elif ch == ')':
+            bal -= 1
+    return ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(1)`。

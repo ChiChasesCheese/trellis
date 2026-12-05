@@ -11,9 +11,9 @@ slug: sort-characters-by-frequency
 
 ```python
 def frequency_sort(s):
-    cnt = Counter(s)
-    order = sorted(cnt, key=cnt.get, reverse=True)
-    return "".join(ch * cnt[ch] for ch in order)
+    count = Counter(s)
+    order = sorted(count, key=count.get, reverse=True)
+    return "".join(ch * count[ch] for ch in order)
 ```
 
 **复杂度。** 时间 `O(n + k log k)`，空间 `O(n)`。

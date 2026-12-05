@@ -7,7 +7,7 @@ slug: rotate-array
 把 `nums` 向右轮转 `k` 位，原地修改，`k` 非负。
 
 ## A
-**一句话。** 三次翻转：整体翻转，再分别翻转前 `k` 个和其余部分。
+**一句话。** 三次翻转，每次都是两端向中间交换：整体翻转，再分别翻转前 `k` 个和其余部分。
 
 ```python
 def rotate(nums, k):
@@ -16,7 +16,8 @@ def rotate(nums, k):
     def rev(i, j):
         while i < j:
             nums[i], nums[j] = nums[j], nums[i]
-            i, j = i + 1, j - 1
+            i += 1
+            j -= 1
     rev(0, n - 1)            # 后 k 个到最前，但是倒序
     rev(0, k - 1)
     rev(k, n - 1)

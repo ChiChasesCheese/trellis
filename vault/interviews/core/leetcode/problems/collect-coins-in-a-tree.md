@@ -13,25 +13,28 @@ slug: collect-coins-in-a-tree
 def collect_the_coins(coins, edges):
     n = len(coins)
     g = [[] for _ in range(n)]
+    in_deg = [0] * n
     for x, y in edges:
         g[x].append(y)
         g[y].append(x)
-    deg = [len(nb) for nb in g]
+        in_deg[x] += 1               # 无向树：度数当入度用
+        in_deg[y] += 1
     left = n - 1                     # 还没删的边
-    q = [i for i in range(n) if deg[i] == 1 and coins[i] == 0]
+    q = deque(i for i in range(n)
+              if in_deg[i] == 1 and coins[i] == 0)
     while q:                         # 第一轮：无币叶子删到底
-        x = q.pop()
+        x = q.popleft()
         left -= 1
         for y in g[x]:
-            deg[y] -= 1
-            if deg[y] == 1 and coins[y] == 0:
+            in_deg[y] -= 1
+            if in_deg[y] == 1 and coins[y] == 0:
                 q.append(y)
-    q = [i for i in range(n) if deg[i] == 1 and coins[i]]
+    q = [i for i in range(n) if in_deg[i] == 1 and coins[i]]
     left -= len(q)                   # 第二轮：剥第一层有币叶子
     for x in q:
         for y in g[x]:
-            deg[y] -= 1
-            if deg[y] == 1:          # 再剥一层，不看金币
+            in_deg[y] -= 1
+            if in_deg[y] == 1:       # 再剥一层，不看金币
                 left -= 1
     return max(left * 2, 0)          # 剥空了就是 0
 ```

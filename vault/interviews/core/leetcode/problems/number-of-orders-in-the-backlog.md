@@ -31,7 +31,7 @@ def get_number_of_backlog_orders(orders):
                     heappush_max(buy, (p, a - take))
             if amt:
                 heappush(sell, (price, amt))
-    return sum(a for _, a in buy + sell) % 10**9 + 7
+    return sum(a for _, a in buy + sell) % (10**9 + 7)
 ```
 
 **复杂度。** 时间 `O(n log n)`：每轮成交要么吃光一张积压单，要么用完新单（至多放回一次）；空间 `O(n)`。

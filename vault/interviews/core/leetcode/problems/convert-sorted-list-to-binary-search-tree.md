@@ -7,7 +7,7 @@ slug: convert-sorted-list-to-binary-search-tree
 把升序单链表转成高度平衡的二叉搜索树。
 
 ## A
-**一句话。** 中序模拟：先数出长度，按下标区间 `[lo, hi)` 递归，左子树建完时链表指针正好走到中点，拿它建根。
+**一句话。** 按中序消费链表：先数出长度，按下标区间 `[lo, hi)` 递归，左子树建完时链表指针正好走到中点，拿它建根。
 
 ```python
 def sorted_list_to_bst(head):
@@ -16,19 +16,19 @@ def sorted_list_to_bst(head):
         n, p = n + 1, p.next
     cur = head
 
-    def build(lo, hi):          # 建 [lo, hi)，按中序消费链表
+    def dfs(lo, hi):          # 建 [lo, hi)，按中序消费链表
         nonlocal cur
         if lo == hi:
             return None
         mid = (lo + hi) // 2
-        left = build(lo, mid)
+        left = dfs(lo, mid)
         root = TreeNode(cur.val)   # 左边建完，cur 到了中点
         cur = cur.next
         root.left = left
-        root.right = build(mid + 1, hi)
+        root.right = dfs(mid + 1, hi)
         return root
 
-    return build(0, n)
+    return dfs(0, n)
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(log n)`。

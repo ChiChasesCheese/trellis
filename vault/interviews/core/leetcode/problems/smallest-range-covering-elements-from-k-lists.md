@@ -14,13 +14,13 @@ def smallest_range(nums):
     h = [(a[0], i, 0) for i, a in enumerate(nums)]
     heapify(h)                           # 每个列表一个代表
     hi = max(a[0] for a in nums)
-    best = [h[0][0], hi]
+    ans = [h[0][0], hi]
     while True:
         lo, i, j = heappop(h)
-        if hi - lo < best[1] - best[0]:  # 更窄才更新
-            best = [lo, hi]
+        if hi - lo < ans[1] - ans[0]:    # 更窄才更新
+            ans = [lo, hi]
         if j + 1 == len(nums[i]):
-            return best                  # 一个列表用完，无法再覆盖
+            return ans                   # 一个列表用完，无法再覆盖
         v = nums[i][j + 1]
         hi = max(hi, v)
         heappush(h, (v, i, j + 1))

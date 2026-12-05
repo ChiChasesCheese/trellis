@@ -58,8 +58,8 @@ slug: remove-all-occurrences-of-a-substring
 ```python
 def remove_occurrences(s, part):
     st, k = [], len(part)
-    for c in s:
-        st.append(c)
+    for ch in s:
+        st.append(ch)
         # 栈顶拼出 part 就整段弹掉，新暴露的前缀还能再拼
         if len(st) >= k and "".join(st[-k:]) == part:
             del st[-k:]
