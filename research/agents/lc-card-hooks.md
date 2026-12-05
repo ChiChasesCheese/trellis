@@ -15,11 +15,16 @@ question the move answers. Second person, spoken Chinese. Example (括号): 你�
 **一眼认出。** 3–5 statement signals separated by 「、」 or a short list: wording, constraints or asked quantities that point
 to this leaf (and, when useful, one signal that looks similar but belongs elsewhere: 「看着像…其实是…」).
 … (例子 / diagram / code / 要点 / 易错点 unchanged)
-**它在哪儿。** 2–4 bullets, `- **<tool or system>：** <which part uses the move, and why this structure fits there>`.
+**它在哪儿。** 0–4 bullets (optional, see below), `- **<tool or system>：** <which part uses the move, and why this structure fits there>`.
 **对应题目。** (unchanged)
 ```
 
 ## What makes a good 它在哪儿 bullet
+
+Chi approved the samples (2026-12-05): 「可以 干就完了 尽量别牵强附会 没有就算了」. So 它在哪儿 is **optional**: write it
+only with real tools or systems you are sure of. Textbook links (「图论里的…」, 「教材上的…」) and loose analogies do not
+count. No solid bullet → leave the whole 它在哪儿 part out. One solid bullet is fine. 场景 and 一眼认出 are on every card;
+a 场景 may be a plain problem story when no real program fits naturally, never a forced one.
 
 - **Real and specific.** A named tool, library, kernel, database, protocol or product feature, and the exact part:
   「CPython `heapq.merge`：k 个有序迭代器各出一个头放进堆…」, 「LevelDB / RocksDB compaction：多个有序 SSTable 多路归并…」,
