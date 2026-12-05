@@ -53,6 +53,9 @@ step: 1
   **易错点** are real bugs with a tiny input that shows them where one exists.
 - Only terms taught earlier or defined in one line on the card. Chinese prose, spoken and direct; no citations, no meta
   sentences ("本卡介绍…"), no interview tails.
+- **场景 / 一眼认出 / 它在哪儿** (Chi, 2026-12-05; all deck cards have them): every card opens its answer with **场景。**,
+  puts **一眼认出。** after 一句话 and, only when a real tool or system uses the move, **它在哪儿。** before 对应题目. Rules and
+  the verify step: `research/agents/lc-card-hooks.md`, `lc-card-hooks-verify.md`.
 - A leaf of mixed problems ("其他") still gets one card: name the shared idea if there is one, else give each problem's
   key move as its own bullet under one 一句话 that says what ties them.
 
