@@ -33,7 +33,17 @@ def shortest_palindrome(s):
     return s[fail[-1]:][::-1] + s      # fail[-1]：最长回文前缀长度
 ```
 
-**复杂度。** 时间 `O(n)`，空间 `O(n)`。
+**对比解法。** 不用 KMP：从最长的前缀往短试，第一个回文前缀就是最长的。最坏 `O(n²)`，例如 `s = "aaa…ab"`。
+
+```python
+def shortest_palindrome(s):
+    for i in range(len(s), 0, -1):     # 前缀长度从 n 试到 1
+        if s[:i] == s[:i][::-1]:       # s[:i] 是回文
+            return s[i:][::-1] + s
+    return s                           # 只有 s 为空时走到这里
+```
+
+**复杂度。** KMP 时间 `O(n)`，空间 `O(n)`；对比解法时间 `O(n²)`，空间 `O(n)`。
 
 **易错点。**
 - 不加分隔符 `#`：`s` 与反转串拼起来后，`fail` 可能跨过拼接处，匹配长度超过 `len(s)`。

@@ -29,7 +29,18 @@ def str_str(haystack, needle):
     return -1
 ```
 
-**复杂度。** 时间 `O(n + m)`，空间 `O(m)`。
+**对比解法。** 不用 KMP：每个起点切片比一次，失配后 `haystack` 指针退回下一个起点。最坏 `O(nm)`，例如 `haystack = "aaaa…a"`、`needle = "aa…ab"`。
+
+```python
+def str_str(haystack, needle):
+    m = len(needle)
+    for i in range(len(haystack) - m + 1):   # +1：最后一个起点是 n - m
+        if haystack[i:i + m] == needle:      # 切片比较本身 O(m)
+            return i
+    return -1
+```
+
+**复杂度。** KMP 时间 `O(n + m)`，空间 `O(m)`；对比解法时间 `O(nm)`，空间 `O(m)`（切片）。
 
 **易错点。**
 - 失配回退写成 `k - 1`：`haystack="abba"`, `needle="aba"` 会错返回 `1`，应用 `fail[k-1]`。

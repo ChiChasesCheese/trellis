@@ -157,8 +157,12 @@ def load_related(folder: Path) -> dict[int, tuple[str, str]]:
         body = q[head.end():].split("\n\n")
         stmt = next((b.strip() for b in body[1:] if b.strip()), "")
         stmt = stmt[:320]  # the whole statement (one or two lines): its first sentence is often only the setup
+        # A 「对比解法」 after the main block (the same problem without the special algorithm, e.g. KMP) folds out with it
+        # (Chi, 2026-12-09: 「kmp 的能不能也加上非 kmp 解答做对比」).
+        alt = re.search(r"(\*\*对比解法。\*\*.*?```python\n.*?```)", main[code.end():], re.S)
         md.reset()
-        out[int(head.group(2))] = (head.group(1), md.convert(stmt + "\n\n" + code.group(0)))
+        out[int(head.group(2))] = (head.group(1), md.convert(stmt + "\n\n" + code.group(0)
+                                                            + ("\n\n" + alt.group(1) if alt else "")))
     return out
 
 

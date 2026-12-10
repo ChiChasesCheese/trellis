@@ -33,7 +33,17 @@ def longest_prefix(s):
     return s[:nxt[-1]]
 ```
 
-**复杂度。** 时间 `O(n)`，空间 `O(n)`。
+**对比解法。** 不用 KMP：长度从 `n - 1` 往短试，前缀等于后缀就是答案。最坏 `O(n²)`，例如 `s = "aaa…ab"`。
+
+```python
+def longest_prefix(s):
+    for k in range(len(s) - 1, 0, -1):   # 真前缀：长度最多 n - 1
+        if s[:k] == s[-k:]:              # s[-k:]：长度 k 的后缀
+            return s[:k]
+    return ""
+```
+
+**复杂度。** KMP 时间 `O(n)`，空间 `O(n)`；对比解法时间 `O(n²)`，空间 `O(n)`。
 
 **易错点。**
 - 失配时 `j -= 1`：要跳到 `nxt[j - 1]`，一步一步减会退化成 `O(n²)`。
