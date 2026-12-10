@@ -25,6 +25,10 @@ PRIVATE_PATHS = re.compile(r"^(sources/local/|vault/private/|skeleton/private-|r
                            r"|research/companies/[^/]+/narrative/)")
 
 
+# Root commit of the history squashed away on 2026-12-09 (kept in ~/trellis-backup-20261209*.bundle).
+OLD_ROOT = "9cc9024ed9ea04bb463ff2e7f839ffe3e5d93974"
+
+
 def terms() -> list[str]:
     if not TERMS.exists():
         return []
@@ -62,6 +66,11 @@ def main() -> int:
         for line in sys.stdin.read().splitlines():
             local_ref, local_sha, remote_ref, remote_sha = line.split()
             if set(local_sha) == {"0"}:
+                continue
+            # History was squashed on 2026-12-09 to drop personal files; never push the old history back.
+            if subprocess.run(["git", "merge-base", "--is-ancestor", OLD_ROOT, local_sha],
+                              capture_output=True).returncode == 0:
+                hits.append(f"{local_ref}: carries the pre-2026-12-09 history; rebase onto the new main instead")
                 continue
             base = remote_sha if set(remote_sha) != {"0"} else "origin/main"
             diff = subprocess.run(["git", "diff", "-U0", "--no-color", f"{base}..{local_sha}"], capture_output=True, text=True).stdout
