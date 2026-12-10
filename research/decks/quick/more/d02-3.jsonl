@@ -1,0 +1,20 @@
+{"kp": "redis.perf-numbers", "more": "新版 Redis/Valkey 把网络读写交给 I/O 线程，吞吐可翻几倍，但命令执行仍在主线程。"}
+{"kp": "rel.cascading-failure", "more": "客户端重试还会把流量放大好几倍，所以防护的核心是让失败快速、局部地发生。"}
+{"kp": "gfm.apply-once", "more": "触发也要对：只有状态变成 Success 才发事件，创建时就加会把挂起、后被拒的捐款算进去。"}
+{"kp": "num.cache-numbers", "more": "其他扩容信号：命中率低于 80%、内存使用超过 80%、缓存抖动。"}
+{"kp": "ledger.why-double-entry", "more": "同一币种的借贷分录之和恒为 0，所以资金守恒可以随时检查，钱不会凭空出现。"}
+{"kp": "rdbms.repl-modes", "more": "同步多一次副本往返，同机房约 1 ms（假设）；跨区域用异步，读到的可能是旧数据。"}
+{"kp": "rdbms.wal-redo", "more": "索引越多，每个索引的更新也要写 WAL，提交就越慢；磁盘速度和索引个数决定提交延迟。"}
+{"kp": "idx.geohash", "more": "字符越长越精确：5 个字符约 5 公里见方，6 个约 1 公里，9 个约 5 米。"}
+{"kp": "lt.task-dependencies", "more": "任务带的上下文包括 workflow_id、当前 step、前序步骤；某步超过重试次数就进死信队列。"}
+{"kp": "idx.lsm-why", "more": "LSM 是整张表按主键排序的存储格式，主键查找极快，二级索引要额外结构。"}
+{"kp": "once.fill-exec-id", "more": "发单方向同理：以 orderId 作唯一引用号，重启后重发，交易所也会按引用号去重。"}
+{"kp": "infra.feature-flags", "more": "灰度分流的是请求到哪个版本，开关控制的是同一份代码里某个行为对谁生效。"}
+{"kp": "sw.load-shedding", "more": "丢得过猛反而会拉低成功吞吐，所以被丢的请求要可重试，并配退避。"}
+{"kp": "contention.lost-update", "more": "一条语句挡不住时才升级：悲观锁、乐观并发、可串行化隔离、分布式锁，越往后越贵。"}
+{"kp": "dm.pk-generation", "more": "UUIDv7 把时间放在最前面，新键总是偏大，插入集中在 B 树右端，页分裂少。"}
+{"kp": "redis.single-thread-model", "more": "命令串行执行也有代价：一条慢命令如 KEYS * 会让后面所有请求排队。"}
+{"kp": "ledger.concurrent-deduction", "more": "再加 CHECK 约束要求余额不为负做兜底，代码有漏洞时数据库也拒绝透支。"}
+{"kp": "es.es-sync", "more": "同一主键的变更要进同一个 Kafka 分区才有序；先写 ES 再提交偏移，宁可重放也不丢。"}
+{"kp": "bext.key-by-object", "more": "刷新窗口按对象变化快慢定：在途包裹取 5 分钟，已签收、已退回是终态，不再刷新。"}
+{"kp": "bext.tiered-refresh", "more": "供应商若提供流式行情，一条连接订阅就能替代轮询。"}

@@ -1,0 +1,20 @@
+{"kp": "reads.derived-rebuild", "verdict": "ok"}
+{"kp": "leet.fresh-sandbox", "verdict": "ok"}
+{"kp": "leet.judge-time-limit", "verdict": "ok"}
+{"kp": "os.page-cache-fsync", "verdict": "ok"}
+{"kp": "vec.ann-approx", "verdict": "ok"}
+{"kp": "contention.occ-retry-loop", "verdict": "fix", "more": "事务里不能有外部副作用，如发邮件，否则每重试一次就发一封。", "note": "前半句“限次数”重复了正确选项"}
+{"kp": "recon.daily-flow", "verdict": "ok"}
+{"kp": "pay.batch-settlement-tradeoff", "verdict": "fix", "more": "授权只冻结额度，钱要到批量结算才划走；批准后到结算前，这笔单仍可能被拒。", "note": "“两步之间才有被拒的窗口”含糊，未说明被拒的是什么；其余为通行的支付常识"}
+{"kp": "pay.webhook-delivery-retry", "verdict": "ok"}
+{"kp": "mr.async-rpo", "verdict": "ok"}
+{"kp": "dm.kv-store", "verdict": "fix", "more": "KV 本身适合会话存储、功能开关，或只按单一标识查询且写入量极高的场景。", "note": "前半“只按精确键”重复 why"}
+{"kp": "cache.write-patterns", "verdict": "ok"}
+{"kp": "sw.lsm-write-path", "verdict": "ok"}
+{"kp": "overview.derived-data-sync", "verdict": "ok"}
+{"kp": "yt.abr-manifest-segments", "verdict": "fix", "more": "片段要能独立播放；按固定大小（如 5MB）顺序分块，只有部分格式才能边下边播。", "note": "5MB 是例子，不是常数"}
+{"kp": "yt.segmented-multiformat-storage", "verdict": "ok"}
+{"kp": "yt.transcode-dag-keyframe-split", "verdict": "ok"}
+{"kp": "yt.bandwidth-dominates-estimate", "verdict": "ok"}
+{"kp": "yt.tiered-transcode-ladder", "verdict": "ok"}
+{"kp": "ms.durable-execution", "verdict": "ok"}

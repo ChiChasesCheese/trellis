@@ -1,0 +1,20 @@
+{"kp": "scope.qps-peak", "verdict": "ok"}
+{"kp": "scope.storage-estimate", "verdict": "ok"}
+{"kp": "dlv.non-functional-reqs", "verdict": "ok"}
+{"kp": "dlv.functional-reqs", "verdict": "ok"}
+{"kp": "dlv.entities-api", "verdict": "ok"}
+{"kp": "num.littles-law", "verdict": "ok"}
+{"kp": "wmock.bounded-vendor-refresh", "verdict": "fix", "more": "20 次/秒只管刷新这一路；新建 50、刷新 20、扫描 20 合计 90，要低于假设的平台额度 100 次/秒。", "note": "old line called 20/s the global cap of all three paths; in the source 20/s is the refresh worker rate, and the three paths sum to 90 under an assumed 100/s quota"}
+{"kp": "wmock.recon-sweep", "verdict": "ok"}
+{"kp": "rt.reconnect-resume", "verdict": "ok"}
+{"kp": "reads.fanout-write-vs-read", "verdict": "ok"}
+{"kp": "rank.precompute-vs-funnel", "verdict": "ok"}
+{"kp": "sw.batching", "verdict": "fix", "more": "代价是入账延迟：窗口越长越省写，如 1 分钟窗口加 30 秒水位线，最晚约 1.5 分钟才入账。", "note": "old line claimed in-memory sums are lost on crash, which contradicts the source (Flink checkpoint plus Kafka offset replay); replaced with the latency cost from the source"}
+{"kp": "rt.websocket", "verdict": "ok"}
+{"kp": "rel.degradation", "verdict": "ok"}
+{"kp": "race.answer-asked-first", "verdict": "ok"}
+{"kp": "race.retry-vs-race", "verdict": "ok"}
+{"kp": "ms.state-machine", "verdict": "ok"}
+{"kp": "rank.windowed-topk-merge", "verdict": "ok"}
+{"kp": "kafka.at-least-once-default", "verdict": "fix", "more": "至多一次的例外是心跳、位置上报这类数据：下一条很快覆盖上一条，丢一条无妨。", "note": "old line said metrics/logs and lower latency, which the input does not state; replaced with the source's exception (heartbeat, location reports)"}
+{"kp": "net.timeout-retry-backoff", "verdict": "ok"}

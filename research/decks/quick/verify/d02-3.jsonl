@@ -1,0 +1,20 @@
+{"kp": "redis.perf-numbers", "verdict": "ok"}
+{"kp": "rel.cascading-failure", "verdict": "ok"}
+{"kp": "gfm.apply-once", "verdict": "ok"}
+{"kp": "num.cache-numbers", "verdict": "fix", "card": {"kp": "num.cache-numbers", "fmt": "qa", "q": "单个缓存实例的持续吞吐超过多少，就是该扩容的信号？", "a": "每秒约 10 万次操作", "why": "数据集逼近约 1 TB 也是扩容信号。", "based_on": ["hi-c-sd-numbers-to-know-n03-cache-nums"]}, "note": "original said 分片扩容; source only says 扩容 (writer inference)"}
+{"kp": "ledger.why-double-entry", "verdict": "fix", "card": {"kp": "ledger.why-double-entry", "fmt": "flaw", "q": "钱包只存一个 balance 字段，每次直接加减；对不上账时再回头查。", "a": "单字段无法追溯哪笔错；改成只追加的借贷分录，余额由分录重算，改错用反向分录冲正。", "based_on": ["bagu-ledger-design-1-double-entry", "hi-pt-tt-wallet-ledger-service-1-projection"]}, "note": "blank 分录 also fit 账本/流水 (source says both); card did not test why a single balance field fails, the summary core"}
+{"kp": "rdbms.repl-modes", "verdict": "fix", "card": {"kp": "rdbms.repl-modes", "fmt": "qa", "q": "主从异步复制，主库确认写入后立刻故障，副本被提升，会怎样？", "a": "丢失最近确认的写入", "why": "同步不丢但慢；常见做法是一个同步副本加若干异步副本。", "based_on": ["hi-pt-key-value-store-7-sync-async", "hi-c-sd-distributed-cache-n06-replication-sync-async"]}, "note": "original tested a cache-specific preference with a straw option; core is async loses recent writes vs sync slow, hybrid"}
+{"kp": "rdbms.wal-redo", "verdict": "ok"}
+{"kp": "idx.geohash", "verdict": "ok"}
+{"kp": "lt.task-dependencies", "verdict": "ok"}
+{"kp": "idx.lsm-why", "verdict": "ok"}
+{"kp": "once.fill-exec-id", "verdict": "ok"}
+{"kp": "infra.feature-flags", "verdict": "ok"}
+{"kp": "sw.load-shedding", "verdict": "ok"}
+{"kp": "contention.lost-update", "verdict": "ok"}
+{"kp": "dm.pk-generation", "verdict": "ok"}
+{"kp": "redis.single-thread-model", "verdict": "fix", "card": {"kp": "redis.single-thread-model", "fmt": "qa", "q": "Redis 6.0 起多了 I/O 线程，哪一步仍只在主线程串行做？", "a": "命令的执行", "why": "I/O 线程只管网络读写和解析，所以无锁；想用多核靠分片。", "based_on": ["hi-c-sd-redis-n01-basics", "bagu-single-thread-fast-1-why-fast"]}, "note": "blank 单个主线程 was forced by grammar ('命令仍由___执行'); now tests what the I/O threads do not take over"}
+{"kp": "ledger.concurrent-deduction", "verdict": "fix", "card": {"kp": "ledger.concurrent-deduction", "fmt": "qa", "q": "并发扣款防透支，首选哪种做法？", "a": "一条原子条件更新：WHERE 余额 ≥ 扣款额，影响 0 行就拒绝", "why": "先读后写会让两个请求各扣 80；行锁是备选。", "based_on": ["hi-pt-stock-trading-platform-5-conditional-update", "hi-pt-tt-wallet-ledger-service-3-spend-flow"]}, "note": "blank was forced by '防透支'+'条件更新' in the same sentence; now asks for the mechanism itself"}
+{"kp": "es.es-sync", "verdict": "ok"}
+{"kp": "bext.key-by-object", "verdict": "ok"}
+{"kp": "bext.tiered-refresh", "verdict": "fix", "card": {"kp": "bext.tiered-refresh", "fmt": "mc", "q": "额度 300 次/秒，3,000 只股票、500 万人在看，怎么刷新？", "opts": ["热门 5 秒一次，其余 30 秒一次", "每只股票都 5 秒刷新一次", "每个用户打开页面时各查一次"], "why": "分档合计 150 次/秒，低于 300 次/秒的额度。", "based_on": ["hi-fix-bound-external-05-stock-quote"]}, "note": "blank 冷门 was solvable by common sense; now tests the tiering mechanism against two real mistakes (why trimmed to the stated figure)"}

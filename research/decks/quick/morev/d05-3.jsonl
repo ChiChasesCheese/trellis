@@ -1,0 +1,20 @@
+{"kp": "dlock.watchdog", "verdict": "ok"}
+{"kp": "paycor.allocation", "verdict": "fix", "more": "补完后每方与精确份额相差不到 1 分；余数相同时谁多拿 1 分要有固定规则，重算才得同样结果。", "note": "例子 10000 分三等分只是复述题面场景，换成未覆盖的平局规则"}
+{"kp": "paycor.sm-modeling", "verdict": "fix", "more": "代价是状态与金额要互相约束，例如已退款额不得超过已请款额，退完才能标全额退款。", "note": "“一致性约束”空泛，补成具体约束"}
+{"kp": "idem.request-hash-conflict", "verdict": "ok"}
+{"kp": "zk.raft-election-replication", "verdict": "ok"}
+{"kp": "api.graphql-when", "verdict": "ok"}
+{"kp": "api.principles", "verdict": "ok"}
+{"kp": "bd.exact-when-required", "verdict": "fix", "more": "布隆适合容忍误判的场景，如爬虫偶尔漏爬一页；领券还要核销，普通布隆又删不掉元素。", "note": "“漏判”用词错（布隆不会漏判，只会误判）"}
+{"kp": "rdbms.two-phase-commit", "verdict": "fix", "more": "不这样排，崩在两次写之间，靠 redo 恢复的主库与靠 binlog 复制的从库会数据不一致。", "note": "原句解释为何有两份日志，偏题；改为说明顺序要保证的是什么"}
+{"kp": "agent.react-vs-plan", "verdict": "ok"}
+{"kp": "contention.recognition-signals", "verdict": "ok"}
+{"kp": "recon.exact-match", "verdict": "ok"}
+{"kp": "contention.isolation-write-skew", "verdict": "ok"}
+{"kp": "bd.quantile-sketches", "verdict": "ok"}
+{"kp": "net.tls-handshake", "verdict": "ok"}
+{"kp": "olap.map-shuffle-reduce", "verdict": "ok"}
+{"kp": "rt.sync-vs-reentrantlock", "verdict": "ok"}
+{"kp": "agent.vs-workflow", "verdict": "ok"}
+{"kp": "flink.keyed-state", "verdict": "ok"}
+{"kp": "arch.when-to-split", "verdict": "ok"}

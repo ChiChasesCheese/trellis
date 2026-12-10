@@ -1,0 +1,20 @@
+{"kp": "net.long-conn-ops", "verdict": "fix", "card": {"kp": "net.long-conn-ops", "fmt": "mc", "q": "WebSocket 经负载均衡转发，空闲约一分钟就被断开。怎么让它保持？", "opts": ["应用层 ping/pong，间隔小于超时", "开启 HTTP Keep-Alive", "靠系统默认的 TCP Keepalive"], "why": "心跳间隔要小于空闲超时；默认 TCP 探测间隔远超一分钟。", "more": "HTTP Keep-Alive 是复用一条 TCP 连接发多个请求，与检测对端死活无关。", "based_on": ["bagu-tcp-keepalive-sticky-1-keepalive-framing", "hi-c-sd-networking-essentials-b02-long-conn-ops"]}, "note": "why said default TCP probes come 'every few minutes' (Linux default is hours; source says only 'minutes'): now 'far beyond one minute'; option 1 'interval shorter' was ambiguous: now 'shorter than the timeout'"}
+{"kp": "chat.inbox-pointer-per-device", "verdict": "ok"}
+{"kp": "chat.persist-then-publish", "verdict": "ok", "more": "推送失败也不要紧：接收方重连时从收件箱同步，在线客户端还能靠序号缺口或轮询补上。", "note": "old more (one extra Redis hop) is the cost of the Pub/Sub routing, not of persisting first; replaced with the fallback that makes best-effort push safe"}
+{"kp": "chat.route-directory-gateway-channel", "verdict": "ok"}
+{"kp": "chat.per-chat-seq-ordering", "verdict": "ok"}
+{"kp": "chat.missed-message-detection", "verdict": "fix", "card": {"kp": "chat.missed-message-detection", "fmt": "mc", "q": "Pub/Sub 偶尔丢消息。聊天安静也要尽快发现，且几乎不增加负载？", "opts": ["每用户一个序号，随心跳带上", "每个聊天各带序号，看跳号", "在线客户端每 30–60 秒轮询"], "why": "聊天序号要等后续消息才暴露缺口；轮询间隔长。", "more": "如 2 亿在线用户每 30 秒轮询一次，约 700 万次查询/秒；生产里三者并用，轮询兜底。", "based_on": ["hi-sd-whatsapp-10-missed-messages", "bagu-im-delivery-1-reliable-order-offline"]}, "note": "option 1 'global sequence on heartbeat' could be read as one system-wide counter; the source's design is one sequence per user carried in the heartbeat"}
+{"kp": "chat.ws-silent-death", "verdict": "ok"}
+{"kp": "ai.cost-levers", "verdict": "ok"}
+{"kp": "prox.h3-dispatch", "verdict": "ok"}
+{"kp": "vec.index-choice", "verdict": "ok"}
+{"kp": "vec.updates-hot-cold", "verdict": "ok"}
+{"kp": "dropbox.chunk-manifest-commit", "verdict": "ok"}
+{"kp": "dropbox.chunk-size-math", "verdict": "fix", "card": {"kp": "dropbox.chunk-size-math", "fmt": "flaw", "q": "50 GB 文件一次 POST 上传就行，100 Mbps 链路也就一个多小时。", "a": "约 67 分钟里一次抖动整个重来；应在客户端切成 5 MB 的块，断了只重传失败的块。", "more": "5 MB 一块约 1 万块，每块 32 字节 SHA-256 指纹，块清单约 320 KB，数据库放得下。", "based_on": ["hi-pt-file-sync-system-2-chunk-math", "hi-sd-dropbox-7-large-files"]}, "note": "The qa gave the 67 minutes away; a cloze on 320 KB would blank an arithmetic result. Now a flaw on the single POST; the manifest estimate is the extension."}
+{"kp": "dropbox.cdc-chunking", "verdict": "ok"}
+{"kp": "dropbox.change-log-cursor", "verdict": "ok"}
+{"kp": "dropbox.metadata-tree", "verdict": "ok"}
+{"kp": "dropbox.sharing-namespace", "verdict": "fix", "card": {"kp": "dropbox.sharing-namespace", "fmt": "mc", "q": "要快速列出“分享给我的”，又不要两份会失同步的数据，名单怎么存？", "opts": ["单独分享表，按接收人分区", "名单放元数据，查时扫描", "名单放元数据，再建反向缓存"], "why": "扫描慢；反向缓存是两份数据，要同步。", "more": "被分享的文件夹作为独立命名空间有自己的变更日志，被分享者挂载到自己的目录树。", "based_on": ["hi-sd-dropbox-5-sharing", "hi-pt-file-sync-system-11-sharing-namespace"]}, "note": "stem never said what 名单 is and the wrong options were cryptic; stem now says 'sharing list' and each wrong option says where the list lives and why it fails"}
+{"kp": "adclick.checkpoint-not-needed", "verdict": "ok"}
+{"kp": "adclick.coarse-rollup-tables", "verdict": "ok"}
+{"kp": "adclick.exact-dedup-billing", "verdict": "ok"}

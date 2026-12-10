@@ -1,0 +1,20 @@
+{"kp": "paycor.sm-out-of-order", "verdict": "ok"}
+{"kp": "cap.replication-topologies", "verdict": "ok"}
+{"kp": "cdc.dual-write", "verdict": "fix", "card": {"fmt": "mc", "q": "ES 要近实时跟上 Postgres，应用会崩溃，也不能反复查主库。怎么同步？", "opts": ["从变更日志（CDC）读出变化", "应用先后写两边，失败重试", "定时任务每几秒查库找变化"], "why": "双写会在两次写间崩溃而不一致；轮询有延迟、加压；CDC 单一来源。", "based_on": ["hi-c-sd-change-data-capture-n01-what-is-cdc", "hi-pt-like-unlike-system-5-cdc-not-dual-write"], "kp": "cdc.dual-write"}, "note": "chunk had 10 flaws (cap 7); the point has two real tempting wrong alternatives (dual write, polling) in the input, so a tapped mc, stem constraints make both clearly wrong"}
+{"kp": "shard.cross-shard-txn", "verdict": "ok"}
+{"kp": "ddb.gsi-lsi", "verdict": "fix", "card": {"fmt": "mc", "q": "DynamoDB 表已上线，要按另一个属性高效查询，怎么办？", "opts": ["建 GSI", "建 LSI", "Scan 全表后过滤"], "why": "LSI 只能建表时定义；GSI 随时增删，但只能最终一致读。", "based_on": ["hi-c-sd-dynamodb-n06-gsi-lsi-table", "hi-c-sd-dynamodb-n05-gsi-lsi"], "kp": "ddb.gsi-lsi"}, "note": "two-option mc is a 50% coin flip; added the Scan-and-filter alternative, stem now says 'efficiently' so it is clearly wrong"}
+{"kp": "lt.result-delivery", "verdict": "ok"}
+{"kp": "agent.project-walkthrough", "verdict": "ok"}
+{"kp": "dm.document-db", "verdict": "ok"}
+{"kp": "cc.stream-offset-watermark", "verdict": "fix", "card": {"fmt": "mc", "q": "队列会重发同一批点击，点击数又要算准，聚合器怎么记位置？", "opts": ["offset 与累加同一事务更新", "先写累加，再另存 offset", "先存 offset，再写累加"], "why": "已应用 offset 与累加同事务；重发的批 offset 不超过它就跳过。", "based_on": ["hi-fix-component-cost-06-ad-click-stream"], "kp": "cc.stream-offset-watermark"}, "note": "chunk had 10 flaws (cap 7); two real tempting wrong orders (duplicate vs lost counts) make a clean tapped mc"}
+{"kp": "cc.leave-out-until-trigger", "verdict": "ok"}
+{"kp": "blob.small-objects-cost", "verdict": "ok"}
+{"kp": "zk.leader-election", "verdict": "fix", "card": {"fmt": "mc", "q": "ZooKeeper 顺序临时节点选主，要避免惊群，每个候选人监视谁？", "opts": ["序号比自己小的前一个节点", "当前的领导者节点", "父目录下的所有子节点"], "why": "全监视领导者，它一崩溃其余全被唤醒；只监视前一个，每次只唤醒一个。", "based_on": ["hi-c-sd-zookeeper-x02-election-herd", "hi-c-sd-zookeeper-n10-leader"], "kp": "zk.leader-election"}, "note": "chunk had 10 flaws (cap 7); mechanism with two real wrong choices (watch the leader, watch the parent) is a tapped mc"}
+{"kp": "sw.estimate-first", "verdict": "ok"}
+{"kp": "prox.geohash-boundary", "verdict": "ok"}
+{"kp": "prox.why-btree-fails", "verdict": "ok"}
+{"kp": "cal.recurring-rule-plus-exceptions", "verdict": "fix", "card": {"fmt": "flaw", "q": "每周一、三的站会开到年底，每次实例各存一行。", "a": "行数多，“以后都改”要逐行改、易漏；存一条主事件加 RRULE，窗口内现场展开。", "why": "改或取消某次，另存例外记录。", "based_on": ["hi-sdx-cal-recurring-rule"], "kp": "cal.recurring-rule-plus-exceptions"}, "note": "old answer said 'no end date cannot be stored', but the statement has an end date (year end); answer now names the flaw that applies"}
+{"kp": "cal.free-busy-interval-index", "verdict": "ok"}
+{"kp": "tsdb.data-model", "verdict": "ok"}
+{"kp": "tsdb.sizing", "verdict": "ok"}
+{"kp": "tsdb.compression", "verdict": "ok"}

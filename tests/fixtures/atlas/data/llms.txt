@@ -1,0 +1,28 @@
+# Trellis Atlas
+
+> Trellis is a skeleton-constrained knowledge base: one mind map per subject, and every study card hangs off a node of that map. Reach is the share of a node's cards that have been studied at least once (a card counts once it, or the test question built on it, has been reviewed); Hold measures whether what was studied is retained. This site publishes the maps, the cards and a dated Snapshot of Reach and Hold per node, with the cards studied so far.
+
+## Data
+
+- [index.json](index.json): every domain, its Reach and Hold
+- [history.json](history.json): Reach and Hold per domain over the dated Snapshots
+- [daily.json](daily.json): cards reviewed per day, the last 26 weeks
+- [site.json](site.json): title, display settings, thresholds and the definitions of reach, hold, weak, ready, sealed
+
+## Domains
+
+- [甲 Alpha](d/alpha.md): outline with studied/cards per node; [cards](d/alpha/cards.jsonl) (14); [tree](d/alpha.json)
+- [乙 Beta](d/beta.md): outline with studied/cards per node; [cards](d/beta/cards.jsonl) (2); [tree](d/beta.json)
+- [丙 Gamma](d/gamma.md): outline with studied/cards per node; [cards](d/gamma/cards.jsonl) (31); [tree](d/gamma.json)
+
+## Schemas
+
+- [index](schema/index.schema.json)
+- [domain](schema/domain.schema.json)
+- [card](schema/card.schema.json)
+- [card-where](schema/card-where.schema.json)
+- [card-find](schema/card-find.schema.json)
+- [snapshot](schema/snapshot.schema.json)
+- [history](schema/history.schema.json)
+- [daily](schema/daily.schema.json)
+- [site](schema/site.schema.json)

@@ -1,0 +1,20 @@
+{"kp": "paycor.sm-out-of-order", "more": "先收到 captured（当前仍是 created）时，允许直接跳过去，并补记中间 authorized 的历史和分录。"}
+{"kp": "cap.replication-topologies", "more": "单主的代价：leader 是写入瓶颈和单点，挂了要故障转移；MySQL、PostgreSQL 主从就是这种。"}
+{"kp": "cdc.dual-write", "more": "CDC 给下游的事件是至少一次投递，消费者要按事件 ID 去重。"}
+{"kp": "shard.cross-shard-txn", "more": "Saga 的每步和补偿都可能重试，要带转账 ID 保证幂等，并持久化进度，协调者崩溃后才能继续。"}
+{"kp": "ddb.gsi-lsi", "more": "GSI 有独立读写容量、每表最多 20 个；LSI 与主表共用吞吐、每表 5 个。"}
+{"kp": "lt.result-delivery", "more": "用幂等键防用户连点生成多份任务；状态机写清 pending、processing、completed、failed。"}
+{"kp": "agent.project-walkthrough", "more": "不报技术栈，是因为面试官要核实：项目真不真、你有没有做决策、对系统边界有没有认知。"}
+{"kp": "dm.document-db", "more": "代价：把帖子嵌进用户文档，改一条帖子就得改写整个用户文档，文档还会越长越大。"}
+{"kp": "cc.stream-offset-watermark", "more": "迟到点击另用事件时间和水位线：水位线之后才关窗，更晚的点击进单独的修正流。"}
+{"kp": "cc.leave-out-until-trigger", "more": "如钱包 webhook 峰值约 50 笔/秒，单主库简单写每秒数千次，余量几十倍，所以不加 Kafka。"}
+{"kp": "blob.small-objects-cost", "more": "钱花在请求上：S3 标准层 PUT 约每千次 0.005 美元，写 10 亿个约 5000 美元，4 TB 存储月费才约 92 美元。"}
+{"kp": "zk.leader-election", "more": "中间节点先崩溃（如序号 3）时，监视它的 4 号改为监视 2 号，领导者不变。"}
+{"kp": "sw.estimate-first", "more": "写比读难扩展：读有副本和缓存，写没有通用工具，单机磁盘 I/O、CPU、网络都有硬上限。"}
+{"kp": "prox.geohash-boundary", "more": "格子大小要与搜索半径匹配：远小于半径要查很多格，远大于半径则候选多、过滤重。"}
+{"kp": "prox.why-btree-fails", "more": "纬度、经度各建一个索引再求交集也不行：要合并两个很大的结果集，得到的矩形还远大于实际的圆。"}
+{"kp": "cal.recurring-rule-plus-exceptions", "more": "RRULE 用 FREQ、INTERVAL、BYDAY 描述，再以 UNTIL 或 COUNT 二选一结束；展开只算用户正在看的窗口。"}
+{"kp": "cal.free-busy-interval-index", "more": "标成“空闲”（透明）的事件不算忙；私密事件照样算忙，只是不暴露内容。"}
+{"kp": "tsdb.data-model", "more": "序列数是指标名加标签的唯一组合数：50 万台服务器各报 cpu_usage 即 50 万条，再加 core 标签就是几百万条。"}
+{"kp": "tsdb.sizing", "more": "再乘压缩（约 1–2 字节/点），一天只剩几个 GB，所以压缩和降采样要并用。"}
+{"kp": "tsdb.compression", "more": "压缩比随指标形状变，不能借别人的平均值：不变的指标约 0.25 字节/点，持续抖动的约 7.2 字节/点。"}

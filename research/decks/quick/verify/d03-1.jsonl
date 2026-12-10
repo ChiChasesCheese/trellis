@@ -1,0 +1,20 @@
+{"kp": "contention.conditional-write", "verdict": "ok"}
+{"kp": "num.capacity-walkthrough", "verdict": "fix", "card": {"kp": "num.capacity-walkthrough", "fmt": "cloze", "text": "算出 QPS 与存储后，逐项和{{c1::单机上限}}比，超限的那项才值得加分片或队列。", "why": "分片靠存储超限，不靠写吞吐；86,400 秒约取 1e5。", "based_on": ["hi-c-sd-numbers-to-know-x01-chat-estimate"]}, "note": "Old text claimed the conclusion is usually no sharding, which the cited example contradicts (330 TB forces sharding); reworded so it holds for both."}
+{"kp": "contention.occ-version", "verdict": "ok"}
+{"kp": "kafka.key-ordering", "verdict": "fix", "card": {"kp": "kafka.key-ordering", "fmt": "mc", "q": "同一订单的多个事件要按序处理，Kafka 里怎么做？", "opts": ["订单 id 作键，哈希进同一分区", "多分区轮询发送，消费端按时间戳排", "事件类型作键，同类进同一分区"], "why": "Kafka 只保证单分区内有序；同键同分区得局部顺序，选键还要防倾斜。", "based_on": ["hi-c-sd-kafka-n03-messages-partitioning", "hi-pt-merchant-product-listings-5-bulk-pipeline"]}, "note": "Wrong option 'single partition' does give order for one order's events, so it is arguably right; replaced with a real wrong-key mistake."}
+{"kp": "gfmock.hot-total-row", "verdict": "ok"}
+{"kp": "blob.presigned-upload", "verdict": "fix", "card": {"kp": "blob.presigned-upload", "fmt": "qa", "q": "大视频要让客户端直传对象存储、不经我们服务器，服务器签发给它什么？", "a": "校验用户和配额后生成的限时、限路径上传 URL", "why": "GCS 签名 URL、Azure SAS 同理。", "based_on": ["hi-c-sd-large-blobs-n03-direct-upload"]}, "note": "Old card tested a side detail (size limits); now tests the core: server validates then issues a time- and path-limited upload URL."}
+{"kp": "contention.reservation-lock", "verdict": "ok"}
+{"kp": "blob.multipart-resume", "verdict": "ok"}
+{"kp": "kafka.retry-topic-dlq", "verdict": "ok"}
+{"kp": "blob.state-sync", "verdict": "ok"}
+{"kp": "rdbms.skip-locked", "verdict": "ok"}
+{"kp": "contention.single-writer-ordering", "verdict": "ok"}
+{"kp": "idem.methods", "verdict": "ok"}
+{"kp": "rt.consistent-hash", "verdict": "fix", "card": {"kp": "rt.consistent-hash", "fmt": "qa", "q": "hash 取模路由加一台服务器，几乎所有连接重连。哈希环加虚拟节点后搬多少？", "a": "只搬约 1/N 的连接（N 为服务器数）", "why": "取模扩容约 91% 用户换服务器；环要协调服务和扩缩容编排。", "based_on": ["hi-c-sd-google-docs-n11-dd-websocket-scale", "hi-c-sd-realtime-updates-n13-consistent-hash"]}, "note": "Blank '1/N' had N undefined; N is now defined in the answer."}
+{"kp": "num.scaling-triggers", "verdict": "ok"}
+{"kp": "kafka.hot-partition", "verdict": "ok"}
+{"kp": "idem.dedup-retention", "verdict": "ok"}
+{"kp": "rdbms.replica-lag", "verdict": "fix", "card": {"kp": "rdbms.replica-lag", "fmt": "qa", "q": "刚写完的内容读落后的副本看不到；写后那一小段时间，这个用户的读该去哪？", "a": "回主库", "why": "也可等副本追上日志位点，或粘住主；用字节和秒监控延迟。", "based_on": ["hi-c-sd-postgres-n16-read-replicas", "hi-c-sd-cap-theorem-x05-ryow"]}, "note": "Old question 'what is the usual fix' had three valid answers (route to primary, wait for log position, stick to primary); now asks for one."}
+{"kp": "redis.cache-ttl-eviction", "verdict": "fix", "card": {"kp": "redis.cache-ttl-eviction", "fmt": "mc", "q": "Redis 做商品详情缓存，内存快满，读多写少。怎么配才让冷数据自动让位？", "opts": ["allkeys-lru，丢最久未用的键", "noeviction，满了拒写", "只设 TTL，不配淘汰策略"], "why": "TTL 管陈旧度，不管内存压力；队列、会话才要 noeviction。", "based_on": ["hi-c-sd-redis-n07-cache", "bagu-expire-eviction-3-evict-policy"]}, "note": "Two-option mc was cued by 'not allowed to silently lose data' (trivial); now a cache scenario with two distinct wrong mistakes (noeviction, TTL-only) that also tests the TTL vs eviction split."}
+{"kp": "api.authn-authz", "verdict": "ok"}

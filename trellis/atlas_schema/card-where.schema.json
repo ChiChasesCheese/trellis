@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "card-where.schema.json",
+ "title": "trellis.card-where/1",
+ "description": "d/<domain>/cards/where.json: which top-level branch file holds each card",
+ "type": "object",
+ "required": [
+  "schema",
+  "cards"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "trellis.card-where/1"
+  },
+  "cards": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string"
+   }
+  }
+ }
+}

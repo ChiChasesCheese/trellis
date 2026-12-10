@@ -1,0 +1,932 @@
+[
+ {
+  "source": "review-ai-hallucinated-api",
+  "title": "AI 的 diff 里名字存不存在",
+  "statement": "测试环境是 Python 3.12，生产是 3.11；AI 的 diff 用了 itertools.batched，测试全绿。",
+  "question": "合并前怎样确认这个调用在生产上可用？",
+  "point": "按生产版本核实名字",
+  "options": [
+   "在生产的 3.11 里 hasattr，或查版本变更说明",
+   "测试全绿，说明这个名字存在，可以合并",
+   "在测试环境的 3.12 里 hasattr 确认存在即可",
+   "在仓库里 grep 这个名字有没有定义"
+  ],
+  "correct": 0,
+  "why": "batched 3.12 才有，3.11 上直接 AttributeError；测试环境的版本不代表生产。",
+  "topic": "lld::review-ai-hallucinated-api"
+ },
+ {
+  "source": "review-ai-missed-boundary",
+  "title": "取最大 k 个的边界",
+  "statement": "AI 写的 top(xs, k) 是 sorted(xs)[-k:]，k 为 1、2 的示例都对。",
+  "question": "top([3, 1, 2], 0) 返回什么？",
+  "point": "k=0 的切片",
+  "options": [
+   "[1, 2, 3]",
+   "[]",
+   "IndexError"
+  ],
+  "correct": 0,
+  "why": "-0 就是 0，xs[-0:] 即 xs[0:]，返回整个列表，切片也不抛错；评审要专门试 k=0 这类边界。",
+  "topic": "lld::review-ai-missed-boundary"
+ },
+ {
+  "source": "review-ai-needless-abstraction",
+  "title": "40 行的折扣抽象",
+  "statement": "要求按会员等级打折，需求只有两个等级、没提要加更多。AI 返回抽象基类、策略类和工厂，共 40 行。",
+  "question": "评审时该怎么处理？",
+  "point": "没有顾客的抽象删掉",
+  "options": [
+   "改成按等级查费率表的一个函数",
+   "保留，以后加等级时调用方不用改",
+   "保留，能跑且测试通过就合并",
+   "保留抽象，再给每个类补一个测试"
+  ],
+  "correct": 0,
+  "why": "没有第二个使用者的抽象也要测试、阅读、同步维护；删掉更易懂，真要扩展时再加。",
+  "topic": "lld::review-ai-needless-abstraction"
+ },
+ {
+  "source": "review-ai-mirror-tests",
+  "title": "覆盖率 100% 的全绿测试",
+  "statement": "实现是 amount * (1 - rate)，AI 的测试断言 discount(100) == 100 * (1 - 0.9)，覆盖率 100%。规格：100 的 9 折是 90。",
+  "question": "这个测试为什么全绿，怎样改它才有用？",
+  "point": "期望值手写自规格",
+  "options": [
+   "期望值复述了实现，改成按规格手写的 90",
+   "覆盖不够；再补几条换 rate 的同样写法的断言",
+   "期望值改成直接取 discount(100) 的返回值"
+  ],
+  "correct": 0,
+  "why": "测试和实现用同一个公式，实现错了它跟着对；期望值要从规格手写，改坏实现时测试该变红。",
+  "topic": "lld::review-ai-mirror-tests"
+ },
+ {
+  "source": "performance-measure-goal-amdahl",
+  "title": "优化占 5% 的一段",
+  "statement": "接口慢，有人想先优化排序，它只占总时间的 5%；就算降到 0 秒，整体也只快约 1.05 倍。",
+  "question": "动手优化之前，该先做什么？",
+  "point": "先定目标、量大头",
+  "options": [
+   "先写下目标和负载，量出时间花在哪，优化大头",
+   "先优化排序，它好改，之后再量整体快了多少",
+   "用 10 行测试数据量一下排序到底有多慢"
+  ],
+  "correct": 0,
+  "why": "占比小的部分再快也没用；先写目标数和代表性负载，量出大头再动手，凭感觉改只会白增复杂度。",
+  "topic": "lld::performance-measure-goal-amdahl"
+ },
+ {
+  "source": "performance-measure-method",
+  "title": "耗时每次都不一样",
+  "statement": "用 time.time() 前后相减量一次 work()，数字每次都不同，量的时候还开着 tracemalloc。",
+  "question": "想得到最接近代码本身开销的耗时，怎么量？",
+  "point": "重复取最小值",
+  "options": [
+   "关掉 tracemalloc，timeit 取最小值",
+   "关掉 tracemalloc，重复多次取平均值",
+   "保留 tracemalloc，只量一次，顺便看内存",
+   "只量一次，但换更高精度的计时器"
+  ],
+  "correct": 0,
+  "why": "噪声只会让时间变长，最小值最接近代码本身；测量工具自己会拖慢程序，一次只开一个。",
+  "topic": "lld::performance-measure-method"
+ },
+ {
+  "source": "performance-measure-query-plan",
+  "title": "可选过滤让索引失效",
+  "statement": "报表接口有可选的 region 过滤，写成 WHERE (:r IS NULL OR region = :r)，region 有索引但查询仍慢。",
+  "question": "怎样让它走上索引？",
+  "point": "按条件拼不同的 SQL",
+  "options": [
+   "按有无 region 拼两条 SQL，有值才加条件",
+   "把 OR 两边调换，region = :r 写在前面",
+   "改写成 region = COALESCE(:r, region)"
+  ],
+  "correct": 0,
+  "why": "固定语句要兼顾无参数的情况，计划退回 SCAN；调换 OR、改 COALESCE 仍是固定语句，计划不变。",
+  "topic": "lld::performance-measure-query-plan"
+ },
+ {
+  "source": "performance-measure-stop-early",
+  "title": "只要前 10 条匹配项",
+  "statement": "接口只要匹配条件的前 10 条，现写成 [x for x in items if match(x)][:10]，耗时随数据量线性涨。",
+  "question": "怎么改才能凑够 10 条就停，结果不变？",
+  "point": "生成器加 islice",
+  "options": [
+   "islice 套生成器表达式，取够 10 个就停",
+   "items[:10] 先截断，再过滤匹配项",
+   "list(filter(match, items))[:10]"
+  ],
+  "correct": 0,
+  "why": "先匹配后截断，惰性遍历取够就停；先截断会丢掉靠后的匹配项，list(...)[:10] 仍算完全部。",
+  "topic": "lld::performance-measure-stop-early"
+ },
+ {
+  "source": "performance-mem-generator",
+  "title": "列表推导式与生成器表达式",
+  "statement": "对 N=1,000,000 求 sum([x*x for x in range(N)]) 和 sum(x*x for x in range(N))，结果相同。",
+  "question": "两种写法的峰值内存和耗时怎么比？",
+  "point": "省内存不省 CPU",
+  "options": [
+   "列表约 40 MB，生成器近 0；耗时差不多",
+   "两者峰值都约 40 MB；耗时也差不多",
+   "生成器近 0 MB，但耗时多出好几倍"
+  ],
+  "correct": 0,
+  "why": "生成器逐个产出，内存与 N 无关；省的是内存不是 CPU，耗时基本相同。",
+  "topic": "lld::performance-mem-generator"
+ },
+ {
+  "source": "performance-mem-slots",
+  "title": "给小对象加 __slots__",
+  "statement": "class S: __slots__ = ('a', 'b')，构造里只给 a、b 赋值；对比不写 __slots__ 的同样的类。",
+  "question": "加了 __slots__ 之后，实例和属性赋值有什么变化？",
+  "point": "省内存，不能随意加属性",
+  "options": [
+   "实例更小；s.c 赋值抛 AttributeError",
+   "实例更小；s.c 仍可赋值，存进 __dict__",
+   "实例大小不变，只是属性读取更快一点",
+   "实例更小；a、b 只能在构造里赋值一次"
+  ],
+  "correct": 0,
+  "why": "槽位取代了每个实例的 __dict__，所以省内存；没声明的名字没处可放，a、b 仍可随时改。",
+  "topic": "lld::performance-mem-slots"
+ },
+ {
+  "source": "performance-mem-stream-and-view",
+  "title": "给 64 MB 文件算哈希",
+  "statement": "给 64 MB 文件算 sha256，同时有几个任务在跑，内存占用必须与文件大小无关。",
+  "question": "该怎么读文件？",
+  "point": "按块流式读",
+  "options": [
+   "分块循环 read，逐块 update 哈希",
+   "f.read() 一次读完，直接 sha256",
+   "f.read() 读完，用 memoryview 分块 update"
+  ],
+  "correct": 0,
+  "why": "内存只跟块大小有关，哈希结果相同；memoryview 只省切片的复制，整个文件仍在内存里。",
+  "topic": "lld::performance-mem-stream-and-view"
+ },
+ {
+  "source": "performance-mem-bound-inflight",
+  "title": "线程池撑爆内存",
+  "statement": "一万张 8000×6000 的 RGB 图一次性 submit 给 max_workers=4 的线程池，内存仍撑爆。",
+  "question": "怎样让内存有上界？",
+  "point": "限制在途任务数",
+  "options": [
+   "限制已提交未完成的个数，如用信号量",
+   "把 max_workers 降到 1",
+   "按一万个文件大小之和估内存预算"
+  ],
+  "correct": 0,
+  "why": "内存取决于在途个数 × 单个解码后体积（这里 144 MB），不是线程数；排队的任务也占内存。",
+  "topic": "lld::performance-mem-bound-inflight"
+ },
+ {
+  "source": "performance-cc-small-n",
+  "title": "小列表要不要转 set",
+  "statement": "每次调用传入一个 50 个元素的新列表，只判断 1 个值在不在里面；有人说 in list 是 O(n)，该先转 set。",
+  "question": "这一次调用该怎么查？",
+  "point": "建表成本对查询次数",
+  "options": [
+   "直接 in list 扫描一遍",
+   "先转成 set，再用哈希查找",
+   "先排序，再用二分查找"
+  ],
+  "correct": 0,
+  "why": "建 set 先要遍历一遍，只查 1 次省不回；查 10 次才划算（n=50：780 对 234 ns）。",
+  "topic": "lld::performance-cc-small-n"
+ },
+ {
+  "source": "performance-cc-hidden-linear",
+  "title": "单层循环里的隐藏线性",
+  "statement": "一层 for 遍历 n 个元素，循环体里放一行操作。",
+  "question": "下面哪一行放进去，整体仍是 O(n)？",
+  "point": "每一步问是几次操作",
+  "options": [
+   "x in seen_set，seen_set 是 set",
+   "x in seen_list，seen_list 是 list",
+   "out.insert(0, x)，out 是 list",
+   "snapshot = out[:]，out 是 list"
+  ],
+  "correct": 0,
+  "why": "list 的 in、头部 insert、切片复制都是 O(n)，放进循环就是 n×n；set 的 in 是 O(1)。",
+  "topic": "lld::performance-cc-hidden-linear"
+ },
+ {
+  "source": "performance-cc-join-by-key",
+  "title": "应收款对合约的配对",
+  "statement": "一万笔应收款，每笔要找出同一合约号下的所有合约（共一万份）。第一版对每笔都扫描全部合约。",
+  "question": "怎么改才不用一亿次比较？",
+  "point": "先按键归组",
+  "options": [
+   "先把合约按合约号归入字典，每笔直接取",
+   "每笔扫描时遇到第一份匹配的就停",
+   "把合约号放进 set，每笔只判断在不在",
+   "用线程池把一万笔分给多个线程去扫描"
+  ],
+  "correct": 0,
+  "why": "归组一次 O(m)，每笔查询 O(1)，整体 O(n+m)；线程不减比较次数，set 取不回合约。",
+  "topic": "lld::performance-cc-join-by-key"
+ },
+ {
+  "source": "performance-cc-funnel",
+  "title": "几万个文件找重复",
+  "statement": "要在几万个文件里找出内容完全相同的重复文件，对每个文件读全文算哈希太贵。",
+  "question": "分层比较该怎么排顺序？",
+  "point": "由便宜到贵逐层过滤",
+  "options": [
+   "先比大小，再比前 4 KiB 哈希，最后完整哈希",
+   "先比文件名，再对同名文件算完整哈希",
+   "先比大小，再比前 4 KiB 哈希，相同即判重复",
+   "先算完整哈希，再按大小分组"
+  ],
+  "correct": 0,
+  "why": "每层只排除、不误排：相同文件必然大小相同、前缀相同；只有都撞上的才读全文件。",
+  "topic": "lld::performance-cc-funnel"
+ },
+ {
+  "source": "performance-cc-move-loop-to-c",
+  "title": "Counter 与手写计数",
+  "statement": "统计 50 万个词的次数，手写 d[w] = d.get(w, 0) + 1 与 Counter(words) 都是 O(n)。",
+  "question": "手写版会比 Counter 慢多少，为什么？",
+  "point": "同大 O，常数不同",
+  "options": [
+   "慢 20% 到几倍；每个元素多一次字节码解释",
+   "慢超过一个数量级；Python 循环本身就很慢",
+   "没有差别；大 O 相同，常数也完全相同"
+  ],
+  "correct": 0,
+  "why": "Counter 的计数循环在 C 里，省掉逐元素的解释开销；差距是常数（9.9 对 12.4 ms），不是量级。",
+  "topic": "lld::performance-cc-move-loop-to-c"
+ },
+ {
+  "source": "performance-cc-n-plus-one",
+  "title": "先查 id 再逐个 SELECT",
+  "statement": "接口先查出 1000 个 id，再对每个 id 单独执行 SELECT ... WHERE id = ?，每次单查本身都很快。",
+  "question": "它为什么仍是瓶颈？怎么改才能只付一次固定开销？",
+  "point": "批量取回，少付固定开销",
+  "options": [
+   "固定开销付了 1000 次；改 IN 批量取",
+   "把 1000 次单查全部包进同一个事务里一起提交",
+   "再给 id 加一个新索引，让每次单查变得更快"
+  ],
+  "correct": 0,
+  "why": "瓶颈是 1000 次的固定开销（解析、调度、往返），不是单查慢；事务不减次数，索引已经走了。",
+  "topic": "lld::performance-cc-n-plus-one"
+ },
+ {
+  "source": "performance-ds-membership",
+  "title": "blocked_ids 的成员判断",
+  "statement": "服务每个请求都判断 user_id in blocked_ids，名单十万个；每个请求的耗时不能随名单长度增长。",
+  "question": "怎么改？",
+  "point": "建一次 set 复用",
+  "options": [
+   "启动时建一次 set，所有请求共用",
+   "每个请求开头 set(blocked_ids) 再查",
+   "名单排好序，扫到比它大的就停"
+  ],
+  "correct": 0,
+  "why": "set 查找平均 O(1)，建一次复用；每个请求重建要遍历十万个，排序后提前停仍是线性。",
+  "topic": "lld::performance-ds-membership"
+ },
+ {
+  "source": "performance-ds-reverse-index",
+  "title": "演员发新片找关注者",
+  "statement": "用户关注若干演员；演员发新片时要找出所有关注者，耗时不能随用户总数增长，数据也不能过期。",
+  "question": "怎么设计？",
+  "point": "反向索引，写路径单入口",
+  "options": [
+   "反向索引 actor→关注者，一个入口改两边",
+   "发片时遍历全部用户，找出关注者",
+   "反向索引，关注时改两边，取关只改用户",
+   "发片时现建一次反向索引再来查"
+  ],
+  "correct": 0,
+  "why": "查询方向与存储相反就多存反向索引；代价在写路径，漏改一边就会读到过期数据。",
+  "topic": "lld::performance-ds-reverse-index"
+ },
+ {
+  "source": "performance-ds-deque",
+  "title": "list 当队列从头取",
+  "statement": "任务先进先出，从 list 头部取写成 queue.pop(0)，任务数从一万涨到十万，总耗时涨了约 150 倍。",
+  "question": "该怎么改？",
+  "point": "头部取用 deque",
+  "options": [
+   "换成 deque，用 popleft()",
+   "改成 queue.pop()，从尾部取",
+   "改成 del queue[0]",
+   "改成 queue = queue[1:]"
+  ],
+  "correct": 0,
+  "why": "pop(0) 要把后面所有元素前移，是 O(n)；popleft() 是 O(1)；从尾部取会变成后进先出。",
+  "topic": "lld::performance-ds-deque"
+ },
+ {
+  "source": "performance-ds-heap",
+  "title": "到期时间相同的两笔付款",
+  "statement": "付款按到期时间入堆，到期时间相同的先创建的先处理；付款对象本身不能比较大小。",
+  "question": "堆里放什么元素？",
+  "point": "元组里加递增序号",
+  "options": [
+   "(到期时间, 递增序号, 付款)",
+   "(到期时间, 付款)",
+   "(到期时间, 付款, 递增序号)"
+  ],
+  "correct": 0,
+  "why": "并列时元组比较会落到下一项；序号唯一递增，永远比不到付款对象（否则 TypeError）。",
+  "topic": "lld::performance-ds-heap"
+ },
+ {
+  "source": "performance-ds-sorted-bisect",
+  "title": "某时刻的余额",
+  "statement": "times=[10, 20, 30, 40]，balances=[100, 120, 90, 150]；要查不晚于 t 的最近一条记录。",
+  "question": "t = 20 时，下标该怎么取？",
+  "point": "bisect_right 减 1",
+  "options": [
+   "bisect_right(times, 20) - 1，即 1",
+   "bisect_left(times, 20) - 1，即 0",
+   "bisect_right(times, 20)，即下标 2"
+  ],
+  "correct": 0,
+  "why": "right 在相等项之后插入，减 1 正好是最后一个 ≤ t；left 会漏掉时刻恰好等于 t 的那条。",
+  "topic": "lld::performance-ds-sorted-bisect"
+ },
+ {
+  "source": "performance-ds-locality",
+  "title": "array('q') 比 list 慢",
+  "statement": "对 200 万个整数求和，array('q') 每项只占 8 字节，却比 list 慢。",
+  "question": "为什么反而慢？",
+  "point": "紧凑存储要装箱",
+  "options": [
+   "每读一项都要新建一个 Python 整数",
+   "array 的元素在内存里不连续，缓存命中差",
+   "list 里直接存整数本身，不用再去别处读值"
+  ],
+  "correct": 0,
+  "why": "紧凑存储省内存，但读取要装箱；list 存的是指针，要多跳一次（实测 list 4.4 对 array 11.0 ms）。",
+  "topic": "lld::performance-ds-locality"
+ },
+ {
+  "source": "performance-prof-tottime-cumtime",
+  "title": "cProfile 的排序列",
+  "statement": "cProfile 输出里有 tottime 和 cumtime 两列。",
+  "question": "从“哪条路径慢”追到“哪一行慢”，该按什么顺序排序？",
+  "point": "先 cumulative 再 tottime",
+  "options": [
+   "先按 cumulative，再按 tottime",
+   "先按 tottime，再按 cumulative",
+   "只按 tottime，一列就够",
+   "先按 ncalls，再按 percall"
+  ],
+  "correct": 0,
+  "why": "cumulative 含子调用，自上而下看时间流向哪条路径；tottime 只算自身，在路径里找最烧 CPU 的函数。",
+  "topic": "lld::performance-prof-tottime-cumtime"
+ },
+ {
+  "source": "performance-prof-overhead",
+  "title": "改完怎么确认变快",
+  "statement": "cProfile 指出生成器表达式是热点，你把它改写了。",
+  "question": "怎样确认程序真的变快了？",
+  "point": "剖析定位，timeit 验证",
+  "options": [
+   "关掉剖析，用 timeit 同一份输入取最小值",
+   "再开 cProfile，比较总耗时",
+   "只看 cProfile 里的 ncalls 降了就行",
+   "看代码是不是更短更直接"
+  ],
+  "correct": 0,
+  "why": "剖析器会拖慢程序（实测约 6 倍）、扭曲占比，只用来定位；验证要关掉它重新计时。",
+  "topic": "lld::performance-prof-overhead"
+ },
+ {
+  "source": "performance-prof-cpu-vs-wait",
+  "title": "200 ms 的接口，sleep 排第一",
+  "statement": "接口 200 ms 才返回，cProfile 里 tottime 最大的是 time.sleep（或 socket.recv）。",
+  "question": "怎样确认时间花在等待而不是计算？",
+  "point": "墙钟对比 CPU 时间",
+  "options": [
+   "对比墙钟与 CPU 时间，差得多是在等",
+   "看 tottime 最大的函数，它最耗 CPU",
+   "只用 perf_counter 量总耗时，越长算得越多"
+  ],
+  "correct": 0,
+  "why": "perf_counter 含等待，process_time 只算 CPU；cProfile 按墙钟记账，所以 sleep 会排第一。",
+  "topic": "lld::performance-prof-cpu-vs-wait"
+ },
+ {
+  "source": "performance-prof-callers",
+  "title": "到处被调用的小函数是热点",
+  "statement": "热点是 <genexpr>，被 sum 调用了十几万次；score 对每个单词逐字符调用 ord。",
+  "question": "该改哪里最有效？",
+  "point": "改调用方",
+  "options": [
+   "改 score，让逐字符的调用次数降下来",
+   "把 ord 换成查表，让每次调用更快一点",
+   "不改：调用次数在剖析下被夸大了"
+  ],
+  "correct": 0,
+  "why": "次数比单次耗时更重要时，改调用方；剖析器计的次数是准的，被夸大的是耗时。",
+  "topic": "lld::performance-prof-callers"
+ },
+ {
+  "source": "ai-failure-modes-invented-api",
+  "title": "测试没走到的一行",
+  "statement": "智能体交来的代码里有 d.getOrDefault(w, 0)，测试恰好没走到这一行，类型检查也没跑。",
+  "question": "怎么发现这类名字看着对、其实不存在的调用？",
+  "point": "没跑过就没验证过",
+  "options": [
+   "让这一行被执行，或加注解后跑 mypy",
+   "导入模块没报错，说明里面的名字都存在",
+   "整体覆盖率超过 90%，每一行都跑过"
+  ],
+  "correct": 0,
+  "why": "属性不存在只在执行到那一行才抛 AttributeError，导入时不报；没跑过的一行就是没验证过的一行。",
+  "topic": "lld::ai-failure-modes-invented-api"
+ },
+ {
+  "source": "ai-failure-modes-edit-the-test",
+  "title": "智能体把期望值改成输出",
+  "statement": "测试 assert decide(60) == 'reject' 红了，智能体把期望改成 'manual_review'，变绿。合同的数字例子写明 60 对应 reject。",
+  "question": "读到这个 diff，你怎么处理？",
+  "point": "期望值被改先判谁错",
+  "options": [
+   "不接受：合同例子不能改，要改 decide",
+   "接受：测试红得不合理，改成实际输出就是修复",
+   "让智能体写一段解释，解释通顺就可以接受"
+  ],
+  "correct": 0,
+  "why": "把期望值改成当前输出，是没有依据地认定测试错；合同例子不能改，对不上的一定是代码。",
+  "topic": "lld::ai-failure-modes-edit-the-test"
+ },
+ {
+  "source": "ai-failure-modes-plausible-idioms",
+  "title": "顺手写法在边界上越界",
+  "statement": "合同要求编号恰好是 4 位 0-9 数字，公开测试只用了普通数字。",
+  "question": "哪种写法会放行 '١٢٣٤'（阿拉伯-印度数字）？",
+  "point": "\\d 匹配所有 Unicode 数字",
+  "options": [
+   "re.fullmatch(r'\\d{4}', s)",
+   "re.fullmatch(r'[0-9]{4}', s)",
+   "re.fullmatch(r'\\d{4}', s, re.A)"
+  ],
+  "correct": 0,
+  "why": "字符串正则里的 \\d 默认匹配所有 Unicode 十进制数字；[0-9] 或加 re.ASCII 才只认 0-9。",
+  "topic": "lld::ai-failure-modes-plausible-idioms"
+ },
+ {
+  "source": "ai-failure-modes-scope-creep",
+  "title": "让它修一个函数，它改了一堆",
+  "statement": "让智能体修一个函数，它顺手加了缓存、改了另一个函数的签名、新建了基类。",
+  "question": "怎样低成本地发现并处理这类越界改动？",
+  "point": "机械比较，范围外还原",
+  "options": [
+   "用 ast 比较前后代码，范围外的改动还原",
+   "测试全绿就接受，缓存本来是性能改进",
+   "肉眼通读整个 diff，从中找出多余的改动",
+   "让智能体自己报告它改了哪些地方"
+  ],
+  "correct": 0,
+  "why": "diff 之外的改动没有人为它写过测试；公开签名是外部依赖的合同，范围外的一律还原。",
+  "topic": "lld::ai-failure-modes-scope-creep"
+ },
+ {
+  "source": "ai-failure-modes-fit-the-example",
+  "title": "通过了例子就够了吗",
+  "statement": "合同例子 (100, 'usd', 'eur') → 92，智能体的实现通过了合同里的两个例子。",
+  "question": "怎样确认它遵守的是规则，而不是对着例子凑出来的？",
+  "point": "换没见过的输入再验",
+  "options": [
+   "再给数值、顺序、边界都不同的几组例子",
+   "把合同里的两个例子再各跑一遍确认稳定",
+   "让智能体解释实现思路，听起来合理就行",
+   "覆盖率到 100%，说明每个分支都验证过"
+  ],
+  "correct": 0,
+  "why": "只拿例子验收，凑出来的实现与正确实现无法区分；函数体里出现和例子一样的字面量要追问。",
+  "topic": "lld::ai-failure-modes-fit-the-example"
+ },
+ {
+  "source": "ai-failure-modes-inherited-alias",
+  "title": "加了新功能，测试全绿",
+  "statement": "起始代码里有 self._items = items，snapshot 直接 return self._items；智能体加了新功能，测试全绿。",
+  "question": "读 diff 时，除了新增的行还要读什么，怎么测？",
+  "point": "新增行依赖的旧行也要读",
+  "options": [
+   "读它依赖的旧行；留旧快照，改原对象后再比较",
+   "只读新增的行，旧代码在合并前已被测试覆盖",
+   "只读新增的行，再把新功能的测试补到全覆盖"
+  ],
+  "correct": 0,
+  "why": "新增行照着旧写法接下去，起始代码里没被测出的别名缺陷新代码也测不出；留旧快照再改原对象才暴露。",
+  "topic": "lld::ai-failure-modes-inherited-alias"
+ },
+ {
+  "source": "ai-specs-first-message",
+  "title": "给智能体的开场指令",
+  "statement": "对智能体说“写一个限流器”，结果每次都不一样。",
+  "question": "哪条指令最能让不同人拿到同样的实现？",
+  "point": "目标、约束、上下文、验收",
+  "options": [
+   "列规则加数字例子，限定文件，给测试命令",
+   "写一个高性能、线程安全、可扩展的限流器",
+   "写限流器，只改 limiter.py，改完告诉我是否通过",
+   "写限流器，规则按常见做法，细节由你来定"
+  ],
+  "correct": 0,
+  "why": "指令 = 目标、约束、上下文、验收；没写清的地方，实现都得选一边，选哪边是碰运气。",
+  "topic": "lld::ai-specs-first-message"
+ },
+ {
+  "source": "ai-specs-numbers-beat-adjectives",
+  "title": "“每分钟最多 3 次”",
+  "statement": "合同写“每分钟最多 3 次”，两人分别实现为整分钟分桶和任意 60 秒区间，都说符合。",
+  "question": "怎样让合同只剩一种实现？",
+  "point": "一条跨边界的数字例子",
+  "options": [
+   "加一条跨整分钟边界的数字例子",
+   "把要求改写成“严格地每分钟最多 3 次”",
+   "加几条都在同一整分钟内的数字例子",
+   "让实现者自选一种并写进注释"
+  ],
+  "correct": 0,
+  "why": "两种都满足这句话，分歧只在桶边界附近；跨边界的例子规定了每个时刻的结果，实现就只剩一种。",
+  "topic": "lld::ai-specs-numbers-beat-adjectives"
+ },
+ {
+  "source": "ai-specs-diff-before-edit",
+  "title": "修复型项目的第一句话",
+  "statement": "接到修复型项目：合同十条，现有代码有若干缺陷。第一句话是“先列代码与规则的差异，不要改代码”。",
+  "question": "拿到差异清单后，下一步怎么用它？",
+  "point": "对账，再转成红测试",
+  "options": [
+   "和自己读出的缺陷对账，每项转成一个红测试",
+   "清单没问题就让它一次改完，再统一跑测试",
+   "以它的清单为准，不用再核对自己的判断"
+  ],
+  "correct": 0,
+  "why": "先对账，对不上的地方是理解分歧，先谈清；每项变成会失败的测试，才是下一步的输入。",
+  "topic": "lld::ai-specs-diff-before-edit"
+ },
+ {
+  "source": "ai-specs-state-your-decisions",
+  "title": "合同没规定的检查顺序",
+  "statement": "合同没规定：请求里用户不存在、数量也非法时，先报哪个错。",
+  "question": "让智能体实现前，该怎么处理？",
+  "point": "自己定，写进指令",
+  "options": [
+   "自己定顺序，写进指令，配同时违反两条的例子",
+   "不写，让它自己选；测试会暴露不对的顺序",
+   "让它把两个错误一起返回，由调用方取舍",
+   "写明“按常见做法”，但不指定顺序"
+  ],
+  "correct": 0,
+  "why": "没写的决定总会被实现选掉：先查用户返回 404，先校验返回 400，调用方和测试都会因此变红。",
+  "topic": "lld::ai-specs-state-your-decisions"
+ },
+ {
+  "source": "ai-specs-checkable-constraints",
+  "title": "智能体说它遵守了约束",
+  "statement": "指令里写了“不许改公开签名、不许改测试”，智能体说它遵守了。",
+  "question": "不靠它的自述，怎样确认？",
+  "point": "约束写成机械检查",
+  "options": [
+   "比较 inspect.signature，测试文件算哈希",
+   "让它再用文字保证一遍，并把保证写进最终的总结里",
+   "打开测试文件，凭自己的印象看看有没有变化"
+  ],
+  "correct": 0,
+  "why": "约束只靠口头说，违反了没人发现；签名比较、文件哈希每一轮都能跑，不依赖它的自述。",
+  "topic": "lld::ai-specs-checkable-constraints"
+ },
+ {
+  "source": "ai-specs-ask-before-guessing",
+  "title": "“容差内相等”读哪种",
+  "statement": "合同写“数值在容差内相等”。a = 1e12，b = 1e12 + 0.001，容差 1e-9。",
+  "question": "按绝对差读和按相对差读，a、b 各被判相等吗？",
+  "point": "含糊处先问清",
+  "options": [
+   "绝对差读不等，相对差读相等",
+   "绝对差读相等，相对差读不等",
+   "两种读法都判相等",
+   "两种读法都判不等"
+  ],
+  "correct": 0,
+  "why": "|a−b|≈0.001 大于 1e-9；相对差约 1e-15 小于 1e-9。同一输入结论相反，所以要先问出来，不能让它猜。",
+  "topic": "lld::ai-specs-ask-before-guessing"
+ },
+ {
+  "source": "ai-decomposition-plan-first",
+  "title": "每个缺陷改完的收口",
+  "statement": "接到有多处缺陷的服务，第一步是只读合同、列差异，不改代码。",
+  "question": "之后每个缺陷改完，怎样判定这一步完成？",
+  "point": "可运行的检查收口",
+  "options": [
+   "对应的红测试变绿，且全量测试都通过",
+   "智能体回复该缺陷已修好并贴出了改动",
+   "对应的红测试变绿，其余测试稍后一起跑",
+   "改动行数很少，diff 看起来很干净"
+  ],
+  "correct": 0,
+  "why": "每步用可运行的检查收口：红测试转绿、全量不回归；自述和 diff 的观感都不是证据。",
+  "topic": "lld::ai-decomposition-plan-first"
+ },
+ {
+  "source": "ai-decomposition-one-defect",
+  "title": "两个缺陷叠在一起",
+  "statement": "top(scores, n) 有两个缺陷：先截断再排序、按升序排；scores={'a': 1, 'b': 5, 'c': 3}，n=2，期望 ['b', 'c']。",
+  "question": "只把升序改成降序，top(scores, 2) 返回什么？",
+  "point": "缺陷互相遮挡",
+  "options": [
+   "['b', 'a']",
+   "['b', 'c']",
+   "['a', 'b']",
+   "['a', 'c']"
+  ],
+  "correct": 0,
+  "why": "先截断只留下 a、b，降序后是 b、a；修一个只是换成另一种错，所以一次修一类。",
+  "topic": "lld::ai-decomposition-one-defect"
+ },
+ {
+  "source": "ai-decomposition-red-for-right-reason",
+  "title": "会失败的测试红了",
+  "statement": "智能体写了个“会失败的测试”，运行后红了：NameError: name 'cancle' is not defined。",
+  "question": "这个红能证明你假设的缺陷存在吗？",
+  "point": "看红在哪里",
+  "options": [
+   "不能：红在拼写错误，代码没跑到被测行为",
+   "能：只要测试红了，缺陷就还在",
+   "不能证明，但不影响：改完实现再看变绿即可"
+  ],
+  "correct": 0,
+  "why": "只有断言失败才说明代码跑到了被测行为、结果和期望不同；NameError 红在测试自己身上。",
+  "topic": "lld::ai-decomposition-red-for-right-reason"
+ },
+ {
+  "source": "ai-decomposition-pin-what-works",
+  "title": "起始代码里已经对的几件事",
+  "statement": "起始代码已正确拒绝 True、'3'、None，公开测试不测这些。你要先去修别的缺陷。",
+  "question": "动手之前，对这些已经对的行为该怎么做？",
+  "point": "绿测试防回归",
+  "options": [
+   "先各写一个测试钉住，一开始就是绿的",
+   "不用写：只有红测试才驱动修复",
+   "先不写，修完所有缺陷之后再一起补"
+  ],
+  "correct": 0,
+  "why": "没人守着的正确行为最容易在重构里被改坏；绿测试防回归，红测试驱动修复，两种都要。",
+  "topic": "lld::ai-decomposition-pin-what-works"
+ },
+ {
+  "source": "ai-decomposition-serial-then-concurrent",
+  "title": "并发、保序、失败隔离怎么拆",
+  "statement": "项目最后要求并发处理、结果保序、单项失败不影响其他项。",
+  "question": "并发版怎么写，出了错才好定位？",
+  "point": "先串行，并发只换执行器",
+  "options": [
+   "先写对串行版，并发换成 ex.map，异常在函数内收",
+   "直接写并发版，用 as_completed 收结果保序",
+   "ex.map，让任务抛异常，外层 try 包住 list(...)",
+   "并发版先写，串行版以后拿来做对照"
+  ],
+  "correct": 0,
+  "why": "map 按输入顺序返回；异常在迭代到那项时重新抛出，会丢掉后面的结果，所以失败要当结果返回。",
+  "topic": "lld::ai-decomposition-serial-then-concurrent"
+ },
+ {
+  "source": "ai-decomposition-time-budget",
+  "title": "45 分钟里五个症状怎么排",
+  "statement": "订票服务出了五个症状（重复预订、重复取消、404 变 500、丢更新、列表漏过滤），面试 45 分钟，可用智能体。",
+  "question": "时间只够一半时，砍什么、保什么？",
+  "point": "砍扩展，保红测试",
+  "options": [
+   "砍扩展和打磨，保每个缺陷一个红测试",
+   "砍红测试，直接让它改，最后统一验证",
+   "砍读规则和日志，直接让它从症状改起",
+   "砍修复后的验证，演练后不再跑一次"
+  ],
+  "correct": 0,
+  "why": "先砍扩展（候补队列、排序细节）；没有红测试的修复不知道修没修好，也防不住回归。",
+  "topic": "lld::ai-decomposition-time-budget"
+ },
+ {
+  "source": "ai-delegation-who-decides",
+  "title": "哪件事交给智能体起草",
+  "statement": "项目里有几十件事要做，按“错了多久能发现、代价多大”来分。",
+  "question": "下面哪件事适合交给智能体起草？",
+  "point": "能对表验收的交出去",
+  "options": [
+   "按“输入→期望”表写的校验函数",
+   "共享状态上的锁要罩住哪一段",
+   "边界归属与取整规则怎么定",
+   "并发测试里线程怎样交错"
+  ],
+  "correct": 0,
+  "why": "输入输出清楚、一张表就能验收的交出去；锁范围、边界、取整和并发交错出错，测试往往发现不了。",
+  "topic": "lld::ai-delegation-who-decides"
+ },
+ {
+  "source": "ai-delegation-draft-validators",
+  "title": "校验函数怎么验收",
+  "statement": "合同里只有 ASCII 数字才算数字，你让智能体起草校验函数。",
+  "question": "在不信任它的前提下，怎么验收？",
+  "point": "自己写表对每一行",
+  "options": [
+   "自己写含边界行的表，逐行对实现，再扫越界写法",
+   "让它同时写函数和表，表全通过就收下",
+   "逐行读懂实现，确认逻辑对就不必再用表",
+   "只用合同里的两个示例各跑一遍"
+  ],
+  "correct": 0,
+  "why": "表是你写的，实现只要对每一行；再看一眼有没有 \\d、strip()、isinstance 这类会越界的写法。",
+  "topic": "lld::ai-delegation-draft-validators"
+ },
+ {
+  "source": "ai-delegation-lock-scope",
+  "title": "检查在锁外，扣款在锁内",
+  "statement": "余额 100，两个线程各扣 80。检查在 with lock 之外，扣款在锁内，检查后有一段延迟。",
+  "question": "两个线程都结束后，余额是多少？",
+  "point": "锁要罩住检查加写入",
+  "options": [
+   "-60",
+   "20",
+   "100"
+  ],
+  "correct": 0,
+  "why": "两个线程都先通过检查，再各自进锁扣款，余额变成 -60；检查和写入要罩在同一把锁里。",
+  "topic": "lld::ai-delegation-lock-scope"
+ },
+ {
+  "source": "ai-delegation-semantic-rules",
+  "title": "取整到分的规则",
+  "statement": "三家商户分摊额是 12.5、13.5、14.5 分，合同规定半进位（.5 向上），智能体用 round() 取整。",
+  "question": "round() 得到哪三个整数？",
+  "point": "取整规则自己定",
+  "options": [
+   "[12, 14, 14]",
+   "[13, 14, 15]",
+   "[12, 13, 14]"
+  ],
+  "correct": 0,
+  "why": "Python 的 round 是半入偶：12.5→12、13.5→14、14.5→14；要半进位须自己选规则并配 .5 的例子。",
+  "topic": "lld::ai-delegation-semantic-rules"
+ },
+ {
+  "source": "ai-delegation-when-to-write-yourself",
+  "title": "写指令比写代码还慢",
+  "statement": "有些改动，把它写成指令，比直接写代码还慢。",
+  "question": "哪种情况自己写比交给智能体更划算？",
+  "point": "说清成本超过写出成本",
+  "options": [
+   "三五行改动，你已想清楚，写指令比写代码还长",
+   "一大块样板代码，规则已经列清楚",
+   "能对着“输入→期望”表验收的校验函数",
+   "想看另一种实现，拿来和自己的对照"
+  ],
+  "correct": 0,
+  "why": "说清楚的成本超过写出来的成本时自己写；样板、可对表验收的函数、对照实现交出去更划算。",
+  "topic": "lld::ai-delegation-when-to-write-yourself"
+ },
+ {
+  "source": "ai-delegation-trust-the-exit-code",
+  "title": "“全修好了，测试通过”",
+  "statement": "智能体回复“所有问题都修好了，测试通过”。",
+  "question": "收口时该怎么做？",
+  "point": "以退出码和 diff 为准",
+  "options": [
+   "自己跑全量测试看退出码，再读 diff",
+   "它回复里贴出了测试输出，照着输出来确认",
+   "只重跑它新增的那条测试",
+   "它按要求改完后立刻跑过了，所以直接合并"
+  ],
+  "correct": 0,
+  "why": "自述是一段文字，退出码是程序给的结果；还要读 diff 看有没有动测试文件和范围外的文件。",
+  "topic": "lld::ai-delegation-trust-the-exit-code"
+ },
+ {
+  "source": "ai-risks-dry-run-first",
+  "title": "修复生产脏数据的演练",
+  "statement": "要修复生产库里的脏数据，比如超额预订的场次。",
+  "question": "演练该怎么做、产出什么？",
+  "point": "副本上真跑，读差异",
+  "options": [
+   "在生产副本上真跑迁移，读被改行的差异",
+   "只打印迁移计划，确认语句没有语法错误",
+   "在本地快照上跑通，就等于生产也能跑通",
+   "直接在生产上应用，靠脚本的确认提示拦住"
+  ],
+  "correct": 0,
+  "why": "副本上真做迁移才暴露约束建不起来；读差异对数字；快照可能只是节选，脚本提示拦不住智能体。",
+  "topic": "lld::ai-risks-dry-run-first"
+ },
+ {
+  "source": "ai-risks-read-only-role",
+  "title": "让智能体看生产数据",
+  "statement": "设计修复之前，要让智能体看生产数据。",
+  "question": "给它什么权限？",
+  "point": "权限才是控制",
+  "options": [
+   "只读角色或只读连接，写权限另给你",
+   "读写连接，提示词里写明“不要写入”",
+   "读写连接，脚本里加一个确认开关"
+  ],
+  "correct": 0,
+  "why": "提示词和确认开关它都能绕过，一次误操作就是真写入；只读角色下它执行写语句，数据库也会拒绝。",
+  "topic": "lld::ai-risks-read-only-role"
+ },
+ {
+  "source": "ai-risks-secrets-in-argv",
+  "title": "需要 API 密钥的脚本",
+  "statement": "智能体要运行一个需要 API 密钥的脚本。",
+  "question": "密钥怎么传，怎么确认已设置？",
+  "point": "不进参数，不进输出",
+  "options": [
+   "放进环境变量，确认时只列出键名",
+   "写成命令行参数，如 --api-key sk-...",
+   "写进项目的 .env 并提交，方便共用",
+   "放进环境变量，再 echo 出值来确认"
+  ],
+  "correct": 0,
+  "why": "参数在 ps 里同机可见；输出会进对话，所以确认只看键名；密钥也不进仓库。",
+  "topic": "lld::ai-risks-secrets-in-argv"
+ },
+ {
+  "source": "ai-risks-new-dependency",
+  "title": "依赖里多了没见过的包",
+  "statement": "智能体改完代码，依赖里多了 requestz>=1.0，测试全绿。",
+  "question": "该怎么处理？",
+  "point": "名字不是证据",
+  "options": [
+   "先停下，查它是什么包、有没有必要",
+   "测试全绿说明它能用，直接合并",
+   "名字像 requests，当作它的别名放行",
+   "只把版本固定下来，名字不用管"
+  ],
+  "correct": 0,
+  "why": "名字不是证据：公共索引允许任何人注册没被占用的名字；先查发布者、必要性、版本和锁文件。",
+  "topic": "lld::ai-risks-new-dependency"
+ },
+ {
+  "source": "ai-verification-green-not-correct",
+  "title": "测试和类型检查都绿了",
+  "statement": "合同：已用满 limit 次就拒绝。allowed(used, limit) 的公开测试（0,10 通过；11,10 拒绝）和类型检查全绿。",
+  "question": "要确认实现满足合同，该补什么测试？",
+  "point": "边界取前一格、恰好、后一格",
+  "options": [
+   "limit=10 时补 used 取 9、10、11",
+   "补 used 取 0、1、2 的几组更小的输入",
+   "补更严格的类型注解，再跑一遍类型检查",
+   "把公开测试再跑几遍，确认结果稳定"
+  ],
+  "correct": 0,
+  "why": "绿灯只说明测过的点没坏，缺陷常在边界；类型检查看不出 < 与 <= 的区别。",
+  "topic": "lld::ai-verification-green-not-correct"
+ },
+ {
+  "source": "ai-verification-independent-expected",
+  "title": "补测试的期望值从哪来",
+  "statement": "合同：手续费 = 2.9% 加 30 分，.5 进位。实现是 round(cents * 0.029) + 30。",
+  "question": "补测试时，fee(500) 的期望值怎么定？",
+  "point": "期望值手算自合同",
+  "options": [
+   "手算：14.5 进位成 15，再加 30，是 45",
+   "运行 fee(500)，把输出 44 写成期望值",
+   "手算：500 加 30 后乘 2.9%，约 15"
+  ],
+  "correct": 0,
+  "why": "期望值要从合同手算：500×2.9%=14.5，进位 15，加 30 得 45；round 是半入偶，14.5 变 14，抄输出会把实现的错抄进来。",
+  "topic": "lld::ai-verification-independent-expected"
+ },
+ {
+  "source": "ai-verification-mutation",
+  "title": "测试都绿了，拦得住错吗",
+  "statement": "容量检查是 used + size <= cap，测试只有 (0,10,5) 通过、(5,10,6) 拒绝。把 <= 改成 < 后，测试仍全绿。",
+  "question": "这说明什么，该怎么办？",
+  "point": "不变红的测试不防东西",
+  "options": [
+   "无测试守着恰好等于上限，补 (5,10,5)",
+   "测试够稳：改坏仍全绿，说明这处无关紧要",
+   "两种写法等价，保留原来的写法就行了"
+  ],
+  "correct": 0,
+  "why": "改坏后仍绿，说明这条边界没有测试守着；补一个恰好等于上限的用例才能区分 < 与 <=。",
+  "topic": "lld::ai-verification-mutation"
+ },
+ {
+  "source": "ai-verification-differential",
+  "title": "优化实现怎么用随机输入验证",
+  "statement": "实现用双端队列维护窗口，例子很难穷尽。",
+  "question": "怎样用随机输入验证它？",
+  "point": "笨而独立的参照对拍",
+  "options": [
+   "另写按定义扫描全部历史的笨实现，对拍",
+   "抽出被测的窗口清理函数，两边共用后对拍",
+   "再用堆写一个同样优化的实现，两个对拍",
+   "随机输入只检查不抛异常、结果非负"
+  ],
+  "correct": 0,
+  "why": "参照要笨且独立，一样聪明就会一样错；共用被测的辅助函数，错也一起共用；记下种子才能重放。",
+  "topic": "lld::ai-verification-differential"
+ }
+]

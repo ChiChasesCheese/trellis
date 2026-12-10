@@ -1,0 +1,2 @@
+{"schema": "trellis.card/1", "id": "beta-a-1", "node": "part.a", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}
+{"schema": "trellis.card/1", "id": "beta-b-1", "node": "part.b", "type": "qa", "step": null, "label": "问", "q": "问", "a": "答", "tags": []}

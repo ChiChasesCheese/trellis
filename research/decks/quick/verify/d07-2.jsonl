@@ -1,0 +1,20 @@
+{"kp": "auction.max-bid-in-auction-row", "verdict": "ok"}
+{"kp": "auction.keep-bid-history", "verdict": "ok"}
+{"kp": "auction.end-of-auction-race", "verdict": "ok"}
+{"kp": "lb.friends-board-read-cost", "verdict": "fix", "card": {"kp": "lb.friends-board-read-cost", "fmt": "qa", "q": "好友榜读时现算：批量查 500 个好友的分约 0.1ms，读 1.2 万次/秒。单线程 Redis 扛得住吗？怎么办？", "a": "扛不住；读分摊到只读从库，再缓存 5 秒", "why": "1.2 万 × 0.1ms = 1.2 核秒/秒，一个线程做不完。", "more": "还要给好友数设上限（如 5,000），否则单次批量查分的成本没有上界。", "based_on": ["hi-pt-realtime-game-leaderboard-7-friends-cost"]}, "note": "cloze blank '3–4 个' is a memorised constant: arithmetic (1.2 core-seconds) allows 2–3 replicas too, so another filler fits; now tests the mechanism (spread reads to replicas + 5 s cache)"}
+{"kp": "lb.time-window-keys", "verdict": "ok"}
+{"kp": "lb.anti-cheat-signed-submit", "verdict": "ok"}
+{"kp": "lb.dedupe-set-lua", "verdict": "ok"}
+{"kp": "kafka.high-throughput-io", "verdict": "ok"}
+{"kp": "kafka.retention-compaction", "verdict": "fix", "card": {"kp": "kafka.retention-compaction", "fmt": "mc", "q": "资料变更流：新消费者从头读要重建每人最新资料，存储又不能无限涨。选哪种保留？", "opts": ["日志压缩，每键留最新", "retention.ms 设 7 天", "分层存储到对象存储"], "why": "压缩总量有界；7 天丢久未变的人；分层存储仍留全部旧值。", "more": "删除一个键要发值为空的墓碑消息，过一段时间才会被真正清掉。", "based_on": ["hi-c-sd-kafka-b04-compaction-tiered"]}, "note": "tiered storage was arguably also right (a new consumer can read all history and keep the last value); stem now adds the bounded-storage condition so it is clearly wrong"}
+{"kp": "kafka.backlog-triage", "verdict": "fix", "card": {"kp": "kafka.backlog-triage", "fmt": "mc", "q": "lag 在涨：8 个分区里只有分区 7 很高且不降，其余很低。最可能是什么？", "opts": ["分区 7 里有毒消息卡住", "上游生产突然变多", "下游整体变慢"], "why": "生产突增或下游变慢会让所有分区一起涨；单分区卡住多半是反复失败的消息。", "more": "先把毒消息转进死信队列并告警，让分区继续前进，而不是加消费者。", "based_on": ["bagu-backlog-2-diagnose"]}, "note": "source also allows a hot partition for one-partition lag; stem now says the lag is stuck and not falling (the source's poison-message picture), which excludes key skew and the producer-surge option"}
+{"kp": "rdbms.gap-locks", "verdict": "ok"}
+{"kp": "bd.hll-use", "verdict": "ok"}
+{"kp": "ig.feed-precompute-in-redis", "verdict": "fix", "card": {"kp": "ig.feed-precompute-in-redis", "fmt": "flaw", "q": "动态流读多写少，给读时汇总关注者帖子的做法再加一层 Redis 缓存就够快了。", "a": "缓存要很大才有命中，每次仍要聚合所有关注者的帖子；应发帖时写进每个粉丝的 ZSET。", "more": "代价是发帖要给每个粉丝写一份，所以粉丝极多的名人通常改成读时再合并。", "based_on": ["hi-c-sd-instagram-n08-feed-options", "hi-c-sd-instagram-n01-whole-answer"]}, "note": "mc had one real wrong option (read-time + cache); the CDN option was invented (rule 14) -> flaw on the source's 'cache is not enough' claim; more reworded to the hybrid for celebrities (named in the source's route) without the invented million figure"}
+{"kp": "ig.hydrate-id-plus-metadata", "verdict": "ok"}
+{"kp": "crawl.politeness-frontier", "verdict": "ok", "more": "按主机哈希把每个主机固定给一个节点，礼貌计时只放本地，就不用跨节点加锁。", "note": "old more restated the why (many sites -> parallelism); replaced with the usual implementation of the per-host queue, from the source's robots/rate card"}
+{"kp": "crawl.robots-crawl-delay", "verdict": "ok"}
+{"kp": "crawl.url-normalize-dedup", "verdict": "ok"}
+{"kp": "crawl.content-dedup", "verdict": "ok"}
+{"kp": "crawl.trap-defenses", "verdict": "ok"}
+{"kp": "crawl.ownership-dedup", "verdict": "ok"}

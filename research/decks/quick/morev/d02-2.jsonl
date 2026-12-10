@@ -1,0 +1,20 @@
+{"kp": "cc.redis-total", "verdict": "ok"}
+{"kp": "cc.queue-redelivery", "verdict": "ok"}
+{"kp": "cc.record-or-rule", "verdict": "ok"}
+{"kp": "cc.trigger-to-add", "verdict": "ok"}
+{"kp": "clocks.ntp-error", "verdict": "ok"}
+{"kp": "gfm.token-only", "verdict": "ok"}
+{"kp": "rdbms.isolation-levels", "verdict": "ok"}
+{"kp": "sw.horizontal-sharding", "verdict": "ok"}
+{"kp": "ddb.keys", "verdict": "fix", "more": "排序键让同一群的消息在分区内按序存放，取最近消息是一次范围读；分区键则要让不同群均匀分散。", "note": "原句列了四种 ID 生成器，像清单且偏离键的作用；换成两种键各自的职责（来源卡有）。"}
+{"kp": "kafka.broker-capacity-sizing", "verdict": "ok"}
+{"kp": "cache.penetration", "verdict": "ok"}
+{"kp": "bd.bloom-use", "verdict": "ok"}
+{"kp": "overview.cdn-edge-cache", "verdict": "fix", "more": "版本化文件名等于新对象，旧缓存没人再请求；主动失效则要通知几十上百个边缘节点。", "note": "原句讲“CDN 不只缓存静态”，与卡里问的更新手段无关；换成两招的差别与代价。"}
+{"kp": "rel.ha-rto-rpo", "verdict": "ok"}
+{"kp": "sw.backpressure-monitoring", "verdict": "ok"}
+{"kp": "card.auth-vs-capture", "verdict": "ok"}
+{"kp": "dm.indexing", "verdict": "ok"}
+{"kp": "scope.restate-scope", "verdict": "ok"}
+{"kp": "scope.retention-knob", "verdict": "fix", "more": "保留期只改存储不改写入：峰值仍约 3.5 万条/秒，超过单主库约 2 万次/秒的舒适区，写入侧仍要先缓冲、批量写入。", "note": "原句是无来源事实的泛泛判断且重复 why；换成来源卡里的具体边界：保留期只动存储，写速率不变。"}
+{"kp": "once.ledger-entry-id", "verdict": "ok"}

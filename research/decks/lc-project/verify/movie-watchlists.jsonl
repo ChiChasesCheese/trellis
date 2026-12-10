@@ -1,0 +1,70 @@
+{"kp": "movie-watchlists.name-valid-range", "verdict": "ok"}
+{"kp": "movie-watchlists.name-stored-stripped", "verdict": "ok"}
+{"kp": "movie-watchlists.name-non-str", "verdict": "ok"}
+{"kp": "movie-watchlists.movie-id-valid", "verdict": "ok"}
+{"kp": "movie-watchlists.movie-id-max", "verdict": "ok"}
+{"kp": "movie-watchlists.movie-need-not-exist", "verdict": "ok"}
+{"kp": "movie-watchlists.user-not-normalized", "verdict": "fix", "card": {"kp": "movie-watchlists.user-not-normalized", "fmt": "mc", "q": "本实现里，ann 建了片单 1。`get(\"Ann\", 1)` 与 `get(\"ann \", 1)`：", "opts": ["都是 404 `list_not_found`", "都读到片单 1"], "why": "适配器给的 user 原样比较，不 strip、不改大小写。", "snippet": ["WHERE id = ? AND owner = ?   -- 原样比"], "more": "README 只说 user 非空；要归一就得在适配器层统一做，不能散在服务里。", "based_on": ["readme", "solution", "article"]}, "note": "README only says user ids are valid nonblank strings; not normalising is our choice, the stem now says 本实现里."}
+{"kp": "movie-watchlists.success-statuses", "verdict": "ok"}
+{"kp": "movie-watchlists.id-autoincrement", "verdict": "ok"}
+{"kp": "movie-watchlists.duplicate-names-ok", "verdict": "ok"}
+{"kp": "movie-watchlists.get-movies-sorted", "verdict": "ok"}
+{"kp": "movie-watchlists.return-detached", "verdict": "ok"}
+{"kp": "movie-watchlists.owner-same-404", "verdict": "ok"}
+{"kp": "movie-watchlists.owner-where-bug", "verdict": "ok"}
+{"kp": "movie-watchlists.owner-five-methods", "verdict": "ok"}
+{"kp": "movie-watchlists.validate-before-owner", "verdict": "ok"}
+{"kp": "movie-watchlists.remove-flow", "verdict": "ok"}
+{"kp": "movie-watchlists.add-status", "verdict": "ok"}
+{"kp": "movie-watchlists.add-status-bug", "verdict": "ok"}
+{"kp": "movie-watchlists.dup-by-constraint", "verdict": "fix", "card": {"kp": "movie-watchlists.dup-by-constraint", "fmt": "mc", "q": "主键已建好。两进程同时加同一部电影，怎么写才一个 201、一个 200、不抛错？", "opts": ["`ON CONFLICT DO NOTHING` + `rowcount`", "先 `SELECT`，没有再 `INSERT`"], "why": "`SELECT` 与 `INSERT` 之间有空隙，输家撞主键抛 `IntegrityError`。", "snippet": ["INSERT INTO entries(list_id, movie_id)", "VALUES (?, ?)", "ON CONFLICT (list_id, movie_id) DO NOTHING"], "more": "进程内的锁拦不住另一个进程：两边照样同时通过「先查」。", "based_on": ["solution", "article", "reflection"]}, "note": "ran it: with the PK in place, SELECT-then-INSERT also yields one 201 for the winner but the loser gets IntegrityError (UNIQUE constraint failed) instead of a 200; ON CONFLICT DO NOTHING gives rowcount 1 / 0. Old stem 'only one 201, no lock' was arguably satisfied by SELECT+INSERT (the PK fires); stem now demands one 201, one 200 and no exception."}
+{"kp": "movie-watchlists.pk-composite", "verdict": "ok"}
+{"kp": "movie-watchlists.on-conflict-vs-ignore", "verdict": "ok"}
+{"kp": "movie-watchlists.membership-scoped", "verdict": "ok"}
+{"kp": "movie-watchlists.remove-condition-bug", "verdict": "ok", "more": "`<>` 与 `=` 只差一个比较符；只有「删一部、看剩几部」的测试抓得到。", "note": "'one character apart' was loose: <> is two characters"}
+{"kp": "movie-watchlists.remove-missing", "verdict": "ok", "more": "起始代码的 `<>` 让 99 匹配其余所有成员：片单非空时不报 404，还把它们删光。", "note": "ran the starter: remove 99 from a non-empty list returns 204 and empties it; only an empty list gives 404"}
+{"kp": "movie-watchlists.delete-condition-bug", "verdict": "ok"}
+{"kp": "movie-watchlists.delete-repeat", "verdict": "ok", "note": "point and card added by the verifier (README rules missing from the points file)"}
+{"kp": "movie-watchlists.delete-cascade-pragma", "verdict": "ok"}
+{"kp": "movie-watchlists.orphan-probe-test", "verdict": "ok"}
+{"kp": "movie-watchlists.commit-before-return", "verdict": "ok"}
+{"kp": "movie-watchlists.paths-isolated", "verdict": "ok", "note": "point and card added by the verifier (README rules missing from the points file)"}
+{"kp": "movie-watchlists.reconnect-not-a-bug", "verdict": "ok"}
+{"kp": "movie-watchlists.tx-rollback", "verdict": "ok"}
+{"kp": "movie-watchlists.begin-immediate", "verdict": "fix", "card": {"kp": "movie-watchlists.begin-immediate", "fmt": "mc", "q": "两连接各 `BEGIN`、都读过，再写（`timeout` 默认 5 秒）：", "opts": ["后写的一方立刻 `database is locked`", "后写的一方等锁，最多等 5 秒"], "why": "读锁升写锁，两边互等必死锁，SQLite 不等直接报错。", "snippet": ["conn.execute(\"BEGIN IMMEDIATE\")   # 开头取写锁", "# 别的写者在这里按 timeout 等待"], "more": "先写的一方 `COMMIT` 要等对方放掉读锁；对方不回滚，就在 `timeout` 之后同样 locked。", "based_on": ["solution", "article"]}, "note": "ran both interleavings with sqlite3 default timeout (3.53.1, py3.11): the second writer gets 'database is locked' in 0.000 s either way (no wait); the first writer's COMMIT then waits for the other's read lock and fails only after the timeout. BEGIN IMMEDIATE contenders do wait (1.26 s then ok). Card now says what runs (second writer, default 5 s timeout, 'queue' option reworded); replaced the starter more with the commit-waits fact."}
+{"kp": "movie-watchlists.one-conn-lock", "verdict": "ok"}
+{"kp": "movie-watchlists.process-lock-limit", "verdict": "ok"}
+{"kp": "movie-watchlists.http-check-order", "verdict": "ok"}
+{"kp": "movie-watchlists.http-codes", "verdict": "ok"}
+{"kp": "movie-watchlists.http-movie-path", "verdict": "ok"}
+{"kp": "movie-watchlists.pagination-keyset", "verdict": "ok"}
+{"kp": "movie-watchlists.pagination-cursor-owner", "verdict": "ok"}
+{"kp": "movie-watchlists.no-repository-layer", "verdict": "ok"}
+{"kp": "movie-watchlists.starter-keeps-right", "verdict": "ok"}
+{"kp": "movie-watchlists.public-tests-mislead", "verdict": "ok"}
+{"kp": "movie-watchlists.two-user-test-data", "verdict": "ok"}
+{"kp": "movie-watchlists.agent-order-of-thinking", "verdict": "ok"}
+{"kp": "movie-watchlists.agent-hand-expected", "verdict": "ok"}
+{"kp": "movie-watchlists.read-story", "verdict": "fix", "card": {"kp": "movie-watchlists.read-story", "fmt": "read", "title": "题目背景：ScreenShelf 的私人片单坏了", "body": "ScreenShelf 是私人片单服务：每个用户建任意多张命名的片单，每张片单是一组不重复的电影 id，数据存在 SQLite 里。README 说用户会碰到「重复添加的状态码错」「电影从错的片单里删掉」「重连后变更丢失」。题型是 **Debugging**（README 的 Mode）：修一份能跑但有缺陷的 SQLite 服务，HTTP 适配器是现成的。\n\n**骨架上跑出来的五处**（输入见 service.py 那张卡）\n1. 名字两侧的空格被存了下来\n2. 别的用户能读、改、往里加、从里面删片单\n3. 重复添加同一部电影，仍返回 201\n4. 移除一部电影，同一片单里的其他电影被删光\n5. 删除一张片单，同一用户的别的片单也没了\n\nREADME 说的「重连后变更丢失」在骨架上没复现，跑了六种：另开第二个实例读；`close` 后重开同一路径；写完 `os._exit` 不 `close`；写完 SIGKILL；两个实例交替写；8 线程并发加 40 部。改名、添加、移除都在。重连后看到的数据变少，来自缺陷 4、5：错删本身已提交。\n\n**你要交**\n1. `service.py`：修好 `WatchlistService`\n2. `REFLECTION.essay`：三道短答\n\nREADME 允许另加辅助模块和自己的回归测试；公开名字、签名和给定的固定文件不改。\n\n**README 清单的五项**\n1. 校验并保存片单名字\n2. 用户只能访问自己的片单\n3. 添加电影，分清新增和重复\n4. 只从指定片单移除指定电影\n5. 删除片单连同成员，已提交的修改跨连接保留\n\n**怎么判**：公开测试只覆盖合同的一部分，README 每条规则都要满足；测试有时限，用临时状态。README 没写隐藏测试有多少条。估计 60 分钟，含调查、实现、回归测试和写答案。\n\n**怎么跑**：Python 3.11，只用标准库，公开测试不需要 pip。IDE 里点 Run 跑公开测试（骨架上有测试会失败）。可选：`python3 server.py`，地址 `http://127.0.0.1:8080`，演示库 `watchlists.db` 建在当前目录。\n\n| 文件 | 角色 | 改？ |\n|---|---|---|\n| `README.md` `OVERVIEW.md` | 合同、概述 | 否 |\n| `service.py` | `WatchlistService`，有缺陷 | **改** |\n| `models.py` | `ServiceError` | 否 |\n| `app.py` | `dispatch`、`demo_service` | 否 |\n| `server.py` | 标准库 HTTP 服务 | 否 |\n| `test_client.py` | 3 个公开测试 | 否 |\n| `requirements.txt` | pytest、pytest-timeout | 否 |\n| `REFLECTION.essay` | 三道短答 | **改** |\n\nREADME 写明「Edit `service.py` and `REFLECTION.essay`」，并说固定文件不改，但没列出哪些文件是固定的；表里其余的「否」是推断（`server.py` 的文档字符串写着 Fixed，README 说适配器已写好）。", "key": "修一个 SQLite 片单服务：五处缺陷，适配器现成", "based_on": ["readme", "overview", "template", "reflection"]}, "note": "story: 「重连后变更丢失没复现」 was backed by one scenario; ran six on the starter (second instance, close then reopen same path, os._exit without close, SIGKILL, two live instances interleaved, 8 threads x 40 adds): all rows persist, so the claim stands, now with the scenarios listed and the note that the only data lost after reconnecting is defects 4/5's committed wrong deletes (reopen then get('ann',2) -> 404). 「否」 rows: README does not say which files are fixed, so the rows are marked inferred with the reason, as in movie-recommendations."}
+{"kp": "movie-watchlists.read-readme-api", "verdict": "ok"}
+{"kp": "movie-watchlists.read-readme-lists", "verdict": "ok"}
+{"kp": "movie-watchlists.read-readme-members", "verdict": "ok"}
+{"kp": "movie-watchlists.read-readme-http", "verdict": "ok"}
+{"kp": "movie-watchlists.read-app", "verdict": "ok"}
+{"kp": "movie-watchlists.read-server", "verdict": "ok"}
+{"kp": "movie-watchlists.read-service", "verdict": "ok"}
+{"kp": "movie-watchlists.read-tests", "verdict": "ok"}
+{"kp": "movie-watchlists.read-reflection", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-implement", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-editable", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-files-roles", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-get-shape", "verdict": "fix", "card": {"kp": "movie-watchlists.recall-get-shape", "fmt": "mc", "q": "`get(user, list_id)` 成功时返回：", "opts": ["只有 dict", "`(200, dict)`", "`(204, None)`"], "why": "其余方法都返回 `(status, ...)` 元组。", "more": "适配器给 GET 补上 200。", "based_on": ["readme", "template"]}, "note": "why said only create/rename/add_movie return tuples, but delete and remove_movie return (204, None) too; reworded to 「其余方法都返回 (status, ...) 元组」"}
+{"kp": "movie-watchlists.recall-list-keys", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-close", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-demo-db", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-symptoms", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-starter-right", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-public-tests", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-untested", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-mode-time", "verdict": "ok"}
+{"kp": "movie-watchlists.recall-reflection-topics", "verdict": "ok"}

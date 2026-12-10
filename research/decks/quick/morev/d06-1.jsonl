@@ -1,0 +1,20 @@
+{"kp": "flink.windows", "verdict": "ok"}
+{"kp": "topk.window-choice", "verdict": "ok"}
+{"kp": "topk.window-tables", "verdict": "ok"}
+{"kp": "topk.rolling-vs-aligned", "verdict": "ok"}
+{"kp": "flink.checkpoint-barrier", "verdict": "ok"}
+{"kp": "topk.space-saving", "verdict": "ok"}
+{"kp": "topk.cms-merge", "verdict": "ok"}
+{"kp": "topk.trending-variants", "verdict": "ok"}
+{"kp": "lt.enqueue-gap", "verdict": "ok"}
+{"kp": "dlock.gc-pause-lease", "verdict": "fix", "more": "这个世代号就是围栏令牌（fencing token）：每次授予锁都递增，所以后来者的号一定比醒来的旧持有者大。", "note": "restated the answer (storage rejects old epoch) in abstract; replaced with epoch = fencing token, monotonic"}
+{"kp": "flink.exactly-once-boundary", "verdict": "fix", "more": "精确一次有性能开销和复杂度，面试里先问业务是否真的需要它。", "note": "second half (at-least-once plus idempotent writes) repeated the answer; kept only the cost-of-EOS half"}
+{"kp": "pay.payment-intent-vs-transaction", "verdict": "ok"}
+{"kp": "pay.cdc-audit-event-log", "verdict": "ok"}
+{"kp": "pay.signed-request-nonce", "verdict": "fix", "more": "估算：峰值每秒 1 万请求、窗口 15 分钟，约 900 万个 nonce，每个按 50 B 算约 450 MB。", "note": "1万/秒 is the peak in the source, not a constant; added 峰值"}
+{"kp": "pay.crash-point-recovery", "verdict": "fix", "more": "崩在结果已写库、响应商户之前，库里已是终态，商户用同一幂等键重试就直接拿到已存结果。", "note": "'after network returns' was ambiguous and overlaps the card's own crash point; source case is 'result written, before replying to merchant'"}
+{"kp": "pay.batch-date-from-created-at", "verdict": "fix", "more": "截止后还要再等一段宽限（如 30 秒），让在途写入落地，再按 (network, batchDate) 分区读取该批扣款。", "note": "RECEIVED is an undefined state on the card; reworded"}
+{"kp": "pay.batch-immutable-partitioned-files", "verdict": "ok"}
+{"kp": "metrics.notification-service", "verdict": "ok"}
+{"kp": "ms.idempotency-key", "verdict": "fix", "more": "工作流引擎重放只保证已记录完成的步骤不重做；扣款做了却没来得及记录的缝隙，只能靠幂等键堵上。", "note": "'引擎' had no referent on the card; named workflow engine and the 扣款 case"}
+{"kp": "foodrev.votes-vs-money-split", "verdict": "fix", "more": "估算：投票约 2,200 票/秒，而每累计 100 个赞才付一次，付款频率至多约为投票的百分之一。", "note": "second half repeated the stem (pay exactly once); replaced with a derived ratio: payouts at most 1/100 of votes"}

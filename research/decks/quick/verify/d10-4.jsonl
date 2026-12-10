@@ -1,0 +1,20 @@
+{"kp": "heat.k-anonymity-privacy", "verdict": "fix", "card": {"kp": "heat.k-anonymity-privacy", "fmt": "qa", "q": "热力图要防止从一个格子定位到某个司机，显示的阈值规则是什么？", "a": "格内司机少于 k 个就不显示。", "why": "k 如取 3：格里只有 1～2 个司机时整格隐藏。", "more": "k 越大越保护隐私，但郊区等稀疏地区被隐藏的格越多。", "based_on": ["hi-pt-driver-heatmap-backend-9-privacy-region"]}, "note": "old stem ('only 1 driver in the cell') gave the answer away"}
+{"kp": "hotel.hot-hotel", "verdict": "ok"}
+{"kp": "hotel.external-sync", "verdict": "ok"}
+{"kp": "hotel.cross-channel", "verdict": "ok"}
+{"kp": "hotel.conference-room", "verdict": "ok"}
+{"kp": "dfs.immutable-files-mutable-dirs", "verdict": "ok", "more": "例（估算）：数据约 200 PB，元数据约 625 GB，所以强一致的那一侧可以做得很小。", "note": "old more said 'as the problem states', a reference to the source"}
+{"kp": "dfs.atomic-publish-commit-point", "verdict": "ok"}
+{"kp": "ledger.append-only-immutability", "verdict": "ok"}
+{"kp": "dlock.lock-selection", "verdict": "ok"}
+{"kp": "ledger.stored-vs-computed-balance", "verdict": "ok"}
+{"kp": "ledger.reversal", "verdict": "ok"}
+{"kp": "rt.threadlocal", "verdict": "ok"}
+{"kp": "rt.gc-generations", "verdict": "ok"}
+{"kp": "sec.oidc", "verdict": "fix", "card": {"kp": "sec.oidc", "fmt": "mc", "q": "“用 Google 登录”，后端靠什么确认登录者是谁？", "opts": ["ID Token，验 aud、iss、exp、nonce", "访问令牌，验签名和有效期", "ID Token，只验签名就够"], "why": "访问令牌没绑定你的应用，别家能重放冒充。", "more": "nonce 要和发起登录时带出去的值一致，把令牌绑定到那一次登录请求。", "based_on": ["hi-sdx-sec-oauth-oidc"]}, "note": "old card tested only the aud field (a side detail); now tests the core: ID token with its claims, not an access token or a bare signature"}
+{"kp": "ledger.multi-currency-books", "verdict": "ok", "more": "类型层也要拦：Money 带币种，跨币种运算直接报错；原币种记账，报表时才折算。", "note": "old more opened a second topic (decimal places and rounding); replaced with the summary's per-currency booking rule"}
+{"kp": "ledger.hot-account", "verdict": "fix", "card": {"kp": "ledger.hot-account", "fmt": "mc", "q": "手续费账户每笔支付都更新同一行，超单行上限，仍要实时余额。怎么办？", "opts": ["拆成多个桶，读余额时求和", "只记流水，后台定时汇总余额", "更新前加分布式锁排队"], "why": "单行持锁约 2ms，上限约 500 次/秒；分桶把更新摊开，代价是读时汇总。", "more": "按支付 id 取模写入某个桶，桶数要预估（如 64 个）；不需实时余额的账户异步汇总更省。", "based_on": ["pay-ledger-balances-holds-hot-account-choices"]}, "note": "old stem had no question"}
+{"kp": "os.epoll-mechanism", "verdict": "ok"}
+{"kp": "sec.scope-audience", "verdict": "ok"}
+{"kp": "os.reactor-model", "verdict": "ok"}
+{"kp": "rt.gc-collector-choice", "verdict": "ok", "more": "代价是并发回收多占 CPU，吞吐略低；通用服务用 JDK 9 起默认的 G1 就够。", "note": "old more opened a second topic (CMS removal)"}

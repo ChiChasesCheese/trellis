@@ -1,0 +1,71 @@
+{"kp": "shipping-cost.strings-exact", "verdict": "ok"}
+{"kp": "shipping-cost.numbers-ascii", "verdict": "ok"}
+{"kp": "shipping-cost.rule-six-fields", "verdict": "ok"}
+{"kp": "shipping-cost.empty-batch", "verdict": "ok"}
+{"kp": "shipping-cost.syntax-before-schedule", "verdict": "fix", "card": {"kp": "shipping-cost.syntax-before-schedule", "fmt": "mc", "q": "第二行的分段有缺口，第三行的费用是 `x`。这一批的结果？", "code_q": ["JP,pen,fixed,1,2,5", "JP,pen,fixed,4,*,5", "JP,cap,fixed,1,*,x"], "opts": ["400 `invalid_input`", "422 `invalid_rules`"], "why": "所有行的语法先查完，再看分段。", "snippet": ["parsed = [parse_rule(l) for l in rules]", "# 语法全过，才按对建分段表"], "more": "边解析边建表的实现，会先报位置靠前的分段错 422。", "based_on": ["readme", "solution", "article"]}, "note": "the inline `# 缺口` / `# 费用不是数字` comments made the rule lines themselves malformed if read literally (cost token `5   # 缺口`); the hints move into the question"}
+{"kp": "shipping-cost.zero-anchor", "verdict": "ok"}
+{"kp": "shipping-cost.tiers-continuous", "verdict": "ok"}
+{"kp": "shipping-cost.max-below-min", "verdict": "ok"}
+{"kp": "shipping-cost.group-then-sort", "verdict": "ok"}
+{"kp": "shipping-cost.atomic-batch", "verdict": "ok"}
+{"kp": "shipping-cost.replace-per-pair", "verdict": "ok"}
+{"kp": "shipping-cost.registered-count", "verdict": "ok"}
+{"kp": "shipping-cost.quote-error-layers", "verdict": "ok"}
+{"kp": "shipping-cost.quote-precedence-pairs", "verdict": "ok"}
+{"kp": "shipping-cost.quantity-range", "verdict": "ok"}
+{"kp": "shipping-cost.merge-before-pricing", "verdict": "ok"}
+{"kp": "shipping-cost.fill-from-unit-one", "verdict": "ok"}
+{"kp": "shipping-cost.tier-kinds", "verdict": "ok"}
+{"kp": "shipping-cost.quote-shape", "verdict": "ok"}
+{"kp": "shipping-cost.breakdown-sort", "verdict": "ok"}
+{"kp": "shipping-cost.bound-two-checks", "verdict": "ok"}
+{"kp": "shipping-cost.bound-inclusive", "verdict": "ok"}
+{"kp": "shipping-cost.list-shape", "verdict": "ok"}
+{"kp": "shipping-cost.list-filter", "verdict": "ok", "more": "合法但没登记的国家码，同样得空列表，之后给它报价仍是 `country_not_found`。", "note": "old more claimed a later quote for \"\" is country_not_found; it is 400 invalid_input (\"\" is not a country syntax). Checked by run"}
+{"kp": "shipping-cost.detached-results", "verdict": "ok"}
+{"kp": "shipping-cost.parse-number-steps", "verdict": "ok"}
+{"kp": "shipping-cost.int-4300-limit", "verdict": "ok"}
+{"kp": "shipping-cost.digit-class-unicode", "verdict": "ok"}
+{"kp": "shipping-cost.country-fullmatch", "verdict": "ok"}
+{"kp": "shipping-cost.register-phases", "verdict": "ok"}
+{"kp": "shipping-cost.staged-copy-atomic", "verdict": "ok"}
+{"kp": "shipping-cost.schedule-cursor", "verdict": "fix", "card": {"kp": "shipping-cost.schedule-cursor", "fmt": "bug", "q": "分段表以 `*` 结尾时，校验抛了 `TypeError`。哪行错？", "code": ["expected = 1", "for tier in ordered:", "    if tier.low != expected or (", "            tier.high is not None", "            and tier.high < tier.low):", "        raise ServiceError(", "            422, \"invalid_rules\")", "    expected = tier.high + 1", "if expected is not None:", "    raise ServiceError(422, \"invalid_rules\")"], "bad": 7, "fix": "    expected = None if tier.high is None else tier.high + 1", "why": "`*` 的 `hi` 是 `None`，不能加一；无界之后游标变 `None`。", "more": "游标是 `None` 时，任何 `lo` 都不等于它，`*` 之后再有段就被挡住。", "based_on": ["solution", "article"]}, "note": "excerpt used invented names (spans, lo/hi, INVALID_RULES, undefined); rewritten with the solution's loop over `ordered`/Tier fields and `ServiceError(422, \"invalid_rules\")`, 10 lines, exactly one wrong line (`expected = tier.high + 1` raises TypeError when high is None); other lines run fine"}
+{"kp": "shipping-cost.final-cursor-check", "verdict": "ok"}
+{"kp": "shipping-cost.tier-charge-closed", "verdict": "ok"}
+{"kp": "shipping-cost.enum-not-strategy", "verdict": "fix", "card": {"kp": "shipping-cost.enum-not-strategy", "fmt": "mc", "q": "两种档的算法都只有一两行。本实现怎样区分？", "opts": ["枚举加一个 `if`", "每种档一个策略类"], "why": "两种、无状态、不会运行时替换，策略类是多余的间接层。", "more": "将来加第三种（每满 5 件收一次）：改 `TierKind` 与 `charge`，服务不动。", "based_on": ["solution", "article"]}, "note": "stem said each algorithm is three lines; fixed is one line, incremental two"}
+{"kp": "shipping-cost.exact-integers", "verdict": "ok"}
+{"kp": "shipping-cost.quote-phases", "verdict": "ok"}
+{"kp": "shipping-cost.test-bound-pair", "verdict": "ok"}
+{"kp": "shipping-cost.test-batch-rollback", "verdict": "ok"}
+{"kp": "shipping-cost.agent-oracle", "verdict": "ok"}
+{"kp": "shipping-cost.agent-pin-order", "verdict": "ok"}
+{"kp": "shipping-cost.agent-examples-first", "verdict": "ok"}
+{"kp": "shipping-cost.merge-complexity", "verdict": "ok"}
+{"kp": "shipping-cost.lock-scope", "verdict": "ok"}
+{"kp": "shipping-cost.version-snapshot", "verdict": "ok"}
+{"kp": "shipping-cost.items-container-first", "verdict": "add", "point": {"kp": "shipping-cost.items-container-first", "title": "订单容器不合法先于国家 404", "kind": "rule", "leaves": ["api.error-contract", "errors.boundary-validation"]}, "card": {"kp": "shipping-cost.items-container-first", "fmt": "mc", "q": "`CA` 没有登记，`items` 传成字符串 `\"mouse,1\"`。结果？", "opts": ["400 `invalid_input`", "404 `country_not_found`", "404 `product_not_found`"], "why": "订单容器不是列表，在查国家之前就 400。", "snippet": ["if not is_country(country):", "    raise _invalid()", "if not isinstance(items, (list, tuple)):", "    raise _invalid()", "book = self._schedules.get(country)"], "more": "经 HTTP 时适配层先挡掉非列表；这条只在直接调用服务时生效。", "based_on": ["readme", "solution", "tests"]}, "after": "shipping-cost.quote-error-layers", "note": "README states it; place after quote-error-layers"}
+{"kp": "shipping-cost.empty-order-ok", "verdict": "add", "point": {"kp": "shipping-cost.empty-order-ok", "title": "已知国家的空订单", "kind": "rule", "leaves": ["api.returns", "testing.partitioning"]}, "card": {"kp": "shipping-cost.empty-order-ok", "fmt": "mc", "q": "`US` 已登记，`calculate_shipping(\"US\", [])` 的结果？", "opts": ["200，`total_cost` 为 0，`breakdown` 为空", "400 `invalid_input`", "404 `product_not_found`"], "why": "已知国家的空订单是合法的：没有商品要算价。", "snippet": ["{\"total_cost\": 0, \"country\": \"US\",", "\"breakdown\": []}"], "more": "没登记国家的空订单是 404：国家这一层先判。", "based_on": ["readme", "solution"]}, "after": "shipping-cost.quote-error-layers", "note": "README states it; place after quote-error-layers"}
+{"kp": "shipping-cost.items-container-first", "verdict": "ok", "note": "added by verifier"}
+{"kp": "shipping-cost.empty-order-ok", "verdict": "ok", "note": "added by verifier"}
+{"kp": "shipping-cost.read-story", "verdict": "fix", "card": {"kp": "shipping-cost.read-story", "fmt": "read", "title": "题目背景：运费报价，补三个方法", "body": "电商的运费服务：按目的国和商品的费率表，给一张订单报运费。费率不是一个单价，而是一张分段表：有的段按件收，有的段整段收一笔，走到的各段加起来。\n\n**这是补全题（Completion）**：`service.py` 里三个方法都是 `raise NotImplementedError`，8 个公开测试全红（实测 8 failed）。\n\n**你要交**\n1. `service.py`：`register_rules`、`calculate_shipping`、`list_rules`\n2. `REFLECTION.essay`：3 道问答\n\n**给你的** HTTP 层（`server.py`、`app.py`）、`ServiceError`（`models.py`）、8 个公开测试\n\n**怎么评** README 原句：「Public tests demonstrate part of the contract; add your own boundary and rollback checks.」即公开测试只演示一部分合同，边界和回滚测试要自己补。README 没提隐藏测试，也没写其余测试查什么\n\n**时间与运行** 建议时间最多 60 分钟，Python 3.11。README 没限定第三方库，`requirements.txt` 只有 pytest 等测试依赖。Run 按钮跑公开测试，不用起服务；可选 `python3 server.py`，听 `127.0.0.1:8080`，`PORT` 改端口\n\n| 文件 | 角色 | 改？ |\n|---|---|---|\n| `README.md` | 完整合同 | 否（推断） |\n| `OVERVIEW.md` | 一页摘要 | 否（推断） |\n| `service.py` | 三个方法的空壳 | **改** |\n| `models.py` | `ServiceError` | 否（推断） |\n| `app.py` | 路由与错误转换 | 否（推断） |\n| `server.py` | 标准库 HTTP 服务 | 否（文件头写 Fixed） |\n| `test_client.py` | 8 个公开测试 | README 没说 |\n| `requirements.txt` | pytest 等 | 否（推断） |\n| `REFLECTION.essay` | 3 道问答 | **改** |\n\nREADME 只说「固定的传输与模型文件不改」，没点名是哪几个；表里「推断」是按用途判断。", "key": "补全题：实现登记、报价、列表三个方法；60 分钟", "based_on": ["readme", "overview", "template", "tests"]}, "note": "quote README's public-tests sentence verbatim instead of paraphrase; say 建议 (README: Suggested Time) since the recall-time card asks about it; README.md/OVERVIEW.md edit status is not stated in the files, label 推断. Everything else rerun: 8 failed with the empty shell, ServiceError swap needed for reference, port and 'Listening on ...8080' with PORT=8851 confirmed."}
+{"kp": "shipping-cost.read-readme-contract", "verdict": "ok"}
+{"kp": "shipping-cost.read-readme-register", "verdict": "ok"}
+{"kp": "shipping-cost.read-readme-quote", "verdict": "ok"}
+{"kp": "shipping-cost.read-readme-list-state", "verdict": "ok"}
+{"kp": "shipping-cost.read-readme-example", "verdict": "ok"}
+{"kp": "shipping-cost.read-template", "verdict": "ok"}
+{"kp": "shipping-cost.read-http", "verdict": "ok"}
+{"kp": "shipping-cost.read-tests", "verdict": "ok"}
+{"kp": "shipping-cost.read-reflection", "verdict": "ok"}
+{"kp": "shipping-cost.recall-editable", "verdict": "ok"}
+{"kp": "shipping-cost.recall-returns", "verdict": "ok"}
+{"kp": "shipping-cost.recall-example-tiers", "verdict": "ok"}
+{"kp": "shipping-cost.recall-crate-line", "verdict": "ok"}
+{"kp": "shipping-cost.recall-tests-gaps", "verdict": "ok"}
+{"kp": "shipping-cost.recall-http-status", "verdict": "ok"}
+{"kp": "shipping-cost.recall-adapter-facts", "verdict": "ok"}
+{"kp": "shipping-cost.recall-which-file-converts", "verdict": "ok"}
+{"kp": "shipping-cost.recall-mode", "verdict": "ok"}
+{"kp": "shipping-cost.recall-time", "verdict": "ok"}
+{"kp": "shipping-cost.recall-reflection-topics", "verdict": "ok"}
+{"kp": "shipping-cost.recall-reflection-facts", "verdict": "ok"}

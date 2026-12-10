@@ -1,0 +1,954 @@
+[
+ {
+  "source": "hi-c-lld-scarcity-n07-pool-timeout",
+  "title": "池的 get 不设超时的危险",
+  "statement": "慢查询占满了所有连接，负载均衡器 30 秒后已向用户返回超时。池的 get() 没设超时。",
+  "question": "此时新请求的线程处于什么状态？",
+  "point": "请求路径要设超时",
+  "options": [
+   "仍阻塞在 get 上，线程被一直占着",
+   "随负载均衡器超时一起被中断并释放",
+   "get 立刻抛 queue.Empty，转成 503"
+  ],
+  "correct": 0,
+  "why": "无超时的 get 只会一直等，线程被占住；超时和 503 要自己设，且小于负载均衡器的超时。",
+  "topic": "lld::hi-c-lld-scarcity-n07-pool-timeout"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n08-patterns-overview",
+  "title": "三句稀缺需求对应三种工具",
+  "statement": "三句需求：「最多 8 个并发」「创建昂贵、要复用」「在途数据总共不超过 200 MB」。",
+  "question": "依次该选哪三种工具？",
+  "point": "措辞对应工具",
+  "options": [
+   "信号量；阻塞队列池；按 MB 计许可的信号量",
+   "信号量；按 MB 计许可的信号量；阻塞队列池",
+   "阻塞队列池；信号量；按 MB 计许可的信号量",
+   "令牌桶；阻塞队列池；按 MB 计许可的信号量"
+  ],
+  "correct": 0,
+  "why": "只限个数用信号量；要交出对象用阻塞队列；限总量用许可数等于资源单位数的信号量。",
+  "topic": "lld::hi-c-lld-scarcity-n08-patterns-overview"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n09-limit-concurrent",
+  "title": "下载管理器的并发上限",
+  "statement": "下载管理器最多同时 3 个下载，没有任何具体对象要交出，只有个数上限。",
+  "question": "用 3 个许可的信号量，第 4 个下载线程会怎样？",
+  "point": "信号量只管个数",
+  "options": [
+   "排队等许可，拿到后在自己线程里下载",
+   "被直接拒绝，抛出异常让调用方重试",
+   "被交给预先建好的 3 个工人线程排队",
+   "临时多拿一个许可，上限放宽到 4"
+  ],
+  "correct": 0,
+  "why": "信号量让多余线程自动排队，工作在拿到许可的线程自己上完成，不需要固定的工人线程池。",
+  "topic": "lld::hi-c-lld-scarcity-n09-limit-concurrent"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n10-aggregate",
+  "title": "按资源单位计许可的信号量",
+  "statement": "在途数据总量限 100 MB，每个操作大小不同，一个许可代表 1 MB。",
+  "question": "一次要拿多个许可的信号量，怎么实现？",
+  "point": "条件变量加计数器",
+  "options": [
+   "条件变量加计数器：不足就 wait，释放 notify_all",
+   "循环调用 acquire() 取 n 次，每次拿一个许可，取满为止",
+   "每个操作各建一个独立信号量，许可数等于它的字节数",
+   "计数器加普通锁，可用量不足就立即返回失败，让调用方重试"
+  ],
+  "correct": 0,
+  "why": "一个许可 1 MB，操作大小不同要一次取多个；可变许可数用条件变量加计数器，不足就 wait。",
+  "topic": "lld::hi-c-lld-scarcity-n10-aggregate"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n11-reuse",
+  "title": "信号量还是阻塞队列池",
+  "statement": "外部接口限 10 个并发请求；数据库连接创建昂贵、有状态、每个都带打开的套接字。",
+  "question": "两者分别该用哪种机制？",
+  "point": "要对象就用队列池",
+  "options": [
+   "接口用信号量，连接用装连接的阻塞队列",
+   "接口用阻塞队列，连接用信号量",
+   "两者都用 10 个许可的信号量",
+   "两者都用阻塞队列，队列里放同样的令牌"
+  ],
+  "correct": 0,
+  "why": "接口只有个数上限，没有对象；连接线程要拿到具体对象本身，队列才能把它交出去再收回。",
+  "topic": "lld::hi-c-lld-scarcity-n11-reuse"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n12-utilization",
+  "title": "提高池的利用率：技术选择",
+  "statement": "任务时长差异很大，总有一个工人被一个长任务卡住，别的工人却空着。",
+  "question": "三种提高利用率的技术里，哪种对症？",
+  "point": "长短任务用工作窃取",
+  "options": [
+   "工作窃取：每个工人有自己的队列，空了去偷别人的",
+   "批处理：一次取连接写 100 行，用延迟换吞吐",
+   "自适应池大小：繁忙时扩、空闲时缩",
+   "公平队列：严格先来先服务地分配任务"
+  ],
+  "correct": 0,
+  "why": "卡住的是任务分配不均，窃取让空闲工人接手；批处理解决取连接次数，自适应解决池大小。",
+  "topic": "lld::hi-c-lld-scarcity-n12-utilization"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n13-scarcity-tree",
+  "title": "稀缺问题写完后的三项检查",
+  "statement": "写完一个并发稀缺资源的方案后，自查「线程会不会永远等下去」。",
+  "question": "这一项检查对应的修法是什么？",
+  "point": "请求路径加超时",
+  "options": [
+   "在请求路径上给获取操作加超时，失败时优雅报错",
+   "保证先进先出的公平性，避免某些线程总是吃亏",
+   "按租户或优先级把资源分区，减轻竞争带来的拖累",
+   "队列不设容量上限，请求永远不用等待"
+  ],
+  "correct": 0,
+  "why": "永远等待靠超时解决；公平性、分区对应另外两项检查，无界队列则是常见 bug。",
+  "topic": "lld::hi-c-lld-scarcity-n13-scarcity-tree"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x01-pick-tool",
+  "title": "每秒上传带宽限制选什么",
+  "statement": "上传带宽限制每秒 100 MB。",
+  "question": "该用什么机制限制？",
+  "point": "速率限制用令牌桶",
+  "options": [
+   "令牌桶，按时间补充令牌",
+   "100 个许可的信号量，每个许可 1 MB",
+   "装 100 个缓冲对象的阻塞队列",
+   "100 MB 许可的信号量，传完就归还"
+  ],
+  "correct": 0,
+  "why": "信号量限的是同时在途的量，传完就归还，管不住每秒速率；速率要靠随时间补充的令牌桶。",
+  "topic": "lld::hi-c-lld-scarcity-x01-pick-tool"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x02-permit-leak",
+  "title": "漏还许可：监控里看到什么",
+  "statement": "许可数 5，acquire 后执行 do_work() 再 release，没有 finally；do_work 已抛过 5 次异常。",
+  "question": "之后在监控里最先看到什么？",
+  "point": "许可泄漏表现为挂起",
+  "options": [
+   "请求超时，没有崩溃也没有错误日志",
+   "进程崩溃，留下 acquire 处的栈信息",
+   "日志里出现「released too many times」",
+   "CPU 满载，线程在自旋重试 acquire"
+  ],
+  "correct": 0,
+  "why": "5 个许可全泄漏后，所有线程永远阻塞在 acquire；服务挂起却不报错，只有请求超时。",
+  "topic": "lld::hi-c-lld-scarcity-x02-permit-leak"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x03-pool-release-bug",
+  "title": "连接被重复归还的后果",
+  "statement": "连接池用 Queue(maxsize=3)，一个线程把同一个连接 put 了两次。",
+  "question": "最危险的后果是什么？",
+  "point": "重复归还污染查询",
+  "options": [
+   "队列里有两份，两线程拿到同一连接，查询污染",
+   "池容量永久减一，漏光之后所有线程都会阻塞",
+   "池里混进未受管对象，满了之后归还线程被卡住",
+   "队列自动去重，第二次归还被忽略，没有后果"
+  ],
+  "correct": 0,
+  "why": "同一连接被两个线程同时用；容量减一是忘记归还，混入外来对象是归还了不属于池的连接。",
+  "topic": "lld::hi-c-lld-scarcity-x03-pool-release-bug"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x04-timeout-choice",
+  "title": "连接池 get 的超时设多少",
+  "statement": "查询通常 100 毫秒，网关超时 30 秒。",
+  "question": "连接池 get 的超时怎么设，超时后做什么？",
+  "point": "几倍预期且远小于网关",
+  "options": [
+   "约 500 毫秒；抛异常转 503，有限重试并记指标",
+   "约 29 秒，贴近网关的 30 秒超时，尽量让请求成功",
+   "约 100 毫秒，与预期耗时相同，一超过就尽快失败",
+   "约 500 毫秒；超时后无限次重试，直到拿到连接为止"
+  ],
+  "correct": 0,
+  "why": "取预期的几倍留出波动；贴近网关会让客户端先放弃线程还卡着；等于预期则误杀；重试要有限次数。",
+  "topic": "lld::hi-c-lld-scarcity-x04-timeout-choice"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x05-aggregate-math",
+  "title": "请求超过总预算的许可数",
+  "statement": "总预算 100 个许可（每个 1 MB）。一个线程请求写 150 MB 的文件，请求前没有任何检查。",
+  "question": "这个线程会怎样？",
+  "point": "超总量请求要先拒绝",
+  "options": [
+   "永远凑不够 150 个许可，线程永久阻塞",
+   "先拿走全部 100 个许可，然后分两次写完文件",
+   "超出的部分被自动截断，只写入前 100 MB",
+   "立刻抛出异常，因为信号量会先检查总量是否够"
+  ],
+  "correct": 0,
+  "why": "需求大于总量，任何时刻都不可能满足；要在请求前检查，超过总量就拒绝或分块写入。",
+  "topic": "lld::hi-c-lld-scarcity-x05-aggregate-math"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x06-semaphore-vs-queue",
+  "title": "Semaphore(10) 能当连接池吗",
+  "statement": "面试官问：「用 Semaphore(10) 不就能做连接池了吗？」",
+  "question": "这个方案缺的是什么？",
+  "point": "信号量不交出对象",
+  "options": [
+   "不知道交出哪个 Connection，归还放哪也没人管",
+   "不能限制同时使用连接的线程数不超过 10 个",
+   "线程拿不到许可时不会阻塞，而是直接失败返回",
+   "不能在 finally 里把许可归还，只能手动归还"
+  ],
+  "correct": 0,
+  "why": "信号量只数个数，具体连接放哪、拿哪个它不管；再补一个线程安全容器就等于重写阻塞队列。",
+  "topic": "lld::hi-c-lld-scarcity-x06-semaphore-vs-queue"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x07-starvation",
+  "title": "大请求被小请求饿死",
+  "statement": "可变许可的信号量，释放时 notify_all。需要 90 的大请求不断遇到需要 1 的小请求。",
+  "question": "怎么修，才能不饿死大请求？",
+  "point": "先进先出，队首优先",
+  "options": [
+   "先进先出队列，只有队首检查，后面的都等",
+   "释放时把 notify_all 改成 notify，只唤醒一个等待者",
+   "大请求超时之后自动重试，直到某一次抢到为止",
+   "小请求先检查剩余量，不足一半时就拒绝它们"
+  ],
+  "correct": 0,
+  "why": "问题是谁先醒谁先抢、没有排队顺序，改 notify 也不会有顺序；队首等待时空闲容量闲置，吞吐略降。",
+  "topic": "lld::hi-c-lld-scarcity-x07-starvation"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x08-hang-diagnose",
+  "title": "怀疑连接池耗尽怎么确认",
+  "statement": "线上请求超时，CPU 低，数据库正常，日志没有错误，怀疑连接池耗尽。",
+  "question": "怎么确认？",
+  "point": "看线程栈阻塞在哪",
+  "options": [
+   "导出线程栈，看多少线程阻塞在池的 get",
+   "看 CPU 火焰图，找占用时间最多的那个函数",
+   "把池容量翻一倍，再看请求超时是否消失",
+   "把日志级别调到 DEBUG，等错误日志出现"
+  ],
+  "correct": 0,
+  "why": "池耗尽的特征是大量线程阻塞在 get，且可用数长期为零；CPU 低说明火焰图看不出问题。",
+  "topic": "lld::hi-c-lld-scarcity-x08-hang-diagnose"
+ },
+ {
+  "source": "hi-c-lld-scarcity-x09-utilization-diagnose",
+  "title": "连接全借出而数据库很闲",
+  "statement": "指标显示 10 个连接全被借出，数据库 CPU 只有 5%。",
+  "question": "最该先改什么？",
+  "point": "拿完数据就归还",
+  "options": [
+   "取到数据立刻归还连接，再做后续处理",
+   "给 get 设更长的超时，让等待者多等",
+   "改成公平队列，让等待者先来先得",
+   "给慢查询加索引，缩短每次查询耗时"
+  ],
+  "correct": 0,
+  "why": "数据库很闲，说明线程拿着连接在做不需要连接的事；加索引或延长超时都碰不到这个原因。",
+  "topic": "lld::hi-c-lld-scarcity-x09-utilization-diagnose"
+ },
+ {
+  "source": "hi-c-lld-scarcity-b01-py-pool-ctx",
+  "title": "归还用 put_nowait 的理由",
+  "statement": "连接池的 lease 上下文管理器在 finally 里把连接放回有界队列。",
+  "question": "为什么归还用 put_nowait 而不是 put？",
+  "point": "池满即多还",
+  "options": [
+   "池满时立刻抛 queue.Full，暴露重复归还",
+   "put 在池满时也抛 queue.Full，二者没区别",
+   "put_nowait 失败后会自动重试，直到成功放回",
+   "put_nowait 会顺便校验这个连接是否仍然有效"
+  ],
+  "correct": 0,
+  "why": "池满说明归还多了一次；put_nowait 立刻报错，而 put 会阻塞住归还线程。校验是取出时做的。",
+  "topic": "lld::hi-c-lld-scarcity-b01-py-pool-ctx"
+ },
+ {
+  "source": "hi-c-lld-scarcity-b02-py-fifo-sem",
+  "title": "永远满足不了的请求怎么处理",
+  "statement": "加权信号量用排队凭证保证先进先出，只有队首可以检查剩余量。",
+  "question": "请求量 n 大于总预算时，该怎么处理？",
+  "point": "超总量请求直接拒绝",
+  "options": [
+   "进队前先查 n 大于总量，直接抛 ValueError",
+   "照常排进队列，等 wait 超时之后自动出队",
+   "一直排到队首才发现，那时再把它移到队尾",
+   "按 n 从小到大排队，让大请求永远排在最后"
+  ],
+  "correct": 0,
+  "why": "这种请求永远凑不够，一旦成了队首会卡死后面所有人，所以进队前就拒绝。",
+  "topic": "lld::hi-c-lld-scarcity-b02-py-fifo-sem"
+ },
+ {
+  "source": "hi-c-lld-scarcity-b03-py-token-bucket",
+  "title": "令牌桶：耗尽后过 0.25 秒",
+  "statement": "令牌桶 rate=10/秒、burst=5，注入时钟。连续 allow() 5 次耗尽后，把时钟拨到 0.25 秒。",
+  "question": "接着连续调用 3 次 allow()，结果依次是什么？",
+  "point": "令牌随时间连续补充",
+  "options": [
+   "True、True、False",
+   "True、True、True",
+   "False、False、False"
+  ],
+  "correct": 0,
+  "why": "补回 0.25×10=2.5 个令牌：扣一次剩 1.5，再扣剩 0.5，第三次不够；令牌随时间连续补充。",
+  "topic": "lld::hi-c-lld-scarcity-b03-py-token-bucket"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n01-whole-answer",
+  "title": "库存系统：调拨怎么既原子又不死锁",
+  "statement": "多仓库库存系统，调拨不能让别的线程看到中间状态，也不能死锁。",
+  "question": "调拨的核心做法是什么？",
+  "point": "锁两仓并按 ID 排序",
+  "options": [
+   "同时锁两个仓库，按 ID 排序，持锁完成扣源加目的",
+   "先 check 源仓库够用，再分别调用 remove 与 add",
+   "只看 remove_stock 的返回值，成功后再向目的 add",
+   "按调用方向，先锁源仓库再锁目的仓库，依次两步"
+  ],
+  "correct": 0,
+  "why": "先查再调有 TOCTOU；只看返回值有中间状态；按方向加锁会让 A→B 与 B→A 互相等待而死锁。",
+  "topic": "lld::hi-c-lld-inventory-management-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n02-clarify",
+  "title": "澄清「仓库集合固定」收窄了什么",
+  "statement": "面试官说：仓库集合在启动时固定，不会增删。",
+  "question": "这条澄清让设计省掉什么？",
+  "point": "固定集合省生命周期",
+  "options": [
+   "仓库生命周期管理，Manager 构造时建好全部",
+   "并发控制，因为固定集合内的仓库不需要再加锁",
+   "ID 路由，因为 Manager 直接遍历所有仓库就行",
+   "告警配置，因为可以改成全局统一的一份阈值"
+  ],
+  "correct": 0,
+  "why": "固定只省增删仓库；并发仍然重要，告警仍按商品×仓库设置，路由仍按 ID 查字典。",
+  "topic": "lld::hi-c-lld-inventory-management-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n03-final-reqs",
+  "title": "库存管理：哪些划出范围",
+  "statement": "白板上写完八条需求后，要点名哪些东西不在范围内。",
+  "question": "下面哪一组是被划出范围的？",
+  "point": "范围外要点名",
+  "options": [
+   "商品目录、订单与支付、持久化",
+   "线程安全、拒绝负库存、低库存告警三条",
+   "仓库间调拨、可用性查询、入库与出库三条"
+  ],
+  "correct": 0,
+  "why": "商品在系统外存在，订单支付在上游；其余三条都是核心需求。点名范围外表示考虑过。",
+  "topic": "lld::hi-c-lld-inventory-management-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n04-entities",
+  "title": "从需求名词里筛实体",
+  "statement": "需求名词有：商品、仓库、告警配置、监听器。",
+  "question": "筛选实体的规则是什么？",
+  "point": "有状态或规则才是类",
+  "options": [
+   "持有会变的状态或执行规则的才是类，其余是字段",
+   "需求里出现的每个名词，都应当建成一个独立的类",
+   "凡是有唯一 ID 的名词，才值得建成一个独立的类",
+   "凡是被多个类同时引用的名词，才建成独立的类"
+  ],
+  "correct": 0,
+  "why": "商品只是一个键：目录在系统外、没有行为；仓库持有数量并执行不为负的规则，所以是实体。",
+  "topic": "lld::hi-c-lld-inventory-management-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n05-manager-class",
+  "title": "add_stock 无返回值，remove_stock 返回布尔",
+  "statement": "InventoryManager 的 add_stock 没有返回值，remove_stock 返回 bool。",
+  "question": "这种不对称的依据是什么？",
+  "point": "返回值看会不会失败",
+  "options": [
+   "入库总能成功；出库可能库存不足而失败",
+   "出库要告诉调用方告警是否被触发",
+   "入库的失败由监听器回调通知调用方",
+   "入库在 Warehouse 做，出库在 Manager 做"
+  ],
+  "correct": 0,
+  "why": "返回值表达的是有无失败结果：入库没有正常失败，出库有库存不足，用布尔让调用方分支处理。",
+  "topic": "lld::hi-c-lld-inventory-management-n05-manager-class"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n06-warehouse-class",
+  "title": "为什么告警配置存成列表",
+  "statement": "Warehouse 里每个商品的告警配置是一个列表，而不是单个对象。",
+  "question": "这样设计的原因是什么？",
+  "point": "一个商品多个告警",
+  "options": [
+   "同一商品可设多个阈值，各发给不同渠道和团队",
+   "要保存每个阈值的历史触发记录，防止重复通知",
+   "列表按阈值排序，便于二分找到穿越的那个",
+   "监听器可能被多线程调用，要排队执行"
+  ],
+  "correct": 0,
+  "why": "例如到 50 发邮件、到 10 呼叫值班；多数商品只有 0 或 1 个，列表不增加复杂度。",
+  "topic": "lld::hi-c-lld-inventory-management-n06-warehouse-class"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n07-alert-observer",
+  "title": "告警为什么走监听器接口",
+  "statement": "Warehouse 在库存穿越阈值时通知，不直接依赖 EmailSender 等具体投递代码。",
+  "question": "这样拆分的好处是什么？",
+  "point": "依赖抽象，换渠道不改仓库",
+  "options": [
+   "换邮件、webhook、日志等渠道，不用改仓库",
+   "接口本身能让回调自动在锁外执行，避免长时间占锁",
+   "监听器可以通过接口直接修改仓库里的库存数量",
+   "仓库可以同时向多个渠道并发投递，不需要任何线程"
+  ],
+  "correct": 0,
+  "why": "Warehouse 与具体渠道都依赖 AlertListener 抽象（依赖倒置）；回调在锁外执行靠的是锁内收集、锁外调用。",
+  "topic": "lld::hi-c-lld-inventory-management-n07-alert-observer"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n08-final-design",
+  "title": "谁回答「哪些仓库能满足 100 个」",
+  "statement": "最终设计里 Warehouse 不认识别的仓库，Manager 不碰库存数字。",
+  "question": "「哪些仓库能满足 100 个」由谁回答？",
+  "point": "Manager 协调跨仓库",
+  "options": [
+   "Manager，逐个询问各仓库够不够，再汇总",
+   "Warehouse，向其他仓库打听后汇总",
+   "Manager，直接读各仓库的数量字典自行比较"
+  ],
+  "correct": 0,
+  "why": "跨仓库的问题归 Manager 协调；每个仓库自己回答「够不够」，Manager 不碰库存数字。",
+  "topic": "lld::hi-c-lld-inventory-management-n08-final-design"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n09-manager-methods",
+  "title": "非法数量与阈值的校验放在哪",
+  "statement": "出库数量为 0 或负、告警阈值非正、监听器为空，这些输入都要拒绝。",
+  "question": "这些校验放在哪一层？",
+  "point": "校验放在持有状态处",
+  "options": [
+   "放在最终持有状态的 Warehouse 里",
+   "放在 Manager 的每个公共方法里，Warehouse 信任它",
+   "放在调用方，系统内部不再检查",
+   "放在 AlertListener 的实现里"
+  ],
+  "correct": 0,
+  "why": "不变量由持有状态的类来强制，Manager 只路由；这样无论谁调用 Warehouse，规则都在。",
+  "topic": "lld::hi-c-lld-inventory-management-n09-manager-methods"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n10-transfer-options",
+  "title": "「只看 remove_stock 返回值」的调拨",
+  "statement": "调拨写成：if from.remove(p, q): to.add(p, q)，两个仓库各自加锁。",
+  "question": "这种写法相比先 check 再调拨，还剩什么问题？",
+  "point": "仍有中间状态",
+  "options": [
+   "扣源与加目的之间有中间状态，汇总库存时数字对不上",
+   "仍有 TOCTOU，库存可能被扣成负数",
+   "A→B 与 B→A 同时进行时会死锁",
+   "remove 返回假时 add 仍会执行，库存凭空增加"
+  ],
+  "correct": 0,
+  "why": "扣减在锁内校验，已修好 TOCTOU 与凭空多出；但两步之间别的线程能看到少了 q，入库失败也无法回滚。",
+  "topic": "lld::hi-c-lld-inventory-management-n10-transfer-options"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n12-alert-policy",
+  "title": "穿越条件的边界：大于还是大于等于",
+  "statement": "告警条件是「之前 >= 阈值 且 之后 < 阈值」。有人把「之前 >= 阈值」改成「之前 > 阈值」，阈值 10。",
+  "question": "会出什么问题？",
+  "point": "之前要用 >=",
+  "options": [
+   "库存恰好 10 时再下跌，不会告警",
+   "12 跌到 8 这类普通的下跌也会漏掉告警",
+   "持续低位时，每次出库都会重复发出告警",
+   "回升到阈值之上时，会误发出一条告警通知"
+  ],
+  "correct": 0,
+  "why": "10 → 9：之前 10 > 10 不成立，漏报；12 → 8 仍然成立。用大于等于才覆盖恰好等于阈值的情况。",
+  "topic": "lld::hi-c-lld-inventory-management-n12-alert-policy"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n13-warehouse-locking",
+  "title": "库存管理：整仓锁还是按商品锁",
+  "statement": "面试官追问高吞吐。按商品加锁能让不同商品并行，但整仓一把锁的临界区只有几次字典查找。",
+  "question": "为什么面试里仍默认整仓一把锁？",
+  "point": "默认整仓一把锁",
+  "options": [
+   "临界区极短、争用低，按商品锁的开销可能更大",
+   "按商品加锁无法保证库存数量始终不为负数",
+   "按商品加锁不用管锁的生命周期，更简单",
+   "整仓锁下，告警回调留在锁内执行也可以放心"
+  ],
+  "correct": 0,
+  "why": "争用低时细粒度的锁管理比收益还贵；真正拖慢整仓锁的是锁里做慢事，那是设计问题。",
+  "topic": "lld::hi-c-lld-inventory-management-n13-warehouse-locking"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n14-add-remove",
+  "title": "remove_stock 锁内锁外各做什么",
+  "statement": "remove_stock 要校验、扣减，并通知低库存监听器。",
+  "question": "锁内与锁外怎么分工？",
+  "point": "锁内算好，锁外回调",
+  "options": [
+   "锁内校验、扣减并算出告警，锁外调回调",
+   "锁内扣减并同时调用回调，锁外只记录日志",
+   "锁内只做扣减，锁外再读库存算告警并回调",
+   "锁内扣减，库存不够就扣到 0，锁外回调"
+  ],
+  "correct": 0,
+  "why": "之前、之后两个数必须在锁内取，锁外再读会拿到陈旧数；回调可能做网络 I/O，不能占着仓库锁。",
+  "topic": "lld::hi-c-lld-inventory-management-n14-add-remove"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n16-verify-alert",
+  "title": "阈值穿越走查：哪几步告警",
+  "statement": "仓库有 15 个部件，阈值 10。依次：出 6、出 2、入 15、出 13。",
+  "question": "这四步里哪几步触发告警？",
+  "point": "穿越才告警",
+  "options": [
+   "第 1 步和第 4 步触发",
+   "只有第 1 步触发告警",
+   "第 1、2、4 步触发",
+   "第 1、3、4 步触发"
+  ],
+  "correct": 0,
+  "why": "15→9 穿越；9→7 之前已低于阈值；入库不检查；22→9 回升后再次穿越，自然重置。",
+  "topic": "lld::hi-c-lld-inventory-management-n16-verify-alert"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n17-verify-transfer",
+  "title": "调拨量超过源仓库存时的结果",
+  "statement": "东仓 2 个、西仓 5 个，调拨 10 个。调拨已按 ID 排序同时锁住两个仓库。",
+  "question": "调拨的结果是什么？",
+  "point": "先校验再动手",
+  "options": [
+   "返回假，东 2、西 5 都不变",
+   "东仓变 −8，西仓变 15，返回真",
+   "返回假，但东仓已被扣空到 0",
+   "把东仓现有的 2 个调过去，返回真"
+  ],
+  "correct": 0,
+  "why": "东仓扣 10 时发现 2 < 10，校验在任何改动之前完成，整个调拨中止，不留半截状态。",
+  "topic": "lld::hi-c-lld-inventory-management-n17-verify-transfer"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n20-levels",
+  "title": "初级候选人没想到并发",
+  "statement": "面试官问「两个线程同时出库会怎样」，候选人没想到锁，经提示后才加锁。他功能做对、拒绝了负库存。",
+  "question": "这对初级候选人算什么表现？",
+  "point": "初级可被提示并发",
+  "options": [
+   "可以接受，初级被期望做出正确可运行的系统",
+   "不合格，并发是所有级别的硬性要求",
+   "可以接受，但前提是同时实现按商品加锁",
+   "不合格，初级也必须自己先讲出 TOCTOU"
+  ],
+  "correct": 0,
+  "why": "初级重点是正确追踪库存、拒绝负库存、处理无效仓库；并发提示后再加锁可以接受。",
+  "topic": "lld::hi-c-lld-inventory-management-n20-levels"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n11-reentrant",
+  "title": "调拨持两把锁再调公共 remove_stock",
+  "statement": "Python 的 threading.Lock 不可重入。调拨已持有两个仓库的锁，又调用同样加锁的公共 remove_stock。",
+  "question": "会发生什么？",
+  "point": "不可重入锁自死锁",
+  "options": [
+   "同一线程再取同一把锁，永远等自己，调拨死锁",
+   "第二次加锁抛 RuntimeError，调拨回滚",
+   "阻塞到别的线程放锁，之后继续完成调拨",
+   "只有源和目的是同一仓库时才会卡住"
+  ],
+  "correct": 0,
+  "why": "只要再次获取已持有的那把锁就会卡住，与是否自调拨无关；办法是内部不加锁的版本，或 RLock。",
+  "topic": "lld::hi-c-lld-inventory-management-n11-reentrant"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n15-queries-alerts",
+  "title": "get_stock 为什么也要加锁",
+  "statement": "get_stock 只是读字典，没有修改任何状态，实现里却也加了仓库锁。",
+  "question": "读方法加锁是为了什么？",
+  "point": "读也要看到一致状态",
+  "options": [
+   "看到一致的状态，无同步的读可能拿到陈旧数据",
+   "读会改变字典结构，必须与写互斥",
+   "Python 的 dict 读操作本身不线程安全",
+   "让读与告警回调不能同时执行"
+  ],
+  "correct": 0,
+  "why": "默认用一致加锁最清楚；读极多时才换读写锁等精细做法，面试里主动说出这个权衡。",
+  "topic": "lld::hi-c-lld-inventory-management-n15-queries-alerts"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n18-ext-reservation",
+  "title": "锁已防超卖，为什么还要预留",
+  "statement": "仓库锁已保证 remove_stock 不会让库存为负，也不会真的超卖。",
+  "question": "预留要额外解决什么问题？",
+  "point": "预留解决体验问题",
+  "options": [
+   "两位顾客都在填付款，后提交者才知缺货",
+   "两个线程同时扣减，把库存扣成了负数",
+   "调拨的中间状态被汇总查询的线程看到",
+   "库存回升后，低库存告警被重复地触发"
+  ],
+  "correct": 0,
+  "why": "问题是体验：结账要 30–60 秒，预留把库存占住，没抢到的人当场知道，不浪费时间。",
+  "topic": "lld::hi-c-lld-inventory-management-n18-ext-reservation"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-n19-ext-transit",
+  "title": "在途库存：怎样不让货凭空消失",
+  "statement": "调拨在现实里要几天，货在卡车上，两边仓库都不可售。",
+  "question": "怎么建模才让库存不凭空消失？",
+  "point": "调拨本身持有库存",
+  "options": [
+   "调拨建成持库存的实体，仓库加在途总量不变",
+   "源仓库扣减，到货时才加入目的仓库，途中不做记录",
+   "发起时锁住两个仓库，直到货物到达才释放这两把锁"
+  ],
+  "correct": 0,
+  "why": "货在途中仍要可核对：仓库库存加在途调拨之和始终不变，在途不计入可售。",
+  "topic": "lld::hi-c-lld-inventory-management-n19-ext-transit"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x01-toctou",
+  "title": "先查再调拨的交错",
+  "statement": "if from.check(p,50): from.remove(p,50); to.add(p,50)。东仓有 50，remove 在仓库内自己校验，不够就返回假。",
+  "question": "A 的 check 通过后，B 取走了这 50 个。A 继续会怎样？",
+  "point": "检查与动作要同一临界区",
+  "options": [
+   "remove 返回假没扣，add 仍执行，西仓多 50",
+   "remove 抛异常，调拨整体回滚，西仓保持不变",
+   "remove 返回假，add 被跳过，西仓不变",
+   "B 被 A 的 check 挡住，一直等到 A 完成"
+  ],
+  "correct": 0,
+  "why": "check 与 remove 各自加锁，中间锁被释放；A 没看返回值，货在西仓凭空出现。",
+  "topic": "lld::hi-c-lld-inventory-management-x01-toctou"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x02-deadlock-order",
+  "title": "东西两个方向的反向调拨",
+  "statement": "线程 A 从东调到西，线程 B 从西调到东，各自先锁源仓库再锁目的仓库。",
+  "question": "怎么改才能避免死锁？",
+  "point": "全局统一加锁顺序",
+  "options": [
+   "统一顺序：按仓库 ID 排序，先锁小的再锁大的",
+   "改成先锁目的仓库，再锁源仓库",
+   "把 Lock 换成 RLock，同线程可以重入",
+   "两次加锁之间 sleep 一小段，错开线程"
+  ],
+  "correct": 0,
+  "why": "死锁是循环等待；统一顺序后两个线程抢同一把锁，不会成环。改成先锁目的仍是两个方向互相等待。",
+  "topic": "lld::hi-c-lld-inventory-management-x02-deadlock-order"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x03-alert-trace",
+  "title": "多阈值告警：最后一步触发什么",
+  "statement": "阈值 20 发邮件，阈值 5 呼叫值班。库存依次 30→18→12→4→25→3。",
+  "question": "最后一步 25→3 触发哪些告警？",
+  "point": "一次变动可触发多个",
+  "options": [
+   "邮件和呼叫值班都触发",
+   "只触发邮件，不触发值班",
+   "只触发呼叫值班，不发邮件",
+   "两个告警一个都不触发"
+  ],
+  "correct": 0,
+  "why": "阈值 20：25≥20 且 3<20；阈值 5：25≥5 且 3<5；两个都穿越，所以配置要用列表，不能只返回第一个匹配。",
+  "topic": "lld::hi-c-lld-inventory-management-x03-alert-trace"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x04-callback-in-lock",
+  "title": "调拨持锁时调 remove_stock 的回调",
+  "statement": "remove_stock 的回调已挪到它自己的锁外，但调拨先拿了两个仓库的锁，再调用它的公共版本。",
+  "question": "回调仍在锁内，怎么修？",
+  "point": "最外层释放后再派发",
+  "options": [
+   "内部版本只返回通知，最外层放锁后再触发",
+   "公共 remove_stock 改用 RLock，回调就不算锁内",
+   "调拨里用 try/except 吞掉回调抛出的异常",
+   "调拨先释放源仓库的锁，再调用 remove_stock"
+  ],
+  "correct": 0,
+  "why": "回调的位置要由持有最外层锁的调用者决定；先放锁会破坏调拨的原子性。",
+  "topic": "lld::hi-c-lld-inventory-management-x04-callback-in-lock"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x05-coarse-vs-fine",
+  "title": "按商品加锁带来的新问题",
+  "statement": "想让商品 A 的收货与商品 B 的出库并行，改成每个商品一把锁，锁放在字典里。",
+  "question": "下面哪一个是它带来的真实代价？",
+  "point": "锁映射的三个代价",
+  "options": [
+   "锁映射的「取或建锁」要再保护",
+   "同一仓库里不同商品的操作互相阻塞，吞吐更低",
+   "同一个商品的数量，可能被两个线程同时修改掉",
+   "回调必须挪回锁内，才能保持仓库状态的一致"
+  ],
+  "correct": 0,
+  "why": "还有锁的生命周期（几乎不删）和多商品操作的加锁顺序；只有争用高时收益才超过这些开销。",
+  "topic": "lld::hi-c-lld-inventory-management-x05-coarse-vs-fine"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x07-validation",
+  "title": "库存不足时 remove_stock 怎么办",
+  "statement": "入库总能成功；出库 100 个但库存只有 50 个。",
+  "question": "remove_stock 该怎么处理这种情况？",
+  "point": "正常失败用返回值",
+  "options": [
+   "返回假且不改任何状态，这是业务上的正常失败",
+   "抛出 InsufficientStock，由调用方捕获",
+   "扣到 0 为止，返回实际扣掉的数量",
+   "返回假，但已经扣掉的部分不回滚"
+  ],
+  "correct": 0,
+  "why": "库存不足不是异常，用布尔让调用方分支处理；强制不变量，失败时不能留下半截状态。",
+  "topic": "lld::hi-c-lld-inventory-management-x07-validation"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x09-senior-adds",
+  "title": "高级候选人比中级多做了什么",
+  "statement": "两个人都做出了 Manager、Warehouse、监听器接口和基本加锁。",
+  "question": "高级答案多出的是什么？",
+  "point": "高级主动讲竞态与顺序",
+  "options": [
+   "主动讲调拨竞态、加锁顺序，处理持锁时的回调",
+   "完整实现预留与在途库存，让系统功能更全",
+   "给每个商品加锁，保证吞吐一定优于整仓锁",
+   "每次低于阈值都告警，保证库存告警不会漏报"
+  ],
+  "correct": 0,
+  "why": "高级是不用提示就看到并发问题；预留与在途只要能谈，不必实现没人要的东西。",
+  "topic": "lld::hi-c-lld-inventory-management-x09-senior-adds"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x06-availability-snapshot",
+  "title": "查询可用性后再出库",
+  "statement": "调用方先用 warehouses_with(p, 100) 找到东仓，再对东仓 remove_stock(p, 100)，结果返回假。",
+  "question": "这是 warehouses_with 的 bug 吗？",
+  "point": "查询只是快照",
+  "options": [
+   "不是，查询只是快照，保证在 remove_stock 的锁内",
+   "是，应让 warehouses_with 持住所有仓库的锁",
+   "是，warehouses_with 返回前应先替调用方扣减库存",
+   "不是，调用方应忽略返回假，对东仓反复重试"
+  ],
+  "correct": 0,
+  "why": "查询契约只是「此刻可参考」；调用方把它当候选，失败就换下一个仓库；要保证选了不被抢走才需要预留。",
+  "topic": "lld::hi-c-lld-inventory-management-x06-availability-snapshot"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-x08-oversell-policy",
+  "title": "限量球鞋怎么防超卖",
+  "statement": "限量发售的球鞋，需求远大于库存；仓库锁已保证不会真的超卖。",
+  "question": "防超卖该选哪种策略，代价是什么？",
+  "point": "限量用预留",
+  "options": [
+   "预留：结账即占库存，代价是弃单者拖住别人",
+   "乐观接单：先接单，付款成功再扣，缺货就退款",
+   "不预留也不乐观，靠仓库锁保证就足够",
+   "预留且永不超时，保证已付款的人一定能买到"
+  ],
+  "correct": 0,
+  "why": "限量品没抢到的人要当场知道，不浪费时间填付款；乐观接单适合库存充足的日用品。",
+  "topic": "lld::hi-c-lld-inventory-management-x08-oversell-policy"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-b04-db-conditional-update",
+  "title": "持久化后：怎样扣减才不超卖",
+  "statement": "库存存进关系数据库，多进程多机器同时扣减，进程内的锁已经管不住。",
+  "question": "扣减该怎么写？",
+  "point": "判断与修改合成一条 SQL",
+  "options": [
+   "条件 UPDATE 带 qty >= ?，查 rowcount",
+   "先 SELECT 读库存，应用里判断够再 UPDATE",
+   "进程里加 Lock，再 SELECT 后 UPDATE",
+   "两条 UPDATE 各自提交，失败后再补偿"
+  ],
+  "correct": 0,
+  "why": "判断与修改在同一条语句里，由数据库行锁保证原子；先查后改仍有窗口，进程锁管不到别的机器。",
+  "topic": "lld::hi-c-lld-inventory-management-b04-db-conditional-update"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-b01-callback-pending",
+  "title": "Python：锁内登记，锁外派发",
+  "statement": "remove 在锁内扣库存，把通知打包成 partial(listener, qty) 返回，锁释放后才逐个执行。",
+  "question": "这里为什么要用 partial，把当时的库存值绑进去？",
+  "point": "锁内绑定，锁外执行",
+  "options": [
+   "回调拿到的是决定告警那一刻的数量，不是执行时的",
+   "让回调自动改到新线程里异步运行",
+   "partial 会给回调加上仓库锁，保证线程安全",
+   "partial 比直接调用监听器更快，缩短持锁时间"
+  ],
+  "correct": 0,
+  "why": "锁内绑定、锁外执行，回调看到触发那一刻的数量；锁外重读库存可能已被别的线程改过。",
+  "topic": "lld::hi-c-lld-inventory-management-b01-callback-pending"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-b02-lazy-expiry",
+  "title": "预留超时：不用后台线程怎么过期",
+  "statement": "预留有超时时间。想要不起后台线程，也让过期预留的额度自动回到可售池。",
+  "question": "惰性过期怎么做？",
+  "point": "访问时顺手清理",
+  "options": [
+   "每次读写状态前，先删掉已过期的预留",
+   "只在 confirm 时检查，其他路径不管过期预留",
+   "不做过期，等弃单者自己调用 release"
+  ],
+  "correct": 0,
+  "why": "过期的项一删，额度自动回到可售；弃单者不会主动释放，只在 confirm 检查则可售数一直少算。",
+  "topic": "lld::hi-c-lld-inventory-management-b02-lazy-expiry"
+ },
+ {
+  "source": "hi-c-lld-inventory-management-b03-transit-conservation",
+  "title": "在途库存：怎么测总量守恒",
+  "statement": "调拨对象和仓库都是库存持有者，库存只能从一个持有者转到另一个。",
+  "question": "测试里该断言什么？",
+  "point": "总量函数反复断言",
+  "options": [
+   "仓库库存加在途数量之和，每步前后不变",
+   "只断言目的仓库的数量增加了 qty，其余不查",
+   "只断言源仓库的数量减少了 qty，其余不查"
+  ],
+  "correct": 0,
+  "why": "只看一侧发现不了凭空多出或消失；守恒是两侧加上在途的总和，类似复式记账。",
+  "topic": "lld::hi-c-lld-inventory-management-b03-transit-conservation"
+ },
+ {
+  "source": "hi-qb-twitter-clone-feed",
+  "title": "Twitter 信息流：3000 万粉丝的明星发推",
+  "statement": "类 Twitter 平台，一个明星有 3000 万粉丝，发一条推文。",
+  "question": "整套设计里该怎么扇出？",
+  "point": "大 V 不扇出，读时合并",
+  "options": [
+   "不扇出，读时拉取大 V 最新推文并与缓存合并",
+   "照常写时扇出，多加 Worker 并行写 3000 万条",
+   "所有用户都改成读时聚合，不再用时间线缓存",
+   "扇出放在发推请求里同步做完再返回"
+  ],
+  "correct": 0,
+  "why": "写放大会让一条推文要几十分钟；大 V 推文被所有粉丝共享，读时拉取命中率高，且大 V 数量少。",
+  "topic": "lld::hi-qb-twitter-clone-feed"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-1-fanout-problem",
+  "title": "读时聚合的主要问题",
+  "statement": "Twitter 式信息流读远多于写，要在读时聚合与写时扇出之间选择。",
+  "question": "下面哪一项是读时聚合的主要问题？",
+  "point": "读时聚合读放大",
+  "options": [
+   "关注 500 人就是 500 次查询，读延迟差",
+   "写放大平均 200 倍，写入量变得巨大",
+   "一条明星推文要几十分钟才能推送完",
+   "缓存占用高达 2.6TB，存储成本过高"
+  ],
+  "correct": 0,
+  "why": "读是主要负载，读时聚合把成本放在最频繁的路径；后三项是写时扇出的问题。",
+  "topic": "lld::hi-pt-twitter-clone-feed-1-fanout-problem"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-2-scale-numbers",
+  "title": "信息流容量估算：扇出投递量",
+  "statement": "2 亿日活，每人每天开时间线 20 次；每天 1 亿条新推文，平均 200 个粉丝。",
+  "question": "写时扇出的投递量平均约多少次每秒？",
+  "point": "先乘粉丝数再除以秒数",
+  "options": [
+   "约 23 万次/秒",
+   "约 1160 次/秒",
+   "约 4.6 万次/秒",
+   "约 5800 次/秒"
+  ],
+  "correct": 0,
+  "why": "1 亿×200=200 亿条/天，÷86400≈23 万/秒；1160 是忘了乘 200，4.6 万是读，5800 是写峰值。",
+  "topic": "lld::hi-pt-twitter-clone-feed-2-scale-numbers"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-3-cursor-id",
+  "title": "时间线分页：游标与推文 ID",
+  "statement": "新推文不断插入。时间线需要翻页，推文 ID 也要设计。",
+  "question": "游标和推文 ID 该怎么设计？",
+  "point": "游标用带时间的 ID",
+  "options": [
+   "游标取上页最后一条的 ID，ID 带时间且全局唯一",
+   "游标是页码，推文 ID 用随机 UUID 保证唯一",
+   "游标是页码，推文 ID 在各分片内各自自增",
+   "游标取上页最后一条的 ID，推文 ID 用随机 UUID"
+  ],
+  "correct": 0,
+  "why": "偏移会因新插入重复或遗漏；ID 要带时间且全局唯一，随机 UUID 与分片内自增都做不到。",
+  "topic": "lld::hi-pt-twitter-clone-feed-3-cursor-id"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-4-fanout-on-write",
+  "title": "作者删除推文，粉丝缓存怎么办",
+  "statement": "粉丝的时间线缓存只存推文 ID，作者删除了一条已扇出的推文。",
+  "question": "怎么处理这些缓存？",
+  "point": "删除只改推文库",
+  "options": [
+   "只改推文库，读取时过滤已删除的 ID",
+   "让扇出 Worker 再遍历粉丝，逐个从缓存里删除",
+   "给缓存里的推文 ID 设较短的 TTL，等它过期",
+   "发删除事件，让所有粉丝缓存整体失效再重建"
+  ],
+  "correct": 0,
+  "why": "缓存只存 ID，读取时批量到推文库取内容，已删除的自然被滤掉；逐个清缓存是又一次巨大的写放大。",
+  "topic": "lld::hi-pt-twitter-clone-feed-4-fanout-on-write"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-5-follow-two-tables",
+  "title": "关注关系为什么存两份",
+  "statement": "关注关系存了正向（我关注了谁）和反向（谁关注了我）两份。",
+  "question": "反向表主要服务哪条链路？",
+  "point": "反向表服务扇出",
+  "options": [
+   "发推之后的扇出：找出作者的全部粉丝",
+   "读时聚合：读时间线时取出我关注的人",
+   "取关之后清理自己时间线里的缓存",
+   "分页：按关注时间对时间线进行排序"
+  ],
+  "correct": 0,
+  "why": "扇出 Worker 要读作者的粉丝列表，即反向表；正向表服务读时聚合。取关靠读时过滤，不清缓存。",
+  "topic": "lld::hi-pt-twitter-clone-feed-5-follow-two-tables"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-6-hybrid-fanout",
+  "title": "混合扇出里进一步压低写放大",
+  "statement": "混合方案里，普通用户写时扇出，粉丝超阈值的大 V 不扇出。",
+  "question": "对普通用户的写时扇出，还能怎样压低写放大？",
+  "point": "只给活跃用户写缓存",
+  "options": [
+   "只给近 30 天活跃的用户写缓存",
+   "所有普通用户也改成读时聚合，不写缓存",
+   "把阈值提高到 3000 万，让大 V 也写时扇出"
+  ],
+  "correct": 0,
+  "why": "不活跃用户几乎不开时间线，写了也白写；他们回来时缓存缺失，读时聚合重建即可。",
+  "topic": "lld::hi-pt-twitter-clone-feed-6-hybrid-fanout"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-7-timeline-cache",
+  "title": "时间线缓存丢了怎么办",
+  "statement": "某个用户的时间线缓存因节点故障或被淘汰而丢失。",
+  "question": "怎么恢复？",
+  "point": "读时聚合重建并回填",
+  "options": [
+   "用读时聚合重建这个时间线，并回填缓存",
+   "从 Kafka 重放全部历史扇出事件",
+   "返回空时间线，等关注的人下次发推再填",
+   "要求缓存必须持久化，不能丢"
+  ],
+  "correct": 0,
+  "why": "时间线是派生数据，读时聚合是正确性的兜底，缓存才允许丢失。",
+  "topic": "lld::hi-pt-twitter-clone-feed-7-timeline-cache"
+ }
+]

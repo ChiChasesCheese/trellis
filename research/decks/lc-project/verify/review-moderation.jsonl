@@ -1,0 +1,68 @@
+{"kp": "review-moderation.input-invalid-values", "verdict": "ok"}
+{"kp": "review-moderation.checker-gets-original", "verdict": "ok"}
+{"kp": "review-moderation.checker-once-per-write", "verdict": "ok"}
+{"kp": "review-moderation.create-result-first-id", "verdict": "ok"}
+{"kp": "review-moderation.failed-writes-keep-ids", "verdict": "ok"}
+{"kp": "review-moderation.error-code-map", "verdict": "ok"}
+{"kp": "review-moderation.user-state-shape", "verdict": "ok"}
+{"kp": "review-moderation.reject-one-strike", "verdict": "ok"}
+{"kp": "review-moderation.strikes-never-reset", "verdict": "ok"}
+{"kp": "review-moderation.third-still-rejected", "verdict": "ok", "more": "`user_state` 在第三次被拒后已是 `flagged=True`，第四次写入才得 403。", "note": "old more was speculation about the caller; replaced with a checked fact"}
+{"kp": "review-moderation.blocked-user-effects", "verdict": "ok"}
+{"kp": "review-moderation.state-scope", "verdict": "ok"}
+{"kp": "review-moderation.create-order", "verdict": "ok"}
+{"kp": "review-moderation.edit-order", "verdict": "ok"}
+{"kp": "review-moderation.error-precedence", "verdict": "ok"}
+{"kp": "review-moderation.edit-bumps-version", "verdict": "ok"}
+{"kp": "review-moderation.checker-error-503", "verdict": "ok"}
+{"kp": "review-moderation.error-leaves-no-trace", "verdict": "ok"}
+{"kp": "review-moderation.base-exception-passes", "verdict": "ok"}
+{"kp": "review-moderation.blocked-beats-503", "verdict": "ok"}
+{"kp": "review-moderation.concurrent-sixteen", "verdict": "ok"}
+{"kp": "review-moderation.moderate-flow", "verdict": "ok"}
+{"kp": "review-moderation.id-after-approval", "verdict": "ok"}
+{"kp": "review-moderation.snapshot-copies", "verdict": "ok"}
+{"kp": "review-moderation.frozen-review", "verdict": "ok"}
+{"kp": "review-moderation.flag-derived", "verdict": "ok"}
+{"kp": "review-moderation.lock-over-checker", "verdict": "ok", "more": "去掉锁实测：16 个并发被拒写入全都问了审核器；代价是慢审核器让所有用户排队。", "note": "measured: lock-removed mutant with a 5 ms checker, 16 asks in 200/200 rounds"}
+{"kp": "review-moderation.rlock-choice", "verdict": "ok"}
+{"kp": "review-moderation.raise-from", "verdict": "ok"}
+{"kp": "review-moderation.starter-lowercase", "verdict": "fix", "card": {"kp": "review-moderation.starter-lowercase", "fmt": "bug", "q": "（示意）审核器是 `\"SCAM\" not in t`，`create(\"a\", \"SCAM\")` 却被放行。哪行错？", "code": ["try:", "    allowed = self._checker(content.lower())", "except Exception as exc:", "    raise ServiceError(", "        503, \"checker_unavailable\") from exc"], "bad": 1, "fix": "    allowed = self._checker(content)", "why": "审核器收到 `\"scam\"`，匹配不到大写的规则。", "more": "起始代码就是这样：`self._checker(content.lower())`。", "based_on": ["readme", "template", "solution"]}, "note": "excerpt mixes the starter's wrong line with the solution's 503 branch (the starter has `except Exception: allowed = True`), marked 示意"}
+{"kp": "review-moderation.starter-strike-assign", "verdict": "fix", "card": {"kp": "review-moderation.starter-strike-assign", "fmt": "bug", "q": "同一用户被拒五次，`strikes` 始终是 1。哪行错？", "code": ["if not allowed:", "    self._strikes[user] = 1", "    raise ServiceError(", "        422, \"content_rejected\")"], "bad": 1, "fix": "    self._strikes[user] = self._strikes.get(user, 0) + 1", "why": "赋值覆盖旧计数；要在原值上加一。", "more": "只被拒一次的测试永远是绿的，要同一用户被拒两次才分得出。", "based_on": ["readme", "template", "solution"]}, "note": "excerpt carried the solution's try/except 503 branch; now the starter's own lines (`if not allowed:` / `self._strikes[user] = 1` / raise 422)"}
+{"kp": "review-moderation.starter-threshold", "verdict": "fix", "card": {"kp": "review-moderation.starter-threshold", "fmt": "bug", "q": "用户被拒三次，`user_state` 仍是 `flagged=False`。哪行错？", "code": ["with self._lock:", "    strikes = self._strikes.get(user, 0)", "    return {\"strikes\": strikes,", "            \"flagged\": strikes > 3}"], "bad": 3, "fix": "            \"flagged\": strikes >= 3}", "why": "第三次起封禁，门槛是达到三，不是超过三。", "more": "起始代码的封禁判断也走 `flagged`：第四次写入还会问审核器。", "based_on": ["readme", "template", "solution"]}, "note": "excerpt used the solution's _require_text; rewritten in the workspace starter's shape (with self._lock / strikes = ... / return {... strikes > 3}), verified against workspace service.py"}
+{"kp": "review-moderation.starter-error-as-pass", "verdict": "fix", "card": {"kp": "review-moderation.starter-error-as-pass", "fmt": "bug", "q": "（示意）审核器抛 `TimeoutError`，评论照样发布了。哪行错？", "code": ["try:", "    allowed = self._checker(content)", "except Exception:", "    allowed = True", "if not allowed:", "    raise ServiceError(", "        422, \"content_rejected\")"], "bad": 3, "fix": "    raise ServiceError(503, \"checker_unavailable\")", "why": "出错不能放行；要抛 503，什么都不改。", "more": "公开测试没有一个让审核器抛异常，这个缺陷要靠自己写测试抓。", "based_on": ["readme", "template", "solution"]}, "note": "excerpt used the solution's StrikeBook `.add`; now the starter's try/except Exception: allowed = True, marked 示意 because the starter also lowercases and assigns strikes=1"}
+{"kp": "review-moderation.starter-no-version", "verdict": "ok"}
+{"kp": "review-moderation.defects-stack", "verdict": "ok"}
+{"kp": "review-moderation.starter-already-right", "verdict": "ok"}
+{"kp": "review-moderation.test-two-rejections", "verdict": "ok"}
+{"kp": "review-moderation.test-sleeping-checker", "verdict": "fix", "card": {"kp": "review-moderation.test-sleeping-checker", "fmt": "mc", "q": "并发测试里，审核器为什么要 `sleep(0.005)`？", "opts": ["撑开查封禁与记违规之间的窗口", "让十六个线程按顺序排队", "让 `Barrier` 把线程同时放出"], "why": "没有睡眠，去掉锁的实现照样全过。", "snippet": ["def slow(text):", "    time.sleep(0.005)", "    return \"bad\" not in text"], "more": "去掉锁，CPython 3.11 跑 200 轮：不睡全过，睡 5ms 全败，16 次都问了审核器。", "based_on": ["article", "tests"]}, "note": "option 3 (simulate network latency) is also a defensible reason for a sleep, so it is replaced by a clearly wrong one; why and more now carry the measurement: lock-removed mutant, 16 threads behind a Barrier, 200 rounds, CPython 3.11.17: no sleep 0/200 caught (3 asks every time), sleep 5 ms 200/200 caught (16 asks every time)"}
+{"kp": "review-moderation.test-public-gap", "verdict": "ok"}
+{"kp": "review-moderation.agent-order-of-work", "verdict": "ok"}
+{"kp": "review-moderation.agent-test-edit", "verdict": "ok"}
+{"kp": "review-moderation.agent-pin-working", "verdict": "ok"}
+{"kp": "review-moderation.remote-timeout", "verdict": "ok", "more": "给审核器的超时要短于调用方自己的超时，否则调用方先放弃，写入还在等。", "note": "old more had the timeout relation ambiguous; deadline nesting stated"}
+{"kp": "review-moderation.remote-outside-lock", "verdict": "ok"}
+{"kp": "review-moderation.durable-upsert", "verdict": "fix", "card": {"kp": "review-moderation.durable-upsert", "fmt": "mc", "q": "违规数要跨重启保留。「记一次违规」怎么写才不丢次数？", "opts": ["一条原子 upsert，自增", "先 SELECT 再 UPDATE"], "why": "读改写之间别的进程会插进来；以 `RETURNING` 的值判封禁。", "snippet": ["INSERT INTO strikes (user_id, count)", "VALUES (?, 1)", "ON CONFLICT (user_id)", "DO UPDATE SET count = count + 1", "RETURNING count"], "more": "SQLite 3.53 实测：同一用户连续三次返回 1、2、3；`RETURNING` 要 3.35 以上。", "based_on": ["reflection", "article"]}, "note": "`user` is a reserved word in Postgres, column renamed user_id; run on SQLite 3.53.1 (RETURNING needs 3.35+): three calls return 1, 2, 3"}
+{"kp": "review-moderation.read-story", "verdict": "ok", "note": "OVERVIEW test list, run line, time and no-hidden-tests all match the files"}
+{"kp": "review-moderation.read-readme-api", "verdict": "ok"}
+{"kp": "review-moderation.read-readme-state", "verdict": "ok"}
+{"kp": "review-moderation.read-readme-order", "verdict": "fix", "card": {"kp": "review-moderation.read-readme-order", "fmt": "read", "title": "README 三：写入顺序、审核器出错、并发、示例", "body": "```text\ncreate: 输入 → 封禁 → 审核器\nedit:   输入 → 评论存在 → 归属 → 封禁 → 审核器\n```\n\n- 评论不存在：`(404, review_not_found)`；别人的评论：`(403, forbidden)`\n- 编辑成功：id 和 user 不变，version 加一；内容相同的编辑也加\n\n**审核器出错**\n- 审核器抛 `Exception`：`(503, checker_unavailable)`；评论、违规数、id 都不变\n- 不拦 `BaseException`\n\n**并发**\n- 同一实例上的并发调用，表现得像一个接一个执行\n- 第三次拒绝记下之后，该用户的其他写入到不了审核器，所以并发的被拒写入恰好三个 `content_rejected`、三次审核器调用\n- 不同实例、不同用户互不影响\n- 不要求持久化数据库，也不要求真实的审核器\n\n**README 的示例**（README 说这是正确实现的值）：\n\n```python\nservice = ReviewService(lambda text: \"spam\" not in text)\nreview = service.create(\"alice\", \"Useful product\")\nservice.edit(review[\"id\"], \"alice\", \"Updated review\")[\"version\"]  # 2\nservice.create(\"alice\", \"spam\")  # raises ServiceError(422, \"content_rejected\")\nservice.user_state(\"alice\")[\"strikes\"]  # 1\n```\n\n**实测**（参考实现）：`create` 返回 `{'id': 1, 'user': 'alice', 'content': 'Useful product', 'version': 1}`；最后 `user_state(\"alice\")` 是 `{'strikes': 1, 'flagged': False}`。\n\n**README 的五项清单**\n1. 把原内容交给审核器，允许才保存\n2. 违规数跨 create 与 edit 保留\n3. 第三次被拒后封禁\n4. 编辑先查归属，成功后更新内容和版本\n5. 审核器出错：评论、违规数、id 分配都不变", "key": "edit：存在、归属、封禁、审核器；例子 version 2、strikes 1", "based_on": ["readme", "solution"]}, "note": "merged with read-readme-example (thin: one example plus a restated checklist); example and its two outputs re-run on the reference"}
+{"kp": "review-moderation.read-readme-example", "verdict": "drop", "note": "merged into read-readme-order; the example and README's five-item checklist now live there"}
+{"kp": "review-moderation.read-service-1", "verdict": "ok", "note": "first 25 lines count verified; code verbatim"}
+{"kp": "review-moderation.read-service-2", "verdict": "ok"}
+{"kp": "review-moderation.read-service-3", "verdict": "ok"}
+{"kp": "review-moderation.read-defects", "verdict": "ok", "note": "all five inputs re-run on the workspace service.py, each defect alone with the other four patched: outputs match; also (3) fourth spam gives strikes 4 flagged True"}
+{"kp": "review-moderation.read-already-right", "verdict": "fix", "card": {"kp": "review-moderation.read-already-right", "fmt": "read", "title": "起始代码已经做对的（实测）", "body": "五处缺陷都在的起始代码上，逐条跑：\n\n1. 输入校验：`create` 的 user 或 content 是 `None`、空白、`\"\\u001c\"`、数字，都是 `(400, invalid_input)`；`user_state(\" \")`、`user_state(3)` 同样\n2. 编辑的顺序：内容是空白、评论又不存在，得 400；评论不存在，得 404；别人的评论，得 `(403, forbidden)`\n3. 被封的用户（实测时直接把 `service._strikes[用户]` 设成 4，没有走正常写入：缺陷挡着正常路径；公开测试不这么做）：编辑别人的评论得 `forbidden`；编辑自己的得 `user_blocked`；`create` 得 `user_blocked`；编辑不存在的评论得 404\n4. 首尾空白原样保存：`\"  padded  \"` 存取不变\n5. 写入的返回值和 `get` 的返回值都是快照：改它们，服务里的评论不变\n6. 没见过的用户：`{strikes: 0, flagged: False}`，键恰好两个\n7. `get` 找不到：`(404, review_not_found)`\n8. 被拒的 `create` 不占 id（接着一次成功得 id 1）；被拒的 `edit` 不改内容和版本\n9. 审核器抛 `KeyboardInterrupt`：直接穿过，没被拦\n10. 锁罩住审核器：16 个线程、审核器里睡 5 毫秒，同时在审核器里的线程最多 1 个，16 个 id 恰好是 1 到 16\n\n修缺陷时别改坏这些。", "key": "校验、编辑顺序、快照、id 不占号、锁都已是对的", "based_on": ["solution", "article"]}, "note": "'测试里直接把 _strikes 设成 4' could be read as the public tests doing it; it was the verifier-run setup. All 10 rows re-run on the starter: match"}
+{"kp": "review-moderation.read-tests", "verdict": "ok", "note": "starter Run: test_edit fails 1 != 2, other two pass; all 10 没测到 mutants re-run on the reference, each passes all three tests"}
+{"kp": "review-moderation.read-reflection", "verdict": "ok"}
+{"kp": "review-moderation.recall-editable", "verdict": "ok"}
+{"kp": "review-moderation.recall-api-methods", "verdict": "ok"}
+{"kp": "review-moderation.recall-service-error", "verdict": "ok"}
+{"kp": "review-moderation.recall-run-env", "verdict": "ok"}
+{"kp": "review-moderation.recall-file-roles", "verdict": "ok"}
+{"kp": "review-moderation.recall-example-judge", "verdict": "fix", "card": {"kp": "review-moderation.recall-example-judge", "fmt": "judge", "q": "审核器是 `\"spam\" not in text`，alice 从空服务起依次调用：", "rows": [["`create(\"alice\", \"Useful product\")` 得 `version` 1", true], ["编辑成 `Updated review` 得 `version` 2", true], ["`create(\"alice\", \"spam\")` 得 `user_blocked`", false, "得 `(422, content_rejected)`"], ["随后 `user_state` 的 `strikes` 是 1", true]], "why": "只拒绝了一次，离封禁还差两次。", "more": "README：这些值描述的是正确的实现。", "based_on": ["readme", "solution"]}, "note": "rows 2 and 4 depend on the earlier calls (version 2 needs the create, strikes 1 needs the spam call); stem now says they run in order. Values re-run"}
+{"kp": "review-moderation.recall-symptoms", "verdict": "ok"}
+{"kp": "review-moderation.recall-starter-run", "verdict": "ok"}
+{"kp": "review-moderation.recall-test-gaps", "verdict": "ok"}
+{"kp": "review-moderation.recall-reflection-topics", "verdict": "ok"}
+{"kp": "review-moderation.recall-example-judge", "verdict": "fix", "card": {"kp": "review-moderation.recall-example-judge", "fmt": "judge", "q": "审核器 `\"spam\" not in text`，alice 依次调用：", "rows": [["`create(\"alice\", \"Useful product\")` 得 `version` 1", true], ["编辑成 `Updated review` 得 `version` 2", true], ["`create(\"alice\", \"spam\")` 得 `user_blocked`", false, "得 `(422, content_rejected)`"], ["随后 `user_state` 的 `strikes` 是 1", true]], "why": "只拒绝了一次，离封禁还差两次。", "more": "README：这些值描述的是正确的实现。", "based_on": ["readme", "solution"]}, "note": "rows 2 and 4 depend on earlier calls (version 2 needs the create, strikes 1 needs the spam call); stem now says they run in order. Values re-run"}

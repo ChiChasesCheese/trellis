@@ -1,0 +1,909 @@
+[
+ {
+  "source": "amz-wallet-what-and-three-questions",
+  "title": "钱包：澄清问题与设计决定的对应",
+  "statement": "钱包系统支持存入、取出、转账和月度汇总，开场要问三个澄清问题。",
+  "question": "面试官答「同一个转账请求重试，不能重复扣款」，这条答案决定设计里的哪一项？",
+  "point": "失败语义决定幂等键",
+  "options": [
+   "给请求加幂等键，重试时据此去重",
+   "把手续费和税做成可插拔的规则类",
+   "金额改用整数最小单位来存储"
+  ],
+  "correct": 0,
+  "why": "重试语义决定要不要幂等键；金额单位和费用规则分别由另外两问决定。",
+  "topic": "lld::amz-wallet-what-and-three-questions"
+ },
+ {
+  "source": "amz-wallet-money-integer-minor-units",
+  "title": "钱包：不同币种的金额相加",
+  "statement": "Money 把整数分和币种打包成不可变对象。",
+  "question": "把 Money(150, 'USD') 与 Money(100, 'EUR') 相加，__add__ 应当怎么做？",
+  "point": "币种不同直接报错",
+  "options": [
+   "币种不一致，直接抛 ValueError",
+   "只把 minor 相加，沿用左边的币种",
+   "两个都转成浮点数相加再四舍五入"
+  ],
+  "correct": 0,
+  "why": "把美元加欧元挡在类型层；静默相加会得到无意义的金额，浮点还会累积误差。",
+  "topic": "lld::amz-wallet-money-integer-minor-units"
+ },
+ {
+  "source": "amz-wallet-balance-from-append-only-ledger",
+  "title": "钱包：缓存余额与流水对不上",
+  "statement": "账本只追加不修改；另存一个缓存余额字段加快读取，并提供 reconcile 对账。",
+  "question": "reconcile 发现缓存余额不等于流水求和，该怎么处理？",
+  "point": "缓存必等于流水和",
+  "options": [
+   "视为 bug：缓存必须等于流水求和",
+   "以流水为准，改写对不上的旧分录",
+   "以缓存为准，追加一条分录抹平差额"
+  ],
+  "correct": 0,
+  "why": "流水是事实来源且永不修改；两边对不上说明代码有 bug，不能靠改账或平账掩盖。",
+  "topic": "lld::amz-wallet-balance-from-append-only-ledger"
+ },
+ {
+  "source": "amz-wallet-transfer-atomicity-lock-order",
+  "title": "钱包：反向转账同时发生",
+  "statement": "每笔转账要同时锁住转出和转入两个账户，再检查余额、写两条分录。",
+  "question": "A 转 B 与 B 转 A 两笔同时发生，会怎样？该怎么防？",
+  "point": "按 id 排序加锁",
+  "options": [
+   "可能互相等待而死锁；按账户 id 排序后加锁",
+   "可能死锁；每笔都先锁转出方、再锁转入方",
+   "不会死锁；两笔各锁各自的转出账户即可"
+  ],
+  "correct": 0,
+  "why": "固定按 id 顺序，两线程都先锁小的就不会互等；按转出转入角色排序恰好会交叉等待。",
+  "topic": "lld::amz-wallet-transfer-atomicity-lock-order"
+ },
+ {
+  "source": "amz-wallet-fee-and-tax-rules-as-strategies",
+  "title": "钱包：新增费用规则不改核心代码",
+  "statement": "转账要收手续费，以后还会加税和跨境费。",
+  "question": "怎样设计，才能新增规则时转账代码不动，费用也查得到？",
+  "point": "规则返回分录",
+  "options": [
+   "每条规则一个类，返回额外分录，依次执行",
+   "每条规则一个类，返回调整后的金额，由转账代码扣除",
+   "转账方法里按交易类型分支，算出各项费用"
+  ],
+  "correct": 0,
+  "why": "规则返回分录而不是改金额，费用留在账本上可查；新规则只是新增一个类加进列表。",
+  "topic": "lld::amz-wallet-fee-and-tax-rules-as-strategies"
+ },
+ {
+  "source": "amz-wallet-monthly-summary",
+  "title": "钱包：月度汇总的期初与自检",
+  "statement": "为某账户出 3 月汇总，3 月是它最后一个月，汇总只读流水。",
+  "question": "期初余额怎么算？自检时期末应等于什么？",
+  "point": "期末等于当前余额",
+  "options": [
+   "3 月前全部分录之和；期末等于当前余额",
+   "3 月内全部分录之和；期末等于当前余额",
+   "3 月前全部分录之和；期末等于月内合计",
+   "3 月内全部分录之和；期末等于月内合计"
+  ],
+  "correct": 0,
+  "why": "期初是本月之前的累计，期末 = 期初 + 月内合计；最后一个月时它必须等于当前余额。",
+  "topic": "lld::amz-wallet-monthly-summary"
+ },
+ {
+  "source": "amz-rate-limiter-what-and-three-questions",
+  "title": "限流器：被拒时回什么，决定了什么",
+  "statement": "限流器在请求进来时判断调用方此刻能否放行，超额就拒绝。",
+  "question": "调用方希望被拒时能拿到剩余额度和多久后重试，这条答案决定了什么？",
+  "point": "返回值是 Decision",
+  "options": [
+   "判定结果做成 Decision 对象，而不是裸 bool",
+   "限流状态的 key 按用户、IP 还是接口来定",
+   "限流状态放进程内存还是放外部存储"
+  ],
+  "correct": 0,
+  "why": "返回内容多于放行与否，就要有 Decision；key 和存储位置由另外两问决定。",
+  "topic": "lld::amz-rate-limiter-what-and-three-questions"
+ },
+ {
+  "source": "amz-rate-limiter-objects-and-jobs",
+  "title": "限流器：对象的切分依据",
+  "statement": "限流器有 RateLimiter、Algorithm、Decision 三个对象，Algorithm 每个 key 一份状态。",
+  "question": "把固定窗口换成令牌桶，哪些对象要改？",
+  "point": "变的部分单独成对象",
+  "options": [
+   "只换 Algorithm 的实现，其余不动",
+   "RateLimiter 也要改，因为加锁方式随算法而变",
+   "三个对象都要改，因为状态格式随算法而变"
+  ],
+  "correct": 0,
+  "why": "怎么记住最近流量会换，按 key 隔离并加锁不变，所以前者独立成 Algorithm。",
+  "topic": "lld::amz-rate-limiter-objects-and-jobs"
+ },
+ {
+  "source": "amz-rate-limiter-token-bucket-code",
+  "title": "限流器：令牌桶怎么补令牌",
+  "statement": "令牌桶 rate=5 个/秒、burst=10，t=0 时桶里剩 2 个；之后无请求，t=3 来一个 cost=3 的请求。",
+  "question": "按每次请求时用时间差补令牌的写法，allow 的结果和剩余令牌是？",
+  "point": "按时间差补并封顶",
+  "options": [
+   "放行，剩 7 个令牌",
+   "拒绝，剩 2 个令牌",
+   "放行，剩 14 个令牌"
+  ],
+  "correct": 0,
+  "why": "补 5×3=15 得 17，封顶 burst 为 10，减 3 剩 7；不封顶会剩 14，不补则被拒。",
+  "topic": "lld::amz-rate-limiter-token-bucket-code"
+ },
+ {
+  "source": "amz-rate-limiter-window-algorithm-choice",
+  "title": "限流器：窗口算法怎么选",
+  "statement": "限额 100 次/分钟，每个 key 要 O(1) 内存，且不能在窗口边界处突发到约 2 倍。",
+  "question": "固定窗口、滑动日志、滑动计数，这三种里该选哪种？",
+  "point": "要 O(1) 又不翻倍",
+  "options": [
+   "滑动计数：上窗口计数按剩余比例折算",
+   "固定窗口：每个 key 只存一个计数",
+   "滑动日志：每个 key 存每次请求的时间戳"
+  ],
+  "correct": 0,
+  "why": "固定窗口边界最坏 2 倍；滑动日志每 key 要 O(limit) 内存；滑动计数 O(1) 且近似平滑。",
+  "topic": "lld::amz-rate-limiter-window-algorithm-choice"
+ },
+ {
+  "source": "amz-rate-limiter-per-key-isolation-and-memory",
+  "title": "限流器：并发下锁要包住什么",
+  "statement": "某个 key 的令牌桶只剩 1 个令牌，两个请求同时到达。",
+  "question": "锁该怎么放，才不会两个都放行？",
+  "point": "读判写在同一把锁",
+  "options": [
+   "读状态、判定、写状态都在同一把锁内",
+   "只锁写状态这一步，读和判定放在锁外",
+   "锁住读和判定，写状态放到锁外再做"
+  ],
+  "correct": 0,
+  "why": "两线程都读到剩 1 个再各自写，就都放行；三步必须不可分，不同 key 用分片锁互不争。",
+  "topic": "lld::amz-rate-limiter-per-key-isolation-and-memory"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n01-whole-answer",
+  "title": "快递柜：包裹有没有人占着怎么记",
+  "statement": "自助快递柜：快递员按尺寸存件得码，用户凭码取件，码 7 天过期，员工可批量开过期格口。",
+  "question": "格口里有没有包裹，这个状态怎么记？",
+  "point": "占用只记一处",
+  "options": [
+   "只放 Compartment.occupied，存件置位、释放清除",
+   "查码表：表里有码就算格口被占用",
+   "建 Package 类，由 Locker 记各包裹在哪个格口"
+  ],
+  "correct": 0,
+  "why": "码有效与包裹在位是两回事：过期后码还在、包裹仍在格口里；包裹由外部系统管，建类是空壳。",
+  "topic": "lld::hi-c-lld-amazon-locker-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n02-clarify",
+  "title": "快递柜：面试官说不做的功能",
+  "statement": "澄清时面试官说，输错取件码后的锁定不用做。",
+  "question": "你该怎么处理这个功能？",
+  "point": "主动划出范围外",
+  "options": [
+   "点明它要记失败次数和时间窗口，划出范围外",
+   "顺手加一个失败计数字段，显得考虑周全",
+   "不再提它，只做被明确要求的功能"
+  ],
+  "correct": 0,
+  "why": "主动识别并划出去，既有前瞻又不过度设计；锁定是一整块新状态。",
+  "topic": "lld::hi-c-lld-amazon-locker-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n04-entities",
+  "title": "快递柜：哪些名词该建类",
+  "statement": "需求里有包裹、格口、柜子、取件码四个名词。",
+  "question": "判断一个名词该不该成为类，看什么？",
+  "point": "有状态和行为才建类",
+  "options": [
+   "有没有自己的状态和行为，没有就降成字段或参数",
+   "它是不是现实中的物理对象，物理的都建类",
+   "它在需求里出现几次，反复出现的就建类"
+  ],
+  "correct": 0,
+  "why": "包裹没有行为，尺寸只是入参；取件码有过期时间和对应格口，所以建类。",
+  "topic": "lld::hi-c-lld-amazon-locker-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n05-locker-class",
+  "title": "快递柜：Locker 要持有的状态",
+  "statement": "Locker 提供 deposit(size)、pickup(code)、open_expired() 三个方法。",
+  "question": "为了支持这三个方法，Locker 必须持有哪两样状态？",
+  "point": "状态由需求推出",
+  "options": [
+   "全部格口，以及码到取件码对象的查找表",
+   "全部格口，以及包裹编号到格口的映射",
+   "全部取件码，以及每位快递员的存件记录"
+  ],
+  "correct": 0,
+  "why": "分配格口要看全部格口，凭码取件要按码查对象；包裹不建类，没有编号可映射。",
+  "topic": "lld::hi-c-lld-amazon-locker-n05-locker-class"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n06-token-compartment",
+  "title": "快递柜：存件和取件各返回什么",
+  "question": "deposit 和 pickup 的返回值该怎么设计？",
+  "point": "存件返回码",
+  "options": [
+   "存件返回码，取件返回空",
+   "存件返回格口号，取件返回空",
+   "存件返回码，取件返回成功与否的 bool"
+  ],
+  "correct": 0,
+  "why": "存件时门自动打开，快递员看开了哪扇门，要交出去的是码；取件门开了就是反馈，失败抛错。",
+  "topic": "lld::hi-c-lld-amazon-locker-n06-token-compartment"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n07-deposit",
+  "title": "快递柜：存件的边界情况",
+  "statement": "deposit(size) 先找尺寸匹配且空闲的格口，找不到就抛错。",
+  "question": "调用方传入不存在的尺寸，要不要再单独校验？",
+  "point": "非法尺寸等于无空位",
+  "options": [
+   "不用，查找时匹配不到，等价于没有空位",
+   "要，否则会分到最接近尺寸的格口",
+   "要，否则会返回空码而不是抛错"
+  ],
+  "correct": 0,
+  "why": "非法尺寸匹配不到任何格口，自然走没有空位的错误分支，不必另写检查。",
+  "topic": "lld::hi-c-lld-amazon-locker-n07-deposit"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n08-avail-flag",
+  "title": "快递柜：用占用标志找空格口",
+  "statement": "在 Compartment 上放 occupied 标志，分配时遍历格口，每次是 O(n)。",
+  "question": "为什么仍然推荐这个做法？",
+  "point": "单一真相来源",
+  "options": [
+   "状态只存一处不用同步，格口只有几十个",
+   "遍历比按尺寸建的空闲队列取队头更快",
+   "标志与空闲队列各存一份，互为备份更可靠"
+  ],
+  "correct": 0,
+  "why": "没有副本就不会出现两处说法不一致；二三十个格口的 O(n) 可以忽略。",
+  "topic": "lld::hi-c-lld-amazon-locker-n08-avail-flag"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n10-token-clear",
+  "title": "快递柜：取走包裹后的释放",
+  "statement": "取件和员工清理都要释放格口：把格口标空闲，并把码从查找表删掉。",
+  "question": "这两步该怎么组织？",
+  "point": "释放只走一个方法",
+  "options": [
+   "所有释放路径都走同一个方法，两步一起做",
+   "各调用处自己写这两步，按场景增减",
+   "取件走一个方法，员工清理另写一份"
+  ],
+  "correct": 0,
+  "why": "两步分散在各处，漏一步就会永久占用，或旧码能打开已分给别人的格口。",
+  "topic": "lld::hi-c-lld-amazon-locker-n10-token-clear"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n12-levels",
+  "title": "快递柜：中级与资深的区别",
+  "question": "面试官想区分中级和资深，资深多出来的表现是哪一项？",
+  "point": "被问前主动提扩展",
+  "options": [
+   "被问之前就主动提到过期、降级、故障、多包裹",
+   "自己推出包裹不是实体，得到三类模型",
+   "能处理无效码、过期码和没有空格口"
+  ],
+  "correct": 0,
+  "why": "后两项中级就该做到；资深还要在被问之前讲到扩展，并讲清取舍。",
+  "topic": "lld::hi-c-lld-amazon-locker-n12-levels"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n13-avail-derive",
+  "title": "快递柜：从取件码推算占用",
+  "statement": "有人想省掉 occupied：分配时只数未过期的码，表里有码就算格口被占用。",
+  "question": "哪种情形下这个推算会出错？",
+  "point": "码有效不等于包裹在",
+  "options": [
+   "码已过期，员工还没取走格口里的包裹",
+   "用户凭有效码刚取走包裹之后",
+   "快递员存件之后、还没人取件时"
+  ],
+  "correct": 0,
+  "why": "过期码不进统计，而包裹仍在格口里，格口会被当成空闲；码有效与包裹在位是两件事。",
+  "topic": "lld::hi-c-lld-amazon-locker-n13-avail-derive"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n14-avail-index",
+  "title": "快递柜：空闲队列索引的代价",
+  "statement": "用 Map<Size, Queue<Compartment>> 保存空闲格口，让分配做到 O(1)。",
+  "question": "实现时最容易出的问题是什么？",
+  "point": "两处状态要同步",
+  "options": [
+   "格口同时在总列表和队列里，漏入队或重复入队",
+   "先进先出让磨损集中在少数几个格口",
+   "取件时要整体重排队列，复杂度回到 O(n)"
+  ],
+  "correct": 0,
+  "why": "两处状态要自己同步：漏入队则格口不可用，重复入队则已占用的被分给第二个人。",
+  "topic": "lld::hi-c-lld-amazon-locker-n14-avail-index"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n15-verification",
+  "title": "快递柜：第 8 天凭过期码取件",
+  "statement": "B 中格口存了一件中号包裹，码 ABC123 在表里，7 天有效；第 8 天用户输入该码。",
+  "question": "系统怎么响应？之后格口 B 和码表是什么状态？",
+  "point": "过期不释放",
+  "options": [
+   "报已过期，不开门；B 仍占用，码留在表里",
+   "报已过期，不开门；B 释放，码从表里删除",
+   "报无效，不开门；B 仍占用，码留在表里",
+   "开门让用户取走，B 释放，码从表里删除"
+  ],
+  "correct": 0,
+  "why": "过期只说明码不能再用；包裹还在格口里，要等员工取走再清理，码也要留着。",
+  "topic": "lld::hi-c-lld-amazon-locker-n15-verification"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n16-ext-fallback",
+  "title": "快递柜：尺寸降级的分配顺序",
+  "statement": "现在要允许中格口满了时，用更大的格口放中号包裹。",
+  "question": "改动落在哪里，扫描顺序怎样？",
+  "point": "只向上降级",
+  "options": [
+   "只改分配方法：从请求尺寸起往更大的找",
+   "只改分配方法：先找请求尺寸，再往更小的找",
+   "改存件和取件两个方法，各自加尺寸判断"
+  ],
+  "correct": 0,
+  "why": "包裹放不进更小的格口，所以只向上；顺序隐含在 [小,中,大] 里，其余类不动。",
+  "topic": "lld::hi-c-lld-amazon-locker-n16-ext-fallback"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-n17-ext-maintenance",
+  "title": "快递柜：表示停用的格口",
+  "statement": "格口门坏了要维修，现在每个格口只有 occupied 一个布尔值。",
+  "question": "怎样表示这个新状态？",
+  "point": "枚举排除非法组合",
+  "options": [
+   "换成三值枚举：可用、已占用、停用",
+   "再加一个 out_of_service 布尔值",
+   "停用时直接把格口移出 Locker 的列表"
+  ],
+  "correct": 0,
+  "why": "两个布尔有四种组合而真实状态只有三种；移出列表会丢掉状态，里面可能还有包裹。",
+  "topic": "lld::hi-c-lld-amazon-locker-n17-ext-maintenance"
+ },
+ {
+  "source": "hi-lld-amazon-locker-1-requirements",
+  "title": "快递柜：澄清后划出范围的功能",
+  "statement": "澄清需求后，要把一部分功能明确划到范围外，留给扩展讨论。",
+  "question": "下面哪一项该划出去？",
+  "point": "锁定属于范围外",
+  "options": [
+   "连续输错取件码后锁定该用户的取件",
+   "码 7 天后过期，过期码不能再取件",
+   "没有空格口时报出明确的错误",
+   "工作人员一次打开所有过期的格口"
+  ],
+  "correct": 0,
+  "why": "后三项都是核心需求；锁定要记失败次数和窗口，是整块新状态，点明后再划出去。",
+  "topic": "lld::hi-lld-amazon-locker-1-requirements"
+ },
+ {
+  "source": "hi-lld-amazon-locker-2-entities",
+  "title": "快递柜：取件码为何要建类",
+  "statement": "取件码在需求里出现，也可以只当成一个字符串。",
+  "question": "码的过期校验和对应格口的关系，最该放在哪？",
+  "point": "凭证带规则要建类",
+  "options": [
+   "放进 AccessToken：它是带有效期的凭证",
+   "放进 Locker：用字典记码到过期时间",
+   "放进 Compartment：格口记当前码和期限"
+  ],
+  "correct": 0,
+  "why": "取件码是代表打开某个格口的权利、带过期时间的凭证，规则跟着数据走。",
+  "topic": "lld::hi-lld-amazon-locker-2-entities"
+ },
+ {
+  "source": "hi-lld-amazon-locker-3-state-placement",
+  "title": "快递柜：物理状态与关系状态",
+  "question": "「格口坏了要维修」和「格口分配给了某个码」，各属于什么状态、放在哪？",
+  "point": "物理放实体关系放协调",
+  "options": [
+   "前者物理状态放格口，后者关系状态放 Locker",
+   "前者关系状态放 Locker，后者物理状态放格口",
+   "两者都是物理状态，都放在格口上",
+   "两者都是关系状态，都放在 Locker 里"
+  ],
+  "correct": 0,
+  "why": "描述实体自身状况的放实体上，系统管理的关联放协调类里；同一份状态别存两处。",
+  "topic": "lld::hi-lld-amazon-locker-3-state-placement"
+ },
+ {
+  "source": "hi-lld-amazon-locker-4-class-design",
+  "title": "快递柜：三个类各管什么",
+  "statement": "快递柜有 Locker、AccessToken、Compartment 三个类。",
+  "question": "谁判断「码过期没有」，谁管「格口里有没有包裹」？",
+  "point": "谁拥有数据谁处理",
+  "options": [
+   "AccessToken 判断过期，Compartment 管占用",
+   "Locker 判断过期，Compartment 管占用",
+   "AccessToken 判断过期，Locker 管占用",
+   "Compartment 判断过期，AccessToken 管占用"
+  ],
+  "correct": 0,
+  "why": "谁拥有数据谁处理：码拥有过期时刻，格口拥有物理状态，Locker 只做分配和映射。",
+  "topic": "lld::hi-lld-amazon-locker-4-class-design"
+ },
+ {
+  "source": "hi-lld-amazon-locker-5-deposit",
+  "title": "快递柜：存件步骤的顺序",
+  "statement": "deposit 的步骤：找空格口、开门、标记占用、生成码、写入查找表、返回码。",
+  "question": "哪一步无法回滚，所以更稳妥的做法是排到最后？",
+  "point": "不可撤销的放最后",
+  "options": [
+   "开门，让快递员放入包裹",
+   "标记占用，把格口置为已占用",
+   "写入查找表，登记码对应的对象"
+  ],
+  "correct": 0,
+  "why": "内存状态可以回滚，门开了收不回；先登记、最后开门，开门失败再回滚。",
+  "topic": "lld::hi-lld-amazon-locker-5-deposit"
+ },
+ {
+  "source": "hi-lld-amazon-locker-6-availability",
+  "title": "快递柜：三种找空格口做法的取舍",
+  "question": "格口有几万个且存件频繁，与格口只有二三十个，各该选哪种做法？",
+  "point": "按规模取舍",
+  "options": [
+   "几万个用空闲队列索引；几十个用占用标志",
+   "两种规模都用占用标志遍历",
+   "两种规模都用空闲队列索引",
+   "几万个用取件码推算；几十个用占用标志"
+  ],
+  "correct": 0,
+  "why": "索引 O(1) 但状态存两处；几十个格口的 O(n) 可忽略，简单方案赢；码推算占用会出错。",
+  "topic": "lld::hi-lld-amazon-locker-6-availability"
+ },
+ {
+  "source": "hi-lld-amazon-locker-7-pickup",
+  "title": "快递柜：取件失败的三种提示",
+  "statement": "pickup 会遇到三种码：从未发过的、已被取走的、已过期的。",
+  "question": "怎样给出错误提示？",
+  "point": "已用同无效，过期单报",
+  "options": [
+   "前两种同报无效；过期单独报并保留码",
+   "三种都报无效，过期码也从表里删掉",
+   "已取走报无效；过期报已过期并删掉码"
+  ],
+  "correct": 0,
+  "why": "取走时码已删，已用与乱输无从区分；过期单独报，用户可联系客服取包裹，码留着供批量开门。",
+  "topic": "lld::hi-lld-amazon-locker-7-pickup"
+ },
+ {
+  "source": "hi-lld-amazon-locker-8-expired",
+  "title": "快递柜：员工批量打开过期格口",
+  "statement": "员工要打开所有过期取件码对应的格口，取出包裹退回寄件人。",
+  "question": "open_expired_compartments 对过期码做什么？",
+  "point": "只开门不清理",
+  "options": [
+   "只开对应的门，格口和码都保留",
+   "开门并释放格口，码留在表里",
+   "开门并删除码，格口保持占用",
+   "开门、释放格口，并删除码"
+  ],
+  "correct": 0,
+  "why": "门打开不等于包裹已取走；释放和删码要等员工确认取走后另行清理。",
+  "topic": "lld::hi-lld-amazon-locker-8-expired"
+ },
+ {
+  "source": "hi-lld-amazon-locker-9-extend-fallback-maint",
+  "title": "快递柜：降级与停用两个扩展",
+  "statement": "面试官追问两个扩展：中格口满了用大格口代替；格口门损坏时暂停使用。",
+  "question": "两个扩展都要改分配，怎样设计才让改动都落在一处？",
+  "point": "变化收在分配一处",
+  "options": [
+   "找格口只在一个方法；降级靠尺寸顺序，停用只认可用",
+   "另维护一张降级规则表，故障格口在分配里单独特判",
+   "存件与取件各带一份找格口的循环，分别修改"
+  ],
+  "correct": 0,
+  "why": "分配逻辑收在一处：顺序隐含在 [小,中,大] 里，停用格口被自然跳过，不用特判或另存规则。",
+  "topic": "lld::hi-lld-amazon-locker-9-extend-fallback-maint"
+ },
+ {
+  "source": "hi-lld-amazon-locker-10-two-phase",
+  "title": "快递柜：两阶段存件何时生成码",
+  "statement": "存件拆成 reserve_compartment、confirm_deposit、cancel_reservation 三步，格口多了 RESERVED 状态。",
+  "question": "取件码应在哪一步生成？",
+  "point": "确认后才生成码",
+  "options": [
+   "confirm_deposit：快递员放入包裹后确认",
+   "reserve_compartment：开门预留的同时",
+   "预约超时后，由系统自动确认时"
+  ],
+  "correct": 0,
+  "why": "确认包裹已放入才生成码，否则快递员没放包裹就走，会留下指向空格口的码。",
+  "topic": "lld::hi-lld-amazon-locker-10-two-phase"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x01-concurrent-deposit",
+  "title": "快递柜：两个快递员同时存件",
+  "statement": "柜里只剩一个中号空格口，两个线程几乎同时调用 deposit。",
+  "question": "锁该包住哪些步骤，才不会两个码指向同一格口？",
+  "point": "查找与占用不可分",
+  "options": [
+   "查找空位、标记占用、写码表一起锁住",
+   "只锁标记占用，查找空位在锁外",
+   "只锁查找空位，找到后释放锁再占用"
+  ],
+  "correct": 0,
+  "why": "先检查后操作被切开，别的线程能在两步之间插入；三步要成为一个不可分的整体。",
+  "topic": "lld::hi-c-lld-amazon-locker-x01-concurrent-deposit"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x02-open-order",
+  "title": "快递柜：开门与登记的先后",
+  "statement": "deposit 里既要开门，又要标记占用并写码表；现实世界的门一旦打开无法撤销。",
+  "question": "该怎么排顺序？开门抛异常时怎么办？",
+  "point": "先登记，最后开门",
+  "options": [
+   "先登记内存状态，最后开门；失败则回滚",
+   "先开门再登记；写表失败时再把已开的门关回去",
+   "先登记再开门；开门失败也保留占用，等人工处理"
+  ],
+  "correct": 0,
+  "why": "内存状态可回滚而门不能，所以门放最后；保留占用会留下没有包裹的幽灵占用。",
+  "topic": "lld::hi-c-lld-amazon-locker-x02-open-order"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x03-code-space",
+  "title": "快递柜：六位取件码被猜中的概率",
+  "statement": "取件码是 6 位随机数字，码表里当前有 2000 个有效码，系统没有错误次数限制。",
+  "question": "攻击者随机猜一次，命中某个有效码的概率约是多少？",
+  "point": "命中率是 k/10^6",
+  "options": [
+   "约 0.2%",
+   "约 0.0001%",
+   "约 2%",
+   "约 20%"
+  ],
+  "correct": 0,
+  "why": "有 k 个有效码时命中率为 k/10^6，即 2000/10^6=0.2%；忘了乘 k 会得 0.0001%。",
+  "topic": "lld::hi-c-lld-amazon-locker-x03-code-space"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x05-release-bugs",
+  "title": "快递柜：释放漏掉删码的后果",
+  "statement": "取件后释放格口，只把格口标为空闲，忘了把码从查找表删掉。",
+  "question": "之后会出现什么问题？",
+  "point": "漏删码会被旧码利用",
+  "options": [
+   "格口分给下一位客户后，旧码仍能打开它",
+   "格口永远显示占用，容量被悄悄地一点点耗掉",
+   "表里多一条无用的记录，但不影响任何取件结果"
+  ],
+  "correct": 0,
+  "why": "旧码仍指向该格口，能拿走别人的包裹，是安全问题；永久占用是漏标空闲的症状。",
+  "topic": "lld::hi-c-lld-amazon-locker-x05-release-bugs"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x06-auto-release",
+  "title": "快递柜：码过期就自动释放格口",
+  "statement": "有人建议：码一过期，后台任务就删码并把格口标为空闲，免去员工操作。",
+  "question": "这样会带来哪两个后果？",
+  "point": "过期不等于包裹离开",
+  "options": [
+   "下一位快递员被分到仍装着旧包裹的格口",
+   "码被删后，员工批量开门找不到这些格口",
+   "用户凭过期码取件时，提示「已过期」而非「无效」",
+   "用户凭旧码仍能打开已分给别人的格口"
+  ],
+  "correct": [
+   0,
+   1
+  ],
+  "why": "过期只说明码不能再用，包裹仍在格口里；释放要等包裹被物理取走。",
+  "topic": "lld::hi-c-lld-amazon-locker-x06-auto-release"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x07-token-table",
+  "title": "快递柜：批量开门后再用过期码",
+  "statement": "第 8 天用户用过期码取件被拒；之后员工批量打开了过期格口，用户又输入同一个码。",
+  "question": "结果和状态是什么？",
+  "point": "批量开门不改状态",
+  "options": [
+   "仍报已过期；格口仍占用，码仍在表里",
+   "报无效，因为批量开门已把码删除",
+   "门可以再开，批量开门重新激活了该码",
+   "仍报已过期；但格口已被释放"
+  ],
+  "correct": 0,
+  "why": "批量开门只开门不改状态；格口要等员工确认取走才释放，码随清理才删。",
+  "topic": "lld::hi-c-lld-amazon-locker-x07-token-table"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x08-multi-package",
+  "title": "快递柜：包裹类何时才值得引入",
+  "statement": "同一客户的几件包裹要放进同一个大格口，一个码取走全部。",
+  "question": "为什么到这时才有理由引入 Package 类？",
+  "point": "有状态行为才建类",
+  "options": [
+   "格口与包裹成了一对多，要记容量和逐件取出",
+   "多包裹要给每件包裹单独生成一个取件码",
+   "只有多包裹时才需要知道包裹的尺寸"
+  ],
+  "correct": 0,
+  "why": "包裹有了状态和方法才值得建类；这里仍是一个码对应一个格口加一组包裹。",
+  "topic": "lld::hi-c-lld-amazon-locker-x08-multi-package"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x09-multi-station",
+  "title": "快递柜：扩展到几十个柜点",
+  "statement": "城市里有几十个柜点，用户只在自己的柜点输码。",
+  "question": "六位数字码还够用吗？类结构怎么调？",
+  "point": "码在柜点内唯一",
+  "options": [
+   "码在柜点内唯一即可；加 LockerStation 转发",
+   "码须全城唯一，生成时查所有柜点；加全局锁",
+   "码在柜点内唯一即可；并成一个大 Locker 统管所有格口"
+  ],
+  "correct": 0,
+  "why": "格口和码表是各柜点私有的，各自加锁运行；Locker 不变，外面加一层按编号转发。",
+  "topic": "lld::hi-c-lld-amazon-locker-x09-multi-station"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x10-scale-scan",
+  "title": "快递柜：格口增多后先优化哪个",
+  "statement": "格口增到几千个，码表也很大。deposit 遍历格口，pickup 哈希查表，open_expired 遍历所有码。",
+  "question": "先优化哪个方法，依据是什么？",
+  "point": "优化热路径上被证明慢的",
+  "options": [
+   "deposit：它在热路径上，用延迟指标证明慢",
+   "open_expired：码最多，所以它最慢",
+   "pickup：每次取件都要查表，次数最多"
+  ],
+  "correct": 0,
+  "why": "open_expired 只是员工偶尔跑，不在热路径；pickup 已是 O(1)；优化看指标而非感觉。",
+  "topic": "lld::hi-c-lld-amazon-locker-x10-scale-scan"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-x11-test-list",
+  "title": "快递柜：用不变量测状态一致",
+  "statement": "只允许写 6 个测试，其中一个要在每次操作后检查一条不变量，抓出格口和码表不同步。",
+  "question": "这条不变量是什么？",
+  "point": "占用数等于码表条数",
+  "options": [
+   "占用的格口数等于码表里的条目数",
+   "占用的格口数等于未过期的码数",
+   "空闲的格口数等于码表里的条目数"
+  ],
+  "correct": 0,
+  "why": "每个占用格口恰对应表里一条码，含过期未清的；只数未过期的码会漏掉过期仍占用的。",
+  "topic": "lld::hi-c-lld-amazon-locker-x11-test-list"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-b04-outbox",
+  "title": "快递柜：存件成功后可靠发码",
+  "statement": "存件成功、码已写入，但通知服务当时不可用，或进程在发通知前崩溃。",
+  "question": "怎样设计才不丢码？",
+  "point": "同事务写发件箱",
+  "options": [
+   "存件写入的同一事务里写发件箱，后台读取并发送",
+   "写入成功后，在同一请求里直接调通知服务并多次重试",
+   "先调通知服务把码发出去，成功后再写存件状态"
+  ],
+  "correct": 0,
+  "why": "两个系统没有共同事务，先后调用总有崩溃窗口；发件箱同事务落盘，后台至少一次投递。",
+  "topic": "lld::hi-c-lld-amazon-locker-b04-outbox"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-b01-py-clock-secrets",
+  "title": "快递柜：过期要可测，码要不可预测",
+  "question": "过期逻辑的可测性和取件码的生成，各该怎么做？",
+  "point": "注入时钟，用 secrets",
+  "options": [
+   "时钟注入，测试里拨时间；码用 secrets",
+   "时钟注入；码用 random，固定种子",
+   "时钟注入；码用 random.randint 生成"
+  ],
+  "correct": 0,
+  "why": "random 是确定性伪随机，状态可从输出推回；凭证要用取自系统随机源的 secrets。",
+  "topic": "lld::hi-c-lld-amazon-locker-b01-py-clock-secrets"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-b02-py-atomic-deposit",
+  "title": "快递柜：并发存件测试能证明什么",
+  "statement": "没加锁的 deposit，用 20 个线程抢 1 个格口，断言只有 1 个成功，连续跑了很多次都通过。",
+  "question": "这能说明什么？",
+  "point": "竞态靠推理不靠测试",
+  "options": [
+   "不能证明正确；竞态偶发，要靠推理分析",
+   "能证明正确，线程够多就一定会触发竞态问题",
+   "能证明正确，竞态每次都会让断言失败而暴露"
+  ],
+  "correct": 0,
+  "why": "没有锁时只是偶尔两线程都看到空位，难复现；要推理查找与置位之间不能被插入。",
+  "topic": "lld::hi-c-lld-amazon-locker-b02-py-atomic-deposit"
+ },
+ {
+  "source": "hi-c-lld-amazon-locker-b03-py-transition-table",
+  "title": "快递柜：用转换表约束格口状态",
+  "statement": "转换表：可用→预约、占用、停用；预约→占用、可用；占用→可用；停用→可用。",
+  "question": "停用的格口直接 to(占用)，会怎样？",
+  "point": "表外跳转抛错",
+  "options": [
+   "抛 ValueError：表里停用只能先回可用",
+   "切换成功，存件时才再检查格口是否可用，不拦截",
+   "静默忽略这次调用，状态保持为停用不变"
+  ],
+  "correct": 0,
+  "why": "所有变化走 to() 一个入口，表里没有这条跳转就抛错，规则是可审查的数据。",
+  "topic": "lld::hi-c-lld-amazon-locker-b03-py-transition-table"
+ },
+ {
+  "source": "hi-qb-scheduler-system-design",
+  "title": "任务调度器：到点后谁先拿线程",
+  "statement": "线程池正忙，已到点排队的有：低优先级任务（9:00 到点）、高优先级任务（9:01 到点）。",
+  "question": "9:01 之后谁先拿到线程？靠什么结构保证？",
+  "point": "到点后才比优先级",
+  "options": [
+   "高优先级先；到点的任务都在按优先级排的就绪队列",
+   "低优先级先；定时堆按到点时间弹出，先到先得",
+   "高优先级先；定时堆按到点时间排，同刻再比优先级"
+  ],
+  "correct": 0,
+  "why": "优先级只在已到点、排队等线程的任务间起作用；定时堆只管何时到点，到点即弹入就绪队列。",
+  "topic": "lld::hi-qb-scheduler-system-design"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-1-two-questions",
+  "title": "任务调度器：两级队列的分工",
+  "question": "调度器分两级队列，各按什么排序？",
+  "point": "时间堆加优先级队列",
+  "options": [
+   "定时堆按时间排；就绪队列按优先级排",
+   "定时堆按优先级排；就绪队列按时间排",
+   "定时堆按时间排；就绪队列按提交先后排"
+  ],
+  "correct": 0,
+  "why": "定时堆回答何时该跑，就绪队列回答现在谁先跑；到点的任务才从堆弹入就绪队列。",
+  "topic": "lld::hi-pt-scheduler-system-design-1-two-questions"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-2-trigger-strategy",
+  "title": "任务调度器：触发规则的扩展",
+  "statement": "任务有一次性、固定频率两种，以后还要加 cron。",
+  "question": "怎样设计，才能加 cron 时调度器代码不动？",
+  "point": "Trigger 策略接口",
+  "options": [
+   "Trigger 接口：first 首次、after 下次或 None",
+   "Job 存 interval 字段，调度器按其是否为空判断周期",
+   "调度器按任务类型分支，各自计算下一次触发时间"
+  ],
+  "correct": 0,
+  "why": "after 返回下一次时间或 None，新规则只是新的 Trigger 实现；调度器只调用接口。",
+  "topic": "lld::hi-pt-scheduler-system-design-2-trigger-strategy"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-3-why-two-queues",
+  "title": "任务调度器：优先级为何不进定时堆",
+  "statement": "定时堆里若按优先级排序：任务 A 一小时后到点、优先级高，任务 B 一分钟后到点、优先级低。",
+  "question": "会出现什么问题？",
+  "point": "优先级只管已到点的",
+  "options": [
+   "未到点的高优先级 A 排在堆顶，挡住先到点的 B",
+   "没有问题，优先级高的本来就该排在前面",
+   "只影响同一时刻到点的任务，时间不同则无影响"
+  ],
+  "correct": 0,
+  "why": "优先级只在已到点的任务之间有意义；堆顶若按优先级，早到点的 B 会被挡住。",
+  "topic": "lld::hi-pt-scheduler-system-design-3-why-two-queues"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-7-timer-structure",
+  "title": "任务调度器：计时数据结构怎么选",
+  "statement": "任务量约二十万，多数是几分钟后到点的定时任务。",
+  "question": "选堆还是时间轮？什么情况下换？",
+  "point": "堆为默认，百万换轮",
+  "options": [
+   "选小根堆；上百万或短延迟时再换时间轮",
+   "选时间轮；任务多了再换小根堆",
+   "选时间轮，插入 O(1) 总是更好"
+  ],
+  "correct": 0,
+  "why": "堆插入 O(log n)、取最早 O(1)，几十万够用且简单；时间轮适合百万级且精度固定。",
+  "topic": "lld::hi-pt-scheduler-system-design-7-timer-structure"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-8-fixed-rate-delay",
+  "title": "任务调度器：固定频率与固定延迟",
+  "statement": "间隔 10 秒，每次执行耗时 3 秒，第 1 次从 t=0 开始。",
+  "question": "第 4 次开始的时刻，固定频率和固定延迟各是？",
+  "point": "频率不漂移，延迟会漂移",
+  "options": [
+   "固定频率 t=30，固定延迟 t=39",
+   "固定频率 t=39，固定延迟 t=30",
+   "两者都是 t=30",
+   "两者都是 t=39"
+  ],
+  "correct": 0,
+  "why": "固定频率 = 起点 + 3×10 = 30；固定延迟每轮 10+3 = 13，3×13 = 39，会逐渐漂移。",
+  "topic": "lld::hi-pt-scheduler-system-design-8-fixed-rate-delay"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-6-misfire-overlap",
+  "title": "任务调度器：错过触发与重叠",
+  "statement": "FixedRate 任务的进程卡了好几个周期才恢复；另一个任务上一轮没跑完，下一轮又到点了。",
+  "question": "默认怎么处理这两种情况？",
+  "point": "合并补跑，不重叠",
+  "options": [
+   "错过的合并补跑一次；没跑完则跳过本轮",
+   "错过的逐个补跑；没跑完则并发再起一轮",
+   "错过的合并补跑一次；没跑完则并发再起一轮"
+  ],
+  "correct": 0,
+  "why": "合并避免连跑多次；跳过本轮防止慢任务堆满线程池，需要重叠的任务另设 allow_overlap。",
+  "topic": "lld::hi-pt-scheduler-system-design-6-misfire-overlap"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-4-timer-wakeup",
+  "title": "任务调度器：计时线程被提前唤醒",
+  "statement": "计时线程用带超时的条件变量睡到堆顶的到点时间，这时 schedule 提交了一个更早到点的任务。",
+  "question": "怎么处理？",
+  "point": "新堆顶要 notify",
+  "options": [
+   "schedule 时 notify，让它重算睡眠时间",
+   "不用处理，它醒来时再一并弹出所有到点的任务",
+   "叫醒它，并在持锁状态下直接执行到点的任务"
+  ],
+  "correct": 0,
+  "why": "不叫醒会让更早的任务被延误；执行任务要在锁外，否则慢任务阻塞调度。",
+  "topic": "lld::hi-pt-scheduler-system-design-4-timer-wakeup"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-9-retry-starvation",
+  "title": "任务调度器：重试前提与优先级饥饿",
+  "question": "失败重试的前提和低优先级饥饿的对策，各是什么？",
+  "point": "重试要幂等，饥饿用老化",
+  "options": [
+   "前提：幂等；对策：老化或保留线程份额",
+   "前提：能判断失败于哪一步；对策：老化",
+   "前提：幂等；对策：高优先级空了才跑低的"
+  ],
+  "correct": 0,
+  "why": "执行一半失败和没执行无法区分，所以要幂等；等越久优先级越高，低优先级才不会饿死。",
+  "topic": "lld::hi-pt-scheduler-system-design-9-retry-starvation"
+ },
+ {
+  "source": "hi-pt-scheduler-system-design-10-distributed-claim",
+  "title": "任务调度器：多实例与假死实例",
+  "statement": "多个调度实例从数据库领取任务并带租约；实例 A 领取后假死，租约过期被 B 接管，A 之后又醒来提交结果。",
+  "question": "怎样防止 A 的旧结果生效？语义是什么？",
+  "point": "围栏令牌加至少一次",
+  "options": [
+   "结果带围栏令牌，旧令牌被拒；至少一次",
+   "A 提交前先查租约有效再提交；至少一次",
+   "围栏令牌防重复，所以恰好一次、不需幂等"
+  ],
+  "correct": 0,
+  "why": "检查之后 A 仍可能再次假死，只有在提交处拒绝旧令牌才可靠；仍可能重复，任务要幂等。",
+  "topic": "lld::hi-pt-scheduler-system-design-10-distributed-claim"
+ },
+ {
+  "source": "hi-c-lld-oop-concepts-n02-abstraction",
+  "title": "面向对象：接口的位置与粒度",
+  "statement": "OrderService 要支持多种支付方式，需求里还可能再加新的。",
+  "question": "怎样引入抽象？",
+  "point": "按调用方的操作抽象",
+  "options": [
+   "接口按调用方要做的操作，暴露 process()",
+   "接口只留一个通用的 doWork()，容纳所有实现",
+   "接口按各实现的内部步骤设计：连接、扣款、关闭"
+  ],
+  "correct": 0,
+  "why": "多种做法的地方引入抽象；粒度从调用方要做的操作出发，太泛等于没说，太细等于没抽象。",
+  "topic": "lld::hi-c-lld-oop-concepts-n02-abstraction"
+ }
+]

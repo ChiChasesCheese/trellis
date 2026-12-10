@@ -1,0 +1,948 @@
+[
+ {
+  "source": "amz-parking-fees-objects-and-their-jobs",
+  "title": "停车场计费：对象的分工",
+  "statement": "停车场计费要处理价目表、一次停留的算费、票的发放与结算三类事。",
+  "question": "这三类事应怎样分给对象？",
+  "point": "按变化原因切分",
+  "options": [
+   "Tariff 放数据，FeeEngine 算钱，FeeDesk 管票",
+   "FeeEngine 持有票并算钱，Tariff 只放价目数据",
+   "Tariff 带算费方法，FeeDesk 只管发票和打印",
+   "FeeDesk 切段算钱，FeeEngine 持有票结算"
+  ],
+  "correct": 0,
+  "why": "价目表、算法、票各因不同原因而变；票是唯一有状态的类，Tariff 是纯数据，FeeEngine 不持有票。",
+  "topic": "lld::amz-parking-fees-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-parking-fees-stage1-bill-by-segments",
+  "title": "停车场计费：累加与取整",
+  "statement": "小汽车按分/小时计费，停留会跨过变价时刻。",
+  "question": "核心循环里，金额怎么累加、什么时候取整？",
+  "point": "按日累加后取整一次",
+  "options": [
+   "各段累加分×秒，每个日历日结束时取整一次",
+   "每段算完各自向上取整，再把各段金额相加",
+   "整个停留结束后统一取整一次，不分日历日",
+   "各段换成小时数用 float 累加，最后四舍五入"
+  ],
+  "correct": 0,
+  "why": "取整按日历日做一次，除以 3600 向上取整；逐段取整会多收，整段合并又没法按天封顶。",
+  "topic": "lld::amz-parking-fees-stage1-bill-by-segments"
+ },
+ {
+  "source": "amz-parking-fees-stay-crossing-rate-boundary",
+  "title": "停车场计费：跨越高峰边界",
+  "statement": "小汽车周五 19:30 入场、周六 08:30 出场；工作日 08:00–20:00 高峰 400 分/小时，其余 200 分/小时。",
+  "question": "应该怎样计费？",
+  "point": "按变价时刻切段",
+  "options": [
+   "按单价变化的时刻切段，各段按各自单价累加",
+   "按入场时刻的高峰单价，乘整个停留的总时长",
+   "按出场时刻的非高峰单价，乘整个停留的总时长",
+   "取高峰与非高峰的平均单价，乘总停留时长"
+  ],
+  "correct": 0,
+  "why": "入场价会把 13 小时全按高峰收，5200 分，多收 2500；切段后合计 2700 分。",
+  "topic": "lld::amz-parking-fees-stay-crossing-rate-boundary"
+ },
+ {
+  "source": "amz-parking-fees-tariff-data-vs-scenario-classes",
+  "title": "停车场计费：车型与时段的差异",
+  "statement": "车型、时段、周末各有一套价格，一次停留常常同时跨过几种场景。",
+  "question": "这些差异在设计里该怎么落地？",
+  "point": "场景进数据，不进类",
+  "options": [
+   "价目表做成数据，引擎按变价时刻切段",
+   "每个场景写一个策略类，按场景挑一个来算整次停留",
+   "核心算费方法里用一串 if 区分车型、时段和周末",
+   "车型各写一个策略类，时段与周末在方法里用 if"
+  ],
+  "correct": 0,
+  "why": "一次停留会跨多个场景，策略类无法组合，if 每加一种场景就要改核心方法；数据加切段可组合。",
+  "topic": "lld::amz-parking-fees-tariff-data-vs-scenario-classes"
+ },
+ {
+  "source": "amz-parking-fees-followup-daily-cap-per-calendar-day",
+  "title": "停车场计费：每日封顶",
+  "statement": "面试官追加要求：每辆车每天最多收一个封顶额，停留可能跨多天。",
+  "question": "封顶应该怎么实现？",
+  "point": "封顶按日历日结算",
+  "options": [
+   "每个日历日结算时取 min(应收, 封顶)",
+   "整次停留合计之后，只封一次顶（封顶额只用一次）",
+   "每个切出的段各自取 min(该段应收, 封顶)",
+   "把封顶做成 Adjustment，出场后统一扣减"
+  ],
+  "correct": 0,
+  "why": "封顶放 Tariff，切段已在午夜断开，所以天然按日历日封顶；整体封一次顶会让多天只收一天的封顶。",
+  "topic": "lld::amz-parking-fees-followup-daily-cap-per-calendar-day"
+ },
+ {
+  "source": "amz-parking-fees-lost-ticket-adjustment-order",
+  "title": "停车场计费：丢票与折扣的叠加",
+  "statement": "小汽车应收 800 分，丢票罚款 1500 分，会员 50% 折扣，罚款不应被打折。",
+  "question": "调整的顺序和最终金额应是怎样的？",
+  "point": "顺序由调用方给出",
+  "options": [
+   "先折扣后罚款，由调用方给出，共 1900 分",
+   "先罚款后折扣，让罚款也一起打五折，共 1150 分",
+   "顺序无所谓，两种顺序结果相同，共 1900 分",
+   "折扣只打在罚款上，其余照原价，共 1550 分"
+  ],
+  "correct": 0,
+  "why": "400 + 1500 = 1900；先罚款后折扣是 (800 + 1500) ÷ 2 = 1150，罚款也被打折，所以顺序要显式给出。",
+  "topic": "lld::amz-parking-fees-lost-ticket-adjustment-order"
+ },
+ {
+  "source": "amz-parking-fees-concurrency-two-exits-one-ticket",
+  "title": "停车场计费：两个出口扫同一张票",
+  "statement": "两个出口线程同时扫同一张票，只允许收一次钱。",
+  "question": "FeeDesk 怎样保证只有一个线程拿到票？",
+  "point": "锁内一步取走票",
+  "options": [
+   "锁内用 dict.pop 一次取走，计价放锁外",
+   "先判断票是否存在再删除，靠 GIL 保证原子",
+   "每个出口各持一把锁，查票和删票分两步做",
+   "锁内只查票是否存在，删票和计价放锁外"
+  ],
+  "correct": 0,
+  "why": "问题在于「查」和「删」是两步，GIL 只保证单条字节码原子；pop 把两步合成一步。",
+  "topic": "lld::amz-parking-fees-concurrency-two-exits-one-ticket"
+ },
+ {
+  "source": "amz-parking-fees-common-mistake-rounding-per-segment",
+  "title": "停车场计费：取整暴露的错误",
+  "statement": "小汽车周五 19:59:59 入场、20:15:04 出场；高峰 400 分/小时，非高峰 200 分/小时。",
+  "question": "这次停留应收多少分，怎么算？",
+  "point": "同日累加后取整一次",
+  "options": [
+   "51 分：累加约 50.3 后向上取整一次",
+   "52 分：每段各自向上取整，再把各段相加",
+   "50 分：累加约 50.3 后四舍五入取整"
+  ],
+  "correct": 0,
+  "why": "高峰 1 秒、非高峰 904 秒，累加 181200÷3600≈50.3 取整为 51；逐段取整 1+51=52，多收 1 分。",
+  "topic": "lld::amz-parking-fees-common-mistake-rounding-per-segment"
+ },
+ {
+  "source": "amz-in-memory-db-how-it-is-asked",
+  "title": "内存数据库：开场三个澄清问题",
+  "statement": "开场先问三个问题，依次是：列有类型吗？条件遇到 NULL 怎么算？JOIN 只要等值吗、规模多大？",
+  "question": "这三个问题依次决定了什么？",
+  "point": "问题对应设计决定",
+  "options": [
+   "检查类型；谓词两值或三值；能否用哈希连接",
+   "谓词两值或三值；能否用哈希连接；是否检查类型",
+   "检查类型；能否用哈希连接；谓词两值或三值",
+   "能否用哈希连接；是否检查类型；谓词两值或三值"
+  ],
+  "correct": 0,
+  "why": "类型问题对应写入检查，NULL 对应谓词的值域，等值 JOIN 才能用哈希连接。",
+  "topic": "lld::amz-in-memory-db-how-it-is-asked"
+ },
+ {
+  "source": "amz-in-memory-db-objects-and-jobs",
+  "title": "内存数据库：对象的分工",
+  "statement": "系统里有 Table、Pred、Join、Database、Parser 几个类。",
+  "question": "类型和主键约束的检查入口，与 SQL 文本的翻译，应分别归谁？",
+  "point": "约束归表，文本归解析",
+  "options": [
+   "Table 管约束，Parser 只翻译文本",
+   "Database 管约束检查，Parser 直接读写 Table",
+   "Parser 先校验类型，Table 只存行不检查",
+   "Pred 管类型与主键，Parser 管 select 流水线"
+  ],
+  "correct": 0,
+  "why": "Table.check 是约束唯一入口；Parser 只把文本翻译成对 Database 的调用，Database 负责写原子性和 select。",
+  "topic": "lld::amz-in-memory-db-objects-and-jobs"
+ },
+ {
+  "source": "amz-in-memory-db-stage1-insert-with-autoincrement",
+  "title": "内存数据库：自增行号",
+  "statement": "先插入得到行号 1、2、3，删掉 3，再插入应得到 4。",
+  "question": "行号应该取自哪里，才能不回退？",
+  "point": "计数器只增不减",
+  "options": [
+   "取自只增不减的计数器 next_id，与行数无关",
+   "取自现存行数加 1 的结果，每次插入重新算",
+   "取自字典里现存最大主键，再加 1 作为新号",
+   "取自被删行号的回收列表，优先复用空号"
+  ],
+  "correct": 0,
+  "why": "删掉 3 后，行数加 1 和最大主键加 1 都得到 3，会复用旧号；next_id 从不回退。",
+  "topic": "lld::amz-in-memory-db-stage1-insert-with-autoincrement"
+ },
+ {
+  "source": "amz-in-memory-db-hash-join",
+  "title": "内存数据库：哈希连接的结果",
+  "statement": "两张表按键等值连接，左表 |L| 行、右表 |R| 行，键可能为 NULL。",
+  "question": "哈希连接怎么做，复杂度多少？",
+  "point": "哈希连接：建桶探测",
+  "options": [
+   "右表建桶、左表探测，O(|L|+|R|+输出)",
+   "每个左表行扫一遍右表，O(|L|·|R|)",
+   "右表连 NULL 键一起入桶，再左表探测"
+  ],
+  "correct": 0,
+  "why": "右表一次建桶、左表一次探测；嵌套循环是 O(|L|·|R|)；NULL 键不入桶，因它不等于任何值。",
+  "topic": "lld::amz-in-memory-db-hash-join"
+ },
+ {
+  "source": "amz-in-memory-db-null-three-valued-logic",
+  "title": "内存数据库：WHERE 里的 NULL",
+  "statement": "列 a 的五行依次是 1、2、NULL、4、NULL（id 1 到 5），按 SQL 语义执行 WHERE a <> 2。",
+  "question": "WHERE a <> 2 选出哪些行？要找出 NULL 行应怎么写？",
+  "point": "NULL 比较得未知",
+  "options": [
+   "选 id 1、4；找 NULL 写 a IS NULL",
+   "选 id 1、3、4、5；找 NULL 写 a IS NULL",
+   "选 id 1、4；找 NULL 写 a = NULL",
+   "选 id 1、3、4、5；找 NULL 写 a = NULL"
+  ],
+  "correct": 0,
+  "why": "和 NULL 比较得「未知」，WHERE 只留严格为真的行；a = NULL 永远未知，只有 IS NULL 能找到。",
+  "topic": "lld::amz-in-memory-db-null-three-valued-logic"
+ },
+ {
+  "source": "amz-in-memory-db-followup-sql-text-parser",
+  "title": "内存数据库：支持 SQL 文本",
+  "statement": "面试官要求数据库支持 SQL 文本，WHERE 里有 AND 和 OR。",
+  "question": "改动范围和 AND、OR 的优先级怎样实现？",
+  "point": "只加解析器",
+  "options": [
+   "只加 Parser；OR 外层调 AND，AND 再调 NOT",
+   "只加 Parser；AND 外层调 OR，OR 再调 NOT",
+   "还要改谓词；OR 外层调 AND，AND 再调 NOT",
+   "还要改谓词；AND 外层调 OR，OR 再调 NOT"
+  ],
+  "correct": 0,
+  "why": "Table、谓词、select 都不动；调用层次越靠里优先级越高，所以 AND 比 OR 先结合。",
+  "topic": "lld::amz-in-memory-db-followup-sql-text-parser"
+ },
+ {
+  "source": "amz-in-memory-db-failure-update-is-atomic",
+  "title": "内存数据库：UPDATE 命中多行",
+  "statement": "UPDATE users SET id = 50 WHERE city = 'sf' 命中两行，两行都会变成主键 50。",
+  "question": "怎样保证失败时表一行都不变？",
+  "point": "先全部校验再写入",
+  "options": [
+   "先在副本上算出全部新行，校验通过才写入",
+   "逐行边改边检查，发现主键冲突就抛错中止",
+   "只检查新主键彼此不重复，再整批写入表中",
+   "逐行全部改完后统一检查，冲突再抛错"
+  ],
+  "correct": 0,
+  "why": "边改边检查时第一行已经改了；还要检查新主键与不在本次修改里的旧键是否冲突。",
+  "topic": "lld::amz-in-memory-db-failure-update-is-atomic"
+ },
+ {
+  "source": "amz-in-memory-db-index-maintenance",
+  "title": "内存数据库：哈希索引的维护",
+  "statement": "为 WHERE id = 7 加了「列值 → 主键集合」的哈希索引。",
+  "question": "维护索引时最容易漏掉什么？",
+  "point": "每个写操作都同步",
+  "options": [
+   "每个写操作都同步，update 先删旧值再加新值，空桶要删",
+   "只在 insert 时写入索引，delete 和 update 不碰",
+   "update 只加新值、不删旧值，空桶也保留",
+   "insert、delete 同步，update 只改行不碰索引"
+  ],
+  "correct": 0,
+  "why": "漏掉 delete 或 update 的同步，索引会指向已不存在的行；空桶不删则索引只增不减。",
+  "topic": "lld::amz-in-memory-db-index-maintenance"
+ },
+ {
+  "source": "amz-in-memory-db-limit-before-order-mistake",
+  "title": "内存数据库：select 的处理顺序",
+  "statement": "三行工资依次是 5、30、10，要「按工资降序取第 1 行」，答案应为 30。",
+  "question": "select 各步应按什么顺序做？",
+  "point": "先排序再 LIMIT",
+  "options": [
+   "FROM→JOIN→WHERE→ORDER BY→LIMIT→投影",
+   "FROM→WHERE→JOIN→ORDER BY→LIMIT→投影",
+   "FROM→JOIN→WHERE→LIMIT→ORDER BY→投影",
+   "FROM→JOIN→投影→WHERE→ORDER BY→LIMIT"
+  ],
+  "correct": 0,
+  "why": "先 LIMIT 1 得 [5]，再排还是 5；WHERE 放在 JOIN 之前会找不到右表的列。",
+  "topic": "lld::amz-in-memory-db-limit-before-order-mistake"
+ },
+ {
+  "source": "amz-splitwise-objects-and-jobs",
+  "title": "分账：对象的分工",
+  "statement": "分账系统里分法会增加，账本结构不变。",
+  "question": "谁只负责算分摊，谁负责先算分摊再更新账本？",
+  "point": "分法做成策略",
+  "options": [
+   "Split 只算分摊；Manager 先算再更新账本",
+   "Ledger 既算分摊又更新自己；Split 只存分法名",
+   "Manager 算分摊；Split 策略负责更新 Ledger",
+   "Expense 自己算分摊，并直接写入 Ledger"
+  ],
+  "correct": 0,
+  "why": "分法会增加，所以做成只回答 compute 的 Split 策略；ExpenseManager 门面把计算和记账串起来。",
+  "topic": "lld::amz-splitwise-objects-and-jobs"
+ },
+ {
+  "source": "amz-splitwise-remainder-largest-remainder",
+  "title": "分账：除不尽的余数",
+  "statement": "100 分钱按 1:1:1 分给三个人，三份之和必须恰好是 100。",
+  "question": "除不尽的余数应怎么分？",
+  "point": "最大余数法",
+  "options": [
+   "先取整 33、33、33，剩 1 分按余数大者补上",
+   "每人各自四舍五入成 33，合计只有 99",
+   "每人按浮点 33.33 保存，加总允许差 1 分"
+  ],
+  "correct": 0,
+  "why": "最大余数法让总和恰好等于总额；每人四舍五入是 99 丢一分，浮点更不可靠。",
+  "topic": "lld::amz-splitwise-remainder-largest-remainder"
+ },
+ {
+  "source": "amz-splitwise-balances-vs-transactions",
+  "title": "分账：流水与余额怎么存",
+  "statement": "系统既要能审计、撤销每笔支出，又要让「A 欠 B 多少」是一次字典读取。",
+  "question": "数据应怎么存？",
+  "point": "流水加规范化余额",
+  "options": [
+   "交易流水追加，两两净余额另存且键规范化",
+   "只存交易流水，查询时累加所有相关交易",
+   "只存两两余额，(A,B) 与 (B,A) 各存一份",
+   "只存两两余额，撤销时靠余额反向推算"
+  ],
+  "correct": 0,
+  "why": "流水用来审计和撤销，余额用来 O(1) 查询；键不规范化会让 (A,B) 与 (B,A) 互相抵消不掉。",
+  "topic": "lld::amz-splitwise-balances-vs-transactions"
+ },
+ {
+  "source": "amz-splitwise-simplify-debts",
+  "title": "分账：最少笔转账结清",
+  "statement": "追加需求「最少笔转账结清全组」，先算出每人净额，再每次让最大债务人还给最大债权人。",
+  "question": "这样做的笔数有什么保证？",
+  "point": "贪心不保证最少",
+  "options": [
+   "至多 n−1 笔，每笔至少清零一方；不保证最少",
+   "至多 n−1 笔，并且一定是笔数最少的方案",
+   "笔数没有上限，随金额大小而增加"
+  ],
+  "correct": 0,
+  "why": "最少笔等价于把人分成尽可能多的净额和为 0 的小组，是 NP 难问题，贪心只给上界。",
+  "topic": "lld::amz-splitwise-simplify-debts"
+ },
+ {
+  "source": "amz-splitwise-concurrent-expenses",
+  "title": "分账：两人同时记账",
+  "statement": "两个人同时往同一个群里记账，都会改 A–B 之间的余额。",
+  "question": "怎样避免丢掉一笔？",
+  "point": "更新余额放同一把锁",
+  "options": [
+   "分摊算在锁外，更新相关余额行放同一把锁",
+   "先读余额，锁外算好新值，再加锁写回",
+   "每条余额行各配一把锁，逐行分别更新",
+   "不加锁，用 dict 的 += 靠 GIL 保证原子"
+  ],
+  "correct": 0,
+  "why": "「读–加–写」交错会丢更新；一笔支出涉及的余额行必须在一把锁里一起生效。",
+  "topic": "lld::amz-splitwise-concurrent-expenses"
+ },
+ {
+  "source": "amz-splitwise-what-and-three-questions",
+  "title": "分账：开场三个澄清问题",
+  "statement": "三问依次是：(1) 支持哪些分法；(2) 金额用什么单位、除不尽怎么办；(3) 只要两两余额，还是要最少笔转账。",
+  "question": "三个问题依次决定了什么？",
+  "point": "问题对应设计决定",
+  "options": [
+   "分法做成策略；用整数分加余数规则；是否做债务简化",
+   "用整数分加余数规则；是否做债务简化；分法做成策略",
+   "分法做成策略；是否做债务简化；用整数分加余数规则",
+   "是否做债务简化；分法做成策略；用整数分加余数规则"
+  ],
+  "correct": 0,
+  "why": "分法多就做成策略，单位和除不尽决定整数分与余数规则，要最少笔才需要债务简化。",
+  "topic": "lld::amz-splitwise-what-and-three-questions"
+ },
+ {
+  "source": "amz-occupancy-tracker-how-asked-and-three-questions",
+  "title": "人数追踪：开场三个澄清问题",
+  "statement": "三问依次是：(1) 只问现在，还是任意历史时刻；(2) 事件是否按时间顺序到达；(3) 有几个楼层或楼栋。",
+  "question": "三个问题依次决定了什么？",
+  "point": "问题对应设计决定",
+  "options": [
+   "存事件而非人数；能否只追加；每个区域一条时间线",
+   "能否只追加；存事件而非人数；每个区域一条时间线",
+   "存事件而非人数；每个区域一条时间线；能否只追加",
+   "每个区域一条时间线；能否只追加；存事件而非人数"
+  ],
+  "correct": 0,
+  "why": "要问历史就必须存事件；顺序到达才能只追加；多楼层要每区域一条线。",
+  "topic": "lld::amz-occupancy-tracker-how-asked-and-three-questions"
+ },
+ {
+  "source": "amz-occupancy-tracker-objects-and-their-jobs",
+  "title": "人数追踪：对象的分工",
+  "statement": "系统是一条只追加的事件日志，加上从日志累加出来的人数。",
+  "question": "谁拥有前缀和并回答 count_at、max_in，谁负责校验事件？",
+  "point": "时间线答题，追踪器校验",
+  "options": [
+   "Timeline 管前缀和与查询；Tracker 校验写入",
+   "Tracker 存前缀和并答题；Timeline 校验事件",
+   "Event 累加人数；Timeline 只存时间数组",
+   "Tracker 管前缀和与查询；Timeline 只转发写入"
+  ],
+  "correct": 0,
+  "why": "Event 是不可变记录，Timeline 管数组和查询，OccupancyTracker 校验合法性后写进相关时间线。",
+  "topic": "lld::amz-occupancy-tracker-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-occupancy-tracker-stage1-enter-leave-in-code",
+  "title": "人数追踪：enter 的写法",
+  "statement": "enter 需要拒绝重复进入和时间倒流的事件。",
+  "question": "enter 里校验、追加的顺序，和人数的来源应是怎样的？",
+  "point": "先校验再追加",
+  "options": [
+   "先校验再追加；人数不单独存，由前缀和得出",
+   "先追加再校验，失败时回滚已追加的事件",
+   "维护一个计数器每次 ±1，不存时间数组",
+   "先追加，校验推迟到 count_at 查询时做"
+  ],
+  "correct": 0,
+  "why": "校验在写入之前，失败不留脏数据；人数由前缀和得出，才能回答历史时刻。",
+  "topic": "lld::amz-occupancy-tracker-stage1-enter-leave-in-code"
+ },
+ {
+  "source": "amz-occupancy-tracker-count-at-prefix-sum-and-bisect",
+  "title": "人数追踪：count_at 的下标",
+  "statement": "事件：a进@10、b进@20、c进@30、a出@40、d进@40，前缀和为 [1,2,3,2,3]。",
+  "question": "count_at(40) 得到什么，下标怎么取？",
+  "point": "bisect_right 减一",
+  "options": [
+   "3，下标取 bisect_right(times, t) − 1",
+   "2，下标取 bisect_left(times, t)",
+   "报错越界，下标取 bisect_right(times, t)"
+  ],
+  "correct": 0,
+  "why": "时间等于 t 的事件也算，要取最后一个不晚于 t 的事件；bisect_left 会漏掉 40 时的 d。",
+  "topic": "lld::amz-occupancy-tracker-count-at-prefix-sum-and-bisect"
+ },
+ {
+  "source": "amz-occupancy-tracker-decision-range-max-start-count-and-segment-tree",
+  "title": "人数追踪：区间最大人数",
+  "statement": "事件：+1@10、+1@20、−1@30，查询 max_in(25, 25)。",
+  "question": "结果应是多少，为什么？",
+  "point": "别漏区间起点人数",
+  "options": [
+   "2：要把开始时已在楼里的人数算进去",
+   "0：区间内没有任何事件，所以最大值是 0",
+   "1：取区间开始前第一个事件之后的人数",
+   "3：把区间前所有 +1 事件直接相加起来"
+  ],
+  "correct": 0,
+  "why": "区间最大是 count_at(a) 与区间内各事件后人数的最大值；只看区间内事件会得 0。",
+  "topic": "lld::amz-occupancy-tracker-decision-range-max-start-count-and-segment-tree"
+ },
+ {
+  "source": "amz-occupancy-tracker-followup-zones-peaks-do-not-add",
+  "title": "人数追踪：多区域的整体峰值",
+  "statement": "1 楼峰值 2 人，2 楼峰值 2 人，高峰不同时；有一刻 1 楼 2 人、2 楼 1 人。",
+  "question": "整栋楼的峰值怎么得到？",
+  "point": "全局峰值查全局线",
+  "options": [
+   "查全局时间线的峰值，至少 3 人",
+   "把两层峰值相加，得 4 人",
+   "取两层里较大的峰值，得 2 人"
+  ],
+  "correct": 0,
+  "why": "两层高峰不同时，相加会偏高；取较大者漏掉同刻的 3 人；要查全局时间线。",
+  "topic": "lld::amz-occupancy-tracker-followup-zones-peaks-do-not-add"
+ },
+ {
+  "source": "amz-occupancy-tracker-sql-version-and-scale",
+  "title": "人数追踪：SQL 版本的加速",
+  "statement": "事件表用窗口函数 SUM(delta) OVER (ORDER BY ts, seq) 求区间最大人数，每次查询 O(n)，查询很多。",
+  "question": "怎样加速？",
+  "point": "物化前缀和",
+  "options": [
+   "写入时物化前缀和，或每分钟存期末人数与该分钟峰值",
+   "只在 ts 上建索引，窗口函数随之变成 O(log n)",
+   "每分钟只存期末人数，区间最大取这些行的最大值",
+   "每分钟只存该分钟的峰值，不存期末人数"
+  ],
+  "correct": 0,
+  "why": "只存期末人数漏掉分钟内峰值，只存峰值则不知区间开始时的人数；索引不改 O(n)。",
+  "topic": "lld::amz-occupancy-tracker-sql-version-and-scale"
+ },
+ {
+  "source": "amz-occupancy-tracker-concurrency-validate-and-append-under-one-lock",
+  "title": "人数追踪：多个闸机并发上报",
+  "statement": "多个闸机同时上报事件，一次写入要同时更新全局线、区域线和每人最近事件。",
+  "question": "怎样防止时间数组乱序、数组长度不一致？",
+  "point": "校验加追加放同一把锁",
+  "options": [
+   "整个 _record 与读取都放在一把锁内",
+   "只给每条时间线的 append 单独加锁",
+   "不加锁，append 单步原子，靠 GIL 保证",
+   "只给写入加锁，读取不加锁直接读"
+  ],
+  "correct": 0,
+  "why": "校验加追加是复合操作，GIL 只保证单条字节码原子；读也在锁内才能读到等长的数组。",
+  "topic": "lld::amz-occupancy-tracker-concurrency-validate-and-append-under-one-lock"
+ },
+ {
+  "source": "amz-occupancy-tracker-failure-path-duplicate-and-late-events",
+  "title": "人数追踪：重发与迟到的事件",
+  "statement": "刷卡事件可能被重发，也可能比已入账的最后一个事件更晚到达。",
+  "question": "这两种情况应各怎么处理？",
+  "point": "重发忽略，迟到拒绝",
+  "options": [
+   "重发忽略返回 False；迟到抛 OutOfOrder",
+   "重发抛 AlreadyInside；迟到抛 OutOfOrder",
+   "重发忽略返回 False；迟到插到中间重算",
+   "重发抛 AlreadyInside；迟到插到中间重算"
+  ],
+  "correct": 0,
+  "why": "内容完全相同才算重试；迟到事件插到中间会让后面所有前缀和失效，所以拒绝且不改状态。",
+  "topic": "lld::amz-occupancy-tracker-failure-path-duplicate-and-late-events"
+ },
+ {
+  "source": "amz-configurable-cache-prompt-and-three-questions",
+  "title": "可配置缓存：为什么问值的类型",
+  "statement": "设计可配置缓存，开场的三个问题之一是「值是什么类型」。",
+  "question": "这个问题决定了设计里的什么？",
+  "point": "类型决定存储接口",
+  "options": [
+   "文件后端要求值可序列化，决定接口收什么",
+   "决定淘汰策略用 LRU 还是 LFU 更合适",
+   "决定要不要给缓存加线程安全的锁",
+   "决定缓存的容量上限设成多少合适"
+  ],
+  "correct": 0,
+  "why": "文件后端要把值写盘，必须能序列化，所以要先问清存储接口是否收任意对象。",
+  "topic": "lld::amz-configurable-cache-prompt-and-three-questions"
+ },
+ {
+  "source": "amz-configurable-cache-objects-and-one-job-each",
+  "title": "可配置缓存：策略与后端的依赖",
+  "statement": "缓存有 Cache、EvictionPolicy、Store、CacheConfig 几个类。",
+  "question": "策略和后端互不引用，各自应只依赖什么？",
+  "point": "策略依赖 key，后端依赖值",
+  "options": [
+   "策略只依赖 key，后端只依赖值，互不引用",
+   "策略依赖值的大小，后端依赖 key 的顺序",
+   "策略直接调用后端，去删除被淘汰的值",
+   "两者都读取 Cache 里的容量并各自判断"
+  ],
+  "correct": 0,
+  "why": "策略只记使用顺序或次数，后端只按 key 存取值，互不引用才能自由组合。",
+  "topic": "lld::amz-configurable-cache-objects-and-one-job-each"
+ },
+ {
+  "source": "amz-configurable-cache-stage1-put-flow-code",
+  "title": "可配置缓存：写入新 key 的顺序",
+  "statement": "缓存已满，要写入一个新 key，而后端写入可能失败。",
+  "question": "put 的步骤顺序应是怎样的？",
+  "point": "先写后端",
+  "options": [
+   "先写后端，再淘汰受害者，最后登记新 key",
+   "先淘汰并登记新 key，最后才写后端",
+   "先登记新 key，再选受害者淘汰，最后写后端"
+  ],
+  "correct": 0,
+  "why": "会失败的一步放最前，失败时策略与后端都没动；覆盖已有 key 不涨容量，只算一次使用。",
+  "topic": "lld::amz-configurable-cache-stage1-put-flow-code"
+ },
+ {
+  "source": "amz-configurable-cache-lfu-frequency-buckets",
+  "title": "可配置缓存：LFU 的 O(1) 结构",
+  "statement": "LFU 要让「选受害者」和「访问一次」都是 O(1)。",
+  "question": "应该用什么结构？",
+  "point": "按次数分桶",
+  "options": [
+   "按次数分桶，另记最小非空桶 min",
+   "key→次数的 dict，淘汰时扫全表找最小次数",
+   "最小堆按次数排序，访问时调整堆",
+   "单个 OrderedDict，每次访问按次数重排"
+  ],
+  "correct": 0,
+  "why": "受害者是 min 桶里最旧的 key；访问是把 key 从 f 桶挪到 f+1 桶，两步都是常数时间。",
+  "topic": "lld::amz-configurable-cache-lfu-frequency-buckets"
+ },
+ {
+  "source": "amz-configurable-cache-bridge-vs-subclass-explosion",
+  "title": "可配置缓存：两条轴的组合",
+  "statement": "2 种淘汰策略要和 2 种存储后端自由搭配。",
+  "question": "怎么组合最合适？",
+  "point": "持有而非继承",
+  "options": [
+   "Cache 持有一个策略和一个后端，各自独立",
+   "每个组合写一个子类，如 LruMemoryCache",
+   "策略类继承后端类，复用它的存取方法",
+   "把策略写成函数传入，LRU 与 LFU 都不用类"
+  ],
+  "correct": 0,
+  "why": "两个维度独立变化就该持有而不是继承；LRU、LFU 带状态，所以要写成类而不是函数。",
+  "topic": "lld::amz-configurable-cache-bridge-vs-subclass-explosion"
+ },
+ {
+  "source": "amz-configurable-cache-followup-add-fifo-policy",
+  "title": "可配置缓存：追加 FIFO 策略",
+  "statement": "面试官追问「再加一种 FIFO 淘汰策略」。",
+  "question": "要改哪里？",
+  "point": "只加一个类",
+  "options": [
+   "新增一个策略类，并在注册表登记一行",
+   "在 Cache 的淘汰处加一个 FIFO 的 if 分支",
+   "给 LruPolicy 加一个不移动顺序的开关",
+   "给每种后端各加一份 FIFO 淘汰逻辑"
+  ],
+  "correct": 0,
+  "why": "Cache、LruPolicy、LfuPolicy 和所有后端一行不改；FIFO 访问时不改变顺序。",
+  "topic": "lld::amz-configurable-cache-followup-add-fifo-policy"
+ },
+ {
+  "source": "amz-configurable-cache-failed-write-policy-store-disagree",
+  "title": "可配置缓存：写入失败后的一致性",
+  "statement": "容量 2 的文件缓存存着 a、b，put(\"c\", {1, 2}) 时后端写入会抛 StoreError。",
+  "question": "怎样的操作顺序下，失败后 a、b 仍都在？",
+  "point": "先写后端再动策略",
+  "options": [
+   "先写后端，成功后才动策略",
+   "先让策略淘汰 b、登记 c，再写后端",
+   "先从后端删掉 b，再写 c，最后动策略"
+  ],
+  "correct": 0,
+  "why": "否则 b 白白丢了，c 在策略里却没有数据；先写后端，失败时两边都停在操作之前。",
+  "topic": "lld::amz-configurable-cache-failed-write-policy-store-disagree"
+ },
+ {
+  "source": "amz-configurable-cache-concurrency-lock-covers-reads",
+  "title": "可配置缓存：读也要加锁吗",
+  "statement": "缓存里有 LRU 或 LFU 策略，多个线程会同时 get 和 put。",
+  "question": "为什么连 get 也要加锁？",
+  "point": "get 会改策略状态",
+  "options": [
+   "get 会改策略状态，要和 put 同锁",
+   "只给 put 加锁，get 单条字节码靠 GIL 就够",
+   "get 与 put 各用一把锁，彼此互不阻塞",
+   "get 只读不改状态，加锁只为内存可见性"
+  ],
+  "correct": 0,
+  "why": "get 会把 LRU 挪到队尾、LFU 升一个桶，是写操作；GIL 只保证单个字节码原子。",
+  "topic": "lld::amz-configurable-cache-concurrency-lock-covers-reads"
+ },
+ {
+  "source": "amz-configurable-cache-lfu-new-key-evicted-immediately",
+  "title": "可配置缓存：LFU 的顺序错误",
+  "statement": "某 LFU 实现先登记新 key，再选受害者。容量 1：put a、get a、put b。",
+  "question": "此后 get(b) 的结果是什么？",
+  "point": "先选受害者再登记",
+  "options": [
+   "None：b 频率 1 最小，刚写入就被淘汰",
+   "b 的值：a 频率更高，所以 a 被淘汰",
+   "抛出容量已满的异常，b 不会被登记"
+  ],
+  "correct": 0,
+  "why": "新 key 频率为 1 通常最小；应先 victim() 再 on_insert，受害者只会是已有的 key。",
+  "topic": "lld::amz-configurable-cache-lfu-new-key-evicted-immediately"
+ },
+ {
+  "source": "amz-closest-store-concurrency-one-lock-two-reads",
+  "title": "最近值：为什么要加锁",
+  "statement": "多个线程同时 add、remove、closest；closest 要读 floor 和 ceiling 两次。",
+  "question": "锁应该放在哪一层、锁多大？",
+  "point": "门面一把锁",
+  "options": [
+   "门面每个公开方法一把锁，只包索引调用",
+   "索引的每个方法各自加锁，门面不加锁",
+   "只给 add 和 remove 加锁，closest 只读不加"
+  ],
+  "correct": 0,
+  "why": "两次读之间另一个线程可能删掉其中一个，得到从未同时存在过的答案；临界区只含索引调用。",
+  "topic": "lld::amz-closest-store-concurrency-one-lock-two-reads"
+ },
+ {
+  "source": "amz-closest-store-common-mistake-one-candidate",
+  "title": "最近值：只比较一个候选",
+  "statement": "集合 {10, 20}，查询 target = 11。",
+  "question": "closest 应返回什么，候选怎么取？",
+  "point": "前驱后继都要比",
+  "options": [
+   "10：取 bisect_left 位置及其左邻居比较",
+   "20：只取 bisect_left 位置的那个元素",
+   "20：取 bisect_left 位置及其右邻居比较"
+  ],
+  "correct": 0,
+  "why": "bisect_left 指向 20，但 10 距离 1、更近；要同时取 xs[i-1] 与 xs[i] 并处理两端边界。",
+  "topic": "lld::amz-closest-store-common-mistake-one-candidate"
+ },
+ {
+  "source": "amz-closest-store-stage1-closest-with-bisect",
+  "title": "最近值：第 1 关的候选",
+  "statement": "已有升序列表 xs，用 bisect 写 closest(xs, target)，平局取较小的值。",
+  "question": "要找最近的数，应比较哪些候选？",
+  "point": "前驱与后继",
+  "options": [
+   "只比较 target 的前驱与后继两个",
+   "只比较 bisect_left 位置那一个元素",
+   "比较 bisect_left 和 bisect_right 两处"
+  ],
+  "correct": 0,
+  "why": "最近的数只可能是不大于 target 的最大值或不小于 target 的最小值；平局时取较小的。",
+  "topic": "lld::amz-closest-store-stage1-closest-with-bisect"
+ },
+ {
+  "source": "amz-closest-store-followup-range-constraint-fenwick",
+  "title": "最近值：追加值域约束",
+  "statement": "面试官追加「所有值都落在 [lo, hi] 内」。",
+  "question": "要改哪里？",
+  "point": "只换索引实现",
+  "options": [
+   "只新增 FenwickIndex 实现 OrderedIndex",
+   "改 NumberStore，让它直接去操作树状数组",
+   "改 SortedListIndex，给它加上值域参数检查",
+   "新增一个 TieBreaker 子类，由它处理值域"
+  ],
+  "correct": 0,
+  "why": "门面和测试不动，换一个 OrderedIndex 实现即可；前驱靠前缀个数 k 再找第 k 小。",
+  "topic": "lld::amz-closest-store-followup-range-constraint-fenwick"
+ },
+ {
+  "source": "amz-closest-store-objects-and-their-jobs",
+  "title": "最近值：怎么切分对象",
+  "statement": "系统是一个数的集合加一个存它的结构；「怎么存」会变，「怎么比较最近」不变。",
+  "question": "应该怎样切分？",
+  "point": "变化的封装成协议",
+  "options": [
+   "存放封装成 OrderedIndex，比较留在门面",
+   "比较封装成协议，存放固定为有序列表",
+   "每个存储实现各自带一套 closest 逻辑",
+   "门面只转发，校验与比较都下放给索引"
+  ],
+  "correct": 0,
+  "why": "值域一出现存储就要换，比较规则不变，所以把易变的「怎么存」封装在协议后面。",
+  "topic": "lld::amz-closest-store-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-closest-store-seam-only-where-two-implementations",
+  "title": "最近值：什么时候该抽接缝",
+  "statement": "存储有有序列表和树状数组两个实现；平局取较小还是较大只是两个取值。",
+  "question": "什么时候该把一个职责抽成接缝？",
+  "point": "两个以上实现才抽",
+  "options": [
+   "同一职责已有两个真实的实现时",
+   "该职责以后可能变化时就先抽出来",
+   "该职责里出现分支条件时就抽出来",
+   "取值只有两种时也抽成一对策略类"
+  ],
+  "correct": 0,
+  "why": "存储有两个真实现所以值得接缝；平局规则只差一行比较，做成类是三个类干一个布尔值的活。",
+  "topic": "lld::amz-closest-store-seam-only-where-two-implementations"
+ },
+ {
+  "source": "amz-closest-store-how-asked-and-three-questions",
+  "title": "最近值：值域对存储的影响",
+  "statement": "开场三问之一是「值域多大」。",
+  "question": "值域是否有界，对存储选择有什么影响？",
+  "point": "有界才能用树状数组",
+  "options": [
+   "值域有界可用树状数组，无界用有序列表",
+   "值域有界才用有序列表，无界用树状数组",
+   "无论有界与否都用有序列表，只影响写法",
+   "值域有界用平衡树，无界用有序列表"
+  ],
+  "correct": 0,
+  "why": "树状数组按值下标，要求值域已知；无界只能用有序列表加 bisect。",
+  "topic": "lld::amz-closest-store-how-asked-and-three-questions"
+ },
+ {
+  "source": "amz-closest-store-data-structure-sorted-list-vs-fenwick",
+  "title": "最近值：存储结构怎么选",
+  "statement": "要随时增删又快速找最近值，值域最初未知。",
+  "question": "默认选什么，什么时候换？",
+  "point": "默认有序列表",
+  "options": [
+   "默认有序列表，有值域约束换树状数组",
+   "默认自写平衡树，渐近最优所以不必换",
+   "默认树状数组，值域未知就估一个上界",
+   "默认有序列表，增删 O(n) 太慢就改平衡树"
+  ],
+  "correct": 0,
+  "why": "有序列表不需要值域；平衡树 45 分钟写不稳、常数大，值域已知时树状数组更快。",
+  "topic": "lld::amz-closest-store-data-structure-sorted-list-vs-fenwick"
+ },
+ {
+  "source": "amz-closest-store-failure-path-remove-missing",
+  "title": "最近值：删除不存在的值",
+  "statement": "对不存在的值 remove(31)。",
+  "question": "应怎样处理？",
+  "point": "先查个数再减",
+  "options": [
+   "个数为 0 返回 False，门面再抛错",
+   "树状数组直接减 1，事后发现为负数再回滚",
+   "静默忽略，不抛错也不返回任何失败标记",
+   "索引层直接抛出异常，门面也不再包装转换"
+  ],
+  "correct": 0,
+  "why": "直接减 1 会让个数变 −1，之后 floor 会返回根本不存在的值；失败时集合必须不变。",
+  "topic": "lld::amz-closest-store-failure-path-remove-missing"
+ },
+ {
+  "source": "amz-emergency-pubsub-prompt-and-three-questions",
+  "title": "应急发布订阅：同步还是异步",
+  "statement": "设计应急事件的发布订阅，开场先问事件在发布线程里同步送，还是异步送。",
+  "question": "这个问题决定了设计里要不要什么？",
+  "point": "异步才要信箱",
+  "options": [
+   "要不要给订阅者配队列和线程",
+   "要不要给每条事件编一个序号",
+   "要不要按严重度过滤订阅者",
+   "要不要保留失败事件的死信记录"
+  ],
+  "correct": 0,
+  "why": "异步送要给订阅者配信箱（有界优先队列加工作线程）；同步就在发布线程里直接调用。",
+  "topic": "lld::amz-emergency-pubsub-prompt-and-three-questions"
+ },
+ {
+  "source": "amz-emergency-pubsub-objects-and-one-job-each",
+  "title": "应急发布订阅：总线、订阅者、信箱",
+  "statement": "系统里有 EmergencyBus、Subscription、Mailbox 三类对象。",
+  "question": "三者分别管什么？",
+  "point": "送谁、怎么接、何时接",
+  "options": [
+   "总线管送给谁，订阅者管怎么接，信箱管何时接",
+   "总线管何时接，订阅者管送给谁，信箱管怎么接",
+   "总线管怎么接，订阅者管何时接，信箱管送给谁",
+   "总线管送给谁，订阅者管何时接，信箱管怎么接"
+  ],
+  "correct": 0,
+  "why": "总线做注册和路由，订阅者管过滤、重试和失败，信箱只有异步订阅者才有，决定何时接。",
+  "topic": "lld::amz-emergency-pubsub-objects-and-one-job-each"
+ },
+ {
+  "source": "amz-emergency-pubsub-priority-heap-order",
+  "title": "应急发布订阅：信箱的出队顺序",
+  "statement": "异步信箱依次入队 i1、c1、w1、c2、i2（i 信息、w 警告、c 紧急）。",
+  "question": "同级先发布的先出，出队顺序是什么？",
+  "point": "严重度优先，同级 FIFO",
+  "options": [
+   "c1、c2、w1、i1、i2",
+   "i1、c1、w1、c2、i2",
+   "c2、c1、w1、i2、i1"
+  ],
+  "correct": 0,
+  "why": "小根堆元素 (-severity, seq, event)：严重度高先出，同级比编号 seq，先发布的先出。",
+  "topic": "lld::amz-emergency-pubsub-priority-heap-order"
+ },
+ {
+  "source": "amz-emergency-pubsub-failure-boundary-in-subscription",
+  "title": "应急发布订阅：失败边界放哪层",
+  "statement": "要保证「一个订阅者抛异常不能拖累其他人」。",
+  "question": "这条保证应放在哪一层？",
+  "point": "边界放在 deliver 内",
+  "options": [
+   "deliver 内部，只捕获 Exception",
+   "publish 的整个循环外包一层 try",
+   "要求每个订阅者自己保证不抛异常",
+   "deliver 内部，连 BaseException 也捕获"
+  ],
+  "correct": 0,
+  "why": "边界只有一处，同步和异步共用；KeyboardInterrupt 这类 BaseException 仍要放行。",
+  "topic": "lld::amz-emergency-pubsub-failure-boundary-in-subscription"
+ },
+ {
+  "source": "amz-emergency-pubsub-followup-topic-and-severity-filter",
+  "title": "应急发布订阅：按类型和严重度过滤",
+  "statement": "消防队只要火灾事件，指挥中心只要 CRITICAL 事件。",
+  "question": "路由要怎么改？",
+  "point": "只改 Subscription",
+  "options": [
+   "只在 Subscription 里加判断，路由不动",
+   "总线路由循环里按订阅者种类写 if 分支",
+   "为每种事件类型新增一个事件子类型",
+   "给每个订阅者各配一个信箱来过滤事件"
+  ],
+  "correct": 0,
+  "why": "accepts 里比较严重度和事件类型即可；事件类型是字符串，新增一种不需要改任何类。",
+  "topic": "lld::amz-emergency-pubsub-followup-topic-and-severity-filter"
+ },
+ {
+  "source": "amz-emergency-pubsub-retry-then-dead-letter",
+  "title": "应急发布订阅：重试后进死信",
+  "statement": "A、B、C 依次订阅火灾事件；B 的处理函数总抛 ZeroDivisionError，B 设置 max_attempts=2。",
+  "question": "发布一条火灾事件后会发生什么？",
+  "point": "失败吞在订阅者内",
+  "options": [
+   "A、C 各收一次；B 失败两次后记死信，publish 不抛",
+   "B 的异常传出 publish，排在 B 后的 C 收不到",
+   "B 重试两次后直接放弃，不留任何记录",
+   "B 重试两次后记死信，但 publish 向调用方抛错"
+  ],
+  "correct": 0,
+  "why": "deliver 把失败吞在自己里面，换成一条 DeadLetter；B 的 failed 计数加 1，其他人不受影响。",
+  "topic": "lld::amz-emergency-pubsub-retry-then-dead-letter"
+ },
+ {
+  "source": "amz-emergency-pubsub-slow-subscriber-mailbox",
+  "title": "应急发布订阅：慢订阅者",
+  "statement": "某订阅者处理很慢（调用外部寻呼系统），会拖住发布者和其他订阅者。",
+  "question": "怎么办？信箱满了怎么处理？",
+  "point": "独立信箱，满了挤掉",
+  "options": [
+   "各配独立信箱；满了挤掉最不重要且最旧的",
+   "发布者等信箱有空位才返回，保证不丢",
+   "信箱满了总是丢掉新来的那条",
+   "所有订阅者共用一个信箱和一个工作线程"
+  ],
+  "correct": 0,
+  "why": "慢的只堵自己；挤掉的可能是新来的，记一条 QUEUE_FULL 死信；满了也不能阻塞发布者。",
+  "topic": "lld::amz-emergency-pubsub-slow-subscriber-mailbox"
+ },
+ {
+  "source": "amz-emergency-pubsub-holding-lock-while-calling-handlers",
+  "title": "应急发布订阅：锁与处理函数",
+  "statement": "处理函数里很自然会再发布后续事件，或退订自己；总线的锁不可重入。",
+  "question": "总线的锁和处理函数的调用该怎样安排？",
+  "point": "锁内拍快照，锁外调用",
+  "options": [
+   "锁内只编号拍快照，锁外调用处理函数",
+   "整个 publish 持锁，禁止处理函数再发布或退订",
+   "持锁逐个调用处理函数，保证事件顺序",
+   "尝试拿锁，拿不到就丢弃嵌套发布的事件"
+  ],
+  "correct": 0,
+  "why": "持锁调用时再 publish 会在同一线程上再拿锁，死锁；锁外调用才允许嵌套发布。",
+  "topic": "lld::amz-emergency-pubsub-holding-lock-while-calling-handlers"
+ },
+ {
+  "source": "amz-emergency-pubsub-stage1-publish-flow-code",
+  "title": "应急发布订阅：publish 的失败处理",
+  "statement": "publish 要求订阅者出错不影响别人，处理函数里可能再调 publish。",
+  "question": "谁来吞订阅者的异常，publish 怎样处理结果？",
+  "point": "deliver 吞异常",
+  "options": [
+   "deliver 返回死信或 None，publish 只登记",
+   "publish 对每个订阅者包 try，自己记死信",
+   "deliver 把异常抛回，publish 汇总后统一抛出",
+   "deliver 失败时直接重新发布同一事件"
+  ],
+  "correct": 0,
+  "why": "失败边界只在 deliver 一处，publish 拿到死信就登记，不需要再包 try。",
+  "topic": "lld::amz-emergency-pubsub-stage1-publish-flow-code"
+ },
+ {
+  "source": "amz-pizza-order-how-it-is-asked",
+  "title": "披萨订单：配料价格的数据",
+  "statement": "顾客自选尺寸、饼底和若干配料；同一种配料在大号和小号价格不同，还允许加双份。",
+  "question": "配料价格数据该怎么存？",
+  "point": "尺寸×配料的价表",
+  "options": [
+   "存成「尺寸×配料」的价表，topping 带份量",
+   "每种配料一个固定单价，尺寸只乘系数",
+   "每个尺寸写一个 Pizza 子类，写死配料价"
+  ],
+  "correct": 0,
+  "why": "价格与尺寸有关就要存成表；能加双份，topping 就要带份量。",
+  "topic": "lld::amz-pizza-order-how-it-is-asked"
+ }
+]

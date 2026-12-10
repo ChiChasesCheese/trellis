@@ -1,0 +1,20 @@
+{"kp": "recon.why-reconcile", "verdict": "ok"}
+{"kp": "gw.shared-rate-limit-counter", "verdict": "ok"}
+{"kp": "race.three-tools", "verdict": "ok"}
+{"kp": "bound.why-bounded", "verdict": "ok"}
+{"kp": "api.status-codes", "verdict": "fix", "card": {"kp": "api.status-codes", "fmt": "cloze", "text": "失败不要藏在 {{c1::200}} 响应的 body 里：重试和熔断按状态码类别判断，4xx 不重试，5xx 可重试。", "why": "状态码是机器可读的；200 包着失败会让重试逻辑失灵。", "based_on": ["hi-c-sd-api-design-n05-returning-data"]}, "note": "old blank 4xx was forced by 5xx next to it (elimination); now tests the summary's rule not to wrap failure in 200"}
+{"kp": "obs.red-use", "verdict": "fix", "card": {"kp": "obs.red-use", "fmt": "cloze", "text": "USE 方法看资源：利用率、错误，还有比利用率更早预警的{{c1::饱和度}}。", "why": "RED 看请求型服务，USE 看机器；队列积压先于 CPU 打满。", "based_on": ["hi-sdx-ob-red-use"]}, "note": "dangling '其中它' made the sentence unnatural; rephrased"}
+{"kp": "obs.canonical-log", "verdict": "ok"}
+{"kp": "redis.distributed-lock", "verdict": "fix", "card": {"kp": "redis.distributed-lock", "fmt": "flaw", "q": "Redis 锁用 SET NX EX 加锁，释放时先 GET 比对 token，相等再 DEL，两步就够安全。", "a": "GET 与 DEL 之间锁可能过期被别人拿走，会误删；比较和删除要放进一个 Lua 脚本原子执行。", "based_on": ["bagu-lock-redis-setnx-3-lua-release"]}, "note": "order was guessable by common sense (lock, work, unlock) and tested none of the point's core; flaw tests Lua atomic release"}
+{"kp": "reads.cdn-edge", "verdict": "fix", "card": {"kp": "reads.cdn-edge", "fmt": "mc", "q": "哪种数据放 CDN 边缘缓存最合算？", "opts": ["热门商品详情页", "登录用户的私信列表", "个人账户设置页"], "why": "价值来自多人共享同一份；用户专属数据没有命中率收益。", "based_on": ["hi-c-sd-scaling-reads-n10-cdn"]}, "note": "old right option '所有人相同' gave the answer away"}
+{"kp": "gfm.truth-derived-copy", "verdict": "fix", "card": {"kp": "gfm.truth-derived-copy", "fmt": "mc", "q": "捐款总额在 Redis 和 campaign_totals 里对不上，怎么重建？", "opts": ["累加 donations 的成功记录", "取 Redis 里的总额", "取 campaign_totals 的总额"], "why": "donations 是真相，其余是派生值和副本，可由 SUM 重建。", "based_on": ["hi-fix-gofundme-06-keep-truth"]}, "note": "old card never said a third source exists (not self-contained) and the right option was longer"}
+{"kp": "paycor.webhook-role", "verdict": "fix", "card": {"kp": "paycor.webhook-role", "fmt": "mc", "q": "支付渠道的 webhook 通知说已成功，怎么处理？", "opts": ["当提示，回查渠道 API 取当前状态", "验过签就按回调内容直接入账", "按回调到达的先后顺序覆盖状态"], "why": "webhook 会丢、重、乱，验签也挡不住重复和乱序。", "based_on": ["hi-c-sd-flash-sale-n05-purchase-flow", "hi-pt-donations-website-charities-7-no-webhook"]}, "note": "two old wrong options were the same mistake and the right one said '当提示'; now three distinct real wrong habits"}
+{"kp": "paycor.webhook-signature", "verdict": "fix", "card": {"kp": "paycor.webhook-signature", "fmt": "cloze", "text": "验 webhook 签名：对时间戳加{{c1::原始请求体}}做 HMAC，再用常量时间比较。", "why": "解析后再序列化，字节会变，签名对不上；时间戳容差如 5 分钟。", "based_on": ["hi-pt-tt-merchant-webhook-delivery-9-signature", "bagu-request-signing-keys-1-hmac-rotation"]}, "note": "'解析后再序列化签会失败' in the text gave the blank away; moved to why"}
+{"kp": "bd.bloom-semantics", "verdict": "ok"}
+{"kp": "rel.retry-what", "verdict": "ok"}
+{"kp": "cache.hit-rate-math", "verdict": "ok"}
+{"kp": "gfm.pending-settlement", "verdict": "ok"}
+{"kp": "paycor.minor-units", "verdict": "fix", "card": {"kp": "paycor.minor-units", "fmt": "cloze", "text": "支付金额用 BIGINT 存币种的{{c1::最小货币单位}}，连同币种代码一起传，API 不传浮点。", "why": "USD 存分、JPY 存元；小数位由 ISO 4217 定；int(19.99*100) 会少一分。", "based_on": ["pay-correctness-money-representation-problem", "pay-correctness-money-representation-minor-units"]}, "note": "'（USD 存分）' beside the blank gave it away"}
+{"kp": "rel.retry-dead-letter", "verdict": "ok"}
+{"kp": "reads.fanout-hybrid", "verdict": "fix", "card": {"kp": "reads.fanout-hybrid", "fmt": "mc", "q": "社交动态流里，粉丝上千万的名人发帖，怎么分发？", "opts": ["不写收件箱，读者刷新时合并其帖子", "照常写时扇出到每个粉丝的收件箱"], "why": "名人写放大太大；普通用户仍写时扇出，读起来快。", "based_on": ["hi-c-sd-instagram-n09-hybrid", "hi-c-sd-fb-news-feed-n01-whole-answer"]}, "note": "'各怎么分发' hinted that the answer is a mix, and options were straw extremes; now asks the celebrity case only"}
+{"kp": "arch.config-session", "verdict": "ok"}

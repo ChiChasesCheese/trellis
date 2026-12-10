@@ -1,0 +1,20 @@
+{"kp": "idem.db-last-line", "more": "Redis 主从复制是异步的：刚写入的 key 还没同步到从节点主节点就崩，切换后这条记录就丢了。"}
+{"kp": "idem.claim-before-execute", "more": "去重记录和业务数据放同一个本地事务：业务失败回滚时占位一起回滚，消息重试才能正常重新处理。"}
+{"kp": "api.idempotency-key", "more": "幂等键只防同一操作的重试；用户有意再下一单应是新键，不在它的保证内。"}
+{"kp": "flink.watermarks", "more": "窗口触发后还可设 allowed lateness 多留一小段时间，晚到事件会更新结果并再次输出。"}
+{"kp": "rel.config-change-risk", "more": "自动生成的配置也要当不可信输入校验；解析失败时保留上一版有效配置并告警，不要 panic。"}
+{"kp": "cache.consistency-window", "more": "TTL 由需求定：需求写“搜索结果最多过时 30 秒”，TTL 就设 30 秒。"}
+{"kp": "gfm.checkout-attempt-key", "more": "用户刻意再捐一次要生成新 key，成为新的一笔；凭用户、活动、金额去猜，两种情况都会判错。"}
+{"kp": "idem.same-key-safe-retry", "more": "键要在首次请求前生成并持久化，重试时复用，不能每次重试现生成。"}
+{"kp": "book.fanout-exactly-once", "more": "常见错误是只画“询价、选最低、下单”的直线流程而不谈失败；扇出本身还不能把书商压垮。"}
+{"kp": "book.order-ref-per-attempt", "more": "同一订单同一时刻只让一个编排器处理：用行级版本号，或按 orderId 分区的队列。"}
+{"kp": "rdbms.keyset", "more": "配 (排序键, 唯一键) 复合索引后，每页耗时与页数无关；代价是不能直接跳到第 N 页。"}
+{"kp": "jobsched.job-vs-run", "more": "类比日历：Job 是“每周一”那条定义，Run 是每个具体的周一；状态和尝试次数记在 Run 上。"}
+{"kp": "jobsched.delay-queue-two-tier", "more": "延迟队列可用 Redis 有序集合（执行时间作分数），或 SQS 发消息时设 DelaySeconds。"}
+{"kp": "jobsched.time-bucket-schema", "more": "分片数一旦定下很难改，新旧记录分布在不同后缀，读要同时查新旧；所以宁可一次选够。"}
+{"kp": "jobsched.claim-enqueue-recovery", "more": "窗口故意重叠（如每 5 分钟扫未来 7 分钟）才不留缝隙；偶发的重复入队靠下游幂等消费者兜底。"}
+{"kp": "jobsched.retry-as-later-due", "more": "新到期时间按指数退避加抖动算；超过最大次数置 DEAD，进死信队列并告警。"}
+{"kp": "jobsched.hot-history-split", "more": "过期靠整分区丢弃：历史库按月分区，超过一年的分区整体删除，不逐行 DELETE。"}
+{"kp": "tsdb.cardinality", "more": "如 1000 台主机乘 50 个指标是 5 万条序列；再加 1000 万取值的 user_id，理论组合达 5000 亿。"}
+{"kp": "bd.quantile-merge", "more": "前提：所有机器的桶边界必须一致，否则无法相加；桶宽决定精度。"}
+{"kp": "kafka.durability-config", "more": "还要关闭 unclean 选主：不让不同步的副本当新 leader，否则会丢已确认的数据。"}

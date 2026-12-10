@@ -1,0 +1,942 @@
+[
+ {
+  "source": "li-basics-what-is-a-model-model-vs-program-testing",
+  "title": "测试模型和测试普通代码",
+  "statement": "模型的行为藏在几十亿个数字里，没有逐条规则；同一个问题，两次回答可以不同。",
+  "question": "要判断新版本有没有变差，测试的主体该怎么做？",
+  "point": "统计指标加基线对比",
+  "options": [
+   "在有标准答案的评测集上比正确率，和上一版对比",
+   "对每个输入用 assertEqual 比对一份固定的输出",
+   "只要服务不崩溃、不报错，就算新版本通过",
+   "抽几条回答来读，读起来通顺就说明没变差"
+  ],
+  "correct": 0,
+  "why": "模型出错往往静默：不报错，只是答案变差；没有唯一答案，只能用统计指标和基线对比。",
+  "topic": "ai::li-basics-what-is-a-model-model-vs-program-testing"
+ },
+ {
+  "source": "li-basics-what-is-a-model-challenge",
+  "title": "代码一行没改，回答却变差",
+  "statement": "同一镜像、同一推理代码，上周回答正常，这周明显变差。运维说代码没改，不可能是模型的问题（权重指模型的参数文件）。",
+  "question": "最先该查什么？",
+  "point": "权重也是要版本化的制品",
+  "options": [
+   "权重文件的校验和，以及分词器（文字转编号）和生成配置",
+   "镜像哈希相同就说明模型相同，转去查网络",
+   "把温度（随机程度）调到 0 重跑，输出稳定就没变差",
+   "只对比两周的用户反馈条数，看有没有变化"
+  ],
+  "correct": 0,
+  "why": "模型 = 代码 + 参数文件，行为主要由参数决定；代码不变不等于权重、分词器、配置没变。",
+  "topic": "ai::li-basics-what-is-a-model-challenge"
+ },
+ {
+  "source": "li-basics-what-is-a-model-model-checkpoint-contents",
+  "title": "模型目录里哪个文件出错最难发现",
+  "statement": "模型目录里有 config.json、权重分片、分词器文件和 generation_config.json。",
+  "question": "哪一种出错，服务不报错但回答变差，最难发现？",
+  "point": "分词器出错是静默的",
+  "options": [
+   "分词器换了版本，同一句话变成不同编号",
+   "config.json 和权重不匹配，加载时报形状不对",
+   "generation_config 漏了结束标记，回答停不下来",
+   "权重分片缺了一个，加载时直接报错退出"
+  ],
+  "correct": 0,
+  "why": "分词器变了模型照样输出，只是质量下降或乱码；其他三种都会很快暴露。",
+  "topic": "ai::li-basics-what-is-a-model-model-checkpoint-contents"
+ },
+ {
+  "source": "li-basics-what-is-a-model-parameters-on-disk",
+  "title": "7B 模型的权重有多大",
+  "statement": "一个 70 亿参数的模型，用 FP16 保存，每个参数 2 字节。",
+  "question": "权重文件约多大？推理时这些参数会变吗？",
+  "point": "约 14 GB，推理只读不写",
+  "options": [
+   "约 14 GB，推理时只读不改",
+   "约 14 GB，每次推理都会微调一点",
+   "约 28 GB，推理时只读不改",
+   "约 140 GB，推理时只读不改"
+  ],
+  "correct": 0,
+  "why": "70 亿 × 2 字节 = 14 GB；28 GB 是 FP32。推理只做乘加，不修改参数，所以能被很多请求共享。",
+  "topic": "ai::li-basics-what-is-a-model-parameters-on-disk"
+ },
+ {
+  "source": "li-basics-what-is-a-model-function-with-parameters",
+  "title": "模型里的参数从哪来",
+  "statement": "房价预测 price = w * area + b：area 是输入，w 和 b 是可调的数字。",
+  "question": "要让它在新房源上预测得准，w 和 b 怎么得到？",
+  "point": "参数靠训练调出",
+  "options": [
+   "用大量输入和正确答案的例子训练调出，之后固定",
+   "由工程师凭经验写下这些数，上线后保持不变的",
+   "每处理一个请求，就按这次的输入和答案重新调整一遍"
+  ],
+  "correct": 0,
+  "why": "参数不是人写的，是训练自动调出来的；调好后固定，用它回答新问题叫推理。",
+  "topic": "ai::li-basics-what-is-a-model-function-with-parameters"
+ },
+ {
+  "source": "li-basics-vectors-matrices-batch-reuses-weights",
+  "title": "把请求凑成一批为什么划算",
+  "statement": "生成时每一步要把几十 GB 权重从显存搬进计算单元；一行乘矩阵，每搬 1 字节只做 1 次运算。",
+  "question": "把 64 个请求叠成一批一起算，每个请求的成本为什么大降？",
+  "point": "一次搬运服务多行",
+  "options": [
+   "权重只搬一次却服务 64 行，搬运成本被分摊",
+   "每个请求要用到的权重变少了，所以每次搬得更少",
+   "显卡的算力在批大时被提高到了 64 倍",
+   "每个用户感受到的速度也随之变快"
+  ],
+  "correct": 0,
+  "why": "小批量卡在搬数据；批大了每搬 1 字节算 64 次。代价是每步更久，单用户速度会变慢。",
+  "topic": "ai::li-basics-vectors-matrices-batch-reuses-weights"
+ },
+ {
+  "source": "li-basics-vectors-matrices-shapes-and-tensors",
+  "title": "参数矩阵相乘后的形状",
+  "statement": "输入是 2 个请求、各 10 个 token、每个 token 4096 个数，形状 [2, 10, 4096]；乘一个 [4096, 4096] 的参数矩阵（左边最后一维须等于右边第一维）。",
+  "question": "结果的形状是什么？",
+  "point": "矩阵乘法的形状",
+  "options": [
+   "[2, 10, 4096]，请求数和 token 数都不变",
+   "[2, 10, 4096, 4096]，每个数都乘出一整行",
+   "[2, 4096]，每个请求的 token 被合并了",
+   "[10, 4096]，两个请求被合并成一批了"
+  ],
+  "correct": 0,
+  "why": "每个 token 的 4096 个数乘过矩阵，仍得到 4096 个数；请求数、token 数两维原样保留。",
+  "topic": "ai::li-basics-vectors-matrices-shapes-and-tensors"
+ },
+ {
+  "source": "li-basics-vectors-matrices-challenge",
+  "title": "宽度翻倍，每层参数翻几倍",
+  "statement": "7B 模型 32 层、宽度 4,096，把宽度加到 8,192，层数不变。有人说成本大约翻一倍（每个 token 要用到每个参数一次）。",
+  "question": "每层的参数量和每个 token 的计算量大约变成几倍？",
+  "point": "宽度是平方关系",
+  "options": [
+   "两者都约 4 倍，矩阵的两条边都在变大",
+   "两者都约 2 倍，和宽度成正比",
+   "参数约 4 倍，计算量不变，因为层数没变"
+  ],
+  "correct": 0,
+  "why": "层里是宽 × 宽的矩阵，参数随宽度平方涨；每个 token 的计算量约 2 × 参数量，同样约 4 倍。",
+  "topic": "ai::li-basics-vectors-matrices-challenge"
+ },
+ {
+  "source": "li-basics-vectors-matrices-matmul-cost",
+  "title": "处理一个 token 要多少次运算",
+  "statement": "一次乘加算 2 次浮点运算；一个 token 乘过矩阵时，每个参数被用到一次。",
+  "question": "7B 模型推理时处理 1 个 token，运算量大约是多少？",
+  "point": "每 token 约 2 × 参数量",
+  "options": [
+   "约 140 亿次，每个参数贡献一乘一加",
+   "约 70 亿次，每个参数只算一次乘法",
+   "约 420 亿次，把反向传播也算进去",
+   "约 1.4 亿次，只有少数参数参与运算"
+  ],
+  "correct": 0,
+  "why": "2 × 70 亿 = 140 亿；420 亿是训练的 6 × 参数量，推理没有反向传播。",
+  "topic": "ai::li-basics-vectors-matrices-matmul-cost"
+ },
+ {
+  "source": "li-basics-neural-network-nonlinearity-depth-tradeoff",
+  "title": "层数多对生成延迟的影响",
+  "statement": "神经网络的层必须按顺序算：第 2 层要等第 1 层的输出。两个模型参数总量相同，一个层少而宽，一个层多而窄。",
+  "question": "生成一个 token 的延迟，哪个更低？",
+  "point": "深度带来串行步骤",
+  "options": [
+   "层少而宽的，每步串行的环节更少",
+   "层多而窄的，每层读得更快，所以层数不影响总时间",
+   "层多而窄的，分成流水线后各层可以重叠执行"
+  ],
+  "correct": 0,
+  "why": "层之间无法并行，处理一个 token 至少是每层时间 × 层数；层多只是更好切到多块芯片上。",
+  "topic": "ai::li-basics-neural-network-nonlinearity-depth-tradeoff"
+ },
+ {
+  "source": "li-basics-neural-network-dtype-overflow-failure",
+  "title": "换成 FP16 后输出变成 NaN",
+  "statement": "同一个网络在 FP32 下输出正常，换成 FP16 后出现 NaN。FP16 最大只能表示 65504。",
+  "question": "最可能的原因和改法是什么？",
+  "point": "FP16 范围小，易溢出",
+  "options": [
+   "中间值超过 65504 变成 inf，改用范围更大的 BF16",
+   "中间值变成 inf，应该把累加也放在 FP16 里做",
+   "精度不够，改成位数更少的 FP8 就能解决掉",
+   "权重文件损坏，需要重新下载"
+  ],
+  "correct": 0,
+  "why": "inf 参与运算得到 NaN。BF16 指数位和 FP32 一样，几乎不溢出；累加应放在 FP32 里。",
+  "topic": "ai::li-basics-neural-network-dtype-overflow-failure"
+ },
+ {
+  "source": "li-basics-neural-network-layer-is-linear-plus-activation",
+  "title": "层与层之间为什么要有激活函数",
+  "statement": "一层的计算是 y = f(x × W + b)，f 是激活函数。矩阵乘法是线性运算。",
+  "question": "去掉所有激活函数，把 100 层直接叠起来，表达能力相当于多少层？",
+  "point": "没有非线性，叠再多也是一层",
+  "options": [
+   "相当于 1 层，多个矩阵能乘成一个",
+   "相当于 100 层，层数越多表达能力越强",
+   "比 1 层略强，只是参数更多"
+  ],
+  "correct": 0,
+  "why": "(x × W1) × W2 = x × (W1 × W2)；叠多少层都等于一层，必须插入非线性才有用。",
+  "topic": "ai::li-basics-neural-network-layer-is-linear-plus-activation"
+ },
+ {
+  "source": "li-basics-neural-network-forward-pass-code",
+  "title": "两层网络的参数数量",
+  "statement": "网络是 Linear(4096→11008)、激活函数 SiLU、Linear(11008→4096)。每个 Linear 有权重矩阵和偏置，SiLU 没有可学习的数。",
+  "question": "这个网络的参数约有多少？",
+  "point": "两个线性层各约 4500 万",
+  "options": [
+   "约 9000 万，两个线性层各约 4500 万",
+   "约 4500 万，上行和下行两层共用一个权重矩阵",
+   "约 3400 万，两个矩阵都按 4096 × 4096 算"
+  ],
+  "correct": 0,
+  "why": "4096 × 11008 ≈ 4510 万，两个线性层共约 9019 万；SiLU 逐元素计算，没有参数。",
+  "topic": "ai::li-basics-neural-network-forward-pass-code"
+ },
+ {
+  "source": "li-basics-neural-network-challenge",
+  "title": "融合优化后测试全过，线上精度大跌",
+  "statement": "引擎把“线性层、ReLU（负数变 0）、线性层”合并成一个线性层，单元测试全过；测试输入经过第一层后全是正数。",
+  "question": "测试为什么没发现这个错误？",
+  "point": "输入要覆盖激活函数两侧",
+  "options": [
+   "ReLU 对正数原样放行，测试没触发被改掉的行为",
+   "测试样本数量太少，多跑几千条同类输入就能发现",
+   "这种融合在数学上本来就等价，线上是别的原因",
+   "FP16 下才会暴露，测试用的是 FP32"
+  ],
+  "correct": 0,
+  "why": "ReLU 会把负数置 0，融合后负值照常传下去；测试输入全为正，ReLU 等于不存在。",
+  "topic": "ai::li-basics-neural-network-challenge"
+ },
+ {
+  "source": "li-basics-training-vs-inference-how-training-works",
+  "title": "训练一步里参数怎么更新",
+  "statement": "房价模型 price = w * area + b，预测 100 万，真实 370 万，已算出损失。梯度 = 参数增大时损失的变化方向。",
+  "question": "接下来怎样更新参数？",
+  "point": "梯度的反方向更新",
+  "options": [
+   "反向传播求出梯度，再沿梯度反方向、按学习率更新",
+   "把参数直接设成让这一条误差刚好为 0 的值",
+   "沿梯度方向（而不是反方向）更新参数"
+  ],
+  "correct": 0,
+  "why": "w = w - 学习率 × 梯度；一步只挪一点，换一批数据重复很多次才收敛。",
+  "topic": "ai::li-basics-training-vs-inference-how-training-works"
+ },
+ {
+  "source": "li-basics-training-vs-inference-inference-mode-pitfalls",
+  "title": "推理脚本忘了 eval 和 inference_mode",
+  "statement": "测试脚本没调用 model.eval()（关掉训练时随机丢弃数字的层），也没用 torch.inference_mode()（不记录训练用的中间结果）。",
+  "question": "会看到什么现象？",
+  "point": "输出不稳定，显存偏高",
+  "options": [
+   "同一输入每次输出不同，显存也比基线高",
+   "输出仍逐位一致，只是显存更高、速度慢些",
+   "直接报错，说明忘了开启推理模式"
+  ],
+  "correct": 0,
+  "why": "忘了 eval() 则 Dropout 仍随机置 0；忘了 inference_mode 则白白保存中间结果。两者都不报错。",
+  "topic": "ai::li-basics-training-vs-inference-inference-mode-pitfalls"
+ },
+ {
+  "source": "li-basics-training-vs-inference-training-vs-inference-cost",
+  "title": "全量训练每个参数占多少字节",
+  "statement": "7B 模型。推理只存 FP16 权重；混合精度加 Adam 训练要同时存参数、梯度、FP32 主参数和优化器的两个统计量。",
+  "question": "训练时每个参数约占多少字节？7B 约多大？",
+  "point": "训练约 16 字节每参数",
+  "options": [
+   "约 16 字节，7B 约 112 GB",
+   "约 2 字节，和推理一样，7B 约 14 GB",
+   "约 4 字节，7B 约 28 GB",
+   "约 160 字节，7B 约 1.1 TB"
+  ],
+  "correct": 0,
+  "why": "2 + 2 + 4 + 4 + 4 = 16 字节每参数，7B × 16 = 112 GB，还不含中间结果。",
+  "topic": "ai::li-basics-training-vs-inference-training-vs-inference-cost"
+ },
+ {
+  "source": "li-basics-training-vs-inference-challenge",
+  "title": "24 GB 的卡能不能全量微调 7B",
+  "statement": "一张 24 GB 的显卡跑 7B 的 FP16 推理没问题，权重 14 GB。产品想在同一张卡上全量微调（权重、梯度、优化器状态都要放进显存）。",
+  "question": "这个计划行不行？",
+  "point": "训练的显存是推理的数倍",
+  "options": [
+   "不行，需约 112 GB，是 24 GB 的近 5 倍",
+   "行，训练也只需要存 14 GB 的权重",
+   "行，推理后还剩 10 GB，够存下梯度和优化器",
+   "不行，因为训练的计算量是推理的 100 倍"
+  ],
+  "correct": 0,
+  "why": "训练要存参数、梯度和优化器统计量，约 16 字节每参数；计算量只是推理的约 3 倍，卡住的是显存。",
+  "topic": "ai::li-basics-training-vs-inference-challenge"
+ },
+ {
+  "source": "li-basics-hardware-memory-memory-hierarchy",
+  "title": "生成每个 token 时参数从哪里读",
+  "statement": "H100 的片上 SRAM 只有几十 MB，HBM 显存有 80 GB、带宽约 3.35 TB/s。7B 的 FP16 模型约 14 GB。",
+  "question": "生成每个 token 时，参数从哪里读？",
+  "point": "SRAM 放不下，每步重读 HBM",
+  "options": [
+   "每生成一个 token，都从 HBM 把参数重读一遍",
+   "加载后整份常驻在 SRAM，每个 token 直接读取",
+   "每个 token 都经 PCIe 从主机内存读取"
+  ],
+  "correct": 0,
+  "why": "14 GB 远超 SRAM 的几十 MB；走 PCIe 读主机内存会慢约 50 倍，所以参数要放进 HBM。",
+  "topic": "ai::li-basics-hardware-memory-memory-hierarchy"
+ },
+ {
+  "source": "li-basics-hardware-memory-cpu-vs-gpu",
+  "title": "推理服务里 CPU 和 GPU 怎么分工",
+  "statement": "GPU 有成千上万个简单的计算单元，同一时刻对不同数据执行同一条指令；CPU 的核少但每个很强，擅长分支多的逻辑。",
+  "question": "分词、调度、收 HTTP 请求和矩阵运算，该怎么分？",
+  "point": "GPU 只管矩阵运算",
+  "options": [
+   "CPU 做分词、调度、收请求，GPU 只做矩阵运算",
+   "全部放在 GPU 上，核数更多所以什么都更快些",
+   "GPU 做分词和调度，CPU 负责矩阵运算"
+  ],
+  "correct": 0,
+  "why": "GPU 不擅长分支多、串行依赖强的逻辑；两者之间的数据搬运也是常见的性能瓶颈。",
+  "topic": "ai::li-basics-hardware-memory-cpu-vs-gpu"
+ },
+ {
+  "source": "li-basics-hardware-memory-bandwidth-ceiling-numbers",
+  "title": "估算单用户每秒最多生成多少 token",
+  "statement": "7B 模型 FP16 约 14 GB，H100 显存带宽约 3.35 TB/s，算力约 989 万亿次每秒；每个 token 至少把全部参数读一遍。",
+  "question": "单用户生成速度的上限大约是多少？",
+  "point": "带宽除以模型大小",
+  "options": [
+   "约 240 token/s，用带宽除以 14 GB 的权重",
+   "约 7 万 token/s，用算力除以每 token 的运算量",
+   "约 42 token/s，每步要把 80 GB 显存读一遍"
+  ],
+  "correct": 0,
+  "why": "3350 GB/s ÷ 14 GB ≈ 240；生成时每步运算量很小，瓶颈是读权重而不是算力。",
+  "topic": "ai::li-basics-hardware-memory-bandwidth-ceiling-numbers"
+ },
+ {
+  "source": "li-basics-hardware-memory-challenge",
+  "title": "算力翻倍，出字速度会翻倍吗",
+  "statement": "供应商称新芯片算力是 H100 的 2 倍，显存带宽相同。负载是 7B 模型、长回答、并发不高。",
+  "question": "单用户的出字速度会怎样？哪部分会改善？",
+  "point": "出字看带宽，预填充看算力",
+  "options": [
+   "基本不变；只有长输入的预填充会变快",
+   "翻倍，每步的计算时间减半",
+   "不变，首 token 延迟也完全不变"
+  ],
+  "correct": 0,
+  "why": "生成每步读 14 GB 权重约 4.2 毫秒，运算仅约 0.014 毫秒，带宽不变则出字不变；预填充受算力限制。",
+  "topic": "ai::li-basics-hardware-memory-challenge"
+ },
+ {
+  "source": "li-basics-tokens-encode-decode-roundtrip",
+  "title": "流式输出里的乱码",
+  "statement": "一个汉字在 UTF-8 里是 3 个字节，可能被拆成 3 个 token。服务每生成一个 token 就解码并发给用户。",
+  "question": "会出什么问题？该怎么处理？",
+  "point": "攒够完整字符再输出",
+  "options": [
+   "前几个字节单独解码成乱码，要缓冲到凑成完整字符",
+   "用户会少收到几个字，后面的内容自动补上",
+   "不会有问题，每个 token 本身都是个完整字符"
+  ],
+  "correct": 0,
+  "why": "不完整的字节解码出来是 �；流式返回必须缓冲到能解出完整字符再发送。",
+  "topic": "ai::li-basics-tokens-encode-decode-roundtrip"
+ },
+ {
+  "source": "li-basics-tokens-special-tokens-context-window",
+  "title": "结束标记配错的后果",
+  "statement": "模型实际用 <|eot_id|> 表示一轮回答结束，而服务里只配置了 </s> 作为结束标记。",
+  "question": "上线后用户会看到什么？",
+  "point": "停不下来，直到长度上限",
+  "options": [
+   "说完后继续生成，直到 max_tokens 才停",
+   "回答在第一句话之后就被截断了",
+   "服务启动时报错，拒绝加载模型",
+   "回答正常结束，finish_reason 是 stop"
+  ],
+  "correct": 0,
+  "why": "服务认不出模型的结束标记，就一直生成到长度上限，答案后面跟着重复或无关内容，finish_reason 是 length。",
+  "topic": "ai::li-basics-tokens-special-tokens-context-window"
+ },
+ {
+  "source": "li-basics-tokens-tokenizer-mismatch-failure",
+  "title": "升级后中文乱码、英文正常",
+  "statement": "模型升级后部分中文回答乱码，英文正常，权重没有变。文字和编号靠分词器互转。",
+  "question": "最先该查哪里？",
+  "point": "权重没变，查分词与解码",
+  "options": [
+   "分词器文件、库版本，以及流式解码对多字节的处理",
+   "把温度调到 0，乱码来自采样的随机性",
+   "只对比英文的编码结果，英文正常说明分词器没问题",
+   "给模型补充中文数据重新微调，修好中文能力"
+  ],
+  "correct": 0,
+  "why": "权重没变而输出变了，问题在模型之外；中文受影响、英文不受影响，指向多字节字符的处理。",
+  "topic": "ai::li-basics-tokens-tokenizer-mismatch-failure"
+ },
+ {
+  "source": "li-basics-tokens-challenge",
+  "title": "“最多 4,000 字”的限制错在哪",
+  "statement": "产品限制输入最多 4,000 字，理由是窗口 8,192 token，一字一个 token，剩一半留给回答。",
+  "question": "这个算法主要错在哪里？",
+  "point": "窗口按 token 算，输入输出共用",
+  "options": [
+   "窗口按 token 算，字数换算不固定，输入输出还共用窗口",
+   "窗口其实按字数算，4,000 字的限制反而太保守了",
+   "一个字总是 3 个 token，所以应该限制在 2,700 字内"
+  ],
+  "correct": 0,
+  "why": "生僻字、表情符号可拆成 2–3 个 token；系统提示和历史对话也占窗口。应在服务端用模型自己的分词器计数。",
+  "topic": "ai::li-basics-tokens-challenge"
+ },
+ {
+  "source": "li-basics-language-model-output-shape-every-position",
+  "title": "语言模型输出的形状",
+  "statement": "7B 语言模型的词表有 32,000 个 token，输入 10 个 token。每个位置只能看见自己和前面的位置。",
+  "question": "输出张量的形状是什么？生成下一个 token 时用哪一部分？",
+  "point": "每位置都有输出，只用最后一个",
+  "options": [
+   "[1, 10, 32000]，只用最后一个位置的分数",
+   "[1, 32000]，每个请求只有一组分数而已",
+   "[1, 10, 32000]，只用第一个位置的那组分数"
+  ],
+  "correct": 0,
+  "why": "每个位置都输出“下一个 token”的分数；续写要的是第 10 个之后是谁，所以只取最后一个位置。",
+  "topic": "ai::li-basics-language-model-output-shape-every-position"
+ },
+ {
+  "source": "li-basics-language-model-perplexity-logprobs",
+  "title": "用困惑度检查推理引擎",
+  "statement": "困惑度 = exp(平均负对数概率)，可以理解为模型每一步平均在几个候选里犹豫。",
+  "question": "换了推理引擎和数值精度，在固定文本上怎样用它做冒烟检查？",
+  "point": "困惑度应几乎不变",
+  "options": [
+   "同文本困惑度应几乎不变，升高超过约 1% 就要查",
+   "困惑度不变就足够，不用再跑带标准答案的评测集",
+   "困惑度越低，说明回答越符合事实、越少幻觉"
+  ],
+  "correct": 0,
+  "why": "困惑度只衡量预测文字的好坏，不衡量事实；量化后长推理变差时它可能只升一点，所以只是冒烟检查。",
+  "topic": "ai::li-basics-language-model-perplexity-logprobs"
+ },
+ {
+  "source": "li-basics-language-model-logits-softmax",
+  "title": "softmax 的数值陷阱",
+  "statement": "softmax 对每个 logit 取指数再归一化；logits 可能是 80 这样的数，e^80 超出 FP32 的范围。",
+  "question": "实现时怎样避免溢出而不改变结果？",
+  "point": "先减去最大值",
+  "options": [
+   "先减去最大的 logit，再取指数",
+   "先把所有 logits 都缩小 10 倍后再算",
+   "改用 FP16 计算，省下表示范围的开销"
+  ],
+  "correct": 0,
+  "why": "softmax(z) = softmax(z - max(z))，最大的指数变成 e⁰ = 1；缩小 logits 会改变概率，FP16 范围更小。",
+  "topic": "ai::li-basics-language-model-logits-softmax"
+ },
+ {
+  "source": "li-basics-language-model-challenge",
+  "title": "用 token 概率检测幻觉为什么失灵",
+  "statement": "同事用输出 token 的平均概率判断幻觉：低就拦截。结果一句正确的话被拦下，一个编造的论文标题被放行。",
+  "question": "概率为什么不能当作真假的判据？",
+  "point": "概率反映常见度，不反映真假",
+  "options": [
+   "它只反映文字接在前文后面有多常见，不反映真假",
+   "拦截是对的，只要把阈值调得更严，就能把真假分开",
+   "概率高说明内容一定有出处，所以放行是对的"
+  ],
+  "correct": 0,
+  "why": "正确的话可能有多种说法或含少见名字，概率被分摊；编造的标题通顺，每个 token 概率都高。",
+  "topic": "ai::li-basics-language-model-challenge"
+ },
+ {
+  "source": "li-basics-generation-loop-challenge",
+  "title": "加卡能缩短一个回答的时间吗",
+  "statement": "一个 2,000 token 的回答要等 10 秒。同事提议再加 3 张卡，让 4 张卡各生成其中 500 个 token。",
+  "question": "加卡实际能提高什么？",
+  "point": "加卡提吞吐，不缩短单个回答",
+  "options": [
+   "同时服务的请求数，单个回答的速度不变",
+   "单个回答的耗时降到约 1/4，约 2.5 秒就好",
+   "每个请求的生成步数都减少为原来的 1/4"
+  ],
+  "correct": 0,
+  "why": "自回归：第 501 个 token 要等前 500 个写完，一个回答内部无法并行；加卡只让更多请求同时被服务。",
+  "topic": "ai::li-basics-generation-loop-challenge"
+ },
+ {
+  "source": "li-basics-generation-loop-autoregressive-loop",
+  "title": "生成“北京。”要跑几次模型",
+  "statement": "用户输入“中国的首都是”（5 个 token）。模型依次生成“北”“京”“。”，最后生成结束标记后停止。",
+  "question": "整个回答一共需要几次完整的前向计算（跑一遍模型）？",
+  "point": "每个输出 token 一次前向",
+  "options": [
+   "4 次，每个输出（含结束标记）各一次",
+   "1 次，一次前向就把整句话都算出来",
+   "5 次，每个输入 token 各算一次",
+   "3 次，结束标记不需要模型再算"
+  ],
+  "correct": 0,
+  "why": "输入 5 个 token 一次并行处理并得到“北”；之后“京”“。”和结束标记各要一次，共 4 次。",
+  "topic": "ai::li-basics-generation-loop-autoregressive-loop"
+ },
+ {
+  "source": "li-basics-generation-loop-stop-conditions",
+  "title": "停止字符串被切成两个 token",
+  "statement": "请求设了停止字符串 \"\\n\\n\"，分词器可能把它切成两个 token。文字是一边生成一边流式推给用户的。",
+  "question": "停止串该怎么匹配？",
+  "point": "在拼接后的文本上匹配",
+  "options": [
+   "在拼接后的文本上匹配，先缓冲可能是停止串前缀的字符",
+   "逐个 token 比较，出现一个换行 token 就立刻停",
+   "已发出的字符事后撤回，匹配到再把它们收回来",
+   "只在 token 边界检查，漏掉的由 max_tokens 兜底"
+  ],
+  "correct": 0,
+  "why": "逐 token 检查会漏掉跨 token 的停止串；已经流式发出的字符收不回，所以要先缓冲。",
+  "topic": "ai::li-basics-generation-loop-stop-conditions"
+ },
+ {
+  "source": "li-basics-generation-loop-generation-time-arithmetic",
+  "title": "一次请求的时间花在哪",
+  "statement": "7B 模型在 H100 上回答“500 token 输入、300 token 输出”的请求，约 1.5 秒。预填充＝一次算完输入，解码＝逐个生成输出。",
+  "question": "这 1.5 秒里大部分时间花在哪个阶段？",
+  "point": "时间花在逐个解码",
+  "options": [
+   "逐个解码：每一步都要把 14 GB 权重重读一遍",
+   "预填充：500 个输入要各读一遍权重，所以最慢",
+   "预填充：一次要算 500 个 token，算力吃满，占去大头",
+   "把 token 转回文字并通过网络流式发出"
+  ],
+  "correct": 0,
+  "why": "预填充约 15 毫秒，权重只读一遍；解码每步约 5 毫秒，300 步约 1.5 秒，占 99%。",
+  "topic": "ai::li-basics-generation-loop-generation-time-arithmetic"
+ },
+ {
+  "source": "li-basics-generation-loop-greedy-vs-sampling",
+  "title": "温度 0 下新旧引擎的输出能逐字比吗",
+  "statement": "回归测试里用 temperature=0（贪心）跑新旧两版推理引擎，同一个输入。",
+  "question": "两版的输出能保证逐字相同吗？",
+  "point": "贪心也可能在平局处分叉",
+  "options": [
+   "不保证：候选分数接近时，数值小差会翻转选择",
+   "保证相同，不同就一定是新版本引擎有 bug",
+   "只要固定随机种子，两版就一定逐字相同的"
+  ],
+  "correct": 0,
+  "why": "接近平局时，批大小或硬件带来的数值差异就能让选择翻转，之后全不同；比较时要容忍分叉或直接比概率。",
+  "topic": "ai::li-basics-generation-loop-greedy-vs-sampling"
+ },
+ {
+  "source": "li-basics-embeddings-challenge",
+  "title": "平均 token 向量当句向量的问题",
+  "statement": "同事把一句话每个 token 查嵌入表（编号对应一行向量）得到的向量取平均，当作句向量。结果“狗咬人”和“人咬狗”的相似度是 1.0。",
+  "question": "为什么会这样？",
+  "point": "查表无上下文，平均无顺序",
+  "options": [
+   "查表只看编号，平均与顺序无关，两句相同",
+   "嵌入表训练时把这两句话学成了同一个向量",
+   "余弦相似度只比较向量长度，三个字长度相同",
+   "平均会丢掉句子长度，所以所有句子都很相似"
+  ],
+  "correct": 0,
+  "why": "两句话由同样三个 token 组成，平均值相同；词序和上下文要经过各层注意力才混进向量。",
+  "topic": "ai::li-basics-embeddings-challenge"
+ },
+ {
+  "source": "li-basics-embeddings-position-information",
+  "title": "位置编号错位的后果",
+  "statement": "多轮对话复用缓存时，推理引擎传给新内容的位置编号（告诉模型 token 排第几）从 0 重新开始。",
+  "question": "会发生什么？",
+  "point": "位置错位不报错",
+  "options": [
+   "不报错，模型以为新内容在最前面，开始答非所问",
+   "加载时报形状不对，整个服务因此无法启动",
+   "质量不变，位置编号只是个标签，数值不影响结果",
+   "只影响第一个 token，其余位置完全不受影响"
+  ],
+  "correct": 0,
+  "why": "注意力本身不关心先后，顺序全靠位置编号告诉模型；编号错了没有任何报错，只是回答变差。",
+  "topic": "ai::li-basics-embeddings-position-information"
+ },
+ {
+  "source": "li-basics-embeddings-embedding-lookup",
+  "title": "嵌入层：参数多，为什么计算少",
+  "statement": "嵌入表是 [32000, 4096] 的矩阵，约 1.31 亿个参数。输入 3 个 token 编号，输出形状 [3, 4096]。",
+  "question": "这一层实际读取并复制多少个数，计算量大吗？",
+  "point": "嵌入是查表",
+  "options": [
+   "约 1.2 万个（3 行 × 4096），几乎没有乘法",
+   "约 1.31 亿个，整张表都参与乘法",
+   "约 9.6 万个（3 × 32000），给词表每项打分",
+   "约 4096 个，三个 token 共用同一行"
+  ],
+  "correct": 0,
+  "why": "嵌入层只按编号取 3 行，参数虽多计算很少；后面的矩阵乘法层每个 token 都要用到每个参数。",
+  "topic": "ai::li-basics-embeddings-embedding-lookup"
+ },
+ {
+  "source": "li-basics-embeddings-hidden-state-residual",
+  "title": "隐藏状态的宽度为什么一路不变",
+  "statement": "7B 模型的隐藏状态始终是 4,096 个数，每层的输出要“加回”原来的向量：h = h + 层的输出。",
+  "question": "宽度为什么要保持不变？",
+  "point": "残差相加要求形状相同",
+  "options": [
+   "相加的两边形状要一样，层内部可临时变宽",
+   "层内部也不能变宽，否则反向传播会失败的",
+   "每层的参数矩阵必须是方阵，宽度才能保持",
+   "为了让嵌入表和输出层能共用同一份参数"
+  ],
+  "correct": 0,
+  "why": "前馈网络内部会扩到 11,008 再缩回 4,096；只有出口回到原宽度，残差连接才能相加。",
+  "topic": "ai::li-basics-embeddings-hidden-state-residual"
+ },
+ {
+  "source": "li-basics-embeddings-similarity-geometry",
+  "title": "逐层对比中间结果用什么衡量",
+  "statement": "新推理引擎要和参考实现逐层比较输出向量，两边有无害的微小数值差。余弦相似度＝两个向量方向有多一致。",
+  "question": "怎样衡量两边每一层的输出是否一致？",
+  "point": "余弦相似度加阈值",
+  "options": [
+   "算余弦相似度，跌破 0.99 的那一层就要查",
+   "逐元素要求完全相等，有一个数不同就判错",
+   "只比较两个向量的长度，长度相同就算一致",
+   "只比较最后一层，中间层不同也无所谓的"
+  ],
+  "correct": 0,
+  "why": "余弦相似度看方向、忽略长度，能容忍无害的微小误差；突然掉下去的那一层就是问题所在。",
+  "topic": "ai::li-basics-embeddings-similarity-geometry"
+ },
+ {
+  "source": "li-basics-attention-challenge",
+  "title": "输入变长 16 倍，成本怎么变",
+  "statement": "7B 模型的输入上限从 2,000 提到 32,000 token（长 16 倍）。负责人说成本应该差不多。KV 缓存＝每个 token 存一份的历史中间结果。",
+  "question": "注意力的两两比较量和每段对话的 KV 缓存，各约变成几倍？",
+  "point": "比较平方增长，缓存线性",
+  "options": [
+   "比较约 256 倍，KV 缓存约 16 倍",
+   "两者都约 16 倍，都随长度线性增长",
+   "比较约 16 倍，KV 缓存约 256 倍",
+   "比较约 4 倍，KV 缓存也约 4 倍"
+  ],
+  "correct": 0,
+  "why": "每个位置要和前文所有位置比，约 16² = 256 倍；缓存每个 token 存一份，随长度线性涨。",
+  "topic": "ai::li-basics-attention-challenge"
+ },
+ {
+  "source": "li-basics-attention-qkv-hand-computation",
+  "title": "注意力打分为什么要除以 √d",
+  "statement": "手算注意力：q 和每个 k 做点积得到分数，除以 √d，再过 softmax（分数变成和为 1 的权重），最后对 V 加权求和。",
+  "question": "点积之后为什么要除以 √d？",
+  "point": "缩放防止概率过于极端",
+  "options": [
+   "维数大时点积很大，缩放防止 softmax 太极端",
+   "让三个权重加起来恰好等于 1，方便加权",
+   "把 V 的数值缩小到和 K 一样的范围内",
+   "减少向量维数，降低后面加权求和的计算量"
+  ],
+  "correct": 0,
+  "why": "加起来等于 1 是 softmax 的事；点积随维数变大后，softmax 会变得几乎只选一个，缩放把它拉回来。",
+  "topic": "ai::li-basics-attention-qkv-hand-computation"
+ },
+ {
+  "source": "li-basics-attention-why-attention",
+  "title": "注意力怎样让“她”拿到“小红”的信息",
+  "statement": "“小明把苹果给了小红，因为她饿了。”嵌入查表给“她”的向量只代表这个词本身。注意力里每个位置有 Q（在找什么）、K（标签）、V（内容）。",
+  "question": "注意力怎样让“她”的向量混入“小红”的信息？",
+  "point": "Q 找 K，按权重混合 V",
+  "options": [
+   "Q 和各位置的 K 比相似度，按权重混合各位置的 V",
+   "只取相似度最高的那一个位置的 V，其余全丢弃",
+   "查一张预存的指代表，把“她”换成“小红”",
+   "把整句话的所有向量取平均后加到“她”上去"
+  ],
+  "correct": 0,
+  "why": "这是“软”查询：所有位置按相关程度加权混合，“小红”权重高，“苹果”权重低。",
+  "topic": "ai::li-basics-attention-why-attention"
+ },
+ {
+  "source": "li-basics-attention-causal-mask-and-heads",
+  "title": "因果掩码给推理带来什么",
+  "statement": "因果掩码让每个位置只能看自己和前面的位置，在 softmax 之前把后面位置的分数设为负无穷。",
+  "question": "这对生成时的推理服务有什么直接好处？",
+  "point": "旧位置结果不变，可缓存",
+  "options": [
+   "旧 token 的中间结果不受新 token 影响，可缓存复用",
+   "每步只需看最新的 token，不用再读旧 token 的任何数据",
+   "让不同的头关注不同的关系，如语法和指代等",
+   "每个位置只看前面，注意力的计算量不再随长度增长"
+  ],
+  "correct": 0,
+  "why": "前面位置永远看不到后面，追加新 token 不会改变它们的结果，所以只需为新位置计算。",
+  "topic": "ai::li-basics-attention-causal-mask-and-heads"
+ },
+ {
+  "source": "li-basics-transformer-block-challenge",
+  "title": "砍掉最后 8 层会怎样",
+  "statement": "同事把 Llama 2 7B 的 32 层砍掉最后 8 层，把第 24 层的输出直接接到输出层，不做任何训练。",
+  "question": "这样改后模型能跑吗？质量会怎样？",
+  "point": "形状对得上，但表示没训练过",
+  "options": [
+   "能跑，但质量明显下降，输出层没配合第 24 层训练过",
+   "能跑，质量几乎不变，残差连接让各层近似等价",
+   "加载时报错，层数和权重文件对不上，无法运行",
+   "能跑，质量不变，只是少了 8 层的计算量而已"
+  ],
+  "correct": 0,
+  "why": "每层同宽、残差相加，所以形状对得上；但输出层是和第 32 层的表示一起训练的，要微调或蒸馏才能上线。",
+  "topic": "ai::li-basics-transformer-block-challenge"
+ },
+ {
+  "source": "li-basics-transformer-block-count-7b-parameters",
+  "title": "7B 的参数主要分布在哪",
+  "statement": "Llama 2 7B：32 层，宽 4,096，前馈中间宽 11,008，词表 32,000。每层注意力 4 个 [4096, 4096] 矩阵，前馈 3 个 [4096, 11008] 矩阵。",
+  "question": "哪一部分占的参数最多？",
+  "point": "前馈网络是参数大头",
+  "options": [
+   "各层的前馈网络，每层约占 2/3",
+   "各层的注意力，每层有 4 个矩阵所以最多",
+   "嵌入表和输出层，因为词表很大",
+   "注意力和前馈差不多大，各占每层的一半"
+  ],
+  "correct": 0,
+  "why": "每层前馈约 1.35 亿，注意力约 6,700 万；32 层前馈约 43 亿，嵌入表和输出层各约 1.31 亿。",
+  "topic": "ai::li-basics-transformer-block-count-7b-parameters"
+ },
+ {
+  "source": "li-basics-transformer-block-block-structure",
+  "title": "凑批时哪个部件要按请求分开",
+  "statement": "Transformer 块 = 归一化 + 注意力（每个位置去读前面位置的信息）+ 前馈网络（单个位置内部变宽再变窄）+ 残差连接（输出加回输入）。",
+  "question": "把 64 个互不相关的请求凑成一批，哪个部件必须按请求分开处理？",
+  "point": "只有注意力跨位置",
+  "options": [
+   "注意力：要读取本请求自己的前文",
+   "前馈网络：它的参数矩阵每个请求不同",
+   "归一化：每个请求的缩放系数不同",
+   "残差连接：要给每个请求分别保存输入"
+  ],
+  "correct": 0,
+  "why": "前馈网络和归一化只处理单个位置，可把所有请求堆成一个大矩阵；注意力要读各请求自己的历史。",
+  "topic": "ai::li-basics-transformer-block-block-structure"
+ },
+ {
+  "source": "li-basics-transformer-block-decoder-only-vs-encoder",
+  "title": "生成为什么选只有解码器的结构",
+  "statement": "只有解码器的模型每个位置只能看自己和前面的位置；编码器模型的每个位置能看整句话。",
+  "question": "从推理效率看，生成式模型为什么选前者？",
+  "point": "旧位置不变，可缓存",
+  "options": [
+   "旧位置的中间结果不会变，可缓存，每步只算新位置",
+   "每个位置都看全文，一次前向就能生成整段，更省",
+   "编码器模型每加一个字旧位置也不变，缓存同样可用"
+  ],
+  "correct": 0,
+  "why": "编码器每加一个字所有位置都可能变，无法缓存；只看前面时，旧结果算一次就能反复用。",
+  "topic": "ai::li-basics-transformer-block-decoder-only-vs-encoder"
+ },
+ {
+  "source": "li-basics-transformer-block-residual-and-norm-why",
+  "title": "归一化的 eps 写错了会怎样",
+  "statement": "配置里 rms_norm_eps（归一化里防除零的小常数）是 1e-5，推理实现里写死成了 1e-6，其余都对。",
+  "question": "会出现什么现象？",
+  "point": "微小偏差，逐渐偏离",
+  "options": [
+   "整体只有微小偏差，长文本或某些输入下逐渐偏离",
+   "加载时报错，提示形状对不上，服务起不来",
+   "输出立刻全是 NaN，整个服务都无法使用",
+   "只影响第一层，之后的层会把偏差抵消掉"
+  ],
+  "correct": 0,
+  "why": "ε 只是防止除以 0 的小常数，写错不会报错，偏差随层数和长度累积，短文本看不出来。",
+  "topic": "ai::li-basics-transformer-block-residual-and-norm-why"
+ },
+ {
+  "source": "li-basics-llm-lifecycle-challenge",
+  "title": "用客服对话从零训练 7B 行不行",
+  "statement": "同事想跳过预训练（先用海量文本学语言），只用 5 万条客服对话（每条约 500 token）从零训练一个 7B 模型。预训练大约用 2 万亿 token。",
+  "question": "这个计划错在哪？正确的路线是什么？",
+  "point": "微调替代不了预训练",
+  "options": [
+   "仅 2,500 万 token；应微调预训练模型",
+   "数据够用，只需要先做对齐，再补做一遍预训练",
+   "数据够用，只是要多用几张卡，并且训练得更久",
+   "可行，微调数据本来就可以代替预训练的数据量"
+  ],
+  "correct": 0,
+  "why": "2,500 万对 2 万亿约差 8 万倍；指令微调只教已懂语言的模型按问答形式回答。",
+  "topic": "ai::li-basics-llm-lifecycle-challenge"
+ },
+ {
+  "source": "li-basics-inference-serving-request-lifecycle",
+  "title": "请求进模型之前要做什么",
+  "statement": "用户在聊天应用里发出一个问题，API 层已收到请求。模型只认 token 编号，对话要先按模板拼成文字。",
+  "question": "从收到请求到开始预填充（一次算完输入），依次要做哪些事？",
+  "point": "先校验，再分词，再排队",
+  "options": [
+   "校验鉴权限流，套对话模板并分词，再排队分配缓存",
+   "先排队分配缓存，再套对话模板并分词",
+   "校验后直接送进 GPU，分词和预填充一起做",
+   "先分词，再校验鉴权，最后套对话模板"
+  ],
+  "correct": 0,
+  "why": "模型只认 token 编号，所以要先套模板、分词；调度器随后决定何时上加速器并分配 KV 缓存。",
+  "topic": "ai::li-basics-inference-serving-request-lifecycle"
+ },
+ {
+  "source": "li-basics-inference-serving-what-can-go-wrong",
+  "title": "没有任何报错的质量下降怎么发现",
+  "statement": "新驱动上线后，某一层的结果有微小偏差，长回答的后半段开始重复。服务没有任何报错，也没有崩溃。",
+  "question": "最有效的发现办法是什么？",
+  "point": "对比参考实现与基线",
+  "options": [
+   "和参考实现逐层比分数，并用评测集和基线对比",
+   "看错误日志和崩溃率，没有报错就说明没问题",
+   "压力测试和浸泡测试，看显存有没有泄漏",
+   "只看首 token 延迟（第一个字多久出来）的 P99"
+  ],
+  "correct": 0,
+  "why": "算错类错误往往不报错、不变慢，只能靠和参考实现及基线比对发现。",
+  "topic": "ai::li-basics-inference-serving-what-can-go-wrong"
+ },
+ {
+  "source": "li-basics-inference-serving-core-metrics-intro",
+  "title": "凑大批对吞吐和每 token 间隔的影响",
+  "statement": "推理服务把多个请求凑成一批，读一次参数服务多个人。",
+  "question": "批变大时，总吞吐和每个用户的每 token 间隔（TPOT）怎么变？",
+  "point": "吞吐升，单用户变慢",
+  "options": [
+   "总吞吐上升，每个人的 TPOT 变长",
+   "总吞吐和每个人的 TPOT 都改善",
+   "总吞吐不变，每个人的 TPOT 变短",
+   "总吞吐下降，每个人的 TPOT 变长"
+  ],
+  "correct": 0,
+  "why": "批越大每一步算得越久，单用户更慢；但参数读一次服务更多人，总吞吐更高，所以必须说明并发数。",
+  "topic": "ai::li-basics-inference-serving-core-metrics-intro"
+ },
+ {
+  "source": "ail-models-open-weights-memory-math",
+  "title": "混合专家模型的内存与速度怎么算",
+  "statement": "混合专家（MoE）模型每层有很多组前馈网络，每个 token 只走被选中的几组。",
+  "question": "估算它占多少内存、生成多快，分别按什么参数量算？",
+  "point": "容量看总参数，速度看激活参数",
+  "options": [
+   "内存按总参数，速度按每个 token 激活的参数",
+   "内存按激活参数，速度按全部的总参数来算",
+   "两者都按激活参数，没被选中的专家不占内存",
+   "两者都按总参数，专家有多少对速度没有影响"
+  ],
+  "correct": 0,
+  "why": "每个 token 可能走任何专家，所以全部专家都要放进内存；速度只取决于被选中的那些要读多少。",
+  "topic": "ai::ail-models-open-weights-memory-math"
+ },
+ {
+  "source": "ail-models-open-weights-self-host-or-api",
+  "title": "开放权重模型：自建还是用接口",
+  "statement": "8 卡服务器每月 1.5 万美元，接口价 2 美元每百万 token，保本点是每月 75 亿 token。实际每天只有 4,000 万 token。",
+  "question": "该怎么决策？",
+  "point": "用量没到保本点不自建",
+  "options": [
+   "先用托管接口，用量逼近保本点或合规要求时再迁移",
+   "立刻自建，固定成本摊到每个 token 后一定更便宜",
+   "自建，开放权重模型质量和闭源旗舰一样，不会有额外成本",
+   "自建，用量迟早会涨到保本点，先买下来最省"
+  ],
+  "correct": 0,
+  "why": "每月约 12 亿 token，只有保本点 75 亿的 16%，自建每个 token 约贵六倍；还有值班、换代成本。",
+  "topic": "ai::ail-models-open-weights-self-host-or-api"
+ },
+ {
+  "source": "ail-models-multimodal-patches-to-tokens",
+  "title": "一张图要变成多少个 token",
+  "statement": "Claude 把图像切成 28×28 像素的小块，每块是一个视觉 token，边缘不足的块也算一块。",
+  "question": "一张 1000×1000 的图约多少个 token？",
+  "point": "按像素块计，不按像素",
+  "options": [
+   "约 1,296 个，每边 36 块，36 × 36",
+   "约 36 个，每一行一个 token",
+   "约 100 万个，每个像素一个 token",
+   "约 1,000 个，每 1,000 像素一个 token"
+  ],
+  "correct": 0,
+  "why": "⌈1000 ÷ 28⌉ = 36，36 × 36 = 1,296；按 28×28 切块而不是按像素计。",
+  "topic": "ai::ail-models-multimodal-patches-to-tokens"
+ },
+ {
+  "source": "ail-models-multimodal-image-token-cost",
+  "title": "智能体每步发 4K 截图，怎么省",
+  "statement": "图像 token = ⌈宽÷28⌉ × ⌈高÷28⌉。计算机使用智能体每步发一张 4K 截图，共 100 步，高分辨率档每张约 4,784 token。",
+  "question": "怎么控制这笔开销？",
+  "point": "缩小尺寸并清旧截图",
+  "options": [
+   "缩到刚好能读清界面的尺寸，并清掉旧截图",
+   "把 PNG 压成更小的 JPEG，文件小就更省",
+   "改用高分辨率档，单价比标准档低很多",
+   "只在最后一步发图，中间每步都不发"
+  ],
+  "correct": 0,
+  "why": "计费看像素块数，和文件大小无关；100 步光图片约 47.8 万 token，还会占满窗口。",
+  "topic": "ai::ail-models-multimodal-image-token-cost"
+ },
+ {
+  "source": "ail-models-multimodal-where-vision-fails",
+  "title": "明细之和等于合计，就可信吗",
+  "statement": "用多模态模型从发票照片抽取明细和合计，程序校验“明细相加等于合计”，通过了。",
+  "question": "这个校验通过，结果就可信了吗？",
+  "point": "校验有盲区，要抽查",
+  "options": [
+   "不一定：同一原因读错明细和合计，相加仍一致",
+   "可信，校验一致说明每个数字都读对了",
+   "可信，但应该改用 OCR 取代多模态模型",
+   "不可信，应该去掉校验，改成全部人工录入"
+  ],
+  "correct": 0,
+  "why": "比如缩放过度把 8 和 3 全混了，相加仍然一致；要靠人工抽查或更高分辨率重读。",
+  "topic": "ai::ail-models-multimodal-where-vision-fails"
+ },
+ {
+  "source": "ail-models-distillation-small-challenge",
+  "title": "用 Claude 输出蒸馏 7B 取代接口",
+  "statement": "公司每月在闭源接口上花 6 万美元，CTO 说：“拿 Claude 的输出蒸馏（让小模型模仿它）一个自己的 7B 模型，以后就不用付钱了。”",
+  "question": "评估这个计划，第一件要核对的是什么？",
+  "point": "先核对条款与老师",
+  "options": [
+   "接口条款是否允许用输出训练，必要时换老师",
+   "直接开始，学生最终会追平老师的通用能力",
+   "账单会降到零，不必再算训练和运维的成本",
+   "训练数据越多越好，不需要覆盖线上的分布"
+  ],
+  "correct": 0,
+  "why": "闭源接口条款通常不允许用输出训练竞争模型；学生上限是老师，成本也是一次性加持续的。",
+  "topic": "ai::ail-models-distillation-small-challenge"
+ },
+ {
+  "source": "ail-models-distillation-small-student-fails",
+  "title": "离线 94%，上线只有 80%",
+  "statement": "用大模型生成的 5 万条标注，蒸馏（让小模型模仿大模型）一个 8B 模型做工单分类。离线测试集的标签也是大模型标的。",
+  "question": "离线的 94% 能说明什么？",
+  "point": "94% 只是和老师一致",
+  "options": [
+   "只说明和老师一致，不代表正确，要用人工标注测试",
+   "说明学生已经超过老师，线上掉点只是偶然波动",
+   "说明学生足够准，只要再扩大训练集就行",
+   "说明分类任务简单，上线应该也有 94% 左右"
+  ],
+  "correct": 0,
+  "why": "老师的错会被一起学走，线上又有新类型、错别字和多语言；老师标的测试集测不出这些。",
+  "topic": "ai::ail-models-distillation-small-student-fails"
+ }
+]

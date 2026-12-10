@@ -1,0 +1,598 @@
+[
+ {
+  "kp": "loan-management.read-story",
+  "title": "题目背景与前因后果",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-readme-api",
+  "title": "README：公开 API、错误与金额",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-readme-create-get",
+  "title": "README：创建与查询",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-readme-fund-repay",
+  "title": "README：放款与还款",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-readme-concurrency",
+  "title": "README：并发、快照与实现清单",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-readme-example",
+  "title": "README：示例与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-service-a",
+  "title": "service.py（一）：构造、create、get",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-service-b",
+  "title": "service.py（二）：fund、repay",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-defects",
+  "title": "service.py 的 5 处缺陷（跑出来的）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-tests",
+  "title": "test_client.py：3 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.read-reflection",
+  "title": "REFLECTION.essay：3 个讨论题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-signatures",
+  "title": "六个方法的参数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-status-code",
+  "title": "(status, code) 指什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-files",
+  "title": "哪些可以动",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-symptoms",
+  "title": "借款人报的症状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-defect-symptom",
+  "title": "缺陷与症状配对",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-starter-right",
+  "title": "起点里已经对的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-starter-tests",
+  "title": "起点上公开测试的结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-still-broken",
+  "title": "公开测试全绿后还剩的缺陷",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-time",
+  "title": "预计用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-reflection-topics",
+  "title": "REFLECTION 三题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-environment",
+  "title": "运行环境",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-tests-content",
+  "title": "公开测试断言了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.recall-mode",
+  "title": "题目模式",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-loan-management"
+  ]
+ },
+ {
+  "kp": "loan-management.amount-values",
+  "title": "金额只认正 int：布尔、浮点、0、负数都是 invalid_amount",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.primitive-obsession"
+  ]
+ },
+ {
+  "kp": "loan-management.amount-isinstance",
+  "title": "isinstance(x, int) 放过 True",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.primitive-obsession"
+  ]
+ },
+ {
+  "kp": "loan-management.create-order",
+  "title": "创建先验金额，再验借款人",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "loan-management.create-shape",
+  "title": "创建返回恰好六个键，不动钱",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "loan-management.id-allocation",
+  "title": "编号从 1 起，只给成功的创建",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "loan-management.store-key",
+  "title": "贷款存在返回的 id 下",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "loan-management.loan-id-nonint",
+  "title": "编号不是 int 一律 404（本实现）",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "loan-management.user-nonstr",
+  "title": "用户不是字符串也按“不存在”（本实现）",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "loan-management.get-snapshot",
+  "title": "get 返回内部字典，调用方一改就绕过检查",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "loan-management.snapshot-form",
+  "title": "快照是每次现建的新字典，不返回 Loan 对象",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "structure.state-machines"
+  ]
+ },
+ {
+  "kp": "loan-management.constructor-copy",
+  "title": "构造时复制传入的余额",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "loan-management.fund-order",
+  "title": "放款的检查顺序：贷款、出借人、状态与身份、余额",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "loan-management.fund-state-before-balance",
+  "title": "状态与身份先于余额",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "loan-management.self-fund",
+  "title": "出借人是借款人：invalid_state，先于余额",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "loan-management.balance-boundary",
+  "title": "余额恰好等于本金可以放款：用 <，不是 <=",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "loan-management.fund-direction",
+  "title": "余额比较写反：有钱的被拒，没钱的放行",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "loan-management.fund-no-state-check",
+  "title": "放款没检查 pending：同一笔能放多次",
+  "kind": "pitfall",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "fsm.transition-table"
+  ]
+ },
+ {
+  "kp": "loan-management.fund-success",
+  "title": "放款成功：划转本金，记出借人，变 active",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "loan-management.repay-order",
+  "title": "还款的检查顺序：金额、贷款、归属、状态与超额",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "loan-management.repay-ownership-first",
+  "title": "归属先于状态：别人给 pending 贷款还款得 403",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "loan-management.repay-overpay-before-balance",
+  "title": "超额还款是 invalid_state，先于余额检查",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "loan-management.repay-wrong-user",
+  "title": "不存在的用户来还款也是 403（本实现）",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "loan-management.repay-insufficient",
+  "title": "余额不足的还款：409，贷款与余额都不变",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "loan-management.repay-status",
+  "title": "还款状态：部分还款仍 active，还到 0 变 repaid",
+  "kind": "rule",
+  "leaves": [
+   "structure.state-machines",
+   "fsm.transition-table"
+  ]
+ },
+ {
+  "kp": "loan-management.example-numbers",
+  "title": "借 60 放款还 20：借款人 40、出借人 60、欠 40",
+  "kind": "number",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "loan-management.failure-no-trace",
+  "title": "检查全过才开始写，所以失败不留痕迹",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "loan-management.split-methods",
+  "title": "ensure_* 只读可失败，activate/reduce 只写不失败",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.state-machines",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "loan-management.only-transfer",
+  "title": "余额只通过 transfer 改动，总和守恒",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "loan-management.lock-scope",
+  "title": "一把服务级的锁，罩住贷款表和账本",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "loan-management.check-then-act",
+  "title": "检查与修改拆成两次持锁：两个线程都过检查",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "loan-management.one-winner",
+  "title": "并发放款同一笔：恰好一个成功，其余 invalid_state",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "loan-management.lender-many",
+  "title": "一个出借人同时放多笔：成功笔数由余额决定",
+  "kind": "number",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "loan-management.gil-hides-race",
+  "title": "去掉锁，并发测试不一定挂：GIL 让漏锁侥幸通过",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.memory-model",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "loan-management.test-asserts",
+  "title": "并发测试断言不变量，不断言谁赢",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "loan-management.lock-type",
+  "title": "本实现用 Lock：公开方法不互相调用",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.primitives",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "loan-management.enum-guards",
+  "title": "状态用枚举，转移前提写成 Loan 的守卫方法",
+  "kind": "decision",
+  "leaves": [
+   "structure.state-machines",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "loan-management.test-both-violations",
+  "title": "用同时违反两条规则的输入测顺序",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "loan-management.db-conditional-update",
+  "title": "搬进数据库：条件更新抢占 pending，看 rowcount",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "loan-management.db-balance-floor",
+  "title": "数据库扣款写成带下限的条件更新",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "loan-management.lock-order",
+  "title": "转账碰两个账户：按固定顺序加锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.hazards",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "loan-management.idempotency-vs-overpay",
+  "title": "禁止超额不等于幂等：重发的 20 不超额",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "fsm.illegal-transitions"
+  ]
+ },
+ {
+  "kp": "loan-management.idempotency-key",
+  "title": "还款幂等：请求号加唯一约束，登记与划转同一事务",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.retry",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "loan-management.agent-diff-first",
+  "title": "对智能体：先列代码与规则的差异，不改代码",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "loan-management.agent-expected-values",
+  "title": "对智能体：期望值自己写，不接受改测试变绿",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "loan-management.agent-order",
+  "title": "对智能体：差异清单、先写失败测试、一类一类修、最后并发",
+  "kind": "agent",
+  "leaves": [
+   "debugging.reproduce",
+   "rounds.ai-assisted"
+  ]
+ }
+]

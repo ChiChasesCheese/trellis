@@ -1,0 +1,219 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Every third-party action is pinned to a full commit SHA (the comment names the release it is).
+#   dorny/paths-filter    ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d  v4.0.3
+#   actions/checkout      3d3c42e5aac5ba805825da76410c181273ba90b1  v7.0.1
+#   actions/setup-python  6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  v7.1.0
+#   actions/setup-java    b843ebf9b913146b38da2eaa7aeddf76074ae1ad  v6.1.0
+#   actions/setup-node    949feb2413d6458794dcd2491c4babbbce0c15c1  v7.1.0
+#   astral-sh/setup-uv    07a047e608db84b3d8c06cd9a7c7dcc9c355c18e  v10.3.2
+#   actions/cache         55cc8345863c7cc4c66a329aec7e433d2d1c52a9  v6.1.0
+#   actions/upload-artifact cf430e030ddbb5b0abf93d22962f4752f3646cd9  v7.0.2
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0       # `ids --check --against` reads cards.lock at the push's parent
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: pip install -e .[dev]
+      - run: trellis --all validate
+      - run: trellis ids --check
+      - name: Card ledger history (no line of cards.lock was deleted)
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Push: the previous tip (all zeros on a new branch, a missing sha after a force-push: skip).
+          # Pull request: the target branch.
+          if [ "$EVENT" = pull_request ]; then ref="origin/$BASE_REF"; else ref="$BEFORE"; fi
+          if [ -z "$ref" ] || [ "$ref" = 0000000000000000000000000000000000000000 ] || ! git cat-file -e "$ref^{commit}" 2>/dev/null; then
+            echo "no previous tip to compare with; skipped"
+          else
+            trellis ids --check --against "$ref"
+          fi
+      - run: python scripts/check_card_format.py
+      - run: pytest -q
+      # the build draws every mermaid diagram with headless Chrome (34 min cold); trellis caches each SVG by content
+      # hash in sources/local/mermaid-cache, so restoring the last run's cache leaves only new diagrams to draw
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: sources/local/mermaid-cache
+          key: mermaid-${{ github.run_id }}
+          restore-keys: mermaid-
+      - run: trellis --all build
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: anki-decks
+          path: dist/*.apkg
+
+  # Which parts of the repo this change touches; the jobs below run only for those.
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read   # paths-filter lists a pull request's files through the API
+    outputs:
+      kits: ${{ steps.matrix.outputs.kits }}
+      vault_md: ${{ steps.pages.outputs.vault_md }}
+      md: ${{ steps.pages.outputs.md }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Filter names here are the kit names `scripts/kit_suites.py --co` accepts; `common` and `runtime` only hold
+      # the shared path lists (YAML anchors) and are dropped from the matrix below.
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: kits
+        with:
+          filters: |
+            common: &common
+              - 'scripts/kit_suites.py'
+              - '.github/workflows/ci.yml'
+            runtime: &runtime
+              - *common
+              - 'trellis/**'
+              - 'pyproject.toml'
+              - 'uv.lock'
+            amazon:
+              - *common
+              - 'vault/interviews/core/coding/amazon/**'
+              - 'vault/interviews/companies/amazon/**'
+            airbnb:
+              - *common
+              - 'vault/interviews/companies/airbnb/**'
+            roblox:
+              - *common
+              - 'vault/interviews/companies/roblox/**'
+            stripe:
+              - *runtime
+              - 'vault/interviews/companies/stripe/**'
+            snowflake:
+              - *runtime
+              - 'vault/interviews/companies/snowflake/**'
+            millennium:
+              - *runtime
+              - 'vault/interviews/companies/millennium/**'
+            abnormal:
+              - *runtime
+              - 'vault/interviews/companies/abnormal/**'
+      - name: Matrix of the kits that changed
+        id: matrix
+        env:
+          MATCHED: ${{ steps.kits.outputs.changes }}
+        run: |
+          echo "kits=$(jq -c 'map(select(. != "common" and . != "runtime"))' <<<"$MATCHED")" >> "$GITHUB_OUTPUT"
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: pages
+        with:
+          filters: |
+            vault_md:
+              - 'vault/**/*.md'
+              - 'scripts/plain_style.py'
+              - 'scripts/phone_diagrams.py'
+              - 'scripts/changed_learning_pages.py'
+            md:
+              - '**/*.md'
+              - 'scripts/check_mermaid.py'
+
+  wikilinks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - run: python3 -B scripts/check_wikilinks.py
+
+  learning-pages:
+    needs: changes
+    if: needs.changes.outputs.vault_md == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Style checks on the changed pages only
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          # Pull request: the target branch. Push: the previous tip (the script falls back to origin/main
+          # for a new branch or a force-push, where that sha does not exist).
+          if [ "$EVENT" = pull_request ]; then base="origin/$BASE_REF"; else base="$BEFORE"; fi
+          python3 -B scripts/changed_learning_pages.py --base "$base" --check
+
+  kits:
+    needs: changes
+    if: needs.changes.outputs.kits != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        co: ${{ fromJSON(needs.changes.outputs.kits) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - name: JDK 21 (headlands Java problems and mock_maven)
+        if: matrix.co == 'headlands'
+        uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6.1.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: C++20 compiler (headlands)
+        if: matrix.co == 'headlands'
+        run: |
+          # tools/cpptest.py compiles with $CXX; the kit's reference compiler is clang++, g++ 13 is the fallback.
+          if command -v clang++ >/dev/null; then echo "CXX=clang++" >> "$GITHUB_ENV"; else echo "CXX=g++" >> "$GITHUB_ENV"; fi
+          # AddressSanitizer aborts on the runners' default ASLR entropy (kernel >= 6.x); this is the documented workaround.
+          sudo sysctl -w vm.mmap_rnd_bits=28
+      # --ci leaves out the `perf` tests: their fixed wall-clock budgets are tuned for a desktop, not a shared runner.
+      - run: python3 -B scripts/kit_suites.py --co "${{ matrix.co }}" --ci
+
+  mermaid:
+    needs: changes
+    if: needs.changes.outputs.md == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Install the headless Chrome that mermaid-cli's puppeteer expects
+        run: |
+          v=$(grep -oE 'MERMAID_CLI_VERSION", "[^"]+"' scripts/check_mermaid.py | grep -oE '[0-9][0-9.]+')
+          npx -y -p "@mermaid-js/mermaid-cli@${MERMAID_CLI_VERSION:-$v}" puppeteer browsers install chrome-headless-shell
+      - name: Render the mermaid diagrams on the changed pages
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then base="origin/$BASE_REF"; else base="$BEFORE"; fi
+          python3 -B scripts/check_mermaid.py --base "$base"

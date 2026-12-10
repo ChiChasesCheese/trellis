@@ -1,0 +1,914 @@
+[
+ {
+  "source": "amz-pizza-order-stage1-build-and-validate",
+  "title": "披萨 build()：校验与定价的顺序",
+  "statement": "PizzaBuilder 收集了尺寸、饼底和配料，现在要产出一份披萨。",
+  "question": "build() 应怎样组织校验和定价？",
+  "point": "先全校验再定价",
+  "options": [
+   "各项校验全部通过后才定价，任一项失败即抛带原因的异常",
+   "边校验边累加价格，某项失败时返回已算出的部分价格",
+   "只负责定价，非法组合留给订单去拒绝",
+   "非法配料静默丢弃，用剩下的配料继续定价"
+  ],
+  "correct": 0,
+  "why": "这样产出的每份披萨都合法，调用方还能拿到失败原因；返回的 Pizza 不可变。",
+  "topic": "lld::amz-pizza-order-stage1-build-and-validate"
+ },
+ {
+  "source": "amz-pizza-order-menu-as-data-price-by-size",
+  "title": "披萨配料价格随尺寸变",
+  "statement": "pepperoni 小号 150、中号 200、大号 250 分，以后还要不断加配料。",
+  "question": "怎样存配料价格，才能让新增配料只加一行数据？",
+  "point": "价格存成尺寸表",
+  "options": [
+   "每种配料存一张「尺寸到价格」的小表",
+   "每种配料存一个统一单价，不分尺寸",
+   "每种配料写一个子类，价格写死在类里"
+  ],
+  "correct": 0,
+  "why": "价格随尺寸变，单个数字存不下；全是字典查找，每份披萨 O(配料数)，加配料不碰代码。",
+  "topic": "lld::amz-pizza-order-menu-as-data-price-by-size"
+ },
+ {
+  "source": "amz-pizza-order-decorator-vs-menu-data",
+  "title": "披萨：装饰器还是菜单数据",
+  "statement": "所有配料的行为只有「按尺寸查价」一种，另有互斥和数量上限这类跨配料规则。",
+  "question": "配料该怎么建模？",
+  "point": "行为相同就用数据",
+  "options": [
+   "菜单做成数据，新增配料加一行，跨配料规则集中在 build()",
+   "每种配料一个装饰器类，包住内层披萨，在其价格上加钱",
+   "装饰器负责加价，互斥与上限规则分散写进各配料类"
+  ],
+  "correct": 0,
+  "why": "变的只是参数；装饰器无处放跨配料规则，装饰器链还不可哈希，订单没法合并相同披萨。",
+  "topic": "lld::amz-pizza-order-decorator-vs-menu-data"
+ },
+ {
+  "source": "amz-pizza-order-followup-discount-layers",
+  "title": "披萨订单：追加两条优惠",
+  "statement": "面试官追加：小号九折（只看一份），三份里最便宜的一份免费（要看整单）。",
+  "question": "这两条优惠应怎样落到代码里？",
+  "point": "只新增规则类",
+  "options": [
+   "新增行级、整单级两个规则类，核心类不动",
+   "两条都做成行级规则，放进引擎的逐行循环",
+   "在 Order 里加两个 if 分支，直接改价",
+   "在 Pizza 里加折扣字段，下单时写入"
+  ],
+  "correct": 0,
+  "why": "整单规则要读行级折扣之后的各行结果，所以分两层；Pizza、Order、PriceEngine 都不用改。",
+  "topic": "lld::amz-pizza-order-followup-discount-layers"
+ },
+ {
+  "source": "amz-pizza-order-cheapest-free-uses-discounted-price",
+  "title": "披萨：最便宜一份免费读哪个价",
+  "statement": "每 2 份最便宜的一份免费；小号 800 分已先半价成 400，中号 1000 分。",
+  "question": "若整单规则按原价免单，错在哪？",
+  "point": "整单规则读折后价",
+  "options": [
+   "多免了 400，应读行级折后的每份均价",
+   "少免了一部分，应改读折前价并补足差额",
+   "错在顺序，整单规则应先于所有行级规则运行"
+  ],
+  "correct": 0,
+  "why": "按原价免 800：400+1000−800=600，小号只值 400；读折后价免 400，总价 1000 分。",
+  "topic": "lld::amz-pizza-order-cheapest-free-uses-discounted-price"
+ },
+ {
+  "source": "amz-pizza-order-concurrency-order-lock",
+  "title": "披萨订单：并发加披萨",
+  "statement": "多个线程同时往同一张订单加披萨、同时算价。",
+  "question": "什么会出错？该怎么保证？",
+  "point": "锁住读改写",
+  "options": [
+   "合并数量的读改写被打断而丢一份，Order 用一把锁包住它",
+   "GIL 保证 add 整体原子，不会丢更新，所以无需加锁",
+   "算价读到半个更新，要给 PriceEngine 加锁"
+  ],
+  "correct": 0,
+  "why": "两个线程都读到数量 1、各写回 2，丢一份；PriceEngine 只含不可变元组，纯函数无需锁。",
+  "topic": "lld::amz-pizza-order-concurrency-order-lock"
+ },
+ {
+  "source": "amz-pizza-order-unsorted-toppings-mistake",
+  "title": "披萨：配料顺序的坑",
+  "statement": "一人点「橄榄+蘑菇」，另一份点「蘑菇+橄榄」；规则是同款买一送一。",
+  "question": "配料不排序时会怎样，怎么修？",
+  "point": "build 里排序配料",
+  "options": [
+   "元组不等，订单占两行各 1 份，送一不触发；build() 里排序",
+   "被误合并成一行 2 份，多送一份；build() 里去重",
+   "只是展示顺序不同，不影响相等与哈希，无需处理"
+  ],
+  "correct": 0,
+  "why": "顺序不同则元组不相等、哈希不同；买一送一要求一行至少 2 份，所以漏免一份。",
+  "topic": "lld::amz-pizza-order-unsorted-toppings-mistake"
+ },
+ {
+  "source": "amz-pizza-order-objects-and-jobs",
+  "title": "披萨订单：各类的职责",
+  "statement": "类有 Menu、PizzaBuilder、Pizza、Order、PriceEngine，各自只管一件事。",
+  "question": "哪个类保证产出的每份披萨都合法？",
+  "point": "Builder 一次校验",
+  "options": [
+   "PizzaBuilder，build() 一次校验",
+   "Menu，每次查价时顺带检查是否合法",
+   "Order，每次往订单加披萨时逐个检查",
+   "PriceEngine，算价之前对每一行再检查"
+  ],
+  "correct": 0,
+  "why": "Menu 是纯数据、Pizza 是不可变值对象；校验集中在 build()，下游拿到的都已合法。",
+  "topic": "lld::amz-pizza-order-objects-and-jobs"
+ },
+ {
+  "source": "amz-playlist-dj-what-and-three-questions",
+  "title": "歌单混音：开场的澄清问题",
+  "statement": "歌单混音服务把若干歌单混成播放顺序，歌放不完时由推荐服务补歌。",
+  "question": "问「混」指轮流、随机还是按比例，答案决定了什么？",
+  "point": "混音做成策略",
+  "options": [
+   "混音要做成可替换的策略",
+   "推荐要做成可替换的策略",
+   "需求要先分档再写代码"
+  ],
+  "correct": 0,
+  "why": "推荐依据决定推荐是否做成策略，需求条数决定要不要分档，三问各对应一个设计决定。",
+  "topic": "lld::amz-playlist-dj-what-and-three-questions"
+ },
+ {
+  "source": "amz-playlist-dj-objects-and-interleave",
+  "title": "歌单混音：轮流取怎么写",
+  "statement": "有 3 个长度不同的歌单，要轮流各取一首，混成一个顺序。",
+  "question": "每个歌单取一首之后怎样处理？",
+  "point": "队列取队首再排回",
+  "options": [
+   "每个歌单一个队列，取队首，没空就排回队尾",
+   "任一歌单取空就结束，剩下的曲目丢弃",
+   "把所有歌单的曲目合并后，再统一随机洗牌打乱"
+  ],
+  "correct": 0,
+  "why": "取空的歌单自然退出，其余继续轮转，总复杂度 O(总曲目数)，一首都不丢。",
+  "topic": "lld::amz-playlist-dj-objects-and-interleave"
+ },
+ {
+  "source": "amz-playlist-dj-recommender-pluggable",
+  "title": "歌单混音：推荐接入与去重",
+  "statement": "Recommender.recommend(history, k) 有「同艺人」「热门」等多种实现。",
+  "question": "「不重复推荐刚播过的歌」这条规则放在哪一层？",
+  "point": "去重放服务层",
+  "options": [
+   "DjService 统一过滤，推荐实现不管去重",
+   "每个 Recommender 实现各自去重",
+   "MixStrategy 在混音时顺带去掉重复曲目"
+  ],
+  "correct": 0,
+  "why": "放进每个实现，每写一个新推荐都要重写一遍，还容易漏；服务层统一排除队列中和最近播放的。",
+  "topic": "lld::amz-playlist-dj-recommender-pluggable"
+ },
+ {
+  "source": "amz-playlist-dj-requirement-arrives-decorator",
+  "title": "歌单混音：追加「同艺人不连播」",
+  "statement": "后来追加：同一艺人不能连播，要能叠加在轮流和随机等策略上。",
+  "question": "这条需求该怎么加？",
+  "point": "约束用装饰器",
+  "options": [
+   "做成包住任意策略的装饰器，调整内层的结果",
+   "改每个已有策略，在各自 mix 里加判断",
+   "新写一个独立策略，替换原来的混音策略"
+  ],
+  "correct": 0,
+  "why": "是对结果加约束而不是换算法，所以用装饰器；DjService 和已有策略都不改。",
+  "topic": "lld::amz-playlist-dj-requirement-arrives-decorator"
+ },
+ {
+  "source": "amz-playlist-dj-mix-strategy-pluggable",
+  "title": "歌单混音：新增一种混法",
+  "statement": "DjService 持有一个只有 mix(playlists) 的策略对象，已有 RoundRobin 和 Shuffle。",
+  "question": "要加「按 2:1 比例混」，该改哪里？",
+  "point": "新增类不改旧代码",
+  "options": [
+   "新增 Weighted 类，DjService 与旧策略不动",
+   "在 DjService 里加一个按比例混的分支",
+   "改 MixStrategy 接口，每种混法一个方法"
+  ],
+  "correct": 0,
+  "why": "混音规则最容易被追加，接口只有一个方法，新增实现不会牵动其它代码。",
+  "topic": "lld::amz-playlist-dj-mix-strategy-pluggable"
+ },
+ {
+  "source": "amz-playlist-dj-triage-ten-requirements",
+  "title": "歌单混音：十条需求的分档",
+  "statement": "纸上十条：建歌单、加删歌、混成队列、取下一首、推荐、去重、同艺人不连播、持久化、多人并发编辑、实时同步。",
+  "question": "按什么标准把十条分档、决定先做哪些？",
+  "point": "按改动对象分档",
+  "options": [
+   "看它改的是核心流程，还是策略或数据",
+   "按每条要写的代码多少，从少到多逐条做",
+   "按纸上的顺序逐条做，时间到了为止",
+   "十条都先写一个最简版，再回头补齐"
+  ],
+  "correct": 0,
+  "why": "改核心流程的必须先定，改策略或数据的可后做；持久化、并发编辑、实时同步只口头带过。",
+  "topic": "lld::amz-playlist-dj-triage-ten-requirements"
+ },
+ {
+  "source": "amz-file-watcher-how-asked-and-three-questions",
+  "title": "文件监听器：轮询下的改名与半截文件",
+  "statement": "文件监听器用轮询：隔一段时间扫描目录，和上一次的结果比对。",
+  "question": "改名和写到一半的文件，分别怎么表现、怎么处理？",
+  "point": "改名=删加新建",
+  "options": [
+   "改名是删除加新建，半截文件要去抖",
+   "改名是 MODIFIED，半截文件要加锁",
+   "改名是删除加新建，半截文件直接报 CREATED",
+   "改名有专门的 RENAMED 事件，半截文件要去抖"
+  ],
+  "correct": 0,
+  "why": "轮询只能比较前后两次结果，看不到改名；半截文件要等写完再通知。",
+  "topic": "lld::amz-file-watcher-how-asked-and-three-questions"
+ },
+ {
+  "source": "amz-file-watcher-objects-and-their-jobs",
+  "title": "文件监听器：怎样切分对象",
+  "statement": "监听器要读磁盘、比对快照、调用回调，三者变化的原因各不相同。",
+  "question": "怎么切分，才能不碰真实磁盘就测比对逻辑？",
+  "point": "比对做成纯函数",
+  "options": [
+   "比对做成纯函数 diff，读目录藏在 FileSystem 协议后",
+   "把比对和回调合进 Watcher，测试用真实文件加 sleep",
+   "FileSystem 里直接做比对并产出事件"
+  ],
+  "correct": 0,
+  "why": "两张快照进、事件列表出，测试直接喂数据；读盘有真实和假实现各一个。",
+  "topic": "lld::amz-file-watcher-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-file-watcher-stage1-poll-and-diff-in-code",
+  "title": "文件监听器：第一次 poll",
+  "statement": "监听刚启动，目录里已经有 50 个文件，调用第一次 poll()。",
+  "question": "第一次 poll() 应发出什么事件？",
+  "point": "首次只拍基线",
+  "options": [
+   "不发事件，只记下此刻的基线",
+   "把 50 个已有文件都报成 CREATED",
+   "把 50 个已有文件都报成 MODIFIED"
+  ],
+  "correct": 0,
+  "why": "监听开始前就存在的文件不算新建；之后每次与已提交的世界比对才发事件。",
+  "topic": "lld::amz-file-watcher-stage1-poll-and-diff-in-code"
+ },
+ {
+  "source": "amz-file-watcher-snapshot-diff-mtime-and-size",
+  "title": "文件监听器：指纹为什么不能只有 mtime",
+  "statement": "文件系统 mtime 的粒度是 1–2 秒；同一粒度内某文件改了两次，第二次内容变长。",
+  "question": "指纹只有 mtime 会怎样？",
+  "point": "mtime 加 size",
+  "options": [
+   "漏掉第二次修改；加 size 能发现变长，但同长度改动仍有盲区",
+   "漏掉第二次修改；加 size 后再无盲区",
+   "多报一次 MODIFIED；把 mtime 取整到秒即可"
+  ],
+  "correct": 0,
+  "why": "mtime 同为 100、size 10 变 25 就能发现；同粒度内改成同长内容仍看不到，需 inode 或哈希。",
+  "topic": "lld::amz-file-watcher-snapshot-diff-mtime-and-size"
+ },
+ {
+  "source": "amz-file-watcher-decision-polling-vs-os-notification",
+  "title": "文件监听器：为什么白板上选轮询",
+  "statement": "面试白板上要写出文件监听器，可选轮询比对快照，或用系统通知（inotify 等）。",
+  "question": "选轮询的主要理由是什么？",
+  "point": "轮询：标准库、一致",
+  "options": [
+   "只用标准库、行为一致，白板上写得出来",
+   "延迟更低，也更省 CPU，还能直接盯住整个目录树",
+   "标准库自带各平台的通知封装"
+  ],
+  "correct": 0,
+  "why": "通知延迟低却各平台接口不同、标准库没有；轮询代价是延迟等于间隔，scan 藏在接口后可换。",
+  "topic": "lld::amz-file-watcher-decision-polling-vs-os-notification"
+ },
+ {
+  "source": "amz-file-watcher-followup-debounce-by-stability",
+  "title": "文件监听器：不用时钟的去抖",
+  "statement": "编辑器保存大文件会连续写多次，设计里不想引入时钟。",
+  "question": "怎样判断一个新状态可以发事件？",
+  "point": "连续两轮相同才采纳",
+  "options": [
+   "同一路径的新状态连续两次轮询都相同才采纳",
+   "新状态一出现就发事件，之后合并重复事件",
+   "每次轮询都报告当前状态，由订阅者自己去重过滤"
+  ],
+  "correct": 0,
+  "why": "轮询间隔本身就是安静窗口：大小 10 到 500 不发，仍为 500 才发 CREATED；代价是晚一个间隔。",
+  "topic": "lld::amz-file-watcher-followup-debounce-by-stability"
+ },
+ {
+  "source": "amz-file-watcher-edge-callback-failure-isolation",
+  "title": "文件监听器：回调抛错与重入",
+  "statement": "一个订阅者的回调总是抛异常，还会在回调里取消订阅。",
+  "question": "怎样设计，才不拖垮其他订阅者和下一轮轮询？",
+  "point": "锁外逐个调用",
+  "options": [
+   "锁外逐个调用，各自 try/except，失败进有上限的队列",
+   "锁内调用，整轮外包一个 try，一个失败全部跳过",
+   "锁外逐个调用，各自 try/except，失败记进无限增长的列表"
+  ],
+  "correct": 0,
+  "why": "回调在锁内再订阅会死锁；无上限的失败列表会随一直出错的订阅者无限增长。",
+  "topic": "lld::amz-file-watcher-edge-callback-failure-isolation"
+ },
+ {
+  "source": "amz-file-watcher-concurrency-callback-thread-and-stop",
+  "title": "文件监听器：回调里调用 stop()",
+  "statement": "回调跑在轮询线程上，某个回调里调用了 stop()。",
+  "question": "这会出什么问题，怎么处理？",
+  "point": "别 join 自己",
+  "options": [
+   "join 的是自己，抛 RuntimeError；先判断线程",
+   "stop 等当前回调结束而互等死锁，所以禁止回调里调用 stop",
+   "没有问题，Event 置位后循环自然退出"
+  ],
+  "correct": 0,
+  "why": "stop() 置位 Event 后 join；回调里调用时 join 的正是自己，所以先判断不是当前线程。",
+  "topic": "lld::amz-file-watcher-concurrency-callback-thread-and-stop"
+ },
+ {
+  "source": "amz-file-watcher-common-mistake-sleep-tests-and-first-scan-events",
+  "title": "文件监听器：测试与第一次扫描",
+  "statement": "要为文件监听器写测试，并决定它启动时对目录里已有文件的处理。",
+  "question": "测试怎么写、第一次扫描怎么处理才对？",
+  "point": "假文件系统+基线",
+  "options": [
+   "假文件系统加显式 poll()；首次 poll 只建基线",
+   "真实文件加 sleep 再断言；首次 poll 只建基线",
+   "假文件系统加显式 poll()；首次 poll 报 CREATED"
+  ],
+  "correct": 0,
+  "why": "sleep 测试慢且偶尔失败；已有文件全报 CREATED 会淹没订阅者。",
+  "topic": "lld::amz-file-watcher-common-mistake-sleep-tests-and-first-scan-events"
+ },
+ {
+  "source": "amz-logger-what-and-three-questions",
+  "title": "日志框架：开场的澄清问题",
+  "statement": "日志框架让业务代码调用 logger.info(msg)，由框架决定记不记、怎么排版、写到哪。",
+  "question": "问「输出到几个目的地」，答案决定了设计里的什么？",
+  "point": "多目的地要 Handler 列表",
+  "options": [
+   "要不要有 Handler 列表",
+   "Logger 是否带名字和门槛级别",
+   "格式化要不要独立成类"
+  ],
+  "correct": 0,
+  "why": "另两问对应：按级别过滤和模块分层决定 Logger 的名字与门槛，格式可换决定 Formatter 独立。",
+  "topic": "lld::amz-logger-what-and-three-questions"
+ },
+ {
+  "source": "amz-logger-objects-and-jobs",
+  "title": "日志框架：各对象的分工",
+  "statement": "对象有 Logger、Handler、Formatter，各自只管一件事。",
+  "question": "「写到哪」「怎么排版」「要不要记」依次归谁？",
+  "point": "三件事各自变化",
+  "options": [
+   "Handler、Formatter、Logger",
+   "Formatter、Handler、Logger",
+   "Logger、Formatter、Handler",
+   "Handler、Logger、Formatter"
+  ],
+  "correct": 0,
+  "why": "记什么、怎么排版、写到哪三件事各自独立变化：Handler 持有一个 Formatter 并决定去向。",
+  "topic": "lld::amz-logger-objects-and-jobs"
+ },
+ {
+  "source": "amz-logger-logger-log-flow",
+  "title": "日志框架：级别过滤的位置",
+  "statement": "控制台只想看 WARN 以上，文件要记 DEBUG 以上，同一个 Logger 同时接两个 Handler。",
+  "question": "级别过滤应放在哪几处？",
+  "point": "Logger 与 Handler 各滤",
+  "options": [
+   "Logger 与 Handler 各按自己的门槛过滤一次",
+   "只在 Logger 过滤一次，Handler 照单全写",
+   "Logger 与 Formatter 各过滤一次"
+  ],
+  "correct": 0,
+  "why": "Logger 先丢低级别，连 LogRecord 都不创建；Handler 再各按门槛过滤，才能分出控制台和文件。",
+  "topic": "lld::amz-logger-logger-log-flow"
+ },
+ {
+  "source": "amz-logger-parse-log-lines",
+  "title": "日志框架：把日志行解析回对象",
+  "statement": "追加需求：把日志行解析回 LogRecord，且要支持文本和 JSON 多种格式；文件里总有被截断的行。",
+  "question": "解析函数放哪里，坏行怎么办？",
+  "point": "独立 parse，坏行返回 None",
+  "options": [
+   "独立的 parse(line)，坏行返回 None 让调用方计数",
+   "作为 Formatter 的方法，坏行返回 None",
+   "独立的 parse(line)，坏行抛异常",
+   "作为 Formatter 的方法，坏行抛异常"
+  ],
+  "correct": 0,
+  "why": "解析是 Formatter 的逆，单独成函数；新格式只在尝试列表里加一个解析函数。",
+  "topic": "lld::amz-logger-parse-log-lines"
+ },
+ {
+  "source": "amz-robot-restaurant-how-asked-and-three-questions",
+  "title": "机器人餐厅：开场的澄清问题",
+  "statement": "题面只有「机器人餐厅」一个名字，机器人接单、做菜、送餐，还有电量。",
+  "question": "问「时间用真实时钟还是离散的刻」，答案决定了什么？",
+  "point": "离散刻才好测试",
+  "options": [
+   "设计能否稳定地测试",
+   "要不要加充电状态",
+   "分配策略要不要可换"
+  ],
+  "correct": 0,
+  "why": "一条龙与否决定状态机与订单阶段是否一一对应，电量与分配规则决定充电状态与策略。",
+  "topic": "lld::amz-robot-restaurant-how-asked-and-three-questions"
+ },
+ {
+  "source": "amz-robot-restaurant-objects-and-their-jobs",
+  "title": "机器人餐厅：谁推进状态、策略看什么",
+  "statement": "对象有 Order、Robot、RobotView、AssignmentPolicy、Restaurant。",
+  "question": "谁是状态机的唯一执行者，分配策略拿到什么？",
+  "point": "策略只看快照",
+  "options": [
+   "Robot 执行；策略只拿到 RobotView 只读快照",
+   "Restaurant 统一执行；策略直接拿到 Robot",
+   "Robot 执行；策略直接拿到 Robot 对象"
+  ],
+  "correct": 0,
+  "why": "策略只能选、不能改机器人；电量规则变了只动 Robot 和 Config，分配规则变了只换一个函数。",
+  "topic": "lld::amz-robot-restaurant-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-robot-restaurant-stage1-tick-flow-in-code",
+  "title": "机器人餐厅：推进时间的方式",
+  "statement": "第 1 关要让一台机器人把一张单做完并送到，且测试能逐刻断言订单状态。",
+  "question": "时间怎样推进？",
+  "point": "只靠 tick 推进",
+  "options": [
+   "tick() 推进，机器人先走一步再派单",
+   "后台线程每秒 sleep 后再推进一刻时间",
+   "按真实时钟计算每台机器人已用的时间"
+  ],
+  "correct": 0,
+  "why": "时间只靠 tick() 推进，测试不用等真实时间，可以逐刻断言。",
+  "topic": "lld::amz-robot-restaurant-stage1-tick-flow-in-code"
+ },
+ {
+  "source": "amz-robot-restaurant-robot-state-machine-transition-table",
+  "title": "机器人餐厅：状态转移的规则",
+  "statement": "状态有 IDLE、COOKING、DELIVERING、CHARGING；一台机器人正在做菜，电量掉到了低电量线以下。",
+  "question": "它能被直接派去充电吗？规则放在哪里？",
+  "point": "转移表+_to 查表",
+  "options": [
+   "不能：转移表无 COOKING→CHARGING，_to 抛错",
+   "能：任何状态都能直接转到 CHARGING，不受限制",
+   "不能：每个状态一个类，由 COOKING 类禁止充电"
+  ],
+  "correct": 0,
+  "why": "合法转移只有五条，写成字典、唯一改状态的方法查表；四个状态用枚举加表就够，不必拆类。",
+  "topic": "lld::amz-robot-restaurant-robot-state-machine-transition-table"
+ },
+ {
+  "source": "amz-robot-restaurant-assignment-policy-function-vs-class",
+  "title": "机器人餐厅：策略返回的编号",
+  "statement": "分配策略是函数 (candidates, dish) -> int | None，候选是机器人的只读快照。",
+  "question": "餐厅收到策略返回的编号后该怎么处理？",
+  "point": "校验策略的返回值",
+  "options": [
+   "编号不在候选里就抛 PolicyError",
+   "直接按返回的编号派单，不再做任何检查",
+   "校验失败时静默改派给第一台空闲机器人兜底"
+  ],
+  "correct": 0,
+  "why": "写错的策略不能把单派给正在送餐的机器人；快照只让策略选、不能改机器人。",
+  "topic": "lld::amz-robot-restaurant-assignment-policy-function-vs-class"
+ },
+ {
+  "source": "amz-robot-restaurant-followup-split-cook-and-delivery-robots",
+  "title": "机器人餐厅：拆分做菜与送餐机器人",
+  "statement": "面试官追问：做菜机器人和送餐机器人要分开。",
+  "question": "该怎么改？",
+  "point": "状态机不动，改派单",
+  "options": [
+   "两个队列、加 role、改 _dispatch，状态机不动",
+   "状态机转移表按角色拆成两张，Order 也不动",
+   "策略函数签名加 role 参数，Order 拆成两类"
+  ],
+  "correct": 0,
+  "why": "状态机与「谁派给谁」本来就分开；转移表、Config、策略签名、Order、Dish 都不用动。",
+  "topic": "lld::amz-robot-restaurant-followup-split-cook-and-delivery-robots"
+ },
+ {
+  "source": "amz-robot-restaurant-edge-low-battery-no-free-charger",
+  "title": "机器人餐厅：低电量与接单",
+  "statement": "低电量线 30，保底电量 10，唯一的充电桩被占着。一碗汤耗电 8；机器人 A 电量 25，B 电量 12。",
+  "question": "接单条件该怎么定？A、B 各会怎样？",
+  "point": "看做完后的电量",
+  "options": [
+   "做完后电量不低于保底才接：A 接、B 不接",
+   "只要当前电量低于低电量线就不接：A、B 都不接",
+   "当前电量高于保底就接：A、B 都接"
+  ],
+  "correct": 0,
+  "why": "25−8=17≥10 可接，12−8=4<10 不接；低线一刀切会在没空桩时让订单无限排队。",
+  "topic": "lld::amz-robot-restaurant-edge-low-battery-no-free-charger"
+ },
+ {
+  "source": "amz-robot-restaurant-concurrency-one-lock-around-queue-and-robots",
+  "title": "机器人餐厅：并发下单与推进",
+  "statement": "多个线程同时下单，另一个线程在推进时间、给空闲机器人派单。",
+  "question": "什么会出错？怎么防？",
+  "point": "一把锁罩住全部状态",
+  "options": [
+   "多步被打断而重复派单；一把锁罩住全部状态",
+   "多步被打断而重复派单；只给订单队列加锁",
+   "GIL 保证整个派单过程原子，无需加锁"
+  ],
+  "correct": 0,
+  "why": "两个线程可能把同一张单派给两台机器人；队列、机器人、事件日志、订单号都要在同一把锁下。",
+  "topic": "lld::amz-robot-restaurant-concurrency-one-lock-around-queue-and-robots"
+ },
+ {
+  "source": "amz-robot-restaurant-common-mistake-charger-counter-leak",
+  "title": "机器人餐厅：充电桩占用数",
+  "statement": "充电桩数量有限，机器人状态为 CHARGING 即在充电；充电中途订单可能被取消。",
+  "question": "怎样得到「已占用的充电桩数」？",
+  "point": "现数不另记",
+  "options": [
+   "每次现数处于 CHARGING 的机器人个数",
+   "另设 occupied 计数，进出充电时加减",
+   "在充电桩对象里存占用集合，离开时移除"
+  ],
+  "correct": 0,
+  "why": "另记一份就是第二份真相，漏掉一条释放路径桩就泄漏；现数则离开状态时自然减一。",
+  "topic": "lld::amz-robot-restaurant-common-mistake-charger-counter-leak"
+ },
+ {
+  "source": "amz-train-fare-how-asked-and-three-questions",
+  "title": "火车票价：开场的澄清问题",
+  "statement": "票价计算器之后要支持动态加站、周末总票价封顶。",
+  "question": "问「封顶封单程还是一人一天累计」，答案怎样影响设计？",
+  "point": "一天累计要记账",
+  "options": [
+   "单程不用记任何状态，一天累计要有记账的类",
+   "单程封顶也要有记账的类，一天累计不用记账",
+   "两者都要记账，只是记账的键不同而已"
+  ],
+  "correct": 0,
+  "why": "一天累计要知道这个人今天已付多少；单程封顶只看这一次行程的票价。",
+  "topic": "lld::amz-train-fare-how-asked-and-three-questions"
+ },
+ {
+  "source": "amz-train-fare-objects-and-their-jobs",
+  "title": "火车票价：谁来记已付金额",
+  "statement": "一人一天封顶，要记下「同一乘客同一天已付多少」。",
+  "question": "这份状态应由哪个对象持有？",
+  "point": "状态集中到账本",
+  "options": [
+   "DailyCapLedger，FareRule 保持无状态",
+   "FareRule，规则拿到行程就顺手记账",
+   "FareCalculator，把线路与规则串联起来时顺带记账",
+   "Route，它拥有全部票价"
+  ],
+  "correct": 0,
+  "why": "规则是无状态的，只收当前价格与行程；记账是唯一有状态的部分，单独成类变化原因才单一。",
+  "topic": "lld::amz-train-fare-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-train-fare-stage1-calculate-fare-in-code",
+  "title": "火车票价：第 1 关的票价函数",
+  "statement": "线路 [G,U,H,K,I] 相邻站费用 1，要写 calculate_fare(stations, start, stop)。",
+  "question": "I 到 G 该返回多少？实现的关键是什么？",
+  "point": "位置表取差的绝对值",
+  "options": [
+   "4：建站名到下标的位置表，取下标差的绝对值",
+   "-4：建位置表，直接取终点减起点的下标差",
+   "4：取下标差的绝对值，未知站按 0 处理"
+  ],
+  "correct": 0,
+  "why": "上行下行同价所以取绝对值；字典查一次 O(1)，未知站要报错而不是静默给 0。",
+  "topic": "lld::amz-train-fare-stage1-calculate-fare-in-code"
+ },
+ {
+  "source": "amz-train-fare-prefix-sums-and-middle-insertion",
+  "title": "火车票价：中间插站的代价",
+  "statement": "线路 G→U→H→K→I 相邻价 1，G 到 I 是 4；现在在 U 之后插入新站 N，新增区间价也是 1。",
+  "question": "G 到 I 变成多少？存前缀和的结构要付出什么代价？",
+  "point": "中间插入 O(n)",
+  "options": [
+   "5；其后站的位置和前缀和都要重排，O(n)",
+   "4；只在 prefix 末尾加一项，O(1)",
+   "5；只在 prefix 末尾加一项，O(1)",
+   "4；其后站的位置要重排，O(n)"
+  ],
+  "correct": 0,
+  "why": "插入切开了跨越它的区间，G 到 I 多出一段变 5；追加才是只在末尾加一项。",
+  "topic": "lld::amz-train-fare-prefix-sums-and-middle-insertion"
+ },
+ {
+  "source": "amz-train-fare-rule-object-vs-if-in-method",
+  "title": "火车票价：规则写 if 还是做对象",
+  "statement": "已有周末封顶、高峰加价两条规则，之后还有节假日；先加价后封顶与反过来结果不同。",
+  "question": "该怎么实现？规则的先后顺序由谁定？",
+  "point": "规则做成对象",
+  "options": [
+   "做成 FareRule 对象，顺序由装配列表决定",
+   "都写成 calculate_fare 里的 if，顺序看代码先后",
+   "做成 FareRule 对象，顺序在计算器里写死"
+  ],
+  "correct": 0,
+  "why": "已有至少两个真实现，对象让加规则只新增类并改装配列表，核心方法不再越改越长。",
+  "topic": "lld::amz-train-fare-rule-object-vs-if-in-method"
+ },
+ {
+  "source": "amz-train-fare-followup-weekend-cap-and-injected-clock",
+  "title": "火车票价：周末封顶的时间来源",
+  "statement": "面试官追加「周末总票价封顶」：周末票价取 min(fare, cap)。",
+  "question": "判断是不是周末的时间从哪来？",
+  "point": "注入时钟",
+  "options": [
+   "FareCalculator 构造时注入时钟，签名不变",
+   "WeekendCap 内部直接调用 datetime.now()",
+   "给 calculate_fare 加一个必填的 when 参数"
+  ],
+  "correct": 0,
+  "why": "注入后测试可以固定「周六 9 点」；另有 quote(start, stop, when)，Route 和已有规则不动。",
+  "topic": "lld::amz-train-fare-followup-weekend-cap-and-injected-clock"
+ },
+ {
+  "source": "amz-train-fare-edge-per-trip-vs-per-day-cap",
+  "title": "火车票价：一人一天累计封顶",
+  "statement": "封顶 6.00，一人一天累计。周一 ann 坐 G→I 实付 4.00，bob 也坐 G→I 实付 4.00，ann 再坐 I→G 票价 4.00。",
+  "question": "记账结构是什么，ann 第二程实付多少？",
+  "point": "按日期乘客记已付",
+  "options": [
+   "按日期、乘客记已付，实付 2.00（票价与剩余额度取小）",
+   "按日期、乘客记已付，每程单独与封顶比较，实付 4.00",
+   "不分乘客，只存当天全局已付总数，实付 0.00"
+  ],
+  "correct": 0,
+  "why": "实付=min(票价, 封顶−已付)：ann 已付 4，min(4,2)=2；bob 的 4.00 不计入 ann。",
+  "topic": "lld::amz-train-fare-edge-per-trip-vs-per-day-cap"
+ },
+ {
+  "source": "amz-train-fare-concurrency-lock-read-compute-write",
+  "title": "火车票价：同一乘客并发记账",
+  "statement": "封顶 600 分，乘客已付 0，他的两个行程各 600 分，同时记账。",
+  "question": "会出什么问题？用什么结构防止？",
+  "point": "锁住读算写",
+  "options": [
+   "读算写交错收 1200；Lock 罩住整个读算写",
+   "读算写交错收 1200；只给最后的写回加锁",
+   "GIL 保证每次更新原子，只会收 600"
+  ],
+  "correct": 0,
+  "why": "两个线程都读到已付 0，各算出 600、各写 600，突破封顶；只锁写回挡不住读到旧值。",
+  "topic": "lld::amz-train-fare-concurrency-lock-read-compute-write"
+ },
+ {
+  "source": "amz-train-fare-common-mistake-now-and-float",
+  "title": "火车票价：最常见的错误",
+  "statement": "一个计费方法既没法固定「今天是周六」，三个 0.10 的区间又累计不成 0.30。",
+  "question": "最可能的根因是什么？",
+  "point": "注入时钟、整数分",
+  "options": [
+   "计费里直接调 now()，且价格用 float",
+   "只处理 start 在 stop 之前，I 到 G 得到负数",
+   "直接调 now()，但金额已用整数分"
+  ],
+  "correct": 0,
+  "why": "0.1*3 得 0.30000000000000004；修法是注入时钟、金额用整数分的值对象。",
+  "topic": "lld::amz-train-fare-common-mistake-now-and-float"
+ },
+ {
+  "source": "amz-video-catalogue-what-and-three-questions",
+  "title": "视频目录：开场的澄清问题",
+  "statement": "一个账号下有妈妈和孩子两个档案，共用一台电视。妈妈把一部片看到 20:00 后暂停。",
+  "question": "孩子随后在电视上打开这部片，续播点应怎样？",
+  "point": "续播键是档案×视频",
+  "options": [
+   "从头播：续播点按档案 × 视频记",
+   "续播到 20:00：按账号 × 视频记",
+   "续播到 20:00：按设备 × 视频记"
+  ],
+  "correct": 0,
+  "why": "按账号或设备记，孩子会接上妈妈的进度、互相覆盖；设备那一维是第三问「两台设备同时看」的冲突规则。",
+  "topic": "lld::amz-video-catalogue-what-and-three-questions"
+ },
+ {
+  "source": "amz-video-catalogue-browse-by-genre-index",
+  "title": "视频目录：按类型浏览",
+  "statement": "一部片可以同时属于多个类型，也会被删除或改类型。",
+  "question": "怎样让浏览一个类型不必扫全库？",
+  "point": "倒排索引要同步",
+  "options": [
+   "倒排索引：多类型入多列表，删片同步更新",
+   "倒排索引：多类型只入第一个列表，删片同步更新",
+   "倒排索引：多类型入多列表，删片不用管"
+  ],
+  "correct": 0,
+  "why": "浏览耗时与返回条数成正比而非全库 O(N)；删片不同步会点进已不存在的片子。",
+  "topic": "lld::amz-video-catalogue-browse-by-genre-index"
+ },
+ {
+  "source": "amz-video-catalogue-resume-position-per-profile",
+  "title": "视频目录：清除续播点的时机",
+  "statement": "键是 (档案, 视频)，值是秒数和更新时间；暂停时写入。",
+  "question": "续播点什么时候该清除？",
+  "point": "95% 视为看完",
+  "options": [
+   "进度超过 95% 就视为看完并清除，下次从头开始",
+   "只在进度达到 100% 才清除，其余一律保留",
+   "进度超过 50% 就视为看完并清除"
+  ],
+  "correct": 0,
+  "why": "否则用户会被带到片尾字幕；剧集按集记，「继续观看」取该档案最近更新的一集。",
+  "topic": "lld::amz-video-catalogue-resume-position-per-profile"
+ },
+ {
+  "source": "amz-video-catalogue-cross-device-last-writer-wins",
+  "title": "视频目录：两台设备的续播冲突",
+  "statement": "电视上看到 20:00，手机随后暂停在 05:00。",
+  "question": "续播点以谁为准，时间用谁的？",
+  "point": "更新时间晚者胜",
+  "options": [
+   "更新时间晚的为准，时间取服务端时间",
+   "更新时间晚的为准，时间取设备本地时钟",
+   "先到服务器的为准，后到的丢弃"
+  ],
+  "correct": 0,
+  "why": "设备时钟可能差几分钟，旧写入会盖掉新的；先到后到不算，只有更新时间更早的迟到写入才丢。",
+  "topic": "lld::amz-video-catalogue-cross-device-last-writer-wins"
+ },
+ {
+  "source": "amz-video-catalogue-what-moves-to-a-service",
+  "title": "视频目录：用户量到千万级",
+  "statement": "目录几乎只读、读多写少；续播点由客户端每 30 秒心跳写入、写多读少。",
+  "question": "目录和续播点分别应该怎么拆？",
+  "point": "读写相反就拆开",
+  "options": [
+   "拆成两个服务：目录前放缓存，续播点放键值存储",
+   "合成一个服务，放进同一个数据库分片",
+   "目录放键值存储，续播点前放 CDN 缓存"
+  ],
+  "correct": 0,
+  "why": "目录可接受分钟级过期；续播点要求自己的写马上读到，按档案 id 分区。",
+  "topic": "lld::amz-video-catalogue-what-moves-to-a-service"
+ },
+ {
+  "source": "amz-video-catalogue-objects-and-jobs",
+  "title": "视频目录：目录与位置为何分开",
+  "statement": "对象有 Title、Episode、Profile、Catalogue、PositionStore。",
+  "question": "Catalogue 和 PositionStore 为什么要分成两个对象？",
+  "point": "读写比不同",
+  "options": [
+   "目录全员共享、几乎只读；位置按档案私有、频繁写",
+   "目录按档案私有、频繁写；位置全员共享、几乎只读",
+   "目录要持久化，位置只放内存"
+  ],
+  "correct": 0,
+  "why": "读写比和一致性要求不同，所以各自一个对象，将来也可各自拆成服务。",
+  "topic": "lld::amz-video-catalogue-objects-and-jobs"
+ },
+ {
+  "source": "amz-discount-engine-how-it-is-asked",
+  "title": "折扣引擎：满减与逐行折扣",
+  "statement": "引擎遍历购物车每一行、依次检查所有折扣；现在要加「满 100 减 10」。",
+  "question": "为什么满减不能和百分比折扣一样放进逐行循环？",
+  "point": "满减要分层",
+  "options": [
+   "每行都会各执行一次，满减被扣多次",
+   "满减的金额无法用整数分来精确表示",
+   "满减必须先于所有的行级折扣运行才行"
+  ],
+  "correct": 0,
+  "why": "满减只看整车，折扣要分「只看一行」和「看整车」两层，整车层只执行一次。",
+  "topic": "lld::amz-discount-engine-how-it-is-asked"
+ },
+ {
+  "source": "amz-discount-engine-objects-and-jobs",
+  "title": "折扣引擎：折扣的分类依据",
+  "statement": "折扣被分成 LineDiscount 和 CartDiscount 两类，PriceEngine 不认识任何具体折扣。",
+  "question": "这样分类的依据是什么？",
+  "point": "按依赖的数据范围",
+  "options": [
+   "折扣依赖的数据范围：一行，还是整车折后总额",
+   "折扣是按百分比计算，还是按固定金额直接减免",
+   "折扣是否需要读取当前的时间和商家配置"
+  ],
+  "correct": 0,
+  "why": "百分比和买 X 送 Y 都只看一行；满减只看折后总额，所以单独一层。",
+  "topic": "lld::amz-discount-engine-objects-and-jobs"
+ },
+ {
+  "source": "amz-discount-engine-stage-one-flow",
+  "title": "折扣引擎：对一行依次应用折扣",
+  "statement": "一行商品适用多个行级折扣，要依次应用。",
+  "question": "每个折扣基于什么价格算，减免有什么上限？",
+  "point": "基于剩余价格并钳位",
+  "options": [
+   "上一条减完的剩余价格，减免钳到剩余价格",
+   "原价，每条的减免各自钳到原价",
+   "上一条减完的剩余价格，不设上限，允许减成负数"
+  ],
+  "correct": 0,
+  "why": "每个折扣看到的是减完后的剩余价格，减免不得超过它，总价最低为 0。",
+  "topic": "lld::amz-discount-engine-stage-one-flow"
+ },
+ {
+  "source": "amz-discount-engine-integer-cents-single-rounding",
+  "title": "折扣引擎：金额、比例与舍入",
+  "statement": "折扣比例 8.5%，199 分商品；金额用整数分，比例用整数基点（850）。",
+  "question": "舍入发生在哪里、怎么做？",
+  "point": "apply 里整数半进位",
+  "options": [
+   "每条折扣的 apply 里一次，纯整数半进位除法",
+   "每条折扣的 apply 里一次，转 float 后 round",
+   "每个中间步骤都舍入，最后再舍入一次"
+  ],
+  "correct": 0,
+  "why": "199×850/10000=16.915 分，半进位得 17；全程整数，不经过 float。",
+  "topic": "lld::amz-discount-engine-integer-cents-single-rounding"
+ },
+ {
+  "source": "amz-discount-engine-line-level-vs-cart-level",
+  "title": "折扣引擎：满减的门槛看哪个价",
+  "statement": "购物车原价共 120，有一条八折（行级）和一条满 100 减 10。",
+  "question": "满减会触发吗？它该做成哪一层？",
+  "point": "满减看折后小计",
+  "options": [
+   "不触发：按折后小计 96 判，做成 CartDiscount",
+   "触发：按原价 120 判，做成 CartDiscount",
+   "不触发：按折后小计判，做成逐行的 LineDiscount"
+  ],
+  "correct": 0,
+  "why": "120 打八折为 96，不满 100；满减放进逐行 apply 会每行各减一次，引擎也无法钳位。",
+  "topic": "lld::amz-discount-engine-line-level-vs-cart-level"
+ },
+ {
+  "source": "amz-discount-engine-buy-x-get-y",
+  "title": "折扣引擎：买 2 送 1 的减免",
+  "statement": "「买 2 送 1」，7 支笔每支 2.50 元，没有其它折扣。",
+  "question": "应付多少，送出几支？",
+  "point": "先算送出件数",
+  "options": [
+   "12.50 元：送出 2 支",
+   "15.00 元：送出 1 支",
+   "10.00 元：送出 3 支",
+   "11.67 元：按总数三分之一折算"
+  ],
+  "correct": 0,
+  "why": "送出件数=7//3*1=2，减 5.00，应付 17.50−5.00=12.50；不满 3 支则不适用。",
+  "topic": "lld::amz-discount-engine-buy-x-get-y"
+ },
+ {
+  "source": "amz-discount-engine-stacking-and-clamp",
+  "title": "折扣引擎：叠加与负数减免",
+  "statement": "100.00 元的商品上叠两个 10% 折扣；另有一条写坏的折扣，算出的减免是负数。",
+  "question": "两个 10% 共减多少？负数减免怎么办？",
+  "point": "顺序叠加，负数抛异常",
+  "options": [
+   "共减 19.00；负数减免抛 InvalidRuleError",
+   "共减 20.00；负数减免抛 InvalidRuleError",
+   "共减 19.00；负数减免当 0，静默跳过",
+   "共减 19.00；用 assert 拒绝负数减免"
+  ],
+  "correct": 0,
+  "why": "第二条在 90.00 上减 9.00；负数会让总价变高，是安全不变量，assert 在 python -O 下会被剥掉。",
+  "topic": "lld::amz-discount-engine-stacking-and-clamp"
+ },
+ {
+  "source": "amz-discount-engine-thread-safety",
+  "title": "折扣引擎：多线程加购与算价",
+  "statement": "多线程同时往购物车加商品，同时调用 compute 算价。",
+  "question": "哪里会竞争，怎么防？",
+  "point": "只锁 Cart 的读改写",
+  "options": [
+   "Cart.add 读改写要锁，lines 返回快照；引擎不用锁",
+   "PriceEngine.compute 要加锁，Cart 不用",
+   "Cart.add 要加锁，lines 直接返回内部字典",
+   "GIL 保证 add 原子，两者都不需要锁"
+  ],
+  "correct": 0,
+  "why": "取旧数量、加、写回三步之间线程可切换而丢更新；compute 在快照上工作，不会读到半个修改。",
+  "topic": "lld::amz-discount-engine-thread-safety"
+ },
+ {
+  "source": "amz-discount-engine-float-money-mistake",
+  "title": "折扣引擎：用 float 存钱",
+  "statement": "商品价格 19.99 元，用 float 算 int(19.99*100) 换算成分后参与折扣。",
+  "question": "float 会怎样出错，怎么修？",
+  "point": "整数分加 Decimal",
+  "options": [
+   "得 1998 少一分；存整数分，字符串价用 Decimal 转",
+   "得 1999 没问题；累加误差用 round(sum, 2) 抹平",
+   "得 1998 少一分；仍用 float，对账时允许差几分"
+  ],
+  "correct": 0,
+  "why": "19.99*100 是 1998.9999999999998，int() 截成 1998；误差每次相加都累积，对账会差几分。",
+  "topic": "lld::amz-discount-engine-float-money-mistake"
+ }
+]

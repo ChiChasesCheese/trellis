@@ -1,0 +1,69 @@
+{"kp": "image-transform-pipeline.result-order", "verdict": "ok"}
+{"kp": "image-transform-pipeline.index-and-id", "verdict": "ok"}
+{"kp": "image-transform-pipeline.chain-order", "verdict": "ok"}
+{"kp": "image-transform-pipeline.empty-chain", "verdict": "ok"}
+{"kp": "image-transform-pipeline.failure-stops-image", "verdict": "ok"}
+{"kp": "image-transform-pipeline.failure-isolation", "verdict": "ok"}
+{"kp": "image-transform-pipeline.error-text", "verdict": "ok"}
+{"kp": "image-transform-pipeline.error-text-wrong", "verdict": "ok"}
+{"kp": "image-transform-pipeline.base-exception", "verdict": "ok"}
+{"kp": "image-transform-pipeline.constructor-empty", "verdict": "ok"}
+{"kp": "image-transform-pipeline.run-local-state", "verdict": "ok", "note": "added by verifier: rules 13 of the article (same instance reusable, runs independent) had no point; our test runs two threads on one instance."}
+{"kp": "image-transform-pipeline.worker-upper", "verdict": "ok"}
+{"kp": "image-transform-pipeline.worker-lower", "verdict": "ok"}
+{"kp": "image-transform-pipeline.fifo-admission", "verdict": "ok"}
+{"kp": "image-transform-pipeline.budget-counts-what", "verdict": "ok"}
+{"kp": "image-transform-pipeline.budget-exact-fit", "verdict": "ok"}
+{"kp": "image-transform-pipeline.budget-sequence", "verdict": "ok", "more": "在途 25 时窗口已超预算；它归还、窗口空了，下一张大图才能独自进入。", "note": "more said 'all returned, then 25 may enter' which reads as if 25 were still in flight; clarified (ran: after releases, admit(25) True)."}
+{"kp": "image-transform-pipeline.oversized-head", "verdict": "ok"}
+{"kp": "image-transform-pipeline.oversized-hang", "verdict": "ok"}
+{"kp": "image-transform-pipeline.oversized-blocks-others", "verdict": "ok"}
+{"kp": "image-transform-pipeline.zero-byte", "verdict": "ok"}
+{"kp": "image-transform-pipeline.release-on-failure", "verdict": "ok"}
+{"kp": "image-transform-pipeline.lazy-single-pass", "verdict": "ok"}
+{"kp": "image-transform-pipeline.executor-map", "verdict": "ok"}
+{"kp": "image-transform-pipeline.submitted-bound", "verdict": "ok"}
+{"kp": "image-transform-pipeline.pull-cap", "verdict": "fix", "card": {"kp": "image-transform-pipeline.pull-cap", "fmt": "cloze", "text": "README 写明：所有已提交的链都卡住时，已向 `jobs` 要过的输入最多 {{c1::max_workers + 1}} 项。", "why": "已放行的 `max_workers` 个，加一个等放行的队头。", "snippet": ["if head is None:", "    head = next(source, None)"], "more": "本实现有名额才取，全阻塞时实测只取过 `max_workers` 项，比 README 紧一项。", "based_on": ["readme", "article", "solution"]}, "note": "Without 'README' the blank is ambiguous: our loop pulls at most max_workers, which is also 'at most' true. Ran it (workers 1,2,3, budget 5 and 10000): requested == max_workers every time; the cloze now asks the README bound."}
+{"kp": "image-transform-pipeline.pull-before-slot", "verdict": "ok"}
+{"kp": "image-transform-pipeline.scheduler-loop", "verdict": "ok"}
+{"kp": "image-transform-pipeline.results-by-index", "verdict": "ok"}
+{"kp": "image-transform-pipeline.wait-first-completed", "verdict": "ok"}
+{"kp": "image-transform-pipeline.coordinator-owns-state", "verdict": "ok"}
+{"kp": "image-transform-pipeline.window-pure", "verdict": "ok"}
+{"kp": "image-transform-pipeline.no-semaphore", "verdict": "ok"}
+{"kp": "image-transform-pipeline.shutdown-finally", "verdict": "fix", "card": {"kp": "image-transform-pipeline.shutdown-finally", "fmt": "mc", "q": "本实现里，`run` 正常结束或抛 `BaseException` 时，线程池怎么收尾？", "opts": ["`finally` 里等在跑的任务结束", "立刻返回，任务留在后台", "强杀还在跑的线程"], "why": "返回时不能还有变换在后台改调用方的数据。", "snippet": ["finally:", "    pool.shutdown(", "        wait=True, cancel_futures=True)"], "more": "README 没规定收尾；代价是阻塞在变换里的任务会拖慢异常传播，线程杀不掉。", "based_on": ["solution", "article"]}, "note": "README is silent on shutdown; the card stated our choice as the rule. Now labelled 本实现 and more says the README does not fix it. Ran: with a BaseException from one image, run raised only after a 0.5 s sibling finished (waits), so option 1 is the behaviour."}
+{"kp": "image-transform-pipeline.assert-vs-runtime", "verdict": "fix", "card": {"kp": "image-transform-pipeline.assert-vs-runtime", "fmt": "cloze", "text": "`release` 多还时本实现抛 `RuntimeError`，因为 `python -O` 会去掉 {{c1::assert}} 语句。", "why": "去掉后记账错误变成静默的预算漂移。", "snippet": ["if self._jobs == 0 or size > self._bytes:", "    raise RuntimeError(\"released too much\")"], "more": "测试里直接断言 `release` 多还一次会抛 `RuntimeError`。", "based_on": ["solution", "article", "tests"]}, "note": "Blank was RuntimeError, but ValueError is an equally fine filler and the README is silent: ambiguous and our choice stated as fact. Now the blank is the mechanism (assert is stripped by -O), choice labelled 本实现."}
+{"kp": "image-transform-pipeline.fifo-cost", "verdict": "ok"}
+{"kp": "image-transform-pipeline.fifo-number", "verdict": "ok"}
+{"kp": "image-transform-pipeline.bounded-bypass", "verdict": "fix", "card": {"kp": "image-transform-pipeline.bounded-bypass", "fmt": "mc", "q": "要吞吐又不想饿死队头，哪种折中可行？", "opts": ["队头最多被越过 K 次，之后排空", "放得下的小图一律越过队头", "按字节大小升序放行"], "why": "不设上限的越过会饿死队头；K 是公平度的旋钮。", "snippet": ["if bypassed >= MAX_BYPASS:", "    return None, bypassed  # 强制排空"], "more": "另两种：预算留余量让大图少出现；大图走单独的队列和 worker 配额。", "based_on": ["article", "reflection"]}, "note": "Two wrong options were one mistake (smallest-first by size / priority to small jobs). Replaced the priority option by the unbounded skip-ahead the article simulates (head waits 42 steps vs 2); q now asks which compromise works, since the article lists three."}
+{"kp": "image-transform-pipeline.gil-threads", "verdict": "ok"}
+{"kp": "image-transform-pipeline.shard-key", "verdict": "ok"}
+{"kp": "image-transform-pipeline.manifest-last", "verdict": "ok"}
+{"kp": "image-transform-pipeline.decoded-memory", "verdict": "ok"}
+{"kp": "image-transform-pipeline.production-memory", "verdict": "fix", "card": {"kp": "image-transform-pipeline.production-memory", "fmt": "multi", "q": "除输入字节预算外，生产里还要测哪些内存？", "opts": ["解码后的缓冲", "变换输出与中间副本", "结果表的大小", "压缩后的输入字节", "磁盘占用"], "ok": [0, 1, 2], "why": "输入字节已在预算里；RSS 看峰值，不看平均。", "snippet": ["usage = resource.getrusage(", "    resource.RUSAGE_SELF)", "peak = usage.ru_maxrss  # 峰值"], "more": "结果表在批结束前留着所有输出，批很大时改成边完成边落盘。", "based_on": ["article", "reflection"]}, "note": "'RSS 的平均值' is a memory metric one could argue is also worth measuring, so the wrong option was arguable; replaced by the input bytes (already the budget) and moved the peak-not-average point into why."}
+{"kp": "image-transform-pipeline.test-at-least", "verdict": "ok"}
+{"kp": "image-transform-pipeline.test-list-jobs", "verdict": "fix", "card": {"kp": "image-transform-pipeline.test-list-jobs", "fmt": "mc", "q": "怎样确定地抓出先 `list(jobs)` 的实现？", "opts": ["取项时断言已取 ≤ 完成数 + 池宽", "测 `run` 的总耗时", "数线程个数"], "why": "先读全批的实现，已取 `max_workers + 1` 项时完成数仍为 0。", "snippet": ["# 生成器每次被要下一项时：", "assert taken <= done + max_workers"], "more": "抓的是“整批读完”，不是“多取一个”。", "based_on": ["tests", "article"]}, "note": "Option and why used 'the k-th item' with k zero-based in our test (k = items already yielded): 'item max_workers+1' read 1-based would not violate. Now says 已取 (items already taken) so the arithmetic is unambiguous."}
+{"kp": "image-transform-pipeline.agent-order", "verdict": "ok"}
+{"kp": "image-transform-pipeline.agent-first-message", "verdict": "ok"}
+{"kp": "image-transform-pipeline.agent-mutation", "verdict": "ok"}
+{"kp": "image-transform-pipeline.read-story", "verdict": "fix", "card": {"kp": "image-transform-pipeline.read-story", "fmt": "read", "title": "题目背景与前因后果", "body": "**PixelFlow** 是批量图片服务的执行核心：每张图都过同一条有序的变换链，彼此独立的图并发跑；结果必须确定，worker 数和入场内存都有上限。\n\n**你要交什么**\n在 `image_pipeline.py` 里写 `ImagePipeline.run(jobs, transforms)`，返回 `list[TransformResult]`。数据类、构造函数校验、方法签名已经给好。\n\n**README 分两档**\n\n| 档 | 内容 |\n|---|---|\n| 必做 | 变换按序、结果按输入序、失败隔离、worker 上限 |\n| 扩展 | 先进先出准入、原图字节预算、惰性取用 `jobs` |\n\n**怎么评**\n- 公开测试 3 个：点 IDE 的 **Run**\n- 隐藏测试：README 只在 REFLECTION 一节提到（「隐藏测试不为回答评分」）；用例内容和数量 README 没写\n- REFLECTION 3 题是讨论材料，隐藏测试不为它评分\n- 预计 45 分钟\n\n**运行**：只用标准库；README 没写 Python 版本；没有服务端口（是一个类，不是服务）。\n\n**工作区文件**\n\n| 文件 | 作用 | 你改？ |\n|---|---|---|\n| `README.md` | 完整题面 | 不改 |\n| `OVERVIEW.md` | 一页简介 | 不用 |\n| `image_pipeline.py` | 脚手架，两个方法待写 | 改 |\n| `test_client.py` | 3 个公开测试 | 不改 |\n| `REFLECTION.essay` | 3 个讨论题 | 填 |\n| `requirements.txt` | pytest 等测试依赖 | 不用 |\n\nREADME 还提到 `README_CN.md`，工作区里没有这个文件。", "key": "run 要同时做到：保序、失败隔离、有限并发、按字节准入、惰性取用", "based_on": ["readme", "overview", "template", "tests", "reflection"]}, "note": "README says nothing about hidden-test cases being 不公开; it only says hidden tests do not grade the REFLECTION answers (grep \"hidden\": one hit, line 96). Reworded to what README states."}
+{"kp": "image-transform-pipeline.read-readme-api", "verdict": "ok"}
+{"kp": "image-transform-pipeline.read-readme-core", "verdict": "ok"}
+{"kp": "image-transform-pipeline.read-readme-extended", "verdict": "fix", "card": {"kp": "image-transform-pipeline.read-readme-extended", "fmt": "read", "title": "README：扩展行为", "body": "**先进先出准入**\n按输入顺序放行。队头太大放不进去时，不许越过它去跑后面更小的。\n\n**字节预算 `memory_limit_bytes`**\n- 计入：每个已提交或在途 job 的原始 `data`，含排在 executor 队列里的\n- 一直计到它的整条链成功或失败\n- 放行会超预算就不提交\n- 单张超预算的队头也要有进展，但只在没有别的 job 在途时\n- 不计入：变换输出、解码缓冲、executor 开销\n\n**惰性取用 `jobs`**\n- `jobs` 可能只能迭代一次：惰性读取，不得把整个输入读成列表\n- 已提交或在途的 job 至多 `max_workers` 个，含 executor 队列\n- 全部卡住时，已向迭代器要过的输入至多 `max_workers + 1` 个（已放行的，加一个等待中的队头）\n\n**README 没明说的情形**\n\n| 情形 | 说法 |\n|---|---|\n| 刚好用满预算 | 字面：超过才拒，所以放行 |\n| 超大图在途时来 0 字节图 | 没明说；本实现不放行 |\n| 迭代器自己抛异常 | 没规定 |", "key": "先进先出，只数原图字节，取用有上限：max_workers 个，卡住时再多一个", "based_on": ["readme", "solution"]}, "note": "README says \"Read it lazily ... must not materialize the complete input\"; 「一次取一个」 is not in README. The max_workers + 1 line matches README (\"admitted jobs plus one pending head item\"). 0-byte-behind-oversized row ran: with limit 5, a 10-byte job in flight, the 0-byte job started only after it finished (0.575 s vs 0.0002 s), so 本实现不放行 is right and README is silent."}
+{"kp": "image-transform-pipeline.read-readme-example", "verdict": "ok"}
+{"kp": "image-transform-pipeline.read-template-model", "verdict": "ok"}
+{"kp": "image-transform-pipeline.read-template-methods", "verdict": "ok"}
+{"kp": "image-transform-pipeline.read-tests", "verdict": "fix", "card": {"kp": "image-transform-pipeline.read-tests", "fmt": "read", "title": "test_client.py：3 个公开测试", "body": "**`test_transforms_are_applied_in_order`**\n`ImagePipeline(max_workers=2, memory_limit_bytes=100)`，一张图 `b\"a\"`，链 `[追加 b\"b\", bytes.upper]`，断言 `data == b\"AB\"`\n\n**`test_result_order_matches_input_order`**\n`ImagePipeline(2, 100)`，两张图 `first`、`second`；用 3 个 `Event` 让 `first` 等 `second` 做完才返回；断言结果的 `image_id` 列表 `== [\"first\", \"second\"]`\n\n**`test_constructor_rejects_invalid_limits`**\n`(0, 1)` 和 `(1, 0)` 各应抛 `ValueError`\n\n**测试 2 同时要求并发**：`first` 在等 `second`，串行执行时 `second` 永远轮不到。参考实现把线程池改成 1 个线程再跑：测试 2 失败。\n\n**没测到**：下面每一项都是把参考实现改坏之后，3 个公开测试仍然全过（跑过）\n\n- 错误文本只剩消息，没有类型名\n- 捕获 `BaseException`\n- 忽略字节预算；先进先出被破坏；刚好用满预算被拒\n- `list(jobs)` 一次读完\n- 空变换链不是恒等\n- 构造函数只拒绝 0、不拒绝负数\n- 失败后继续调用后面的变换\n- 结果按完成顺序返回：测试 2 只有时序凑巧才抓得到（本机实测，一轮 12 次失败 6 次，另一轮 24 次失败 19 次）", "key": "公开测试只盖住按序、保序、构造函数；失败文本、预算、惰性都没测", "based_on": ["tests", "solution"]}, "note": "Rerun: the completion-order mutant (results keyed by arrival) failed test 2 in 6 of 12 runs, then 19 of 24; the old 8-of-12 was one sample and not stated as timing-dependent in numbers. All other 没测到 items ran as mutants (msg-only error, BaseException, no budget, exact-fit rejected, list(jobs), empty chain, ctor only ==0, continue after failure, FIFO skip): 3 passed each; 1-thread pool: test 2 fails."}
+{"kp": "image-transform-pipeline.read-reflection", "verdict": "fix", "card": {"kp": "image-transform-pipeline.read-reflection", "fmt": "read", "title": "REFLECTION.essay：3 个讨论题", "body": "文件是 JSON：`version: 1`，3 个 `questions`，每题有 `id`、`title`、中英文 `prompt`、空的 `answer`。你填 `answer`。\n\n1. 你的调度器在吞吐量与公平性之间做了哪些取舍？\n2. 如何分布式处理一百万张图片，同时保证幂等性和确定的结果顺序？\n3. 除本题的输入字节预算外，生产环境还应测量哪些内存占用？\n\nREADME：这些是讨论材料，隐藏测试不为它们评分。\n\n**自拟要点，工作区文件里没有标准答案**\n- Q1：先进先出保证队头不饿死，代价是超大队头独占时其余 worker 空转；越过队头能换吞吐，但本题 README 要求先进先出，不许越过\n- Q2：幂等键用（批次号，下标）而不是 `image_id`（可重复）；分片结果按下标合并\n- Q3：解码缓冲、变换输出、结果表、进程峰值内存（README 说这些不计入本题预算）", "key": "三题只写回答：调度取舍、百万张分布式、预算之外的内存", "based_on": ["reflection", "readme"]}, "note": "Q1 bullet suggested skipping the head, which README forbids for this exercise; now says so. Bullets already carry the 自拟 label."}
+{"kp": "image-transform-pipeline.recall-run-return", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-result-fields", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-defaults", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-given-vs-yours", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-files", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-example", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-readme-stated", "verdict": "fix", "card": {"kp": "image-transform-pipeline.recall-readme-stated", "fmt": "judge", "q": "README 明确规定了哪些？", "rows": [["空变换链是恒等", true], ["`BaseException` 原样抛出", true], ["迭代器抛异常时怎么办", false, "README 没规定"], ["超大图在途时 0 字节图怎么办", false, "README 没明说"]], "why": "README 只写了合同；其余自己拍板并写明。", "more": "README 只说超大队头「只在没有别的 job 在途时」才推进。", "based_on": ["readme"]}, "note": "Row 4 (超时与重试) appears on no reading card; every recall answer must be on a reading card. Replaced by the 0-byte-behind-oversized case, which the extended card states as 没明说. more now quotes README wording."}
+{"kp": "image-transform-pipeline.recall-tests-miss", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-test-trick", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-reflection-topics", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-reflection-graded", "verdict": "ok"}
+{"kp": "image-transform-pipeline.recall-time", "verdict": "ok"}

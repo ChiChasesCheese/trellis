@@ -1,0 +1,20 @@
+{"kp": "rel.error-budget", "verdict": "ok"}
+{"kp": "cache.cdn-hit-rate", "verdict": "ok"}
+{"kp": "ch.vnodes", "verdict": "ok"}
+{"kp": "cache.cdn-dynamic", "verdict": "ok"}
+{"kp": "redis.expire-evict-internals", "verdict": "ok"}
+{"kp": "reads.cache-versioning", "verdict": "fix", "more": "边界：适合用户资料、商品详情这类单实体缓存，对搜索结果、信息流这类计算结果帮助不大。", "note": "原句前半“读时多取一次版本”重复卡上“多查一次版本”，换成适用边界"}
+{"kp": "tsdb.downsampling", "verdict": "ok"}
+{"kp": "bd.histogram-quantile", "verdict": "ok"}
+{"kp": "rdbms.clustered-covering", "verdict": "ok"}
+{"kp": "gfm.scope-restate", "verdict": "fix", "more": "划掉的部分只当成已存在的表：如活动只留 campaign_id 和目标金额，创建、编辑、放款都不画。", "note": "原句讲的是开场澄清提问的顺序，偏离“划掉范围怎么处理”这一点"}
+{"kp": "gfm.estimate-backcheck", "verdict": "fix", "more": "数错有方向：如把每秒 5000 次说成 2 万，缓存和分片就显得“非加不可”，面试官得回头核对。", "note": "“偏大 4 倍”是源卡例子里的数，被写成通则"}
+{"kp": "ledger.hold-available-balance", "verdict": "ok"}
+{"kp": "kafka.replay-deterministic-sink", "verdict": "ok"}
+{"kp": "cdc.at-least-once", "verdict": "ok"}
+{"kp": "lt.worker-deploy", "verdict": "fix", "more": "反过来，稳定的高吞吐加 2 秒精度选容器配自动伸缩：Lambda 冷启动影响精度，稳定负载下也更贵。", "note": "“冷启动会毁掉精度”夸大，源卡只说影响 2 秒精度；补上稳定负载更贵"}
+{"kp": "rdbms.acid", "verdict": "ok"}
+{"kp": "shard.when-to-shard", "verdict": "ok"}
+{"kp": "idx.btree-default", "verdict": "ok"}
+{"kp": "zk.chat-routing", "verdict": "ok"}
+{"kp": "sw.burst-handling", "verdict": "ok"}

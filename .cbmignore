@@ -1,0 +1,22 @@
+# codebase-memory-mcp (a local code graph for agents, AGENTS.md "Code graph"): the code and the contributor docs,
+# not the study content. Without this the graph is mostly card and archive sections, and a name search returns them.
+# Last matching line wins; `!dir/**/` keeps the walk going so the files named after it can come back.
+
+# study content, sources and agent briefs
+sources/
+proposals/
+corpora/
+snapshots/
+
+# the vault is content, except the kit runners that import trellis.kit
+vault/**
+!vault/**/
+!vault/interviews/companies/*/drill.py
+!vault/interviews/companies/*/loop/mock.py
+
+# research keeps its authoring tools, not its notes and card JSON
+research/**
+!research/**/
+!research/**/*.py
+!research/**/*.sh
+!research/**/*.ts

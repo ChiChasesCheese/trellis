@@ -1,0 +1,20 @@
+{"kp": "lt.graceful-shutdown", "verdict": "ok"}
+{"kp": "cronhist.materialize-next-run-only", "verdict": "ok"}
+{"kp": "cronhist.hot-cold-split", "verdict": "fix", "more": "量级估算：热数据是 GB 级，一年历史约 1.05×10^11 条、每条约 150 字节，合计约 16 TB。", "note": "1×10^11 x 150 B is 15 TB, not 16; source says 1.05×10^11, use it so the arithmetic closes"}
+{"kp": "ms.workflow-engines", "verdict": "ok"}
+{"kp": "rdbms.vacuum-bloat", "verdict": "fix", "more": "PostgreSQL 17 的 transaction_timeout 限制整个事务时长，补上空闲超时与单语句超时之间的缺口；默认关闭。", "note": "purpose gloss was the extender's; replaced with the source's own statement of what transaction_timeout covers"}
+{"kp": "es.mapping-types", "verdict": "ok"}
+{"kp": "net.tcp-reliability-congestion", "verdict": "ok"}
+{"kp": "recon.tplusn-in-transit", "verdict": "ok"}
+{"kp": "redis.geo-bitmap-hll", "verdict": "ok"}
+{"kp": "rt.threadpool-flow", "verdict": "fix", "more": "队列若无界就永远不会满，线程数停在核心数，maximumPoolSize 不起作用，任务只会越堆越多。", "note": "'rejection policy never takes effect' is too strong (also used after shutdown); state precisely that thread count stays at core size"}
+{"kp": "reads.mv-maintenance", "verdict": "ok"}
+{"kp": "cap.failover-loss", "verdict": "ok"}
+{"kp": "cache.eviction", "verdict": "ok"}
+{"kp": "lt.id-not-payload", "verdict": "ok"}
+{"kp": "ipblock.control-data-plane-split", "verdict": "fix", "more": "估算：规则不到 200 MB，每个节点内存放得下；本地查表不到 1 微秒，远低于一次网络往返。", "note": "'so memory fits' did not follow from the 1 microsecond lookup; split into the two source facts"}
+{"kp": "ipblock.snapshot-pull-versioned", "verdict": "ok"}
+{"kp": "ipblock.region-scoped-rules", "verdict": "fix", "more": "判定接口仍是纯内存调用 isBlocked(ip, userId, region)，地区作为参数传入，请求路径上不查远程。", "note": "the benefit restated the card's answer (only load applicable rules); replaced with the source's isBlocked(ip,userId,region) point"}
+{"kp": "ipblock.pre-publish-gates", "verdict": "ok"}
+{"kp": "ipblock.last-good-snapshot", "verdict": "ok"}
+{"kp": "tsdb.time-partition", "verdict": "ok"}

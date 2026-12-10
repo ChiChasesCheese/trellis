@@ -1,0 +1,945 @@
+[
+ {
+  "source": "li-accelerators-why-fast-bandwidth-arithmetic",
+  "title": "晶圆上单用户速度：实测远低于带宽上限",
+  "statement": "权重常驻晶圆片上 SRAM（芯片内的高速存储）时，按带宽算单用户每秒能出约 14 万个 token（模型每步生成的文字片段）；实测只有几百到上千。",
+  "question": "实测远低于带宽上限，说明时间主要花在哪里？",
+  "point": "带宽已不是瓶颈",
+  "options": [
+   "逐层串行的计算延迟，加上层间、片间通信延迟",
+   "片上 SRAM 带宽仍然不够，需要继续提高带宽",
+   "只剩采样和送回主机的开销，计算与通信可忽略",
+   "批大小为 1 时核心总算力不够，需要更多核心"
+  ],
+  "correct": 0,
+  "why": "带宽已不是瓶颈；时间花在 80 层串行累加的计算同步、片内搬运和片间传递上。",
+  "topic": "ai::li-accelerators-why-fast-bandwidth-arithmetic"
+ },
+ {
+  "source": "li-accelerators-why-fast-layer-pipeline",
+  "title": "晶圆间按层切分：片间传什么",
+  "statement": "70B 模型按层切成 4 段，每片晶圆放约 20 层的全部权重，以及这些层的 KV 缓存（历史 token 的键值向量）。",
+  "question": "一个 token 流过相邻两片晶圆时，片间只需交接什么？",
+  "point": "片间只传激活值",
+  "options": [
+   "上一段算完的隐藏向量（激活值）",
+   "下一段各层的权重，按需送过去",
+   "每层算出的部分结果，逐层相互合并",
+   "上一段各层的 KV 缓存，送到下一片"
+  ],
+  "correct": 0,
+  "why": "每片自带全部权重和 KV，层内计算都在片内；只传 8,192 维 FP16 的向量，约 16 KB。",
+  "topic": "ai::li-accelerators-why-fast-layer-pipeline"
+ },
+ {
+  "source": "li-accelerators-why-fast-pipeline-concurrency-kv",
+  "title": "晶圆流水线：权重与 KV 缓存争 SRAM",
+  "statement": "多片晶圆按层流水推理，每片 44 GB SRAM 放本片各层的权重，加上这些层所有在途请求的 KV 缓存（历史 token 的键值向量）。",
+  "question": "想让同时服务的请求更多、上下文更长，部署时应怎么做？",
+  "point": "少放权重换缓存空间",
+  "options": [
+   "每片有意少放几层权重，用更多晶圆换缓存空间",
+   "每片尽量放满权重，用最少的晶圆数量",
+   "把 KV 缓存挪到外部 DRAM，给权重腾出 SRAM"
+  ],
+  "correct": 0,
+  "why": "KV 缓存和权重同在片上才享有片上带宽；权重放得越满，留给缓存的越少，并发和上下文都受限。",
+  "topic": "ai::li-accelerators-why-fast-pipeline-concurrency-kv"
+ },
+ {
+  "source": "li-accelerators-why-fast-disagg-hetero",
+  "title": "预填充与解码为何分到不同硬件",
+  "statement": "预填充（prefill）一次处理整段输入；解码（decode）之后每步为每个请求生成 1 个 token。后者放在权重常驻 SRAM 的晶圆上。",
+  "question": "长输入的预填充为什么不也放在晶圆上做？",
+  "point": "预填充算力密集",
+  "options": [
+   "它算力密集、不吃带宽，还会长时间占住流水线",
+   "它受内存带宽限制，GPU 的显存带宽更高",
+   "两种硬件数值格式不同，分开才能保证输出一致",
+   "它生成的 KV 缓存无法传给晶圆，格式不兼容"
+  ],
+  "correct": 0,
+  "why": "预填充一次算几千 token，受算力限制；放晶圆会挤占解码。数值一致性正是分离部署的风险。",
+  "topic": "ai::li-accelerators-why-fast-disagg-hetero"
+ },
+ {
+  "source": "li-accelerators-weight-streaming-streaming-mechanism",
+  "title": "权重流式执行：参数放哪、谁来更新",
+  "statement": "训练要存参数、梯度和优化器状态（Adam 为每个参数多存两个统计量），总量是参数的好几倍，一片晶圆 44 GB 片上存储放不下。",
+  "question": "权重流式执行怎样安排这些数据？",
+  "point": "外存放参数，逐层流入",
+  "options": [
+   "参数存外部服务，逐层流入晶圆，梯度流回外部去更新",
+   "参数逐层流入晶圆，由晶圆算完更新再写回外部",
+   "按层切到多片晶圆，各片常驻自己那几层参数",
+   "激活值存在外部，权重常驻晶圆"
+  ],
+  "correct": 0,
+  "why": "晶圆只放当前层的权重和激活值，模型大小取决于外部存储；更新由外部的 MemoryX 按优化器规则做。",
+  "topic": "ai::li-accelerators-weight-streaming-streaming-mechanism"
+ },
+ {
+  "source": "li-accelerators-weight-streaming-swarmx-data-parallel",
+  "title": "多台晶圆机训练：为何只需数据并行",
+  "statement": "多台晶圆级系统训练：SwarmX 把每层权重广播给所有台，再把各台算出的梯度（损失对参数的导数）相加。",
+  "question": "这种架构为什么不需要把模型切到多台机器上？",
+  "point": "一层放得下即可",
+  "options": [
+   "每台一次只需放下一层，整个模型都能在单台上训练",
+   "SwarmX 会自动把每层再拆到多台并行，用户无感",
+   "GPU 一块卡也放得下整个模型及优化器状态，同理"
+  ],
+  "correct": 0,
+  "why": "晶圆一次只放一层的权重和激活值，加机器只是分摊数据；GPU 放不下整模型，才要组合多种并行。",
+  "topic": "ai::li-accelerators-weight-streaming-swarmx-data-parallel"
+ },
+ {
+  "source": "li-accelerators-weight-streaming-streaming-vs-resident",
+  "title": "训练能流式载入权重，推理为何不行",
+  "statement": "70B 模型 FP16 共 140 GB，晶圆对外链路约 150 GB/s；生成阶段每步每个请求只产出 1 个 token。",
+  "question": "若每生成一个 token 都把全部权重从外部送入一遍，单用户速度约是？",
+  "point": "推理要权重常驻片上",
+  "options": [
+   "约每秒 1 个 token",
+   "约每秒 10 个 token",
+   "约每秒 100 个 token",
+   "约每秒 0.1 个 token"
+  ],
+  "correct": 0,
+  "why": "140 ÷ 150 ≈ 0.93 秒一个 token；推理每步没有计算可摊薄送权重的时间，所以权重要常驻片上。",
+  "topic": "ai::li-accelerators-weight-streaming-streaming-vs-resident"
+ },
+ {
+  "source": "li-accelerators-weight-streaming-streaming-test-risks",
+  "title": "多机训练梯度归约：怎么测",
+  "statement": "N 台晶圆机各处理 1/N 的数据，梯度（损失对每个参数的导数）相加后更新参数；归约可能漏加、重复加或精度不足。",
+  "question": "怎样专门测出归约错误？",
+  "point": "对比单台全量梯度",
+  "options": [
+   "N 台总梯度与单台处理全部数据的梯度比，容差内一致",
+   "检查 N 台各自算出的梯度彼此是否完全相等，不等就报错",
+   "看 N 台训练时损失曲线是否持续平稳地下降",
+   "把训练出的权重导出，交给推理系统加载并对比数值"
+  ],
+  "correct": 0,
+  "why": "各台数据不同，梯度本就不同；总梯度应与单台全量一致，这才直接检验归约。",
+  "topic": "ai::li-accelerators-weight-streaming-streaming-test-risks"
+ },
+ {
+  "source": "li-accelerators-host-device-host-device-path",
+  "title": "主机到加速卡的通路：PCIe 的限制",
+  "statement": "显卡显存（HBM）带宽 3.35 TB/s，主机内存经 PCIe 5.0 到卡约 64 GB/s，差约 50 倍。DMA 是不占 CPU 的硬件搬运。",
+  "question": "这个差距对推理系统放置模型参数意味着什么？",
+  "point": "参数先放进显存",
+  "options": [
+   "参数要提前放进显存，不能每一步从主机搬",
+   "每步从主机搬参数，用异步 DMA 拷贝就能追平",
+   "每步只搬当前层的参数，与计算重叠即可"
+  ],
+  "correct": 0,
+  "why": "DMA 只让搬运不占 CPU、能与计算重叠，带宽差 50 倍仍在；所以参数必须提前放进显存。",
+  "topic": "ai::li-accelerators-host-device-host-device-path"
+ },
+ {
+  "source": "li-accelerators-host-device-rdma-networks",
+  "title": "RoCE：以太网上跑 RDMA 的注意点",
+  "statement": "多机加速卡通信用 RoCE v2：在以太网交换机上跑 RDMA（网卡直接读写对端内存，绕过内核和 CPU）。",
+  "question": "与 InfiniBand 相比，部署 RoCE 要特别保证什么？",
+  "point": "RoCE 要无损网络",
+  "options": [
+   "网络无损或有拥塞控制，否则丢包严重拖慢性能",
+   "必须换成专用交换机和专用网卡，普通以太网不行",
+   "只能在同一个二层网络内通信，不能跨路由"
+  ],
+  "correct": 0,
+  "why": "RoCE 可用以太网交换机，也能跨三层路由；代价是配置要求高，丢包会严重影响性能。",
+  "topic": "ai::li-accelerators-host-device-rdma-networks"
+ },
+ {
+  "source": "li-accelerators-host-device-collectives",
+  "title": "环形 all-reduce：每张卡发多少",
+  "statement": "all-reduce 是各卡数据逐元素相加、每张卡都拿到总和。环形实现先做 N−1 步归约分散，再做 N−1 步全体收集，每步发 1/N 数据。",
+  "question": "8 张卡、每张 1 GB，环形 all-reduce 中每张卡共发送约多少？",
+  "point": "2(N−1)/N 倍数据量",
+  "options": [
+   "约 1.75 GB",
+   "约 0.875 GB",
+   "约 7 GB",
+   "约 8 GB"
+  ],
+  "correct": 0,
+  "why": "2 × 7/8 × 1 GB = 1.75 GB；0.875 GB 只算了一轮，7 或 8 GB 把每步当成整份数据。",
+  "topic": "ai::li-accelerators-host-device-collectives"
+ },
+ {
+  "source": "li-accelerators-host-device-interconnect-failures",
+  "title": "多机推理通信变慢：怎么确认走了哪条路",
+  "statement": "多机推理用 NCCL（NVIDIA 的多卡通信库）通信，本应走 InfiniBand；现在多机通信慢了约十倍，单机内计算正常。",
+  "question": "怎样最直接地确认通信退化成了普通网络？",
+  "point": "NCCL_DEBUG 看网络类型",
+  "options": [
+   "开 NCCL_DEBUG=INFO，看日志里的网络类型",
+   "用 py-spy dump 看每个进程停在哪一行代码",
+   "查 lspci 的 LnkSta，看 PCIe 是否降到 x8 宽度",
+   "看 GPU 利用率是否满载但没有任何输出结果"
+  ],
+  "correct": 0,
+  "why": "退化为 TCP 套接字表现为多机通信慢一个数量级，日志里的网络类型一眼可见；其他三项对应挂死、PCIe 降级。",
+  "topic": "ai::li-accelerators-host-device-interconnect-failures"
+ },
+ {
+  "source": "li-compiler-pipeline-pipeline-stages",
+  "title": "ML 编译流水线：融合发生在哪一步",
+  "statement": "ML 编译器依次做：图捕获（记录算子成计算图）、高层 IR（中间表示）、图优化、下降（翻译成循环和分块）、放置与调度、代码生成。",
+  "question": "“连续算子合成一个内核（GPU 上运行的函数），中间结果不写回显存”属于哪一步？",
+  "point": "融合属于图优化",
+  "options": [
+   "图优化",
+   "图捕获",
+   "下降",
+   "放置与调度"
+  ],
+  "correct": 0,
+  "why": "融合在图优化阶段，对算子级的图做；下降之后已是循环和分块，图捕获只负责记录算子和依赖。",
+  "topic": "ai::li-compiler-pipeline-pipeline-stages"
+ },
+ {
+  "source": "li-compiler-pipeline-graph-capture-breaks",
+  "title": "torch.compile：新形状的代价",
+  "statement": "torch.compile 编译出的代码带守卫：每次调用前检查“输入形状是 [8, 4096]”等假设。线上批大小和序列长度一直在变。",
+  "question": "一个没见过的新形状进来会怎样？该怎么应对？",
+  "point": "守卫失败即重编译",
+  "options": [
+   "守卫失败触发重编译，停顿几秒；标记动态维度或预编译",
+   "守卫失败直接报错，请求被拒绝",
+   "自动回退到未编译版本，且没有任何额外开销",
+   "守卫失败造成图中断，后半段回到 Python 执行"
+  ],
+  "correct": 0,
+  "why": "守卫失败就重编译，每种新形状都编会频繁停顿几秒到几十秒；图中断是另一回事，由无法记录的代码引起。",
+  "topic": "ai::li-compiler-pipeline-graph-capture-breaks"
+ },
+ {
+  "source": "li-compiler-pipeline-fusion-lowering",
+  "title": "算子融合：算一算显存读写量",
+  "statement": "silu(a) * b 中 a、b 各约 90 MB。不融合时是两个内核（GPU 上运行的函数）：每个都从显存读输入、把结果写回显存，共约 450 MB。",
+  "question": "融合成一个内核后，显存读写量约是多少？",
+  "point": "省中间结果读写",
+  "options": [
+   "约 270 MB",
+   "约 450 MB，只省了一次内核启动",
+   "约 360 MB，只省了写中间结果",
+   "约 180 MB，只剩读 a 和读 b"
+  ],
+  "correct": 0,
+  "why": "融合后读 a、读 b、写 out 共 3 × 90 = 270 MB，少了写再读中间结果的两次，减少 40%。",
+  "topic": "ai::li-compiler-pipeline-fusion-lowering"
+ },
+ {
+  "source": "li-compiler-pipeline-placement-routing",
+  "title": "空间数据流芯片：每层占多大区域",
+  "statement": "几十万个小核心排成二维网格，每个核心只有几十 KB 本地存储，模型各层同时驻留在网格的不同区域。",
+  "question": "编译器决定一层占多大一块区域，主要看什么？",
+  "point": "按参数量与计算量定区域",
+  "options": [
+   "这层的参数量（权重要放得下）和计算量",
+   "只看计算量，权重统一放进共享显存",
+   "只看参数量，权重放得下就够了",
+   "每层分到同样大小的区域"
+  ],
+  "correct": 0,
+  "why": "这类芯片没有共享显存，权重必须放进区域核心的本地存储；计算多的层要更多核心。",
+  "topic": "ai::li-compiler-pipeline-placement-routing"
+ },
+ {
+  "source": "li-compiler-pipeline-spoken-compiler-pipeline",
+  "title": "测 ML 编译器：怎样确认某个优化发生了",
+  "statement": "面试问怎么测 ML 编译器（把 PyTorch 模型变成加速器程序）。现在要确认某个优化确实发生，比如两个算子被融合。",
+  "question": "应该用哪种测试？",
+  "point": "中间表示做黄金测试",
+  "options": [
+   "对中间表示做黄金测试，FileCheck 查结构",
+   "端到端比较编译结果与逐算子执行的数值是否一致",
+   "随机生成许多小计算图做模糊测试，看会不会崩溃",
+   "按各种形状和数据类型扫描，覆盖长度 1 等边界值"
+  ],
+  "correct": 0,
+  "why": "融合只改速度和精度细节，端到端数值对比看不出它发生与否；要检查中间表示的结构。",
+  "topic": "ai::li-compiler-pipeline-spoken-compiler-pipeline"
+ },
+ {
+  "source": "li-compiler-kernels-what-is-kernel",
+  "title": "GPU 内核：成千上万线程怎么分工",
+  "statement": "GPU 内核是一个函数，主机发命令后成千上万个线程同时执行同一段代码。Triton 是用 Python 写内核的语言，以块为单位编程。",
+  "question": "同一段代码，每个实例怎么知道自己该处理哪部分数据？",
+  "point": "用自己的编号算下标",
+  "options": [
+   "用自己的块编号（和块内编号）算出负责的下标",
+   "主机给每个线程单独传一段数据指针",
+   "线程运行时从全局队列里领取下一份数据",
+   "每个线程处理整个数组，最后再汇总结果"
+  ],
+  "correct": 0,
+  "why": "各实例通过 program_id 等编号算出自己的下标范围；最后一块还要用 mask 屏蔽越界下标。",
+  "topic": "ai::li-compiler-kernels-what-is-kernel"
+ },
+ {
+  "source": "li-compiler-kernels-flashattention",
+  "title": "FlashAttention：避开巨大的中间矩阵",
+  "statement": "标准注意力对长度 N 的序列先算 N×N 的分数矩阵写回显存，再读出做 softmax（归一化）。N = 32,768 时一个头的矩阵约 2 GB。",
+  "question": "FlashAttention 靠什么避免这个巨大的中间矩阵？",
+  "point": "分块加在线 softmax",
+  "options": [
+   "分块进片上 SRAM，边看边修正 softmax，不落完整矩阵",
+   "把分数矩阵压成更低精度，但仍然完整写回显存",
+   "只保留分数较高的 token，丢掉其余位置的注意力",
+   "把完整分数矩阵放到主机内存里，需要时再读回"
+  ],
+  "correct": 0,
+  "why": "所有中间结果留在片上，显存只读 Q、K、V、写输出；结果与标准注意力一致，不是近似。",
+  "topic": "ai::li-compiler-kernels-flashattention"
+ },
+ {
+  "source": "li-compiler-kernels-kernel-bugs",
+  "title": "自定义内核：长归约维度才出错",
+  "statement": "自定义 GPU 内核（GPU 上并行运行的函数）对短向量测试全对，归约维度（求和长度）几万时误差很大，且每次运行结果一致。",
+  "question": "最可能的原因是什么？",
+  "point": "累加器精度太低",
+  "options": [
+   "累加器用了 BF16 低精度，而不是 FP32",
+   "最后一块没屏蔽越界下标，读到了垃圾数据",
+   "共享内存缺少同步屏障，线程间发生竞争",
+   "内核假设地址对齐，输入是转置后的张量"
+  ],
+  "correct": 0,
+  "why": "低精度累加的误差随长度累积，短向量看不出；越界和竞争的结果随机，对齐问题与输入布局相关。",
+  "topic": "ai::li-compiler-kernels-kernel-bugs"
+ },
+ {
+  "source": "li-compiler-kernels-kernel-perf-measure",
+  "title": "测 GPU 内核耗时：怎样才可信",
+  "statement": "GPU 内核（设备上运行的函数）的启动是异步的：CPU 发出命令就返回。用 time.time() 包住调用，只测到十几微秒。",
+  "question": "怎样才能得到可信的耗时？",
+  "point": "同步、预热、多次取中位数",
+  "options": [
+   "前后同步，预热后重复多次取中位数",
+   "改用 time.perf_counter()，分辨率更高",
+   "调用后同步，只测一次，省掉预热和重复",
+   "把输入放到 CPU 上，用 CPU 版内核代测"
+  ],
+  "correct": 0,
+  "why": "必须等 GPU 做完；首次调用有编译和分配，单次又有抖动，所以预热并重复取中位数。",
+  "topic": "ai::li-compiler-kernels-kernel-perf-measure"
+ },
+ {
+  "source": "li-compiler-runtime-runtime-responsibilities",
+  "title": "推理栈各层分工",
+  "statement": "推理栈分四层：推理引擎、运行时、编译器、驱动和固件。",
+  "question": "“加载编译好的程序到设备、分配设备内存、按序启动计算、报告设备错误”由哪一层负责？",
+  "point": "执行归运行时",
+  "options": [
+   "运行时，管加载、内存和按序启动",
+   "推理引擎，管请求、凑批和采样",
+   "编译器，运行前把模型变成设备程序",
+   "驱动和固件，管硬件和中断处理"
+  ],
+  "correct": 0,
+  "why": "运行时管执行；引擎管请求，编译器在运行之前工作，驱动与固件只管硬件。",
+  "topic": "ai::li-compiler-runtime-runtime-responsibilities"
+ },
+ {
+  "source": "li-compiler-runtime-device-memory-allocator",
+  "title": "缓存里有空闲显存却报内存不足",
+  "statement": "PyTorch 要分配一个 2 GB 的张量（多维数组），报显存不足；分配器的缓存里零散的空闲块加起来有 10 GB。",
+  "question": "最可能是怎么回事？",
+  "point": "碎片：没有连续空间",
+  "options": [
+   "空闲块太零散，没有一块连续空间放得下 2 GB",
+   "分配器没把空闲块还给驱动，需要手动 cudaFree",
+   "有张量泄漏，memory_allocated 一直在涨"
+  ],
+  "correct": 0,
+  "why": "缓存分配器本就不还给驱动；输入长度多变导致碎片，可用 expandable_segments 缓解。",
+  "topic": "ai::li-compiler-runtime-device-memory-allocator"
+ },
+ {
+  "source": "li-compiler-runtime-async-streams-errors",
+  "title": "异步执行：报错位置不对",
+  "statement": "CPU 发出命令后立即返回，设备（GPU）稍后才执行。现在“非法内存访问”错误报在一次毫不相干的拷贝上。",
+  "question": "怎样定位真正出错的内核？",
+  "point": "同步执行定位错误",
+  "options": [
+   "CUDA_LAUNCH_BLOCKING=1，命令逐个同步执行",
+   "在报错的那次拷贝附近加断点，逐行单步查看每个变量的值",
+   "把命令分到多条流里并行执行，这样每个错误就会各自分开报告",
+   "捕获这个异常后继续接收新请求，因为设备上下文仍然可以使用"
+  ],
+  "correct": 0,
+  "why": "命令同步后，错误在真正出错的调用处抛出（只用于调试，会变慢）；非法访问通常让上下文损坏，进程要重启。",
+  "topic": "ai::li-compiler-runtime-async-streams-errors"
+ },
+ {
+  "source": "li-compiler-runtime-host-overhead-overlap",
+  "title": "每步推理：省掉内核启动开销",
+  "statement": "设备每步计算只要几毫秒，主机准备输入、逐个启动几百个内核（设备上运行的函数）也要毫秒级，设备在空等。",
+  "question": "哪种做法能省掉每个内核的启动开销？",
+  "point": "CUDA Graph 预录制",
+  "options": [
+   "把一整步的启动录成一张图，一次提交，批大小固定",
+   "双缓冲：算第 N 步时异步拷好第 N+1 步的输入",
+   "每步按实际批大小重新录制，让一张图通用",
+   "一次把后面所有步的输入拷到设备上"
+  ],
+  "correct": 0,
+  "why": "预录制图省掉逐个启动，但形状必须固定；双缓冲只重叠拷贝；下一步输入依赖这一步生成的 token。",
+  "topic": "ai::li-compiler-runtime-host-overhead-overlap"
+ },
+ {
+  "source": "li-compiler-runtime-runtime-failure-points",
+  "title": "进程活着却不出结果：怎么检测",
+  "statement": "某个工作进程看起来还活着，但设备上有个内核（设备上运行的函数）一直不返回，服务不再产出任何结果。",
+  "question": "怎样的健康检查才能发现它？",
+  "point": "探活要发真实请求",
+  "options": [
+   "定期发极小推理请求，限时返回正确结果",
+   "检查进程是否仍然存在，不存在就重启",
+   "检查显存占用有没有变化，不变就判定挂起",
+   "看 GPU 利用率是否非零，非零就认为正常"
+  ],
+  "correct": 0,
+  "why": "挂起的进程仍存在、显存不变、利用率也可能显示忙碌；只有真实请求能证明还能产出。",
+  "topic": "ai::li-compiler-runtime-runtime-failure-points"
+ },
+ {
+  "source": "li-compiler-runtime-spoken-runtime",
+  "title": "测运行时：怎样发现内存泄漏",
+  "statement": "运行时负责分配和释放设备内存。PyTorch 的分配器会把释放的显存留在缓存里，不还给驱动。",
+  "question": "要测长时间运行不泄漏，该看什么？",
+  "point": "看已分配量的曲线",
+  "options": [
+   "长时间运行下 memory_allocated 的曲线和内存快照",
+   "nvidia-smi 的显存占用是否回落",
+   "对比开关 CUDA Graph 的耗时差异",
+   "每个请求结束后 memory_reserved 是否归零"
+  ],
+  "correct": 0,
+  "why": "nvidia-smi 和 reserved 含缓存，本来就不回落；张量实际占用 memory_allocated 才反映泄漏。",
+  "topic": "ai::li-compiler-runtime-spoken-runtime"
+ },
+ {
+  "source": "li-compiler-hw-sw-integration-sim-emu-silicon",
+  "title": "新芯片软件测试：哪种平台测性能",
+  "statement": "新芯片的软件测试有三种平台：普通服务器上的软件模拟器、把设计加载到可编程硬件上的 FPGA 仿真、真实硅片。",
+  "question": "要测完整模型的真实性能、功耗和散热，应该用哪一种？",
+  "point": "性能功耗要真硅片",
+  "options": [
+   "真实硅片：在芯片实物上直接测量",
+   "FPGA 仿真，能在真实频率下跑完整模型",
+   "周期级软件模拟器，每个周期都精确"
+  ],
+  "correct": 0,
+  "why": "FPGA 仿真看不到真实频率下的时序，RTL 模拟器只能跑很小的程序；只有硅片测得出性能、功耗和散热。",
+  "topic": "ai::li-compiler-hw-sw-integration-sim-emu-silicon"
+ },
+ {
+  "source": "li-compiler-hw-sw-integration-bring-up-sequence",
+  "title": "新硬件上板：推进顺序",
+  "statement": "新硬件样品第一次到手，要从“能通电”一步步推进到“能稳定运行完整工作负载”（上板，bring-up）。",
+  "question": "怎样的推进顺序，出错时最容易定位？",
+  "point": "自下而上，一次一变量",
+  "options": [
+   "自下而上，每步只加一个新变量，逐级过关",
+   "直接跑完整模型，出错再往下逐层排查",
+   "先验证多设备互连，再回头测单设备",
+   "先调好性能，再检查链路和驱动是否稳定"
+  ],
+  "correct": 0,
+  "why": "上电、固件、识别、链路、驱动、单内核、小模型、完整模型逐级推进，每步只引入一个变量。",
+  "topic": "ai::li-compiler-hw-sw-integration-bring-up-sequence"
+ },
+ {
+  "source": "li-compiler-hw-sw-integration-version-skew-matrix",
+  "title": "nvidia-smi 的 CUDA Version 是什么",
+  "statement": "程序报“CUDA driver version is insufficient for CUDA runtime version”，有人看 nvidia-smi 右上角的 CUDA Version。",
+  "question": "这个 CUDA Version 表示什么？（驱动指主机上与显卡通信的内核模块）",
+  "point": "驱动支持的最高版本",
+  "options": [
+   "驱动最高支持的 CUDA 版本，非已装工具包版本",
+   "机器上已经安装的 CUDA 工具包（编译器和运行时）的版本",
+   "运行这个程序至少需要的 CUDA 工具包版本号下限"
+  ],
+  "correct": 0,
+  "why": "新工具包编译的程序一般不能在旧驱动上运行，所以要比较的是工具包版本与驱动支持的上限。",
+  "topic": "ai::li-compiler-hw-sw-integration-version-skew-matrix"
+ },
+ {
+  "source": "li-compiler-hw-sw-integration-silent-data-corruption",
+  "title": "会悄悄算错的加速器：怎么发现",
+  "statement": "大规模推理集群里，个别加速器会算错却不报任何错误，程序照常结束，只是某台机器的回答偶尔乱码。",
+  "question": "怎样发现这类设备？",
+  "point": "已知答案测试",
+  "options": [
+   "定期在每台设备上跑固定输入，与存好的黄金结果比对",
+   "监控驱动的错误码，出现错误就把机器摘除",
+   "只在每次部署时跑一遍小模型，通过就长期放行",
+   "检查进程是否存活以及心跳是否按时到达"
+  ],
+  "correct": 0,
+  "why": "它不报错，错误码、存活检查都看不到；要靠固定输入的已知答案测试，加跨机器一致性检查。",
+  "topic": "ai::li-compiler-hw-sw-integration-silent-data-corruption"
+ },
+ {
+  "source": "li-compiler-hw-sw-integration-spoken-hw-sw",
+  "title": "新驱动发布：版本矩阵测哪些组合",
+  "statement": "推理系统由固件、驱动、运行时、编译器等层组成，各层独立发布；现在驱动出了新版本，要设计兼容性测试。",
+  "question": "版本矩阵至少应覆盖哪些组合？",
+  "point": "含线上现存与滚动升级态",
+  "options": [
+   "新旧各层搭配、线上现存组合、滚动升级中间态",
+   "只测新驱动与其他各层最新版本的组合",
+   "只测线上当前正在运行的版本组合",
+   "只在模拟器上跑功能用例，通过就放行"
+  ],
+  "correct": 0,
+  "why": "线上同时存在多个版本，滚动升级期间两种版本并存；只测最新或只测现状都会漏掉交界处的问题。",
+  "topic": "ai::li-compiler-hw-sw-integration-spoken-hw-sw"
+ },
+ {
+  "source": "li-compiler-testing-reference-shape-sweep",
+  "title": "内核数值测试：容差怎么设",
+  "statement": "参考实现用 PyTorch 逐步计算，在 FP64（64 位高精度浮点）下运行。被测内核分别用 FP32、BF16（16 位，精度低得多）、FP16 运行。",
+  "question": "输出与参考实现比较时，容差应该怎么设？",
+  "point": "容差按数据类型设",
+  "options": [
+   "按数据类型分别设，BF16 的容差远大于 FP32",
+   "所有数据类型用同一个很小的容差，要求最严格",
+   "让参考实现也用 BF16 计算，这样可以逐位相等",
+   "只比较输出的形状，不比较数值是否接近"
+  ],
+  "correct": 0,
+  "why": "低精度类型本身误差大，统一的严格容差会误报；参考实现要用更高精度，才能衡量被测内核的误差。",
+  "topic": "ai::li-compiler-testing-reference-shape-sweep"
+ },
+ {
+  "source": "li-compiler-testing-differential-golden-fuzz",
+  "title": "差分测试：两种实现怎样比较",
+  "statement": "差分测试把同一个程序用两种实现运行并比较结果，例如 torch.compile 编译前后（eager 是逐个算子立即执行）。",
+  "question": "比较编译前后的输出时，应该怎么判？",
+  "point": "容差内比较",
+  "options": [
+   "在容差内比较，因为编译会改变计算顺序和中间精度",
+   "要求逐位完全相同，否则一律判为缺陷",
+   "先拿到人工确认的正确答案，再与两者分别比较",
+   "只比较输出的形状和数据类型是否一致"
+  ],
+  "correct": 0,
+  "why": "融合会改变计算顺序和中间精度，数值有微小差异是正常的；差分测试的好处就是不必知道正确答案。",
+  "topic": "ai::li-compiler-testing-differential-golden-fuzz"
+ },
+ {
+  "source": "li-compiler-testing-property-based-shapes",
+  "title": "基于性质的测试比手写形状列表强在哪",
+  "statement": "基于性质的测试（Hypothesis）：不写具体用例，只描述输入范围和输出必须满足的性质，如 softmax（归一化）后每行和为 1。",
+  "question": "它比手写一份形状列表强在哪？",
+  "point": "随机生成加自动缩减",
+  "options": [
+   "框架随机生成大量形状，失败时自动缩成最简反例",
+   "能保证覆盖所有可能的形状，所以不会漏掉缺陷",
+   "不需要写任何性质，只要给出输入范围就能判对错",
+   "每次生成完全相同的输入，因此结果更容易复现"
+  ],
+  "correct": 0,
+  "why": "它随机探索你想不到的形状，并把失败输入缩到最小；但随机生成不等于穷举，性质仍要自己写。",
+  "topic": "ai::li-compiler-testing-property-based-shapes"
+ },
+ {
+  "source": "li-compiler-testing-kernel-perf-regression",
+  "title": "性能回归测试：阈值怎么定",
+  "statement": "编译器升级后，某些形状的内核变慢，数值仍然正确。每个形状有一条基线耗时，重复运行测得噪声约 ±2%。",
+  "question": "报警阈值应该怎么设？",
+  "point": "阈值取噪声的若干倍",
+  "options": [
+   "取噪声的若干倍，比如 5%",
+   "设为 0，只要比基线慢就报警",
+   "设成 50%，保证几乎不会误报",
+   "不设基线，只拿各形状耗时互相比较"
+  ],
+  "correct": 0,
+  "why": "阈值低于噪声会天天误报，过大又放过真回归；先测噪声再取若干倍。数值对比发现不了变慢。",
+  "topic": "ai::li-compiler-testing-kernel-perf-regression"
+ },
+ {
+  "source": "li-compiler-testing-spoken-kernel-testing",
+  "title": "测新 attention 内核：哪种输入出 NaN",
+  "statement": "新写的 attention 内核（每个位置对前文打分，softmax 归一化后加权混合）：被掩码屏蔽的位置，分数是负无穷。",
+  "question": "哪种输入最容易让输出出现 NaN？",
+  "point": "整行被屏蔽",
+  "options": [
+   "一整行都被掩码屏蔽，分数全是负无穷",
+   "序列长度为 1，只有一个位置参与计算",
+   "批大小为 1，而不是较大的批",
+   "头维度取 64，而不是 128 或 256"
+  ],
+  "correct": 0,
+  "why": "整行都是负无穷时，softmax 要算 0/0 得到 NaN；其余三项只是常规参数取值。",
+  "topic": "ai::li-compiler-testing-spoken-kernel-testing"
+ },
+ {
+  "source": "aie-ntp-everything-is-completion",
+  "title": "让只会补全的模型做垃圾邮件分类",
+  "statement": "LLM（大语言模型）每次只“预测下一个 token（一小段文字）”，即补全文字；刚训练完的模型不是对话助手。",
+  "question": "要用它判断邮件是不是垃圾邮件，prompt 应怎么写？",
+  "point": "写成以答案位结尾的补全",
+  "options": [
+   "写成以 Answer: 结尾的问答格式，最自然的下文就是答案",
+   "只发一句“请对这封邮件分类”，模型一定会照指令作答",
+   "只给邮件正文，模型会自己接着输出分类标签和理由",
+   "写成填空题，让模型同时参考前后文来填"
+  ],
+  "correct": 0,
+  "why": "任务被改写成“给开头、补结尾”；补全不等于对话，没有答案位的 prompt 可能只是被接着往下写。",
+  "topic": "ai::aie-ntp-everything-is-completion"
+ },
+ {
+  "source": "aie-token-what-is-a-token",
+  "title": "token 为什么不是字符也不是整词",
+  "statement": "token 是模型读写文字的最小单位，可以是字符、词或词的一部分；词表是模型认识的全部 token。",
+  "question": "为什么 token 取在字符和整词之间？",
+  "point": "折中：常见词整个、生词拆片段",
+  "options": [
+   "常见词整个保留，生词拆成熟悉的片段，词表不大",
+   "整词的词表更小，生词也能照常处理",
+   "字符序列最短，而且每个字符都有独立含义",
+   "这样 token 数恰好等于词数，计费更方便"
+  ],
+  "correct": 0,
+  "why": "整词词表巨大且遇到新词没办法；字符序列太长、单个字符没意义。折中后两头的问题都缓解。",
+  "topic": "ai::aie-token-what-is-a-token"
+ },
+ {
+  "source": "aie-token-count-estimate",
+  "title": "token 数量估算",
+  "statement": "英文里平均 1 个 token 约 3/4 个单词，也就是 100 token 约 75 词。一篇英文文章约 3,000 个单词。",
+  "question": "粗估要多少 token？",
+  "point": "token ≈ 词数 ÷ 0.75",
+  "options": [
+   "约 4,000 个",
+   "约 2,250 个（把词数乘了 0.75）",
+   "约 3,000 个（当成一词一 token）",
+   "约 6,000 个（当成词数的两倍）"
+  ],
+  "correct": 0,
+  "why": "3,000 ÷ 0.75 = 4,000；乘以 0.75 得 2,250 是把比例用反了。非英语同样意思会更多 token。",
+  "topic": "ai::aie-token-count-estimate"
+ },
+ {
+  "source": "aie-context-what-fills-window",
+  "title": "context window 里还剩多少给回答",
+  "statement": "context window（一次调用里模型能看到的 token 总量上限）是 8,000。指令 500、对话历史 5,000、检索资料 2,000 token。",
+  "question": "回答最多还能写多少 token？",
+  "point": "输入输出共用额度",
+  "options": [
+   "500",
+   "1,000",
+   "2,500",
+   "8,000"
+  ],
+  "correct": 0,
+  "why": "输入和输出共用一个额度：8,000 − 500 − 5,000 − 2,000 = 500；漏减指令得 1,000，漏减资料得 2,500。",
+  "topic": "ai::aie-context-what-fills-window"
+ },
+ {
+  "source": "aie-context-position-matters",
+  "title": "长文档里关键信息放哪",
+  "statement": "context window（一次调用里模型能看到的 token 总量上限）够长，可以把 200 页文档整份放进 prompt，让模型找答案。",
+  "question": "关键信息放在哪个位置，模型最容易找到？",
+  "point": "开头和结尾更可靠",
+  "options": [
+   "prompt 的开头或结尾",
+   "正中间，两侧都有上下文可参考",
+   "放在哪都一样，只要没超过上限"
+  ],
+  "correct": 0,
+  "why": "研究发现模型对开头和结尾理解得比中间好得多；装得下不等于用得好。",
+  "topic": "ai::aie-context-position-matters"
+ },
+ {
+  "source": "aie-attention-intuition",
+  "title": "attention：点积分数用来做什么",
+  "statement": "attention：生成每个新 token 时，当前位置的 Query 与前文每个 token 的 Key 做点积，得到相关度分数；前文每个 token 还带一个 Value（它的内容）。",
+  "question": "这个分数用来做什么？",
+  "point": "按分数加权混合 Value",
+  "options": [
+   "分数越高，越多地混入该 token 的 Value",
+   "分数最高的那个 token 直接作为下一个输出",
+   "分数太低的前文 token 被永久移出窗口",
+   "分数用来更新模型自身的参数"
+  ],
+  "correct": 0,
+  "why": "attention 把前文信息按相关度加权混合，再据此预测；它不是选一个 token，也不会改参数。",
+  "topic": "ai::aie-attention-intuition"
+ },
+ {
+  "source": "aie-attention-why-long-is-costly",
+  "title": "上下文越长为什么越慢越占显存",
+  "statement": "同一个模型，prompt 从 500 token 增到 100,000 token，回答更慢、更占显存。attention 里每个前文 token 都有自己的 K 和 V。",
+  "question": "从 attention 的做法推，原因在哪？",
+  "point": "比较次数与 K、V 都随长度增长",
+  "options": [
+   "每步要和更多前文的 K 比较，还要存更多 K、V",
+   "每个前文 token 的 K 只算一次，所以每步比较次数不变",
+   "模型的参数总数会随 context 变长而增加"
+  ],
+  "correct": 0,
+  "why": "K 虽只算一次，但每步仍要与前面 n 个 K 各比较一次，且 K、V 都要存着；参数总数不受长度影响。",
+  "topic": "ai::aie-attention-why-long-is-costly"
+ },
+ {
+  "source": "aie-pretrain-post-train-pipeline",
+  "title": "只预训练的模型怎样学会回答",
+  "statement": "预训练（pre-training）靠预测下一个 token（文字片段）训练，目标是补全。被问 “How to make pizza” 时，它接了 “for a family of six?”。",
+  "question": "接下来用什么让它学会给出回答？",
+  "point": "SFT：（问题, 理想回答）对",
+  "options": [
+   "人写的（prompt, 理想回答）对，做监督微调 SFT",
+   "再喂更多网页文字，继续做预训练直到会回答，不用示范",
+   "跳过示范，直接用人对两个回答的偏好去训练它"
+  ],
+  "correct": 0,
+  "why": "预训练只学会补全；SFT 用示范让它看到问题就回答，之后的偏好微调才是在能回答的回答里挑更受欢迎的。",
+  "topic": "ai::aie-pretrain-post-train-pipeline"
+ },
+ {
+  "source": "aie-preference-finetuning-compare",
+  "title": "为什么让人比较回答而不是打分",
+  "statement": "要教模型哪种回答更好（RLHF：用人类反馈训练）。标注员可以给每个回答打 1–10 分，也可以在两个回答里选更好的。",
+  "question": "为什么实践中让人做比较？",
+  "point": "比较比打分一致",
+  "options": [
+   "打分的一致性很差，比较更容易也更一致",
+   "比较能让所有标注员的排序完全一致",
+   "打分要标注员亲手写出理想回答，成本更高"
+  ],
+  "correct": 0,
+  "why": "同一回答有人给 5 分有人给 7 分；比较更一致，但 InstructGPT 标注员排序一致率也只约 73%。",
+  "topic": "ai::aie-preference-finetuning-compare"
+ },
+ {
+  "source": "aie-training-terms-probe",
+  "title": "哪件事真的改变了模型的 weights",
+  "statement": "weights 是模型里训练出来的参数数值。quantization 是把权重从 16 位精度压成更低精度来省显存。",
+  "question": "哪件事会改变 weights，并且算继续训练（finetuning）？",
+  "point": "只有继续训练改权重",
+  "options": [
+   "拿现成模型，用 5,000 条（问题，理想回答）继续训练",
+   "在 prompt 里贴 5 个示范，要求模型照着写",
+   "把日记发给聊天机器人，让它扮演年轻时的我",
+   "把权重压成更低精度来省显存"
+  ],
+  "correct": 0,
+  "why": "贴示范和喂日记都只改 prompt，weights 不变；quantization 改了数值但不算训练。",
+  "topic": "ai::aie-training-terms-probe"
+ },
+ {
+  "source": "aie-sampling-temperature",
+  "title": "temperature 调低，选到高分 token 的概率",
+  "statement": "logits 是模型给每个候选 token 的原始分数。temperature 先把 logits 除以 T，再用 softmax 变成概率。A、B 的 logits 为 [1, 2]。",
+  "question": "temperature 从 1 调到 0.5，选到 B 的概率怎么变？",
+  "point": "T 小则更倾向最高分",
+  "options": [
+   "上升，约从 0.73 变成 0.88",
+   "下降，约从 0.73 变成 0.5，更多机会给 A",
+   "不变，因为 A、B 的排序并没有改变"
+  ],
+  "correct": 0,
+  "why": "T=0.5 时 logits 变成 [2, 4]，B 的概率约 0.88；T 越小越倾向最高分，输出越一致。",
+  "topic": "ai::aie-sampling-temperature"
+ },
+ {
+  "source": "aie-sampling-top-k-top-p",
+  "title": "top-p 采样：候选集有哪些",
+  "statement": "top-p 采样：候选按概率从高到低累加，加到 p 就停，只在这些里抽。下一个 token（文字片段）：yes 70%、maybe 25%、no 4%、其他 1%。",
+  "question": "p = 0.9 时，会在哪些候选里抽？",
+  "point": "累加到 p 为止",
+  "options": [
+   "yes 和 maybe",
+   "只有 yes，因为它概率最高",
+   "yes、maybe 和 no",
+   "全部四个候选"
+  ],
+  "correct": 0,
+  "why": "70% 不到 90%，加上 maybe 得 95% 才达到，所以停在 maybe；top-k 的候选数固定，top-p 随情况变。",
+  "topic": "ai::aie-sampling-top-k-top-p"
+ },
+ {
+  "source": "aie-structured-outputs-four-layers",
+  "title": "保证模型输出符合 JSON 格式",
+  "statement": "下游程序要解析模型的输出，几个百分点的格式错误（少括号、多一句废话）在生产里也不能接受。模型逐个 token（文字片段）生成。",
+  "question": "哪种办法能保证输出符合格式的语法？",
+  "point": "constrained sampling",
+  "options": [
+   "约束采样：每步只抽合法的 token，其余屏蔽",
+   "在指令里写明格式并给出示例，再让另一个模型检查输出",
+   "写脚本修补常见的格式错误，比如补上漏掉的括号和引号",
+   "用大量符合格式的例子继续训练，让模型学会这种格式"
+  ],
+  "correct": 0,
+  "why": "提示、后处理、继续训练都只是降低出错率；只有限制每一步可选 token，才能保证格式合法。",
+  "topic": "ai::aie-structured-outputs-four-layers"
+ },
+ {
+  "source": "aie-structured-outputs-json-mode",
+  "title": "JSON mode 保证了什么",
+  "statement": "API 开了 JSON mode，线上仍偶尔解析失败，或 JSON 合法但字段是错的。生成到最大 token 数就会停。",
+  "question": "JSON mode 保证了什么？",
+  "point": "只保证语法合法",
+  "options": [
+   "输出是合法 JSON，但字段对不对不保证",
+   "输出是合法 JSON，字段与取值也符合你的模式",
+   "输出一定不会被截断，括号总会闭合"
+  ],
+  "correct": 0,
+  "why": "它管不了内容；输出还可能因达到最大 token 数被截断，括号没闭合就无法解析。",
+  "topic": "ai::aie-structured-outputs-json-mode"
+ },
+ {
+  "source": "aie-embedding-what-is",
+  "title": "embedding 那串数字有什么用",
+  "statement": "embedding 模型把文本 “the cat sits on a mat” 变成一个向量（一串几百到几千个数字），看起来和原文毫无关系。",
+  "question": "这串数字有什么用？",
+  "point": "意思相近则向量相近",
+  "options": [
+   "意思相近的文本向量也相近，可据此算相似度做检索",
+   "它是原文的压缩编码，可以解码还原出原文",
+   "每个数字对应原文中的一个词，用来统计词频"
+  ],
+  "correct": 0,
+  "why": "embedding 用数字表达意思，距离近代表语义近，用于分类、推荐、语义检索和 RAG。",
+  "topic": "ai::aie-embedding-what-is"
+ },
+ {
+  "source": "aie-embedding-quality-and-multimodal",
+  "title": "两个 embedding 模型哪个更好",
+  "statement": "embedding 模型把文本变成向量，意思越近向量越近。现在有两个模型要比较，向量里每个数字的含义你看不懂。",
+  "question": "怎样判断哪个更好？",
+  "point": "看距离或看任务效果",
+  "options": [
+   "看已知相似文本对的距离，或在自己的任务上直接比",
+   "选向量维度更大的那个，维度越大信息越多越好",
+   "看不相关文本对的距离，越近越好"
+  ],
+  "correct": 0,
+  "why": "不用看数字含义：相似文本对是否更近，或在分类、检索等任务上的效果，才是判断依据。",
+  "topic": "ai::aie-embedding-quality-and-multimodal"
+ },
+ {
+  "source": "aie-model-size-three-numbers",
+  "title": "MoE 模型的成本看哪个参数量",
+  "statement": "MoE（混合专家）：参数分成若干组 expert，每个 token 只启用其中几组。Mixtral 8x7B 总参数 46.7B，每个 token 启用 12.9B。",
+  "question": "它的运行成本和速度更接近哪种规模的模型？",
+  "point": "看启用参数量",
+  "options": [
+   "约 12.9B 的模型",
+   "约 46.7B 的模型",
+   "约 56B（8×7B）的模型",
+   "约 7B 的模型"
+  ],
+  "correct": 0,
+  "why": "每个 token 只用 12.9B 的参数，所以成本和速度接近 12.9B 的模型；总参数数会骗人。",
+  "topic": "ai::aie-model-size-three-numbers"
+ },
+ {
+  "source": "aie-scaling-law-chinchilla",
+  "title": "固定算力：该喂多少 token",
+  "statement": "Chinchilla 规则：算力固定时，最优训练 token（文字片段）数约为参数量（模型里训练出的数字个数）的 20 倍。",
+  "question": "按这条规则，6B 参数的模型最优约训练多少 token？",
+  "point": "token ≈ 20 × 参数",
+  "options": [
+   "约 1,200 亿",
+   "约 60 亿（与参数量同量级）",
+   "约 12 亿（只有参数量的 20%）",
+   "约 1.2 万亿（参数量的 200 倍）"
+  ],
+  "correct": 0,
+  "why": "6B × 20 = 120B；与参数同量级是少了 20 倍，模型越大数据也要同比翻倍。",
+  "topic": "ai::aie-scaling-law-chinchilla"
+ },
+ {
+  "source": "aie-foundation-model-what-is",
+  "title": "foundation model 与 LLM",
+  "statement": "文档里时而说 LLM（大语言模型），时而说 foundation model。",
+  "question": "两者的区别是什么？",
+  "point": "多种数据 vs 只处理文本",
+  "options": [
+   "foundation 能处理多种数据，LLM 只处理文本",
+   "LLM 能处理多种数据，foundation 只处理文本",
+   "foundation 是为单一任务训练的专用模型",
+   "LLM 要自己训练，foundation 可直接调用"
+  ],
+  "correct": 0,
+  "why": "foundation model 是通用底座，常是 multimodal；LLM 只读写文本。做应用的人用现成的模型。",
+  "topic": "ai::aie-foundation-model-what-is"
+ },
+ {
+  "source": "aie-model-api-what-you-buy",
+  "title": "调用 model API 按什么计费",
+  "statement": "model API：模型放在别人的服务器上，你的程序发请求、拿回答，按用量付费。token 是模型读写的一小段文字。",
+  "question": "账单主要按什么算？",
+  "point": "按 token 数计费",
+  "options": [
+   "输入和输出的 token 数",
+   "请求次数，每次请求收取固定的价格",
+   "回答的字符数，输入的长短不计费"
+  ],
+  "correct": 0,
+  "why": "按 token 收费，输入输出越多越贵，所以很多应用想办法减少 token 数。",
+  "topic": "ai::aie-model-api-what-you-buy"
+ },
+ {
+  "source": "aie-ntp-completion-machine",
+  "title": "一段长回答是怎么生成的",
+  "statement": "模型每次只做一件事：看已有的文字，预测下一个 token（一小段文字）。",
+  "question": "一整段长回答是怎么出来的？",
+  "point": "逐个 token 循环预测",
+  "options": [
+   "每次预测一个 token 接上，再整段喂回去，直到结束",
+   "一次预测出整段回答，然后按句子切开逐句输出",
+   "先预测回答的长度，再并行地填满每个位置的内容",
+   "先检索到一段完整的答案，再逐字把它输出出来"
+  ],
+  "correct": 0,
+  "why": "长回答是许多次“预测下一个 token”首尾相接；结束标记让模型知道什么时候停。",
+  "topic": "ai::aie-ntp-completion-machine"
+ },
+ {
+  "source": "aie-stack-three-layers",
+  "title": "AI engineering 三层：从哪一层开始",
+  "statement": "团队要用别人训练好的模型上线应用。prompt 是写给模型的指令文字，finetuning 是在已训练模型上继续训练，serving 是把模型作为服务运行。",
+  "question": "通常从哪一层开始做？",
+  "point": "先从应用层做起",
+  "options": [
+   "应用层：prompt、评测、用户界面",
+   "模型层：finetuning、训练数据整理",
+   "基础设施层：serving、算力、监控"
+  ],
+  "correct": 0,
+  "why": "通常从最上层的应用层开始，需要时再往下做模型层和基础设施层。",
+  "topic": "ai::aie-stack-three-layers"
+ },
+ {
+  "source": "aie-stack-probabilistic-testing",
+  "title": "同一输入两次得分不同：是 bug 吗",
+  "statement": "作文评分功能的测试写成 assert score == 4，同一篇作文一次 3 分、一次 5 分。模型生成时按概率抽 token（文字片段）。",
+  "question": "该怎么处理？",
+  "point": "用 eval 看通过比例",
+  "options": [
+   "这是模型的性质，改成在一批样本上打分，看通过比例",
+   "这是代码 bug，找出随机性的来源并修掉",
+   "把随机程度参数 temperature 设为 0，就每次一致",
+   "多跑几次，取第一次通过的那个结果"
+  ],
+  "correct": 0,
+  "why": "概率抽样使输出不稳定，即使全固定也没有 100% 保证；要看比例和失败类型，而不是单次断言。",
+  "topic": "ai::aie-stack-probabilistic-testing"
+ }
+]

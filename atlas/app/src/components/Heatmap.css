@@ -1,0 +1,8 @@
+.heat { overflow-x: auto; padding-bottom: var(--s1); }
+.heat svg { display: block; }
+.heat text { fill: var(--faint); font: 400 10px var(--sans); }
+.heat rect { fill: var(--well); }
+.heat rect.l1 { fill: var(--leaf-1); } .heat rect.l2 { fill: var(--leaf-2); } .heat rect.l3 { fill: var(--leaf-3); }
+.heat rect.l4 { fill: var(--leaf-4); } .heat rect.l5 { fill: var(--leaf-5); }
+.heat-key { display: flex; gap: var(--s2); align-items: center; font-size: var(--t-meta); color: var(--faint); margin-top: var(--s2); }
+.heat-key svg rect { fill: var(--well); }

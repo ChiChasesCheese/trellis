@@ -1,0 +1,43 @@
+.tt { padding: var(--s2) var(--s4) var(--s8); }
+.tt-row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 120px 72px 64px; gap: var(--s3); align-items: center;
+  min-height: 36px; border-bottom: 1px solid var(--rule);
+}
+.tt-row--head {
+  min-height: 28px; font-size: var(--t-meta); color: var(--faint); font-weight: 500;
+  position: sticky; top: calc(-1 * var(--s2)); background: var(--stock); z-index: 1;
+}
+.tt-name { display: flex; align-items: center; min-width: 0; }
+.tt-exp { all: unset; box-sizing: border-box; width: 28px; height: 36px; flex: none; cursor: pointer; text-align: center; color: var(--faint); font-size: 10px; line-height: 36px; }
+.tt-exp:hover { color: var(--graphite); }
+.tt-exp:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.tt-exp--leaf { cursor: default; visibility: hidden; }
+.tt-pick { all: unset; box-sizing: border-box; cursor: pointer; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 36px; line-height: 36px; flex: 1; min-width: 0; }
+.tt-pick:hover { color: var(--ink); }
+.tt-pick:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.tt-row--branch .tt-pick { font-weight: 500; }
+.tt-row[aria-selected="true"] { background: var(--card); box-shadow: inset 2px 0 0 var(--ink); }
+.tt-row--weak .tt-pick { text-decoration: underline wavy var(--blight); text-underline-offset: 4px; }
+/* on a wide screen the strip column takes its share of the free room, so the signature is not squeezed beside an empty name column */
+@media (min-width: 1200px) {
+  .tt-row { grid-template-columns: minmax(0, 1.2fr) minmax(120px, 1fr) 72px 64px; }
+}
+@media (max-width: 700px) {
+  .tt { padding: var(--s1) var(--s2) var(--s8); }
+  .tt-row { grid-template-columns: minmax(0, 1fr) 72px 56px; gap: 0 var(--s2); }
+  /* the strip rides under the title, indented to it (as in the catalogue); the numbers stay on the title's line */
+  .tt-row > :nth-child(1) { grid-column: 1; grid-row: 1; }
+  .tt-row > :nth-child(3) { grid-column: 2; grid-row: 1; }
+  .tt-row > :nth-child(4) { grid-column: 3; grid-row: 1; }
+  .tt-row .tt-strip { grid-column: 1 / -1; grid-row: 2; padding: 0 0 var(--s2) calc(var(--lv, 0) * 14px + 36px); }
+  .tt-row .tt-strip:empty, .tt-row--head .tt-strip { display: none; }
+  .tt-exp { width: 36px; height: 44px; line-height: 44px; }
+  .tt-pick { min-height: 44px; line-height: 1.35; padding: 10px 0; white-space: normal; overflow: visible; text-overflow: clip;
+    display: flex; align-items: center; } /* a phone shows the whole title on two lines instead of cutting it */
+}
+.tt-row--card .tt-pick { font-weight: 400; color: var(--pencil); font-size: 13px; }
+.tt-row--card .tt-pick:hover { color: var(--ink); }
+.tt-row--card[aria-selected="true"] .tt-pick { color: var(--graphite); font-weight: 500; }
+.tt-row--note { grid-template-columns: minmax(0, 1fr); }
+.tt-note { color: var(--faint); font-size: 12.5px; }
+.tt-pick--note { color: var(--blight); font-size: 12.5px; }

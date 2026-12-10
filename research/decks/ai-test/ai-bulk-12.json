@@ -1,0 +1,944 @@
+[
+ {
+  "source": "msd-mlops-registry-cicd-registry-what",
+  "title": "模型版本怎样上线又能退回",
+  "statement": "模型注册表登记每个训练出的模型版本及其来历。服务按别名“champion”加载模型，现在线上是第 7 版。",
+  "question": "第 8 版要上线，且要能立刻退回第 7 版，注册表里怎么做？",
+  "point": "版本不可变，别名可移动",
+  "options": [
+   "各版本不改，把 champion 别名指向第 8 版",
+   "把第 8 版文件覆盖到第 7 版的同一路径",
+   "给第 7 版补一条“已废弃”，并改写它的来历记录",
+   "服务配置写死第 8 版，退回时重新发布服务"
+  ],
+  "correct": 0,
+  "why": "版本不可变、别名可移动，上线和回滚都只是移动别名；覆盖路径会丢掉第 7 版，也说不清线上是哪个。",
+  "topic": "ai::msd-mlops-registry-cicd-registry-what"
+ },
+ {
+  "source": "msd-mlops-registry-cicd-three-triggers",
+  "title": "ML 流水线该由什么变化触发",
+  "statement": "团队代码一行没改，每周用新数据重新训练模型，结果线上效果变差。普通软件的 CI/CD 只在代码提交时触发。",
+  "question": "ML 流水线怎样触发，才能在上线前拦住这种变差？",
+  "point": "代码、数据、模型都触发",
+  "options": [
+   "数据变化也触发，且评测要和线上模型比较",
+   "只在代码提交时触发，数据由别的团队另测",
+   "新数据到达只触发单元测试，不重新训练",
+   "只在模型文件变化时触发，数据变化不算"
+  ],
+  "correct": 0,
+  "why": "行为由代码、数据、模型共同决定，只改数据也会让线上变差；只盯代码提交就漏掉这一类。",
+  "topic": "ai::msd-mlops-registry-cicd-three-triggers"
+ },
+ {
+  "source": "msd-mlops-registry-cicd-llm-manifest",
+  "title": "大模型回滚的单位是什么",
+  "statement": "新版发布后回答变啰嗦。发布清单含模型文件、分词器（把文字切成编号的规则）、对话模板（拼接多轮对话的格式）、运行引擎。",
+  "question": "回滚时该换回什么？",
+  "point": "回滚的单位是整份清单",
+  "options": [
+   "整份清单指回上一版，各项一起换",
+   "只换模型文件，其余项只影响速度",
+   "模型文件加分词器，模板和引擎不影响输出",
+   "模型文件加引擎，分词器和模板不影响格式"
+  ],
+  "correct": 0,
+  "why": "输出由整套东西共同决定，只回滚模型文件，分词器和模板仍是新的；模板不一致正是啰嗦不停的典型原因。",
+  "topic": "ai::msd-mlops-registry-cicd-llm-manifest"
+ },
+ {
+  "source": "msd-mlops-registry-cicd-failure",
+  "title": "要能回滚和复现，该记录什么",
+  "statement": "欺诈模型召回率（真欺诈里被抓到的比例）从 0.80 掉到 0.65，想回滚，并重训出同样的模型。",
+  "question": "下面哪一种做法最终能做到？",
+  "point": "版本、数据、代码都可追溯",
+  "options": [
+   "每次写新路径，并记数据快照、代码提交、镜像、种子",
+   "固定模型路径覆盖保存，训练查询写“最近 90 天”",
+   "每次写新路径并记代码提交，数据仍用“最近 90 天”查询",
+   "记数据快照和代码提交，模型路径仍覆盖保存"
+  ],
+  "correct": 0,
+  "why": "四样缺一不可：覆盖路径找不回旧模型，“最近 90 天”今天重跑数据已不同，少记代码提交就复现不了。",
+  "topic": "ai::msd-mlops-registry-cicd-failure"
+ },
+ {
+  "source": "msd-mlops-registry-cicd-spoken",
+  "title": "候选模型过了代码测试之后",
+  "statement": "候选模型：代码单元测试全过，数据校验通过，小数据跑通了训练。但在固定评测集（带标准答案的测试题）上，总体指标比线上模型低 2 个点。",
+  "question": "ML 的 CI/CD 该怎么处理这个候选？",
+  "point": "评测不退化才能注册",
+  "options": [
+   "拦在评测关，不注册，不进入发布",
+   "放行：代码测试和数据校验过了，说明流水线没坏",
+   "先注册，再靠金丝雀（小流量试跑）在线上看好坏",
+   "放行，评测差距留给 A/B 实验再决定"
+  ],
+  "correct": 0,
+  "why": "测试通过不只看代码，还要看模型不比线上差；放行或先注册，都等于让变差的模型进入发布流程。",
+  "topic": "ai::msd-mlops-registry-cicd-spoken"
+ },
+ {
+  "source": "msd-mlops-rollout-four-strategies",
+  "title": "推理引擎升级用哪种发布方式",
+  "statement": "升级运行模型的引擎，不是为了比较效果，只求几秒内把全部流量一次切到新版，并保留旧版随时切回。",
+  "question": "四种常见发布方式里选哪一种？",
+  "point": "只求切换和回滚快",
+  "options": [
+   "新旧两套环境同时在线，整体切流量",
+   "复制流量给新版，输出只记录不返回",
+   "随机分两组，按统计检验比较指标",
+   "先给 1%–5% 流量，指标正常再加大"
+  ],
+  "correct": 0,
+  "why": "蓝绿只追求切换和回滚快，不比较效果；金丝雀是逐步放量，不是一次切全部，A/B 要等几周。",
+  "topic": "ai::msd-mlops-rollout-four-strategies"
+ },
+ {
+  "source": "msd-mlops-rollout-shadow",
+  "title": "会发邮件的新模型做影子部署",
+  "statement": "新模型会调用工具（自动发邮件、下单）。影子部署：复制真实请求给新模型，输出只记录、不返回用户。",
+  "question": "复制过去的请求里，工具调用该怎么处理？",
+  "point": "影子流量换假工具接口",
+  "options": [
+   "换成假的工具接口，新模型输出只写日志",
+   "照常调用真实工具，只是输出不返回用户",
+   "照常调用真实工具，事后撤回重复的邮件和订单",
+   "新模型同步跑在主路径，两边都成功再发邮件"
+  ],
+  "correct": 0,
+  "why": "真实工具会让用户收到两封邮件、下两次单，事后撤回也已打扰用户；新模型必须异步，不能拖累主路径。",
+  "topic": "ai::msd-mlops-rollout-shadow"
+ },
+ {
+  "source": "msd-mlops-rollout-canary-analysis",
+  "title": "金丝雀走到一半，错误率翻倍谁来决定",
+  "statement": "金丝雀放量走到 25%，新版本错误率比同时段旧版本高一倍，超过自动分析里设的阈值；现在是凌晨。",
+  "question": "该怎么处理？",
+  "point": "明显变坏自动回滚",
+  "options": [
+   "自动分析超阈值就中止，流量自动回到旧版本",
+   "发报警，等值班的人确认后手动回滚",
+   "暂停放量，等 A/B 实验的统计结论再定"
+  ],
+  "correct": 0,
+  "why": "明显变坏由自动分析几分钟内回滚，不等人；A/B 回答“是否更好”，不负责止损。",
+  "topic": "ai::msd-mlops-rollout-canary-analysis"
+ },
+ {
+  "source": "msd-mlops-rollout-rollback",
+  "title": "140 GB 大模型怎样做到秒级回滚",
+  "statement": "模型文件 140 GB（模型的全部参数）。每个副本（模型的一份运行实例）重新下载并加载要 5–15 分钟。",
+  "question": "要秒级回滚到上一版，发布时该怎么做？",
+  "point": "旧版保持热备，路由回滚",
+  "options": [
+   "全量后旧版副本再留一天，回滚只改路由比例",
+   "旧权重放最快的存储，回滚时并行下载加载",
+   "回滚时把旧模型文件载入新版副本换掉新的",
+   "全量后立刻缩掉旧版，回滚时整套重新部署"
+  ],
+  "correct": 0,
+  "why": "旧版一直在跑，回滚只改路由比例；任何要重新加载 140 GB 的做法都要几分钟。",
+  "topic": "ai::msd-mlops-rollout-rollback"
+ },
+ {
+  "source": "msd-mlops-rollout-ab-vs-canary",
+  "title": "金丝雀的点击率能当 A/B 结论吗",
+  "statement": "金丝雀只放 1% 流量跑了 3 小时，点击率（基线 5%）比旧版高 0.1 个点；比例之后会按 1%→25%→100% 放大。",
+  "question": "要得出“新模型更好”的可信结论，怎么做？",
+  "point": "固定两组，跑满周期",
+  "options": [
+   "放量到安全比例后固定两组，跑满事先算好的周期",
+   "继续放量到 100%，再比上线前后的点击率",
+   "每放一步就算一次差异，取各步的平均值",
+   "金丝雀再多跑一天，p 值（偶然概率）低于 0.05 就宣布更好"
+  ],
+  "correct": 0,
+  "why": "比例在变会把时间效应当成模型效应，几小时样本也远不够；A/B 要固定分组，按预先算好的样本量跑满。",
+  "topic": "ai::msd-mlops-rollout-ab-vs-canary"
+ },
+ {
+  "source": "msd-mlops-rollout-spoken",
+  "title": "新版大模型的质量比较放哪一步",
+  "statement": "新版大模型要依次过影子（复制真实请求给新版，答案不返回）、金丝雀、A/B。想比较回答质量，但事实错误很少，1% 金丝雀流量里看不出差异。",
+  "question": "质量比较该放在哪一步？",
+  "point": "质量在影子阶段比完",
+  "options": [
+   "影子阶段，让另一个强模型当评委成对比较",
+   "金丝雀阶段，由自动分析按错误率判断",
+   "跳过影子，直接进 A/B 用一周统计检验",
+   "全量之后，看点踩率的变化再判断"
+  ],
+  "correct": 0,
+  "why": "评委模型（另一个强模型按评分规则比较两份回答）在影子阶段把质量比完；金丝雀只抓工程和安全问题。",
+  "topic": "ai::msd-mlops-rollout-spoken"
+ },
+ {
+  "source": "msd-mlops-monitoring-four-layers",
+  "title": "金额字段单位改了，谁先报警",
+  "statement": "上游把金额字段的单位从“元”改成“分”，欺诈模型照常返回 200，延迟和错误率都正常。",
+  "question": "要在模型输出变坏之前就发现，该看哪一层？",
+  "point": "输入变了先看数据层",
+  "options": [
+   "数据层：每个输入字段的取值范围与分布",
+   "效果层：用事后才知道的真实结果算准确率",
+   "系统层：把延迟和错误率报警调更灵敏",
+   "模型层：预测分数的分布和拦截率"
+  ],
+  "correct": 0,
+  "why": "输入一变，数据层就能提前发现；效果层要等标签，往往晚几周，系统层本来就看不到这类问题。",
+  "topic": "ai::msd-mlops-monitoring-four-layers"
+ },
+ {
+  "source": "msd-mlops-monitoring-drift-types",
+  "title": "欺诈手法变了属于哪种漂移",
+  "statement": "欺诈团伙改了手法：以前“深夜大额”才可疑，现在改成“白天多笔小额”。同样一笔白天小额交易，以前正常，现在很可能是欺诈。（漂移：线上情况和训练时不一样了。）",
+  "question": "这属于哪种漂移，只看输入分布能发现吗？",
+  "point": "概念漂移靠标签发现",
+  "options": [
+   "概念漂移：规律变了，输入看不出，要等真实结果",
+   "数据漂移：输入分布变了，比一比输入就能发现",
+   "标签分布变化：欺诈总比例变了，看输入即可"
+  ],
+  "correct": 0,
+  "why": "同样输入的正确答案变了是概念漂移，输入分布可能完全不变，只有真实标签才暴露。",
+  "topic": "ai::msd-mlops-monitoring-drift-types"
+ },
+ {
+  "source": "msd-mlops-monitoring-psi-calc",
+  "title": "PSI 读数该怎么处置",
+  "statement": "用 PSI（衡量线上特征分布与训练时差多少的指数）每天监控订单金额，今天的读数是 0.18。",
+  "question": "该怎么处置？",
+  "point": "0.1–0.25 要查原因",
+  "options": [
+   "有明显变化，先查是业务变了还是上游出错",
+   "稳定，低于 0.25 都不用理会",
+   "变化很大，应立刻重新训练模型"
+  ],
+  "correct": 0,
+  "why": "0.1–0.25 是要查原因的区间；小于 0.1 才算稳定，大于 0.25 才考虑重训。",
+  "topic": "ai::msd-mlops-monitoring-psi-calc"
+ },
+ {
+  "source": "msd-mlops-monitoring-proxy-metrics",
+  "title": "只有重新生成率升高怎么判断",
+  "statement": "聊天产品拿不到实时的正确答案（真实标签）。今天“重新生成率”（用户点重新生成的比例）升高 30%，其他指标暂时没变，昨天刚发布了新版本。",
+  "question": "怎样判断这是不是真问题？",
+  "point": "多指标一起看，按版本分组",
+  "options": [
+   "看回答被截断的比例、点踩率是否同升，按版本分组",
+   "重新生成率一升就说明回答变差，立刻回滚",
+   "有人本来就爱换写法，删掉这个指标不再看",
+   "等拿到正确答案算出准确率，再决定是否报警"
+  ],
+  "correct": 0,
+  "why": "单个代理指标误报多，多个同时升高才像真问题；按发布版本分组能把变化对上某次发布。",
+  "topic": "ai::msd-mlops-monitoring-proxy-metrics"
+ },
+ {
+  "source": "msd-mlops-monitoring-failure",
+  "title": "给 200 个输入字段配了漂移报警，仍漏掉整列默认值",
+  "statement": "给 200 个输入字段都配了漂移报警（分布和训练时差太多就报警），每天几十条被无视；一次上游把某字段全填成默认值，拖了一周才发现。",
+  "question": "最能抓住这类故障的改法是哪个？",
+  "point": "数据质量用硬规则",
+  "options": [
+   "对默认值比例、整列同值设硬规则，触发即报警",
+   "把 200 个字段的漂移阈值都调得更敏感",
+   "只看全体用户的总体分布，不分平台或版本",
+   "每天把 200 个字段的漂移汇总发给全员"
+  ],
+  "correct": 0,
+  "why": "整列默认值是数据质量问题，统计距离可能只升一点，硬规则立刻抓；调敏感只会让报警更多。",
+  "topic": "ai::msd-mlops-monitoring-failure"
+ },
+ {
+  "source": "msd-mlops-monitoring-spoken",
+  "title": "半年没响的报警靠不靠谱",
+  "statement": "模型上线半年，监控报警一次都没响过。",
+  "question": "怎样验证这些报警是真的有效？",
+  "point": "注入故障测报警",
+  "options": [
+   "在预发环境注入故障，看报警是否按时触发",
+   "没响说明模型稳定，不必验证",
+   "把所有阈值调严，直到每周都有报警",
+   "拿报警条数和上月比，持平就说明有效"
+  ],
+  "correct": 0,
+  "why": "监控也是代码，要故意注入字段全默认、单位乘 100 之类的故障；没响可能是没抓到，不等于没出事。",
+  "topic": "ai::msd-mlops-monitoring-spoken"
+ },
+ {
+  "source": "msd-mlops-feedback-retraining-loop",
+  "title": "拼欺诈训练集：输入值与答案怎么取",
+  "statement": "预测日志每条有 order_id 和当时的输入字段值（特征）；是否欺诈的答案（标签）靠拒付，60 天内陆续到达；特征表每天更新。",
+  "question": "把它们拼成训练样本，该怎么取特征和标签？",
+  "point": "取当时特征，等标签成熟",
+  "options": [
+   "取日志里当时的特征，只用满 60 天的订单",
+   "取日志里当时的特征，没收到拒付的都当正常",
+   "从特征表重新查最新特征，只用满 60 天的订单"
+  ],
+  "correct": 0,
+  "why": "事后特征已变，必须用当时的值；没满 60 天就当正常，会把还没拒付的欺诈记成假负例。",
+  "topic": "ai::msd-mlops-feedback-retraining-loop"
+ },
+ {
+  "source": "msd-mlops-feedback-retraining-cadence",
+  "title": "用户反馈“退货政策答错了”",
+  "statement": "用户反馈：客服大模型把退货政策答成了旧版。",
+  "question": "最先该改哪一层？",
+  "point": "能在上层解决不下沉",
+  "options": [
+   "检索库：回答前先查的资料，更新政策文档",
+   "用 LoRA（只训一小组附加参数的再训练）教它新政策",
+   "换新的基础大模型（底座），几个月一次"
+  ],
+  "correct": 0,
+  "why": "知识问题先改检索库，分钟级生效；微调和换底座更慢更贵，能在上层解决的不要下沉。",
+  "topic": "ai::msd-mlops-feedback-retraining-cadence"
+ },
+ {
+  "source": "msd-mlops-feedback-retraining-loop-bias",
+  "title": "被拦截的订单怎么拿到真实结果",
+  "statement": "欺诈模型把可疑订单直接拦截了，这些订单没发货，永远不会有拒付结果。",
+  "question": "要拿到它们的真实结果（标签）、避免模型越学越偏，怎么做？",
+  "point": "留出组换真实标签",
+  "options": [
+   "随机放行一小部分低额订单，换真实结果",
+   "把被拦截订单全部记为欺诈，直接用作标签",
+   "把被拦截订单全部记为正常，等拒付再改",
+   "只用放行订单的结果重新训练，再用同批数据评估"
+  ],
+  "correct": 0,
+  "why": "小额随机放行能拿到无偏标签；把拦截当欺诈会让模型更确信旧判断。",
+  "topic": "ai::msd-mlops-feedback-retraining-loop-bias"
+ },
+ {
+  "source": "msd-mlops-feedback-retraining-bad-retrain",
+  "title": "自动再训练的新模型好得可疑",
+  "statement": "自动再训练的新模型 AUC（区分好坏样本的能力，0.5 是瞎猜、1 是完美）从 0.85 涨到 0.98，评测集（给模型打分的测试数据）固定，其余检查全绿。",
+  "question": "流水线该怎么处理？",
+  "point": "好得可疑也要阻断",
+  "options": [
+   "阻断，人工查输入里是否混进结果之后才有的信息",
+   "放行：分数涨了说明新增输入有效，走金丝雀",
+   "重新训练一次，分数仍高就排除了偶然",
+   "只报警不阻断，涨幅过大时提醒值班的人"
+  ],
+  "correct": 0,
+  "why": "突然大涨首先怀疑数据泄漏，例如输入在结果发生之后才产生；线上拿不到，上线后会崩。",
+  "topic": "ai::msd-mlops-feedback-retraining-bad-retrain"
+ },
+ {
+  "source": "msd-mlops-feedback-retraining-spoken",
+  "title": "每天重训还是每周重训",
+  "statement": "同一套代码，用截止到 1、7、30 天前的数据各训一个模型，在今天的数据上测 AUC（区分好坏样本的能力，越高越好）：0.912、0.910、0.861。每次训练 48 GPU 小时。",
+  "question": "该多久重训一次？",
+  "point": "新鲜度实验定频率",
+  "options": [
+   "每周一次，1 天前和 7 天前的差别很小",
+   "每天一次，数据越新模型越好",
+   "每月一次，三个模型的差别不大",
+   "改成在线学习，每批新样本更新一次"
+  ],
+  "correct": 0,
+  "why": "7 天前几乎和 1 天前一样好，每周训练每月约 200 GPU 小时，每天要 1,440；30 天前才明显下降。",
+  "topic": "ai::msd-mlops-feedback-retraining-spoken"
+ },
+ {
+  "source": "msd-mlops-testing-ml-three-layers",
+  "title": "接口字段与召回率各用什么判定",
+  "statement": "测试清单里有两项：服务接口的响应字段必须齐全；欺诈模型的召回率（真欺诈里被抓到的比例）不低于 0.78。",
+  "question": "两项各该用哪种判定方式？",
+  "point": "确定用断言，统计用阈值",
+  "options": [
+   "字段用确定性断言，召回率用基线减容差的阈值",
+   "两项都用统计阈值，都留一点容差",
+   "字段用统计阈值，召回率用确定性断言",
+   "两项都用确定性断言，召回率必须每次不低于 0.78"
+  ],
+  "correct": 0,
+  "why": "接口格式能确定判断，就别用阈值；模型质量本来是统计性的，才用阈值加容差。",
+  "topic": "ai::msd-mlops-testing-ml-three-layers"
+ },
+ {
+  "source": "msd-mlops-testing-ml-data-tests",
+  "title": "数据测试：哪一项只报警不阻断",
+  "statement": "训练前的数据校验分“硬失败（阻断训练）”和“只报警（人看一眼）”两档；评测集是给模型打分的测试数据。",
+  "question": "下面哪一项只需报警，不必阻断训练？",
+  "point": "硬失败与报警的分界",
+  "options": [
+   "某列空值比例从 1% 升到 3%",
+   "训练集和评测集出现重叠样本",
+   "主键 order_id 出现重复",
+   "标签列（正确答案）出现 0、1 以外的值"
+  ],
+  "correct": 0,
+  "why": "空值比例轻度上升是中等变化，人看一眼即可；重叠、主键重复、标签非法都会让训练或评测直接失真。",
+  "topic": "ai::msd-mlops-testing-ml-data-tests"
+ },
+ {
+  "source": "msd-mlops-testing-ml-behavior-tests",
+  "title": "哪一类行为测试要求几乎全过",
+  "statement": "三组用例：A 简单明确的句子（“我要退款”）必须判对；B 换掉句中人名，结果不该变；C 加一句更负面的话，情感分（越高越正面）应更低。",
+  "question": "模型本来不完美，哪一组可以要求接近 100% 通过？",
+  "point": "最低能力测试要全过",
+  "options": [
+   "A：答案明确的简单用例",
+   "B：改人名不改结果",
+   "C：更负面则分数更低"
+  ],
+  "correct": 0,
+  "why": "简单明确的用例都做不对就是能力缺失；B、C 按失败率设阈值（如小于 2%）。",
+  "topic": "ai::msd-mlops-testing-ml-behavior-tests"
+ },
+ {
+  "source": "msd-mlops-testing-ml-infra-tests",
+  "title": "训练和线上特征算得一样吗",
+  "statement": "训练时特征由离线 Python 代码算，线上服务里另一份 Java 代码再算一遍（特征：模型的输入字段）。",
+  "question": "怎样写测试来发现两边不一致？",
+  "point": "线上日志特征 vs 离线重算",
+  "options": [
+   "抽线上请求，用离线代码重算特征，逐特征比较",
+   "分别看训练集和线上流量的特征均值是否接近",
+   "模型保存再加载，对比同一批输入的输出",
+   "用 1% 数据跑通训练流水线，看能否产出模型"
+  ],
+  "correct": 0,
+  "why": "只有对同一条请求逐条逐特征比较，才能抓到两份代码的细微差异；均值接近查不出，保存加载和冒烟测的是别的。",
+  "topic": "ai::msd-mlops-testing-ml-infra-tests"
+ },
+ {
+  "source": "msd-mlops-testing-ml-flaky-stats",
+  "title": "评测分数时过时不过",
+  "statement": "用 500 道带标准答案的题评测，同一模型两次准确率 81.2%、79.8%；门禁写的是“不低于 80%”，总是时过时不过。",
+  "question": "怎样改，才既不乱报又不漏真退化？",
+  "point": "阈值大于噪声，配对比较",
+  "options": [
+   "先量重复评测的噪声，新旧版本同批题配对比较",
+   "失败就重跑，直到通过为止",
+   "把阈值提到 82%，让小幅退化也抓得住",
+   "把随机性参数（温度）调到 0，就能消除全部波动"
+  ],
+  "correct": 0,
+  "why": "500 题的标准误约 1.8 个点，分数在 76.5%–83.5% 都正常；重跑到通过等于偷偷放宽阈值。",
+  "topic": "ai::msd-mlops-testing-ml-flaky-stats"
+ },
+ {
+  "source": "msd-mlops-testing-ml-spoken",
+  "title": "线上发现的错别字缺陷怎么沉淀",
+  "statement": "线上发现缺陷：用户把“退货”打成错别字“退获”，客服意图分类（判断用户想办什么事）就判错。",
+  "question": "怎样把这个缺陷沉淀成长期的测试？",
+  "point": "线上缺陷变成行为测试",
+  "options": [
+   "写成不变性用例：加错别字，意图不该变",
+   "只把这一句加进训练集重训，不新增测试",
+   "把评测集总体准确率阈值提高 1 个点",
+   "放进接口测试，检查返回码是否为 200"
+  ],
+  "correct": 0,
+  "why": "每个线上缺陷都变成一条新的行为测试；只加训练数据没有防回归，总体阈值也盯不到这一类。",
+  "topic": "ai::msd-mlops-testing-ml-spoken"
+ },
+ {
+  "source": "msd-evaluation-offline-metrics-by-task",
+  "title": "评估推荐的粗选阶段看什么",
+  "statement": "推荐系统分两步：先粗选几百个候选，再精细排序给用户看。现在评估的是粗选这一步。",
+  "question": "粗选的候选池，主指标该看什么？",
+  "point": "候选池看 Recall@k",
+  "options": [
+   "Recall@500：相关结果进入前 500 的比例",
+   "Precision@500：前 500 里相关的比例",
+   "MRR：第一个相关结果排第几",
+   "NDCG@10：前 10 位里越相关越靠前，分越高"
+  ],
+  "correct": 0,
+  "why": "粗选的任务是别漏掉相关结果，所以看相关结果进入前 k 的比例；前 10 位的排序是精排的事。",
+  "topic": "ai::msd-evaluation-offline-metrics-by-task"
+ },
+ {
+  "source": "msd-evaluation-offline-metrics-ndcg",
+  "title": "哪个指标能分出两个排序的优劣",
+  "statement": "两个列表前 4 个结果的相关度（0–3，3 最相关）：A=[3,2,1,0]，B=[2,3,1,0]。",
+  "question": "下面哪个指标能分出 A 比 B 好？",
+  "point": "NDCG 看程度和位置",
+  "options": [
+   "NDCG@4：高相关的越靠前，分越高",
+   "Precision@4：前 4 个里相关的个数",
+   "MRR：第一个相关结果所在的位置"
+  ],
+  "correct": 0,
+  "why": "两个列表都是 3 个相关、第 1 位都相关，P@4 与 MRR 同分；NDCG 约 1.0 对 0.92。",
+  "topic": "ai::msd-evaluation-offline-metrics-ndcg"
+ },
+ {
+  "source": "msd-evaluation-offline-metrics-generation",
+  "title": "词语重合度能当客服回答的门禁吗",
+  "statement": "客服助手的参考答案是“可以退款”，模型答“不可以退款”，两句的词语几乎相同。",
+  "question": "拿 BLEU（比对输出与参考的连续词语重合度）当发布门禁，会怎样？",
+  "point": "词语重合不等于意思对",
+  "options": [
+   "放行：词语重合仍很高，意思相反的错误漏过去",
+   "拦下：BLEU 会把否定词的差异单独重罚",
+   "拦下：整句与参考不同，分数必然接近 0"
+  ],
+  "correct": 0,
+  "why": "BLEU 只数连续词语的重合，重合高不等于意思对；开放对话要靠人工、成对比较或评委模型。",
+  "topic": "ai::msd-evaluation-offline-metrics-generation"
+ },
+ {
+  "source": "msd-evaluation-offline-metrics-calibration",
+  "title": "概率整体偏低一半，AUC 和出价呢",
+  "statement": "某点击率模型把所有预测概率都除以 2，样本排序没变。广告出价 = 点击概率 × 每次点击价值。",
+  "question": "AUC（只看“正例排在负例前面”的指标）和出价会怎样？",
+  "point": "AUC 高不等于概率准",
+  "options": [
+   "AUC 不变，出价整体偏低一半",
+   "AUC 减半，出价不受影响",
+   "AUC 不变，出价也不变，因为排序没变"
+  ],
+  "correct": 0,
+  "why": "AUC 只看正例是否排在负例前，概率整体缩小不改排序；但出价用的是概率本身，会全部算错。",
+  "topic": "ai::msd-evaluation-offline-metrics-calibration"
+ },
+ {
+  "source": "msd-evaluation-offline-metrics-spoken",
+  "title": "离线 NDCG 涨了，线上时长没涨",
+  "statement": "新排序模型离线 NDCG（越相关越靠前分越高）涨了 2%，A/B 实验里人均观看时长没涨。设计是 50/50 分流。",
+  "question": "最先该排查哪件事？",
+  "point": "先查实验和系统问题",
+  "options": [
+   "两组人数是否仍是 50/50，新模型是否超时",
+   "离线测试集是否过时，用更新的数据重算 NDCG",
+   "改用观看时长加权的相关度，重训新模型",
+   "延长实验，等观看时长变显著再判断"
+  ],
+  "correct": 0,
+  "why": "先排除实验和系统问题（分流比例、超时退回兜底列表、特征一致性），再去改离线评估。",
+  "topic": "ai::msd-evaluation-offline-metrics-spoken"
+ },
+ {
+  "source": "msd-evaluation-online-ab-mechanism",
+  "title": "主指标涨了，留存却跌了",
+  "statement": "A/B 实验里新模型使主指标“人均日观看时长”涨了 3%，但护栏指标（不许变差的底线指标）“7 日留存”（7 天后仍回来的用户比例）明显下降。",
+  "question": "该发布吗？",
+  "point": "护栏变差就不发布",
+  "options": [
+   "不发布：护栏变差，主指标涨了也不能发",
+   "发布：主指标是唯一决策指标，留存只作诊断",
+   "发布，只对留存下降的用户群回退旧版",
+   "先把留存降级为诊断指标，再重新判断"
+  ],
+  "correct": 0,
+  "why": "护栏指标是不许明显变差的指标；主指标涨了，护栏跌了也不能发布，要先分析原因。",
+  "topic": "ai::msd-evaluation-online-ab-mechanism"
+ },
+ {
+  "source": "msd-evaluation-online-ab-sample-size",
+  "title": "实验没显著，能说新模型没效果吗",
+  "statement": "基线点击率 5%，实验按“能检出 2% 相对提升”设计，每组约 76 万人，跑满两周。结果：新模型只高 1%（相对），统计上分不出是否只是偶然。",
+  "question": "能下结论说新模型没有效果吗？",
+  "point": "看不出不等于没效果",
+  "options": [
+   "不能：检出 1% 要每组约 304 万，是 4 倍",
+   "能：每组 76 万已经很大，不显著就是没效果",
+   "能：不显著，说明提升不到 1%，可以放弃"
+  ],
+  "correct": 0,
+  "why": "δ 减半样本变 4 倍：16×0.0475÷0.0005² ≈ 304 万；检不出的小提升，不能说没效果。",
+  "topic": "ai::msd-evaluation-online-ab-sample-size"
+ },
+ {
+  "source": "msd-evaluation-online-ab-pitfalls",
+  "title": "分流比例对不上，主指标却显著",
+  "statement": "设计 50/50 分流，10 万用户，实际 A 组 50,600、B 组 49,400；卡方检验（人数差像不像随机波动）得偶然概率约 0.0001。主指标上 B 组明显更高。",
+  "question": "这个结果怎么处理？",
+  "point": "样本比例不匹配先修分流",
+  "options": [
+   "先修分流，这次实验的结果不采信",
+   "采信：只差 1.2%，样本大时偏差很小",
+   "随机丢掉 B 组 1,200 人，再比较主指标",
+   "采信，按两组实际人数加权后比较"
+  ],
+  "correct": 0,
+  "why": "偶然概率约 0.0001 说明分流或日志有 bug，结果不可信；样本大时 1.2% 的差也是确凿的信号。",
+  "topic": "ai::msd-evaluation-online-ab-pitfalls"
+ },
+ {
+  "source": "msd-evaluation-online-ab-alternatives",
+  "title": "候选排序模型太多，A/B 流量不够",
+  "statement": "有 10 个候选排序模型要筛选，每个做两周 A/B 的流量不够；现在只想知道哪个排序更受用户欢迎。",
+  "question": "哪种实验最适合先筛掉大量候选？",
+  "point": "交错实验筛排序模型",
+  "options": [
+   "交错实验：同一用户看两个模型交替合并的列表",
+   "集群分组：一个城市的人都用同一个模型",
+   "时间片轮换：同一城市每小时切换一次新旧版本",
+   "金丝雀：1% 流量看错误率和超时率"
+  ],
+  "correct": 0,
+  "why": "同一用户同时比两个排序，只要 A/B 一小部分流量，最终仍要 A/B 确认；集群分组单位更少，更慢。",
+  "topic": "ai::msd-evaluation-online-ab-alternatives"
+ },
+ {
+  "source": "msd-evaluation-online-ab-spoken",
+  "title": "第 5 天主指标就显著了",
+  "statement": "实验计划跑两周。第 5 天主指标首次“显著”（偶然出现这么大差异的概率低于 5%），护栏指标（不许变差的底线指标）都正常。",
+  "question": "怎么处理？",
+  "point": "规则事先定，不提前宣布",
+  "options": [
+   "不提前停，跑满两周再按预定规则判断",
+   "已经显著，宣布胜利，提前全量",
+   "继续看更多指标，挑最显著的当主指标",
+   "延长实验，等偶然概率低于 1% 再判断"
+  ],
+  "correct": 0,
+  "why": "提前显著就宣布会推高误报；决策规则事先写好，只有护栏大幅恶化时才可提前停止止损。",
+  "topic": "ai::msd-evaluation-online-ab-spoken"
+ },
+ {
+  "source": "msd-evaluation-llm-eval-methods",
+  "title": "要求输出 JSON 的回答怎么评",
+  "statement": "评测一个客服助手：要求回答是 JSON，其中 refund_amount 字段必须等于订单金额。",
+  "question": "这一项该怎么评？",
+  "point": "能程序判断的先程序判断",
+  "options": [
+   "用程序解析 JSON 并比对金额",
+   "让另一个强模型按 1–10 分打分，省解析代码",
+   "请人工逐条评审，质量最可靠"
+  ],
+  "correct": 0,
+  "why": "能程序判断的先程序判断，评委和人工只留给程序判不了的维度；评委有偏差，人工又贵又慢。",
+  "topic": "ai::msd-evaluation-llm-eval-methods"
+ },
+ {
+  "source": "msd-evaluation-llm-eval-benchmarks",
+  "title": "自己跑的基准分比网上低 8 点",
+  "statement": "网上报告某模型在 GSM8K（小学数学应用题基准）上得 82%，自己用评测框架跑只有 74%。",
+  "question": "先核对什么？",
+  "point": "设置全同，分数才可比",
+  "options": [
+   "提示示例数、对话格式、答案提取规则、长度上限",
+   "把随机性调高多跑几次，取最高的分数",
+   "认定网上数字不可信，以自己的 74% 为准",
+   "换一个更难的基准，避开这个差异"
+  ],
+  "correct": 0,
+  "why": "只有所有设置完全相同，两个分数才能比；示例数可差十几个点，提取规则太严会把答对的判错。",
+  "topic": "ai::msd-evaluation-llm-eval-benchmarks"
+ },
+ {
+  "source": "msd-evaluation-llm-eval-judge",
+  "title": "评委总选先出现的那份回答",
+  "statement": "评委模型（另一个强模型，按评分标准比较两份回答）总倾向于选先出现的那一份。",
+  "question": "怎样消除这种位置偏差？",
+  "point": "交换顺序评两次",
+  "options": [
+   "交换顺序评两次，一致才算胜负，否则平局",
+   "换成与被评模型不同来源的评委模型",
+   "把评分标准写得更长，并反复强调要公平对待两份回答"
+  ],
+  "correct": 0,
+  "why": "顺序交换后偏差在两次里相互抵消，直接消掉位置偏差；换评委只防自我偏好，不管位置。",
+  "topic": "ai::msd-evaluation-llm-eval-judge"
+ },
+ {
+  "source": "msd-evaluation-llm-eval-pitfalls",
+  "title": "只升级引擎，数学题分数降了",
+  "statement": "只升级了推理引擎（运行模型的程序），模型文件不变，数学题分数降了 6 点，抽看发现大量回答停在推理中途。",
+  "question": "最可能的原因和对应的检查是哪一个？",
+  "point": "现象对应原因",
+  "options": [
+   "生成参数默认值变了：统计因长度截断的比例",
+   "拼接对话的模板不一致：打印完整提示逐字符比对",
+   "答案提取失败：区分答错和答对但没取到",
+   "采样不固定：同一版本跑 3 次看波动"
+  ],
+  "correct": 0,
+  "why": "回答停在推理中途是长度上限或停止词默认值变了的典型现象；模板、提取、采样各对应另外的现象。",
+  "topic": "ai::msd-evaluation-llm-eval-pitfalls"
+ },
+ {
+  "source": "msd-evaluation-llm-eval-business-set",
+  "title": "30 题的小切片差了 2 道",
+  "statement": "业务评测集（用真实请求建的带答案题集）里有个只有 30 题的子类（切片）：新版本比线上版本多错 2 道，正确率低约 7 个点。门的总体阈值是 1 个点。",
+  "question": "能单凭这个切片阻断发布吗？",
+  "point": "小切片只设严重退化线",
+  "options": [
+   "不能单凭它：噪声太大，设严重退化线或补题",
+   "能：约 7 个点超过 1 个点的阈值，必须阻断",
+   "能：关键切片的任何下降都阻断，与题数无关",
+   "不能：切片太小，直接从评测集里删掉"
+  ],
+  "correct": 0,
+  "why": "100 题的切片标准误就有约 4 个点，30 题更大，差 2 道题不能单独当阻断依据；该补题或合并。",
+  "topic": "ai::msd-evaluation-llm-eval-business-set"
+ },
+ {
+  "source": "msd-evaluation-llm-eval-spoken",
+  "title": "新版大模型替换线上，主要看哪套题",
+  "statement": "新版大模型（权重换了）想替换线上版本。公开基准（行业通用考题）总分高 3 点；业务评测集（用自家真实请求建的带答案题集）总分持平，但一个关键子类（切片）明显变差。",
+  "question": "进入线上小流量的主要依据是什么？",
+  "point": "业务集是主依据",
+  "options": [
+   "业务评测集：关键切片退化超线就不放行",
+   "公开基准总分：它涨了就放行",
+   "两套总分取平均，平均为正就放行",
+   "先直接上线上 A/B，离线结果只当参考"
+  ],
+  "correct": 0,
+  "why": "业务评测集是决策主依据，关键切片不降超阈值才进小流量；公开基准只代表通用能力。",
+  "topic": "ai::msd-evaluation-llm-eval-spoken"
+ },
+ {
+  "source": "msd-evaluation-regression-gates-mechanism",
+  "title": "回归门的基线从哪来",
+  "statement": "回归门（上线前自动评测、退化超线就拦）里线上基线的分数是三个月前存下的 78.5%，新版本今天评测得 77.9%，阈值是“比基线低不超过 1 个点”。",
+  "question": "基线该怎么取？",
+  "point": "基线同环境同时间重跑",
+  "options": [
+   "在同一环境、同一时间重跑当前线上版本",
+   "沿用存下的 78.5%，差 0.6 在阈值内就放行",
+   "取过去三个月存下的分数求平均"
+  ],
+  "correct": 0,
+  "why": "环境和评测设置会变，存下的旧分数排除不了环境差异；基线要在同一环境、同一时间重跑。",
+  "topic": "ai::msd-evaluation-regression-gates-mechanism"
+ },
+ {
+  "source": "msd-evaluation-regression-gates-thresholds",
+  "title": "回归门的阻断阈值怎么定",
+  "statement": "业务评测集（真实请求建的带答案题集）2,000 题，基线版本重复评测 5 次的标准差约 0.27 个点；换一批同类题的抽样误差约 0.9 个点。",
+  "question": "门的阻断阈值怎么定？",
+  "point": "阈值要大于噪声",
+  "options": [
+   "同批题逐题配对比较显著，且降幅超约 1 个点才阻断",
+   "降 0.5 个点就阻断，越灵敏越好",
+   "降幅超过重复评测的标准差 0.27 就阻断",
+   "只看总分，降 3 个点才阻断，保证不误报"
+  ],
+  "correct": 0,
+  "why": "阈值必须大于噪声又不能大到漏掉真退化；0.5 或 0.27 都小于抽样误差，门会天天误报。",
+  "topic": "ai::msd-evaluation-regression-gates-thresholds"
+ },
+ {
+  "source": "msd-evaluation-regression-gates-tiers",
+  "title": "每次提交的冒烟档放什么",
+  "statement": "新提交改了计算内核（GPU 底层函数）。回归门（上线前自动评测）分冒烟（每次提交）、标准（每晚）、完整（发布候选）三档。",
+  "question": "每次提交的冒烟档该放什么？",
+  "point": "冒烟档放数值比对",
+  "options": [
+   "50 条固定输入，逐位置比对输出概率",
+   "核心基准加业务评测集的答题，约 1–2 小时",
+   "安全评测和性能压测，需独占机器",
+   "超长输入和全部业务子类的完整评测"
+  ],
+  "correct": 0,
+  "why": "输出概率（logprob）的数值比对几分钟就能抓到大部分“算错”；准确率评测要生成大量文字，只能每晚或发布时跑。",
+  "topic": "ai::msd-evaluation-regression-gates-tiers"
+ },
+ {
+  "source": "msd-evaluation-regression-gates-waiver-baseline",
+  "title": "每版只降一点，每次都放行",
+  "statement": "回归门（上线前自动评测）每版只和上一版比，阈值 1 个点。连续 5 版每版降 0.8 个点，每次都放行，累计已降 4 个点。",
+  "question": "怎样堵住这个漏洞？",
+  "point": "固定锚点防温水煮青蛙",
+  "options": [
+   "再和固定的老版本（锚点）比，累计退化另设阈值",
+   "每次放行后把基线更新成该版，继续比上一版",
+   "把阈值收紧到 0.5 个点，仍只比上一版"
+  ],
+  "correct": 0,
+  "why": "每次只比上一版，小降永远不超线；对固定锚点的累计退化设阈值（如 2 个点）才拦得住；收紧阈值仍漏过更小的降幅。",
+  "topic": "ai::msd-evaluation-regression-gates-waiver-baseline"
+ },
+ {
+  "source": "msd-evaluation-regression-gates-false-green",
+  "title": "门全绿，高并发却串内容",
+  "statement": "回归门（上线前自动评测）全绿，上线后高并发时偶发回答串内容；门里的评测一次只发一个请求。",
+  "question": "该补哪类评测？",
+  "point": "补真实并发的评测",
+  "options": [
+   "在真实并发下再跑一遍，比较与单请求的结果",
+   "评测集题量扩大 10 倍，降低波动",
+   "把质量阈值收紧到 0.5 个点",
+   "增加一组超长输入的评测题"
+  ],
+  "correct": 0,
+  "why": "凑批（多个请求合在一起算）下才出现的数值、缓存串用问题，单请求测不到，要在真实并发下比较。",
+  "topic": "ai::msd-evaluation-regression-gates-false-green"
+ },
+ {
+  "source": "msd-evaluation-regression-gates-spoken",
+  "title": "数值大幅超标，但主指标没降",
+  "statement": "引擎升级后，数值一致性（固定输入上逐位置比对输出概率）大幅超标，但业务评测集（真实请求建的带答案题集）主指标没降。产品想豁免，当晚发布。",
+  "question": "这次能豁免吗？",
+  "point": "静默算错不许豁免",
+  "options": [
+   "不能：这是“静默算错”（算错不报错），不允许豁免",
+   "能：主指标没降，按有意取舍记录即可",
+   "能：写明原因和有效期，由提交人自己批准",
+   "能：只要安全评测通过，就可豁免数值一致性"
+  ],
+  "correct": 0,
+  "why": "安全退化、数值一致性大幅超标、原因不明的主指标下降都不能豁免；批准人也不能是提交者。",
+  "topic": "ai::msd-evaluation-regression-gates-spoken"
+ },
+ {
+  "source": "msd-data-collection-labeling-three-sources",
+  "title": "评测集的标签该从哪来",
+  "statement": "推荐系统用用户点击自动生成了几千万条训练标签（标签：训练时的正确答案）。现在要建评测集（给模型打分的题集）。",
+  "question": "评测集的标签该怎么来？",
+  "point": "评测用最准的标签",
+  "options": [
+   "用少量人工精标，训练继续用点击标签",
+   "同样用点击，量大统计更稳",
+   "改用规则自动打标（弱监督），成本低且一致"
+  ],
+  "correct": 0,
+  "why": "训练要量、评测要准；点击有误点和曝光偏差，拿噪声标签评测等于用噪声衡量模型。",
+  "topic": "ai::msd-data-collection-labeling-three-sources"
+ },
+ {
+  "source": "msd-data-collection-labeling-implicit-bias",
+  "title": "第 1 位点击率高出几倍",
+  "statement": "视频排第 1 位的点击率比第 5 位高好几倍，即使内容不比第 5 位好。现在直接拿点击当训练标签（正确答案）。",
+  "question": "怎么减轻位置带来的偏差？",
+  "point": "位置作特征，预测设第 1 位",
+  "options": [
+   "训练时把位置当输入，预测时统一填第 1 位",
+   "预测时按上一版的实际排位填位置输入",
+   "把第 1 位的点击样本整体丢掉"
+  ],
+  "correct": 0,
+  "why": "模型学到位置的影响后，预测时统一设成第 1 位，各视频才在同一位置上比；用旧排位会沿用旧模型的偏差。",
+  "topic": "ai::msd-data-collection-labeling-implicit-bias"
+ },
+ {
+  "source": "msd-data-collection-labeling-quality-kappa",
+  "title": "一致率 92%，kappa 却很低",
+  "statement": "100 条评论，两位标注员判断是否违规：一致 92 条；两人各只把 5 条标为违规。",
+  "question": "用 kappa（扣除碰巧一致后的一致程度）看，标注一致性如何？",
+  "point": "kappa 扣掉碰巧一致",
+  "options": [
+   "kappa 约 0.16，远低于 0.4，指南有问题",
+   "一致率 92%，质量很好，直接大规模标注",
+   "kappa 约 0.92，一致性很好，只需抽检",
+   "kappa 约 0.84，一致性很好，可以开标"
+  ],
+  "correct": 0,
+  "why": "碰巧一致率 0.05² + 0.95² ≈ 0.905，kappa = (0.92 − 0.905) ÷ 0.095 ≈ 0.16；高一致率只因几乎都是正常。",
+  "topic": "ai::msd-data-collection-labeling-quality-kappa"
+ },
+ {
+  "source": "msd-data-collection-labeling-weak-active",
+  "title": "标注预算只够再标 1 万条",
+  "statement": "有标注员（人工给数据写正确答案），预算只够再标 1 万条；已有少量标签，训出了一个初版模型。",
+  "question": "怎样花这笔预算？",
+  "point": "预算紧选主动学习",
+  "options": [
+   "主动学习：只标初版模型最拿不准的样本",
+   "弱监督：写几十条规则，给全量数据自动打标",
+   "让大模型全部自动标注，不做人工抽检"
+  ],
+  "correct": 0,
+  "why": "有标注团队但预算紧，把预算花在难样本上信息量更大；弱监督要先有清楚的规则，大模型标注要先测准确率。",
+  "topic": "ai::msd-data-collection-labeling-weak-active"
+ },
+ {
+  "source": "msd-data-collection-labeling-spoken",
+  "title": "钱只够一半，评测集标签怎么办",
+  "statement": "做有害内容分类器。精标 5 万条训练数据（每条 20 秒、3 人投票、每小时 15 美元）约 1.25 万美元，预算只有一半。评测集也要有标签。",
+  "question": "该省哪一块？",
+  "point": "训练要量，评测要准",
+  "options": [
+   "评测集仍 3 人精标；训练数据只标模型最拿不准的",
+   "训练和评测都改成 1 人标一遍，各省三分之二",
+   "评测集改用用户举报当标签，训练数据照常精标"
+  ],
+  "correct": 0,
+  "why": "训练要量、评测要准，评测集不能省；省钱从训练数据下手，只标模型拿不准的样本。",
+  "topic": "ai::msd-data-collection-labeling-spoken"
+ },
+ {
+  "source": "msd-data-sampling-imbalance-methods",
+  "title": "数据流里第 400 条怎么处理",
+  "statement": "从源源不断、总量未知的事件流里保持 100 条均匀样本（蓄水池采样）。前 100 条已放入池，现在处理第 400 条。",
+  "question": "蓄水池采样怎么处理这一条？",
+  "point": "第 n 条以 k/n 入选",
+  "options": [
+   "以 100/400 的概率入选，入选则随机换掉池中一条",
+   "以 100/400 的概率入选，入选则换掉池中最旧的一条",
+   "一律入选，随机换掉池中一条",
+   "以 1/100 的概率入选，入选则随机换掉池中一条"
+  ],
+  "correct": 0,
+  "why": "第 n 条以 k/n 入选并随机替换，每条留在池中的概率才都是 k/n；换最旧的或改概率都会偏。",
+  "topic": "ai::msd-data-sampling-imbalance-methods"
+ },
+ {
+  "source": "msd-data-sampling-imbalance-calibration",
+  "title": "只留 10% 未点击样本，概率要还原吗",
+  "statement": "点击率模型把未点击样本只留 10% 来训练；对一次曝光输出 p = 0.5，要拿它算广告出价。",
+  "question": "出价前，校正后的点击概率约多少？",
+  "point": "下采样后要校正概率",
+  "options": [
+   "约 0.091，未点击那部分乘回 10 倍",
+   "约 0.50，模型输出可直接使用",
+   "约 0.050，把 0.5 直接乘 0.1",
+   "约 0.91，未点击那部分再缩小 10 倍"
+  ],
+  "correct": 0,
+  "why": "q = p ÷ (p + (1−p)÷w) = 0.5 ÷ (0.5 + 5) ≈ 0.091；只做排序时可不校正，算出价会全部偏高。",
+  "topic": "ai::msd-data-sampling-imbalance-calibration"
+ },
+ {
+  "source": "msd-data-sampling-imbalance-compare",
+  "title": "正例 0.5% 的欺诈数据，先做什么",
+  "statement": "欺诈数据里正例（欺诈）约占 0.5%，一台机器就能训练完。PR-AUC（综合“报警准不准、抓得全不全”的分数）可用来看效果。",
+  "question": "处理类别不平衡，第一步该怎么做？",
+  "point": "先看基线，再加权",
+  "options": [
+   "先不处理看基线；不够再加大正例的错误惩罚",
+   "先丢掉大部分正常交易到 1:1，训练又快又平衡",
+   "先把正例复制 100 倍，让比例平衡",
+   "先用 SMOTE（在正例间插值造样本）补到 1:1"
+  ],
+  "correct": 0,
+  "why": "实践顺序：先看基线，再损失加权，数据大到训练太慢才下采样；下采样丢信息，复制的正例容易被背下来。",
+  "topic": "ai::msd-data-sampling-imbalance-compare"
+ },
+ {
+  "source": "msd-data-sampling-imbalance-eval-trap",
+  "title": "平衡测试集上精确率 98.9%，上线呢",
+  "statement": "欺诈模型召回率（真欺诈被抓到的比例）90%，误报率（正常交易被报警的比例）1%；正负各半的测试集上，精确率（报警里真是欺诈的比例）98.9%。",
+  "question": "真实流量 100 万笔、0.1% 是欺诈，上线后精确率约多少？",
+  "point": "精确率依赖正例比例",
+  "options": [
+   "约 8%，约 12 次报警才有 1 次真",
+   "约 99%，和平衡测试集上差不多",
+   "约 90%，精确率就等于召回率",
+   "约 1%，精确率就等于误报率"
+  ],
+  "correct": 0,
+  "why": "真阳性 900，误报 999,000 × 1% = 9,990，精确率 ≈ 8.3%；精确率强烈依赖正例比例。",
+  "topic": "ai::msd-data-sampling-imbalance-eval-trap"
+ },
+ {
+  "source": "msd-data-sampling-imbalance-spoken",
+  "title": "欺诈模型的训练集和测试集怎么切",
+  "statement": "要评估一个欺诈模型：交易有时间顺序，同一张卡会有多笔交易，数据有几个月。",
+  "question": "训练集和测试集怎么切？",
+  "point": "按时间切，同卡只一边",
+  "options": [
+   "按时间切，且同一张卡的交易只放一边",
+   "随机按交易 8:2 切，样本分布最均匀",
+   "按时间切，同一张卡的交易可两边都有",
+   "按卡随机切，不论时间，两边都覆盖全时段"
+  ],
+  "correct": 0,
+  "why": "随机切会让未来泄漏进训练；同卡两边都有，模型靠记住卡号就能得高分。",
+  "topic": "ai::msd-data-sampling-imbalance-spoken"
+ }
+]

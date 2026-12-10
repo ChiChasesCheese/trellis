@@ -1,0 +1,937 @@
+[
+ {
+  "source": "hi-pt-tt-double-entry-ledger-8-tamper",
+  "title": "复式账本：证明账没被改过",
+  "statement": "有人绕过应用直接改了旧的一块里一条分录（借贷仍平衡），并把此后各块的哈希全部重算。",
+  "question": "哪一层手段还能发现这次改动？",
+  "point": "哈希要对外发布",
+  "options": [
+   "此前已发布到独立存储的最新哈希",
+   "链内每块对前一块哈希的自检",
+   "verify 重算后各币种之和为 0",
+   "存储层只开放追加的权限设置"
+  ],
+  "correct": 0,
+  "why": "重算后链内部仍自洽、借贷也平；只有早先发布在外面的最新哈希对不上。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-8-tamper"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-9-fx",
+  "title": "复式账本：跨币种兑换的分录",
+  "statement": "用户用 100 欧元兑换成美元，账本要求每个币种各自借贷平衡。",
+  "question": "这笔兑换怎么记？",
+  "point": "两组腿经中转账户",
+  "options": [
+   "欧元腿与美元腿都经 FX 中间账户，差额进汇兑损益",
+   "一条分录：用户欧元账户减少、用户美元账户增加，汇率写在备注里",
+   "两组腿经中间账户，汇率差额并入用户美元金额，不单独记",
+   "欧元腿经中间账户转出，美元腿直接记入用户美元账户"
+  ],
+  "correct": 0,
+  "why": "每个币种各自平衡需要中间账户；汇率、报价编号记在分录里，差额不能悄悄吃掉。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-9-fx"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-1-claim-key",
+  "title": "幂等转账：重复请求怎么只执行一次",
+  "statement": "两个实例同时收到同一个 key 的转账请求；键表和账本在同一个数据库。",
+  "question": "抢键、转账、存结果怎么安排，才只生效一次？",
+  "point": "先占键再执行",
+  "options": [
+   "唯一约束占键，抢到的执行，业务与结果同事务",
+   "先查表看有没有这个 key，没有就执行转账，再写入结果记录",
+   "唯一约束占键，转账与存结果分成两个事务提交"
+  ],
+  "correct": 0,
+  "why": "先查后写两个请求都查不到；业务与结果拆开提交，会出现转账成功却没存下结果。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-1-claim-key"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-2-in-progress",
+  "title": "幂等转账：第一个请求还在执行时",
+  "statement": "第一个请求已占住键、转账还在执行时，同键的第二个请求到了。",
+  "question": "第二个请求应当怎么处理？",
+  "point": "等 done 事件",
+  "options": [
+   "等占位记录的 done 事件，拿到结果原样返回，超时 409",
+   "查不到完成记录，就当作新请求再执行一次转账并保存结果",
+   "无限期等待 done 事件，等待过程中不设置任何超时",
+   "改抢全局锁，让所有转账排队依次执行"
+  ],
+  "correct": 0,
+  "why": "只看完成记录会让两个请求都执行；全局锁让所有转账串行；等待要带超时。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-2-in-progress"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-3-fingerprint",
+  "title": "幂等转账：同键换了请求内容",
+  "statement": "同一个调用方先用 key K 转 100 元，之后又用 K 转 120 元。",
+  "question": "第二个请求怎么处理，靠什么检测？",
+  "point": "指纹不符就拒绝",
+  "options": [
+   "比对请求指纹，不一致就拒绝（422）",
+   "不检测内容，直接返回第一次保存的结果",
+   "不检测内容，按 120 元再执行一次转账",
+   "用 120 元覆盖第一次的记录，之后同键按新请求处理"
+  ],
+  "correct": 0,
+  "why": "这几乎总是客户端 bug：返回旧结果会让调用方以为 120 成功，执行或覆盖都会转错金额。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-3-fingerprint"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-4-remember-reject",
+  "title": "幂等转账：哪些结果要记住",
+  "statement": "同键请求第一次因余额不足被拒；另一笔因数据库暂时不可用而失败。",
+  "question": "这两种结果各要不要存进键记录？",
+  "point": "确定结果才保存",
+  "options": [
+   "余额不足的拒绝要存，暂时故障不存",
+   "两者都不存，同键重试一律重新判断一遍",
+   "两者都存，同键重试一律返回同一个结果",
+   "暂时故障要存，余额不足的拒绝不存"
+  ],
+  "correct": 0,
+  "why": "拒绝是确定结果，不存则充值后同键会成功；超时和故障是结果未知，不能当结论保存。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-4-remember-reject"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-5-atomic-check",
+  "title": "幂等转账：余额检查与扣款",
+  "statement": "余额 100，两个实例同时各处理一笔扣 80 的转账。",
+  "question": "生产环境怎么保证只有一笔成功？",
+  "point": "检查与扣款合一",
+  "options": [
+   "条件更新 WHERE balance >= x，0 行即不足",
+   "先 SELECT 余额，够了再用无条件的 UPDATE 去扣减",
+   "每个实例用进程内的锁包住检查与记账两步"
+  ],
+  "correct": 0,
+  "why": "进程内锁管不住另一个实例；先读后写两笔都读到 100；条件更新把检查与占用合成一步。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-5-atomic-check"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-6-crash-replay",
+  "title": "幂等转账：占键后进程崩溃",
+  "statement": "占键之后、执行完成之前进程崩溃，键一直停在「进行中」。",
+  "question": "怎么让这笔转账恢复？",
+  "point": "同键重放",
+  "options": [
+   "扫超时的进行中记录，用同键重放，分录 ID 由键派生",
+   "不处理，同键请求一律等到超时之后返回 409",
+   "把进行中的记录直接标成失败，并作为结论保存",
+   "用重新生成的分录 ID，重放转账的第二步"
+  ],
+  "correct": 0,
+  "why": "分录 ID 由键派生，重放要么发现已记账，要么记账，不会记两次；标失败或换 ID 会重复或误判。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-6-crash-replay"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-9-response-codes",
+  "title": "幂等转账：响应丢失后的重试",
+  "statement": "转账已成功，但响应在网络上丢了，客户端用同一个键、同样的内容重试。",
+  "question": "服务端该返回什么？",
+  "point": "重放保存的结果",
+  "options": [
+   "保存的结果，与第一次同样的状态码和内容",
+   "409 StillRunning，让客户端稍后再试",
+   "422 KeyReuse，因为这个键已经用过",
+   "200 和一句已处理，不带原结果"
+  ],
+  "correct": 0,
+  "why": "同键重试得到原结果正是设计目标；409 是仍在执行，422 是同键不同内容。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-9-response-codes"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-8-key-retention",
+  "title": "幂等转账：幂等键保留多久",
+  "statement": "键表每天都在增长；客户端最长会在几小时内重试同一笔转账。",
+  "question": "键的保留期怎么定？",
+  "point": "保留期覆盖重试窗口",
+  "options": [
+   "至少覆盖客户端最长的重试窗口，过期按分区清理",
+   "越短越省存储，覆盖一次正常往返就够了",
+   "永不清理，键表与账本同寿命"
+  ],
+  "correct": 0,
+  "why": "过短会让迟到的重试变成第二次转账；去重表不清理会无限增长，要按时间分区批量清理。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-8-key-retention"
+ },
+ {
+  "source": "hi-pt-tt-idempotent-transfer-7-outbox-channel",
+  "title": "幂等转账：调用外部支付渠道",
+  "statement": "事务已写入业务数据和待发出的渠道请求，后台进程调用渠道时超时。",
+  "question": "这个超时怎么处理？",
+  "point": "超时是未知",
+  "options": [
+   "结果未知，用同一个键查询或重试，有定论才推进",
+   "视为失败，换一个新键重新向渠道下单",
+   "视为成功，直接把转账状态推进到已扣款",
+   "把渠道调用放回数据库事务里，超时就回滚"
+  ],
+  "correct": 0,
+  "why": "超时不等于失败：换新键会重复扣款；渠道调用也不能放进数据库事务。",
+  "topic": "lld::hi-pt-tt-idempotent-transfer-7-outbox-channel"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-1-three-details",
+  "title": "分期计划生成器：真正要守住的细节",
+  "statement": "输入本金、期数、年化利率基点、起始日期，输出每期到期日、本金、利息，是纯函数。",
+  "question": "实现时真正要守住哪几点？",
+  "point": "守恒、日期、整数",
+  "options": [
+   "各期本金之和恰等于本金，误差由最后一期吸收",
+   "到期日从起始日一次算出，不逐期累加",
+   "金额全程用整数与定点小数，不用浮点",
+   "每期本息独立四舍五入，差的几分另记入专门账户",
+   "到期日用上一期的日期加一个月，逐期往后推进"
+  ],
+  "correct": [
+   0,
+   1,
+   2
+  ],
+  "why": "难点不在算法：守恒、日期不漂移、整数金额；独立取整会多或少几分，逐期累加日期会漂移。",
+  "topic": "lld::hi-pt-tt-installment-plan-1-three-details"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-7-strategy-step",
+  "title": "分期计划生成器：新增还款节奏",
+  "statement": "已有按月、按两周两种节奏，现在要加一种按四周。",
+  "question": "接口怎么设计，才能加新节奏不改主函数？",
+  "point": "到期日做成策略",
+  "options": [
+   "第 k 期到期日抽成 step(start, k)，按参数传入",
+   "在主函数里加一个按节奏名称判断的分支，各节奏各算各的",
+   "每种节奏各复制一份完整的 schedule 函数，分别维护"
+  ],
+  "correct": 0,
+  "why": "变化点只有到期日；分支要改主函数，复制会让利息、取整逻辑出现多份。",
+  "topic": "lld::hi-pt-tt-installment-plan-7-strategy-step"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-5-annuity",
+  "title": "分期计划生成器：等额本息的每期利息",
+  "statement": "本金 60000 分，6 期，年化 1200 基点（月利率 1%），每期还款额取整为 10353，第 1 期利息 600。",
+  "question": "第 2 期的利息是多少？",
+  "point": "利息按剩余本金",
+  "options": [
+   "502 分",
+   "600 分",
+   "496 分"
+  ],
+  "correct": 0,
+  "why": "第 1 期本金 9753，剩余 50247，利息 = 剩余本金 × 1% = 502；按原本金算 600，扣整期还款额算 496。",
+  "topic": "lld::hi-pt-tt-installment-plan-5-annuity"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-2-integer-decimal",
+  "title": "分期计划生成器：金额的表示与取整",
+  "statement": "要在分期计划里计算并存储各期金额。",
+  "question": "金额怎么表示，什么时候取整？",
+  "point": "整数分加一次取整",
+  "options": [
+   "整数最小单位，中间 Decimal，输出时取整一次",
+   "全程用 float 计算，只在展示给用户时才格式化",
+   "存整数最小单位，但每个中间步骤都各自取整",
+   "全程用 Decimal，取整规则由各处自行决定"
+  ],
+  "correct": 0,
+  "why": "浮点误差会累积成对不上的账；中间步骤取整会累积误差；取整规则只能有一处实现。",
+  "topic": "lld::hi-pt-tt-installment-plan-2-integer-decimal"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-3-conservation",
+  "title": "分期计划生成器：免息分期的守恒",
+  "statement": "免息把 10000 分分 7 期，余数分给最前面的几期，各期相差不超过 1 分。",
+  "question": "各期金额应是多少？",
+  "point": "divmod 分摊",
+  "options": [
+   "前 4 期 1429，后 3 期 1428",
+   "每期都是 1429，合计 10003",
+   "每期都是 1428，合计 9996",
+   "前 3 期 1429，后 4 期 1428"
+  ],
+  "correct": 0,
+  "why": "divmod(10000, 7) = (1428, 4)：4 期多 1 分，合计恰好 10000；各期独立取整会多或少。",
+  "topic": "lld::hi-pt-tt-installment-plan-3-conservation"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-4-last-absorbs",
+  "title": "分期计划生成器：最后一期的金额",
+  "statement": "本金 120000 分、12 期、月利率 1%，每期还款额 10662。前 11 期后剩余本金 10554，利息取整为 106。",
+  "question": "让余额恰好归零，最后一期合计是多少？",
+  "point": "末期吸收误差",
+  "options": [
+   "10660，本金取剩余本金 10554",
+   "10662，本金按还款额减利息算",
+   "10554，只还剩余本金不计利息"
+  ],
+  "correct": 0,
+  "why": "最后一期本金取剩余本金：10554 + 106 = 10660，比其他期少 2 分；照 10662 会多收 2 分。",
+  "topic": "lld::hi-pt-tt-installment-plan-4-last-absorbs"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-6-dates-no-drift",
+  "title": "分期计划生成器：按月推算到期日",
+  "statement": "起始日 2027 年 1 月 31 日，按月还款，月末超出时取当月最后一天。",
+  "question": "第 1、2、3 期的到期日各是？",
+  "point": "起始日加 k 个月",
+  "options": [
+   "2月28日、3月31日、4月30日",
+   "2月28日、3月28日、4月28日",
+   "3月2日、4月1日、5月1日",
+   "2月28日、3月3日、4月3日"
+  ],
+  "correct": 0,
+  "why": "每期都从起始日加 k 个月再取 min；用上一期往后推会永远回不到 31 日。",
+  "topic": "lld::hi-pt-tt-installment-plan-6-dates-no-drift"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-8-annuity-vs-principal",
+  "title": "分期计划生成器：切换成等额本金",
+  "statement": "生成器已按等额本息实现，现在要支持每期本金相同的等额本金。",
+  "question": "实现上怎么改最小？",
+  "point": "换一个策略函数",
+  "options": [
+   "每期本金份额替换还款额，另一个策略函数",
+   "利息改按原始本金计算，每期本金保持不变",
+   "另写一整套含日期与取整规则的新生成器",
+   "在主函数里加一个判断，分别走两套算法"
+  ],
+  "correct": 0,
+  "why": "日期、取整、利息公式都不变，只换每期还款额的来源；共用工具，不重写。",
+  "topic": "lld::hi-pt-tt-installment-plan-8-annuity-vs-principal"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-9-prepay-overdue",
+  "title": "分期计划生成器：提前还款",
+  "statement": "客户还了几期之后，提前还掉一部分本金。",
+  "question": "计划怎么处理？",
+  "point": "重生成新计划",
+  "options": [
+   "用剩余本金与期数重新生成，旧计划标记被替代",
+   "直接就地改旧计划里剩余各期的金额",
+   "把旧计划删掉，只保留重新生成的新计划",
+   "另写一个专门用于提前还款的算法"
+  ],
+  "correct": 0,
+  "why": "计划是合同的一部分，旧计划要保留以便追溯；复用同一函数，不另写算法。",
+  "topic": "lld::hi-pt-tt-installment-plan-9-prepay-overdue"
+ },
+ {
+  "source": "hi-pt-tt-installment-plan-10-immutable-daily",
+  "title": "分期计划生成器：改成按日计息",
+  "statement": "原来按月利率的 12 期计划，利息改按「剩余本金 × 年化利率 ÷ 365 × 当期天数」计算。",
+  "question": "各期还款额和最后一期会怎样？",
+  "point": "天数不同则额不同",
+  "options": [
+   "还款额不再相等，最后一期仍吸收误差",
+   "各期还款额仍然相等，只是利息总额有变化",
+   "还款额不再相等，也不再需要最后一期吸收误差"
+  ],
+  "correct": 0,
+  "why": "每期天数不同使利息不同；取整误差仍然存在，最后一期仍要把余额归零。",
+  "topic": "lld::hi-pt-tt-installment-plan-10-immutable-daily"
+ },
+ {
+  "source": "hi-tt-tt-per-merchant-rate-limit",
+  "title": "按商户限流：一次 allow 调用的分工",
+  "statement": "一个商户的请求进入 allow(merchant, cost)，商户几十万、多数长期不活跃，调用来自多个线程。",
+  "question": "这次判定内部谁做什么？",
+  "point": "哈希选段加惰性补充",
+  "options": [
+   "哈希选段，持段锁，惰性补令牌，段内 LRU 限容量",
+   "哈希选段，持段锁，桶自带定时器补令牌，段内 LRU 限容量",
+   "哈希选段，持段锁，惰性补令牌，桶全部常驻不淘汰"
+  ],
+  "correct": 0,
+  "why": "惰性补充省掉几十万个定时器；段内 LRU 限制内存，不淘汰则桶随商户数无限增长。",
+  "topic": "lld::hi-tt-tt-per-merchant-rate-limit"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-1-five-parts",
+  "title": "按商户限流：缺了哪个组件",
+  "statement": "测试要真等几秒才能验证令牌被补回来，而且结果偶尔因机器忙而不稳定。",
+  "question": "五个设计组件里，哪一个没做到位？",
+  "point": "时钟要注入",
+  "options": [
+   "时钟注入，测试用假时钟",
+   "惰性补充令牌，每次访问才计算",
+   "分段加锁，同商户仍然串行",
+   "LRU 哈希表，限制商户的数量"
+  ],
+  "correct": 0,
+  "why": "可测试性由时钟注入负责；惰性补充只解决不用定时器，不解决测试要真等时间。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-1-five-parts"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-2-decision-api",
+  "title": "按商户限流：allow 的返回值",
+  "statement": "被拒的请求，调用方要填写 Retry-After。",
+  "question": "allow(merchant, cost) 应该返回什么？",
+  "point": "返回不可变 Decision",
+  "options": [
+   "不可变 Decision，含放行、剩余、等待时间",
+   "只返回布尔值，等待时间另用别的接口再去查一次",
+   "直接返回该商户的 Bucket 对象，让调用方自己去推算"
+  ],
+  "correct": 0,
+  "why": "结果对象一次带回三项；另查会与判定之间有空窗；返回 Bucket 会泄露内部可变状态。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-2-decision-api"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-3-bucket-choice",
+  "title": "按商户限流：选哪种限流算法",
+  "statement": "支付流量有尖峰，要允许短时突发又限制长期速率；几十万商户，大商户配更高的速率和突发，每商户状态要尽量小。",
+  "question": "选哪种算法？",
+  "point": "令牌桶",
+  "options": [
+   "令牌桶，只存两个字段，速率与突发分别配置",
+   "固定窗口计数，窗口交界处流量也被严格限住",
+   "滑动窗口日志，每个放行请求存一条时间戳"
+  ],
+  "correct": 0,
+  "why": "固定窗口交界处能放过两倍流量；日志内存随请求数线性涨；令牌桶两个字段够用。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-3-bucket-choice"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-4-lazy-refill",
+  "title": "按商户限流：时钟回拨时的补充量",
+  "statement": "桶里 4 个令牌，updated=100，速率 5/秒，突发 10；时钟被校到 99，此时来了 cost=3 的请求。",
+  "question": "补充量怎么取，结果如何？",
+  "point": "补充量取 max(0,…)",
+  "options": [
+   "补充量取 0，放行，剩余 1 个",
+   "补充量为 −5，令牌变 −1，拒绝",
+   "补充量取绝对值 5，放行，剩余 6 个"
+  ],
+  "correct": 0,
+  "why": "max(0, now − updated) 让回拨不产生负补充；取绝对值会凭空多补令牌。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-4-lazy-refill"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-5-retry-after-cost",
+  "title": "按商户限流：cost 超过突发上限",
+  "statement": "默认限额速率 5/秒、突发 10，桶是满的，来了一个 cost=12 的批量请求。",
+  "question": "怎么处理？",
+  "point": "永远凑不够就拒绝",
+  "options": [
+   "拒绝，retry_after 为无穷大",
+   "拒绝，retry_after 为 0.4 秒",
+   "拒绝，retry_after 为 2.4 秒",
+   "放行，桶扣到 −2 个令牌"
+  ],
+  "correct": 0,
+  "why": "桶最多存 10 个，12 永远凑不够；0.4 是缺 2 个除以 5，等也等不到。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-5-retry-after-cost"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-6-lru-eviction",
+  "title": "按商户限流：被淘汰的商户再出现",
+  "statement": "某分段超出容量，刚用掉大量令牌的商户被淘汰，随后又来了请求。",
+  "question": "这个商户会怎样？",
+  "point": "新桶是满的",
+  "options": [
+   "建一个满桶，多得一次突发",
+   "建一个空桶，要等令牌慢慢补满之后才能放行",
+   "按被淘汰时剩下的令牌数继续往下算",
+   "请求一律被拒，直到该商户被重新配置"
+  ],
+  "correct": 0,
+  "why": "新桶是满的，所以未补满就被淘汰的桶会多得一次突发；长期不活跃的桶早已补满，几乎无损。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-6-lru-eviction"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-7-lock-striping",
+  "title": "按商户限流：怎么加锁",
+  "statement": "几十万商户，多个线程同时调用 allow。",
+  "question": "锁怎么设计？",
+  "point": "按商户哈希分段",
+  "options": [
+   "按商户名哈希分成若干段，每段各有自己的锁",
+   "一把全局锁保护所有商户的桶和 LRU 结构",
+   "每个商户各建一把锁，随桶一起保存起来",
+   "请求轮流分到各段，各段各自持有一把锁"
+  ],
+  "correct": 0,
+  "why": "全局锁让所有商户串行，每商户一把锁让锁和桶一样多；轮流分段会让同商户记账错乱。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-7-lock-striping"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-8-multi-instance",
+  "title": "按商户限流：部署多个实例",
+  "statement": "负载均衡把同一商户的请求随机打到多个实例，每个实例内存里各有一个该商户的桶。",
+  "question": "怎么让该商户整体仍受同一个限额？",
+  "point": "集中或固定路由",
+  "options": [
+   "桶放 Redis 用 Lua 原子完成，或按商户一致性哈希路由",
+   "桶放 Redis，读、补充、扣减、写回分四次调用来完成",
+   "用进程内置的 hash(商户) 路由到固定实例，桶留在本地"
+  ],
+  "correct": 0,
+  "why": "分成几次调用就不原子；内置 hash 在不同进程取值不同，要用稳定哈希。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-8-multi-instance"
+ },
+ {
+  "source": "hi-pt-tt-per-merchant-rate-limit-9-fail-open",
+  "title": "按商户限流：限流器自己故障",
+  "statement": "支付接口的限流器自己出了故障；被限流的请求也要有统一的返回约定。",
+  "question": "故障时放行还是拒绝，被限流的请求怎么返回？",
+  "point": "支付失败即拒绝",
+  "options": [
+   "支付倾向拒绝；被限流返回 429 加 Retry-After",
+   "支付倾向放行并告警；被限流返回 429 加 Retry-After",
+   "支付倾向拒绝；被限流返回 429，不带 Retry-After"
+  ],
+  "correct": 0,
+  "why": "支付宁可拒绝也不放大风险；被限流是 429 加 Retry-After，客户端带抖动退避，幂等键保证重试安全。",
+  "topic": "lld::hi-pt-tt-per-merchant-rate-limit-9-fail-open"
+ },
+ {
+  "source": "hi-tt-rate-limiter-system",
+  "title": "限流器类设计：一次 try_acquire 的分工",
+  "statement": "请求带着 API key 进入 Limiter.try_acquire，要支持多种可替换的限流算法，且线程安全。",
+  "question": "这次调用里，谁持有状态、谁负责并发？",
+  "point": "算法管单 key，外层管并发",
+  "options": [
+   "外层按 key 取算法并加 key 锁，算法管单 key 状态",
+   "算法对象自己持有所有 key 的字典，再用一把全局锁保护",
+   "外层按算法类型分支，固定窗口与令牌桶逻辑都写在外层"
+  ],
+  "correct": 0,
+  "why": "策略模式：算法是单 key 状态机，按 key 管理与加锁放外层；全局锁让所有 key 串行。",
+  "topic": "lld::hi-tt-rate-limiter-system"
+ },
+ {
+  "source": "hi-tt-event-ticket-booking",
+  "title": "活动票务：开售瞬间的库存占位",
+  "statement": "开售瞬间几千人抢同一票型的最后几张，付款是慢的外部调用。",
+  "question": "库存占位怎么做才不超卖、也不白白重试？",
+  "point": "一条条件更新占位",
+  "options": [
+   "一条带 WHERE 余量 >= n 的 UPDATE 占位",
+   "SELECT FOR UPDATE 锁票型行，持锁到付款完成",
+   "给票型加 version 列做乐观锁，冲突就重试到成功",
+   "先 SELECT 余量，够了再另起一条 UPDATE 占位"
+  ],
+  "correct": 0,
+  "why": "持锁等付款会全员排队；乐观锁开售时冲突率极高；先读后写会超卖；条件更新一步完成。",
+  "topic": "lld::hi-tt-event-ticket-booking"
+ },
+ {
+  "source": "fluency-functions-signature-markers",
+  "title": "函数签名：可选参数放哪里",
+  "statement": "pager(items, page, size) 里 size 是可选的整数，调用方常把 page 与 size 的位置写反。",
+  "question": "签名怎么写更稳？",
+  "point": "可选项放 * 之后",
+  "options": [
+   "size 放在 * 之后，仅关键字，调用写 size=2",
+   "size 放在 / 之前仅位置，调用写 (items,1,2)",
+   "size 收进 **opts，用 opts.get('size')"
+  ],
+  "correct": 0,
+  "why": "仅关键字让调用处自说明、加新选项不会错位；**opts 会让拼错的名字悄悄通过。",
+  "topic": "lld::fluency-functions-signature-markers"
+ },
+ {
+  "source": "fluency-functions-args-kwargs-forwarding",
+  "title": "函数签名：拼错的关键字参数",
+  "statement": "def loose(amount, **opts) 里币种取 opts.get('currency', 'USD')；调用方写了 loose(5, curency='EUR')。",
+  "question": "会发生什么，怎么改才能立刻暴露拼写错误？",
+  "point": "业务函数写明参数",
+  "options": [
+   "不报错，币种仍是 USD；改成显式写明 currency 参数",
+   "TypeError，因为 curency 不是已知参数；不用修改",
+   "不报错，币种按 EUR 处理，因为 opts 里带了它；不用修改"
+  ],
+  "correct": 0,
+  "why": "**opts 收下了拼错的键，函数却读不到它，默默用默认值；写明参数后拼错立刻 TypeError。",
+  "topic": "lld::fluency-functions-args-kwargs-forwarding"
+ },
+ {
+  "source": "fluency-functions-default-evaluated-once",
+  "title": "默认值：两次调用拿到同一个时间",
+  "statement": "def log(msg, at=datetime.now()): return at；a = log('x')，sleep(0.01) 后 b = log('y')。",
+  "question": "a == b 的结果是什么，怎么改才对？",
+  "point": "默认值 def 时只求值一次",
+  "options": [
+   "True；默认写 None，调用时再取当前时间",
+   "False；默认表达式每次调用都会重新求值",
+   "True；把 now() 换成 time.time() 即可"
+  ],
+  "correct": 0,
+  "why": "默认值在 def 时只求值一次，换成别的函数调用也一样；要每次取新值，默认写 None 再在函数体里取。",
+  "topic": "lld::fluency-functions-default-evaluated-once"
+ },
+ {
+  "source": "fluency-functions-return-unpack",
+  "title": "返回多个值：元组还是有名字的类型",
+  "statement": "quote() 返回 (100, 2, 'USD')，调用方却写了 price, fee = quote()。",
+  "question": "会发生什么，返回类型怎么改更稳？",
+  "point": "三个以上用 NamedTuple",
+  "options": [
+   "ValueError，多了一个值；改返回 NamedTuple",
+   "不报错，丢掉多出的 USD；改返回 NamedTuple",
+   "ValueError，多了一个值；改返回 list 按下标取"
+  ],
+  "correct": 0,
+  "why": "个数不符会抛 ValueError，不会静默丢值；字段多了用 NamedTuple，旧的按位置解包仍可用。",
+  "topic": "lld::fluency-functions-return-unpack"
+ },
+ {
+  "source": "fluency-mutability-names-not-boxes",
+  "title": "变量是名字：别名与重新绑定",
+  "statement": "a=[1,2]; b=a; c=list(a); b.append(3); t=(1,2); u=t; t+=(3,)",
+  "question": "a、c、t、u 各是什么？",
+  "point": "赋值只绑定名字",
+  "options": [
+   "[1,2,3] [1,2] (1,2,3) (1,2)",
+   "[1,2,3] [1,2] (1,2,3) (1,2,3)",
+   "[1,2] [1,2] (1,2,3) (1,2)",
+   "[1,2,3] [1,2,3] (1,2,3) (1,2)"
+  ],
+  "correct": 0,
+  "why": "b=a 是别名，append 改了同一个列表；list(a) 是新对象；元组不可变，t+= 只是重新绑定。",
+  "topic": "lld::fluency-mutability-names-not-boxes"
+ },
+ {
+  "source": "fluency-mutability-default-argument",
+  "title": "可变默认参数的共享",
+  "statement": "def add(item, bucket=[]): bucket.append(item); return bucket",
+  "question": "依次执行 add(1)、add(2, [])、add(3)，最后一次返回什么？",
+  "point": "默认值只建一次",
+  "options": [
+   "[1, 3]",
+   "[3]",
+   "[1, 2, 3]"
+  ],
+  "correct": 0,
+  "why": "默认列表在 def 时建一次：add(1) 放进 1；add(2, []) 用传入的新列表，不碰默认；add(3) 得 [1, 3]。",
+  "topic": "lld::fluency-mutability-default-argument"
+ },
+ {
+  "source": "fluency-mutability-class-attribute",
+  "title": "类属性里的可变状态",
+  "statement": "class Log 里写 seen = []，add 里写 self.seen += [x]；a、b 是两个 Log()，先调用 a.add(1)。",
+  "question": "此时 b.seen 是什么？",
+  "point": "+= 改的是共享列表",
+  "options": [
+   "[1]，+= 原地改了类上的共享列表",
+   "[]，+= 展开成赋值，只给 a 建了实例属性",
+   "AttributeError，实例上没有 seen 属性"
+  ],
+  "correct": 0,
+  "why": "列表的 += 先原地 extend 共享列表再写回；和 n += 1 不同，类上的列表已被改。",
+  "topic": "lld::fluency-mutability-class-attribute"
+ },
+ {
+  "source": "fluency-mutability-repetition-copy",
+  "title": "二维列表：[x] * n 与浅拷贝",
+  "statement": "grid = [[0] * 3] * 3 之后 grid[0][0] = 1，三行都变成了 [1, 0, 0]。",
+  "question": "哪种做法能让各行互相独立？",
+  "point": "推导式每次新建",
+  "options": [
+   "写成 [[0] * 3 for _ in range(3)]",
+   "先 grid = list(grid)，再改 grid[0][0]",
+   "先 grid = grid.copy()，再改 grid[0][0]"
+  ],
+  "correct": 0,
+  "why": "* 复制的是引用；list() 与 copy() 只复制最外层，内层三行仍是同一个对象。",
+  "topic": "lld::fluency-mutability-repetition-copy"
+ },
+ {
+  "source": "fluency-mutability-in-place-vs-new",
+  "title": "函数别改调用方的参数",
+  "statement": "top_two(items) 里 items.sort() 之后返回 items[:2]，调用方的列表顺序被改了。",
+  "question": "怎么改才能让调用方的列表不变？",
+  "point": "用 sorted 得新列表",
+  "options": [
+   "return sorted(items)[:2]",
+   "先 b = items，再对 b 排序并返回 b[:2]",
+   "items = items.sort()，再返回 items[:2]"
+  ],
+  "correct": 0,
+  "why": "b = items 只是别名，排序仍改原列表；sort() 返回 None，再切片会 TypeError。",
+  "topic": "lld::fluency-mutability-in-place-vs-new"
+ },
+ {
+  "source": "fluency-mutability-instance-isolation-test",
+  "title": "揪出共享可变状态的测试",
+  "statement": "RateService 的测试单独跑都通过，整套一起跑偶尔失败，换执行顺序结果也变。",
+  "question": "怎样写测试专门揪出共享状态？",
+  "point": "造两个实例对照",
+  "options": [
+   "同一个类造两个实例，只动第一个，断言第二个仍是初始状态",
+   "只造一个实例，操作后断言它的状态符合预期",
+   "给内部的 items 加线程锁，再让多个实例并发调用"
+  ],
+  "correct": 0,
+  "why": "类属性、模块字典这类共享状态只有两个实例对照才暴露；单实例测试看不到泄漏。",
+  "topic": "lld::fluency-mutability-instance-isolation-test"
+ },
+ {
+  "source": "fluency-style-naming-conventions",
+  "title": "Python 命名约定",
+  "statement": "要给一个以毫秒计的超时配置、一个常量重试上限、一个判断是否过期的方法起名。",
+  "question": "哪组名字符合 Python 约定？",
+  "point": "snake_case 加单位",
+  "options": [
+   "timeout_ms、MAX_RETRIES、is_expired",
+   "timeout_ms、maxRetries、is_expired",
+   "timeout、MAX_RETRIES、is_expired"
+  ],
+  "correct": 0,
+  "why": "变量用 snake_case 并带单位，常量全大写，布尔方法读起来像判断；timeout 不说明单位是 bug 来源。",
+  "topic": "lld::fluency-style-naming-conventions"
+ },
+ {
+  "source": "fluency-style-formatter-linter",
+  "title": "格式化器、linter、类型检查器分工",
+  "statement": "代码评审一半的评论是引号、空格、换行；另外还有未用的导入、可变默认参数和参数类型的问题。",
+  "question": "这几类问题各交给哪个工具？",
+  "point": "三种工具各管一事",
+  "options": [
+   "格式化器管排版，linter 管可疑写法，类型检查器管类型",
+   "格式化器管引号与未用导入，linter 管空格换行与类型",
+   "格式化器管排版，linter 同时管类型，不用类型检查器"
+  ],
+  "correct": 0,
+  "why": "格式化器改写排版，linter 静态找可疑写法，类型检查器是第三种工具，不要混为一谈。",
+  "topic": "lld::fluency-style-formatter-linter"
+ },
+ {
+  "source": "fluency-style-lint-real-bugs",
+  "title": "ruff 规则：哪条通常只是脏代码",
+  "statement": "一个函数被 ruff 标出 F401、A002、E722、E711、B006 五条。",
+  "question": "哪一条多半只是脏代码，而不是运行期 bug？",
+  "point": "F401 未用导入",
+  "options": [
+   "F401：导入了没用到的模块",
+   "E722：裸 except 连 SystemExit 也吞掉",
+   "B006：默认参数写成 bucket=[]",
+   "E711：用 == 与 None 比较"
+  ],
+  "correct": 0,
+  "why": "其余各条都对应运行期问题：吞退出信号、共享默认列表、== 可被重写；未用导入多半只是脏。",
+  "topic": "lld::fluency-style-lint-real-bugs"
+ },
+ {
+  "source": "fluency-style-shadow-builtin",
+  "title": "参数名遮蔽内置名",
+  "statement": "def list_tx(rows, filter=None) 的函数体里又写了 filter(lambda r: r['ok'], rows)，调用时没传 filter。",
+  "question": "会发生什么，该怎么处理？",
+  "point": "参数名别撞内置",
+  "options": [
+   "调到参数 None 而 TypeError；改用具体的名字",
+   "正常运行，内置的 filter 优先；无需修改",
+   "NameError：filter 未定义；先导入内置"
+  ],
+  "correct": 0,
+  "why": "函数里 filter 指参数而非内置，报错离真正原因很远；改成 status_filter 或 filter_ 等名字。",
+  "topic": "lld::fluency-style-shadow-builtin"
+ },
+ {
+  "source": "fluency-strings-str-bytes-boundary",
+  "title": "bytes 到 str 的边界",
+  "statement": "服务从网络读到 bytes，业务逻辑只处理 str，其中有一段不是合法的 UTF-8。",
+  "question": "在边界上遇到 UnicodeDecodeError 怎么处理？",
+  "point": "解码失败是产品决定",
+  "options": [
+   "当成 400，或用 errors='replace' 容忍丢失",
+   "改用 latin-1 解码，因为它对任何字节都不会失败",
+   "吞掉异常，业务逻辑继续用原来的 bytes 往下处理",
+   "不写明编码，依赖机器的默认编码再解码一次"
+  ],
+  "correct": 0,
+  "why": "latin-1 解码永远成功但得到乱码；bytes 与 str 不相等，往下传会让字典查询永远落空。",
+  "topic": "lld::fluency-strings-str-bytes-boundary"
+ },
+ {
+  "source": "fluency-strings-length-and-order",
+  "title": "len 数的是什么",
+  "statement": "名字规则是「1 到 80 个字符」，数据库列另按字节限长。",
+  "question": "len('😀')、len('😀'.encode())、NFD 形式的 'é' 的 len 依次是多少？",
+  "point": "len 数码点",
+  "options": [
+   "1、4、2",
+   "2、4、1",
+   "1、1、1",
+   "4、4、3"
+  ],
+  "correct": 0,
+  "why": "len(str) 数码点：😀 是 1，UTF-8 是 4 字节；NFD 的 é 是 e 加组合符号，共 2 个码点。",
+  "topic": "lld::fluency-strings-length-and-order"
+ },
+ {
+  "source": "fluency-strings-casefold-strip",
+  "title": "屏蔽词匹配：casefold 与 strip",
+  "statement": "屏蔽词配置里有 ' Straße '（带空格），用户内容里写了 'STRASSE'。",
+  "question": "两边怎么处理才能匹配，又不改动用户内容？",
+  "point": "关键词 strip，内容只折叠",
+  "options": [
+   "关键词 strip 后 casefold，内容只 casefold",
+   "两边都用 lower() 比较，内容原文保留不动",
+   "关键词只 casefold；内容 strip 后再 casefold"
+  ],
+  "correct": 0,
+  "why": "'ß'.lower() 仍是 'ß'，匹配不上 'strasse'；casefold 才变成 ss；strip 只用在配置，用户内容原文保留。",
+  "topic": "lld::fluency-strings-casefold-strip"
+ },
+ {
+  "source": "fluency-strings-bare-str-config",
+  "title": "裸 str 当成关键词列表",
+  "statement": "BlocklistService(keywords='spam') 本该传 ['spam']，构造函数里写了 {k.casefold() for k in keywords}。",
+  "question": "怎么在构造函数里防住？",
+  "point": "边界先拒绝裸 str",
+  "options": [
+   "先拒绝 str 与 bytes，再转 tuple 并检查元素",
+   "靠 Iterable[str] 注解，类型检查器会报错",
+   "只检查元素 casefold 后非空，不管传入类型"
+  ],
+  "correct": 0,
+  "why": "str 本身就是 str 的可迭代，类型检查看不出；单个字符元素也都非空，只有边界拒绝才拦得住。",
+  "topic": "lld::fluency-strings-bare-str-config"
+ },
+ {
+  "source": "fluency-strings-ascii-digits",
+  "title": "只收 ASCII 数字的校验",
+  "statement": "金额字符串只收 ASCII 的 0 到 9，其他一律拒绝。",
+  "question": "哪种校验写法是对的？",
+  "point": "[0-9] 加 fullmatch",
+  "options": [
+   "re.fullmatch('[0-9]+', s)",
+   "s.isdigit() 为真并且 s 非空就通过",
+   "re.match(r'\\d+$', s) 有匹配就通过",
+   "先 int(s) 转换，不抛异常就通过"
+  ],
+  "correct": 0,
+  "why": "isdigit 与 \\d 认各种语言的数字，$ 还放过结尾换行；int() 接受全角数字、1_000 和 +5。",
+  "topic": "lld::fluency-strings-ascii-digits"
+ },
+ {
+  "source": "fluency-strings-join-split-cost",
+  "title": "切分付款串，备注里有逗号",
+  "statement": "付款串 '2026-11-17, 500, alice, rent, Q4, paid' 要切成日期、金额、付款人、备注，备注里可能有逗号。",
+  "question": "哪种写法能把备注完整留在最后一段？",
+  "point": "split 限制次数",
+  "options": [
+   "line.split(', ', 3)，得 4 段",
+   "line.split(', ')，得 6 段",
+   "line.partition(', ')，得 3 个元素",
+   "line.split()，按空白切成 6 段"
+  ],
+  "correct": 0,
+  "why": "maxsplit=3 最多切三刀，备注留在最后一段；不限次数会把备注切碎，partition 只切第一处。",
+  "topic": "lld::fluency-strings-join-split-cost"
+ },
+ {
+  "source": "fluency-collections-dict-order",
+  "title": "购物车：dict 的行序",
+  "statement": "lines = {'shirt': 2, 'hat': 1, 'sock': 3}，依次：shirt 改成 5；hat 数量减到 0 删键后又以数量 4 加回。",
+  "question": "最后 list(lines) 的顺序是？",
+  "point": "改量不动，删后加回落末尾",
+  "options": [
+   "['shirt', 'sock', 'hat']",
+   "['shirt', 'hat', 'sock']",
+   "['sock', 'shirt', 'hat']",
+   "['hat', 'shirt', 'sock']"
+  ],
+  "correct": 0,
+  "why": "改已有键不动位置；删了再放被当作新键落到末尾，所以 hat 在最后。",
+  "topic": "lld::fluency-collections-dict-order"
+ },
+ {
+  "source": "fluency-collections-pick-by-operation",
+  "title": "按操作选容器：去重且保序",
+  "statement": "输入路径有重复，要判断一个路径是否出现过，并按首次出现的顺序输出。",
+  "question": "怎么做？",
+  "point": "set 判断，list 保序",
+  "options": [
+   "边走边用 set 判断是否见过，结果追加到 list",
+   "全部放进 set，输出时遍历这个 set",
+   "用 deque 依次 append，再按 popleft 的顺序输出"
+  ],
+  "correct": 0,
+  "why": "set 判断出现过是 O(1) 但不记顺序；deque 只管两端进出，不去重。",
+  "topic": "lld::fluency-collections-pick-by-operation"
+ },
+ {
+  "source": "fluency-collections-counting-grouping",
+  "title": "读一个不存在的键之后",
+  "statement": "d = defaultdict(int)、c = Counter()，各做 d['a'] += 1 与 c['a'] += 1，然后各读一次不存在的键 'x'。",
+  "question": "此时 len(d) 与 len(c) 各是多少？",
+  "point": "defaultdict 读也会插入",
+  "options": [
+   "len(d) 为 2，len(c) 为 1",
+   "len(d) 为 1，len(c) 为 1",
+   "len(d) 为 2，len(c) 为 2",
+   "len(d) 为 1，len(c) 为 2"
+  ],
+  "correct": 0,
+  "why": "defaultdict 读缺失键会创建它；Counter 缺失键读出 0 且不插入。",
+  "topic": "lld::fluency-collections-counting-grouping"
+ },
+ {
+  "source": "fluency-collections-sort-keys",
+  "title": "多条件混合升降序排序",
+  "statement": "记录 (id, 分数, 热度)：m1 (4.0, 90)、m2 (4.0, 70)、m3 (4.5, 70)、m0 (4.0, 90)，要分数降序、热度降序、id 升序。",
+  "question": "key 取负分数、负热度与 id 的元组，结果顺序是？",
+  "point": "key 元组，降序取负",
+  "options": [
+   "m3 m0 m1 m2",
+   "m3 m1 m0 m2",
+   "m3 m2 m0 m1",
+   "m2 m1 m0 m3"
+  ],
+  "correct": 0,
+  "why": "m3 分数最高；m0、m1 分数与热度都同，按 id 升序 m0 在前；reverse=True 会把 id 也翻成降序。",
+  "topic": "lld::fluency-collections-sort-keys"
+ },
+ {
+  "source": "fluency-collections-sequence-compare",
+  "title": "货币路线：边数再字典序",
+  "statement": "路线是货币码元组，码的长度可能不同；要先比边数少，边数相同再按字典序选。",
+  "question": "min 的 key 怎么写？",
+  "point": "key 是 (len, 元组)",
+  "options": [
+   "key=lambda r: (len(r), r)",
+   "key=lambda r: (len(r), ''.join(r))",
+   "key=lambda r: ''.join(r)",
+   "key=lambda r: (r, len(r))"
+  ],
+  "correct": 0,
+  "why": "拼接丢掉边界，('AB','C') 与 ('A','BC') 拼出来相同；元组逐项比较能区分，边数要放在前面。",
+  "topic": "lld::fluency-collections-sequence-compare"
+ },
+ {
+  "source": "fluency-collections-top-k",
+  "title": "取前 k 名：nsmallest 与不足 k 个",
+  "statement": "用 heapq.nsmallest 取分数最高的前 3 个，候选只有 2 个。",
+  "question": "key 怎么写，返回什么？",
+  "point": "降序取负，不够就少返回",
+  "options": [
+   "key 取负分数；返回 2 个，不补不报错",
+   "key 直接用分数；返回 2 个",
+   "key 取负分数；抛 ValueError，要先判断个数",
+   "key 取负分数；补 None 凑够 3 个"
+  ],
+  "correct": 0,
+  "why": "nsmallest 取最小，降序要取负；候选不够就返回现有的全部，不补也不报错。",
+  "topic": "lld::fluency-collections-top-k"
+ },
+ {
+  "source": "fluency-idiomatic-rewrite-flag-loop-builtins",
+  "title": "手写标志位循环改写成 next",
+  "statement": "在 rows 里找第一个满足 over(row) 的行，没有就得到 None，rows 可能为空。",
+  "question": "哪种写法在 rows 为空时也返回 None？",
+  "point": "next 要带默认值",
+  "options": [
+   "next(filter(over, rows), None)",
+   "list(filter(over, rows))[0]",
+   "next(filter(over, rows))"
+  ],
+  "correct": 0,
+  "why": "不带默认值的 next 在没有命中时抛 StopIteration，列表取 [0] 抛 IndexError。",
+  "topic": "lld::fluency-idiomatic-rewrite-flag-loop-builtins"
+ }
+]

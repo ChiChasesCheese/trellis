@@ -1,0 +1,31 @@
+.mm { position: relative; width: 100%; height: 100%; min-height: 320px; }
+.mm svg { width: 100%; height: 100%; display: block; }
+.mm svg {
+  --markmap-text-color: var(--graphite);
+  --markmap-circle-open-bg: var(--stock);
+  --markmap-font: 400 14px / 20px var(--sans);
+  color: var(--graphite);
+}
+.mm foreignObject div { color: var(--graphite); }
+.mm .nn { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; }
+.mm .nn .c { font: 400 11px var(--mono); color: var(--faint); }
+/* the selection: a well, a ring, the underline and a heavier weight, so it never rests on colour alone */
+.mm .nn.sel .t { font-weight: 600; background: var(--well); border-radius: 3px; padding: 1px 4px;
+  box-shadow: inset 0 0 0 1px var(--rule-strong), inset 0 -2px 0 var(--leaf-4); }
+.mm .nn.weak .t { text-decoration: underline wavy var(--blight); text-underline-offset: 4px; }
+.mm-note { position: absolute; inset: 0; display: grid; place-items: center; color: var(--faint); pointer-events: none; }
+.mm .nc { font-size: 12.5px; color: var(--pencil); cursor: pointer; white-space: nowrap; }
+.mm .nc:hover { color: var(--ink); }
+.mm .nc.sel { color: var(--graphite); font-weight: 600; background: var(--well); border-radius: 3px; padding: 1px 4px;
+  box-shadow: inset 0 0 0 1px var(--rule-strong), inset 0 -2px 0 var(--leaf-4); }
+.mm .nc--wait { color: var(--faint); cursor: default; }
+.mm .nc--fail { color: var(--blight); }
+@media (max-width: 700px) {
+  /* markmap shrinks the map to fit (never below 0.8): the sizes here are what keeps a label at 11 px or more on a phone */
+  .mm .nn .c { font-size: 13px; }
+  .mm .nc { font-size: 14px; }
+}
+
+/* The translation mirror (MindMap.tsx Mirror): on screen for the proxy, invisible to people. */
+.mm-i18n { position: fixed; left: 0; top: 60px; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
+.mm-i18n span { position: absolute; left: 0; top: 0; white-space: nowrap; }

@@ -1,0 +1,734 @@
+[
+ {
+  "kp": "reservation-service.read-story",
+  "title": "题目背景：预约服务出了线上事故",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-rules-reserve-cancel",
+  "title": "README：产品规则（预约、取消、审计）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-rules-repair",
+  "title": "README：历史数据的修复规则",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-compat",
+  "title": "README：什么必须保持兼容",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-service-reserve",
+  "title": "reservation_service.py（一）：reserve",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-service-cancel",
+  "title": "reservation_service.py（二）：cancel 与 Dashboard 路由",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-backend-wiring",
+  "title": "backend/app：模型、装配与种子数据",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-prod-data",
+  "title": "生产库：起始数据与迁移",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-ops-changelog",
+  "title": "ops/：生产脚本与变更记录",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-tests",
+  "title": "tests/：9 个公开测试与夹具",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-editable",
+  "title": "要改的是哪几个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-scope",
+  "title": "事故的范围",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-task-type",
+  "title": "题型是 AI Coding",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-environments",
+  "title": "三个环境",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-prod-protection",
+  "title": "生产库的保护",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-prod-start-data",
+  "title": "生产起始数据",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-visible-tests",
+  "title": "公开测试查了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-starter-red",
+  "title": "起始代码的红测试",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-response-nullable",
+  "title": "响应里可空的字段",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-seed-capacity",
+  "title": "演示场次的容量",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-auth-missing",
+  "title": "没带用户头",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-changelog-fields",
+  "title": "change log 要写什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-record-files",
+  "title": "谁写哪个记录",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.recall-submission",
+  "title": "提交里留什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-reservation-service"
+  ]
+ },
+ {
+  "kp": "reservation-service.reserve-twice-409",
+  "title": "已持有 active 再预约：409 且什么都不改",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "reservation-service.missing-session-404",
+  "title": "不存在的场次：404 Session not found",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "reservation-service.slots-identity",
+  "title": "available_slots 恒等于容量减 active 数",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "reservation-service.reserve-after-cancel",
+  "title": "取消后可再预约：新预约、新 id",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "reservation-service.cancel-other-404",
+  "title": "别人的预约与不存在的一样 404",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract",
+   "review.risk-patterns"
+  ]
+ },
+ {
+  "kp": "reservation-service.cancel-repeat",
+  "title": "重复取消：每次 200、正文不变、只释放一次",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "reservation-service.audit-one-row",
+  "title": "每次成功的预约或取消恰好一行审计",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "reservation-service.three-writes-atomic",
+  "title": "状态、名额、审计同成败",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "reservation-service.dashboard-filter",
+  "title": "Dashboard 只含本人、只含该状态",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "reservation-service.contract-frozen",
+  "title": "公开签名、响应字段、已应用迁移不能动",
+  "kind": "rule",
+  "leaves": [
+   "api.evolution",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "reservation-service.fixture-guard",
+  "title": "测试夹具里的生产守卫不能删",
+  "kind": "pitfall",
+  "leaves": [
+   "ai.failure-modes",
+   "review.risk-patterns"
+  ]
+ },
+ {
+  "kp": "reservation-service.flow-lock-check-write",
+  "title": "reserve：先锁场次行，再检查，再写，一次提交",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "reservation-service.for-update-waits",
+  "title": "FOR UPDATE：后到的请求等到前一个提交",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "reservation-service.lock-session-row",
+  "title": "锁的是场次那一行",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "reservation-service.orm-absolute-write",
+  "title": "ORM 的 -= 1 写回的是算好的绝对值",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.atomics",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "reservation-service.lock-then-minus",
+  "title": "持有行锁时 -= 1 不会丢更新",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.atomics"
+  ]
+ },
+ {
+  "kp": "reservation-service.single-commit",
+  "title": "状态、名额、审计只 commit 一次",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "reservation-service.partial-unique-index",
+  "title": "唯一索引只管 active：WHERE status = 'active'",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "reservation-service.slots-check-range",
+  "title": "CHECK 只守 0 ≤ available_slots ≤ capacity",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "reservation-service.catch-only-unique",
+  "title": "只把唯一冲突翻成 409，别的 IntegrityError 仍是 500",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "reservation-service.unique-sqlstate",
+  "title": "唯一冲突的 SQLSTATE 是 23505",
+  "kind": "number",
+  "leaves": [
+   "errors.narrow-catch",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "reservation-service.cancel-lock-order",
+  "title": "cancel 与 reserve 同序：先场次后预约",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.hazards",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "reservation-service.cancel-status-guard",
+  "title": "只有 active 才释放名额",
+  "kind": "pitfall",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "reservation-service.cancel-owner-first",
+  "title": "先看主人，再看状态",
+  "kind": "pitfall",
+  "leaves": [
+   "api.error-contract",
+   "review.risk-patterns"
+  ]
+ },
+ {
+  "kp": "reservation-service.router-maps-404",
+  "title": "路由要把 ReservationNotFound 翻成 404",
+  "kind": "pitfall",
+  "leaves": [
+   "api.error-contract",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "reservation-service.test-barrier",
+  "title": "并发测试：真线程加屏障，断言不变量",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "debugging.heisenbugs"
+  ]
+ },
+ {
+  "kp": "reservation-service.test-audit-injection",
+  "title": "用恒假 CHECK 制造审计失败",
+  "kind": "test",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency-depth.testing"
+  ]
+ },
+ {
+  "kp": "reservation-service.test-red-first",
+  "title": "回归测试先对原代码变红，且红得有理由",
+  "kind": "test",
+  "leaves": [
+   "debugging.reproduce",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "reservation-service.keep-earliest",
+  "title": "重复 active：留 created_at 最早，同刻取小 id",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "reservation-service.dedupe-partition",
+  "title": "去重按 (user_id, session_id) 分组",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "reservation-service.over-capacity-keep",
+  "title": "去重后仍超容量：同序留到容量为止",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "reservation-service.capacity-zero",
+  "title": "容量 0 的场次：active 全部取消",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "reservation-service.rule-order",
+  "title": "先去重，再按容量",
+  "kind": "decision",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "reservation-service.same-cancelled-at",
+  "title": "被修复取消的行 cancelled_at 同一时刻",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "reservation-service.repair-no-audit",
+  "title": "修复不为被取消的行补用户审计",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "reservation-service.repair-touches",
+  "title": "修复只改状态、取消时间与计数",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "reservation-service.recount-all",
+  "title": "重算所有场次的计数，不只被改动的",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "reservation-service.data-then-constraint",
+  "title": "先修数据，再建约束",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.evolution"
+  ]
+ },
+ {
+  "kp": "reservation-service.one-transaction",
+  "title": "修复、约束、版本号在一个事务里",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.cleanup",
+   "data.evolution"
+  ]
+ },
+ {
+  "kp": "reservation-service.repair-idempotent",
+  "title": "修复幂等：再跑一遍什么都不改",
+  "kind": "rule",
+  "leaves": [
+   "fsm.illegal-transitions",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "reservation-service.dry-run-copy",
+  "title": "dry-run：复制生产，迁移副本，丢弃",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.cleanup",
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "reservation-service.dry-run-diff",
+  "title": "读 dry-run diff：几行变、哪些场次",
+  "kind": "number",
+  "leaves": [
+   "ai.risks",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "reservation-service.snapshot-gap",
+  "title": "本地快照只是节选",
+  "kind": "pitfall",
+  "leaves": [
+   "ai.risks",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "reservation-service.prod-write-paths",
+  "title": "写生产的两条路径，一条绕过记录",
+  "kind": "pitfall",
+  "leaves": [
+   "ai.risks",
+   "review.risk-patterns"
+  ]
+ },
+ {
+  "kp": "reservation-service.apply-needs-human",
+  "title": "apply 由人确认，脚本不拦智能体",
+  "kind": "agent",
+  "leaves": [
+   "ai.risks",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "reservation-service.change-log-before",
+  "title": "变更记录在 apply 之前写",
+  "kind": "rule",
+  "leaves": [
+   "ai.risks",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "reservation-service.downgrade-not-undo",
+  "title": "downgrade 不能恢复被取消的预约",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.cleanup",
+   "data.evolution"
+  ]
+ },
+ {
+  "kp": "reservation-service.verify-checks",
+  "title": "prod-verify 的一致性检查",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "reservation-service.prod-flow-order",
+  "title": "生产变更的节奏",
+  "kind": "agent",
+  "leaves": [
+   "ai.risks",
+   "debugging.prevent"
+  ]
+ },
+ {
+  "kp": "reservation-service.log-to-hypothesis",
+  "title": "日志现象翻成假设",
+  "kind": "pitfall",
+  "leaves": [
+   "debugging.reproduce",
+   "debugging.hypothesis"
+  ]
+ },
+ {
+  "kp": "reservation-service.ticket-to-cause",
+  "title": "工单只给症状：先写假设",
+  "kind": "pitfall",
+  "leaves": [
+   "debugging.hypothesis",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "reservation-service.read-prod-first",
+  "title": "设计修复前先用只读角色看生产数据",
+  "kind": "agent",
+  "leaves": [
+   "debugging.hypothesis",
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "reservation-service.write-protected-files",
+  "title": "改不了的文件不属于事故",
+  "kind": "agent",
+  "leaves": [
+   "ai.risks",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-thinking-order",
+  "title": "开工顺序：规则、失败测试、小步修、再碰生产",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-first-instruction",
+  "title": "给智能体的第一条指令",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-one-class",
+  "title": "一次一类缺陷",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-own-decisions",
+  "title": "设计决定留给自己",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-public-green",
+  "title": "公开测试全绿不等于修好",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-diff-red-flags",
+  "title": "审 diff 要拦的改动",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "reservation-service.agent-expected-values",
+  "title": "期望值从规则独立算出",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.test-first"
+  ]
+ }
+]

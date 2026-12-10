@@ -1,0 +1,20 @@
+{"kp": "contention.conditional-write", "more": "隔离级别决定失败形状：默认级别下后到者重查匹配 0 行，更严格的级别下输家以序列化错误中止，要重试。"}
+{"kp": "num.capacity-walkthrough", "more": "聊天例（估算）：日 6 亿条、峰值约 2 万条/秒仍在单库边缘，但 3 年约 330 TB，超过单实例 64 TiB。"}
+{"kp": "contention.occ-version", "more": "同一思想用到 API 上：更新带版本，不一致返回 409，调用方刷新后重试。"}
+{"kp": "kafka.key-ordering", "more": "代价：一个键特别热时，它所在的分区会被压垮，因为单分区吞吐有上限。"}
+{"kp": "gfmock.hot-total-row", "more": "量级例：5,000 笔/秒、worker 每次取 200 条，总额行只剩 25 次/秒更新；展示晚几十毫秒，页面本有 5 秒缓存。"}
+{"kp": "blob.presigned-upload", "more": "签名在应用内存里用云凭证算出，不用调用对象存储；常见有效期 15 分钟到 1 小时，拿到 URL 的人都能用。"}
+{"kp": "contention.reservation-lock", "more": "Redis 软锁的风险：持有者停顿超过 TTL（如长 GC）锁被别人拿走，且 Redis 是单点；会损坏数据的场景不行。"}
+{"kp": "blob.multipart-resume", "more": "对应做法：GCS 和 Azure 用单一会话 URL，按范围头上传分块，同样能从失败的块恢复。"}
+{"kp": "kafka.retry-topic-dlq", "more": "对照：SQS 自带可见性超时，可按接收次数算退避；Kafka 普通 consumer group 无原生重试和死信，要自建。"}
+{"kp": "blob.state-sync", "more": "存储事件至少一次且可能乱序，所以还要有对账任务，专扫长时间停在 pending 的记录。"}
+{"kp": "rdbms.skip-locked", "more": "代价：被锁的行直接不出现在结果里，只适合领任务这类「拿到哪个都行」的场景，不能用于要完整结果的查询。"}
+{"kp": "contention.single-writer-ordering", "more": "单写者常只是信念：租约过期后旧写者可能还没死，所以存储写入条件里要带围栏令牌（世代号）拒收旧写者。"}
+{"kp": "idem.methods", "more": "另两种：更新类用乐观锁版本号，表单防重用 Token；分布式锁只缩小并发窗口，不能当最终保证。"}
+{"kp": "rt.consistent-hash", "more": "代价：要有协调服务（ZooKeeper 或 etcd）保存环配置，扩缩容时还要编排哪些连接重连。"}
+{"kp": "num.scaling-triggers", "more": "阈值参考：应用服务器 CPU 持续超 70% 或连接近每实例 10 万；数据库写吞吐持续超约 1 万 TPS 才考虑分片。"}
+{"kp": "kafka.hot-partition", "more": "总流量本身太大时光加盐不够，还要同时加分区；注意加分区会改变键到分区的映射。"}
+{"kp": "idem.dedup-retention", "more": "算例：服务商队列最长 10 小时，窗口至少留 11 小时；死信回放按 48 小时设计，就取 48 小时以上。"}
+{"kp": "rdbms.replica-lag", "more": "其他修法：等副本追上写入的日志位点再读，或客户端本地先展示刚写的值；延迟用字节和秒两个单位监控。"}
+{"kp": "redis.cache-ttl-eviction", "more": "TTL 要加随机抖动，防一批键同时过期；队列和会话这类不能丢的数据要用 noeviction。"}
+{"kp": "api.authn-authz", "more": "JWT 过期前一直有效、服务器收不回，所以有效期设短并配刷新令牌；API Key 本来要查表，吊销只需删记录。"}

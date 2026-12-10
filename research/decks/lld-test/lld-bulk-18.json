@@ -1,0 +1,947 @@
+[
+ {
+  "source": "hi-pt-twitter-clone-feed-8-shard-fanout-reliability",
+  "title": "微博客：扇出 Worker 失败重试",
+  "statement": "扇出 Worker 把推文写进粉丝的时间线（有序集合），一批几千个粉丝中途失败，整批重试。",
+  "question": "整批重试为什么不会让时间线出现重复？",
+  "point": "重试安全靠幂等",
+  "options": [
+   "写入幂等：有序集合里同一个 ID 只有一份",
+   "失败批已写入的部分会先回滚，再整批重试",
+   "Kafka 保证每条扇出任务只会被消费一次",
+   "重试前先清空这批粉丝的时间线，再重写"
+  ],
+  "correct": 0,
+  "why": "重试会重复写，所以靠写入本身幂等；Kafka 分区只保证按作者有序，不保证只消费一次。",
+  "topic": "lld::hi-pt-twitter-clone-feed-8-shard-fanout-reliability"
+ },
+ {
+  "source": "hi-pt-twitter-clone-feed-9-cache-ids-or-content",
+  "title": "微博客：时间线缓存存什么",
+  "statement": "时间线缓存要支撑推文的删除和编辑。",
+  "question": "缓存按什么设计，删除编辑才只需改一处？",
+  "point": "缓存存 ID",
+  "options": [
+   "时间线只存推文 ID，另设热推文内容缓存",
+   "每条时间线存完整内容，更新时扇出到各处",
+   "每条时间线存完整内容，靠短过期时间自然刷新",
+   "每条时间线存 ID 和一份内容，两份一起改"
+  ],
+  "correct": 0,
+  "why": "内容只在一处，删改只动一处；存完整内容读更快，但每次更新都要扇出。",
+  "topic": "lld::hi-pt-twitter-clone-feed-9-cache-ids-or-content"
+ },
+ {
+  "source": "hi-qb-job-board-platform",
+  "title": "招聘平台：关闭与投递的竞争",
+  "statement": "求职者点投递时，职位恰好被雇主关闭；数据库版 apply 已有 (job_id, seeker_id) 唯一约束。",
+  "question": "职位关闭与投递的这个竞争，还要靠什么挡住？",
+  "point": "关闭竞争要行锁",
+  "options": [
+   "行锁 FOR UPDATE 或乐观版本号",
+   "唯一约束也会挡住，不必再加别的手段",
+   "投递前先读职位状态，开放才写入申请",
+   "给投递接口加限流，限制每人每天次数"
+  ],
+  "correct": 0,
+  "why": "唯一约束只防重复投递，管不到职位状态；检查与写入必须在同一把锁或版本检查下完成。",
+  "topic": "lld::hi-qb-job-board-platform"
+ },
+ {
+  "source": "hi-pt-job-board-platform-1-focus",
+  "title": "招聘平台：这道题的应对思路",
+  "question": "搜索条件会不断增加，申请状态迁移带权限，各该怎么应对？",
+  "point": "规格模式加状态机",
+  "options": [
+   "规格对象组合筛选，申请用迁移表状态机",
+   "长参数列表加条件分支，权限放在接口层",
+   "雇主与求职者做继承层次，筛选交给数据库",
+   "策略模式选筛选项，权限靠调用方自觉"
+  ],
+  "correct": 0,
+  "why": "新增筛选项只加一个规格类；非法迁移与越权都在服务内拒绝，不靠接口层或调用方。",
+  "topic": "lld::hi-pt-job-board-platform-1-focus"
+ },
+ {
+  "source": "hi-pt-job-board-platform-2-classes",
+  "title": "招聘平台：雇主与求职者要不要建类",
+  "question": "核心类里，雇主与求职者该怎么建模？",
+  "point": "角色字段代替继承",
+  "options": [
+   "不建继承层次，用一个角色字段区分权限",
+   "都继承 User 基类，子类覆盖各自的权限方法",
+   "建两个互不相关的类，各自实现一遍账号与权限"
+  ],
+  "correct": 0,
+  "why": "两者只是权限不同，没有各自独立的状态或规则，角色字段更简单；继承或拆两个类都多出一层。",
+  "topic": "lld::hi-pt-job-board-platform-2-classes"
+ },
+ {
+  "source": "hi-pt-job-board-platform-3-specification",
+  "title": "招聘平台：搜索条件怎么组织",
+  "statement": "筛选条件（地点、薪资、技能、是否远程）会不断增加，还要支持且、或组合。",
+  "question": "search 怎样设计，新增一个筛选项时不用改它？",
+  "point": "每个条件一个对象",
+  "options": [
+   "每个条件做成对象，search 只调用 ok(job)",
+   "给 search 加可选参数，参数为空就跳过",
+   "在 search 里按条件类型写分支，每类一段",
+   "为每种条件组合各写一个 search 重载"
+  ],
+  "correct": 0,
+  "why": "新增条件只加一个类；参数列表和分支每加一项都要改签名或实现，组合还写死。",
+  "topic": "lld::hi-pt-job-board-platform-3-specification"
+ },
+ {
+  "source": "hi-pt-job-board-platform-6-state-machine",
+  "title": "招聘平台：申请权限检查放哪层",
+  "statement": "申请有已提交、已查看、入围、拒绝、录用、撤回几种状态；撤回只能申请人，推进只能职位所属雇主。",
+  "question": "这些权限检查放在哪一层？",
+  "point": "权限放服务方法内",
+  "options": [
+   "服务方法内，每次状态变更都检查",
+   "接口层统一拦截，服务方法信任调用方",
+   "前端隐藏越权按钮，后端只校验迁移表",
+   "由调用方先自查权限，再调用服务方法"
+  ],
+  "correct": 0,
+  "why": "权限只有放在服务方法里才无法绕过；接口层、前端和调用方自觉都会漏。",
+  "topic": "lld::hi-pt-job-board-platform-6-state-machine"
+ },
+ {
+  "source": "hi-pt-job-board-platform-7-apply-atomic",
+  "title": "招聘平台：并发重复投递",
+  "statement": "内存版 apply 要做三步：检查职位开放、检查是否已投、写入申请。用户并发重复点击。",
+  "question": "怎样保证只产生一条申请，且已关闭的职位投不进去？",
+  "point": "复合动作要原子",
+  "options": [
+   "三步放进同一把锁内，作为一个原子动作",
+   "三步各自单独加锁，分别保护各自的状态",
+   "检查在锁外快速失败，只给最后的写入加锁",
+   "先写入申请，事后再扫描并删掉重复的"
+  ],
+  "correct": 0,
+  "why": "先检查后操作会被别的线程插进来；锁必须同时盖住检查和写入。",
+  "topic": "lld::hi-pt-job-board-platform-7-apply-atomic"
+ },
+ {
+  "source": "hi-pt-job-board-platform-9-notification",
+  "title": "招聘平台：通知怎么解耦",
+  "statement": "新申请要通知雇主、状态变化要通知求职者，渠道有邮件、站内信、推送。",
+  "question": "怎样设计，既不改 apply 与 update_status，通知出错也不影响投递？",
+  "point": "发布订阅解耦",
+  "options": [
+   "主流程只发布事件，各渠道订阅并隔离失败",
+   "apply 遍历已注册渠道同步发送，失败就抛出",
+   "发布事件，但订阅者的异常抛回 apply",
+   "事件发布放在锁内，等全部订阅者完成"
+  ],
+  "correct": 0,
+  "why": "新渠道只加订阅者；订阅者失败必须隔离，不能抛回 apply，也不能回滚申请。",
+  "topic": "lld::hi-pt-job-board-platform-9-notification"
+ },
+ {
+  "source": "hi-pt-job-board-platform-4-search-flow",
+  "title": "招聘平台：内存搜索如何缩小候选集",
+  "statement": "内存版搜索，职位有几万个，用户给了关键词和若干筛选条件。",
+  "question": "怎样先缩小候选集，再做判断？",
+  "point": "倒排索引求交集",
+  "options": [
+   "关键词倒排求交集，再逐个判断规格",
+   "对全部职位逐个跑所有规格，再排序",
+   "关键词倒排求并集，再逐个判断规格",
+   "先按发布时间排序，再逐个匹配关键词"
+  ],
+  "correct": 0,
+  "why": "多个关键词要同时命中，所以是交集；求并集会放进不相关的职位，全量扫描则没缩小。",
+  "topic": "lld::hi-pt-job-board-platform-4-search-flow"
+ },
+ {
+  "source": "hi-pt-job-board-platform-8-expiry",
+  "title": "招聘平台：过期职位怎么保证搜不到",
+  "statement": "职位有过期时间，清理任务可能延迟几小时才跑。",
+  "question": "怎样保证这段时间里过期职位不被搜到、不能投递？",
+  "point": "过期靠时间比较",
+  "options": [
+   "读时比较 expires_at 与当前时间",
+   "到点由定时任务改成已过期，搜索只看状态",
+   "给每个职位设一个定时器，到期自动关闭",
+   "过期时发事件，让搜索索引删除该职位"
+  ],
+  "correct": 0,
+  "why": "比较在读时完成，清理延迟也不影响正确性；定时任务只负责归档。",
+  "topic": "lld::hi-pt-job-board-platform-8-expiry"
+ },
+ {
+  "source": "hi-pt-job-board-platform-10-anti-abuse-resume",
+  "title": "招聘平台：申请怎样引用简历",
+  "statement": "求职者上传简历文件，投递后可能再更新简历。",
+  "question": "申请记录里该怎样引用简历？",
+  "point": "锁定投递时版本",
+  "options": [
+   "只存对象存储的引用与版本，锁定投递时版本",
+   "只存简历的对象存储引用，总指向最新版本",
+   "申请存应用服务器本地磁盘上的简历路径",
+   "只存求职者 ID，查看时取其当前的简历"
+  ],
+  "correct": 0,
+  "why": "雇主看到的应是投递当时的简历；只存引用不存版本，后续更新会改写已投的申请。",
+  "topic": "lld::hi-pt-job-board-platform-10-anti-abuse-resume"
+ },
+ {
+  "source": "hi-pt-job-board-platform-5-search-engine",
+  "title": "招聘平台：百万职位后的搜索",
+  "statement": "职位量上到百万级，内存倒排索引不够用了，换成 Elasticsearch 一类的搜索引擎。",
+  "question": "数据怎样流动，查询怎样分工？",
+  "point": "异步同步加过滤器",
+  "options": [
+   "写库后异步同步到索引；筛选用过滤器，关键词算相关性",
+   "只写索引；搜索与职位详情都走索引",
+   "写库后异步同步到索引；筛选与关键词都算相关性",
+   "写库后异步同步到索引；详情也改走索引读取"
+  ],
+  "correct": 0,
+  "why": "数据库仍是真相；筛选项不需要打分，用不计分的过滤器更快，也更适合缓存。",
+  "topic": "lld::hi-pt-job-board-platform-5-search-engine"
+ },
+ {
+  "source": "hi-c-lld-file-system-n01-whole-answer",
+  "title": "内存文件系统：改名后旧引用的路径",
+  "question": "再调这个对象的 path()，得到什么？为什么？",
+  "point": "路径现算不存储",
+  "options": [
+   "/house/user：路径沿父指针现算，没存过",
+   "/home/user：对象创建时已记下完整路径",
+   "/house/user：改名时已更新所有后代的路径",
+   "抛异常：改名使旧引用整体失效"
+  ],
+  "correct": 0,
+  "why": "路径从不存储，改名只动 /home 一个节点，后代的 path() 沿父指针现算，自动正确。",
+  "statement": "调用者保存着 /home/user 文件夹对象的引用，随后 /home 被改名为 /house。",
+  "topic": "lld::hi-c-lld-file-system-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-file-system-n02-clarify",
+  "title": "内存文件系统：错误怎么约定",
+  "statement": "澄清时确认：父目录不存在、删除根这类情形要报错。",
+  "question": "错误处理该怎么约定，调用者才能分别处理？",
+  "point": "不同错误不同异常",
+  "options": [
+   "不同情形抛不同类型的异常",
+   "统一返回 False，调用者自行判断原因",
+   "统一抛一个通用异常，原因写在消息里",
+   "静默忽略失败的操作，返回空结果"
+  ],
+  "correct": 0,
+  "why": "调用者要分别处理「找不到」「已存在」「无效路径」，只能靠不同的异常类型。",
+  "topic": "lld::hi-c-lld-file-system-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-file-system-n03-final-reqs",
+  "title": "内存文件系统：最易忽略的需求",
+  "statement": "白板需求里有一条常被忽略，它直接引出「存路径还是存父指针」的取舍。",
+  "question": "是下面哪一条？",
+  "point": "从引用取完整路径",
+  "options": [
+   "从任何条目的引用取到完整路径",
+   "解析绝对路径，逐层找到目标条目",
+   "文件存字符串内容",
+   "创建和删除文件、文件夹"
+  ],
+  "correct": 0,
+  "why": "要从条目反推路径，才需要决定条目自己存路径还是存父指针；其余几条不引出这个取舍。",
+  "topic": "lld::hi-c-lld-file-system-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-file-system-n04-entities",
+  "title": "内存文件系统：哪个候选不建类",
+  "question": "文件、文件夹、路径、文件系统四个候选，哪个不该建成类？",
+  "point": "无状态的不建类",
+  "options": [
+   "路径（如 /home/user/a.txt）",
+   "文件（如 a.txt，存一段内容）",
+   "文件夹（如 /home，装着别的条目）",
+   "文件系统（整棵树的入口）"
+  ],
+  "correct": 0,
+  "why": "挑实体看有无状态或规则：文件有内容和位置，文件夹有孩子，文件系统持有根；路径只是字符串，是解析的输入。",
+  "topic": "lld::hi-c-lld-file-system-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-file-system-n05-facade",
+  "title": "内存文件系统：不建门面会怎样",
+  "statement": "调用者要在 /home/user/docs/ 下建一个文件。",
+  "question": "不建 FileSystem，直接把根文件夹交给调用者，会有什么后果？",
+  "point": "门面收拢路径解析",
+  "options": [
+   "每个调用者各自重复路径解析，还得自己保存根",
+   "根文件夹没法再提供创建和删除的操作",
+   "调用者每次操作都要重新构造一棵空树",
+   "文件夹之间无法再用名字到条目的字典查找"
+  ],
+  "correct": 0,
+  "why": "路径解析散在每个调用者里，违反 DRY；门面把树导航藏在路径接口后面。",
+  "topic": "lld::hi-c-lld-file-system-n05-facade"
+ },
+ {
+  "source": "hi-c-lld-file-system-n06-path-storage",
+  "title": "内存文件系统：改存父指针的新负担",
+  "question": "条目改存父指针后，需要额外小心维护的是什么？",
+  "point": "双向引用要同步",
+  "options": [
+   "孩子指向父、父的字典指向孩子，移动时两边一起改",
+   "get_path 变成 O(后代数)，必须缓存才能用",
+   "改名时要更新所有后代的路径前缀",
+   "根的名字必须为空，否则拼出的路径多一个斜杠"
+  ],
+  "correct": 0,
+  "why": "路径现算所以不用改后代；代价是双向引用，移动时漏改一边路径就会算错。",
+  "topic": "lld::hi-c-lld-file-system-n06-path-storage"
+ },
+ {
+  "source": "hi-c-lld-file-system-n07-children-map",
+  "title": "内存文件系统：子节点容器",
+  "statement": "一个文件夹有 1000 个文件，解析 /home/user/docs/report.txt 要逐层按名字找孩子。",
+  "question": "子节点用什么容器，每一层查找的代价是多少？",
+  "point": "字典按名字 O(1)",
+  "options": [
+   "名字到条目的字典，O(1)，不随同级数量变",
+   "列表，每层扫描同级所有孩子，O(同级数)",
+   "字典，O(1)，但同名条目仍要额外检查",
+   "集合只存名字，取孩子对象时再扫一遍"
+  ],
+  "correct": 0,
+  "why": "列表每层都扫一遍，路径越深越慢；字典还让同名条目在结构上不可能出现。",
+  "topic": "lld::hi-c-lld-file-system-n07-children-map"
+ },
+ {
+  "source": "hi-c-lld-file-system-n08-shared-base",
+  "title": "内存文件系统：文件与文件夹的重复",
+  "statement": "文件和文件夹都有名字、父指针、取路径的方法，现在各写了一遍。",
+  "question": "该怎么消除这些重复？",
+  "point": "抽象基类共享实现",
+  "options": [
+   "抽抽象基类，放名字、父指针和 get_path",
+   "只抽接口，字段与 get_path 各类仍各写一遍",
+   "让文件继承文件夹，文件的孩子字典留空",
+   "把名字与父指针放进一个公共字典，两类共享"
+  ],
+  "correct": 0,
+  "why": "只抽接口解决不了字段与方法的重复；两者确实是同一种节点，继承的三个条件都满足。",
+  "topic": "lld::hi-c-lld-file-system-n08-shared-base"
+ },
+ {
+  "source": "hi-c-lld-file-system-n09-create-get-list",
+  "title": "内存文件系统：create_file 的流程",
+  "statement": "调用 create_file(\"/a/b.txt\")，其中 /a 已存在。",
+  "question": "create_file 该按什么顺序处理？",
+  "point": "先校验再挂载",
+  "options": [
+   "判根、解析父、查重名，再建文件并挂上",
+   "先建文件对象，挂上后再检查是否重名",
+   "先逐层补建缺失的中间目录，再建文件",
+   "把整条路径当作键，直接放进根的字典"
+  ],
+  "correct": 0,
+  "why": "校验都在修改之前；这套设计不自动补建中间目录，父不存在就报找不到。",
+  "topic": "lld::hi-c-lld-file-system-n09-create-get-list"
+ },
+ {
+  "source": "hi-c-lld-file-system-n10-delete",
+  "title": "内存文件系统：摘下节点之后",
+  "statement": "delete 先解析出父文件夹和名字，再从父的孩子字典里移除该条目。",
+  "question": "摘下之后还必须做什么？",
+  "point": "清掉父指针",
+  "options": [
+   "把被摘下节点的父指针设为空",
+   "递归清空它所有后代的父指针",
+   "清空它的名字，避免与同名新条目混淆",
+   "什么也不用做，字典里没有它就够了"
+  ],
+  "correct": 0,
+  "why": "否则它还挂着旧父的引用，路径会算错；后代仍相互引用，整棵子树只是与根断开。",
+  "topic": "lld::hi-c-lld-file-system-n10-delete"
+ },
+ {
+  "source": "hi-c-lld-file-system-n11-rename",
+  "title": "内存文件系统：改名的校验放哪",
+  "question": "改名涉及根、空名字、含 / 的名字、旧名不存在、新名重名这些校验，应该放在哪？",
+  "point": "先校验后修改",
+  "options": [
+   "全部放在修改之前，失败时树不变",
+   "先摘下改名，挂回时由 add 发现冲突再报错",
+   "先改名，再检查字典键有没有冲突",
+   "只检查重名，非法字符交给调用者保证"
+  ],
+  "correct": 0,
+  "why": "摘下之后才发现冲突，条目就悬空了；校验全部前置，失败时树没有变化。",
+  "topic": "lld::hi-c-lld-file-system-n11-rename"
+ },
+ {
+  "source": "hi-c-lld-file-system-n12-move",
+  "title": "内存文件系统：move 怎样检测成环",
+  "statement": "要把文件夹 /home 移到 /home/user/stuff 下。",
+  "question": "怎样判断这次移动会成环？",
+  "point": "从目标父向上走",
+  "options": [
+   "从目标父向上走，碰到源就拒绝",
+   "只比较源的父与目标父是不是同一个节点",
+   "目标重名检查就能挡住，不用单独判断",
+   "只有源是文件时才需要做成环检查"
+  ],
+  "correct": 0,
+  "why": "目标在源的子树里，向上走必经过源；重名检查只看目标名，管不到成环；文件没有子树。",
+  "topic": "lld::hi-c-lld-file-system-n12-move"
+ },
+ {
+  "source": "hi-c-lld-file-system-n13-path-helpers",
+  "title": "内存文件系统：路径解析的错误类别",
+  "question": "路径解析里，空片段、不以 / 开头、中途遇到文件，该怎么报？",
+  "point": "错误类别要区分",
+  "options": [
+   "前两者报无效路径，遇文件报不是目录",
+   "三种情形统一报无效路径",
+   "空片段静默跳过，另外两种报无效路径",
+   "遇文件时报找不到，另外两种报无效路径"
+  ],
+  "correct": 0,
+  "why": "拆成三个辅助函数就是为了让各情形报不同的错；连续斜杠在需求里不能被悄悄容忍。",
+  "topic": "lld::hi-c-lld-file-system-n13-path-helpers"
+ },
+ {
+  "source": "hi-c-lld-file-system-n14-folder-sync",
+  "title": "内存文件系统：忘改父指针的后果",
+  "statement": "某实现的 move 把条目放进了新文件夹的字典，但忘了更新条目的父指针。",
+  "question": "之后会发生什么？",
+  "point": "路径沿旧父指针算",
+  "options": [
+   "get_path 沿旧父亲走，返回旧位置",
+   "用新路径一层层解析时找不到这个条目",
+   "条目对象上的名字被悄悄改回了旧名字",
+   "再次移动该条目时因父指针为空而报错"
+  ],
+  "correct": 0,
+  "why": "路径靠父指针现算；孩子是否挂在某文件夹下，只能通过 add_child 与 remove_child 改变。",
+  "topic": "lld::hi-c-lld-file-system-n14-folder-sync"
+ },
+ {
+  "source": "hi-c-lld-file-system-n15-levels",
+  "title": "内存文件系统：级别期望",
+  "question": "下面哪一项是资深才被期望不提示就做到的？",
+  "point": "资深：锁与加锁顺序",
+  "options": [
+   "讲 move 锁两个文件夹的加锁顺序",
+   "用字典按名字存放文件夹的子节点",
+   "主动抽出文件与文件夹的共同基类",
+   "解释为什么用父指针而不存路径"
+  ],
+  "correct": 0,
+  "why": "字典是初级，基类与父指针取舍是中级；资深还要谈线程安全和 move 的加锁顺序。",
+  "topic": "lld::hi-c-lld-file-system-n15-levels"
+ },
+ {
+  "source": "hi-c-lld-file-system-n16-verification",
+  "title": "内存文件系统：验证树的一致性",
+  "question": "每次创建、移动或出错之后，除路径外还要核对什么，才能抓住树的不一致？",
+  "point": "核对字典与父指针",
+  "options": [
+   "字典里有没有它，及父指针是否一致",
+   "操作的返回值是否为成功状态",
+   "同级条目是否已按名字排好序",
+   "每个文件夹是否至少含有一个孩子"
+  ],
+  "correct": 0,
+  "why": "这个设计不存路径字符串；字典与父指针这两处冗余存储，漂移时只有逐项核对才会发现。",
+  "topic": "lld::hi-c-lld-file-system-n16-verification"
+ },
+ {
+  "source": "hi-c-lld-file-system-n17-ext-threadsafe",
+  "title": "内存文件系统：同时创建同一个文件",
+  "statement": "两个线程同时在 /home 下创建 notes.txt，都先检查有无同名，再去添加。",
+  "question": "最简单的修法是什么？",
+  "point": "粗粒度锁",
+  "options": [
+   "每个公开方法都在文件系统的一把锁里执行",
+   "只给 add_child 加锁，检查仍在锁外",
+   "只给 has_child 加锁，添加在锁外",
+   "创建失败时捕获异常，重试一次"
+  ],
+  "correct": 0,
+  "why": "问题是检查与添加被切开；锁必须同时盖住两步，粗粒度锁简单且正确。",
+  "topic": "lld::hi-c-lld-file-system-n17-ext-threadsafe"
+ },
+ {
+  "source": "hi-c-lld-file-system-n18-ext-fine-lock",
+  "title": "内存文件系统：move 的死锁",
+  "statement": "每个文件夹一把锁。线程 A 把 /alice/f 移到 /bob，线程 B 把 /bob/g 移到 /alice。",
+  "question": "怎样避免这两个线程死锁？",
+  "point": "统一加锁顺序",
+  "options": [
+   "总按统一顺序加锁，如创建时分配的终身编号",
+   "按路径字符串的字典序加锁，小的先拿",
+   "先锁源文件夹，再锁目标文件夹",
+   "改用读写锁，让两个写者共享同一个文件夹"
+  ],
+  "correct": 0,
+  "why": "统一顺序下两线程都先要编号小的，不会成环；先源后目标正是死锁成因，路径会随改名变化。",
+  "topic": "lld::hi-c-lld-file-system-n18-ext-fine-lock"
+ },
+ {
+  "source": "hi-c-lld-file-system-n19-ext-search",
+  "title": "内存文件系统：按名字搜索",
+  "statement": "要支持「config.json 在哪」，文件系统有几万个条目，搜索很频繁。",
+  "question": "按名字的精确搜索怎么优化？",
+  "point": "名字索引",
+  "options": [
+   "维护名字到条目的字典，增删改名时同步",
+   "为所有文件内容建倒排索引，按词查文件",
+   "每次递归遍历，但缓存上一次的搜索结果",
+   "索引只在创建时加入，删除与改名不用维护"
+  ],
+  "correct": 0,
+  "why": "索引让按名字查变 O(1)；改名要从旧名字列表挪到新名字列表，否则索引会过期。内容索引过度。",
+  "topic": "lld::hi-c-lld-file-system-n19-ext-search"
+ },
+ {
+  "source": "hi-c-lld-file-system-x01-predict-errors",
+  "title": "内存文件系统：非法路径各报什么",
+  "statement": "文件系统里已有 /home（文件夹）。",
+  "question": "取 //home、取 home、删除 / 这三个调用，结果是什么？",
+  "point": "严格校验路径",
+  "options": [
+   "三个都报无效：空片段、非绝对、根无父级",
+   "//home 取到 /home；其余两个报无效",
+   "home 按相对路径取到；其余两个报无效",
+   "删除 / 会清空整棵树；其余两个报无效"
+  ],
+  "correct": 0,
+  "why": "需求排除相对路径，连续斜杠产生空片段，根没有父级所以不能删。",
+  "topic": "lld::hi-c-lld-file-system-x01-predict-errors"
+ },
+ {
+  "source": "hi-c-lld-file-system-x02-move-cases",
+  "title": "内存文件系统：move 的几种结果",
+  "statement": "树是 /a、/a/b、/a/b/d、/c，move 的目标是新的完整路径。",
+  "question": "move(/a, /c) 与 move(/a, /a/b/x) 各会怎样？",
+  "point": "目标是完整路径",
+  "options": [
+   "前者报已存在，后者报成环",
+   "前者把 /a 放进 /c，后者报成环",
+   "前者报已存在，后者成功改名",
+   "两者都成功，变成 /c/a 与 /a/b/x"
+  ],
+  "correct": 0,
+  "why": "/c 已被占用，目标不是「放进去」；/a/b/x 的父在 /a 的子树里，向上会碰到 /a。",
+  "topic": "lld::hi-c-lld-file-system-x02-move-cases"
+ },
+ {
+  "source": "hi-c-lld-file-system-x03-rename-bug",
+  "title": "内存文件系统：只改名字的后果",
+  "statement": "某实现的改名是 entry.name = new_name，没有碰父文件夹的字典。",
+  "question": "之后用旧路径去解析这个条目，会怎样？",
+  "point": "冗余存储要单一入口",
+  "options": [
+   "找得到，但它自称新名字，path() 给新路径",
+   "找不到，因为对象上的名字已经变成了新名字",
+   "找得到，而且 path() 仍然返回旧名字的路径",
+   "找不到，但旧名字之后可以再建新条目"
+  ],
+  "correct": 0,
+  "why": "字典键还是旧名字，对象上是新名字，同一信息存了两处；旧名字也仍被占着，会误报重名。",
+  "topic": "lld::hi-c-lld-file-system-x03-rename-bug"
+ },
+ {
+  "source": "hi-c-lld-file-system-x04-move-order",
+  "title": "内存文件系统：先摘下再检查",
+  "statement": "一个实现的 move 先把源从原父文件夹摘下，再检查目标是否重名，重名就抛异常。",
+  "question": "这样写出了什么问题？",
+  "point": "先检查后修改",
+  "options": [
+   "异常抛出时没有地方持有它，条目或子树凭空消失",
+   "条目会回到原父文件夹，但父指针被置空",
+   "条目同时挂在源父与目标父两个文件夹下",
+   "目标重名的条目被悄悄覆盖，数据丢在目标端"
+  ],
+  "correct": 0,
+  "why": "摘下后没人持有它；所有检查必须在第一次修改之前，否则就要在 except 里放回去。",
+  "topic": "lld::hi-c-lld-file-system-x04-move-order"
+ },
+ {
+  "source": "hi-c-lld-file-system-x07-move-semantics",
+  "title": "内存文件系统：move 目标语义",
+  "statement": "move(\"/a/f.txt\", \"/c\")，/c 已是文件夹；接口约定「目标是新的完整路径」。",
+  "question": "这次调用的结果与后续处理是什么？",
+  "point": "目标是完整路径",
+  "options": [
+   "报已存在；想放进去须写 /c/f.txt",
+   "放进 /c，成为 /c/f.txt，沿用原名",
+   "覆盖 /c，文件夹被这个文件替换掉",
+   "目标是文件夹就放进去，否则当作新路径"
+  ],
+  "correct": 0,
+  "why": "这条语义只有一条规则，移动与改名合一；目录是否特殊对待的行为不能不告诉调用者。",
+  "topic": "lld::hi-c-lld-file-system-x07-move-semantics"
+ },
+ {
+  "source": "hi-c-lld-file-system-x09-composite",
+  "title": "内存文件系统：给条目加 size()",
+  "statement": "要给条目加「总字节数」：文件是内容长度，文件夹是所有后代之和，以后可能加符号链接。",
+  "question": "这个操作该怎么写？",
+  "point": "多态取代类型判断",
+  "options": [
+   "基类声明 size()，各类自己实现，调用者统一调",
+   "外部写 size(entry)，用 isinstance 逐类型分支",
+   "在 Folder 里判断孩子类型，分别累加字节",
+   "为每种条目各写一个函数，由调用者挑选"
+  ],
+  "correct": 0,
+  "why": "新增类型只加一个类；外部类型判断会随 size、search、copy 散落各处，每次都要回头改。",
+  "topic": "lld::hi-c-lld-file-system-x09-composite"
+ },
+ {
+  "source": "hi-c-lld-file-system-x05-cached-path",
+  "title": "内存文件系统：路径缓存的难点",
+  "statement": "父指针现算路径，深度 15；一次搜索返回 10 万条结果，约 150 万步，都要显示完整路径。",
+  "question": "为路径加缓存，难点在哪，怎么处理？",
+  "point": "缓存难在失效",
+  "options": [
+   "难在失效：全局版本号，改名移动时加一",
+   "遍历所有后代清缓存，这样写入仍是 O(1)",
+   "只在创建时缓存一次，改名移动后不用管",
+   "给缓存设短过期时间，过期后自动重算"
+  ],
+  "correct": 0,
+  "why": "改名移动会让全部后代的缓存作废；版本号写时 O(1)、读时按需重算。默认现算，深度才十几层。",
+  "topic": "lld::hi-c-lld-file-system-x05-cached-path"
+ },
+ {
+  "source": "hi-c-lld-file-system-x06-list-order",
+  "title": "内存文件系统：名字不区分大小写",
+  "statement": "要求 Notes.txt 与 notes.txt 算重名，但列目录时仍显示原来的名字。",
+  "question": "规范化该怎么做？",
+  "point": "规范化集中一处",
+  "options": [
+   "文件夹内部用折叠后的键，对象保留原名",
+   "调用者传入前先转小写，对象名也存小写",
+   "在 create、rename、move 各方法里分别规范化"
+  ],
+  "correct": 0,
+  "why": "规范化只放在文件夹的 get/add/remove 三处，调用者不用知道；原名要在对象上保留才能展示。",
+  "topic": "lld::hi-c-lld-file-system-x06-list-order"
+ },
+ {
+  "source": "hi-c-lld-file-system-x08-detached",
+  "title": "内存文件系统：删除后的旧引用",
+  "statement": "调用者保存了 /home/user/q.txt 的引用，随后删除了 /home/user。",
+  "question": "之后调 q.path() 得到什么？",
+  "point": "脱离树的路径",
+  "options": [
+   "user/q.txt，不以 / 开头",
+   "/home/user/q.txt，路径已被缓存",
+   "/q.txt，父指针为空就当作根",
+   "抛出异常，因为对象已被销毁"
+  ],
+  "correct": 0,
+  "why": "user 被摘下后父指针为空，路径沿父指针走到 user 就停了，不再以根开头。",
+  "topic": "lld::hi-c-lld-file-system-x08-detached"
+ },
+ {
+  "source": "hi-c-lld-file-system-x10-snapshot",
+  "title": "内存文件系统：children() 返回什么",
+  "question": "children() 若直接返回内部字典的视图而不是副本，会出什么问题？",
+  "point": "不泄漏内部集合",
+  "options": [
+   "调用者能绕过 add/remove，父指针不同步",
+   "遍历视图时孩子被改，遍历会静默跳过改动",
+   "视图是调用时刻的快照，调用者的改动不影响树",
+   "视图遍历比副本慢，整体复杂度升到 O(n²)"
+  ],
+  "correct": 0,
+  "why": "内部可变状态不能外泄；遍历中字典被改，Python 会报错而不是静默跳过。",
+  "topic": "lld::hi-c-lld-file-system-x10-snapshot"
+ },
+ {
+  "source": "hi-c-lld-file-system-x11-test-list",
+  "title": "内存文件系统：必测的行为",
+  "statement": "只能写 8 个测试，担心字典和父指针各自悄悄漂移。",
+  "question": "哪一类测试最能抓住这种漂移？",
+  "point": "不变量测试",
+  "options": [
+   "每次操作后遍历整棵树的不变量检查",
+   "只检查每个公开方法的返回值是否正确",
+   "只测多线程同时创建同名文件的情形",
+   "只测非法路径是否都报无效路径"
+  ],
+  "correct": 0,
+  "why": "断言每个孩子的父指针等于所在文件夹、每个键等于孩子的名字，能一次抓住两处冗余的不一致。",
+  "topic": "lld::hi-c-lld-file-system-x11-test-list"
+ },
+ {
+  "source": "hi-c-lld-file-system-b04-inode",
+  "title": "文件系统：真实系统里名字存哪",
+  "question": "真实 Unix 里名字存在哪？硬链接对「条目的路径」意味着什么？",
+  "point": "名字在目录条目里",
+  "options": [
+   "名字在目录条目里；一个文件可有多条路径",
+   "名字在文件的 inode 里；一个文件只有一条路径",
+   "名字在目录条目里；每个文件仍只有一条路径",
+   "名字在 inode 里；硬链接是存着路径的特殊文件"
+  ],
+  "correct": 0,
+  "why": "目录是「名字到 inode 编号」的表，同一 inode 可被多个条目指向，所以没有「文件的路径」。",
+  "topic": "lld::hi-c-lld-file-system-b04-inode"
+ },
+ {
+  "source": "hi-c-lld-file-system-b01-py-pathlib",
+  "title": "文件系统：pathlib 与严格校验",
+  "statement": "需求要求连续斜杠和末尾斜杠这类输入报无效，打算用 PurePosixPath 解析 /a//b/。",
+  "question": "这样做的问题是什么？",
+  "point": "标准库的宽容",
+  "options": [
+   "它悄悄抹平多余的斜杠，本该报无效的被接受",
+   "它会访问磁盘，不能放进内存文件系统",
+   "它会折叠 ..，/a/../b 变成 /b",
+   "它把 /a//b/ 拆出空片段并抛出异常"
+  ],
+  "correct": 0,
+  "why": "PurePosixPath 不碰磁盘也不折叠 ..；问题在于宽容，所以先用 split 检查合法性。",
+  "topic": "lld::hi-c-lld-file-system-b01-py-pathlib"
+ },
+ {
+  "source": "hi-c-lld-file-system-b02-py-weakref-parent",
+  "title": "文件系统：父指针与引用环",
+  "statement": "父通过字典指向孩子，孩子通过父指针指回父，形成引用环（CPython）。",
+  "question": "整棵树不再被使用后，会发生什么？",
+  "point": "环靠循环回收",
+  "options": [
+   "引用计数不归零，要等循环垃圾回收器，释放延迟",
+   "永久泄漏，循环垃圾回收器也回收不了",
+   "引用计数归零，立即释放，环不造成影响",
+   "引用计数不归零，必须手动 gc.collect() 才回收"
+  ],
+  "correct": 0,
+  "why": "环内每个对象都被别人引用，计数不为零，只能等回收器扫描；弱引用回指才让计数归零立即释放。",
+  "topic": "lld::hi-c-lld-file-system-b02-py-weakref-parent"
+ },
+ {
+  "source": "hi-c-lld-file-system-b03-py-lock-order",
+  "title": "文件系统：加锁顺序用什么键",
+  "statement": "move 要同时锁源与目标两个文件夹，源和目标可能是同一个；锁用 threading.Lock。",
+  "question": "加锁顺序用什么键？同一个文件夹出现两次怎么办？",
+  "point": "不变的键加去重",
+  "options": [
+   "不变编号；去重后只锁一次",
+   "路径字符串；同一个文件夹锁两次",
+   "不变编号；同一个文件夹也照样锁两次",
+   "文件夹名字；去重后只锁一次"
+  ],
+  "correct": 0,
+  "why": "路径与名字会随改名变化；Lock 不可重入，重复拿自己会卡死，所以用集合去重。",
+  "topic": "lld::hi-c-lld-file-system-b03-py-lock-order"
+ },
+ {
+  "source": "hi-c-lld-file-system-b05-py-lazy-walk",
+  "title": "文件系统：深目录遍历",
+  "statement": "目录链深 5000 层，要找第一个名叫 config.json 的条目，它就在链的最深处。",
+  "question": "怎样遍历，既不撞递归深度上限，又不先建出全部结果？",
+  "point": "显式栈加生成器",
+  "options": [
+   "显式栈加生成器，用到一个才产出一个",
+   "递归遍历并收集全部结果，再取第一个",
+   "递归生成器，每层用 yield from 交出子节点",
+   "显式栈遍历，但先收集成列表再返回"
+  ],
+  "correct": 0,
+  "why": "CPython 递归上限约一千层，5000 层递归（含 yield from）会抛 RecursionError；显式栈不受限，生成器惰性。",
+  "topic": "lld::hi-c-lld-file-system-b05-py-lazy-walk"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n01-whole-answer",
+  "title": "日志库：sink 写入失败",
+  "statement": "日志库有控制台和文件两个目的地，文件 sink 在写入时抛出异常。",
+  "question": "log() 应该怎样处理这个异常？",
+  "point": "失败隔离且不静默",
+  "options": [
+   "捕获并在 stderr 打诊断，其他目的地照写",
+   "让异常抛给调用者，由应用自己去决定如何处理",
+   "静默吞掉异常，不留下任何输出也不告知",
+   "停止遍历，后面的目的地这条记录不再写出"
+  ],
+  "correct": 0,
+  "why": "log() 不能抛、其他目的地不能漏记录，也不能静默；一行诊断让问题可见。",
+  "topic": "lld::hi-c-lld-logging-service-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n02-clarify",
+  "title": "日志库：级别阈值放哪",
+  "statement": "澄清得知：控制台要看 DEBUG 及以上，文件只要 WARN 及以上。",
+  "question": "级别过滤该放在哪里？",
+  "point": "阈值跟着目的地",
+  "options": [
+   "每个目的地各有最低级别，在目的地过滤",
+   "Logger 持一个全局最低级别，统一过滤",
+   "Formatter 按级别决定要不要输出",
+   "层级命名 logger，子级继承父级的阈值"
+  ],
+  "correct": 0,
+  "why": "各目的地阈值不同，过滤必须跟着阈值走；Logger 只有一个全局阈值表达不了。",
+  "topic": "lld::hi-c-lld-logging-service-n02-clarify"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n03-final-reqs",
+  "title": "日志库：范围外却要留口子",
+  "question": "哪一项第一版不做，却要求设计不能把它的路堵死？",
+  "point": "远程目的地要留口",
+  "options": [
+   "网络（远程）目的地",
+   "同一条记录写到多个目的地",
+   "每个目的地各有最低级别",
+   "运行时热更新配置"
+  ],
+  "correct": 0,
+  "why": "目的地藏在接口后面，新增远程 sink 就不改 Logger；热更新同样不做，但没有这条留口要求。",
+  "topic": "lld::hi-c-lld-logging-service-n03-final-reqs"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n04-entities",
+  "title": "日志库：哪个名词该建成类",
+  "question": "线程、级别、时间戳、目的地四个名词，哪一个该建成实体类？",
+  "point": "有状态或规则才独立",
+  "options": [
+   "目的地（控制台、文件等写出位置）",
+   "级别（DEBUG 到 FATAL 五个固定值）",
+   "线程（调用日志方法的那个线程）",
+   "时间戳（记录产生的那一刻）"
+  ],
+  "correct": 0,
+  "why": "实体要持有状态、执行规则或有生命周期：目的地有阈值、写出和锁；级别是枚举，线程归操作系统，时间戳是原始类型。",
+  "topic": "lld::hi-c-lld-logging-service-n04-entities"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n05-logger-class",
+  "title": "日志库：Logger 的目的地列表",
+  "statement": "日志器的配置只在启动时设置一次。",
+  "question": "Logger 为什么不提供 add_destination？",
+  "point": "不可变免加锁",
+  "options": [
+   "列表构造时存不可变副本，遍历不用加锁",
+   "遍历可变列表也同样安全，只是风格不同",
+   "热更新是第一版需求，只是留到以后实现",
+   "有 builder 逐个添加就够了，不必再留这个方法"
+  ],
+  "correct": 0,
+  "why": "可变的 add_destination 就得为遍历加锁，却没换来任何需求要求的能力。",
+  "topic": "lld::hi-c-lld-logging-service-n05-logger-class"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n06-logrecord",
+  "title": "日志库：Record 为什么只读",
+  "statement": "同一条 Record 同时交给多个目的地，各自在不同线程里格式化。",
+  "question": "这条记录为什么能被多个线程安全地同时读取？",
+  "point": "不可变值对象",
+  "options": [
+   "字段全部只读，事后不会变，没有竞争",
+   "每个目的地各拿一份深拷贝再格式化",
+   "Record 内部带一把读写锁保护字段",
+   "Logger 的全局锁让各目的地依次读取"
+  ],
+  "correct": 0,
+  "why": "记录表示某时刻发生过的事实，只读之后没有竞争，也不会被谁不小心改掉。",
+  "topic": "lld::hi-c-lld-logging-service-n06-logrecord"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n07-formatter",
+  "title": "日志库：共用 Formatter 要加锁吗",
+  "statement": "两个目的地共用同一个 JsonFormatter 实例。",
+  "question": "要给它加锁吗？为什么？",
+  "point": "策略必须无状态",
+  "options": [
+   "不用：它是纯函数，输入记录返回字符串，无状态",
+   "要：格式化时会改写共享的 Record",
+   "要：输出的字符串放在共享缓冲区里",
+   "不用：目的地的锁已经把格式化包住了"
+  ],
+  "correct": 0,
+  "why": "Formatter 不持有状态，共享不需要同步；记录只读，目的地的锁也只包 sink.write。",
+  "topic": "lld::hi-c-lld-logging-service-n07-formatter"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n08-destination-options",
+  "title": "日志库：继承加模板方法的毛病",
+  "statement": "Destination 的基类 write 做过滤、格式化、加锁，子类只实现 do_write。",
+  "question": "这种写法比组合 Sink 差在哪里？",
+  "point": "继承层次越叠越深",
+  "options": [
+   "想包装缓冲、重试时只能继续子类化，层次越叠越深",
+   "过滤和格式化要在每个子类里各写一遍",
+   "每加一种目标都要改基类 write 里的分支",
+   "无法保证加锁只写在一处"
+  ],
+  "correct": 0,
+  "why": "模板方法已让不变量只写一处；毛病是继承理由薄，扩展行为只能再套一层子类。",
+  "topic": "lld::hi-c-lld-logging-service-n08-destination-options"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n09-sink",
+  "title": "日志库：Sink 的职责边界",
+  "question": "Sink 的 write 方法里应该做什么？",
+  "point": "Sink 故意很笨",
+  "options": [
+   "只把已格式化的字符串写到目标上",
+   "先按阈值过滤，再写到目标上",
+   "格式化记录并加锁，再写到目标上",
+   "判断是否远程目标，再选择格式化器"
+  ],
+  "correct": 0,
+  "why": "过滤、格式化、加锁都在上一层的 Destination；Sink 越笨，新增目标与测试越容易。",
+  "topic": "lld::hi-c-lld-logging-service-n09-sink"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n10-final-design",
+  "title": "日志库：新增一种输出格式",
+  "statement": "日志库已有纯文本与 JSON 两种格式，现在要再支持 XML。",
+  "question": "要改哪些类？",
+  "point": "一个变化轴一个类",
+  "options": [
+   "只新增一个 Formatter 实现，其余不动",
+   "新增一个 XML 格式的 Destination 子类",
+   "改 Logger.log，按格式做分支",
+   "新增 Formatter，并改每个 Sink 的 write"
+  ],
+  "correct": 0,
+  "why": "格式是独立的变化轴，只动 Formatter；Logger 和 Sink 都没有变化原因，Destination 只多一个构造参数。",
+  "topic": "lld::hi-c-lld-logging-service-n10-final-design"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n11-impl-logger-log",
+  "title": "日志库：时间戳在哪里取",
+  "statement": "同一条日志要写到控制台和文件两个目的地，事后要对照两份日志。",
+  "question": "时间戳该在哪里取？",
+  "point": "入口取一次",
+  "options": [
+   "Logger.log 入口取一次，各目的地看到同一条",
+   "每个目的地写出时各自取，更贴近写入时刻",
+   "每个目的地在锁内各取一次，保证顺序",
+   "Formatter 格式化时取，与格式化结果同步"
+  ],
+  "correct": 0,
+  "why": "各目的地自取会差出微秒级，两份日志就对不上；线程名同理，在入口取一次。",
+  "topic": "lld::hi-c-lld-logging-service-n11-impl-logger-log"
+ },
+ {
+  "source": "hi-c-lld-logging-service-n12-locking",
+  "title": "日志库：锁放在哪",
+  "statement": "文件目的地所在磁盘写满，写入卡住；同时还有一个控制台目的地。",
+  "question": "怎样加锁，才不会拖住控制台输出？",
+  "point": "锁跟着资源走",
+  "options": [
+   "每个目的地各一把锁，只包 sink.write",
+   "在 Logger.log 上加一把全局锁，包住整个调用",
+   "不加锁，记录不可变所以并发写也安全",
+   "每个线程各一把锁，只保护自己写的记录"
+  ],
+  "correct": 0,
+  "why": "全局锁会让卡住的文件拖住所有线程；字节不交错要靠各资源自己的锁，每线程一把锁挡不住别的线程。",
+  "topic": "lld::hi-c-lld-logging-service-n12-locking"
+ }
+]

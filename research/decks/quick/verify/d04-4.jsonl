@@ -1,0 +1,20 @@
+{"kp": "agent.harness", "verdict": "ok"}
+{"kp": "rt.volatile-cas-jmm", "verdict": "ok"}
+{"kp": "tsdb.append-only", "verdict": "ok"}
+{"kp": "ch.modulo-problem", "verdict": "ok"}
+{"kp": "ms.orchestration", "verdict": "fix", "card": {"kp": "ms.orchestration", "fmt": "flaw", "q": "saga 用事件编舞最灵活，流程再复杂、再常改也不用集中管。", "a": "编舞的流程隐含在各自反应里，难排查；复杂常改的流程用编排，单一协调者集中看全貌。", "based_on": ["hi-c-sd-multi-step-processes-n04-choreography-vs-orchestration"]}, "note": "两选项 mc 只有一个真实替代，且选项自带释义，不懂也能猜（规则14）；改成候选人真会说的“编舞最灵活”flaw。"}
+{"kp": "cache.delete-fail-cdc", "verdict": "ok"}
+{"kp": "es.scatter-gather", "verdict": "ok"}
+{"kp": "pplat.timeout-budget-bulkhead", "verdict": "fix", "card": {"kp": "pplat.timeout-budget-bulkhead", "fmt": "mc", "q": "大促遇上渠道变慢，单渠道连接池上限怎么估？", "opts": ["峰值笔数/秒 × 超时时间", "峰值笔数/秒 × 正常耗时", "平均笔数/秒 × 超时时间"], "why": "渠道变慢时每笔占连接到超时，流量取峰值。池按渠道固定，不共用。", "based_on": ["pay-platform-availability-flow"]}, "note": "原 stem 没给“渠道变慢”这个前提，“峰值×正常耗时”可被稳态估算论证为对；补上前提；why 里写手自加的“池按渠道独立隔离”改为来源所述的固定不共用。"}
+{"kp": "rdbms.numbers", "verdict": "ok"}
+{"kp": "net.tcp-udp-choice", "verdict": "fix", "card": {"kp": "net.tcp-udp-choice", "fmt": "mc", "q": "下面哪个场景值得放弃默认的 TCP、改用 UDP？", "opts": ["原生 App 的实时语音通话", "浏览器页面里的订单查询", "App 内的支付结果推送"], "why": "UDP 要延迟优先、容忍丢包且不靠浏览器；浏览器基本只能经 WebRTC 用。", "based_on": ["hi-c-sd-networking-essentials-n05-udp", "hi-c-sd-networking-essentials-n04-transport-overview"]}, "note": "两选项 mc 且 stem 自带“丢包只是卡一下”，等于送答案；改三选项具体场景，错项分别踩“浏览器不能用 UDP”和“需要可靠送达”。"}
+{"kp": "redis.replication-async", "verdict": "ok"}
+{"kp": "prox.hot-cells", "verdict": "fix", "card": {"kp": "prox.hot-cells", "fmt": "qa", "q": "司机位置按固定大小格子分片，市中心分片过热。格子怎么调？", "a": "按密度自适应：密区用小格，疏区用大格", "why": "固定大小的格子，市中心上千司机，沙漠为零。", "based_on": ["hi-c-sd-proximity-search-b03-hot-cells"]}, "note": "原卡一问两答，且“怎么缓解”输入里有多种缓解（小格加哈希、自适应、副本），答案不唯一；只问摘要点名的自适应分辨率。"}
+{"kp": "api.rest-resources", "verdict": "ok"}
+{"kp": "olap.batch-rerun", "verdict": "ok"}
+{"kp": "dm.interview-bar", "verdict": "ok"}
+{"kp": "dm.requirements-factors", "verdict": "fix", "card": {"kp": "dm.requirements-factors", "fmt": "match", "q": "设计 schema 的三个需求因素，配它决定什么。", "pairs": [["数据量", "数据能否放同一处"], ["访问模式", "直接从 API 推出"], ["一致性", "相关数据耦合多紧"]], "why": "访问模式最重要，驱动索引、反范式等大部分决策。", "based_on": ["hi-sd-data-modeling-4-start-requirements"]}, "note": "“推出索引和反范式”也可配一致性（来源例子里点赞最终一致所以反范式），配对有歧义；改成访问模式独有的“直接从 API 推出”。"}
+{"kp": "dm.acid-not-invariants", "verdict": "ok"}
+{"kp": "blob.presign-security", "verdict": "ok"}
+{"kp": "cap.linearizable-needed", "verdict": "ok"}
+{"kp": "rel.shuffle-sharding", "verdict": "fix", "card": {"kp": "rel.shuffle-sharding", "fmt": "qa", "q": "8 个节点固定分 4 组，毒药客户拖垮 1/4。怎么分配能大幅缩小波及？", "a": "洗牌分片：每客户随机一对节点", "why": "只有恰好同一对才全挂，约 1/28，固定分组是 1/4。", "based_on": ["hi-sdx-rel-shuffle-sharding"]}, "note": "选项“请求随机路由到任一节点”不在输入里，输入只有固定分组一个真实替代（规则6、14）；改成 qa 考机制本身。"}

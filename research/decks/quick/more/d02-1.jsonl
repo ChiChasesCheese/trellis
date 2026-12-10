@@ -1,0 +1,20 @@
+{"kp": "cache.stampede", "more": "逻辑过期不阻塞任何请求，代价是重建完成前读到的是旧数据。"}
+{"kp": "redis.rate-limit", "more": "固定窗口在边界处可能放过两倍突发；要平滑就改滑动窗口，代价是 ZSET 更占内存。"}
+{"kp": "paycor.unknown-flow", "more": "超时当失败有两种后果：顾客重付被多扣，或银行已扣款而商户不发货。"}
+{"kp": "rt.polling", "more": "降低开销可用 HTTP keep-alive，让保持时间比轮询间隔长，多数请求就能复用连接。"}
+{"kp": "rt.reconnect-storm", "more": "客户端重连后必须能补上断线期间错过的更新，靠序号、最后事件 ID 或增量拉取。"}
+{"kp": "sw.hierarchical-aggregation", "more": "前提是只要聚合视图、不必保存每个事件，且聚合能逐级累积，比如点赞计数。"}
+{"kp": "lt.time-semantics", "more": "每次生成下一次执行时，用带时区的库算出 UTC 时间戳，执行表里只存 UTC。"}
+{"kp": "blob.why-object-storage", "more": "经验法则：超过约 10MB 又不需要 SQL 查询的内容，放对象存储而不是数据库。"}
+{"kp": "bound.rank-window", "more": "写分用 ZADD GT 写绝对值，重放、重试都无害；ZINCRBY 重试会把分数重复累加。"}
+{"kp": "dm.pick-db", "more": "DynamoDB 这类按分区键加排序键的库，时间线查询高效，但多对多事务别扭。"}
+{"kp": "rel.availability-math", "more": "串联正相反：依赖逐个相乘，两个 99.9% 的硬依赖串起来只有约 99.8%。"}
+{"kp": "infra.canary-release", "more": "放量分级进行，如 1%、5%、25%、100%，每一级放量前都过一道自动判定。"}
+{"kp": "kafka.model", "more": "顺序只在分区内保证，所以要选好分区键，如比赛 ID，让同一场比赛的事件总进同一分区。"}
+{"kp": "rank.funnel-fallback", "more": "整个请求 p99 要在 300ms 内，排序阶段预算约 100 到 150ms，所以精排必须设超时才能降级。"}
+{"kp": "rt.pubsub-fanout", "more": "断线后要靠心跳发现并清掉订阅，否则订阅泄漏；发布订阅本身也不知道订阅者是否还连着。"}
+{"kp": "bound.score-cursor", "more": "多个条目同分时，游标要同时带分数和成员 id，翻页才不会漏项或重复。"}
+{"kp": "cache.layers", "more": "越靠近用户命中越快，但失效越难控，所以进程内缓存只放最热的一小撮。"}
+{"kp": "num.latency-ladder", "more": "估算请求延迟时，数一数有几次网络往返、几次磁盘读取再相加，比抠 CPU 指令有意义。"}
+{"kp": "es.when-es", "more": "ES 与主库要靠 CDC 同步，代价是多运维一个系统，以及同步延迟带来的最终一致。"}
+{"kp": "cc.responsibility-and-new-problem", "more": "处理办法要是具体的记录或规则，如 applied 表的唯一键，而不是“加监控”“重试一下”。"}

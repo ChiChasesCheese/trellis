@@ -1,0 +1,20 @@
+{"kp": "foodrev.milestone-payout-ledger", "more": "调支付接口时还用 `payout:{reviewId}:{m}` 作幂等键，失败重试也不会重复付。"}
+{"kp": "foodrev.one-vote-upsert-delta", "more": "投票接口用 PUT，值取 1、-1 或 0（0 表示撤票），重复请求结果相同。"}
+{"kp": "contention.choose-tool-order", "more": "约束跨多行、各写各的行属于写偏斜：用 SERIALIZABLE，或把约束落到单行再加锁。"}
+{"kp": "contention.dont-overcomplicate", "more": "分布式锁留给独占要跨多步或外部调用的情形，如先临时保留、再等用户确认。"}
+{"kp": "tsdb.retention", "more": "分区边界要与保留期对齐；粒度太细小文件多，太粗则删得不及时。"}
+{"kp": "topk.massive-data", "more": "位图每个号只占 1 位，只记出没出现，用于去重：32 位整数范围只需 2^32 位 = 512MB。"}
+{"kp": "metrics.series-churn", "more": "更根本的办法是别把易变标识放进标签，改用服务名、部署组这类稳定标签，实例信息留给日志或链路。"}
+{"kp": "metrics.catchup-lag", "more": "容量规划：按可接受的追赶时间反推利用率上限，监控系统通常留 40–50% 余量。"}
+{"kp": "metrics.freshness-open-bucket", "more": "落库要约 1 分钟，是因为桶要等水位线越过桶末尾再加宽限时间（如 60 秒）才关闭。"}
+{"kp": "agent.multi-agent", "more": "拆开的代价：状态、Trace 和故障链路都比单 Agent 更长，也更难评测。"}
+{"kp": "rdbms.page-split", "more": "页分裂要新分配一页、把旧页一半记录搬过去，父节点还得加指针，满了会向上继续分裂。"}
+{"kp": "bd.when-probabilistic", "more": "翻转条件：基数大到 set 要几十 GB（如数亿用户），且业务能容忍 1–2% 误差，才换 HyperLogLog。"}
+{"kp": "bd.hll", "more": "误差与 1/√m 成正比（m 为寄存器数），内存翻倍误差只降到约 0.7 倍。"}
+{"kp": "cap.nfr-first-question", "more": "只说一句“用 AP”，不讲原因也不说落在哪些功能上，等于没回答。"}
+{"kp": "cache.fill-race", "more": "删缓存还要想清楚删哪几层（应用缓存、CDN、浏览器），以及删除请求失败怎么办。"}
+{"kp": "ecom.buy-box-event-recompute", "more": "事件可能丢，所以要另配定时全量重算兜底。"}
+{"kp": "ecom.cart-merge-once", "more": "匿名车放带约 30 天过期的 KV，丢了只是重新加购；登录车才进耐久库。"}
+{"kp": "ms.when-workflow", "more": "百万级的简单高频操作不值得上工作流：每个步骤都要经引擎往返并写历史记录。"}
+{"kp": "mr.three-region-quorum", "more": "代价：同步写要等另一个区域确认，写延迟随区域间往返时间上升。"}
+{"kp": "prox.rtree", "more": "代价：矩形可以重叠，查询点落进两个矩形就要下钻两支；R*-tree 的启发式用来减少重叠。"}

@@ -1,0 +1,20 @@
+{"kp": "rel.timeout-deadline", "verdict": "ok"}
+{"kp": "lt.worker-crash", "verdict": "ok"}
+{"kp": "redis.leaderboard-zset", "verdict": "fix", "more": "同分时 Redis 默认按成员名字典序排；想让先到者在前，就把时间戳编进分数低位。", "note": "old line implied tie rank is unstable; Redis ties are deterministic (lexicographic) but arbitrary, per the source"}
+{"kp": "cache.aside", "verdict": "ok"}
+{"kp": "blob.byte-meta-split", "verdict": "ok"}
+{"kp": "dm.facts-vs-views", "verdict": "fix", "more": "视图新鲜度按用途定：展示用的计数允许略有误差，涉及付款的数字必须取可重算的精确值。", "note": "old line mixed 'displayed like count' with 'payment basis' as if likes were paid on; generalised"}
+{"kp": "idem.unknown-outcome", "verdict": "ok"}
+{"kp": "lt.due-lookup", "verdict": "ok"}
+{"kp": "lt.fire-once", "verdict": "ok"}
+{"kp": "num.db-limits", "verdict": "ok"}
+{"kp": "cache.hot-key", "verdict": "ok"}
+{"kp": "rt.two-hops", "verdict": "fix", "more": "选了长连接推送还有个难题：只有持有该用户连接的那台服务器能写入，更新得先送到它。", "note": "old line only restated that the two hops are independent choices (the card's answer); replaced with the push-mode shared difficulty from the source"}
+{"kp": "bext.freshness-window", "verdict": "fix", "more": "例：10,000 笔 pending、30 秒窗口约 333 次/秒；窗口缩到 10 秒就升到 1,000 次/秒。", "note": "old line was a pure inversion of the card's formula; anchored with the source's number"}
+{"kp": "bext.claim-one-refresh", "verdict": "ok"}
+{"kp": "bext.global-qps-cap", "verdict": "ok"}
+{"kp": "dlock.fencing-token", "verdict": "fix", "more": "同一思路也用于主备接管：新主接手时把记录的递增纪元加一，写入带纪元，库里纪元更大就拒绝旧主。", "note": "old line was not self-contained ('Game 记录', 'chess epoch' context); made generic, the epoch fact is in the source"}
+{"kp": "dlv.hld", "verdict": "ok"}
+{"kp": "redis.pubsub", "verdict": "fix", "more": "集群里用分片 Pub/Sub（Redis 7 起 SPUBLISH）按槽路由，容量随集群扩展，但保证仍是至多一次。", "note": "old line said Pub/Sub plus outbox also gives catch-up, which makes the card's wrong option look right; replaced with a neighbouring idea from the source"}
+{"kp": "bound.rebuild", "verdict": "fix", "more": "重建期间榜单为空或不全，大量请求同时回源会压垮数据库，所以重建要限流、分批。", "note": "old line's 'rebuild active users first' belongs to Instagram feeds, not a leaderboard; kept the general rate-limit point"}
+{"kp": "rel.bulkhead", "verdict": "ok"}

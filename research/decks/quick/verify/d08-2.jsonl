@@ -1,0 +1,20 @@
+{"kp": "auction.winner-pay-fallback", "verdict": "ok"}
+{"kp": "ms.outbox-delivery", "verdict": "ok"}
+{"kp": "s3.erasure-coding", "verdict": "ok", "more": "容忍数不是全部：RS(6,3) 容忍 3 片，仍比三副本差（约 4.1×10^-6 对 2.5×10^-6，设盘年故障率 1.36%、故障独立）。", "note": "old more said 'not wider is better' but RS(6,3) is narrower; it also omitted the source's assumption (annual disk failure 1.36%, independent)"}
+{"kp": "ledger.leaked-hold", "verdict": "ok"}
+{"kp": "bd.hll-merge", "verdict": "ok"}
+{"kp": "sec.passkeys", "verdict": "ok"}
+{"kp": "olap.skew-straggler", "verdict": "ok"}
+{"kp": "net.tcp-handshake", "verdict": "ok", "more": "握手丢包靠指数重传：SYN 初始 1 秒、间隔翻倍，tcp_syn_retries 当前内核默认 6，约两分钟放弃。", "note": "default is a kernel setting; source says current kernel default, qualifier added"}
+{"kp": "cicd.event-to-run-idempotent", "verdict": "ok"}
+{"kp": "cicd.pull-dispatch", "verdict": "ok"}
+{"kp": "cicd.tenant-fair-queue", "verdict": "ok"}
+{"kp": "cicd.log-chunk-stream", "verdict": "ok", "more": "按估算，36,000 个并发任务、每 2 秒一块，就是 18,000 块/秒，所以先进 Kafka（按 jobId 分区）。", "note": "the 36,000 figure rests on assumed workload numbers; qualifier added"}
+{"kp": "cicd.burst-capacity-math", "verdict": "fix", "card": {"fmt": "mc", "q": "突发过去后队列积压着任务，池里只剩少量空闲槽。积压靠什么速度清掉？", "opts": ["空闲槽数 ÷ 任务周转时间", "突发时的任务启动速率", "调度器每秒能派发的上限"], "why": "槽只在任务结束时腾出；积压量只决定要清多久，不决定清多快。", "more": "例（假设值）：池 5 万槽、空闲 1.4 万、周转 300 s，约 47 个/秒，积压 64,800 个约 23 分钟清完。", "kp": "cicd.burst-capacity-math", "based_on": ["hi-pt-github-cicd-workflow-1-estimate", "hi-pt-github-cicd-workflow-7-burst-scale"]}, "note": "old card tested an arithmetic formula (wrong options were slips, 1,200x60 partly right); now tests the drain-rate idea. more keeps the source's 'assumed' qualifier for the 50,000-slot pool"}
+{"kp": "net.request-hedging", "verdict": "ok"}
+{"kp": "temporal.timers", "verdict": "ok"}
+{"kp": "rt.goroutine-leak", "verdict": "fix", "card": {"fmt": "cloze", "text": "怀疑 goroutine 泄漏：看 runtime.NumGoroutine() 是否持续上涨，再用 {{c1::pprof}} 定位卡在哪。", "why": "NumGoroutine 持续上涨说明在泄漏，pprof 能看到它们卡在哪一行。", "more": "预防靠退出路径：context 取消配 select；无缓冲 channel 没人接收会永久卡住，可改容量 1 的缓冲。", "kp": "rt.goroutine-leak", "based_on": ["bagu-go-leak-mutex-1-leak-mutex"]}, "note": "qa answer was a two-part list (metric plus tool); now a cloze on the tool name, the chunk had no cloze"}
+{"kp": "rt.jvm-memory-classload", "verdict": "ok"}
+{"kp": "rt.threadpool-dynamic", "verdict": "fix", "card": {"fmt": "mc", "q": "大模型这类慢接口总占满共用线程池，别的请求跟着慢。怎么办？", "opts": ["慢调用单独一个池，配有界队列", "把共用池最大线程数调大", "共用池队列改成无界"], "why": "舱壁隔离：慢调用最多占满自己的池。调大或无界队列只是推迟被占满。", "more": "核心线程数、最大线程数运行期有 setter 可调，队列容量没有，要自定义可变容量的队列。", "kp": "rt.threadpool-dynamic", "based_on": ["bagu-java-threadpool-5-dynamic-isolate"]}, "note": "old card tested one recalled detail (which setter is missing); now tests the bulkhead point with two real wrong alternatives, the setter detail moved to more"}
+{"kp": "rt.java-basics-misc", "verdict": "ok"}
+{"kp": "nearby.profile-status-split", "verdict": "ok"}

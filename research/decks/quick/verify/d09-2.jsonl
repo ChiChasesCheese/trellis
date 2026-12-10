@@ -1,0 +1,20 @@
+{"kp": "ig.publish-gate-ready", "verdict": "ok"}
+{"kp": "ig.multipart-abort-lifecycle", "verdict": "ok"}
+{"kp": "dlock.local-vs-distributed", "verdict": "ok"}
+{"kp": "idem.same-txn", "verdict": "fix", "card": {"kp": "idem.same-txn", "fmt": "mc", "q": "幂等记录和业务写入要不丢单也不重复扣款，怎么提交？", "opts": ["放进同一个数据库事务", "先提交记录，再做业务", "先做业务，再提交记录"], "why": "先记录后业务崩溃会丢单；先业务后记录崩溃会重复扣款。", "more": "撞主键后读到已有记录：状态为 DONE 就回放已存响应，仍是 PROCESSING 就等待。", "based_on": ["bagu-payment-idempotency-2-same-txn"]}, "note": "Old stem fixed the crash order, so one option was just the same-txn outcome (straw) and the other the unchosen order; now the two split orders are two distinct mistakes (lost order vs double charge) against the single-transaction answer."}
+{"kp": "rt.go-channel-map", "verdict": "ok"}
+{"kp": "rt.go-gc", "verdict": "ok"}
+{"kp": "rt.threadpool-reject", "verdict": "fix", "card": {"kp": "rt.threadpool-reject", "fmt": "mc", "q": "CallerRunsPolicy 下提交者是请求线程，池满后最大的风险？", "opts": ["请求线程被长任务占住", "任务被静默丢弃，没人察觉", "提交者收到异常，请求失败"], "why": "它让提交者自己执行，提交者被占住才有反压。", "more": "队列必须有界：无界队列永远不触发拒绝，只是把问题推迟到内存耗尽。", "based_on": ["bagu-java-threadpool-2-reject-policy"]}, "note": "Old stem ('tasks must not be lost') made Abort the single answer, but the source says that case needs a custom policy (write to MQ/DB); also the point is the CallerRuns risk. Now tests that risk against the Discard and Abort behaviours."}
+{"kp": "rt.threadpool-sizing", "verdict": "ok"}
+{"kp": "rt.virtual-threads", "verdict": "ok"}
+{"kp": "rt.py-gil", "verdict": "ok"}
+{"kp": "meetroom.overlap-constraint", "verdict": "ok"}
+{"kp": "meetroom.search-best-fit", "verdict": "ok"}
+{"kp": "risk.rules-velocity", "verdict": "fix", "card": {"kp": "risk.rules-velocity", "fmt": "flaw", "q": "同一个 IP 一分钟内下单次数超过阈值，速度检查一命中就该直接拒绝。", "a": "速度检查只是信号：命中后升级验证或提高风险分，避免误伤合法的批量购买。", "more": "要同时按卡、设备、IP 段、邮箱域名多个维度统计，单一维度容易被轮换绕过。", "based_on": ["pay-risk-compliance-fraud-velocity"]}, "note": "Old stem (a dozen cards on one device in a minute) made rejecting look right, so the flaw was arguable; an IP-level count makes a legitimate bulk buyer plausible."}
+{"kp": "agent.write-tools", "verdict": "ok"}
+{"kp": "fyp.multi-recall", "verdict": "ok"}
+{"kp": "fyp.multi-objective", "verdict": "ok"}
+{"kp": "fyp.cold-start-video", "verdict": "ok"}
+{"kp": "fyp.cold-start-user", "verdict": "ok"}
+{"kp": "ecom.cart-storage-tiers", "verdict": "ok"}
+{"kp": "pplat.cascade-retry-decline", "verdict": "ok"}

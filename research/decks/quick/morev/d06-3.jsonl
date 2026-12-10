@@ -1,0 +1,20 @@
+{"kp": "rt.webrtc", "verdict": "fix", "more": "信令服务器自己就是个实时更新系统，可用 WebSocket、SSE 之类把对端信息推给客户端。", "note": "'对端要靠 WebSocket、SSE 才能找到彼此' overstated and unclear subject; source says the signaling server itself uses them"}
+{"kp": "sec.password-hashing", "verdict": "ok"}
+{"kp": "rdbms.phantom", "verdict": "fix", "more": "要防住它，第一次读就用加锁读（如 `SELECT … FOR UPDATE`），next-key lock 先锁住范围，别人插不进来。", "note": "advice must say the locking read has to be the first read, otherwise the card's already-committed row case is not prevented"}
+{"kp": "rdbms.explain-slow", "verdict": "ok"}
+{"kp": "rel.server-retry-control", "verdict": "ok"}
+{"kp": "rdbms.pg-indexes", "verdict": "ok"}
+{"kp": "rt.long-polling", "verdict": "fix", "more": "代价：收到响应后客户端要回头再发请求；单程 100 毫秒时，10 毫秒内连发的第二个更新最长约 290 毫秒才到。", "note": "bare example gave no reason for the 290 ms; added the round-trip cause"}
+{"kp": "rt.observer-pubsub", "verdict": "fix", "more": "滞回是触发线和恢复线分开设，冷却是触发后一段时间不再发，都防价格在阈值附近抖动时重复提醒。", "note": "a different rule (pub-sub is acceleration) than the card's edge-trigger point; replaced with what hysteresis and cooldown mean"}
+{"kp": "prox.two-approaches", "verdict": "ok"}
+{"kp": "redis.streams-queue", "verdict": "ok"}
+{"kp": "rt.aqs-juc", "verdict": "fix", "more": "具体同步器只需实现 tryAcquire / tryRelease 这类钩子，排队、挂起、唤醒由 AQS 统一完成。", "note": "Latch and Semaphore use the shared variants tryAcquireShared/tryReleaseShared; say 这类钩子"}
+{"kp": "cache.stale-directives", "verdict": "ok"}
+{"kp": "redis.data-structures", "verdict": "ok"}
+{"kp": "api.rpc-grpc", "verdict": "ok"}
+{"kp": "rel.spike-postmortem", "verdict": "fix", "more": "容量规划另留 2 到 3 倍峰值余量；限流阈值要设在拐点之前，不能等曲线翘起来才触发。", "note": "first half repeated the answer (70% of knee); kept the 2-3x headroom and added limit-before-knee from source"}
+{"kp": "rel.burn-rate-alert", "verdict": "fix", "more": "14.4 倍的含义：按 30 天算，1 小时烧掉约 2% 的月预算，照此速度约 50 小时烧光。", "note": "arithmetic correct (14.4/720 = 2%, 720/14.4 = 50 h) but 720-hour month was not on the card; stated 30 days"}
+{"kp": "rel.slo-dependency-ceiling", "verdict": "ok"}
+{"kp": "rel.gray-failure", "verdict": "fix", "more": "另一招是让健康检查走真实路径，对磁盘等依赖执行一次真读写。", "note": "'只看端口' repeated the why; trimmed"}
+{"kp": "rel.chaos-fault", "verdict": "ok"}
+{"kp": "pplat.async-accept", "verdict": "ok"}

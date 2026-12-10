@@ -1,0 +1,20 @@
+{"kp": "contention.admission-control-queue", "more": "队列前面还要有便宜的拒绝：边缘或网关先挡掉注定失败的请求，贵的层只见到它扛得住的流量。"}
+{"kp": "gfmock.entities-state", "more": "重试身份另用客户端生成的 checkout_attempt_id（唯一约束），同一次点击的每次重发都带它。"}
+{"kp": "gfmock.status-polling", "more": "轮询 30 秒仍是 Pending 就停，告诉用户结果出来后会出现在“我的捐款”里。"}
+{"kp": "rt.sse", "more": "SSE 只能服务端单向推；客户端也要频繁发消息时才上 WebSocket。"}
+{"kp": "rt.hop2-choice", "more": "一致性哈希路由还要求各路由器有同一份成员列表，常放在 ZooKeeper 这类注册中心。"}
+{"kp": "once.absolute-write", "more": "Redis 里同理：ZADD GT 只在新分数更大时才写，比 ZINCRBY 更耐重放。"}
+{"kp": "net.circuit-breaker", "more": "常与舱壁搭配：舱壁限制对同一下游的并发在途调用数，熔断管失败率，防线不同。"}
+{"kp": "contention.hot-key-sharded-counter", "more": "另一条路是流式聚合：按 1 秒窗口合并增量，每内容每秒只写一次，还能削峰。"}
+{"kp": "reads.read-bottleneck", "more": "读瓶颈通常先用缓存和读副本顶住；写入也撑不住时才轮到分片。"}
+{"kp": "redis.cluster-slots", "more": "多 key 命令要求键在同一槽，可用 {hash tag} 让相关键共用一个槽。"}
+{"kp": "rank.approx-vs-exact", "more": "Count-Min Sketch 只会高估、不会低估，常拿来筛候选，再对少量候选精确复核。"}
+{"kp": "rank.derived-index", "more": "要能说出过期的上界（几十秒到几分钟），并监控索引落后真相多久。"}
+{"kp": "ms.outbox", "more": "中继有两种做法：轮询发件箱表，或让 CDC 读事务日志，后者对业务库的查询压力更小。"}
+{"kp": "shard.key-criteria", "more": "评估键时自问两个问题：一个请求要访问几个分片，这种请求多久发生一次。"}
+{"kp": "once.applied-record", "more": "记录的键要用事件自带的稳定 ID（如 gift_id、bidId），不要用处理时才生成的值。"}
+{"kp": "redis.tx-lua-pipeline", "more": "集群模式下，Lua 脚本用到的键必须经 KEYS 传入，且落在同一个槽。"}
+{"kp": "scope.unit-chain", "more": "换一条路回算来校验：每秒速率 × 全年秒数，应当对上年笔数。"}
+{"kp": "lt.why-async", "more": "同步请求还受超时限制：多数 Web 服务器和负载均衡器是 30 到 60 秒。"}
+{"kp": "lt.decouple-flow", "more": "队列要持久，工作者崩溃任务才不丢；还要能看到排队数、耗时和失败数。"}
+{"kp": "api.pagination", "more": "无论哪种分页，页大小都要设上限，免得一次请求拉走整张表。"}

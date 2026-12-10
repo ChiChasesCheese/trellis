@@ -1,0 +1,20 @@
+{"kp": "recon.settlement-batch-net", "verdict": "ok"}
+{"kp": "olap.lakehouse", "verdict": "ok"}
+{"kp": "kafka.append-log-offset", "verdict": "ok"}
+{"kp": "bd.structure-pick", "verdict": "ok"}
+{"kp": "agent.rag-eval", "verdict": "fix", "card": {"kp": "agent.rag-eval", "fmt": "match", "q": "RAG 检索指标配它的定义。", "pairs": [["Hit@K", "Top K 里有无命中"], ["Evidence Recall@K", "命中证据数占应有数"], ["MRR", "首个相关排名的倒数"]], "why": "检索与生成要分开评，才知道错在哪一段。", "based_on": ["bagu-rag-eval-update-1-metrics-update-rebuild"]}, "note": "mc tested one definition with a single real alternative (Recall) and MRR trivially wrong; match covers all three metrics of the point"}
+{"kp": "cap.three-properties", "verdict": "ok"}
+{"kp": "redis.when-not", "verdict": "ok"}
+{"kp": "idx.latch", "verdict": "ok"}
+{"kp": "idx.quadtree-rtree", "verdict": "ok"}
+{"kp": "idx.clustered-vs-heap", "verdict": "ok"}
+{"kp": "chess.undo-race", "verdict": "ok"}
+{"kp": "chess.disconnect-grace", "verdict": "fix", "card": {"kp": "chess.disconnect-grace", "fmt": "mc", "q": "掉线时间先扣每局宽限池，不扣棋钟。池用完人还没回来，谁来判？", "opts": ["对手选等、提和或判弃局", "服务器自动判掉线方输", "服务器自动判和棋"], "why": "判定不由服务器单方做出；池有限，才防故意拖时间。", "based_on": ["hi-sdx-chess-disconnect-grace"]}, "note": "stem's two constraints killed both wrong options, so the pool was found by elimination; now asks the non-obvious half (who decides when the pool is empty) with the tempting auto-forfeit"}
+{"kp": "kafka.consumer-count-vs-partitions", "verdict": "ok"}
+{"kp": "rdbms.shard-ops", "verdict": "ok"}
+{"kp": "rl.sliding-counter-error", "verdict": "ok"}
+{"kp": "rl.leaky-vs-token-bucket", "verdict": "fix", "card": {"kp": "rl.leaky-vs-token-bucket", "fmt": "mc", "q": "给只能承受匀速请求的第三方短信通道发消息，限流用哪个？", "opts": ["漏桶：恒速流出，突发排队", "令牌桶：攒满后可一次突发", "固定窗口：每秒最多放 N 个"], "why": "漏桶保护脆弱下游；固定窗口在边界仍会突发。", "based_on": ["bagu-rate-limit-algorithms-3-bucket-vs-bucket"]}, "note": "third option (sliding window log) was not a shaping candidate; replaced with fixed window, a tempting but different mistake"}
+{"kp": "rl.lua-token-bucket-script", "verdict": "fix", "card": {"kp": "rl.lua-token-bucket-script", "fmt": "flaw", "q": "令牌桶的 Lua 脚本，当前时间让各网关取本机时钟后当参数传入。", "a": "网关时钟有偏差，补充的令牌会不一致；应在脚本内取 redis.call('TIME')。", "based_on": ["hi-c-sd-distributed-rate-limiter-b01-lua-token-bucket"]}, "note": "blank was guessable from 'Redis 里' and 'not caller-supplied'; the real candidate mistake (passing gateway time, as the demo does) tested as a flaw"}
+{"kp": "rl.multi-rule-same-shard", "verdict": "ok"}
+{"kp": "rl.layered-failure-policy", "verdict": "ok"}
+{"kp": "rl.banlist-local-cache", "verdict": "fix", "card": {"kp": "rl.banlist-local-cache", "fmt": "mc", "q": "恶意客户端每秒数万请求，压垮一个 Redis 分片。怎么挡？", "opts": ["超限几次就封禁，网关缓存名单", "给它更高限额或专用分片", "要求它的 SDK 自己限流"], "why": "名单缓存几秒，免得每次打 Redis；后两项对付合法大客户。", "based_on": ["hi-pt-distributed-rate-limiter-8-hot-key"]}, "note": "stem named the answer (avoid hitting Redis) so it was guessable; mc now separates the malicious-traffic path from the legitimate-big-client measures"}

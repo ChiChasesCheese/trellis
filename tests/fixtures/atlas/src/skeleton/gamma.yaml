@@ -1,0 +1,70 @@
+domain: gamma
+title: 丙 Gamma
+vault: domains/gamma
+nodes:
+- id: weak
+  title: 一批薄弱
+  children:
+  - id: weak.w0
+    title: 薄弱 0
+  - id: weak.w1
+    title: 薄弱 1
+  - id: weak.w2
+    title: 薄弱 2
+  - id: weak.w3
+    title: 薄弱 3
+  - id: weak.w4
+    title: 薄弱 4
+  - id: weak.w5
+    title: 薄弱 5
+- id: dep
+  title: 依赖它们
+  children:
+  - id: dep.d10
+    title: 依赖 1-0
+    requires:
+    - weak.w1
+  - id: dep.d20
+    title: 依赖 2-0
+    requires:
+    - weak.w2
+  - id: dep.d21
+    title: 依赖 2-1
+    requires:
+    - weak.w2
+  - id: dep.d40
+    title: 依赖 4-0
+    requires:
+    - weak.w4
+  - id: dep.d50
+    title: 依赖 5-0
+    requires:
+    - weak.w5
+  - id: dep.d51
+    title: 依赖 5-1
+    requires:
+    - weak.w5
+- id: start
+  title: 可以开始
+  children:
+  - id: start.s0
+    title: 起点 0
+    core: false
+  - id: start.s1
+    title: 起点 1
+    core: false
+  - id: start.s2
+    title: 起点 2
+    core: false
+  - id: start.s3
+    title: 起点 3
+    core: false
+  - id: start.s4
+    title: 起点 4
+    core: false
+  - id: start.s5
+    title: 起点 5
+    core: true
+  - id: start.s6
+    title: 起点 6
+    core: true

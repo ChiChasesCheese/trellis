@@ -1,0 +1,906 @@
+[
+ {
+  "source": "concurrency-depth-asyncio-cancel",
+  "title": "取消任务时 except 里的收尾",
+  "statement": "worker: try: await sleep(10)，except CancelledError: 只 log.append(\"cleanup\")。t.cancel() 后 await t。",
+  "question": "t.cancelled() 是什么？worker 该怎么改？",
+  "point": "收尾后重新抛出",
+  "options": [
+   "False；except 里清理完再 raise",
+   "True；cancel() 已标记取消，不用改",
+   "False；清理完 return，让任务正常结束"
+  ],
+  "correct": 0,
+  "why": "吞掉 CancelledError 的任务 cancelled() 为 False，等于取消失败；清理后必须 raise，外层超时才可靠。",
+  "topic": "lld::concurrency-depth-asyncio-cancel"
+ },
+ {
+  "source": "concurrency-depth-check-then-act",
+  "title": "先检查后创建的锁范围",
+  "statement": "两个线程同时调 get_or_create('k')，各自发现没有，factory() 被调用了两次。in 和赋值单独看都是原子的。",
+  "question": "锁该怎么放，才能只创建一次？",
+  "point": "锁罩住检查和动作",
+  "options": [
+   "检查、写入、取返回值都在同一个 with lock 里",
+   "只罩住赋值 d[key] = factory()，检查留在锁外",
+   "检查拿一次锁，写入再拿一次锁，中间放开"
+  ],
+  "correct": 0,
+  "why": "检查和写入是一个整体，锁外检查仍有缺口；返回值在锁外再读又是一次新的组合。",
+  "topic": "lld::concurrency-depth-check-then-act"
+ },
+ {
+  "source": "concurrency-depth-read-modify-write",
+  "title": "读改写测不出丢更新",
+  "statement": "take() 里 q = self.qty; self._audit(q); self.qty = q - 1，在 3.11 默认间隔下跑几百轮都没丢更新。",
+  "question": "这说明它安全吗？该怎么改？",
+  "point": "测不出不等于安全",
+  "options": [
+   "不安全；读、判断、写放进同一个 with lock",
+   "安全；默认间隔下读和写之间不会换线程",
+   "不安全；只给最后一句 self.qty = q - 1 加锁"
+  ],
+  "correct": 0,
+  "why": "测不出是 CPython 实现细节，换版本（如 3.14t）就丢；读到旧值的线程仍会覆盖，必须整段加锁。",
+  "topic": "lld::concurrency-depth-read-modify-write"
+ },
+ {
+  "source": "concurrency-depth-lock-scope-remote-call",
+  "title": "charge 里锁的范围",
+  "statement": "余额 100，8 个线程各 charge(100)，只能成功一个、不能超扣；远程风控一次 50 ms，线程不能为此互相排队。",
+  "question": "锁该怎么罩？",
+  "point": "锁罩状态不罩慢调用",
+  "options": [
+   "锁内预留额度，锁外调远程，再进锁结算",
+   "整个 charge 含远程调用都放在一把锁里",
+   "锁里看余额够不够，放锁调远程，再进锁扣款"
+  ],
+  "correct": 0,
+  "why": "预留让别的线程看到这笔钱已被占用；只检查不预留，两次检查之间别人也过了，会扣成负数。",
+  "topic": "lld::concurrency-depth-lock-scope-remote-call"
+ },
+ {
+  "source": "concurrency-depth-one-lock-all-state",
+  "title": "关注登记表与收件箱的一致性",
+  "statement": "publish 先改登记表、再写收件箱；两个结构各有一把锁，读线程偶尔读到「登记了但没有通知」。",
+  "question": "怎样改才能读到的状态都是某个串行顺序？",
+  "point": "锁跟着不变量走",
+  "options": [
+   "一把锁罩住两个结构，写和读都拿这把锁",
+   "publish 同时拿两把锁，读线程不加锁",
+   "两把锁都按 key 分片，缩小每次持锁的范围"
+  ],
+  "correct": 0,
+  "why": "不变量跨两个结构，读也要走同一把锁；读不加锁仍会撞上写到一半的状态，分片改不了跨结构的缺口。",
+  "topic": "lld::concurrency-depth-one-lock-all-state"
+ },
+ {
+  "source": "concurrency-depth-iterate-snapshot",
+  "title": "top(n) 遍历内部字典",
+  "statement": "写线程不停 add 新 key；top(n) 要排序，排序比较慢，且不能让它挡住写入。",
+  "question": "top(n) 该怎么写？",
+  "point": "锁内拷贝，锁外计算",
+  "options": [
+   "锁内拷贝 items 快照，排序在锁外做",
+   "整个 top() 含排序都放在同一把锁里",
+   "直接返回内部字典，由调用方在锁外遍历"
+  ],
+  "correct": 0,
+  "why": "锁内只拷快照，写入不被排序挡住；把内部容器交出去，调用方遍历时照样撞上 dictionary changed size。",
+  "topic": "lld::concurrency-depth-iterate-snapshot"
+ },
+ {
+  "source": "concurrency-depth-conditional-update",
+  "title": "多实例同时放款",
+  "statement": "放款服务有多个实例，两个请求同时放同一笔 pending 贷款，只能有一个成功。",
+  "question": "怎么写才能保证只有一个成功？",
+  "point": "条件 UPDATE 看 rowcount",
+  "options": [
+   "条件 UPDATE，rowcount 为 1 才算成功",
+   "先 SELECT 再 UPDATE，外面套进程内 Lock",
+   "不带条件的 UPDATE，rowcount 为 1 才算成功"
+  ],
+  "correct": 0,
+  "why": "裁决要放在共享存储里，WHERE state='pending' 保证只有一个调用方改到行；进程内锁别的实例看不到。",
+  "topic": "lld::concurrency-depth-conditional-update"
+ },
+ {
+  "source": "concurrency-depth-amdahl",
+  "title": "并行占比与加速比",
+  "statement": "一个任务 90% 的时间可以并行，其余 10% 必须串行。",
+  "question": "加到 64 个 worker，加速比约是多少？",
+  "point": "串行部分定上限",
+  "options": [
+   "约 8.8 倍，即 1/(0.1+0.9/64)",
+   "约 57.6 倍，即 64 个 worker 乘 90%",
+   "约 64 倍，并行部分的加速比等于 worker 数",
+   "约 10 倍，串行部分占 10%，上限即加速比"
+  ],
+  "correct": 0,
+  "why": "1/(0.1+0.9/64)≈8.8；10 倍是 n 趋于无穷的上限，64 个 worker 还没到。",
+  "topic": "lld::concurrency-depth-amdahl"
+ },
+ {
+  "source": "concurrency-depth-chunking",
+  "title": "进程池 map 比循环慢几千倍",
+  "statement": "8 个进程算 40 万个整数的平方和，每个数一个任务时比顺序循环慢几千倍；要让 8 个 worker 都有活，又吸收快慢不均。",
+  "question": "任务该怎么提交？",
+  "point": "分块提交",
+  "options": [
+   "切成约 32 块，每块一次调用",
+   "每块 100 个数，切成约 4000 块",
+   "仍每个数一个任务，改用线程池 map"
+  ],
+  "correct": 0,
+  "why": "块数取 worker 数的 2 到 4 倍；每块只 100 个数时，计算仍只有几微秒，通信还是大头。",
+  "topic": "lld::concurrency-depth-chunking"
+ },
+ {
+  "source": "concurrency-depth-lock-contention",
+  "title": "多线程累加里锁的位置",
+  "statement": "free-threaded 构建，8 个线程各算一段平方和，结果累加进共享变量 total，要求加速比最大。",
+  "question": "锁怎么放最好？",
+  "point": "锁里只放合并",
+  "options": [
+   "每个线程先在局部变量累加，最后拿一次锁合并",
+   "整个任务（计算加累加）都放在锁里",
+   "每个元素算完都拿一次锁累加进 total"
+  ],
+  "correct": 0,
+  "why": "锁罩整个任务等于串行（1.0 倍）；每个元素抢一次锁，线程互相等待和切换，比局部累加慢约 15 倍。",
+  "topic": "lld::concurrency-depth-lock-contention"
+ },
+ {
+  "source": "concurrency-depth-threads-release-gil",
+  "title": "线程池算大文件哈希",
+  "statement": "一批大文件用线程池算 SHA-256，想要真正的加速。",
+  "question": "读文件和 update 该怎么写？",
+  "point": "大块才释放 GIL",
+  "options": [
+   "1 MB 大块 read 和 update",
+   "每次只读 64 字节就 update",
+   "按行读文件，每行 update 一次"
+  ],
+  "correct": 0,
+  "why": "hashlib 对大块数据释放 GIL 才能并行；64 字节的小 update 大多在字节码上持着 GIL，只快 1.09 倍。",
+  "topic": "lld::concurrency-depth-threads-release-gil"
+ },
+ {
+  "source": "concurrency-depth-conditions-state-under-lock",
+  "title": "Condition 偶尔永远醒不过来",
+  "statement": "等待方在锁外看到 ready 为 False，再 with cond: cond.wait()。通知方改完 ready 调用 cond.notify()，偶尔等待方永远不醒。",
+  "question": "怎样改才不会漏掉通知？",
+  "point": "检查和等待同一次持锁",
+  "options": [
+   "等待方持锁检查 ready，再在同一次持锁里 wait",
+   "通知方不持锁调用 notify()，免得与等待方抢锁",
+   "把 notify() 换成 notify_all()"
+  ],
+  "correct": 0,
+  "why": "notify 没有记忆，只叫醒此刻已在等的线程；检查和 wait 在同一次持锁里，通知只能在之前或之后到。",
+  "topic": "lld::concurrency-depth-conditions-state-under-lock"
+ },
+ {
+  "source": "concurrency-depth-conditions-wait-for-timeout",
+  "title": "两种写法的超时含义",
+  "statement": "不断有无关通知唤醒等待者，每次条件仍不成立。A: while not items: cond.wait(timeout=1)  B: cond.wait_for(lambda: items, 1)",
+  "question": "两种写法的总等待时间分别是多少？",
+  "point": "wait_for 超时是总期限",
+  "options": [
+   "A 可远超 1 秒，B 总共约 1 秒",
+   "A 和 B 总共都约 1 秒",
+   "A 总共约 1 秒，B 可远超 1 秒"
+  ],
+  "correct": 0,
+  "why": "手写循环每轮重新等一个完整的 1 秒；wait_for 按单调时钟算出截止时间，每轮只等剩下的时间。",
+  "topic": "lld::concurrency-depth-conditions-wait-for-timeout"
+ },
+ {
+  "source": "concurrency-depth-conditions-close-notify-all",
+  "title": "队列关闭时怎么叫醒消费者",
+  "statement": "Condition 队列，3 个线程阻塞在 get()；close() 把 closed 置 True，要让它们全部返回 None。",
+  "question": "close() 怎么通知，get() 等什么条件？",
+  "point": "整体翻转用 notify_all",
+  "options": [
+   "notify_all，get 等「有元素或已关闭」",
+   "notify()，get 等「有元素或已关闭」",
+   "notify_all，get 只等「有元素」"
+  ],
+  "correct": 0,
+  "why": "关闭对所有等待者成立，notify() 只醒一个；谓词不含 closed，醒了也只发现队列空又睡回去。",
+  "topic": "lld::concurrency-depth-conditions-close-notify-all"
+ },
+ {
+  "source": "concurrency-depth-conditions-compound-predicate",
+  "title": "后台线程等多个状态",
+  "statement": "后台线程等到「没暂停且队列有任务」才干活，stop 随时可能来，已排队的任务也要拦得住。",
+  "question": "该选哪种同步原语？",
+  "point": "多状态谓词用 Condition",
+  "options": [
+   "Condition：wait_for 里一次写全谓词",
+   "Queue：暂停和停止都靠塞特殊元素表示",
+   "Event 表示没暂停，再从 Queue 里 get 任务"
+  ],
+  "correct": 0,
+  "why": "谓词涉及多个状态，只有 Condition 能把它写成一个表达式；Queue 只传元素，已排队的任务拦不住。",
+  "topic": "lld::concurrency-depth-conditions-compound-predicate"
+ },
+ {
+  "source": "concurrency-depth-amplify-race",
+  "title": "让并发测试有机会抓到竞态",
+  "statement": "3.11 上 4 个线程调用同一个无锁、先检查后创建的注册表，要在测试里尽量抓到重复创建。",
+  "question": "哪种设置最可能抓到？",
+  "point": "三个手段要一起用",
+  "options": [
+   "Barrier 起跑，间隔 1e-6，每线程循环 300 个 key",
+   "Barrier 起跑，默认间隔，每线程循环 300 个 key",
+   "无 Barrier，间隔 1e-6，每线程循环 300 个 key",
+   "Barrier 起跑，间隔 1e-6，每线程只建 1 个 key"
+  ],
+  "correct": 0,
+  "why": "三个都用才抓得到（170/300 轮）；缺屏障只有 18/300，缺小间隔或多次操作都是 0/300。",
+  "topic": "lld::concurrency-depth-amplify-race"
+ },
+ {
+  "source": "concurrency-depth-assert-invariants",
+  "title": "并发放款测试断言什么",
+  "statement": "8 个线程同时对同一笔贷款 disburse，测试要在每次运行都通过。",
+  "question": "该断言什么？",
+  "point": "断言不变量不断言谁赢",
+  "options": [
+   "不论谁赢，恰好一个线程拿到 True，其余 False",
+   "线程 0 拿到 True，其余线程都是 False",
+   "8 个线程都在 50 毫秒内返回，且总有一个 True"
+  ],
+  "correct": 0,
+  "why": "谁赢每次不同，断言某个线程赢测试自己就 flaky；耗时断言机器一忙就红。",
+  "topic": "lld::concurrency-depth-assert-invariants"
+ },
+ {
+  "source": "concurrency-depth-green-proves-nothing",
+  "title": "加了锁的计数器测试一直绿",
+  "statement": "inc() 里 self.n += 1 加了锁，4 线程各调 10000 次的测试在你的机器上稳定通过。",
+  "question": "怎么检验这个测试本身有没有用？",
+  "point": "删掉锁看测试红不红",
+  "options": [
+   "把锁删掉重跑，仍然绿说明测试没覆盖到这把锁",
+   "多跑几百轮，一直不红就说明锁没问题",
+   "看覆盖率，每一行都执行过就够了"
+  ],
+  "correct": 0,
+  "why": "测试只能证伪；3.11 上 += 碰巧没有切换点，换成 3.14t 同样代码 300/300 轮丢计数。",
+  "topic": "lld::concurrency-depth-green-proves-nothing"
+ },
+ {
+  "source": "concurrency-depth-deterministic-interleaving",
+  "title": "稳定复现先检查后创建竞态",
+  "statement": "先检查后创建的注册表，压测只能碰概率；现在要一个每次都红的测试，证明有竞态。",
+  "question": "测试该怎么写？",
+  "point": "钩子加 Event 写死交错",
+  "options": [
+   "缺口里留钩子，Event 停住线程一，让线程二跑完再放行",
+   "在线程之间加 time.sleep(0.1)，让线程二先跑完",
+   "跑一万轮，出现重复创建就算复现"
+  ],
+  "correct": 0,
+  "why": "交错顺序由测试写死，每次相同；sleep 在忙的机器上不够长，在闲的机器上白等。",
+  "topic": "lld::concurrency-depth-deterministic-interleaving"
+ },
+ {
+  "source": "concurrency-depth-fake-clock",
+  "title": "测 100 秒窗口的边界",
+  "statement": "限流器窗口 100 秒、放行 1 次，要测 t=0 放行、t=50 拒绝、t=100 放行。",
+  "question": "测试该怎么写？",
+  "point": "注入假时钟手动拨表",
+  "options": [
+   "把时钟作为参数注入，测试里手动把假时钟拨到 50、100",
+   "把窗口缩成 0.1 秒，用 time.sleep 睡过去",
+   "让多个线程同时拨动假时钟，各自推进时间"
+  ],
+  "correct": 0,
+  "why": "时间由测试决定，毫秒跑完且每次相同；sleep 一忙边界断言就偶尔红；多线程一起拨表，测试自己成了竞态。",
+  "topic": "lld::concurrency-depth-fake-clock"
+ },
+ {
+  "source": "concurrency-depth-prove-concurrency-bounds",
+  "title": "测线程池同时跑几个",
+  "statement": "要测线程池「真的有 k 个同时在跑」和「最多只有 k 个」。",
+  "question": "这两件事各用什么手段证明？",
+  "point": "屏障证至少，峰值量至多",
+  "options": [
+   "屏障凑齐 k 个证明至少，峰值计数 peak 量出至多",
+   "屏障证明至多 k 个，峰值计数证明至少 k 个",
+   "任务里 sleep 一会儿，看总耗时是否约为串行的 1/k"
+  ],
+  "correct": 0,
+  "why": "凑不齐 k 个线程屏障不放行，串行实现会超时；峰值在锁里计数。sleep 估计重叠不可靠。",
+  "topic": "lld::concurrency-depth-prove-concurrency-bounds"
+ },
+ {
+  "source": "concurrency-depth-io-threads-vs-asyncio",
+  "title": "挂着上万个长连接的并发模型",
+  "statement": "网关要同时挂着一万个 WebSocket 长连接，每个连接大部分时间在等对端数据，用的是 async 库。",
+  "question": "该选哪种并发模型？",
+  "point": "上万连接用 asyncio",
+  "options": [
+   "asyncio，每个连接一个协程",
+   "线程池，每个连接占一个线程",
+   "线程池只开 20 个，让连接轮流用"
+  ],
+  "correct": 0,
+  "why": "协程只是对象，不占线程；3000 个线程就多占约 100 MB；池大小就是并发上限，20 个只能同时等 20 个。",
+  "topic": "lld::concurrency-depth-io-threads-vs-asyncio"
+ },
+ {
+  "source": "concurrency-depth-cpu-processes",
+  "title": "进程池里任务函数怎么写",
+  "statement": "纯 Python 的图片变换用线程池没有加速，换成 ProcessPoolExecutor。",
+  "question": "任务函数该怎么写才能提交成功？",
+  "point": "模块顶层函数才能 pickle",
+  "options": [
+   "写在模块顶层，参数和返回值都能 pickle",
+   "写成 lambda，直接传给 ex.map",
+   "写成嵌套函数，闭包里带一把共享的 Lock"
+  ],
+  "correct": 0,
+  "why": "任务要被 pickle 发给 worker；lambda 会抛 PicklingError，嵌套函数和带锁的对象同样不行。",
+  "topic": "lld::concurrency-depth-cpu-processes"
+ },
+ {
+  "source": "concurrency-depth-mixing-boundaries",
+  "title": "协程里调阻塞函数",
+  "statement": "async def 处理函数要调一个阻塞的库函数；同一事件循环里还有每 50 ms 一次的心跳协程。",
+  "question": "怎么调用才不会让心跳停摆？",
+  "point": "阻塞的丢给线程",
+  "options": [
+   "await asyncio.to_thread(f, ...)",
+   "把阻塞函数改成 async def，里面照样直接调用",
+   "在协程里再套一层 asyncio.run(...)"
+  ],
+  "correct": 0,
+  "why": "事件循环是单线程，阻塞调用期间所有协程都停；async def 不会让里面的阻塞变成让出；再套 asyncio.run 抛 RuntimeError。",
+  "topic": "lld::concurrency-depth-mixing-boundaries"
+ },
+ {
+  "source": "concurrency-depth-choose-model",
+  "title": "批量缩放图片的并发选型",
+  "statement": "3.11 上批量缩放几千张图片，每张是几百毫秒的纯 Python 计算。",
+  "question": "该选哪种并发模型？",
+  "point": "先问时间花在哪",
+  "options": [
+   "进程池，按块提交图片",
+   "线程池，阻塞库直接用，代码最简单",
+   "asyncio，每张图一个协程"
+  ],
+  "correct": 0,
+  "why": "先问时间花在哪：纯 Python 计算被 GIL 串行，线程无益；asyncio 只对等待有用；进程各有解释器和 GIL。",
+  "topic": "lld::concurrency-depth-choose-model"
+ },
+ {
+  "source": "concurrency-depth-id-allocation",
+  "title": "取号放在检查之前",
+  "statement": "add 的整个函数体都在一个 with lock 里，但取号写在「帖子是否存在」检查之前。",
+  "question": "帖子不存在的请求抛 KeyError 后会怎样？",
+  "point": "取号放在最后",
+  "options": [
+   "号已被消耗，ID 序列出现一个缺口",
+   "后取的号先写入，读线程看到的 ID 乱序",
+   "自增随异常回滚，下一个请求复用这个号"
+  ],
+  "correct": 0,
+  "why": "失败的调用不该消耗任何东西：先做会抛错的检查，取号放在最后；整段在锁里，不会重复也不会乱序。",
+  "topic": "lld::concurrency-depth-id-allocation"
+ },
+ {
+  "source": "concurrency-depth-single-flight-cache",
+  "title": "同一个冷 key 只加载一次",
+  "statement": "8 个线程同时查同一个冷 key，加载要 5 ms；要只加载一次，别的 key 也不能被它挡住。",
+  "question": "缓存该怎么写？",
+  "point": "锁里只登记 Future",
+  "options": [
+   "锁里只登记 Future，登记者在锁外加载，其余人等它",
+   "把整个加载放进一把全局锁，所有 key 共用它",
+   "用 functools.lru_cache，它线程安全所以只加载一次"
+  ],
+  "correct": 0,
+  "why": "lru_cache 只保证结构不坏，别的线程在写入前来仍会重复加载；全局锁会让慢 key 挡住所有 key。",
+  "topic": "lld::concurrency-depth-single-flight-cache"
+ },
+ {
+  "source": "concurrency-depth-rate-limiter-lock",
+  "title": "限流器哪些要在同一把锁里",
+  "statement": "滑动窗口限流器的 check() 清过期记录、比较数量、放行才追加、更新 allowed 和 denied。",
+  "question": "锁该怎么放？stats() 要不要加锁？",
+  "point": "判定记账计数同一把锁",
+  "options": [
+   "判定、追加、计数同一把锁，stats() 也拿它",
+   "比较和追加在锁里，计数在锁外自增，stats() 不加锁",
+   "check() 整个在锁里，stats() 直接读不加锁"
+  ],
+  "correct": 0,
+  "why": "判定和计数是一个整体；stats() 不拿锁，读两个计数之间别的调用插进来，会读到从未存在过的状态。",
+  "topic": "lld::concurrency-depth-rate-limiter-lock"
+ },
+ {
+  "source": "concurrency-depth-connection-pool",
+  "title": "连接池归还漏写 finally",
+  "statement": "连接池用 queue.Queue 装空闲连接，借用方法 get 之后没有把归还写进 finally。",
+  "question": "某个调用方拿着连接抛了异常，池会怎样？",
+  "point": "归还写进 finally",
+  "options": [
+   "连接不再回来，池慢慢耗尽，后来的调用方都拿不到",
+   "连接被放回两次，两个调用方拿到同一个连接",
+   "队列自动补一个新连接，池大小保持 N"
+  ],
+  "correct": 0,
+  "why": "漏还的池子慢慢耗尽，最后全员阻塞；放回两次是重复归还的问题，不是漏还。",
+  "topic": "lld::concurrency-depth-connection-pool"
+ },
+ {
+  "source": "concurrency-depth-read-mostly-swap",
+  "title": "读多写少的功能开关表",
+  "statement": "开关表读多写少，读不加锁；更新线程可能有多个同时来；读到的要么整份旧表要么整份新表。",
+  "question": "更新该怎么写？",
+  "point": "建新表，锁里换引用",
+  "options": [
+   "锁里基于当前表复制，改完换成新引用",
+   "原地 clear() 后逐个写入新值",
+   "各更新线程不加锁，复制旧表改完直接换引用"
+  ],
+  "correct": 0,
+  "why": "原地改会让读线程读到空表或新旧混合；写与写之间不互斥，两个更新同时基于旧表计算会丢更新。",
+  "topic": "lld::concurrency-depth-read-mostly-swap"
+ },
+ {
+  "source": "concurrency-depth-lock-striping",
+  "title": "每个帖子一把锁的建锁问题",
+  "statement": "评论服务要让不同帖子互不阻塞，又不想让锁表无限增长；动态建锁 if post not in locks: locks[post] = Lock() 有竞态。",
+  "question": "怎么选锁才对？",
+  "point": "固定数量的分片锁",
+  "options": [
+   "启动时建 N 把锁，hash(key) % N 取锁",
+   "按需建锁，用完立刻从锁表里删掉，表保持很小",
+   "建好 N 把锁，每次随机挑一把，负载更均匀"
+  ],
+  "correct": 0,
+  "why": "同一个 key 永远落在同一把锁上，互斥才对；回收锁要先保证没人在用；随机挑锁，同一帖子会拿到不同的锁。",
+  "topic": "lld::concurrency-depth-lock-striping"
+ },
+ {
+  "source": "errors-unrecoverable-crash-or-recover",
+  "title": "启动时必需配置缺失",
+  "statement": "服务启动时发现必需的配置项 DB_URL 和 API_KEY 都没有设置。",
+  "question": "该怎么办？",
+  "point": "启动期尽早整体地报",
+  "options": [
+   "一次列出全部缺失项，然后退出进程",
+   "用空值启动，请求碰到缺失项时回 500",
+   "只记一条警告，缺失项按默认值继续运行"
+  ],
+  "correct": 0,
+  "why": "带着坏状态继续比崩溃更糟：崩溃是一次可见的故障，坏数据则一路写进库里；缺哪些一次列全，别等请求碰到。",
+  "topic": "lld::errors-unrecoverable-crash-or-recover"
+ },
+ {
+  "source": "errors-unrecoverable-top-level",
+  "title": "请求最外层的未预期异常",
+  "statement": "请求处理的最外层捕获到一个没人接的 Exception，不是 ServiceError，是代码缺陷。",
+  "question": "日志和对外响应各该怎么处理？",
+  "point": "对内记全，对外只给请求号",
+  "options": [
+   "日志记完整栈和请求号，响应 500 只带请求号",
+   "日志记完整栈，响应 500 带异常消息和 SQL",
+   "日志只记请求号，响应 500 只带请求号"
+  ],
+  "correct": 0,
+  "why": "栈、SQL、路径不出门，用户报请求号你就能在日志里搜到；日志不记栈，缺陷就无从查起。",
+  "topic": "lld::errors-unrecoverable-top-level"
+ },
+ {
+  "source": "errors-unrecoverable-bounded-loop",
+  "title": "生成唯一短码的循环",
+  "statement": "短码生成是 while code in taken: code = gen()，生成器坏了，一直撞已有的码。",
+  "question": "这个循环该怎么改？",
+  "point": "靠运气的循环设上限",
+  "options": [
+   "设次数上限，用完就抛异常",
+   "设次数上限，用完返回最后生成的码",
+   "每轮 sleep 一会儿再试，直到成功为止"
+  ],
+  "correct": 0,
+  "why": "无上限就是死循环，线程池很快被占满且没有报错；用完上限后返回重复的码或 None，会让后面悄悄出错。",
+  "topic": "lld::errors-unrecoverable-bounded-loop"
+ },
+ {
+  "source": "errors-unrecoverable-unknown-outcome",
+  "title": "崩溃后遗留 pending 的发信调用",
+  "statement": "智能体调用不可撤销的工具发邮件，调用发出后进程崩了；重启后日志里这次调用是 pending。",
+  "question": "恢复时该怎么处理？",
+  "point": "结果未知先问下游",
+  "options": [
+   "先按幂等键问下游结果，问不到就报警等人处理",
+   "直接再调一次，保证邮件一定发出",
+   "当作已完成，把记录改成 done 后跳过"
+  ],
+  "correct": 0,
+  "why": "pending 意思是不知道做没做：直接重跑可能发两封，当作完成可能一封没发；查不到就不猜。",
+  "topic": "lld::errors-unrecoverable-unknown-outcome"
+ },
+ {
+  "source": "errors-chaining-raise-from",
+  "title": "换异常类型时保留因果",
+  "statement": "仓储层要把内部 KeyError 换成对外的 NotFound；排查的人要从回溯里明确看到因果。",
+  "question": "except KeyError as exc: 里怎么抛？",
+  "point": "换类型写 from exc",
+  "options": [
+   "raise NotFound(...) from exc",
+   "raise NotFound(...) from None",
+   "raise NotFound(str(exc))",
+   "raise NotFound(...)，不写 from"
+  ],
+  "correct": 0,
+  "why": "from exc 设 __cause__，回溯写明「直接原因」；隐式只挂 __context__，读起来像两个无关的错。",
+  "topic": "lld::errors-chaining-raise-from"
+ },
+ {
+  "source": "errors-chaining-add-note",
+  "title": "给异常补上行号",
+  "statement": "解析一批数据时某一行 int() 抛了 ValueError，消息里没有行号；上层的 except ValueError 要继续接得到它。",
+  "question": "怎么补上「第几行」？",
+  "point": "add_note 后裸 raise",
+  "options": [
+   "e.add_note(f\"row {i}\") 后裸 raise",
+   "raise ServiceError(...) from e",
+   "只写一条日志，再裸 raise"
+  ],
+  "correct": 0,
+  "why": "add_note 把行号挂在原异常上，类型不变；换成 ServiceError，上层 except ValueError 接不到；只写日志，行号不在异常上。",
+  "topic": "lld::errors-chaining-add-note"
+ },
+ {
+  "source": "errors-chaining-exception-group",
+  "title": "多个并发失败怎么交给调用方",
+  "statement": "一批任务失败了两个 ValueError 和一个 TimeoutError，被打包成一个 ExceptionGroup 抛给调用方。",
+  "question": "调用方怎么按类型分别处理？",
+  "point": "except* 按类型拆开",
+  "options": [
+   "并排写两个 except*，各取一种类型",
+   "并排写两个普通 except，各取一种类型",
+   "except Exception 后只取 exceptions[0]"
+  ],
+  "correct": 0,
+  "why": "普通 except 不匹配组本身，ExceptionGroup 会原样逃出去；只取第一个，其余失败的原因没人知道。",
+  "topic": "lld::errors-chaining-exception-group"
+ },
+ {
+  "source": "errors-chaining-layers",
+  "title": "多层换类型后的根因",
+  "statement": "磁盘读失败，经仓储层、服务层各换一次异常类型，最后对外是 503；要能在日志里找到最初的原因。",
+  "question": "怎么写才能保证？",
+  "point": "每层 from e，对外只给码",
+  "options": [
+   "每层都 from e，日志打整条链，响应只给码和请求号",
+   "中间层 from None 隐藏细节，响应只给码和请求号",
+   "每层都 from e，响应里带上根因文本便于排查"
+  ],
+  "correct": 0,
+  "why": "中间一层断链，日志里只剩最外一层，值班的人看不到根因；响应带根因会泄露路径、SQL 等内部信息。",
+  "topic": "lld::errors-chaining-layers"
+ },
+ {
+  "source": "errors-values-two-styles",
+  "title": "异常还是返回值",
+  "statement": "按 id 查账户，查不到是日常、调用方马上要分支；取款时余额不足，违反了调用前提。",
+  "question": "两种失败各用哪种风格？",
+  "point": "常见返回值，罕见抛异常",
+  "options": [
+   "查不到返回 None，余额不足抛 ValueError",
+   "查不到和余额不足都抛异常",
+   "查不到和余额不足都返回 None 或 False"
+  ],
+  "correct": 0,
+  "why": "日常要马上分支的用返回值；违反前提的失败别让它被忽略，返回值忘了检查，程序会带着错误结果往下跑。",
+  "topic": "lld::errors-values-two-styles"
+ },
+ {
+  "source": "errors-values-in-band-sentinel",
+  "title": "charge 失败时返回 False",
+  "statement": "charge(balance, n) 余额不够时返回 False；调用方写了 charge(10, 50) + 5，没有检查返回值。",
+  "question": "这个表达式的结果是什么？",
+  "point": "失败标记不能混进合法值",
+  "options": [
+   "5，False 当作 0 参与加法",
+   "抛出 TypeError，bool 不能和数字相加",
+   "False，失败的值会一路传下去"
+  ],
+  "correct": 0,
+  "why": "bool 是 int 的子类，False + 5 等于 5，一个看着正常的错误结果往下游传；应改用 None 或抛异常。",
+  "topic": "lld::errors-values-in-band-sentinel"
+ },
+ {
+  "source": "errors-values-result-object",
+  "title": "批处理里单张图失败",
+  "statement": "run_batch(images) 一次处理整批图片，调用方既要每张图各自的结果，也要失败的原因，别的图照常处理。",
+  "question": "失败该怎么表达？",
+  "point": "失败本身是数据用结果对象",
+  "options": [
+   "每张图返回 Result(data, error)",
+   "整批遇到失败就抛异常，调用方在外面 try",
+   "失败的图返回 None，其余按原顺序排列"
+  ],
+  "correct": 0,
+  "why": "一张抛异常会中断整批，别的图的结果也拿不到；None 丢掉了失败原因；结果对象让调用方遍历即可。",
+  "topic": "lld::errors-values-result-object"
+ },
+ {
+  "source": "errors-values-error-text",
+  "title": "异常转成 error 字符串",
+  "statement": "把 ValueError() 转成结果里的 error 字符串，这个异常没有写消息；下游要解析这个字段，测试也要精确断言它。",
+  "question": "用 str(e) 会怎样？该怎么办？",
+  "point": "类型名: 消息",
+  "options": [
+   "得到空串；改用「类型名: 消息」的格式",
+   "得到 'ValueError()'；类型名已在，够用",
+   "得到空串；给调用方返回 repr(e) 即可"
+  ],
+  "correct": 0,
+  "why": "str(e) 丢掉类型名，空消息时 error 字段一片空白；repr 带括号引号，下游难解析且可能含内部信息。",
+  "topic": "lld::errors-values-error-text"
+ },
+ {
+  "source": "errors-values-pass-through",
+  "title": "解析函数只转自己的失败",
+  "statement": "parse_all 把格式错的行转成 None；它读的迭代器自己在中途抛了 OSError（磁盘出错）。",
+  "question": "这个 OSError 该怎么处理？",
+  "point": "只转合同内的失败",
+  "options": [
+   "不转换，原样上抛；try 只包住 int(raw)",
+   "也转成 None，让函数永不抛异常",
+   "整个 for 包进 try，OSError 时返回已解析的部分"
+  ],
+  "correct": 0,
+  "why": "格式错是这一行的问题，磁盘坏了继续只会得到看似正常的残缺结果，调用方还无从知道。",
+  "topic": "lld::errors-values-pass-through"
+ },
+ {
+  "source": "errors-values-mixed-contract",
+  "title": "同一函数混用两种风格",
+  "statement": "reset(user, code)：码不对返回 False，用户不存在抛 ValueError。评审说前后不一致。",
+  "question": "该怎么回应？",
+  "point": "各管一类并写进合同",
+  "options": [
+   "各管一类情况，把规则写进合同并用测试钉住",
+   "统一都抛异常，用户输错码也抛",
+   "统一都返回 False，用户不存在也只返回 False"
+  ],
+  "correct": 0,
+  "why": "输错码是日常正常结果，用户不存在是调用方的错；全抛则日常分支到处是 try，全返回 False 则混淆 bug 与输错。",
+  "topic": "lld::errors-values-mixed-contract"
+ },
+ {
+  "source": "errors-cleanup-with-finally",
+  "title": "所有路径上释放资源",
+  "statement": "函数里拿了锁，中间有多处 return，还调用别的函数，它们可能抛异常。",
+  "question": "怎么保证每条路径都释放？",
+  "point": "清理挂在离开上",
+  "options": [
+   "用 with 或 try/finally，把释放挂在离开上",
+   "只在 except 里 release() 再 raise",
+   "每个 return 前各写一句 release()"
+  ],
+  "correct": 0,
+  "why": "except 里的释放管不到正常 return，return 前的释放管不到被调函数抛的异常；finally 两条路都走。",
+  "topic": "lld::errors-cleanup-with-finally"
+ },
+ {
+  "source": "errors-cleanup-finally-masks",
+  "title": "finally 里写 return",
+  "statement": "def f(): try: raise ValueError('x') finally: return 'ok'。调用 f()。",
+  "question": "会发生什么？",
+  "point": "finally 里的 return 吞异常",
+  "options": [
+   "返回 'ok'，ValueError 无声消失",
+   "抛出 ValueError，'ok' 被丢弃",
+   "SyntaxError，finally 里不允许 return"
+  ],
+  "correct": 0,
+  "why": "finally 里的 return 会吞掉正在传播的异常，函数正常返回，原来的错误无声消失。",
+  "topic": "lld::errors-cleanup-finally-masks"
+ },
+ {
+  "source": "errors-cleanup-release-on-failure",
+  "title": "变换失败时没归还预算",
+  "statement": "预算 10，每张图占 6，不够就拒绝。归还只写在成功路径。第 1 张图占用后变换失败。",
+  "question": "第 2 张图会怎样？",
+  "point": "归还放进 finally",
+  "options": [
+   "预算永久只剩 4，第 2 张被拒绝，之后也占不到",
+   "预算回到 10，第 2 张照常占 6 处理",
+   "预算暂时只剩 4，第 2 张被拒绝，稍后自动恢复"
+  ],
+  "correct": 0,
+  "why": "失败路径没有归还，每失败一张就永久少一份预算，没有报错，只是越来越慢直到卡住；应归还放进 finally。",
+  "topic": "lld::errors-cleanup-release-on-failure"
+ },
+ {
+  "source": "errors-cleanup-all-or-nothing",
+  "title": "批量登记汇率失败不留痕",
+  "statement": "汇率表一次登记一批，第三条非法；要保证失败的批次不留一点痕迹，读者只看到旧表或新表。",
+  "question": "register 该怎么写？",
+  "point": "副本上演算，一次赋值",
+  "options": [
+   "在副本上校验合并，全部成功后一次赋值换表",
+   "边写原表边记旧值，失败时倒着恢复",
+   "在副本上校验合并，成功后逐个写回原表"
+  ],
+  "correct": 0,
+  "why": "撤销代码很少被测试，漏一个字段就留下半截状态；逐个写回，读者会看到新旧混合，提交必须只有一条语句。",
+  "topic": "lld::errors-cleanup-all-or-nothing"
+ },
+ {
+  "source": "errors-cleanup-transaction",
+  "title": "with conn 做了什么",
+  "statement": "sqlite3 里用 with conn: 包住预约状态、剩余名额、审计记录三处写入，第三步抛了异常。",
+  "question": "with conn 退出时做了什么？",
+  "point": "with conn 管事务不管连接",
+  "options": [
+   "回滚前两步并继续上抛，不关闭连接",
+   "回滚前两步并吞掉异常，同时关闭连接",
+   "只回滚第三步，前两步已各自提交"
+  ],
+  "correct": 0,
+  "why": "with conn 成功就 commit，异常就 rollback 并继续上传；连接要另外 close；整个操作是一个事务。",
+  "topic": "lld::errors-cleanup-transaction"
+ },
+ {
+  "source": "errors-cleanup-consume-last",
+  "title": "失败的调用烧掉计数",
+  "statement": "Ids.bad 先 n += 1 再校验；Ids.good 先校验再 n += 1。两个对象都先传空标题（抛 ValueError），再传 'x'。",
+  "question": "最后 bad.n 和 good.n 各是多少？",
+  "point": "状态最后才动",
+  "options": [
+   "bad 是 2，good 是 1",
+   "bad 和 good 都是 1",
+   "bad 和 good 都是 2",
+   "bad 是 1，good 是 2"
+  ],
+  "correct": 0,
+  "why": "bad 里失败的请求也烧掉一个号，成功的拿到 2；失败的调用不该消耗任何东西，先校验最后才改计数。",
+  "topic": "lld::errors-cleanup-consume-last"
+ },
+ {
+  "source": "errors-narrow-short-try",
+  "title": "10**400 传进 ttl 校验",
+  "statement": "ttl_ok(raw) 里 try: ttl = float(raw) 只写了 except ValueError: return False。传入 10**400。",
+  "question": "会发生什么？",
+  "point": "except 列全预期类型",
+  "options": [
+   "抛出 OverflowError，请求拿到 500",
+   "被 except ValueError 接住，返回 False",
+   "float 返回 inf，范围检查后返回 False"
+  ],
+  "correct": 0,
+  "why": "整数太大转不了浮点数，抛的是 OverflowError，不属于 ValueError；漏掉它，一个特制请求就能打出 500。",
+  "topic": "lld::errors-narrow-short-try"
+ },
+ {
+  "source": "errors-narrow-exception-not-base",
+  "title": "兜底的异常范围",
+  "statement": "服务代码要写一个兜底的 except，把业务失败翻译成错误响应；运行中用户可能按下 Ctrl-C。",
+  "question": "兜底最宽写到哪里？",
+  "point": "最宽到 Exception",
+  "options": [
+   "except Exception；Ctrl-C 照常穿过",
+   "except BaseException；这样才兜得住所有失败",
+   "裸 except:；它只接普通错误，Ctrl-C 照常穿过"
+  ],
+  "correct": 0,
+  "why": "KeyboardInterrupt、SystemExit 等不是失败，属于 BaseException；裸 except 等于 BaseException，会吞掉 Ctrl-C。",
+  "topic": "lld::errors-narrow-exception-not-base"
+ },
+ {
+  "source": "errors-narrow-wide-lies",
+  "title": "适配器的 try 包得太宽",
+  "statement": "适配器写成 try: 解析 limit 并调用服务 except ValueError: 回 400 invalid_limit。服务内部数据损坏会抛 ValueError。",
+  "question": "该怎么改，才不会误报给用户？",
+  "point": "try 只包能说明原因的代码",
+  "options": [
+   "try 只包解析 limit，调用服务放在外面",
+   "except 改成 Exception，统一回 400",
+   "except 里补列 UnicodeDecodeError"
+  ],
+  "correct": 0,
+  "why": "except 的消息承诺了一个原因，try 里就只能放得出这个原因的代码；UnicodeDecodeError 本来就是 ValueError 的子类，不解决问题。",
+  "topic": "lld::errors-narrow-wide-lies"
+ },
+ {
+  "source": "errors-narrow-specific-conflict",
+  "title": "短码重复回 409 的判断",
+  "statement": "短链服务插入重复的短码要回 409；数据库还可能抛非空约束失败，或锁超时的 OperationalError。",
+  "question": "怎么判断才该回 409？",
+  "point": "只翻译唯一冲突",
+  "options": [
+   "看错误码是主键或唯一冲突才回 409",
+   "except sqlite3.Error 全部回 409",
+   "看消息文本含 UNIQUE 才回 409"
+  ],
+  "correct": 0,
+  "why": "IntegrityError 是一族约束，非空失败是我们的缺陷；锁超时是另一类；消息文本会随版本和语言变，要按码判断。",
+  "topic": "lld::errors-narrow-specific-conflict"
+ },
+ {
+  "source": "errors-narrow-no-swallow",
+  "title": "缓存刷新里的 except: pass",
+  "statement": "缓存刷新 try: cache['v'] = load() except Exception: pass；超时要沿用旧值，但 load() 里的缺陷（如 NameError）不能无声。",
+  "question": "该怎么改？",
+  "point": "处理翻译或重新抛出",
+  "options": [
+   "只接预期的 TimeoutError，沿用旧值并记日志",
+   "except Exception 里改抛 ServiceError",
+   "改成 except BaseException: pass，范围更全"
+  ],
+  "correct": 0,
+  "why": "except 里只有处理、翻译、重新抛出三件合法的事；pass 把缺陷连同超时一起吞掉，缓存悄悄一直是旧值。",
+  "topic": "lld::errors-narrow-no-swallow"
+ },
+ {
+  "source": "errors-narrow-where-to-catch",
+  "title": "比较两个文件时读不了",
+  "statement": "文件去重工具比较两个文件内容，其中一个读不了，抛出 OSError。",
+  "question": "异常该在哪一层捕获？",
+  "point": "在有上下文又能决定的层",
+  "options": [
+   "比较函数：知道两边是谁，记在读不了的文件上",
+   "读文件的底层函数：它最先看到这个异常",
+   "最外层 main 里统一处理所有批次的失败"
+  ],
+  "correct": 0,
+  "why": "底层不知道调用方想跳过还是中止；main 丢了是哪个文件的上下文，一个文件读不了整批都跟着失败。",
+  "topic": "lld::errors-narrow-where-to-catch"
+ },
+ {
+  "source": "errors-bug-vs-failure-two-kinds",
+  "title": "处理函数里抛了 KeyError",
+  "statement": "处理函数里 {}['k'] 抛了 KeyError：那个内部字典本该有这个键，与调用方的请求内容无关。",
+  "question": "该怎么处理这个异常？",
+  "point": "缺陷往上冒，不当失败接",
+  "options": [
+   "不接，冒到顶层记完整栈并返回 500",
+   "接住，翻译成 400 返回给调用方",
+   "接住，返回 200 和空结果，请求继续"
+  ],
+  "correct": 0,
+  "why": "调用方换一种做法也避免不了，说明是缺陷；把缺陷当失败安静收下，数据已经坏了还没人知道。",
+  "topic": "lld::errors-bug-vs-failure-two-kinds"
+ },
+ {
+  "source": "errors-bug-vs-failure-user-caused",
+  "title": "/comments/abc 得到 500",
+  "statement": "路由 /comments/<id>，请求写成 /comments/abc，代码里直接 int(path_id)，用户拿到了 500。",
+  "question": "该怎么改？",
+  "point": "用户能触发的 500 是缺陷",
+  "options": [
+   "边界处解析，格式错回 400，不存在回 404",
+   "保持 500，非法路径是调用方的错，顶层兜底",
+   "改成返回 200 和空列表，不暴露错误"
+  ],
+  "correct": 0,
+  "why": "调用方能构造出来的输入，代码都要按合同回答，崩溃就是我们漏了校验；在边界解析一次，里面就不再担心格式。",
+  "topic": "lld::errors-bug-vs-failure-user-caused"
+ },
+ {
+  "source": "errors-bug-vs-failure-assert-discipline",
+  "title": "python -O 下的 assert items.pop()",
+  "statement": "items = [1, 2]，代码里写 assert items.pop() == 2，之后打印 items。用 python -O 运行。",
+  "question": "打印出的 items 是什么？",
+  "point": "assert 里不放副作用",
+  "options": [
+   "[1, 2]，整条 assert 被删，pop 没执行",
+   "[1]，只删了检查，pop 仍然执行",
+   "抛出 AssertionError，因为 pop 没执行"
+  ],
+  "correct": 0,
+  "why": "python -O 会把整条 assert 语句删掉，连里面的表达式一起不执行；同一份代码在两种模式下状态不同。",
+  "topic": "lld::errors-bug-vs-failure-assert-discipline"
+ }
+]

@@ -1,0 +1,168 @@
+# What the Atlas may publish (ADR 0014). Read by `trellis export`.
+#
+# A domain is published only when it is listed here. Inside a published domain, a subtree is left out when its node id
+# names a company (every folder under `companies_from`, plus `aliases`), or when it is listed under `exclude`. A card is
+# left out when its node is, or when its id names a company. Company tags are stripped from every card.
+# Some company words are subject matter, not interview prep: list those node ids (or a whole domain) under `allow`.
+# `trellis export --check` prints every subtree and card left out, so a new company branch shows up before it ships.
+#
+# `deny_words:` (optional list) are words that fail the export when they appear in published titles, summaries, card text or
+# reading titles; `export --check` also reports company words found there, as information (a subject such as Snowflake
+# internals is legitimate).
+#
+# `site:` is what the page shows besides the maps; it is written to site.json (docs/reference/cli.md, research/atlas/CONTRACT.md):
+#   title         the page title
+#   expand_depth  how many levels of a map are open when it loads
+#   sort          studied (the studied branches first) or skeleton (the author's order)
+#   show_next     show each domain's next (weak, ready, sealed) lists
+
+companies_from: vault/interviews/companies
+aliases:            # words in ids that mean a company without naming its folder
+  tt: tiktok
+  amz: amazon
+  gofundme: gofundme
+
+domains:            # Chi's whitelist of 2026-11-28; nothing else is published
+  - sysdesign         # 系统设计, from atlas/skeletons/sysdesign.yaml (scripts/atlas_project.py)
+  - low-level-design
+  - python
+  - pl
+  - hft
+  - leetcode-tree     # the 0x3F tree
+  # added the same day: maintained, not studied yet (Chi); Stripe stays out
+  - code-core
+  - snowflake
+  - k8s
+  - markets
+  - quant-infra
+  - ai-dev
+  - ai-industry
+  - tech-comm
+  - career
+  # and these, also maintained (Chi, 2026-11-28); narrative stays out (personal stories)
+  - kafka
+  - cdn-content
+  - llm-inference
+  - ai-literacy
+  - ai-eng
+  - ml-system-design
+  - test-release
+  - sr-craft
+  - under-the-hood
+  - psych
+
+exclude:            # subtrees that are personal or company prep without a company word in their id
+  sysdesign: [s08, fix]           # the TikTok branch; Chi's mock-interview fixes
+  code-core: [transfer]           # how the coding core transfers to named companies' assessments
+
+allow:              # company words that are the subject itself
+  - snowflake                                            # the domain is Snowflake internals
+  - low-level-design:problems.machines.amazon-locker     # a standard LLD problem, asked everywhere
+  - low-level-design:lld.problem-breakdowns.amazon-locker   # the same problem in the Hello Interview breakdowns
+
+strip_tags:         # tag prefixes removed from published cards
+  - "公司::"
+
+site:
+  title: Trellis
+  # Terms a machine translation gets wrong in these subjects (Google: 副本 -> "dungeon", 熔断 -> "fuse", 灰度 -> "grayscale").
+  # On the English page (Google's proxy) the app writes these terms in English before the proxy translates the rest;
+  # the longest term wins, text inside code is left alone. Only unambiguous terms belong here.
+  glossary:
+    副本: replica
+    首领: leader
+    追随者: follower
+    选主: leader election
+    脑裂: split brain
+    租约: lease
+    主题: topic
+    分片: shard
+    偏移量: offset
+    消费位点: consumer offset
+    位点: offset
+    消费者组: consumer group
+    重平衡: rebalance
+    消息堆积: message backlog
+    积压: backlog
+    高水位: high watermark
+    水位线: watermark
+    落盘: flush to disk
+    刷盘: flush to disk
+    熔断器: circuit breaker
+    熔断: circuit breaking
+    限流: rate limiting
+    降级: graceful degradation
+    兜底: fallback
+    回源: origin fetch
+    削峰填谷: load leveling
+    削峰: peak shaving
+    读扩散: fan-out on read
+    写扩散: fan-out on write
+    扇出: fan-out
+    缓存击穿: cache breakdown
+    缓存穿透: cache penetration
+    缓存雪崩: cache avalanche
+    灰度发布: canary release
+    灰度: canary
+    压测: load testing
+    埋点: event tracking
+    回滚: rollback
+    幂等性: idempotency
+    幂等键: idempotency key
+    幂等: idempotent
+    背压: backpressure
+    令牌桶: token bucket
+    漏桶: leaky bucket
+    时间轮: timing wheel
+    写放大: write amplification
+    读放大: read amplification
+    尾延迟: tail latency
+    冷启动: cold start
+    物化视图: materialized view
+    二级索引: secondary index
+    跳表: skip list
+    布隆过滤器: Bloom filter
+    一致性哈希: consistent hashing
+    预写日志: write-ahead log
+    链路追踪: distributed tracing
+    服务发现: service discovery
+    撮合引擎: matching engine
+    图捕获: graph capture
+    高层中间表示: high-level IR
+    中间表示: intermediate representation (IR)
+    下降到低层表示: lowering to low-level IR
+    低层表示: low-level IR
+    算子融合: operator fusion
+    图优化: graph optimization
+    显存: GPU memory
+    预填充: prefill
+    连续批处理: continuous batching
+    投机解码: speculative decoding
+    张量并行: tensor parallelism
+    流水线并行: pipeline parallelism
+    盘口: order book
+    单调栈: monotonic stack
+    单调队列: monotonic queue
+    前缀和: prefix sum
+    差分数组: difference array
+    双指针: two pointers
+    滑动窗口: sliding window
+    滑窗: sliding window
+    回溯: backtracking
+    记忆化搜索: memoized search
+    拓扑排序: topological sort
+    并查集: union-find
+    线段树: segment tree
+    树状数组: Fenwick tree
+    二分查找: binary search
+    二分答案: binary search on the answer
+    二分: binary search
+    状态压缩: bitmask
+    考点: exam point
+    通览: overview
+    快刷: quick drill
+    先修: prerequisite
+  expand_depth: 2
+  sort: studied
+  show_next: true
+  tagline: 我的学习地图：每个学科一棵知识树，叶子上挂着 Anki 卡片；进度取自我在 Anki 里的复习记录，每天早上更新。

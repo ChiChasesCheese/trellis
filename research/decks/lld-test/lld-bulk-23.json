@@ -1,0 +1,925 @@
+[
+ {
+  "source": "hi-c-lld-rate-limiter-x06-evict-lossless",
+  "title": "限流器：按空闲时间淘汰的代价",
+  "statement": "令牌桶容量 100、速率 10/秒。某客户端把桶耗空后空闲 5 秒，状态被淘汰；之后它再发请求。",
+  "question": "它回来时拿到多少令牌，和不淘汰相比怎样？",
+  "point": "空闲须≥补满时间",
+  "options": [
+   "新建满桶 100 个，比不淘汰多 50 个",
+   "50 个，和不淘汰时完全一样，桶已补到位",
+   "0 个，新建的桶从空开始，请求会被拒绝",
+   "100 个，不淘汰时桶也早已补满，没有差别"
+  ],
+  "correct": 0,
+  "why": "补满要 100÷10=10 秒；5 秒只补回 50，淘汰却换成满桶，多放 50。空闲不小于 10 秒才无损。",
+  "topic": "lld::hi-c-lld-rate-limiter-x06-evict-lossless"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-x09-distributed-next",
+  "title": "限流器：单进程扩成十台网关",
+  "statement": "单进程版有 RateLimiter 路由、Limiter 接口、Result 结构和每键状态表，现在要部署十台网关。",
+  "question": "哪一处必须换，总额度才不会变成十倍？",
+  "point": "状态外置并原子判定",
+  "options": [
+   "每键状态放共享存储，在存储端原子判定",
+   "状态仍在各进程内存，接口与 Result 不变",
+   "状态放共享存储，读出后在网关判定再写回",
+   "Limiter 接口和 Result 结构要整体重做"
+  ],
+  "correct": 0,
+  "why": "各进程各留一份状态，每台都放行满额度，总量变十倍；读-判断-写若分开，并发请求仍会双双放行。",
+  "topic": "lld::hi-c-lld-rate-limiter-x09-distributed-next"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-b04-http-semantics",
+  "title": "限流器：拒绝结果怎么回给客户端",
+  "statement": "限流器返回被拒绝，retry_after_ms = 1200。网关要给客户端回状态码和等待头。",
+  "question": "网关应回什么？",
+  "point": "毫秒向上取整成秒",
+  "options": [
+   "429，Retry-After: 2",
+   "429，Retry-After: 1",
+   "429，Retry-After: 1200",
+   "503，Retry-After: 2"
+  ],
+  "correct": 0,
+  "why": "被限流返回 429；Retry-After 标准形式是整数秒，1.2 秒向上取整为 2，取 1 会让客户端早到。",
+  "topic": "lld::hi-c-lld-rate-limiter-b04-http-semantics"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-b01-injected-clock",
+  "title": "限流器：墙钟倒退时令牌桶怎么了",
+  "statement": "令牌桶容量 10、每秒补 2 个，当前 3 个；按墙钟算 elapsed，时间源恰好倒退了 5 秒。",
+  "question": "按 tokens = min(10, 3 + elapsed×2/1000) 补充后，桶里是多少？",
+  "point": "墙钟倒退令牌变负",
+  "options": [
+   "-7，之后很长时间全部被拒绝",
+   "3，负的 elapsed 被当成没有变化",
+   "0，桶被清空，之后按速率从零补起",
+   "10，elapsed 取绝对值后补满封顶"
+  ],
+  "correct": 0,
+  "why": "elapsed=-5000 毫秒，3+(-5)×2=-7；桶被扣成负数。单调时钟不倒退，所以默认用 time.monotonic。",
+  "topic": "lld::hi-c-lld-rate-limiter-b01-injected-clock"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-b02-gcra",
+  "title": "GCRA：被拒后还要等多久",
+  "statement": "GCRA，每秒 1 个、突发 3；t=0 时连续放行了 3 个请求。第 4 个请求在 t=400ms 到达。",
+  "question": "它得到什么结果？",
+  "point": "等待=超前量减容忍线",
+  "options": [
+   "拒绝，要再等 600ms",
+   "拒绝，要再等 1000ms",
+   "拒绝，要再等 2600ms",
+   "放行，突发容忍还有余量"
+  ],
+  "correct": 0,
+  "why": "tat=3000，tau=2000；超前量 2600 超过容忍线，需等 2600-2000=600ms。1000 是整一格，没扣已过去的 400。",
+  "topic": "lld::hi-c-lld-rate-limiter-b02-gcra"
+ },
+ {
+  "source": "hi-c-lld-rate-limiter-b03-sliding-counter",
+  "title": "滑动窗口计数器：边界后放行几个",
+  "statement": "限额 10、窗口 1000ms。上一窗口末尾（t=900）放行了 10 个，当前窗口里还没有请求。",
+  "question": "t=1250ms 起连续来请求，最多再放行几个？",
+  "point": "按重叠比例加权",
+  "options": [
+   "3 个",
+   "10 个",
+   "0 个",
+   "5 个"
+  ],
+  "correct": 0,
+  "why": "估计=10×(1−0.25)+已放行数，到 7.5、8.5、9.5 时放行，10.5 拒绝，共 3 个。固定窗口会放 10 个。",
+  "topic": "lld::hi-c-lld-rate-limiter-b03-sliding-counter"
+ },
+ {
+  "source": "hi-qb-rate-limiter-system",
+  "title": "限流器：同一 key 抢最后一个名额",
+  "statement": "限额 10，某 key 已放行 9 个；两个线程同时对这个 key 调 allow，各自都读到 9。",
+  "question": "怎样保证这两个请求只放行一个，且不同 key 互不阻塞？",
+  "point": "per-key 锁圈住整段判定",
+  "options": [
+   "每个 key 一把锁，读状态、判定、写回在同一临界区",
+   "读状态不加锁，只在写回计数那一步加 key 锁",
+   "多字段状态拆成独立字段，每个字段各自 CAS 更新",
+   "一把全局锁，所有 key 共用同一个临界区"
+  ],
+  "correct": 0,
+  "why": "读到旧值各自放行是竞态，须读、判、写一体；只锁写回挡不住，全局锁让所有 key 串行。",
+  "topic": "lld::hi-qb-rate-limiter-system"
+ },
+ {
+  "source": "hi-pt-rate-limiter-system-1-structure",
+  "title": "限流器：新增一种算法类怎么划分",
+  "statement": "限流器已有固定窗口和令牌桶，调用方按 key 请求；现在要再加一种算法，希望只加一个类。",
+  "question": "类应该怎样划分？",
+  "point": "算法管单键，入口管多键",
+  "options": [
+   "新增 Limiter 子类；key 与锁仍归入口",
+   "新增 RateLimiter 子类，自己再管 key 和锁",
+   "RateLimiter 里按算法名加 if 分支，状态存字典",
+   "给每个 key 建一个 RateLimiter，算法名当参数"
+  ],
+  "correct": 0,
+  "why": "Limiter 只管单个 key 的状态与判定，算法差异全在子类；按 key 管理是外层共用的，复制到每个算法里会重复。",
+  "topic": "lld::hi-pt-rate-limiter-system-1-structure"
+ },
+ {
+  "source": "hi-pt-rate-limiter-system-3-fixed-window",
+  "title": "固定窗口：跨过窗口边界会怎样",
+  "statement": "固定窗口按绝对时间对齐，限额 10、窗口 60 秒。客户端在第 59 秒发 10 个，第 61 秒又发 10 个。",
+  "question": "这 20 个请求里放行几个？",
+  "point": "边界突发最多 2N",
+  "options": [
+   "20 个，两批落在不同窗口各自计数",
+   "10 个，第二批被上一窗口的计数挡住",
+   "11 个，上一窗口按重叠比例折算"
+  ],
+  "correct": 0,
+  "why": "进入新窗口就清零，两批各占一个窗口，2 秒内放行 2N=20；这正是固定窗口的缺陷，滑动窗口才折算。",
+  "topic": "lld::hi-pt-rate-limiter-system-3-fixed-window"
+ },
+ {
+  "source": "hi-pt-rate-limiter-system-10-composite-dist",
+  "title": "限流器：多条规则同时生效",
+  "statement": "要同时满足「每秒 10 次」和「每分钟 100 次」。某请求通过了秒级规则，却被分钟级规则拒绝。",
+  "question": "秒级规则那边的额度怎么处理？",
+  "point": "全过才扣，拒绝不留痕",
+  "options": [
+   "整体拒绝，且秒级规则不扣这次额度",
+   "整体拒绝，秒级规则已扣的额度不退",
+   "按放行处理，因为秒级规则已经通过"
+  ],
+  "correct": 0,
+  "why": "全部通过才放行；一条拒绝时已通过的不应被扣，所以先检查后统一扣，或提供回滚。不退会白白吃掉秒级额度。",
+  "topic": "lld::hi-pt-rate-limiter-system-10-composite-dist"
+ },
+ {
+  "source": "hi-qb-restaurant-waitlist-api",
+  "title": "餐厅候位：入座后谁来通知客人",
+  "statement": "finish 之后有些团入座，前台要通知他们；等位估计时，同一个 _drain 也会在队伍副本上跑。",
+  "question": "入座通知放在哪里发？",
+  "point": "通知交调用方",
+  "options": [
+   "finish 返回入座列表，由调用方据此发通知",
+   "在 _drain 里对每个入座的团直接发通知",
+   "join、leave、finish 各自比对入座前后的名单再通知"
+  ],
+  "correct": 0,
+  "why": "_drain 也在副本上推演，里面发通知会对假想入座也发；finish 返回入座列表，通知交调用方。",
+  "topic": "lld::hi-qb-restaurant-waitlist-api"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-1-drain-pure",
+  "title": "餐厅候位：入座规则写在哪",
+  "statement": "入座、结束用餐、等位估计三处都要回答「此刻谁坐哪张桌」，且估计不能动真实队伍。",
+  "question": "这条规则怎么写，估计和真实入座才不会各说各话？",
+  "point": "规则写成纯函数一处",
+  "options": [
+   "不读实例状态的函数，真实操作传真状态，估计传副本",
+   "每个入口各自写一遍判断，估计另写一份简化的逻辑",
+   "写成实例方法，估计时直接在真实队伍上试跑一遍"
+  ],
+  "correct": 0,
+  "why": "规则只写一遍，预测与现实就一致；函数就地改传入对象，估计传副本才不污染真实状态。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-1-drain-pure"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-2-best-fit",
+  "title": "餐厅候位：几张空桌都坐得下",
+  "statement": "空桌 1 号 6 人、2 号 4 人、3 号 4 人、4 号 2 人，一个 3 人团到来。",
+  "question": "应该安排到哪张桌？",
+  "point": "容量最小，同容量取号小",
+  "options": [
+   "2 号桌",
+   "1 号桌",
+   "3 号桌"
+  ],
+  "correct": 0,
+  "why": "选容量最小的够用桌，容量相同取编号小：2 号。取编号最小的 1 号会占掉 6 人大桌；4 号只有 2 座，坐不下。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-2-best-fit"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-3-first-fit-order",
+  "title": "餐厅候位：队首坐不下怎么办",
+  "statement": "桌子 [2 人, 4 人] 被 a、b 坐满。队伍是 c(4 人)、d(2 人)。a 结束用餐，空出 2 人桌。",
+  "question": "此时谁入座，c 的位置怎样？",
+  "point": "跳过坐不下的，原位保留",
+  "options": [
+   "d 入座，c 仍留在队首位置",
+   "没人入座，c 在队首要等 4 人桌",
+   "d 入座，c 被移到队尾"
+  ],
+  "correct": 0,
+  "why": "从队首往后找第一个坐得下的：c 坐不下就跳过，留在原位保持顺序；规则不是取最大最小，所以不用优先队列。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-3-first-fit-order"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-4-single-tail",
+  "title": "餐厅候位：挡路的人走了以后",
+  "statement": "防饿死已开启，队首 6 人团 a 挡着后面的 2 人团 b，4 人桌空着。此时 a 调用 leave 退出。",
+  "question": "怎样让 b 立刻入座，又不在 leave 里另写一份入座规则？",
+  "point": "所有入口统一收尾",
+  "options": [
+   "leave 改完队伍后也调统一收尾，由它调 _drain",
+   "leave 只删人，b 等下一次 finish 才有机会入座",
+   "leave 里单独写一小段，只判断 b 这一个人能否入座"
+  ],
+  "correct": 0,
+  "why": "各写各的会漏，挡路的人走后面的人要能坐下；三个入口统一收尾，后加的规则只改一处。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-4-single-tail"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-5-bucket",
+  "title": "餐厅候位：长名单怎么快速取人",
+  "statement": "名单按人数分桶，每桶按到达顺序排队，每个团有全局到达序号。现有一张 6 人桌空出。",
+  "question": "怎样取「第一个坐得下的人」，让比较次数只和团的最大人数 k 有关？",
+  "point": "看桶首取最小序号",
+  "options": [
+   "看人数不超过 6 的各桶队首，取序号最小的",
+   "只看人数恰好 6 人的桶，取这个桶的队首",
+   "把所有桶合并后按序号排序，再从头往后扫描"
+  ],
+  "correct": 0,
+  "why": "坐得下的是人数不超过容量的团，其中最早到的才是第一个；只看恰好 6 人会漏掉更早到的小团。合并排序又退回全表扫描。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-5-bucket"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-6-bucket-invariant",
+  "title": "餐厅候位：分桶版何时会漏人",
+  "statement": "分桶版 finish 只为刚空出的那张桌找人，最多入座一个，前提是队里没人坐得下任何空桌。",
+  "question": "哪种改动会让这个做法不再成立？",
+  "point": "防饿死破坏不变量",
+  "options": [
+   "加防饿死：挡路的人入座后，后面被拦的人才放行",
+   "名单里始终有一个 8 人团，坐不下任何一张空桌",
+   "名单里同时有很多团在排队等位，人数很多"
+  ],
+  "correct": 0,
+  "why": "挡路者入座会放行后面的人，一次要入座多个，只看这一张桌就漏了，得回到 _drain 的写法。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-6-bucket-invariant"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-7-starvation",
+  "title": "餐厅候位：防饿死怎么保证公平",
+  "statement": "max_overtakes=2。队首 6 人团 c 已被后面两个 2 人团越过。又空出一张 2 人桌，队里下一个是 2 人团 d3。",
+  "question": "d3 能入座吗？",
+  "point": "计数达限就挡住后面",
+  "options": [
+   "不能，c 被越过 2 次，挡住后面，桌子空着",
+   "能，计数只用来排序，d3 仍可以越过 c 入座",
+   "能，但 c 被提到最高优先级，下次先轮到他"
+  ],
+  "correct": 0,
+  "why": "被越过次数达上限的人自己坐不了就停止，不许后面的再越过他；代价是桌子空着有人等。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-7-starvation"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-8-estimate",
+  "title": "餐厅候位：18:30 的等位估计",
+  "statement": "桌 [2 人, 4 人] 18:00 同时坐满，用餐 60 分钟；队伍 c(4)、d(2)、e(2)，在队伍副本上用同一 _drain 推演。",
+  "question": "18:30 时 e 的估计等待是几分钟？",
+  "point": "副本推演复用规则",
+  "options": [
+   "90 分钟",
+   "30 分钟",
+   "60 分钟",
+   "120 分钟"
+  ],
+  "correct": 0,
+  "why": "19:00 两桌空出，c 占 4 人桌、d 占 2 人桌，e 要等 20:00，距 18:30 为 90。120 是 18:00 的旧估计。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-8-estimate"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-9-for-else",
+  "title": "餐厅候位：_drain 的循环写法",
+  "statement": "_drain 外层 while True，每轮 for 遍历队伍：找到能坐的人就入座并 break，再重新从头找。",
+  "question": "「找遍整个队伍也没人能坐」的返回写在哪才对？",
+  "point": "for-else 兜底",
+  "options": [
+   "for 的 else 子句：循环没 break 才执行",
+   "for 后面直接 return seated，不管 break",
+   "while True 的 else 子句，循环结束才执行"
+  ],
+  "correct": 0,
+  "why": "else 只在循环自然走完时执行；放在 for 后面，break 也会走到，入座一个就提前返回；while True 的 else 永不执行。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-9-for-else"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-10-clock",
+  "title": "餐厅候位：等位估计怎么测",
+  "statement": "桌 [2 人, 4 人] 18:00 坐满，用餐 60 分钟；估计要用到「现在几点」。",
+  "question": "测试要稳定得到 18:30 的 30、30、90 分钟，怎么写？",
+  "point": "时钟做成构造参数",
+  "options": [
+   "构造时传入 clock，方法只调 self._clock()",
+   "方法里直接调 datetime.now()，测试 sleep 等待",
+   "方法里直接调 datetime.now()，断言按当前时刻现算"
+  ],
+  "correct": 0,
+  "why": "注入 clock 后假时钟加 30 分钟即得 18:30；直接读系统时钟，结果随运行时刻变，sleep 也拖不到。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-10-clock"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-11-replace-copy",
+  "title": "餐厅候位：复制队伍给估计用",
+  "statement": "_Waiting 原来只有 id 和 size，后来加了 skipped（被越过次数）。估计要在队伍副本上推演。",
+  "question": "复制队伍用哪种写法才不会和真实行为脱节？",
+  "point": "replace 复制全部字段",
+  "options": [
+   "replace(w) 复制每个元素的全部字段",
+   "手写 _Waiting(w.id, w.size) 重建每个元素",
+   "list(self._queue) 只复制列表，元素仍共用"
+  ],
+  "correct": 0,
+  "why": "replace 复制全部字段，加字段不用改；手写构造漏掉 skipped，浅拷贝则让估计改到真实队伍。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-11-replace-copy"
+ },
+ {
+  "source": "hi-pt-restaurant-waitlist-api-12-change-size",
+  "title": "餐厅候位：排队的客人改人数",
+  "statement": "排队中的 a 想把 4 人改成 2 人，名单里还有被 a 挡住的人。",
+  "question": "change_size 怎样处理才对？",
+  "point": "先校验，再改，统一收尾",
+  "options": [
+   "先校验，再改人数，位置和计数不变，最后统一收尾",
+   "把 a 移出队伍，用新人数重新 join 排到队尾",
+   "改完人数后只检查 a 能否入座，不碰后面的人"
+  ],
+  "correct": 0,
+  "why": "校验失败队伍要原样；改小后可能带动后面被挡住的人，所以必须走统一收尾并返回新入座的人。",
+  "topic": "lld::hi-pt-restaurant-waitlist-api-12-change-size"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-6-freeze",
+  "title": "复式账本：并发转账不能透支",
+  "statement": "钱包可用余额 100，两笔 80 的转账同时到达，用户钱包不允许透支。",
+  "question": "检查怎么写才不会两笔一起通过？",
+  "point": "检查与扣款合一",
+  "options": [
+   "条件更新 balance >= x，检查写入同事务",
+   "先读出可用余额判断够不够，通过后再另发一条扣款语句",
+   "检查时加一把锁，写入时另取一把锁，两步各自互斥"
+  ],
+  "correct": 0,
+  "why": "检查与写入必须同锁或同事务，影响行数 0 即不足；分两步则两笔各自通过、一起透支。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-6-freeze"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-1-invariants",
+  "title": "复式账本：日志与余额对不上时",
+  "statement": "转账改两个账户余额，做到一半进程崩溃；之后核对发现分录日志和余额字段对不上。",
+  "question": "以谁为准，怎么修？",
+  "point": "日志是唯一事实来源",
+  "options": [
+   "以日志为准，余额是派生值，按日志重算",
+   "以余额字段为准，修改日志里的分录对上",
+   "以余额字段为准，补一条差额分录"
+  ],
+  "correct": 0,
+  "why": "日志只追加、是唯一事实来源，余额随分录同步更新；只存余额字段则改错无法追溯，两次更新间崩溃钱会凭空消失。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-1-invariants"
+ },
+ {
+  "source": "hi-tt-tt-installment-plan",
+  "title": "分期计划：本金分摊怎么守恒",
+  "statement": "本金 10000 分，免息分 3 期，各期本金之和必须恰好是 10000。",
+  "question": "各期本金怎么定？",
+  "point": "余数分摊保守恒",
+  "options": [
+   "divmod 得 3333 余 1，余数加给某一期",
+   "每期取 round(10000/3)，即 3333 分",
+   "每期取 ceil(10000/3)，即 3334 分"
+  ],
+  "correct": 0,
+  "why": "10000=3333×3+1；每期 3333 合计 9999 少 1 分，每期 3334 合计 10002 多 2 分。余数给哪期要写进规范。",
+  "topic": "lld::hi-tt-tt-installment-plan"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-2-signed",
+  "title": "复式账本：带符号金额与展示",
+  "statement": "金额用整数分，借方为正、贷方为负。用户充值 100.00 美元，钱包是负债账户（平台欠用户）。",
+  "question": "钱包账户在账本里的余额是多少，展示给用户的是多少？",
+  "point": "负债账户余额取反展示",
+  "options": [
+   "-10000，展示时取反为 100.00",
+   "+10000，借方入账所以不取反直接展示",
+   "-10000，直接展示成 -100.00 给用户看"
+  ],
+  "correct": 0,
+  "why": "用户钱包是负债账户，充值记贷方为负；这样一条分录所有腿之和为 0，代价是展示时按账户类型取反。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-2-signed"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-4-reverse",
+  "title": "复式账本：分录金额录错了",
+  "statement": "一条已入账的分录金额录错了，下游已经读过这条分录。",
+  "question": "应该怎么改？",
+  "point": "冲正，不修改",
+  "options": [
+   "写各腿取反并指回原分录的新分录，再写正确的",
+   "直接 UPDATE 原分录的金额，保留分录 ID",
+   "删掉原分录，再写一条金额正确的新分录",
+   "写取反分录，并把原分录标记为已作废"
+  ],
+  "correct": 0,
+  "why": "原分录原样保留，下游从日志能看到「错了、改了、改成什么」；改、删、标记都动了历史。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-4-reverse"
+ },
+ {
+  "source": "hi-tt-tt-idempotent-transfer",
+  "title": "幂等转账：同一个键同时到达两次",
+  "statement": "客户端超时重试，同一个 key 的两个请求几乎同时到达服务。",
+  "question": "怎样保证只转一次，且两个请求结果相同？",
+  "point": "占位后合并并发请求",
+  "options": [
+   "先用唯一约束原子占位，第二个等待并拿同一结果",
+   "完成后才记录键，到达时先查有没有记录",
+   "不占位，两次都执行，靠余额条件更新拦第二次"
+  ],
+  "correct": 0,
+  "why": "只在完成后记键有窗口，两个都查不到就各转一次；余额条件更新只防透支，余额够时照样转两次。",
+  "topic": "lld::hi-tt-tt-idempotent-transfer"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-3-post",
+  "title": "复式账本：同一 ID 到达两次",
+  "statement": "post 收到分录 ID 为 e1 的请求两次：一次与已入账内容完全相同，另一次金额不同。",
+  "question": "这两次分别怎么处理？",
+  "point": "同内容返回，异内容报错",
+  "options": [
+   "内容相同返回原序号；金额不同抛错",
+   "两次都返回原序号，忽略金额不同的新内容",
+   "两次都报重复错误，拒绝这个重试",
+   "金额不同时，用新内容覆盖原分录并更新余额"
+  ],
+  "correct": 0,
+  "why": "相同内容是重试，返回原序号才幂等；ID 相同内容不同几乎是调用方 bug，悄悄忽略或覆盖都会掩盖错误。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-3-post"
+ },
+ {
+  "source": "hi-tt-tt-double-entry-ledger",
+  "title": "复式账本：读余额又快又可审计",
+  "statement": "账户有几百万条分录，余额读取要快，出了差错还要能追溯每一分钱。",
+  "question": "余额和分录怎么存？",
+  "point": "日志为准，余额是索引",
+  "options": [
+   "只追加的分录日志为准，余额索引与日志同临界区更新",
+   "只留余额字段，分录日志只当备份，可事后改",
+   "只存分录日志，每次读余额时对账户的腿现算",
+   "分录日志为准，余额由后台任务异步批量刷新"
+  ],
+  "correct": 0,
+  "why": "日志是唯一事实来源，余额是同临界区更新的派生索引：读快可审计；异步刷新会让两者分叉。",
+  "topic": "lld::hi-tt-tt-double-entry-ledger"
+ },
+ {
+  "source": "hi-tt-tt-query-condition-parser",
+  "title": "条件解析：这条条件选出哪几行",
+  "statement": "行：A(SF,30) B(LA,50) C(NYC,60) D(LA,20)。条件 city='SF' OR age>40 AND city='LA'，由递归下降解析。",
+  "question": "返回哪几行？",
+  "point": "AND 先结合",
+  "options": [
+   "A 和 B，AND 先结合：SF，或（age>40 且 LA）",
+   "只有 B，OR 先结合：（SF 或 age>40）且 LA",
+   "A、B、C，所有条件都当 OR 连接"
+  ],
+  "correct": 0,
+  "why": "AND 先结合：A 满足 SF，B 满足 age>40 且 LA。OR 先结合只剩 B；全当 OR 会多出 C。",
+  "topic": "lld::hi-tt-tt-query-condition-parser"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-clarify",
+  "title": "条件解析：动手前划定范围",
+  "statement": "面试官只说「解析一个条件，然后查表」，没有给更多说明。",
+  "question": "第一版的范围怎么划定？",
+  "point": "先问清再收窄",
+  "options": [
+   "只做条件；整数和字符串；无 NULL；抛 ValueError",
+   "完整 SELECT 含 JOIN，抛 ValueError",
+   "只做条件，一上来就带 NULL 三值和文档字段",
+   "只做条件、整数和字符串，错误返回空结果"
+  ],
+  "correct": 0,
+  "why": "先问：只有条件还是完整 SELECT、值类型、NULL、字段是否固定、错误怎么处理；第一版取最小范围，错误抛 ValueError。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-clarify"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-overview",
+  "title": "条件解析：各层的输入与输出",
+  "statement": "条件字符串依次经过 tokenize、Parser、matches(row)、Table 四层才得到查询结果。",
+  "question": "Parser 这一层的输入和输出分别是什么？",
+  "point": "token 进，语法树出",
+  "options": [
+   "拿 token 列表，交出一棵语法树",
+   "拿条件字符串，交出 token 列表",
+   "拿语法树和一行，交出真或假",
+   "拿语法树，交出满足条件的所有行"
+  ],
+  "correct": 0,
+  "why": "tokenize 字符串→token；Parser token→语法树；matches 语法树加一行→真假；Table 存行并过滤。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-overview"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-lexer",
+  "title": "条件解析：为什么不能直接 split",
+  "statement": "条件是 name = 'A AND B' OR age > 3，有人想按 AND、OR 做 split 切成子条件。",
+  "question": "实际会切成几段，为什么？",
+  "point": "词法先把引号内容收成整体",
+  "options": [
+   "三段：引号里的 AND 也被切开，字符串被拆成两半",
+   "两段：只会在引号外的 OR 处切开",
+   "一段：引号让整条条件算一个整体，不会被拆"
+  ],
+  "correct": 0,
+  "why": "split 分不清字符串里的 AND 和运算符 AND，实际得到 name = 'A、B'、age > 3 三段；词法把引号内容整体变成一个 token。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-lexer"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-precedence",
+  "title": "条件解析：优先级靠什么表达",
+  "statement": "递归下降解析器有 or_expr、and_expr、primary 三个函数，要让 a = 1 OR b = 2 AND c = 3 里 AND 先结合。",
+  "question": "这三个函数应该怎么互相调用？",
+  "point": "优先级越高函数越深",
+  "options": [
+   "or_expr 调 and_expr 再调 primary",
+   "and_expr 调 or_expr 再调 primary",
+   "两层平级，同一个循环里从左到右收操作数",
+   "or_expr 先吃完整条，再回头找 AND 重新结合"
+  ],
+  "correct": 0,
+  "why": "优先级越高的函数调用层次越深，先把操作数收走；反过来就变成 OR 先结合。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-precedence"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-parens",
+  "title": "条件解析：括号在解析器里怎么实现",
+  "statement": "递归下降解析 (a = 1 OR b = 2) AND c = 3，走到最深的 primary，下一个 token 是 (。",
+  "question": "此时怎么做，括号里的 OR 才不会被 AND 抢走？",
+  "point": "括号回到最低优先级",
+  "options": [
+   "回到 or_expr 解析括号内，再要求下一个是 )",
+   "回到 and_expr 解析括号内，再要求下一个是 )",
+   "把括号内的 token 原样收成一个字符串值",
+   "忽略括号，按原有优先级继续解析里面的 token"
+  ],
+  "correct": 0,
+  "why": "括号内优先级重新开始，所以回到最低的 or_expr；回到 and_expr 或忽略括号，里面的 OR 就会被外层 AND 抢走。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-parens"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-no-eval",
+  "title": "条件解析：不用 eval 之后安全在哪",
+  "statement": "条件字符串来自不可信的用户；原方案是改写成 Python 表达式再 eval，现在改成语法树。",
+  "question": "怎样做，用户夹带的 Python 代码才不会被执行？",
+  "point": "树里只有自定义节点",
+  "options": [
+   "自己写词法和语法，非法内容在这两步就报错",
+   "仍改写成表达式 eval，只是用 try 捕获异常",
+   "仍用 eval，但清空 __builtins__ 限制可调函数"
+  ],
+  "correct": 0,
+  "why": "语法树只含自定义节点，非法内容在词法或语法就报错；只要还走 eval，输入就仍被当代码执行。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-no-eval"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-not-in",
+  "title": "条件解析：加 NOT 改哪一层",
+  "statement": "第一版只有比较、AND、OR。要加 NOT，且 NOT a = 1 AND b = 2 里的 NOT 只管 a = 1。",
+  "question": "解析器里改哪里？",
+  "point": "NOT 夹在 AND 与 primary 之间",
+  "options": [
+   "and_expr 与 primary 之间加 not_expr 层",
+   "在 or_expr 之上加 not_expr，管整个条件",
+   "primary 里遇到 NOT 就取反后面所有 token"
+  ],
+  "correct": 0,
+  "why": "NOT 优先级高于 AND，所以夹在 and_expr 和 primary 之间，and_expr 改调它；放到 or_expr 之上会让 NOT 管整个条件。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-not-in"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-null-logic",
+  "title": "条件解析：NULL 行的比较与取反",
+  "statement": "表里有一行 age 为 NULL，两条查询：WHERE age >= 18 与 WHERE NOT age >= 18。",
+  "question": "age >= 18 和 NOT age >= 18 各会返回这一行吗？",
+  "point": "NOT 未知还是未知",
+  "options": [
+   "都不返回，NOT 未知仍是未知",
+   "只返回 NOT 那条，因为比较结果为假",
+   "都返回，NULL 与任何值比较都算匹配"
+  ],
+  "correct": 0,
+  "why": "NULL 比较得「未知」，NOT 未知还是未知，WHERE 只留 True；按「假」取反就会多返回 NULL 行。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-null-logic"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-index-superset",
+  "title": "条件解析：哪些条件能用索引",
+  "statement": "city 有哈希索引，age 没有。两条查询：city='NYC' AND age>18，以及 city='NYC' OR age>18。",
+  "question": "这两条各怎么查？",
+  "point": "索引候选须是超集",
+  "options": [
+   "AND 用索引再复查，OR 全表扫描",
+   "两条都用 city 索引取候选，再复查",
+   "两条都只能全表扫描，因为 age 没有索引",
+   "OR 用索引再复查，AND 全表扫描"
+  ],
+  "correct": 0,
+  "why": "候选集必须是结果的超集：AND 的结果都在 city 候选里；OR 里 age>18 的行可能不在，用索引会漏行。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-index-superset"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-relational-vs-doc",
+  "title": "条件解析：关系表与文档库的差别",
+  "statement": "同一套解析器，条件 age > 18 遇到一行里没有 age 这个字段。",
+  "question": "关系表和文档库各怎么处理这个缺失的字段？",
+  "point": "只差取字段方式",
+  "options": [
+   "关系表报错；文档库当 NULL",
+   "两者都当 NULL，结果为未知",
+   "关系表当 NULL；文档库报错",
+   "两者都报错，要求先补字段"
+  ],
+  "correct": 0,
+  "why": "解析和求值不变，只差取字段：关系型会校验字段，缺字段报错；文档型不校验，缺字段当 NULL。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-relational-vs-doc"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-order-by",
+  "title": "条件解析：ORDER BY 遇到 NULL",
+  "statement": "name 是字符串列，既有 NULL 也有空字符串；用 rows.sort(key=lambda r: r[field]) 排序。",
+  "question": "会怎样，该怎么改？",
+  "point": "元组键，NULL 排最小",
+  "options": [
+   "TypeError；键用 (v is not None, 值)",
+   "TypeError；键改成 v or 0 就能解决",
+   "不报错，None 会自动排在最前面",
+   "不报错，None 被当成空字符串来排序"
+  ],
+  "correct": 0,
+  "why": "None 与字符串比较抛 TypeError；v or 0 把空字符串也变成 0，与字符串比较仍报错。元组键让 NULL 排最小。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-order-by"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-like",
+  "title": "条件解析：LIKE 转正则的匹配方式",
+  "statement": "LIKE 模式 'a' 没有通配符，转成正则 a，被匹配的值是 'ab'。",
+  "question": "该用 re.search 还是 re.fullmatch，结果怎样？",
+  "point": "LIKE 要整串匹配",
+  "options": [
+   "用 fullmatch，search 会误判为匹配",
+   "用 search，因为它要求整个字符串一致",
+   "两种都不匹配，因为模式里没有 % 通配符"
+  ],
+  "correct": 0,
+  "why": "LIKE 要匹配整个字符串；re.search 找到子串就算匹配，'ab' LIKE 'a' 会错判为真，fullmatch 才对。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-like"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-range-index",
+  "title": "条件解析：范围查询怎么走索引",
+  "statement": "数据量很大，age > 18 这种范围查询用不上哈希索引。",
+  "question": "怎么办？",
+  "point": "有序列表二分，按需建索引",
+  "options": [
+   "为高频查询的字段维护 bisect 有序列表",
+   "给每个字段都建有序列表，不管用得多不多",
+   "仍用哈希索引，范围条件逐个值去查"
+  ],
+  "correct": 0,
+  "why": "bisect 有序列表查询 O(log n+结果数)，代价是插入 O(n)；索引越多写越慢，只给高频字段建。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-range-index"
+ },
+ {
+  "source": "hi-pt-tt-query-condition-parser-extend",
+  "title": "条件解析：过滤放在算子链哪里",
+  "statement": "单表过滤要扩成 JOIN 和 GROUP BY，执行层改成算子链，每层一个迭代器；WHERE 只涉及左表的列。",
+  "question": "WHERE 过滤放在链上哪一步最划算？",
+  "point": "过滤下推到连接前",
+  "options": [
+   "扫描之后、连接之前先过滤",
+   "连接之后，对连接结果统一过滤",
+   "聚合之后，对分组结果统一过滤"
+  ],
+  "correct": 0,
+  "why": "过滤下推：先过滤再连接，进入连接的中间结果最少；连接后再滤结果相同但更大；聚合后原始列已不在。",
+  "topic": "lld::hi-pt-tt-query-condition-parser-extend"
+ },
+ {
+  "source": "hi-tt-tt-billing-tax-engine",
+  "title": "计费引擎：多实例下发布新费率",
+  "statement": "商户要改费率，引擎部署了多台实例，同一笔交易可能落到任意一台。",
+  "question": "新规则怎么发布，各实例才会对同一笔交易算出同样的数？",
+  "point": "生效时间设在未来",
+  "options": [
+   "作为带版本号的数据，生效时间设在未来几分钟",
+   "发布即刻生效，各实例收到推送就切换到新规则",
+   "每台实例只保留当前配置，收到更新就覆盖"
+  ],
+  "correct": 0,
+  "why": "各实例拉取有先后，立刻生效会让同一时刻的交易算出两种结果；只留当前配置也无法复现历史。",
+  "topic": "lld::hi-tt-tt-billing-tax-engine"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-1-composition",
+  "title": "计费引擎：三个月后重算旧交易",
+  "statement": "三个月后要重算一笔旧交易，必须得到和当时一模一样的数字。",
+  "question": "整体设计靠什么保证？",
+  "point": "按发生时间取版本的纯函数",
+  "options": [
+   "按交易发生时间取版本，计算是纯函数",
+   "按重算当天生效的版本算，再对差额调整",
+   "按交易发生时间取版本，规则里读 now()"
+  ],
+  "correct": 0,
+  "why": "同一交易同一版本结果永远相同，不读当前时间；按重算当天的版本或读 now() 都会得到不同的数字。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-1-composition"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-2-entities-patterns",
+  "title": "计费引擎：规则之间怎么传结果",
+  "statement": "引擎里有费用规则和税规则，税要建立在已经算好的费用之上。",
+  "question": "规则之间怎样传递前面的结果？",
+  "point": "责任链看得到前面结果",
+  "options": [
+   "责任链：后面的规则能读前面各行",
+   "策略：每条规则只收 txn，彼此互不相见，各算各的",
+   "装饰器：税规则包住费用规则，对其结果再加工"
+  ],
+  "correct": 0,
+  "why": "Rule.apply(txn, prior_lines) 让后面的规则看到前面的行；装饰器是 Capped 这种包住任意规则的用法。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-2-entities-patterns"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-4-publish-append",
+  "title": "计费引擎：想修正历史定价",
+  "statement": "商户最新版本 3 月 1 日起生效；发现 2 月的定价错了，要修正。",
+  "question": "怎么做？",
+  "point": "只追加，不改旧版本",
+  "options": [
+   "发布新版本，并对受影响交易写调整行",
+   "在列表中间插入一个 2 月生效的版本",
+   "直接改写 2 月那个版本的费率"
+  ],
+  "correct": 0,
+  "why": "生效时间须严格大于上一版本，starts 才永远升序、二分才成立；不改旧版本，用调整行补差。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-4-publish-append"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-6-tax-on-fees",
+  "title": "计费引擎：税的基数怎么取",
+  "statement": "交易 10000 分，费用规则 2.9% 加 30 分，税率 10%；税规则排在费用规则之后。",
+  "question": "税规则怎样从 prior 里取费用基数？",
+  "point": "按 kind 汇总费用行",
+  "options": [
+   "按 kind 字段汇总 prior 里的费用行",
+   "按规则名字里有没有 fee 来猜哪些是费用",
+   "不看 prior，直接用交易金额 10000 乘税率",
+   "只取 prior 里的最后一行作为费用基数"
+  ],
+  "correct": 0,
+  "why": "税是链上排在费用后的普通规则，按 kind 汇总：费用 320，税 32，合计 352。按名字猜种类易错。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-6-tax-on-fees"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-3-bisect-version",
+  "title": "计费引擎：边界时间属于哪个版本",
+  "statement": "某商户各版本的生效时间 starts=[100, 200, 300]，交易时间恰好 ts=200。",
+  "question": "quote 取哪个版本？",
+  "point": "边界属新版本",
+  "options": [
+   "start=200 的版本：bisect_right 后取前一项",
+   "start=100 的版本：bisect_left 后取前一项",
+   "start=300 的版本：直接取 bisect_right 位置"
+  ],
+  "correct": 0,
+  "why": "bisect_right(starts,200)=2，减 1 得最后一个 start≤ts 的版本；bisect_left 会把边界划给旧版本，要写测试固定。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-3-bisect-version"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-5-rounding",
+  "title": "计费引擎：在哪里取整",
+  "statement": "每行金额都是整数分，且各行加起来必须等于总数；规则内部会产生小数。",
+  "question": "取整放在哪里？",
+  "point": "规则全精度，行产出取整一次",
+  "options": [
+   "规则内用 Decimal，每行产出取整一次",
+   "每条规则内部每一步都取整，再把各步结果累加",
+   "只对最后的总额取整一次，各行保留小数部分",
+   "每行取整，但税仍用费用的精确值去计算"
+  ],
+  "correct": 0,
+  "why": "逐步取整误差累积、换路径结果不同；税看到已取整的费用行，各行才恰好加成总数。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-5-rounding"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-7-rule-extensibility",
+  "title": "计费引擎：给任意规则加封顶",
+  "statement": "商户要给某条费率规则加金额上限，以后别的规则也可能要加，不想改引擎。",
+  "question": "怎么做？",
+  "point": "装饰器包住任意规则",
+  "options": [
+   "写一个 Capped 装饰器包住任意规则",
+   "在引擎里按规则类型加 if 分支",
+   "每种规则复制一个带封顶的子类",
+   "引擎最后统一对总额封顶"
+  ],
+  "correct": 0,
+  "why": "规则有统一接口，Capped 包住任何规则把结果压到上限，规则 ID 和种类沿用；引擎只顺序运行，不用改。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-7-rule-extensibility"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-8-fail-loud",
+  "title": "计费引擎：交易早于所有版本",
+  "statement": "商户首次配置规则是 3 月 1 日，现在补录进来一笔 2 月的交易。",
+  "question": "quote 应该怎么处理这笔交易？",
+  "point": "没有版本就报错",
+  "options": [
+   "抛 LookupError，漏配立刻暴露",
+   "返回 0 费用，并写一条日志提醒",
+   "用该商户当前生效版本的规则兜底计算"
+  ],
+  "correct": 0,
+  "why": "返回 0 是静默漏收，几个月后对账才发现；用当前版本兜底则破坏历史可复现。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-8-fail-loud"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-9-correction",
+  "title": "计费引擎：错误规则的补救",
+  "statement": "一条错误的规则已发布，并且已经算出了一批费用行。",
+  "question": "已经算出的费用怎么修正？",
+  "point": "差额作调整行追加",
+  "options": [
+   "不改旧行，重算的差额作为调整行追加",
+   "把旧费用行直接 UPDATE 成新结果",
+   "删掉旧行，用更正后的规则重新 quote"
+  ],
+  "correct": 0,
+  "why": "调整行 = 新结果 − 旧行，和账本只追加、用冲正修正是同一原则；改或删旧行都丢了「错过」的记录。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-9-correction"
+ },
+ {
+  "source": "hi-pt-tt-billing-tax-engine-10-refund-currency",
+  "title": "计费引擎：退款手续费用哪个版本",
+  "statement": "规则 3 月 1 日改了费率；一笔 2 月 10 日的交易在 3 月 15 日被退款。",
+  "question": "退款的手续费按哪个版本算？",
+  "point": "按原交易的版本",
+  "options": [
+   "按原交易所属的版本，时间作参数传入",
+   "按退款当天生效的新版本",
+   "按交易日与退款日两个版本里较低的费率算"
+  ],
+  "correct": 0,
+  "why": "退款手续费按原交易所属的规则版本（或合同约定）算，计算依据的时间作显式参数，引擎里不读当前时间。",
+  "topic": "lld::hi-pt-tt-billing-tax-engine-10-refund-currency"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-5-balance-at",
+  "title": "复式账本：历史余额查询",
+  "statement": "某账户币种的序号列表 seqs=[1,3,4,7]，对应更新后余额 bals=[-100,-70,-170,-120]。",
+  "question": "balance_at(seq=3) 返回多少？",
+  "point": "bisect_right 取不大于的最后项",
+  "options": [
+   "-70",
+   "-100",
+   "-170"
+  ],
+  "correct": 0,
+  "why": "bisect_right(seqs,3)=2，取 bals[1]=-70：序号不大于 3 的最后一项。bisect_left 会漏掉序号 3 本身得 -100。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-5-balance-at"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-7-locks-hotspot",
+  "title": "复式账本：多账户分录的加锁顺序",
+  "statement": "转账 A→B 与 B→A 同时到达，各涉及两个账户；不相干账户的转账不应互相阻塞。",
+  "question": "怎么加锁才能避免死锁？",
+  "point": "按固定顺序加锁",
+  "options": [
+   "按账户 ID 排序，依次加锁",
+   "每笔先锁转出账户，再锁转入账户",
+   "整个账本一把全局锁，所有转账串行"
+  ],
+  "correct": 0,
+  "why": "相反顺序加锁会互相等待；固定顺序（数据库里 SELECT … FOR UPDATE 按固定顺序）避免死锁，全局锁则阻塞无关账户。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-7-locks-hotspot"
+ },
+ {
+  "source": "hi-pt-tt-double-entry-ledger-10-test-cold",
+  "title": "复式账本：日志无限增长怎么办",
+  "statement": "分录日志只追加，长期会无限增长；但读余额不能因此变慢。",
+  "question": "怎么处理？",
+  "point": "冷存储加索引与快照",
+  "options": [
+   "旧分区转冷存储，余额读取靠索引和快照",
+   "删除旧分录，只保留余额字段",
+   "把旧分录合并成一条汇总分录",
+   "旧分区转冷存储，读余额时回读冷存储累加"
+  ],
+  "correct": 0,
+  "why": "按时间分区转冷，读取不依赖旧分区；审计需要时再读冷存储。删除或合并会改写历史。",
+  "topic": "lld::hi-pt-tt-double-entry-ledger-10-test-cold"
+ }
+]

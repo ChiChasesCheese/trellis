@@ -1,0 +1,20 @@
+{"kp": "rt.collections-choice", "verdict": "ok"}
+{"kp": "agent.rag-debugging", "verdict": "ok"}
+{"kp": "tsdb.query-execution", "verdict": "ok"}
+{"kp": "tsdb.out-of-order", "verdict": "fix", "more": "乱序窗口越大，内存越多、落盘越晚；窗口越小，迟到点越多走补写路径，产生更多小块要靠后台合并。", "note": "'窗口太小…会被丢' contradicted the card's answer (out-of-window points go to the backfill path)"}
+{"kp": "blob.quarantine-scan", "verdict": "fix", "more": "边界：若合规要求“存储前检查”，隔离桶暂存也不行，要经服务器代理；只要求“开放前检查”则隔离桶可用。", "note": "awkward '是求' and unclear referent '前者'; rewritten with the proxy alternative from the source"}
+{"kp": "blob.s3-conditional-write", "verdict": "fix", "more": "边界：条件写只保证单个 key 的原子性，不是跨 key 事务；写者若不带条件就能绕过它。", "note": "old line repeated the 412 already in why (and retry makes little sense for a lost election); replaced with the boundary from the source"}
+{"kp": "foodrev.ratio-threshold-maturity", "verdict": "fix", "more": "如至少 50 票、评论发布 7 天后按当时比例结算一次（示例值）。", "note": "second clause (few votes make the ratio unstable) was the extender's inference and a second idea; kept only the sourced example numbers"}
+{"kp": "foodrev.vote-fraud-defenses", "verdict": "ok"}
+{"kp": "foodrev.rating-aggregate", "verdict": "ok"}
+{"kp": "cap.offline-multileader", "verdict": "ok"}
+{"kp": "notif.priority-physical-isolation", "verdict": "ok"}
+{"kp": "notif.reserved-slice-floor", "verdict": "ok"}
+{"kp": "notif.lazy-fanout-cursor", "verdict": "ok"}
+{"kp": "notif.expiry-checked-twice", "verdict": "ok"}
+{"kp": "notif.check-then-record-dedup", "verdict": "ok"}
+{"kp": "notif.preference-suppressed", "verdict": "ok"}
+{"kp": "net.lb-types", "verdict": "ok"}
+{"kp": "cass.partition-sizing", "verdict": "ok"}
+{"kp": "heat.cell-delta-on-crossing", "verdict": "fix", "more": "如 25 万次/秒位置更新，其中约 6000 次/秒换格，只输出 1.2 万条增量，约少 20 倍（假设值）。", "note": "'约 20 倍' had no baseline in the line; added the 25 万/s baseline and the 6000/s crossing figure from the source"}
+{"kp": "heat.silent-driver-timeout", "verdict": "fix", "more": "单机里这是按 lastSeen 排序的最小堆；分布式后成了流处理定时器，本质是延迟队列。", "note": "old line restated the answer (timer fires, output -1); replaced with the single-process-to-distributed mapping from the source"}

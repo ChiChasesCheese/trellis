@@ -1,0 +1,574 @@
+[
+ {
+  "kp": "return-fraud-risk.read-story",
+  "title": "题目背景：ReturnGuard 是什么、坏在哪、要交什么",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-readme-api",
+  "title": "README：场景、文件、接口与 models.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-readme-input",
+  "title": "README：输入校验与分项分数",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-readme-score",
+  "title": "README：总分、决定与返回形状",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-readme-batch",
+  "title": "README：批量评估与无状态",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-readme-example",
+  "title": "README：示例、清单与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-service",
+  "title": "service.py：起始代码与它的 5 处缺陷",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-tests",
+  "title": "test_client.py：3 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.read-reflection",
+  "title": "REFLECTION.essay：三道题与好答案",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-mode",
+  "title": "项目类型：修复已有引擎",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-files",
+  "title": "能改的文件：service.py 与 REFLECTION",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-api",
+  "title": "三个名字与返回：evaluate、evaluate_many、ServiceError",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-public-tests",
+  "title": "公开测试检查什么、不检查什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-example-95",
+  "title": "README 例子：(1, 50000, 10) 得 95",
+  "kind": "recall",
+  "leaves": [
+   "errors.boundary-validation",
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-example-decisions",
+  "title": "三个输入各落哪个决定",
+  "kind": "recall",
+  "leaves": [
+   "quality.testability",
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-thinking-order",
+  "title": "开工顺序：读合同、对照代码、修并补测试、写反思",
+  "kind": "recall",
+  "leaves": [
+   "ai.verification",
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-starter-symptoms",
+  "title": "起始代码的症状：哪四条是真的",
+  "kind": "recall",
+  "leaves": [
+   "ai.failure-modes",
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-time",
+  "title": "预计用时 45 分钟",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-source-of-truth",
+  "title": "公开测试全绿后以 README 为准",
+  "kind": "recall",
+  "leaves": [
+   "ai.verification",
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-reflection",
+  "title": "REFLECTION 三题问什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.recall-age-source",
+  "title": "账龄由调用方传入，引擎不读时钟",
+  "kind": "recall",
+  "leaves": [
+   "data.invariants",
+   "lcproject.lcp-return-fraud-risk"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.rating-range",
+  "title": "评分只接受 1..5，0 与 6 无效",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.nonneg",
+  "title": "金额与账龄非负，负数无效",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.bool-rejected",
+  "title": "bool 是 int 子类，True 必须被拒绝",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.other-types",
+  "title": "float、字符串、None 都无效，3.0 也不行",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.error-shape",
+  "title": "无效输入统一抛 ServiceError(400, invalid_input)",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.validate-then-compute",
+  "title": "evaluate 的顺序：先校验，再查表，相加，定决定",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.type-before-range",
+  "title": "先查类型再比范围，and 短路",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.no-coercion",
+  "title": "不悄悄转换：int(3.9) 会把错误变成有效",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.no-upper-bound",
+  "title": "合法整数没有上界，10**100 照常得最高档",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.rating-table",
+  "title": "评分分项是查表 40、30、20、10、0",
+  "kind": "number",
+  "leaves": [
+   "patterns.strategy",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.rating-linear",
+  "title": "评分分项写成线性公式是错的",
+  "kind": "pitfall",
+  "leaves": [
+   "ai.failure-modes",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.value-tiers",
+  "title": "金额分项：0..9999→0，10000..49999→15，≥50000→30",
+  "kind": "number",
+  "leaves": [
+   "patterns.strategy",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.value-boundary",
+  "title": "金额阈值下界含：用 >=，不用 >",
+  "kind": "pitfall",
+  "leaves": [
+   "quality.smells",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.age-tiers",
+  "title": "账龄分项：0..29→25，30..179→10，≥180→0",
+  "kind": "number",
+  "leaves": [
+   "patterns.strategy",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.age-boundary",
+  "title": "账龄阈值下界含：30 天起 10，180 天起 0",
+  "kind": "pitfall",
+  "leaves": [
+   "quality.smells",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.score-sum",
+  "title": "总分是三项原样之和，最大 95",
+  "kind": "number",
+  "leaves": [
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.decision-bands",
+  "title": "决定：<30 approve，30..59 manual_review，≥60 reject",
+  "kind": "number",
+  "leaves": [
+   "patterns.strategy",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.decision-boundary",
+  "title": "决定阈值下界含：总分 60 是 reject",
+  "kind": "pitfall",
+  "leaves": [
+   "quality.smells",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.reachable-scores",
+  "title": "总分只会是 5 的倍数，29 与 59 取不到",
+  "kind": "number",
+  "leaves": [
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.return-shape",
+  "title": "返回恰好 score、decision、components 三个键",
+  "kind": "rule",
+  "leaves": [
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.batch-error-string",
+  "title": "批量无效项的 error 是 'invalid_input'，不是 None",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.batch-record-validity",
+  "title": "批量记录必须是字典且键恰好三个",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.batch-isolation-order",
+  "title": "批量保序、一条一结果、坏记录不影响后面",
+  "kind": "rule",
+  "leaves": [
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.batch-empty",
+  "title": "空输入返回 []",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "python.context-iterators"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.iterator-exception",
+  "title": "输入迭代器自己抛的异常原样抛出",
+  "kind": "rule",
+  "leaves": [
+   "errors.narrow-catch",
+   "python.context-iterators"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.single-pass",
+  "title": "输入只遍历一次，生成器第二遍是空的",
+  "kind": "pitfall",
+  "leaves": [
+   "python.context-iterators",
+   "api.paging-iteration"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.no-mutate-input",
+  "title": "批量不修改传入的记录字典",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.stateless",
+  "title": "引擎无状态：结果只由入参与策略决定",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.fresh-dict",
+  "title": "返回的字典每次现建，不共享同一个对象",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.same-record-twice",
+  "title": "同一记录出现两次，两个 components 不是同一个对象",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.immutable-assessment",
+  "title": "内部用冻结记录，出口才生成字典",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.tiers-table",
+  "title": "分段表是数据：下界升序加 bisect_right",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.tiers-invariant",
+  "title": "分段表不变量：从 0 起、严格升序、每个整数恰有一段",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.test-three-points",
+  "title": "阈值测试取三点：下界前一格、恰好、后一格",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.test-decision-isolation",
+  "title": "测决定边界时让金额与账龄不压边界",
+  "kind": "test",
+  "leaves": [
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.test-independent-expected",
+  "title": "期望值独立写成表，不从被测代码里抄",
+  "kind": "test",
+  "leaves": [
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.defect-fix-order",
+  "title": "修复顺序：校验→分项→总分与决定→批量",
+  "kind": "pitfall",
+  "leaves": [
+   "ai.verification",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.agent-first-instruction",
+  "title": "给智能体的第一条指令：规则与数字例子，先列差异不改码",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.agent-one-defect-loop",
+  "title": "一次一类缺陷：失败测试→最小改动→全量测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.agent-keep-decisions",
+  "title": "边界归属、bool、迭代器异常，这些决定自己留着",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.agent-no-test-edit",
+  "title": "不接受把测试改成通过",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.agent-public-tests-partial",
+  "title": "公开测试全绿不等于完成：边界与批量要自己补",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.policy-versioning",
+  "title": "策略是带版本号的不可变数据，改规则发新版本",
+  "kind": "decision",
+  "leaves": [
+   "data.evolution",
+   "api.evolution"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.replay-record",
+  "title": "判定记录存输入、策略版本、分项与决定",
+  "kind": "decision",
+  "leaves": [
+   "data.evolution",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.invalid-vs-reject",
+  "title": "无效输入与策略拒绝分开计数、分开告警",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract",
+   "errors.taxonomy"
+  ]
+ },
+ {
+  "kp": "return-fraud-risk.stateful-input-upstream",
+  "title": "新增状态相关输入由上游传入，引擎仍无状态",
+  "kind": "decision",
+  "leaves": [
+   "api.evolution"
+  ]
+ }
+]

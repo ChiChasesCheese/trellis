@@ -1,0 +1,20 @@
+{"kp": "contention.conditional-write", "verdict": "ok"}
+{"kp": "num.capacity-walkthrough", "verdict": "ok"}
+{"kp": "contention.occ-version", "verdict": "ok"}
+{"kp": "kafka.key-ordering", "verdict": "ok"}
+{"kp": "gfmock.hot-total-row", "verdict": "ok"}
+{"kp": "blob.presigned-upload", "verdict": "ok"}
+{"kp": "contention.reservation-lock", "verdict": "ok"}
+{"kp": "blob.multipart-resume", "verdict": "ok"}
+{"kp": "kafka.retry-topic-dlq", "verdict": "ok"}
+{"kp": "blob.state-sync", "verdict": "fix", "more": "存储事件也可能延迟或丢失，所以生产系统还要有对账任务，专扫长时间停在 pending 的记录。", "note": "'so' did not follow: at-least-once/out-of-order is handled by idempotency; reconciliation exists because events can be lost or delayed (source)."}
+{"kp": "rdbms.skip-locked", "verdict": "ok"}
+{"kp": "contention.single-writer-ordering", "verdict": "fix", "more": "有序只需在每个实体内，不必全局有序；单写者崩溃后，状态要能从外部日志重建。", "note": "old line restated the card's why (generation number rejects old writer); replaced with the source's scope and recovery invariants."}
+{"kp": "idem.methods", "verdict": "fix", "more": "表单防重还有一种 Token：页面带一次性令牌，提交时服务端核销，用过即作废。", "note": "old line restated the why (optimistic version, lock only narrows window); kept only the new item (Token) and explained it."}
+{"kp": "rt.consistent-hash", "verdict": "fix", "more": "实践里客户端先连任意一台服务器，它查环配置，不归自己就重定向到负责的那台，再升级成 WebSocket。", "note": "old line repeated the why (needs coordination service and orchestration); replaced with how routing works in practice (source: Google Docs card)."}
+{"kp": "num.scaling-triggers", "verdict": "fix", "more": "应用服务器的扩容信号线：CPU 持续超 70%、连接接近每实例 10 万、内存超过 80%。", "note": "old line repeated the why's 1万 TPS threshold; kept only the app-server thresholds (source cheat sheet)."}
+{"kp": "kafka.hot-partition", "verdict": "ok"}
+{"kp": "idem.dedup-retention", "verdict": "ok"}
+{"kp": "rdbms.replica-lag", "verdict": "fix", "more": "还有一种：客户端本地先显示刚写入的值（乐观更新）；只有写者本人需要特殊处理，其他人照常读副本。", "note": "old line repeated the why (wait for log position, bytes and seconds); kept only the new fix and the who-is-affected boundary (source: CAP card)."}
+{"kp": "redis.cache-ttl-eviction", "verdict": "fix", "more": "TTL 要加随机抖动，否则一批同时写入的键会同时过期，请求一起打到数据库。", "note": "second half repeated the why (queue/session need noeviction); kept the jitter point and gave its reason."}
+{"kp": "api.authn-authz", "verdict": "fix", "more": "授权检查分两步：令牌是否有效，再看调用者是否拥有该资源或有管理员角色（RBAC）。", "note": "JWT/API-key revocation is a second topic; replaced with how the authorization check itself works (source: API security card)."}

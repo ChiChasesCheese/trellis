@@ -1,0 +1,20 @@
+{"kp": "reads.read-replicas", "more": "补救：刚写过的用户短时间内改读主库（读己之写）；副本只扩读，主库仍是单点写。"}
+{"kp": "idx.lsm-vs-btree", "more": "LSM 有三种放大：读放大（点查翻多个文件，布隆过滤器可缓解）、压缩时的写放大、旧版本暂存的空间放大。"}
+{"kp": "paycor.webhook-inbox", "more": "例：处理慢于渠道超时阈值就会被重发，不去重会把一笔 10 美元的充值加两次币。"}
+{"kp": "net.trust-boundary-user-id", "more": "这类漏洞叫 IDOR：攻击者只改请求里的 ID 就读到别人的订单，所以每次访问资源都要校验归属。"}
+{"kp": "swp.vendor-ref", "more": "vendor_transfer_id 是 webhook 找行的键，所以崩溃后要先按引用号查回它并补存。"}
+{"kp": "swp.rate-limited-sweep", "more": "按该场景的估算：平时每天约 14,300 笔，限 10 次/秒约 24 分钟扫完；积压 133,000 笔则约 3.7 小时。"}
+{"kp": "swp.alert-on-age", "more": "补回比例也要看：超过 1%（容量估算的假设值）或高出前 7 天均值 3 倍，说明 webhook 本身有问题。"}
+{"kp": "rel.retry-amplification", "more": "下游过载时重试会让流量变成原来的 2 到 4 倍；退避加抖动把同一批失败的重试时间打散。"}
+{"kp": "bound.subscribe-first", "more": "断线重连同理：先 GET 一次当前状态再接着听推送，或用 SSE 的 `Last-Event-ID`；推送只是提示。"}
+{"kp": "rdbms.composite", "more": "列序按最常见的查询形态定：选择性高的列未必放最前，查询模式可以压过选择性。"}
+{"kp": "idem.natural-idempotent", "more": "按主键删除同样天然幂等；而「在列表头部追加」重复投递会产生重复项，要改成 ZADD 这种按成员覆盖的写法。"}
+{"kp": "bd.cms", "more": "宽度 w 越宽冲突越少、估计越准；深度 d 越大，越不容易所有行同时被撞偏。"}
+{"kp": "blob.content-chunking", "more": "固定大小块在文件开头插一个字节，后面块边界全移位、哈希全变；按内容切分（滚动哈希定边界）只变附近的块。"}
+{"kp": "dlock.lock-is-optimization", "more": "先问重复一次的代价：多发一条通知，Redis 锁就够；重复扣款或入账，就必须由数据库兜底。"}
+{"kp": "recon.three-way-layers", "more": "时点也错开：交易当天就有，结算文件晚一天，银行入账再晚一两天，所以渠道应收科目要等批次到账才冲平。"}
+{"kp": "redis.lock-failure", "more": "另一种失效是故障转移：主节点刚授锁就挂，被提升的副本不知道这把锁，会把它再授给别人。"}
+{"kp": "contention.pessimistic-lock", "more": "涉及多行时（如转账同时扣 A 加 B）要按固定顺序加锁以避免死锁，持锁期间不调外部服务。"}
+{"kp": "rt.hashmap-internals", "more": "树化条件是链表达 8 个节点且数组长度至少 64；元素数超过 容量 × 0.75 就触发扩容。"}
+{"kp": "idx.hash-index", "more": "内存场景的实例：MySQL 的 MEMORY 引擎默认用哈希索引；Redis 用哈希表做键值查找。"}
+{"kp": "rel.autoscale-limits", "more": "扩容信号可用排队等待时间 p99；暖池加自动伸缩的冷启动约 30 秒（该场景的假设）。"}

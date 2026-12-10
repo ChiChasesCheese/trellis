@@ -1,0 +1,599 @@
+[
+ {
+  "kp": "movie-recommendations.read-story",
+  "title": "题目背景：NextFrame 的推荐结果没法用",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-readme-api",
+  "title": "README 一：接口、数据与请求校验",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-readme-rank",
+  "title": "README 二：谁能被推荐，每部几分",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-readme-result",
+  "title": "README 三：排序与返回",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-readme-http",
+  "title": "README 四：HTTP 接口",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-service",
+  "title": "service.py：骨架里的五个缺陷",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-app",
+  "title": "models.py 与 app.py：现成的适配器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-server",
+  "title": "server.py：现成的 HTTP 传输",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-tests",
+  "title": "公开测试：test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.read-reflection",
+  "title": "REFLECTION.essay：三道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-implement",
+  "title": "要修的类在哪个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-editable",
+  "title": "允许编辑的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-files-roles",
+  "title": "三个文件各管什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-return-shape",
+  "title": "recommend 返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-constructor-trusted",
+  "title": "构造输入要不要校验",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-example",
+  "title": "README 例子的结果",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-symptoms",
+  "title": "骨架上的症状",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-starter-right",
+  "title": "骨架已经做对的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-public-tests",
+  "title": "三个公开测试测什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-untested",
+  "title": "公开测试放过的错误实现",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-port",
+  "title": "起服务的地址",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-mode-time",
+  "title": "题型与估时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.recall-reflection-topics",
+  "title": "短答的三题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-movie-recommendations"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.limit-bounds",
+  "title": "limit 范围是 1 到 50，两端都含",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.limit-type",
+  "title": "limit 必须是真正的 int：布尔、浮点、字符串都是 invalid_limit",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.check-order",
+  "title": "先校验 limit，再校验 user：两个都错时报 invalid_limit",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.user-valid",
+  "title": "user 必须是 str 且 strip 后非空；陌生的非空用户是合法的冷启动",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.user-no-normalize",
+  "title": "user 只校验不归一：\"bob \" 与 \"bob\" 是两个用户（本实现的选择）",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.exclusion-union",
+  "title": "排除集 = 评过的并上看过的，再加下架的",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.rated-always-excluded",
+  "title": "评过分就排除，不管几分",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.orphan-ids-harmless",
+  "title": "看过的 id 可指向已删除的电影：排除不了谁，也不是错",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.own-data-only",
+  "title": "只用这个用户自己的数据",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.exclude-vs-weight",
+  "title": "排除与权重是两个集合：评过分的既被排除又贡献权重",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.weight-formula",
+  "title": "每条评分给电影的每个类型加 rating - 3：3 分中性",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.weight-raw-rating",
+  "title": "缺陷：起始代码累加 rating 而不是 rating - 3",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.genre-distinct",
+  "title": "类型去重：重复写的类型只加一次",
+  "kind": "rule",
+  "leaves": [
+   "fluency.collections",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.unavailable-contributes",
+  "title": "下架但仍在目录里的电影，评分照样贡献权重",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.filter-in-weights-loop",
+  "title": "算权重的循环里不能滤 available：口味会被截掉一块",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "fluency.iteration"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.orphan-rating-ignored",
+  "title": "目录里已没有的评分 id 被忽略：不贡献权重，也不报错",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.history-no-weight",
+  "title": "观看记录只用来排除，不产生权重",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.score-sum",
+  "title": "候选分数 = 它每个不同类型当前权重之和",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "fluency.iteration"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.negative-kept",
+  "title": "负分、零分的候选照样保留：分数只影响排名",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.sort-order",
+  "title": "排序：分数降序，再热度降序，再 id 升序",
+  "kind": "rule",
+  "leaves": [
+   "python.data-model",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.tie-id-ascending",
+  "title": "缺陷：起始代码平局键里 id 取了负，变成降序",
+  "kind": "pitfall",
+  "leaves": [
+   "python.data-model",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.reverse-flips-all",
+  "title": "降序取负、升序原样、升序排一次；reverse=True 会把 id 也反过来",
+  "kind": "pitfall",
+  "leaves": [
+   "python.data-model",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.tie-test-shuffled",
+  "title": "测 id 平局：同分同热度的片在目录里乱序放",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.cold-start-order",
+  "title": "冷启动用户分数全是 0：只按热度降序、id 升序",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.limit-truncate-bug",
+  "title": "缺陷：排完序直接返回，没有按 limit 截断",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.iteration",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.fewer-than-limit",
+  "title": "候选不够 limit 就少返回，不补、不报错",
+  "kind": "rule",
+  "leaves": [
+   "fluency.iteration",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.empty-result",
+  "title": "目录为空或全部看过：返回 []，不是错误",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.result-shape",
+  "title": "每条结果恰好 id、title、score、popularity 四个键",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.topk-heap",
+  "title": "取前 limit 名用 heapq.nsmallest(limit, items, key=order_key)",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.iteration",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.copy-in-shallow",
+  "title": "构造时每层都复制：dict(ratings) 只复制外层",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.copy-out-fresh",
+  "title": "每条结果新建字典：改返回值不影响服务",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.freeze-vs-deepcopy",
+  "title": "形状已知就转成冻结值，比到处 deepcopy 便宜也更稳",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "python.dataclasses-enums",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.no-lock-needed",
+  "title": "构造后不可变，并发 recommend 不需要锁",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.http-check-order",
+  "title": "适配器检查顺序：路径 404、方法 405、用户 401、limit 400",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.http-statuses",
+  "title": "HTTP 状态码：缺用户 401、错方法 405、错路径 404",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.http-int-lenient",
+  "title": "适配器的 int() 放行 \"1_0\"、\"+5\" 这类文本，不是严格解析",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.http-valueerror-leak",
+  "title": "适配器把任何 ValueError 都说成 invalid_limit",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.narrow-catch",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.popularity-tiebreak-only",
+  "title": "热度现在只在分数相同时起作用，压不过个性化",
+  "kind": "rule",
+  "leaves": [
+   "patterns.strategy",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.blend-scale",
+  "title": "热度并入分数前先统一尺度：取分位，并给热度份额设上限",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.snapshot-per-request",
+  "title": "请求期间数据会变：一次请求只读一个不可变快照",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.public-tests-mislead",
+  "title": "起始代码只挂 1 个公开测试：绿不等于修好",
+  "kind": "test",
+  "leaves": [
+   "testing.coverage-limits",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.limit-boundary-test",
+  "title": "测上界要断言两侧：50 通过、51 报错",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.agent-order-of-thinking",
+  "title": "开工的次序：读合同列差异，再每个缺陷一个红测试，再逐个修",
+  "kind": "agent",
+  "leaves": [
+   "testing.test-first",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.agent-hand-expected",
+  "title": "缺陷测试的期望值自己手算，不抄起始代码的输出",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "movie-recommendations.agent-mutation-check",
+  "title": "五个缺陷逐个放回去，看测试是否变红",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.coverage-limits"
+  ]
+ }
+]

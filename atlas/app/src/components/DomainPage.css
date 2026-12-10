@@ -1,0 +1,40 @@
+.app { display: grid; grid-template-columns: 280px minmax(0, 1fr) 340px; height: calc(100dvh - var(--header-h) - var(--banner-h, 0px)); }
+.main { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.bar { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; padding: var(--s3) var(--s4); border-bottom: 1px solid var(--rule); }
+.bar h1 { font-size: var(--t-h3); font-weight: 600; letter-spacing: -0.015em; margin: 0 var(--s2) 0 0; }
+.seg { display: inline-flex; border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: 2px; gap: 2px; }
+.seg button { border: 0; background: transparent; border-radius: 3px; padding: 3px var(--s3); font-size: 12.5px; color: var(--pencil); cursor: pointer; min-height: 28px; }
+.seg button[aria-pressed="true"] { background: var(--card); color: var(--graphite); box-shadow: 0 0 0 1px var(--rule); }
+.depth { font-size: 12.5px; color: var(--pencil); display: inline-flex; align-items: center; gap: var(--s1); }
+.stage { position: relative; flex: 1; min-height: 0; }
+.stage--table, .stage--results { overflow: auto; }
+/* the legend sits in the map's bottom-left corner, over the stage, so the toolbar keeps to one line */
+.key { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1; pointer-events: none; display: flex; gap: var(--s3); align-items: center;
+  font-size: var(--t-meta); color: var(--faint); flex-wrap: wrap; padding: var(--s1) var(--s2); background: var(--stock); border: 1px solid var(--rule); border-radius: var(--r-ctl); }
+.key > span { display: inline-flex; gap: var(--s1); align-items: center; }
+.notice { margin: var(--s3) var(--s4) 0; }
+@media (max-width: 1100px) {
+  .app { grid-template-columns: 240px minmax(0, 1fr); height: auto; }
+  .stage { flex: none; height: 64vh; }
+  .rail { max-height: 64vh; }
+}
+@media (max-width: 1100px) {
+  .app--card .pane { order: -1; }
+}
+@media (max-width: 700px) {
+  .app.app--card { display: flex; flex-direction: column; } /* beats the .app { display: block } below */
+  .app { display: block; }
+  .rail { max-height: none; }
+  .bar { padding: var(--s2) var(--s3); }
+  .stage { height: 60vh; }
+  .stage--table, .stage--results { height: auto; overflow: visible; } /* one page scroll on a phone, no scroll box inside it */
+  .key { display: none; }
+  /* touch: every toolbar control is 44 px tall; the title takes a line of its own, the controls share the next */
+  .bar { gap: var(--s1) var(--s2); }
+  .bar h1 { flex: 1 0 100%; margin: 0; }
+  .seg { padding: 1px; }
+  .seg button { min-height: 44px; padding: 0 var(--s3); font-size: 13px; }
+  .bar .btn, .bar .select { height: 44px; font-size: 13px; }
+  .bar .select { padding: 0 var(--s2); }
+  .bar .wide-only { display: none; } /* the pane's own link to the slides stays; .bar wins over .btn--link, which the bundle puts later */
+}

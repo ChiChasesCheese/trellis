@@ -1,0 +1,20 @@
+{"kp": "rh.cleanup-sweeper-converges", "verdict": "ok"}
+{"kp": "rh.cancel-fill-race", "verdict": "ok"}
+{"kp": "rh.order-dispatch-direct-vs-queue", "verdict": "ok"}
+{"kp": "rh.price-conflation", "verdict": "ok"}
+{"kp": "po.reserve", "verdict": "ok"}
+{"kp": "net.api-style-pick", "verdict": "fix", "card": {"kp": "net.api-style-pick", "fmt": "mc", "q": "客户端需求常变，要避免欠取过取。接口选什么？", "opts": ["GraphQL，前端自选字段", "gRPC，Protobuf 二进制", "REST，按资源拆小接口再拼"], "why": "GraphQL 让前端只取所需字段；gRPC 面向内部高吞吐，不解决字段裁剪。", "more": "GraphQL 的代价是查询可能给后端带来延迟和复杂度；需求固定时默认 REST 即可。", "based_on": ["hi-c-sd-networking-essentials-n10-rest", "hi-c-sd-networking-essentials-n11-graphql"]}, "note": "Option 'REST with an aggregation endpoint per screen' is partly right for avoiding under/over-fetch; replaced with fine-grained REST (under-fetch) and why no longer names REST as the external default."}
+{"kp": "dlv.latency-metric", "verdict": "ok"}
+{"kp": "agent.llm-gateway", "verdict": "ok", "more": "先估算「输入加预留输出」的 Token 去扣预算，扣不到就排队、降级或拒绝。", "note": "Retry facts are correct but are a second topic on a rate-limit card; replaced with how TPM is enforced (source)."}
+{"kp": "zk.config-management", "verdict": "ok"}
+{"kp": "sw.async-pipeline-pattern", "verdict": "ok"}
+{"kp": "tkt.stock-reconcile-formula", "verdict": "ok"}
+{"kp": "tkt.hold-as-intent", "verdict": "fix", "card": {"kp": "tkt.hold-as-intent", "fmt": "qa", "why": "占位本身就是意图记录。", "more": "超过约 60 秒无订单才算悬挂；补发可能重复，消费者按 hold_id 幂等。", "based_on": ["hi-pt-tt-flash-sale-ticketing-9-hold-as-intent"], "q": "抢票占位成功，但建单消息没发出去。谁来补救？", "a": "清扫任务：超时无订单的占位，补发消息或释放。"}, "note": "Cloze blanked an example constant (60 s); the point is the mechanism (hold is the intent record, a sweeper repairs a lost message). Now a qa on the mechanism."}
+{"kp": "card.auth-hold", "verdict": "ok"}
+{"kp": "os.io-models", "verdict": "fix", "card": {"kp": "os.io-models", "fmt": "flaw", "q": "epoll 能同时盯很多连接、线程不用傻等，所以它属于异步 I/O。", "a": "仍是同步：拷贝由进程自己做；内核做完再通知的才是异步（io_uring）。", "why": "阻塞与同步是两个维度。", "more": "基于 epoll 的 Reactor 模型本质是同步非阻塞，内核做完再通知的叫 Proactor。", "based_on": ["bagu-epoll-io-models-1-io-models", "bagu-epoll-io-models-2-select-poll"]}, "note": "Stem said epoll does not block (epoll_wait does block) and answer said 'only io_uring'; stem now states only the confusion, answer says asynchronous I/O such as io_uring, more replaced (old one restated the answer)."}
+{"kp": "os.virtual-memory-paging", "verdict": "ok", "more": "fork 之后父子共享这些物理页，谁先写某页，内核才为谁复制那一页（写时复制）。", "note": "Old more said 48-bit addresses (128TB): 48 bits is 256TB, 128TB is only the user half, so it is loose; replaced with the fork/COW link from the summary."}
+{"kp": "ff.control-data-plane", "verdict": "ok"}
+{"kp": "ff.local-eval-not-service", "verdict": "ok"}
+{"kp": "ff.immutable-snapshot-version", "verdict": "fix", "card": {"kp": "ff.immutable-snapshot-version", "fmt": "mc", "q": "SDK 本地判定，轮询时可能收到迟到的旧快照。怎么不让它覆盖新规则？", "opts": ["只接受版本号更高的快照", "ETag 一变就整份替换", "每次判定先问控制面版本"], "why": "迟到旧快照的 ETag 也不同，会被换进来；每次问控制面又回到网络调用。", "more": "快照不可变，一个请求内只取一次引用，所以判定天然线程安全。", "based_on": ["hi-pt-feature-flags-service-7-propagation", "hi-x-versioned-rules-config-4-pitfall"]}, "note": "Option 'ask control plane every time' was a straw (only why ruled it out) and 'later overwrites earlier' is the bug itself; stem now says evaluation is local, and the naive option is 'replace when ETag changes'."}
+{"kp": "ff.fail-static", "verdict": "ok"}
+{"kp": "ff.sticky-hash-bucketing", "verdict": "fix", "card": {"kp": "ff.sticky-hash-bucketing", "fmt": "mc", "q": "10% 调到 20%：已开不翻转，不联网不存表，各开关选的人要不同。怎么分？", "opts": ["哈希(开关key+盐+用户ID)取桶", "哈希(用户ID)取桶", "每个用户的结果存表查询"], "why": "同输入同桶，调大只新增；加开关key和盐，各开关选的人才不同。", "more": "桶号 = 哈希对 10000 取模，小于 百分比×100 即命中；调小从最高桶开始关。", "based_on": ["hi-pt-feature-flag-service-6-stable-hash", "hi-pt-feature-flags-service-3-sticky-hash"]}, "note": "Stem ruled out both wrong options by itself (random, table). Now each requirement kills a different option and the real tempting mistake (hash of user id only, same users in every flag) is the distractor; more no longer restates the key+salt point."}

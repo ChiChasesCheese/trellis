@@ -1,0 +1,20 @@
+{"kp": "mr.home-region-writes", "more": "代价：跨区转账不能一个事务完成，要走带幂等键的消息或 Saga；跨区的少数操作会多 100 到 200 ms。"}
+{"kp": "ch.ring", "more": "节点少时各段大小不均，实践靠虚拟节点让每台机器在环上占多段，把负载摊匀。"}
+{"kp": "card.tokenization", "more": "好处：只有保险库和极少数组件在 PCI DSS 范围内，其余服务、日志、事件流只见令牌和末四位。"}
+{"kp": "rt.gateway-routing", "more": "对照：发布订阅让网关订阅 `user:C` 这类主题，不用目录；但它不知道用户是否在线，离线消息要另存。"}
+{"kp": "flink.need-stream", "more": "Flink 的状态既是强项也是最大的运维负担，要能说清状态怎么增长、怎么恢复；精确一次也有代价。"}
+{"kp": "kafka.delay-message", "more": "到点后的取消用条件更新 `WHERE status='UNPAID'`，影响 0 行就是已支付；再加定时扫表兜底。"}
+{"kp": "paycor.no-2pc", "more": "2PC 仍适合同一团队、参与者少、低并发的场景，如跨分片事务；支付里的原子边界是同库本地事务。"}
+{"kp": "rel.spike-absorb", "more": "缓存层算账：10 万 QPS、命中率 99% 时库只承受约 1000 QPS；超限请求在网关返回 429。"}
+{"kp": "rdbms.check-then-write", "more": "面试别只说「用事务」，要说「事务加对竞价行的行级锁」这样的具体机制。"}
+{"kp": "lt.head-of-line", "more": "分开后各队列独立调优，例如快队列最长 60 秒配 50 个 t3.medium，慢队列最长 6 小时配 10 个 c5.xlarge。"}
+{"kp": "kafka.why-mq-benefit-cost", "more": "不是所有同步调用都该换队列：调用方要立刻拿到结果的步骤，留在同步主链路。"}
+{"kp": "num.modern-hardware-mindset", "more": "数字例：AWS 内存优化型 X1e.32xlarge 有 4 TB 内存，i3en.24xlarge 带 60 TB 本地 SSD。"}
+{"kp": "contention.hot-resource", "more": "不变量始终是预留数不超过库存；热点行可用条件更新、Redis 计数或 SKIP LOCKED 领取预留单元。"}
+{"kp": "rdbms.btree", "more": "节点对齐一个磁盘页（通常 8 KB），所以三层约两千万行，PostgreSQL 按 id 查常只读 2-3 页。"}
+{"kp": "agent.loop", "more": "手写时再加两道保险：工具名过白名单；记住已调过的「工具加参数」，同样调用再出现就判无进展。"}
+{"kp": "net.http-semantics-caching", "more": "哈希文件名可放心设很长的强缓存；但引用它的入口 HTML 要短缓存或协商缓存，否则找不到新名字。"}
+{"kp": "dm.normalization", "more": "反范式的代价是写要同步多处：用户改名要更新用户表加每条订单；读多写少、数据很少变才值得。"}
+{"kp": "ch.fixed-slots", "more": "代价：要有控制面负责重新分配槽，槽总数还限制了最大节点数。"}
+{"kp": "redis.persistence", "more": "AOF 可配成每次写入都 fsync 来不丢，但会拖垮 Redis 赖以成名的速度，很少有部署这么做。"}
+{"kp": "rank.index-version-ordering", "more": "同商品进同一分区由单个消费者处理也能保序，但只有版本号让重试、重复投递也无害。"}

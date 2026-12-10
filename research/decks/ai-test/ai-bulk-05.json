@@ -1,0 +1,904 @@
+[
+ {
+  "source": "li-transformer-attention-variants-mha-mqa-gqa",
+  "title": "分组查询注意力的缓存大小",
+  "statement": "KV 缓存存历史 token（文字片段）的键值向量，每 token 字节=2（键和值）×层数×KV 头数×每头维数×2。某模型 32 层、每头 128 维、8 组 KV 头。",
+  "question": "每 token 的 KV 缓存多大？和 32 组 KV 头的版本比呢？",
+  "point": "缓存与 KV 头数成正比",
+  "options": [
+   "128 KB，是 32 组 KV 头版本的 1/4",
+   "512 KB，分组不改变缓存大小，只改变计算",
+   "64 KB，每层只需存键，值向量可以现算"
+  ],
+  "correct": 0,
+  "why": "2×32×8×128×2=131072 字节=128 KB；32 组版本是 512 KB。头数少，缓存按比例缩小。",
+  "topic": "ai::li-transformer-attention-variants-mha-mqa-gqa"
+ },
+ {
+  "source": "li-transformer-attention-variants-rope-mechanism",
+  "title": "位置编码的基数填错",
+  "statement": "RoPE（按位置旋转向量，把位置信息放进注意力）有个参数 rope_theta（旋转基数）。Llama 3 用 500,000，某引擎却写死了 10,000。",
+  "question": "用这个引擎跑 Llama 3，会出现什么现象？",
+  "point": "基数错了不报错只降质",
+  "options": [
+   "短文本尚可，长文本逐渐变成胡言乱语，且没有报错",
+   "加载权重时报配置不匹配的错误，服务无法启动",
+   "任何长度的输出从第一个字起就是乱码，立刻能发现"
+  ],
+  "correct": 0,
+  "why": "基数管低频分量，长距离位置才被算错；引擎不会校验，只能靠核对配置和长文本测试发现。",
+  "topic": "ai::li-transformer-attention-variants-rope-mechanism"
+ },
+ {
+  "source": "li-transformer-attention-variants-long-context-extension",
+  "title": "长上下文扩展配置漏读",
+  "statement": "模型训练只见过 8K token（文字片段），靠 rope_scaling（调整位置编码角度的配置）扩到 128K。服务端漏读了这项配置。",
+  "question": "想最先抓住这个错误，测试输入应该多长？",
+  "point": "测试要跨过训练长度",
+  "options": [
+   "超过 8K，比如 16K、32K 的长输入",
+   "短于 8K 的多种输入，覆盖不同任务",
+   "恰好 8K 的输入，因为那是训练长度的边界"
+  ],
+  "correct": 0,
+  "why": "8K 以内位置角度没越界，质量完全正常；超过 8K 才崩，只测短输入永远发现不了。",
+  "topic": "ai::li-transformer-attention-variants-long-context-extension"
+ },
+ {
+  "source": "li-transformer-attention-variants-gqa-sliding-window-bugs",
+  "title": "GQA 头映射错位怎么抓",
+  "statement": "GQA：32 个查询头（并行的注意力分支）共用 8 组键值。实现把头 j 误映射到第 j%8 组，不报错，输出仍像人话。",
+  "question": "怎样的测试能抓住这个 bug？",
+  "point": "逐层对比，换并行度",
+  "options": [
+   "小 GQA 模型逐层对比，并换多种卡数重做",
+   "跑几条长输入，看输出是否通顺、有无报错",
+   "只在单卡上逐层对比，卡数不影响头的对应"
+  ],
+  "correct": 0,
+  "why": "错位只降质不报错，读输出看不出；多卡切分时 KV 复制写错也会错位，所以要换卡数重测。",
+  "topic": "ai::li-transformer-attention-variants-gqa-sliding-window-bugs"
+ },
+ {
+  "source": "li-transformer-tokenization-incremental-detokenize",
+  "title": "流式输出为什么不能逐个解码",
+  "statement": "流式输出时模型每步给出一个 token（文字小片段）的编号，服务要立刻转回文字推给用户。一个汉字可能被切成几个 token。",
+  "question": "把每个 token 单独解码再拼接，会出什么问题？",
+  "point": "多字节字符会被拆坏",
+  "options": [
+   "被拆开的字解出 �，词首空格也可能多或少",
+   "每步要重新解码整段输出，越长越慢",
+   "没有问题，因为每个 token 本来就是完整的字"
+  ],
+  "correct": 0,
+  "why": "不完整的 UTF-8 字节单独解码成 �；整段重解码慢的是另一种做法，不是单个解码。",
+  "topic": "ai::li-transformer-tokenization-incremental-detokenize"
+ },
+ {
+  "source": "li-transformer-tokenization-token-accounting",
+  "title": "独立核对输入 token 数",
+  "statement": "接口返回的 prompt_tokens 是输入 token（文字小片段）数，直接决定计费。消息要先套上模型的对话模板才变成模型输入。",
+  "question": "测试里想独立算出这个数，该怎么数？",
+  "point": "要套模板且用同一分词器",
+  "options": [
+   "用同一模型的分词器，数套完对话模板后的长度",
+   "用同一模型的分词器，只数用户消息的正文",
+   "用另一个常见模型的分词器，数整段输入文字"
+  ],
+  "correct": 0,
+  "why": "模板的角色标记、系统提示、工具定义都算输入；换分词器或漏掉模板，数字就对不上。",
+  "topic": "ai::li-transformer-tokenization-token-accounting"
+ },
+ {
+  "source": "li-transformer-tokenization-tokenizer-cpu-bottleneck",
+  "title": "并发加大后吞吐不涨",
+  "statement": "推理服务里，分词与反分词（文字和 token 编号互转）在 CPU 上做，模型计算在 GPU 上。加大并发后，吞吐不再上升。",
+  "question": "看到什么现象，说明瓶颈在分词这类 CPU 工作？",
+  "point": "GPU 闲而 CPU 满",
+  "options": [
+   "GPU 利用率没升，同时 API 进程 CPU 接近 100%",
+   "GPU 利用率已接近 100%，但吞吐仍然不涨",
+   "KV 缓存（存历史键值向量）使用率贴近 100%，请求在排队"
+  ],
+  "correct": 0,
+  "why": "GPU 在等 CPU 喂数据才会出现 GPU 闲、CPU 满；另两种现象分别指向 GPU 算力或显存瓶颈。",
+  "topic": "ai::li-transformer-tokenization-tokenizer-cpu-bottleneck"
+ },
+ {
+  "source": "li-phases-prefill-decode-measure-separately",
+  "title": "单并发 TPOT 的合理范围",
+  "statement": "TPOT 指相邻两个输出 token 的间隔。生成时每步都要把全部权重从显存读一遍。7B 模型权重 14 GB，显存带宽 3.35 TB/s，单并发。",
+  "question": "实测 TPOT 大约落在哪个范围算合理？",
+  "point": "下限是读权重的时间",
+  "options": [
+   "5–7 毫秒，略高于读一遍权重的用时下限",
+   "约 0.4 毫秒，显卡算力强所以远低于读权重用时",
+   "约 15 毫秒，软件有额外开销也属正常"
+  ],
+  "correct": 0,
+  "why": "14 GB ÷ 3.35 TB/s ≈ 4.2 毫秒是下限，不可能更快；15 毫秒说明有大量额外开销。",
+  "topic": "ai::li-phases-prefill-decode-measure-separately"
+ },
+ {
+  "source": "li-phases-prefill-decode-crossover-batch",
+  "title": "解码何时变成算力受限",
+  "statement": "H100 算力约 989 万亿次/秒，显存带宽约 3.35 万亿字节/秒。解码每步读一遍权重（每参数 2 字节），每参数对批里每个 token 做 2 次运算。",
+  "question": "批大小（一步同时解码的请求数）多大时，解码从读数据受限转为算力受限？",
+  "point": "交叉点约 300",
+  "options": [
+   "约 300，运算量等于读数据所需的算力",
+   "约 150，因为每参数要读 2 字节，所以减半",
+   "约 600，因为每参数要做 2 次运算，所以翻倍"
+  ],
+  "correct": 0,
+  "why": "运算 2PB，读取 2P 字节，强度恰为 B；989÷3.35≈295，字节数和运算次数相互抵消。",
+  "topic": "ai::li-phases-prefill-decode-crossover-batch"
+ },
+ {
+  "source": "li-phases-prefill-decode-spoken-prefill-decode",
+  "title": "测长输入对别人的干扰",
+  "statement": "预填充是一次处理整段输入；解码是之后逐个生成 token。同一批里有人提交超长输入，别人的下一个 token 会被它拖住。",
+  "question": "怎样测出这种干扰有多大？",
+  "point": "背景流量里插入长输入",
+  "options": [
+   "短请求当背景，周期插 32K 长输入，看其 TPOT P99",
+   "单独只发一个 32K 长输入，测它自己的首 token 延迟",
+   "把所有请求都换成 32K 长输入，比较整机吞吐"
+  ],
+  "correct": 0,
+  "why": "干扰发生在别人身上，必须有背景负载和 P99；单发或全是长输入，都看不到被拖住的短请求。",
+  "topic": "ai::li-phases-prefill-decode-spoken-prefill-decode"
+ },
+ {
+  "source": "li-phases-kv-cache-preemption",
+  "title": "抢占后选重算的代价",
+  "statement": "KV 缓存（每个请求历史 token 的键值向量）占满显存时，引擎暂停一些请求并释放缓存，称抢占。恢复选“重算”（预填充=一次处理整段文本）。",
+  "question": "这种恢复方式的代价是什么？",
+  "point": "重算要再做一遍预填充",
+  "options": [
+   "把原输入加已生成部分重新预填充一遍，重复计算",
+   "把缓存块拷到 CPU 内存再拷回，占用 PCIe 带宽",
+   "请求被直接丢弃，客户端必须重新提交整个请求"
+  ],
+  "correct": 0,
+  "why": "重算丢掉缓存，之后靠重新预填充（一次处理整段文本）恢复；拷到 CPU 是换出，不是重算。",
+  "topic": "ai::li-phases-kv-cache-preemption"
+ },
+ {
+  "source": "li-phases-kv-cache-prefix-cache-correctness",
+  "title": "前缀缓存何时不能复用",
+  "statement": "前缀缓存：开头相同的请求复用已算好的 KV 缓存（历史键值向量），不再重算开头。两个请求 token 完全相同，但用了不同的 LoRA（叠在基础模型上的小型可替换参数）。",
+  "question": "缓存该怎样处理？",
+  "point": "哈希要含 LoRA 等因素",
+  "options": [
+   "不复用，哈希要把 LoRA、图片、位置一并算进去",
+   "复用，缓存只取决于 token 内容，与适配器无关",
+   "复用，只有多模态请求才需要把输入算进哈希"
+  ],
+  "correct": 0,
+  "why": "KV 值还取决于权重、LoRA、图片和位置；哈希漏了其中一项，就会读到“别人的上下文”。",
+  "topic": "ai::li-phases-kv-cache-prefix-cache-correctness"
+ },
+ {
+  "source": "li-phases-kv-cache-capacity-from-logs",
+  "title": "KV 缓存改存 FP8 的得失",
+  "statement": "KV 缓存存历史 token（文字片段）的键值向量。启动参数 --kv-cache-dtype fp8 把每个数从 16 位（2 字节）改存成 8 位（1 字节）。",
+  "question": "同样显存下能装多少 token？要付出什么？",
+  "point": "容量翻倍，精度有代价",
+  "options": [
+   "约翻倍；精度受损，尤其拖累长上下文",
+   "约四倍；无精度损失，只是存储格式不同",
+   "容量不变；只加快每步读缓存的速度"
+  ],
+  "correct": 0,
+  "why": "2 字节变 1 字节，容量约 ×2；FP8 尾数位少，缩放因子缺失会掉长上下文准确率。",
+  "topic": "ai::li-phases-kv-cache-capacity-from-logs"
+ },
+ {
+  "source": "li-phases-memory-budget-budget-walk",
+  "title": "80 GB 卡能留给 KV 缓存多少",
+  "statement": "80 GB 卡，--gpu-memory-utilization=0.9（留 10% 不用）。8B 模型 16 位（BF16）权重 16 GB，激活（中间结果）2 GB，运行时开销 1 GB。",
+  "question": "剩给 KV 缓存（历史键值向量）的显存约多少？",
+  "point": "先乘 0.9 再扣固定项",
+  "options": [
+   "约 53 GB，即 72 GB 扣掉三项固定开销",
+   "约 61 GB，即 80 GB 直接扣掉三项固定开销",
+   "约 56 GB，即 72 GB 只扣掉权重"
+  ],
+  "correct": 0,
+  "why": "80×0.9=72，72−16−2−1=53。漏乘 0.9 得 61，漏扣激活和运行时开销得 56。",
+  "topic": "ai::li-phases-memory-budget-budget-walk"
+ },
+ {
+  "source": "li-phases-memory-budget-startup-checks-oom",
+  "title": "哪种显存故障要靠浸泡测试",
+  "statement": "推理服务的显存故障，有的启动时就报错，有的要跑很久才出现。浸泡测试指混合负载连续跑 24 小时以上并监控显存曲线。",
+  "question": "下面哪一种需要靠浸泡测试才能抓到？",
+  "point": "缓慢增长要长跑才现",
+  "options": [
+   "取消请求时资源没释放，显存缓涨，数小时后 OOM（显存不足）",
+   "700 亿参数、权重 140 GB，只配 1 张 80 GB 卡",
+   "最长输入的 KV 缓存（键值向量）比剩余显存还大"
+  ],
+  "correct": 0,
+  "why": "后两种在加载或启动检查时就会报错；泄漏式增长只有长时间运行才会累积到崩溃。",
+  "topic": "ai::li-phases-memory-budget-startup-checks-oom"
+ },
+ {
+  "source": "li-phases-memory-budget-multi-device-budget",
+  "title": "卡数翻倍并发翻几倍",
+  "statement": "70B 模型权重约 141 GB，按卡数均分；每 token 的 KV 缓存（历史键值向量）也均分。每卡扣掉中间结果后可用约 68 GB。",
+  "question": "从 4 张卡改为 8 张卡，能服务的并发请求数大约变成几倍？",
+  "point": "权重是固定成本",
+  "options": [
+   "约 3 倍，权重总量不变，多出的显存全变缓存",
+   "约 2 倍，并发与卡数成正比，权重不占显存",
+   "约 1 倍，权重也会随卡数翻倍，剩余不变"
+  ],
+  "correct": 0,
+  "why": "缓存总量 4 卡为 4×68−141=131 GB，8 卡为 403 GB，约 3.1 倍；权重总量不随卡数增加。",
+  "topic": "ai::li-phases-memory-budget-multi-device-budget"
+ },
+ {
+  "source": "li-serving-batching-static-dynamic-continuous",
+  "title": "静态批处理的位置利用率",
+  "statement": "静态批处理：凑满一批请求，整批跑到最长的结束才换下一批。批大小 4，四个请求分别要生成 10、20、50、100 个 token（文字片段）。",
+  "question": "这批跑 100 步，4 个位置的利用率约多少？连续批处理怎么改善？",
+  "point": "连续批处理每步补位",
+  "options": [
+   "约 45%；连续批处理每步补位，接近满载",
+   "约 55%；连续批处理每步补位，接近满载",
+   "约 25%；连续批处理每步补位，接近满载"
+  ],
+  "correct": 0,
+  "why": "产出 180 个 token，位置共 4×100=400，利用率 45%；连续批处理让完成的位置下一步就被补上。",
+  "topic": "ai::li-serving-batching-static-dynamic-continuous"
+ },
+ {
+  "source": "li-serving-batching-chunked-prefill",
+  "title": "调小每步 token 上限的影响",
+  "statement": "分块预填充（预填充=一次处理整段输入）：长输入切块，每步只做一块，并带上所有正在生成的请求。--max-num-batched-tokens 是每步 token 总数上限。",
+  "question": "把它从 16384 调到 1024，长输入的首 token 延迟和别人的 TPOT（相邻 token 间隔）怎么变？",
+  "point": "块小则 TPOT 稳、TTFT 长",
+  "options": [
+   "首 token 延迟变长，别人的 TPOT 更平稳",
+   "首 token 延迟变短，别人的 TPOT 更平稳",
+   "首 token 延迟变长，别人的 TPOT 尾延迟更高",
+   "首 token 延迟变短，别人的 TPOT 尾延迟更高"
+  ],
+  "correct": 0,
+  "why": "每步工作量变小，所以不卡别人；长输入要分更多步才能做完，所以自己更晚出第一个字。",
+  "topic": "ai::li-serving-batching-chunked-prefill"
+ },
+ {
+  "source": "li-serving-batching-batching-correctness-fairness",
+  "title": "怎样抓“串话”缺陷",
+  "statement": "连续批处理把不同用户的请求每步拼成一批算。串话指请求读到别人的 KV 缓存（存历史键值向量的显存块）。贪心解码指每步取概率最高的 token。",
+  "question": "高并发下怎样可靠地发现串话？",
+  "point": "唯一随机词做金丝雀",
+  "options": [
+   "每个请求放唯一随机词并要求复述，检查回答只含自己的词",
+   "贪心解码下，单发与混跑输出不一致就判串话",
+   "混跑时每个 token 的概率与单发逐位相同才算通过"
+  ],
+  "correct": 0,
+  "why": "批大小会改变求和顺序，近似平局处输出分叉是正常数值差异；别人的随机词出现才是真串话。",
+  "topic": "ai::li-serving-batching-batching-correctness-fairness"
+ },
+ {
+  "source": "li-serving-speculative-acceptance-speedup-math",
+  "title": "投机解码每步产出几个 token",
+  "statement": "投机解码：便宜的起草者猜 k 个 token，大模型一次检查。遇到第一个被拒的就停，被拒位置由大模型补一个；全接受则多送 1 个。",
+  "question": "每个起草 token 被接受的概率 0.8，起草 4 个，每次检查期望产出几个 token？",
+  "point": "期望含补位和奖励",
+  "options": [
+   "约 3.4，即 (1−0.8⁵)÷0.2",
+   "约 3.2，即 4 个乘以接受率 0.8",
+   "约 4.0，即 5 个乘以接受率 0.8"
+  ],
+  "correct": 0,
+  "why": "(1−0.328)÷0.2≈3.36；4×0.8 忽略了被拒位置的补位和全接受的奖励 token。",
+  "topic": "ai::li-serving-speculative-acceptance-speedup-math"
+ },
+ {
+  "source": "li-serving-speculative-rejection-sampling-rule",
+  "title": "投机解码被拒后怎么重抽",
+  "statement": "两个候选 A、B。大模型概率 p(A)=0.6、p(B)=0.4；起草者 q(A)=0.9、q(B)=0.1。起草者抽到 A，以 min(1, p/q) 的概率接受，这次被拒。",
+  "question": "被拒后新 token 该从哪个分布里抽？",
+  "point": "从 p−q 的正部分抽",
+  "options": [
+   "按 max(0,p−q) 归一化抽，这里必得 B",
+   "直接按大模型的分布 p 抽，A 仍有 60%",
+   "按起草者的分布 q 再抽一次，A 仍有 90%"
+  ],
+  "correct": 0,
+  "why": "p−q 的正部分只有 B（0.3），归一化后 B 为 1；这样 A、B 的总概率恰为 0.6、0.4，分布无损。",
+  "topic": "ai::li-serving-speculative-rejection-sampling-rule"
+ },
+ {
+  "source": "li-serving-speculative-drafter-variants",
+  "title": "按场景选投机解码起草者",
+  "statement": "起草者负责快速猜出后面几个 token。某服务做基于文档的问答和代码改写，输出常复述输入；不想多占显存，也不想训练新模型。",
+  "question": "起草者选哪种？",
+  "point": "复述场景选 n-gram",
+  "options": [
+   "n-gram 查找：在输入里找重复片段当草稿",
+   "EAGLE：在大模型上接一个专门训练的小头",
+   "独立草稿模型：同家族小模型，分词器须一致"
+  ],
+  "correct": 0,
+  "why": "n-gram 不用模型、近乎零成本，对复述类内容效果好；EAGLE 要训练，草稿模型要额外显存。",
+  "topic": "ai::li-serving-speculative-drafter-variants"
+ },
+ {
+  "source": "li-serving-speculative-testing-spec-decode",
+  "title": "投机解码的拒绝采样怎么验",
+  "statement": "投机解码：便宜的起草者先猜几个 token，大模型一次检查；拒绝时从修正分布重抽。这段重抽的代码写错了。",
+  "question": "哪种测试能抓到这个 bug？",
+  "point": "比采样频率分布",
+  "options": [
+   "同一提示开关各抽样几千次，卡方检验比频率",
+   "temperature=0 下逐字比较几百条提示的输出",
+   "看接受率计数器是否落在合理范围"
+  ],
+  "correct": 0,
+  "why": "temperature=0 只取最高分，用不到修正分布；只有多次随机抽样比频率才看得出。",
+  "topic": "ai::li-serving-speculative-testing-spec-decode"
+ },
+ {
+  "source": "li-serving-speculative-spoken-speculative",
+  "title": "高并发下投机解码还划算吗",
+  "statement": "投机解码让大模型一次检查多个起草 token。并发 128 时，GPU 的算力已经被打满。",
+  "question": "此时开启投机解码，收益会怎样？",
+  "point": "算力饱和后检查不免费",
+  "options": [
+   "多检查的位置要占算力，收益可能消失甚至更慢",
+   "收益更大，因为每步都能多出几个 token",
+   "收益不变，因为输出分布本来就无损"
+  ],
+  "correct": 0,
+  "why": "低并发时算力闲置，多检查几个位置几乎免费；算力饱和后这个前提不成立。",
+  "topic": "ai::li-serving-speculative-spoken-speculative"
+ },
+ {
+  "source": "li-serving-quantization-scale-and-granularity",
+  "title": "离群值毁掉一整组",
+  "statement": "INT8 量化：scale=组内最大绝对值÷127，q=round(x/scale)，反量化 x'=q×scale。一组权重 [0.12, −0.50, 0.33, 9.0]，共用一个 scale。",
+  "question": "0.12 反量化后大约是多少？",
+  "point": "一个 scale 管的范围要小",
+  "options": [
+   "约 0.142，误差近 18%",
+   "约 0.071，误差约 40%",
+   "约 0.120，误差几乎为零"
+  ],
+  "correct": 0,
+  "why": "scale=9÷127≈0.0709，0.12÷0.0709≈1.69，取整为 2，还原得 0.142；离群值撑大了步长。",
+  "topic": "ai::li-serving-quantization-scale-and-granularity"
+ },
+ {
+  "source": "li-serving-quantization-formats-and-naming",
+  "title": "高并发吞吐优先选哪种量化",
+  "statement": "W 是权重的位数，A 是激活（每层的中间结果）的位数。解码每步要读全部权重；预填充（一次处理整段输入）受算力限制。",
+  "question": "高并发、吞吐优先的服务，选哪种方案？",
+  "point": "W8A8 让算力也受益",
+  "options": [
+   "W8A8（FP8）：权重和激活都 8 位，算力也受益",
+   "W4A16：权重 4 位、激活 16 位，只减少读取量",
+   "W8A16：权重 8 位、激活 16 位，只减少读取量"
+  ],
+  "correct": 0,
+  "why": "高并发时瓶颈已转向算力，W8A8 用上 8 位矩阵单元；W4A16 的矩阵乘法仍是 16 位。",
+  "topic": "ai::li-serving-quantization-formats-and-naming"
+ },
+ {
+  "source": "li-serving-quantization-outliers-activation",
+  "title": "SmoothQuant 把难度挪给谁",
+  "statement": "少数通道的激活值大约 100 倍，撑大量化缩放因子。SmoothQuant 把离群通道的激活除以 s、对应权重行乘以 s，乘积不变。",
+  "question": "这样把量化的难度挪给了谁，为什么划算？",
+  "point": "难度转给权重",
+  "options": [
+   "权重：固定可离线校准，本来就好量化",
+   "权重：每个 token 运行时重算 s 来适配",
+   "16 位通道：离群通道单独用 16 位算"
+  ],
+  "correct": 0,
+  "why": "s 由校准数据离线算好；权重固定、易量化。挑通道用 16 位是 LLM.int8()，另一种方法。",
+  "topic": "ai::li-serving-quantization-outliers-activation"
+ },
+ {
+  "source": "li-serving-quantization-testing-quantized-release",
+  "title": "量化版评测阈值怎么定",
+  "statement": "量化版模型要上线，用评测集（如数学、代码、长上下文检索）和 16 位（BF16）原版比较分数，每项任务设相对下降的阈值。",
+  "question": "定阈值前必须先测什么？",
+  "point": "阈值要大于分数波动",
+  "options": [
+   "原模型重复跑或换随机种子，测出分数自身的波动",
+   "量化版的平均分，阈值直接设为平均分的 99%",
+   "把各项任务取平均，只要平均下降小于 1% 就放行"
+  ],
+  "correct": 0,
+  "why": "评测本身有噪声，阈值小于波动会误拦；只看平均会漏掉推理、长上下文这类先退化的任务。",
+  "topic": "ai::li-serving-quantization-testing-quantized-release"
+ },
+ {
+  "source": "li-serving-quantization-spoken-quantization",
+  "title": "想多放长对话该量化什么",
+  "statement": "量化用更少的位数存数字。同一张卡上，长对话的 KV 缓存（每个请求历史 token 的键值向量）占满了显存，并发上不去。",
+  "question": "三类量化里，哪一类直接对症？",
+  "point": "KV 缓存量化提容量",
+  "options": [
+   "KV 缓存量化：提高能容纳的 token 数",
+   "W4A16：权重 4 位，减少读取量，加速低并发解码",
+   "W8A8：权重激活都 8 位，让预填充更快"
+  ],
+  "correct": 0,
+  "why": "三类各攻一个瓶颈：W4A16 攻读权重，W8A8 攻算力，KV 缓存量化攻缓存容量。",
+  "topic": "ai::li-serving-quantization-spoken-quantization"
+ },
+ {
+  "source": "li-serving-parallelism-tensor-parallel-mechanism",
+  "title": "张量并行解码一步的通信",
+  "statement": "张量并行把每层矩阵切到多卡，用 all-reduce（各卡部分和相加，人人得总和）合并。70B（700 亿参数）模型 80 层，批大小 64，隐藏宽度 8192，每数 2 字节。",
+  "question": "解码一步共做几次 all-reduce，每次传多少数据？",
+  "point": "每层两次，每次约 1 MB",
+  "options": [
+   "160 次，每次约 1 MB",
+   "80 次，每次约 1 MB",
+   "160 次，每次约 64 MB"
+  ],
+  "correct": 0,
+  "why": "每层注意力和前馈各合并一次，共 160 次；64×8192×2=1 MB。64 MB 是预填充 4,000 token 的量。",
+  "topic": "ai::li-serving-parallelism-tensor-parallel-mechanism"
+ },
+ {
+  "source": "li-serving-parallelism-pipeline-parallel",
+  "title": "按层切模型后单请求快不快",
+  "statement": "流水线并行把 80 层的模型按层切成 4 段放在 4 张卡上，一段算完把中间结果传给下一段。生成一个 token（文字片段）要依次穿过所有层。",
+  "question": "单个请求的每 token 延迟会怎样？",
+  "point": "流水线换吞吐不换延迟",
+  "options": [
+   "不降低，甚至略慢：要依次穿过各段，还多了传递",
+   "降到约 1/4，因为每段只算 1/4 的层",
+   "降到约 1/4，因为每张卡只读 1/4 的权重"
+  ],
+  "correct": 0,
+  "why": "一个 token 的路径是段 1→2→3→4，时间是各段之和加传递；多组请求同时在途才提高吞吐。",
+  "topic": "ai::li-serving-parallelism-pipeline-parallel"
+ },
+ {
+  "source": "li-serving-parallelism-parallelism-menu",
+  "title": "专家太多放不下怎么切",
+  "statement": "混合专家模型（MoE）每层有很多并列的“专家”小网络，每个 token 只走其中几个。专家多到一张卡放不下。",
+  "question": "专家部分该用哪种并行方式切到多卡？",
+  "point": "专家多用专家并行",
+  "options": [
+   "专家并行：把不同的专家放到不同的卡",
+   "流水线并行：按层切成几段放到不同的卡",
+   "序列并行：把一个超长输入的 token 切到多卡"
+  ],
+  "correct": 0,
+  "why": "各种并行切的对象不同：专家并行切专家，流水线切层，序列并行切超长输入。",
+  "topic": "ai::li-serving-parallelism-parallelism-menu"
+ },
+ {
+  "source": "li-serving-parallelism-parallel-failures",
+  "title": "多卡服务无声卡死",
+  "statement": "多卡张量并行每层用集合通信（所有卡按约定一起交换数据）合并结果。现象：GPU 利用率 100%，却没有任何输出，也不报错。",
+  "question": "最可能是什么故障，怎样让它暴露？",
+  "point": "挂死靠通信超时暴露",
+  "options": [
+   "集合通信挂死，设通信超时让它变成报错",
+   "显存缓慢泄漏，靠浸泡测试看显存曲线",
+   "KV 缓存（历史键值向量）打满，看缓存使用率"
+  ],
+  "correct": 0,
+  "why": "某张卡提前退出或走了不同分支，其他卡会永远等下去；超时加 py-spy 才能看出停在哪里。",
+  "topic": "ai::li-serving-parallelism-parallel-failures"
+ },
+ {
+  "source": "li-serving-parallelism-spoken-parallelism",
+  "title": "70B 模型放进一台 8 卡机",
+  "statement": "70B（700 亿参数）模型 16 位权重约 140 GB。一台机器 8 张 80 GB 卡，卡间互联很快，还要留显存给 KV 缓存（历史键值向量）。",
+  "question": "怎样部署较合适？",
+  "point": "机内 TP，再用 DP 扩容",
+  "options": [
+   "8 卡张量并行（每层切 8 份），流量大再复制",
+   "4 台各 2 卡，按层切段串起来（流水线并行）",
+   "8 路数据并行，每张卡各放一份完整模型"
+  ],
+  "correct": 0,
+  "why": "数据并行的每个副本必须先放得下，80 GB 放不下 140 GB；能在单机放下就不必跨机器。",
+  "topic": "ai::li-serving-parallelism-spoken-parallelism"
+ },
+ {
+  "source": "li-serving-moe-moe-routing",
+  "title": "混合专家的显存与计算",
+  "statement": "混合专家（MoE）模型 Mixtral 8x7B：每层 8 个专家，每个 token 只选 2 个计算。总参数约 467 亿，每 token 实际用到约 129 亿。",
+  "question": "BF16（每参数 2 字节）下，显存按什么算？每 token 的计算量相当于多大的稠密模型？",
+  "point": "显存看总数，计算看激活",
+  "options": [
+   "总参数，约 93 GB；计算≈130 亿参数的稠密模型",
+   "激活参数，约 26 GB；计算≈130 亿参数的稠密模型",
+   "总参数，约 93 GB；计算≈470 亿参数的稠密模型",
+   "激活参数，约 26 GB；计算≈470 亿参数的稠密模型"
+  ],
+  "correct": 0,
+  "why": "任何 token 都可能被路由到任何专家，全部专家都得在显存里；计算只花在选中的专家上。",
+  "topic": "ai::li-serving-moe-moe-routing"
+ },
+ {
+  "source": "li-serving-moe-load-balance",
+  "title": "热门专家拖慢一层",
+  "statement": "专家并行：64 个专家平分到 8 张卡，一层的耗时由最忙的那张卡决定。某张卡上的专家吸走了 30% 的 token，均匀时每卡 12.5%。",
+  "question": "这一层耗时约是均匀时的几倍？",
+  "point": "耗时看最忙的卡",
+  "options": [
+   "约 2.4 倍，即 30% 对 12.5%",
+   "约 3 倍，即 30% 对其余卡平均的 10%",
+   "约 1.3 倍，总工作量没变，只是分布不匀"
+  ],
+  "correct": 0,
+  "why": "0.30÷0.125=2.4；其余 7 张卡空等最忙的那张，推理不丢 token，所以不均衡直接变延迟。",
+  "topic": "ai::li-serving-moe-load-balance"
+ },
+ {
+  "source": "li-serving-moe-expert-parallel-all-to-all",
+  "title": "专家并行一层的通信",
+  "statement": "MoE 层里每个 token 只走少数专家（小网络），专家分在不同卡上。all-to-all：每张卡给其他每张卡发不同的数据。",
+  "question": "一个 MoE 层里，卡与卡之间要做几次什么通信？",
+  "point": "一层两次 all-to-all",
+  "options": [
+   "两次 all-to-all：分发到专家卡，算完再汇合回来",
+   "一次 all-to-all：只分发，结果留在专家卡上",
+   "两次 all-reduce（各卡部分和相加），同张量并行"
+  ],
+  "correct": 0,
+  "why": "token 要先送到专家所在的卡，算完还要回到原卡加权求和，所以去程回程各一次。",
+  "topic": "ai::li-serving-moe-expert-parallel-all-to-all"
+ },
+ {
+  "source": "li-serving-moe-moe-nondeterministic-routing",
+  "title": "MoE 对数值误差更敏感的原因",
+  "statement": "混合专家（MoE）模型的路由器给每层专家打分，选最高的 k 个处理这个 token。换批大小，求和顺序变，分数有微小误差。",
+  "question": "为什么同一请求在不同批大小下，MoE 输出的差异常比稠密模型大？",
+  "point": "选前 k 名是离散开关",
+  "options": [
+   "分数相近时名次翻转，token 换了专家，输出差很多",
+   "批大了专家容量不够，路由器会丢弃部分 token",
+   "每层误差随专家数线性累积，与选择无关"
+  ],
+  "correct": 0,
+  "why": "稠密模型的误差是平滑的；选前 k 名是开关，第 k 与 k+1 名只差 0.0003 也会换专家。",
+  "topic": "ai::li-serving-moe-moe-nondeterministic-routing"
+ },
+ {
+  "source": "li-serving-moe-spoken-moe",
+  "title": "批大小与 MoE 每步读多少权重",
+  "statement": "混合专家（MoE）模型每步要把权重从显存读一遍。一批里不同 token 去不同的专家（每层并列的小网络）。",
+  "question": "批大小从 1 涨到很大，每步读取的权重字节怎么变？",
+  "point": "批越大读到的专家越多",
+  "options": [
+   "小批只读选中的少数专家，大批几乎读到全部参数",
+   "始终只读激活参数那一部分，批大小不影响",
+   "始终读全部参数，与批大小无关"
+  ],
+  "correct": 0,
+  "why": "批越大，被选中的专家越多；大批时接近总参数，所以大批量下省读取的好处消失。",
+  "topic": "ai::li-serving-moe-spoken-moe"
+ },
+ {
+  "source": "li-serving-disaggregation-disagg-flow",
+  "title": "分离部署传 KV 缓存要多久",
+  "statement": "分离部署：预填充机器（处理输入）算完，把 KV 缓存（历史键值向量）传给解码机器（逐个生成）。每 token 缓存 320 KB，输入 4,000 token，网卡 400 Gb/s。",
+  "question": "传输这份 KV 缓存大约要多久？",
+  "point": "注意比特与字节",
+  "options": [
+   "约 26 毫秒，即 1.3 GB 除以 50 GB/s",
+   "约 3 毫秒，即 1.3 GB 除以 400 GB/s",
+   "约 205 毫秒，即 1.3 GB 除以 50 Gb/s"
+  ],
+  "correct": 0,
+  "why": "4000×320 KB≈1.3 GB，400 Gb/s=50 GB/s，约 26 毫秒；这段时间加在第二个 token 的延迟里。",
+  "topic": "ai::li-serving-disaggregation-disagg-flow"
+ },
+ {
+  "source": "li-serving-disaggregation-when-worth-it",
+  "title": "输入变长后两池比例",
+  "statement": "每秒 100 请求，输出 300 token。处理输入的预填充实例每秒 6 万 token，生成输出的解码实例每秒 6000 token。输入 3000 token 时两池各 5 台。",
+  "question": "输入变长到 10,000 token，预填充池与解码池的机器比例约为？",
+  "point": "输入越长预填充池越大",
+  "options": [
+   "约 3:1，预填充约 17 台、解码 5 台",
+   "仍约 1:1，请求数没变，所以两池比例不变",
+   "约 1:3，输入变长，需更多解码机器分担"
+  ],
+  "correct": 0,
+  "why": "100×10000÷6 万≈16.7 台，解码 100×300÷6000=5 台；输出没变，解码需求不变。",
+  "topic": "ai::li-serving-disaggregation-when-worth-it"
+ },
+ {
+  "source": "li-serving-disaggregation-heterogeneous-disagg",
+  "title": "跨芯片分离部署怎么验数值",
+  "statement": "预填充（处理输入）在芯片 A，解码（逐个生成）在芯片 B，A 把 KV 缓存传给 B。A、B 各自全程跑，数值本来就有差异。贪心解码。",
+  "question": "三种组合（A 全程、B 全程、A 预填充 B 解码）怎样比才算数值一致？",
+  "point": "三种组合互相对照",
+  "options": [
+   "混合与单一组合的差异不超过 A、B 之间的差异",
+   "混合组合必须与 A 全程逐字相同",
+   "混合组合必须与 A、B 全程都逐字相同"
+  ],
+  "correct": 0,
+  "why": "A、B 本来就有数值差异，混合只要不超出这个差异就算正常；要求逐字相同太严。",
+  "topic": "ai::li-serving-disaggregation-heterogeneous-disagg"
+ },
+ {
+  "source": "li-stack-engines-vllm-architecture",
+  "title": "引擎为何拆成多个进程",
+  "statement": "vLLM 把 API 服务（HTTP 和分词，即把文字切成 token 编号）与引擎核心（每步调度、驱动 GPU）放在不同进程，用消息队列通信。",
+  "question": "这样拆分的主要目的是什么？",
+  "point": "别让 CPU 活拖慢调度",
+  "options": [
+   "分词等 CPU 工作不再抢占每步调度，GPU 少空等",
+   "每张 GPU 配一个 API 进程，分担 HTTP 连接",
+   "让 API 进程直接读写显存，省掉模型执行器"
+  ],
+  "correct": 0,
+  "why": "加速卡很快，CPU 侧任何拖延都会让它空等；拆进程后调度循环不被分词占住。",
+  "topic": "ai::li-stack-engines-vllm-architecture"
+ },
+ {
+  "source": "li-stack-engines-engine-step-gpu-idle",
+  "title": "引擎一步里 GPU 在等什么",
+  "statement": "推理引擎每一步依次做：调度、准备输入、GPU 前向计算、采样、取回结果。其中有几步在 CPU 上做，GPU 要等它们。",
+  "question": "GPU 空等的主要是哪几步？",
+  "point": "空闲来自 CPU 环节",
+  "options": [
+   "调度、准备输入、取回结果，都在 CPU 上",
+   "前向计算：几十层必须一层接一层，GPU 空等",
+   "采样：按温度等参数选 token，要排队等 CPU"
+  ],
+  "correct": 0,
+  "why": "前向计算和采样都在 GPU 上；调度、拼输入、取回结果在 CPU，小模型时可占一步的一到三成。",
+  "topic": "ai::li-stack-engines-engine-step-gpu-idle"
+ },
+ {
+  "source": "li-stack-engines-engines-compared",
+  "title": "换推理引擎后怎么验输出",
+  "statement": "同一个模型从 vLLM 迁到 SGLang（另一个推理引擎），两者的内核实现和求和顺序不同。用贪心解码（每步取概率最高的 token）对比输出。",
+  "question": "怎样验证迁移后的输出？",
+  "point": "比精度，不要求逐字相同",
+  "options": [
+   "做精度对比，近似平局处的分叉属正常",
+   "要求逐字相同，不同就是迁移缺陷",
+   "输出由模型决定，只需比较吞吐和延迟"
+  ],
+  "correct": 0,
+  "why": "求和顺序不同会让概率几乎相等的两个候选翻转；不能期望逐字相同，也不能不比输出。",
+  "topic": "ai::li-stack-engines-engines-compared"
+ },
+ {
+  "source": "li-stack-engines-replica-routing",
+  "title": "只按缓存命中路由的后果",
+  "statement": "多个模型副本前有路由器。前缀感知路由：把请求发给缓存里已有它最长开头（KV 缓存，历史键值向量）的副本。80% 的请求共享同一段系统提示。",
+  "question": "只按缓存命中路由会怎样，怎么补救？",
+  "point": "命中加负载一起看",
+  "options": [
+   "它们全挤向一个副本；负载超阈值时改按负载分",
+   "命中率反而下降，应该改回轮询",
+   "没有问题，命中率越高对每个请求越好"
+  ],
+  "correct": 0,
+  "why": "热门前缀只在一个副本里，其余副本空闲；命中与负载加权打分，最优副本过载时退回按负载分配。",
+  "topic": "ai::li-stack-engines-replica-routing"
+ },
+ {
+  "source": "li-stack-engines-spoken-engine",
+  "title": "测引擎的哪一层查缓存和抢占",
+  "statement": "要验证前缀缓存（复用开头相同的 KV 缓存）和抢占（显存满时暂停请求）没有改变输出。贪心解码指每步取概率最高的 token。",
+  "question": "该在哪一层、用什么手段测？",
+  "point": "引擎层比对输出一致",
+  "options": [
+   "引擎层：贪心解码下比较开关缓存、混跑、抢占前后的输出",
+   "接口层：对每个参数和错误码做契约测试",
+   "模型层：和参考实现逐层比较 logprobs（对数概率）"
+  ],
+  "correct": 0,
+  "why": "缓存和抢占属于引擎的调度与内存管理，应在引擎层用输出一致性验证；接口和模型层看不到它们。",
+  "topic": "ai::li-stack-engines-spoken-engine"
+ },
+ {
+  "source": "li-stack-openai-api-chat-completions-anatomy",
+  "title": "停止串与结束原因",
+  "statement": "OpenAI 兼容接口，请求设了 stop=[\"END\"]（停止字符串）。模型生成到 END 时停下，没有达到长度上限。finish_reason 表示生成为何结束。",
+  "question": "返回的 content 和 finish_reason 是什么？",
+  "point": "停止串不返回",
+  "options": [
+   "不含 END，finish_reason=stop",
+   "末尾带着 END，finish_reason=stop",
+   "不含 END，finish_reason=length"
+  ],
+  "correct": 0,
+  "why": "停止串出现即停且不返回；length 只在达到长度上限时出现，这里没有触顶。",
+  "topic": "ai::li-stack-openai-api-chat-completions-anatomy"
+ },
+ {
+  "source": "li-stack-openai-api-sse-stream-format",
+  "title": "流式响应里 usage 在哪一块",
+  "statement": "兼容接口流式返回（SSE，服务器逐块推送）：每块以 data: 开头，以 data: [DONE] 结束。请求设了 include_usage: true。",
+  "question": "用量统计 usage 出现在哪里？",
+  "point": "usage 在 DONE 前独立一块",
+  "options": [
+   "[DONE] 之前多一块，choices 为空、带 usage",
+   "附在最后一个内容块里，和 finish_reason 同块",
+   "[DONE] 之后再单独发一块，作为收尾"
+  ],
+  "correct": 0,
+  "why": "内容块的 choices 里放 delta 和 finish_reason；usage 另占一块，choices 为空，随后才是 [DONE]。",
+  "topic": "ai::li-stack-openai-api-sse-stream-format"
+ },
+ {
+  "source": "li-stack-openai-api-error-contract",
+  "title": "流式生成到一半出错",
+  "statement": "流式回答已发出第一块，HTTP 200 状态码早已确定。生成中途，服务端的工作进程崩溃了。",
+  "question": "服务端该怎么告知客户端？",
+  "point": "状态码改不了，发错误事件",
+  "options": [
+   "在流里发一个错误事件，再关闭连接",
+   "改发 500 状态码，覆盖之前的 200",
+   "直接关闭连接，让客户端靠缺 finish_reason 自行判断"
+  ],
+  "correct": 0,
+  "why": "响应头已发出，无法再改状态码；静默断开会像“悄悄截断后假装正常结束”，客户端分不清。",
+  "topic": "ai::li-stack-openai-api-error-contract"
+ },
+ {
+  "source": "li-stack-openai-api-contract-tests-pytest",
+  "title": "断言流式与非流式一致",
+  "statement": "契约测试用官方客户端指向兼容服务。同一请求 temperature=0（每步取概率最高的 token），分别用流式和非流式发送；流式每块的 delta 只含新增的文字。",
+  "question": "怎样断言两种方式一致？",
+  "point": "拼接所有 delta 再比较",
+  "options": [
+   "拼接所有 delta.content，等于非流式 content",
+   "每一块 delta.content 都等于非流式 content",
+   "两种方式的首字节到达时间相差不超过 10%"
+  ],
+  "correct": 0,
+  "why": "delta 是增量而不是全文，单块不可能等于完整回答；一致性体现在拼接之后。",
+  "topic": "ai::li-stack-openai-api-contract-tests-pytest"
+ },
+ {
+  "source": "li-stack-openai-api-concurrency-cancellation",
+  "title": "客户端中途断开后验什么",
+  "statement": "客户端发起要生成 4,000 token（文字片段）的流式请求，读到第 10 块就关闭连接。这个请求在引擎里占着 KV 缓存（历史键值向量）。",
+  "question": "怎样确认服务端处理对了？",
+  "point": "看引擎请求数很快下降",
+  "options": [
+   "一两秒内引擎的运行中请求数下降，缓存被释放",
+   "确认 HTTP 连接已关闭即可，引擎会自行收尾",
+   "等它生成满 4,000 token 后，运行中请求数才归零"
+  ],
+  "correct": 0,
+  "why": "连接层与引擎层状态必须一致；请求继续生成就成了“幽灵请求”，白占缓存和算力。",
+  "topic": "ai::li-stack-openai-api-concurrency-cancellation"
+ },
+ {
+  "source": "li-stack-openai-api-spoken-api-testing",
+  "title": "接口测试哪两层每次都跑",
+  "statement": "测试 OpenAI 兼容推理接口分四层：接口契约、模型正确性、并发与稳定性、性能。",
+  "question": "哪两层每次提交都跑，哪两层留到发布候选版本？",
+  "point": "快的两层每次提交跑",
+  "options": [
+   "契约和正确性每次提交；并发和性能留到发布候选",
+   "契约和性能每次提交；正确性和并发留到发布候选",
+   "四层每次提交都跑，发布候选再整体跑一遍"
+  ],
+  "correct": 0,
+  "why": "契约和正确性快，且每次改动都可能破坏；并发稳定性和性能耗时耗资源，放到发布候选再跑。",
+  "topic": "ai::li-stack-openai-api-spoken-api-testing"
+ },
+ {
+  "source": "li-metrics-latency-throughput-goodput-slo",
+  "title": "按 goodput 选并发",
+  "statement": "SLO：首 token 延迟 ≤500 ms 且 token 间隔 ≤50 ms；goodput=每秒达标请求数。并发 16/64/256：吞吐 8/20/30，达标率 100%/95%/40%。",
+  "question": "容量规划该选哪个并发？",
+  "point": "容量按 goodput 定",
+  "options": [
+   "64 并发，goodput 约 19 最高",
+   "256 并发，吞吐 30 最高，机器利用最充分",
+   "16 并发，达标率 100%，延迟最有保证"
+  ],
+  "correct": 0,
+  "why": "goodput：16 并发 8，64 并发 20×0.95=19，256 并发 30×0.4=12；吞吐最高的不是 goodput 最高的。",
+  "topic": "ai::li-metrics-latency-throughput-goodput-slo"
+ },
+ {
+  "source": "li-metrics-latency-throughput-latency-throughput-curve",
+  "title": "压测数据自洽吗",
+  "statement": "利特尔定律：平均在途请求数=到达率×平均停留时间。压测设了 64 并发，测得每秒完成 10 个请求，平均延迟 3 秒。",
+  "question": "这组数据说明什么？",
+  "point": "用定律核对压测并发",
+  "options": [
+   "在途约 30 而非 64，压测客户端没维持住并发",
+   "数据自洽，只是服务端比预期更快，延迟更低",
+   "服务端已被打满，应当降低并发再测"
+  ],
+  "correct": 0,
+  "why": "10×3=30，不是 64；通常是压测客户端自己成了瓶颈，或者计时方式有误。",
+  "topic": "ai::li-metrics-latency-throughput-latency-throughput-curve"
+ },
+ {
+  "source": "li-metrics-latency-throughput-interference-tail",
+  "title": "平均不卡却有人喊卡",
+  "statement": "TPOT 是每个请求内相邻 token 间隔的平均值。平均 TPOT 只有 20 ms，用户却反馈回答经常卡一下。",
+  "question": "应该看哪个指标才能发现问题？",
+  "point": "看间隔的长尾",
+  "options": [
+   "ITL（相邻 token 间隔）的 P99、最长停顿",
+   "TPOT 的中位数 P50，比平均值更稳健",
+   "首 token 延迟 TTFT 的 P99 与 P99.9"
+  ],
+  "correct": 0,
+  "why": "99 个 15 ms 加 1 个 500 ms，平均仍约 20 ms；平均值和中位数都会把一次长停顿抹平。",
+  "topic": "ai::li-metrics-latency-throughput-interference-tail"
+ },
+ {
+  "source": "li-metrics-latency-throughput-spoken-metrics",
+  "title": "端到端延迟怎么估",
+  "statement": "首 token 延迟 TTFT 为 0.4 秒；之后相邻 token 间隔 TPOT 平均 25 毫秒；回答共 201 个 token（文字片段）。",
+  "question": "端到端延迟约多少？",
+  "point": "TTFT 加 (n−1) 个 TPOT",
+  "options": [
+   "约 5.4 秒，即 TTFT 加 200 个 TPOT",
+   "约 5.0 秒，即 200 个 TPOT 之和",
+   "约 0.43 秒，即 TTFT 加 1 个 TPOT"
+  ],
+  "correct": 0,
+  "why": "0.4+0.025×200=5.4；第一个 token 的时间已含在 TTFT 里，之后还有 200 个间隔。",
+  "topic": "ai::li-metrics-latency-throughput-spoken-metrics"
+ },
+ {
+  "source": "li-metrics-benchmarking-workload-shape",
+  "title": "固定随机负载比不出什么",
+  "statement": "基准里所有请求都用随机生成的 1,024 输入、128 输出 token。要比较两个引擎，其中一个擅长前缀缓存（复用开头相同部分已算好的 KV 缓存）。",
+  "question": "这个固定的随机负载会让对比出什么问题？",
+  "point": "随机输入测不出复用",
+  "options": [
+   "随机输入没有公共开头，命中率为 0，看不出复用差别",
+   "擅长复用的引擎吃亏，因为每次都白做缓存查找",
+   "能公平比较，因为固定长度排除了干扰变量"
+  ],
+  "correct": 0,
+  "why": "真实的系统提示和多轮对话命中率可能很高，随机输入把优势抹平；固定长度也测不到长短混杂的干扰。",
+  "topic": "ai::li-metrics-benchmarking-workload-shape"
+ },
+ {
+  "source": "li-metrics-benchmarking-open-vs-closed-loop",
+  "title": "测“每秒 10 个请求”用哪种施压",
+  "statement": "测“每秒来 10 个请求时是否稳定、过载排队多久”。vllm bench serve 的 --max-concurrency 固定并发数，--request-rate 固定到达速率。",
+  "question": "该选哪种施压方式？",
+  "point": "固定到达率用开环",
+  "options": [
+   "--request-rate 10：不管前面是否完成，按速率发",
+   "--max-concurrency 10：一个完成就补发一个",
+   "--request-rate inf：所有请求第 0 秒一起发"
+  ],
+  "correct": 0,
+  "why": "固定并发会随服务变慢自动降低施压速度，低估过载排队；按速率发，队列才会真实地增长。",
+  "topic": "ai::li-metrics-benchmarking-open-vs-closed-loop"
+ },
+ {
+  "source": "li-metrics-benchmarking-tools-and-mlperf",
+  "title": "提交后性能回归选什么工具",
+  "statement": "团队想在每次代码提交后，轻量地跑性能回归，并把结果存成 JSON 与上一版对比。服务是 vLLM 部署的。",
+  "question": "三种基准工具里选哪个？",
+  "point": "回归用自带压测工具",
+  "options": [
+   "vllm bench serve：自带，轻量，可存 JSON",
+   "MLPerf Inference：行业标准，厂商提交互相审查",
+   "AIPerf：多进程客户端，适合跨引擎、跨硬件对比"
+  ],
+  "correct": 0,
+  "why": "开发和回归要轻量、参数全；MLPerf 用于公开对比，AIPerf 用于不同引擎或硬件用同一口径比。",
+  "topic": "ai::li-metrics-benchmarking-tools-and-mlperf"
+ }
+]

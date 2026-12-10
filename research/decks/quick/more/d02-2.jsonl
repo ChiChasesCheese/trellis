@@ -1,0 +1,20 @@
+{"kp": "cc.redis-total", "more": "原则：副本落后几秒可以接受，多算不可以，因为它只是副本，不是账本。"}
+{"kp": "cc.queue-redelivery", "more": "防丢在发送端：Success 和 outbox 行写进同一个事务，投递器再扫没发出去的行。"}
+{"kp": "cc.record-or-rule", "more": "别的系统也一样落在记录上：广告点击每个分区存一个 applied offset，再加水位线处理迟到。"}
+{"kp": "cc.trigger-to-add", "more": "分片同样用数字当触发条件：写到数千次/秒，或热数据到几 TB 时才考虑。"}
+{"kp": "clocks.ntp-error", "more": "真要因果顺序，改用每个聊天由单一节点分配的递增序号。"}
+{"kp": "gfm.token-only", "more": "白板上若还留着 card_details 字段，合规范围就一下扩到整个服务，所以契约里连字段都不要留。"}
+{"kp": "rdbms.isolation-levels", "more": "实现可能比标准更强：PostgreSQL 里读未提交等同读已提交，可重复读也已防住幻读。"}
+{"kp": "sw.horizontal-sharding", "more": "逻辑分片数要一开始就留足余量，因为日后再改它又是一次大迁移。"}
+{"kp": "ddb.keys", "more": "单调 ID 的常见生成方式有每分区自增计数器、UUID v7（时间在前，可按字符串排序）、Snowflake、ULID。"}
+{"kp": "kafka.broker-capacity-sizing", "more": "消息宜小于 1MB；大文件存 S3，Kafka 里只放带 S3 位置的小消息当指针。"}
+{"kp": "cache.penetration", "more": "布隆过滤器放所有存在的 ID：1 亿个、误判率 1% 约 120MB；新增数据要同步加入，否则被误拒。"}
+{"kp": "bd.bloom-use", "more": "放在缓存前面有个坑：缓存有 TTL 会淘汰，过滤器却不能删除，越用越不准。"}
+{"kp": "overview.cdn-edge-cache", "more": "CDN 不只缓存静态资源：每天更新一次的博客文章、API 响应这类读多变少的内容也能缓存。"}
+{"kp": "rel.ha-rto-rpo", "more": "冗余分冷备、温备、热备、多活四级，恢复越快成本越高。"}
+{"kp": "sw.backpressure-monitoring", "more": "自动扩容工作者要看队列深度而不是 CPU，因为 CPU 高的时候队列已经堵了。"}
+{"kp": "card.auth-vs-capture", "more": "虚拟商品、即时服务可把授权与请款合并成一步，不需要预留期，也没有授权过期问题。"}
+{"kp": "dm.indexing", "more": "说索引时要对应到具体接口，例如 GET /users/{id}/posts 需要 posts.user_id 上的索引。"}
+{"kp": "scope.restate-scope", "more": "面试官之后主动问起再用一两句补上；没人问，这件事就不再出现。"}
+{"kp": "scope.retention-knob", "more": "保留期是旋钮，规模数字不是定数：先问需求能否放宽，再决定要不要上更重的存储。"}
+{"kp": "once.ledger-entry-id", "more": "同一事务里先插两条分录并 ON CONFLICT DO NOTHING，插进 2 行才改余额，0 行就是重放。"}

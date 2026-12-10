@@ -1,0 +1,20 @@
+{"kp": "dlock.watchdog", "more": "默认 lockWatchdogTimeout 为 30 秒，每 10 秒续回 30 秒；持有者崩溃后锁最多 30 秒内过期。"}
+{"kp": "paycor.allocation", "more": "补完后每方与精确份额的差都不到 1 分；例：10000 分三等分是 3334、3333、3333。"}
+{"kp": "paycor.sm-modeling", "more": "主状态加金额的代价：状态与已请款额、已退款额之间要有一致性约束。"}
+{"kp": "idem.request-hash-conflict", "more": "指纹取金额、币种、支付方式、订单号这类决定业务含义的参数。"}
+{"kp": "zk.raft-election-replication", "more": "投票时拒绝日志不如自己新的候选人，所以当选者一定带着所有已提交的条目。"}
+{"kp": "api.graphql-when", "more": "边界：没有明确的多取或少取问题时 REST 更简单，别因为流行就默认选它。"}
+{"kp": "api.principles", "more": "评审时比背原则更得分的是说出理由，如“用幂等键，重试就不会重复订座”。"}
+{"kp": "bd.exact-when-required", "more": "布隆适合漏判可容忍处，如爬虫漏爬；领券还要核销，而普通布隆删不掉元素。"}
+{"kp": "rdbms.two-phase-commit", "more": "要两份日志：redo 在 InnoDB 层、循环覆盖；binlog 在 Server 层、只追加，供复制和按时间点恢复。"}
+{"kp": "agent.react-vs-plan", "more": "ReAct 步数多、Token 贵、易打转；折中是外层 Plan 给结构，每步内部跑 ReAct。"}
+{"kp": "contention.recognition-signals", "more": "开场白例：“拍卖有多人竞价，我用乐观并发控制，把当前最高价当版本检查。”"}
+{"kp": "recon.exact-match", "more": "配上的行从候选集拿走：同一交易出现两次，第二条记为重复差异，而不是错配。"}
+{"kp": "contention.isolation-write-skew", "more": "SERIALIZABLE 最贵：要追踪读写依赖，冲突时中止一个事务由应用重试；很多 NoSQL 没有。"}
+{"kp": "bd.quantile-sketches", "more": "分位数不能像计数那样相加，所以每个时间桶存一个草图，降采样时合并草图。"}
+{"kp": "net.tls-handshake", "more": "TLS 1.3 握手 1 个 RTT，加 TCP 的 1 个，全新 HTTPS 连接发请求前共 2 个（TLS 1.2 是 3 个）。"}
+{"kp": "olap.map-shuffle-reduce", "more": "整个流程只有 shuffle 把数据搬过网络；map 尽量排到存有那块数据的机器上读本地盘。"}
+{"kp": "rt.sync-vs-reentrantlock", "more": "ReentrantLock 必须在 finally 里手动 unlock，忘了就没人拿得到锁；synchronized 自动释放。"}
+{"kp": "agent.vs-workflow", "more": "起点：先答“去掉大模型，原流程是什么”，再用约束说明哪一段需要 Agent。"}
+{"kp": "flink.keyed-state", "more": "托管状态还有个好处：扩容时 Flink 会把状态重新分配给新实例。"}
+{"kp": "arch.when-to-split", "more": "过早拆分先付分布式的税：网络失败、链路追踪、跨服务事务，收益却还没到。"}

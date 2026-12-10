@@ -1,0 +1,922 @@
+[
+ {
+  "source": "api-error-contract-retryable",
+  "title": "客户端怎么决定要不要重试",
+  "statement": "客户端的重试表里，rate_limited、upstream_timeout 标可重试，invalid_amount 标不可重试。服务端新上线错误码 quota_full，表里还没有它。",
+  "question": "客户端收到 quota_full，该怎么处理？",
+  "point": "未知错误码不重试",
+  "options": [
+   "表里查不到就不重试，直接报给调用方",
+   "表里查不到就先当可重试，带退避试到上限",
+   "先重试一次，仍失败再报给调用方"
+  ],
+  "correct": 0,
+  "why": "合同按错误码标 retryable，未知码默认不重试，宁可失败得明白；默认重试会把没分类的坏请求反复打向服务。",
+  "topic": "lld::api-error-contract-retryable"
+ },
+ {
+  "source": "api-error-contract-idempotent-replay",
+  "title": "幂等键：同一个键换了请求内容",
+  "statement": "创建工单接口带幂等键 k1。第一次请求体 {'t': 'a'} 返回 201，之后同一个 k1 带着 {'t': 'b'} 又来了。",
+  "question": "第二次请求该怎么响应？",
+  "point": "同键异内容报冲突",
+  "options": [
+   "409 冲突，用单独的错误码",
+   "200，返回第一次的结果",
+   "201，按新内容再建一张工单",
+   "400，当作请求体格式错误"
+  ],
+  "correct": 0,
+  "why": "同键异内容是调用方复用了键的 bug，要暴露；悄悄当重放，调用方会以为 b 已经生效。",
+  "topic": "lld::api-error-contract-idempotent-replay"
+ },
+ {
+  "source": "api-specs-gaps-ask",
+  "title": "规格对 None 配置只字未提",
+  "statement": "规格没说传入 None 的配置怎么处理，当下又问不到出题人。",
+  "question": "实现时怎么做最稳妥？",
+  "point": "留白：先问，问不到就留痕",
+  "options": [
+   "拒绝，写进 docstring 并配测试",
+   "猜着容忍，按空配置处理，不用声明",
+   "拒绝，只在提交说明里提一句，不配测试"
+  ],
+  "correct": 0,
+  "why": "按一种理解写、测试按另一种测，整条用例红；选保守的拒绝，并把决定写进 Decisions、各配一个测试。",
+  "topic": "lld::api-specs-gaps-ask"
+ },
+ {
+  "source": "api-specs-order-ties",
+  "title": "取次数最多的词：平局与内置函数",
+  "statement": "规格写“次数降序，平局按词升序，取前 2”。输入 ['b','a','b','a','c']，实现直接用 Counter(words).most_common(2)。",
+  "question": "它和规格一致吗？",
+  "point": "内置函数的平局是它自己的规格",
+  "options": [
+   "不一致，平局按首次出现，得 ['b', 'a']",
+   "一致，most_common 平局按词升序",
+   "不一致，平局顺序不固定，每次可能不同"
+  ],
+  "correct": 0,
+  "why": "平局按首次出现，是内置函数自己的规格，并非随机；要用 (-count, word) 排序才得 ['a', 'b']。",
+  "topic": "lld::api-specs-order-ties"
+ },
+ {
+  "source": "api-specs-mutation",
+  "title": "排序取前三：规格没写会不会改入参",
+  "statement": "top3 的实现是 xs.sort(reverse=True); return xs[:3]，规格没写会不会改入参。调用方传入 data = [2, 9, 4, 7]。",
+  "question": "调用返回后 data 变成什么，怎么修？",
+  "point": "后置条件写明改了什么",
+  "options": [
+   "变成 [9, 7, 4, 2]，改用 sorted 取前三",
+   "不变，sort 只排了切片的副本",
+   "变成 [9, 7, 4, 2]，返回时改成 list(xs[:3])"
+  ],
+  "correct": 0,
+  "why": "list.sort 原地改并返回 None，调用方的列表被悄悄重排；sorted 返回新列表。返回时再拷贝救不回已排乱的 data。",
+  "topic": "lld::api-specs-mutation"
+ },
+ {
+  "source": "api-specs-default-vs-falsy",
+  "title": "配置缺省：or 与 get 的差别",
+  "statement": "合同写明：调用方把 AUTH_URL 设成空串时要原样保留。实现是 env.get('AUTH_URL') or DEFAULT，调用方传入 {'AUTH_URL': ''}。",
+  "question": "得到什么，应改成哪种写法？",
+  "point": "没设和设成空是两个输入",
+  "options": [
+   "得 DEFAULT，改用 get(键, DEFAULT)",
+   "得 ''，已符合合同，无需修改",
+   "得 DEFAULT，改成 get(键, '') or DEFAULT"
+  ],
+  "correct": 0,
+  "why": "or 看真假，空串被当成没设；get(键, '') or DEFAULT 仍是 or；get(键, 默认) 只看键在不在。",
+  "topic": "lld::api-specs-default-vs-falsy"
+ },
+ {
+  "source": "api-specs-intervals",
+  "title": "“30 秒内有效”：恰好 30 秒怎么算",
+  "statement": "规格只写“验证码 30 秒内有效”。甲实现 age < 30，乙实现 age <= 30，用户恰好在第 30 秒提交。",
+  "question": "两人结果不同，规格该怎么改写才没有歧义？",
+  "point": "边界写成区间 [0, 30)",
+  "options": [
+   "写成 [0, 30)，并列出 0、30 的结果",
+   "改写成“不超过 30 秒”，让用词更精确些",
+   "测试只取 29 秒和 31 秒，避开边界"
+  ],
+  "correct": 0,
+  "why": "“30 秒内”“不超过”的端点各人读法不同；区间记号加边界例子，实现与测试对着同一份。",
+  "topic": "lld::api-specs-intervals"
+ },
+ {
+  "source": "api-returns-empty-vs-error",
+  "title": "推荐列表没东西可推时返回什么",
+  "statement": "recommend(user, limit)：用户存在，但目录已空或片子已全部看完。调用方下一行是 for m in recommend(...)。",
+  "question": "这时该返回什么？",
+  "point": "没结果是正常答案",
+  "options": [
+   "新建的 []，循环零次，无需特判",
+   "None，调用方先判断再循环",
+   "抛 NoResults，调用方去捕获",
+   "模块级共享的 EMPTY = []"
+  ],
+  "correct": 0,
+  "why": "没结果是正常答案，[] 让循环零次；None 忘了判断就在没数据那天 TypeError；异常留给请求本身有问题；每次新建，不共享。",
+  "topic": "lld::api-returns-empty-vs-error"
+ },
+ {
+  "source": "api-returns-none-vs-zero",
+  "title": "账户没付款与账户不存在",
+  "statement": "账户 1 存在但没付过款，账户 9 不存在。实现是 select sum(amt) from pay where acct = ?，取 fetchone()[0]。",
+  "question": "两个调用各返回什么，要怎么补？",
+  "point": "零是答案，None 是没有答案",
+  "options": [
+   "都是 None，先验账户再 COALESCE",
+   "账户 1 得 0、9 得 None，已能区分",
+   "都是 0，拼错的 id 也得余额为零"
+  ],
+  "correct": 0,
+  "why": "空集上的 SUM 是 NULL，两个账户都得 None；要先查账户存在，再用 COALESCE(SUM, 0) 把没付款落成 0。",
+  "topic": "lld::api-returns-none-vs-zero"
+ },
+ {
+  "source": "api-returns-result-object",
+  "title": "限流器返回三个 int 怎么不被弄反",
+  "statement": "限流器 check(key) 返回 (allowed, remaining, reset_after_ms)，后两个 int 常被写反。已有大量调用方用 a, r, t = check(k) 解包。",
+  "question": "怎么改返回值，既防写反又不破坏旧调用？",
+  "point": "多个值就给它们名字",
+  "options": [
+   "改成 NamedTuple，字段带名字",
+   "改成 dict，调用方按键名取值",
+   "改成 frozen dataclass，按字段名取",
+   "保持元组，文档里写清顺序"
+  ],
+  "correct": 0,
+  "why": "NamedTuple 既能解包又能 res.remaining 取名；dataclass 不能解包，dict 解包得到键名，都会改坏旧调用。",
+  "topic": "lld::api-returns-result-object"
+ },
+ {
+  "source": "api-returns-exception-vs-sentinel",
+  "title": "失败用特殊返回值还是异常",
+  "statement": "两个失败：取消一笔已经结算的付款（业务上的正常结果），和调用方传了负的金额（调用方的 bug）。",
+  "question": "接口各该怎么报告？",
+  "point": "预期分支返回值，bug 抛异常",
+  "options": [
+   "取消返回 False，负金额抛异常",
+   "取消抛异常，负金额返回 False",
+   "两个都返回 -1，调用方自己判断",
+   "两个都抛异常，取消也不例外"
+  ],
+  "correct": 0,
+  "why": "预期的分支调用方会立刻判断，用返回值；调用方的 bug 抛异常，忘了处理就中断。-1 这类特殊值能被当下标悄悄用下去。",
+  "topic": "lld::api-returns-exception-vs-sentinel"
+ },
+ {
+  "source": "api-returns-fixed-shape",
+  "title": "拒绝分支的返回值形状",
+  "statement": "风险评分接口通过时返回 {'score': 12, 'decision': 'allow', 'components': {...}}，拒绝时只返回 {'decision': 'deny'}。",
+  "question": "调用方 result['score'] 会在哪出问题，合同该怎么定？",
+  "point": "每个分支同一种形状",
+  "options": [
+   "拒绝路径 KeyError；各分支键集合恒定",
+   "拒绝路径 KeyError；文档注明哪些键可能缺",
+   "拒绝路径 KeyError；改用 .get 兜底即可"
+  ],
+  "correct": 0,
+  "why": "缺键是隐性的分支，只有测到拒绝路径才发现；合同要定死键和类型，被拒的请求同样带 score 与 components。.get 兜底会把被拒记成 0 分。",
+  "topic": "lld::api-returns-fixed-shape"
+ },
+ {
+  "source": "api-returns-created-flag",
+  "title": "重复添加：怎么告诉调用方这次加没加",
+  "statement": "add_movie(list_id, movie_id) 可能被重复调用，调用方想知道这次是真新增，还是电影本来就在列表里。",
+  "question": "接口怎么表达？",
+  "point": "写操作返回这次发生了什么",
+  "options": [
+   "返回布尔：True 新增，False 本来就在",
+   "已存在时抛 AlreadyExists",
+   "返回 None，调用方先 in 再 add",
+   "一律返回 None，状态码统一 201"
+  ],
+  "correct": 0,
+  "why": "重复添加是幂等成功不是错误，布尔告诉调用方有没有变；set.add 返回 None 逼人先 in 再 add，两步之间会被插队。",
+  "topic": "lld::api-returns-created-flag"
+ },
+ {
+  "source": "api-hard-to-misuse-exact-keys",
+  "title": "拼错的键悄悄成功了",
+  "statement": "创建工单只许 title 和 description。调用方把 description 拼成 desciption，服务仍返回 201，数据少了一块。",
+  "question": "接口该怎么改？",
+  "point": "拼错的键要当场报错",
+  "options": [
+   "键必须恰好在允许集合内，多键返回 400",
+   "仍返回 201，服务端日志里警告一条",
+   "忽略未知键，响应里回显收到的字段",
+   "只校验必填的 title 在不在"
+  ],
+  "correct": 0,
+  "why": "多一个键、少一个必填键都是 400，并指出 unknown_field；静默忽略要几天后才被发现，那时已找不到原因。",
+  "topic": "lld::api-hard-to-misuse-exact-keys"
+ },
+ {
+  "source": "api-hard-to-misuse-enum-not-string",
+  "title": "状态用 Enum：拼写错误何时暴露",
+  "statement": "工单状态由字符串改成 Enum 后，某个函数里把成员写成了 Status.COLSED（拼错）。",
+  "question": "这个错误什么时候暴露？",
+  "point": "写错的名字第一次运行就失败",
+  "options": [
+   "函数第一次执行到这一行就抛错",
+   "模块一导入，还没执行就抛错",
+   "不报错，条件恒为假，程序继续跑",
+   "只在用 Status('colsed') 转换时抛"
+  ],
+  "correct": 0,
+  "why": "Enum 成员属性访问写错会立刻抛 AttributeError，类型检查器也会标红；字符串比较则永远只是不相等。",
+  "topic": "lld::api-hard-to-misuse-enum-not-string"
+ },
+ {
+  "source": "api-hard-to-misuse-keyword-only",
+  "title": "两个 str 参数被填反",
+  "statement": "Transaction(merchant, card, amount, day) 前两个字段都是 str，调用方把 card 和 merchant 填反，类型检查器也看不出。",
+  "question": "接口怎样让这种错写不出来？",
+  "point": "同类型相邻参数强制写名字",
+  "options": [
+   "字段改成仅关键字，调用必须写名字",
+   "在文档里写清参数顺序",
+   "改成 dataclass，字段仍按位置传"
+  ],
+  "correct": 0,
+  "why": "两个 str 没有任何工具能拦位置错误；仅关键字让调用处写 merchant=、card=；dataclass 本身不拦位置。",
+  "topic": "lld::api-hard-to-misuse-keyword-only"
+ },
+ {
+  "source": "api-hard-to-misuse-scope-in-query",
+  "title": "每个调用点自己检查归属",
+  "statement": "仓储接口 get(item_id) 返回条目，每个调用点自己再检查 item.owner == user。第 12 个调用点忘了检查。",
+  "question": "接口怎么设计，才让忘检查这件事发生不了？",
+  "point": "授权条件做进接口参数",
+  "options": [
+   "owner 做成必填参数，查询带 owner 条件",
+   "加 check_owner 辅助函数，调用点都用上",
+   "owner 做成可选参数，传了才加条件"
+  ],
+  "correct": 0,
+  "why": "别人的行根本查不出来；owner 可选，漏传就回到无作用域；辅助函数仍靠每个调用点记得。",
+  "topic": "lld::api-hard-to-misuse-scope-in-query"
+ },
+ {
+  "source": "api-hard-to-misuse-decorator-guarantee",
+  "title": "每个公开方法都要先结算",
+  "statement": "定时付款服务要求任何公开方法开始前先 self._settle()。现在每个方法开头手写一行，有人新加了一个方法。",
+  "question": "怎样让这条规则不依赖记忆？",
+  "point": "必做步骤放进装饰器",
+  "options": [
+   "给公开入口套 @settles 装饰器",
+   "给每个公开方法各配一个结算测试",
+   "每个方法开头手写，评审时人工核对"
+  ],
+  "correct": 0,
+  "why": "手写约定总有漏的，测试也多半覆盖不到新方法；装饰器让新方法要么标要么明显没标，评审一眼可见。",
+  "topic": "lld::api-hard-to-misuse-decorator-guarantee"
+ },
+ {
+  "source": "api-hard-to-misuse-secret-once",
+  "title": "删除令牌该出现在哪些响应里",
+  "statement": "短链接服务创建短链时生成一个删除令牌（token），之后还有元数据、统计、列表等接口。",
+  "question": "令牌应该出现在哪些响应里？",
+  "point": "秘密只给一次",
+  "options": [
+   "只在创建响应里出现一次",
+   "创建响应和列表接口里都带",
+   "创建响应，并提供接口随时取回",
+   "创建、元数据和统计响应里都带"
+  ],
+  "correct": 0,
+  "why": "令牌只在创建时给一次，别处不带、也没有取回接口，丢了只能重新创建，泄漏面最小。",
+  "topic": "lld::api-hard-to-misuse-secret-once"
+ },
+ {
+  "source": "fsm-guards-actions-guard-vs-action",
+  "title": "“连续第 3 次才确认”的规则放哪",
+  "statement": "规则：同一目标连续第 3 次 tick 才算确认，确认时发 start 事件；n 记录此前见过的次数。",
+  "question": "守卫和动作各放什么？",
+  "point": "守卫只读，动作才写",
+  "options": [
+   "守卫只读判断；计数和发事件写进动作",
+   "守卫里先 n += 1，再判断；动作只发事件",
+   "守卫判断并发出 start，动作只改状态",
+   "不设动作，全部写进守卫"
+  ],
+  "correct": 0,
+  "why": "守卫是只读的纯判断，没通过就不执行动作，所以动作里的写入不会在检查没过时发生。",
+  "topic": "lld::fsm-guards-actions-guard-vs-action"
+ },
+ {
+  "source": "fsm-guards-actions-order",
+  "title": "调支付接口与改状态的先后",
+  "statement": "订单从 pending 转到 paid 的动作要调用外部支付接口，该接口可能失败。",
+  "question": "状态和接口调用谁先谁后？",
+  "point": "动作成功之后再提交状态",
+  "options": [
+   "先调接口，成功后才改状态",
+   "先改成 paid，接口失败再抛错重试",
+   "两步分别提交，先后顺序无所谓"
+  ],
+  "correct": 0,
+  "why": "先改状态，接口失败时已显示 paid 却没付钱，之后没有任何事件会再去支付；先动作则状态不变，同一事件可重试。",
+  "topic": "lld::fsm-guards-actions-order"
+ },
+ {
+  "source": "fsm-guards-actions-enter-hooks",
+  "title": "取消的两条路径都要还名额",
+  "statement": "预订可被用户取消，也可因过期被系统取消，两条路径都要还名额；以后还会加管理员取消。",
+  "question": "还名额的代码该放哪？",
+  "point": "共用的善后放进入钩子",
+  "options": [
+   "放进 cancelled 的进入钩子",
+   "放在 cancel 和 expire 各自的动作里",
+   "放在 active 的退出钩子里"
+  ],
+  "correct": 0,
+  "why": "进入钩子对所有通向 cancelled 的路径都会跑；放进动作里，新加一条路径时忘了加，名额就永远少一个。",
+  "topic": "lld::fsm-guards-actions-enter-hooks"
+ },
+ {
+  "source": "fsm-guards-actions-clock-guard",
+  "title": "读当前时间的守卫怎么测边界",
+  "statement": "有效期守卫要读当前时间：0 <= 年龄 < 30。现在函数里直接调 time.time()。",
+  "question": "怎样把 29.9 秒、30 秒、负年龄三点测出来？",
+  "point": "时钟注入，边界取三点",
+  "options": [
+   "注入时钟函数，测试传可控的假时钟",
+   "测试里 time.sleep(30) 再断言",
+   "把 TTL 改成 29.9 来绕过边界",
+   "直接 mock 掉守卫的返回值"
+  ],
+  "correct": 0,
+  "why": "读系统时钟，测试没法让时间停在恰好 30 秒，只能 sleep，又慢又不稳；注入后假时钟想设多少是多少。",
+  "topic": "lld::fsm-guards-actions-clock-guard"
+ },
+ {
+  "source": "fsm-flags-to-states-impossible-combos",
+  "title": "三个互斥布尔字段的问题",
+  "statement": "贷款类有三个互斥的布尔字段 is_pending、is_active、is_repaid，业务上同一时刻只会是三态之一。",
+  "question": "有多少种业务上不可能的取值，怎么根治？",
+  "point": "互斥布尔是伪装的枚举",
+  "options": [
+   "5 种；合并成一个枚举字段",
+   "5 种；每个修改处同时改三个字段",
+   "3 种；合并成一个枚举字段"
+  ],
+  "correct": 0,
+  "why": "三个布尔共 8 种取值，合法 3 种，其余 5 种没人拦；枚举让不可能的状态在类型上写不出来。",
+  "topic": "lld::fsm-flags-to-states-impossible-combos"
+ },
+ {
+  "source": "fsm-flags-to-states-derive",
+  "title": "flagged 要不要单独存",
+  "statement": "审核服务返回用户的违规数 strikes 和 flagged。flagged 只由 strikes 是否达到门槛 3 决定，没有人工解封。",
+  "question": "flagged 要不要单独存成一个字段？",
+  "point": "能算出来的不另存",
+  "options": [
+   "不存，每次由 strikes >= 门槛现算",
+   "存，每次 strikes 加一时同步更新",
+   "存，门槛改了再跑一次数据迁移",
+   "存，并用定时任务对账修正"
+  ],
+  "correct": 0,
+  "why": "只有一个事实来源就不会对不上，门槛从 3 改 5 也只改一处；存两份就要同步，漏改一处就矛盾。",
+  "topic": "lld::fsm-flags-to-states-derive"
+ },
+ {
+  "source": "fsm-flags-to-states-refactor-steps",
+  "title": "互斥布尔改成状态枚举的第一步",
+  "statement": "一个类里有几个互斥的布尔字段，外部代码到处在读它们；现在要换成状态枚举。",
+  "question": "第一步该做什么？",
+  "point": "先钉住行为再换内部",
+  "options": [
+   "列出实际出现的组合并命名，再写测试",
+   "先改完所有调用方，不再读旧字段",
+   "删掉旧布尔字段，让报错指路",
+   "新增枚举字段，与旧布尔并存维护"
+  ],
+  "correct": 0,
+  "why": "先钉住现有行为，再把内部换成状态字段、旧 is_xxx 留作只读属性，调用方暂时不用改，最后才删。",
+  "topic": "lld::fsm-flags-to-states-refactor-steps"
+ },
+ {
+  "source": "fsm-flags-to-states-independent-flags",
+  "title": "touched 和 valid 要合并吗",
+  "statement": "表单字段有两个布尔：touched（用户碰过）和 valid（值合法）；是否显示错误要同时看两者。",
+  "question": "要把它们合并成一个状态枚举吗？",
+  "point": "独立维度保留成独立字段",
+  "options": [
+   "不合并，两者独立；valid 由值现算",
+   "合并成四个状态的枚举，逐一列出",
+   "合并成 untouched/valid/invalid 三态",
+   "合并，布尔多于一个就该换成枚举"
+  ],
+  "correct": 0,
+  "why": "四种组合都合法就是两个独立维度；合并后状态数相乘，转移要写四种情况。valid 可由值推出，不必存。",
+  "topic": "lld::fsm-flags-to-states-independent-flags"
+ },
+ {
+  "source": "fsm-persistence-state-vs-history",
+  "title": "贷款状态机落盘：存状态还是存历史",
+  "statement": "贷款服务要对账，出争议时要回放“怎么走到这里”，还要能修正过去算错的结果。",
+  "question": "落盘存什么？",
+  "point": "现状好读，历史好审计",
+  "options": [
+   "存事件历史，更正用新的冲正事件",
+   "只存当前状态，每次覆盖，读最快",
+   "存事件历史，更正时直接改旧事件",
+   "只存当前状态，另写文本日志备查"
+  ],
+  "correct": 0,
+  "why": "当前状态是对事件的折叠，任何时点都能重算，可审计；事件不可改，更正用新的冲正事件。",
+  "topic": "lld::fsm-persistence-state-vs-history"
+ },
+ {
+  "source": "fsm-persistence-complete-snapshot",
+  "title": "快照只存了已确认的帧",
+  "statement": "流处理器“连续 3 次命中才确认”，快照只存了已确认的帧。连续命中 4 次，在已命中 2 次时做快照并恢复。",
+  "question": "恢复后确认事件会怎样，快照该补什么？",
+  "point": "没确认的进度也是状态",
+  "options": [
+   "这 4 次里不再确认；快照补命中进度",
+   "第 4 次才确认；快照补命中进度",
+   "照常在第 3 次确认；已确认帧够用"
+  ],
+  "correct": 0,
+  "why": "命中进度 2 不在快照里，恢复后从 0 重数，后两次只数到 2，不确认；快照要带全部推导所需。",
+  "topic": "lld::fsm-persistence-complete-snapshot"
+ },
+ {
+  "source": "fsm-persistence-atomic-transition",
+  "title": "扣款与标记完成之间崩溃",
+  "statement": "到期付款要“扣款 30”并“把付款标成 done”，两条 UPDATE 分别提交；扣完款进程崩溃，重启后重试。",
+  "question": "会发生什么，该怎么设计？",
+  "point": "状态变更与副作用同一事务",
+  "options": [
+   "再扣一次；两步放进同一个事务",
+   "不会再扣；付款已被标成 done",
+   "再扣一次；改成先标 done 再扣款",
+   "不会再扣；where status='pending' 会挡住"
+  ],
+  "correct": 0,
+  "why": "崩溃时状态仍是 pending，条件更新照样命中，所以再扣；同一事务要么都生效要么都不生效，重试回到崩溃前。",
+  "topic": "lld::fsm-persistence-atomic-transition"
+ },
+ {
+  "source": "fsm-persistence-replay-side-effects",
+  "title": "重放事件日志时副作用会不会再来一遍",
+  "statement": "崩溃重启靠事件日志重放恢复状态，日志里有一条“给用户发通知”的事件 e1。",
+  "question": "重放时通知会再发一遍吗，怎么避免？",
+  "point": "重放要去重",
+  "options": [
+   "会；编号随状态同事务落盘，重放跳过",
+   "不会；重放天然只重算状态，无需处理",
+   "会；去重编号放在内存集合里就够了"
+  ],
+  "correct": 0,
+  "why": "重放不等于首次执行；去重编号要和状态一起提交，否则又回到扣了没标记；内存里的编号重启就丢了。",
+  "topic": "lld::fsm-persistence-replay-side-effects"
+ },
+ {
+  "source": "fsm-testing-exhaustive-matrix",
+  "title": "状态机测试的期望表",
+  "statement": "状态机有 3 个状态、2 个事件，要写穷尽测试。",
+  "question": "期望表该有几格，期望从哪来？",
+  "point": "每格一个期望，手写",
+  "options": [
+   "6 格，按合同手写，非法写拒绝",
+   "6 格，直接从实现的转移表里导出",
+   "2 格，只写实现表里已有的转移"
+  ],
+  "correct": 0,
+  "why": "每个（状态，事件）一格，漏格即失败；期望从实现表复制，测的就是自己。",
+  "topic": "lld::fsm-testing-exhaustive-matrix"
+ },
+ {
+  "source": "fsm-testing-reject-leaves-state",
+  "title": "测非法转移只断言抛异常够吗",
+  "statement": "repay 先执行 loan['remaining'] -= amt，再发现状态是 pending 才抛 ValueError。测试对 100 的贷款还 30，只断言抛了 ValueError。",
+  "question": "这个测试能抓住缺陷吗？",
+  "point": "拒绝后状态也要不变",
+  "options": [
+   "抓不到：抛错前 remaining 已被改成 70",
+   "能抓到：抛了 ValueError 就说明数据没动过",
+   "抓不到：还要断言异常消息的文字内容"
+  ],
+  "correct": 0,
+  "why": "先改后查：抛错时 remaining 已是 70，库里留着半个改动；要拒绝前深拷贝、拒绝后比较相等。",
+  "topic": "lld::fsm-testing-reject-leaves-state"
+ },
+ {
+  "source": "fsm-testing-resume-everywhere",
+  "title": "怎么证明快照恢复后与不中断一样",
+  "statement": "有快照与恢复的状态机，目前只手写了一条输入，在中间切一次来测。",
+  "question": "怎样证明恢复后与不中断一致？",
+  "point": "随机输入，每个切点都恢复",
+  "options": [
+   "随机生成大量输入，每个切点各恢复一次再比对",
+   "再手写几条典型输入，仍在中间切一次",
+   "随机输入，每个切点都切，参照也走快照"
+  ],
+  "correct": 0,
+  "why": "快照漏掉的字段只有切在恰好那里才暴露，一两条输入碰不到；不中断的参照必须不经过快照代码。",
+  "topic": "lld::fsm-testing-resume-everywhere"
+ },
+ {
+  "source": "fsm-testing-mutate-table",
+  "title": "穷举测试全绿了，怎么确认它有用",
+  "statement": "转移表的穷举测试全绿了。",
+  "question": "怎么确认它真拦得住转移表里的错？",
+  "point": "改坏转移表，测试必须变红",
+  "options": [
+   "删一行、改目标态、多加一行，各应变红",
+   "把期望表改成和实现表一样再跑",
+   "把行覆盖率一直提到 100% 为止",
+   "多跑几遍，确认没有偶发失败的情况"
+  ],
+  "correct": 0,
+  "why": "期望表手写、实现表是被测对象，两份独立；改坏后仍然绿，说明那一格没有期望。",
+  "topic": "lld::fsm-testing-mutate-table"
+ },
+ {
+  "source": "fsm-transition-table-minimal",
+  "title": "状态机新增状态和事件要改什么",
+  "statement": "贷款状态机用（状态，事件）到新状态的表实现，现在要新增 rejected 状态和 reject 事件。",
+  "question": "需要改什么？",
+  "point": "转移是表里的一行",
+  "options": [
+   "枚举加成员，表里加几行，fire 不改",
+   "在 fire 里为 reject 加一个 elif 分支",
+   "改成嵌套 if，按状态分别处理"
+  ],
+  "correct": 0,
+  "why": "加状态加事件只是加枚举成员和表里的行，查找代码不动；没有这一行就是非法，查不到明确拒绝。",
+  "topic": "lld::fsm-transition-table-minimal"
+ },
+ {
+  "source": "fsm-transition-table-vs-if",
+  "title": "漏判当前状态：if 链与转移表的表现",
+  "statement": "fire_if 写成：event 是 disburse 就返回 'active'，其余情况返回原状态。现在对已经是 active 的贷款再次 disburse。",
+  "question": "if 链和转移表各怎么表现？",
+  "point": "表里没有的组合明确报错",
+  "options": [
+   "if 链返回 'active'，默默接受；表抛错",
+   "if 链抛 ValueError；表原样返回 'active'",
+   "两者都抛 ValueError，只是消息不同"
+  ],
+  "correct": 0,
+  "why": "if 链只写想到的组合，漏的悄悄落到最后一行，同一笔贷款可放款多次；表里没有的组合显式拒绝。",
+  "topic": "lld::fsm-transition-table-vs-if"
+ },
+ {
+  "source": "fsm-transition-table-state-vs-data",
+  "title": "部分还款要不要每个金额一个状态",
+  "statement": "贷款 100，部分还款后仍是已放款，还到 0 才是已还清。",
+  "question": "状态和剩余金额怎么分？",
+  "point": "状态是类别，金额是数据",
+  "options": [
+   "状态只有两个，金额存字段，由守卫判零",
+   "每个剩余金额各设一个状态，表里逐个列出",
+   "按进度设三态：不到一半、过半、已还清"
+  ],
+  "correct": 0,
+  "why": "转移结果取决于金额，这个判断放在转移函数的守卫里；把金额或金额档位做成状态，状态数随数据膨胀。",
+  "topic": "lld::fsm-transition-table-state-vs-data"
+ },
+ {
+  "source": "fsm-transition-table-validate",
+  "title": "转移表写错了怎么在加载时发现",
+  "statement": "转移表只有 pending 与 active 的出边，状态集合里却还有一个没人引用的 frozen。",
+  "question": "怎么在加载时就发现这类缺陷？",
+  "point": "表是数据，可以检查自己",
+  "options": [
+   "把表当数据：从起始态遍历查不可达与无出边",
+   "加载时只检查键里的状态都在状态集合内",
+   "跑一遍典型流程的测试，通过就说明表没缺陷"
+  ],
+  "correct": 0,
+  "why": "从起始态走不到的是不可达，非终态没有出边的是死胡同；只查键合法或跑典型流程，都看不到 frozen。",
+  "topic": "lld::fsm-transition-table-validate"
+ },
+ {
+  "source": "fsm-illegal-transitions-three-policies",
+  "title": "重复取消与取消已完成的预订",
+  "statement": "订票服务收到“取消”：一个预订已经是已取消，另一个已经完成。",
+  "question": "各该怎么处理？",
+  "point": "重复到同一结果幂等，矛盾拒绝",
+  "options": [
+   "已取消：原结果、只释放一次；已完成：拒绝",
+   "两个都当成功忽略，调用方什么也不知道",
+   "两个都报错，包括重复取消也要抛异常",
+   "已取消：报错拒绝；已完成：当成成功返回"
+  ],
+  "correct": 0,
+  "why": "重复到同一结果就幂等，网络重试会把请求发两次；与当前状态矛盾要明确报错，忽略等于吞错。",
+  "topic": "lld::fsm-illegal-transitions-three-policies"
+ },
+ {
+  "source": "fsm-illegal-transitions-check-order",
+  "title": "陌生人还款时多个检查谁先",
+  "statement": "eve 对 mia 的一笔待放款（pending）贷款发起还款 10，参数合法，eve 的余额为 0。",
+  "question": "该返回什么？",
+  "point": "归属先于状态",
+  "options": [
+   "403，先判归属再判状态",
+   "409，先判状态再判归属",
+   "409，先判余额再判归属"
+  ],
+  "correct": 0,
+  "why": "归属在前：先问有没有权限碰这笔贷款；先报状态或余额错误，等于告诉陌生人贷款存在、是什么状态。",
+  "topic": "lld::fsm-illegal-transitions-check-order"
+ },
+ {
+  "source": "fsm-illegal-transitions-idempotency-key",
+  "title": "超时重发的同一笔还款",
+  "statement": "贷款剩余 100，用户还 20 后客户端超时，又把同一笔 20 元重发。已禁止超额，这一笔也不超额。",
+  "question": "怎样保证只扣一次？",
+  "point": "禁止超额不等于幂等",
+  "options": [
+   "客户端带幂等键，服务记键与结果",
+   "加 repaying 中间态，处理中拒绝新请求",
+   "把一分钟内金额相同的请求视为重复",
+   "给还款加锁，让所有请求串行执行"
+  ],
+  "correct": 0,
+  "why": "重发的 20 在状态机里合法，无法和真的又还 20 区分；幂等键标明意图，重放返回第一次结果。",
+  "topic": "lld::fsm-illegal-transitions-idempotency-key"
+ },
+ {
+  "source": "fsm-illegal-transitions-no-trace",
+  "title": "重置码校验失败后记录怎么办",
+  "statement": "重置码 30 秒有效，库里存了码和创建时间。用户输错了一次码。",
+  "question": "服务端该怎么处理记录与过期？",
+  "point": "失败不留痕，过期现算",
+  "options": [
+   "失败不动记录，过期用创建时间现算",
+   "错码就清掉记录，防别人继续猜",
+   "存 expired 标志，定时任务到点改成真"
+  ],
+  "correct": 0,
+  "why": "错码若消耗记录，别人猜一次就能让你的码失效；过期是算出来的，不需要有人到点去改，漏改就是缺陷。",
+  "topic": "lld::fsm-illegal-transitions-no-trace"
+ },
+ {
+  "source": "concurrency-depth-immutable-shared",
+  "title": "frozen 数据类能不加锁共享吗",
+  "statement": "通知对象是 @dataclass(frozen=True)，字段 tags 是 list；多个线程共享它，不想加锁，想靠“不可变”保证安全。",
+  "question": "这样够安全吗？",
+  "point": "frozen 只冻一层",
+  "options": [
+   "不够，frozen 是浅的，list 仍可改",
+   "够，frozen 冻结了所有字段的内容",
+   "不够，每次读取都必须加读锁才行"
+  ],
+  "correct": 0,
+  "why": "frozen 只禁止属性重新赋值，list 里的内容还能 append；字段也要不可变，编辑就造新对象。",
+  "topic": "lld::concurrency-depth-immutable-shared"
+ },
+ {
+  "source": "concurrency-depth-coordinator-owns-state",
+  "title": "线程池汇总计数为什么不用锁",
+  "statement": "线程池并行数词，各工作线程返回 Counter，主线程在 for part in ex.map(...) 里累加到 total。",
+  "question": "为什么 total 不需要锁？",
+  "point": "可变状态只有协调线程碰",
+  "options": [
+   "只有主线程改 total，工作函数只返回新值",
+   "GIL 保证 total += part 是原子的",
+   "ex.map 内部替 total 加了锁"
+  ],
+  "correct": 0,
+  "why": "线程封闭：每个可变对象只有一个线程能改，竞态无从发生；工作函数是只读入参的纯函数。",
+  "topic": "lld::concurrency-depth-coordinator-owns-state"
+ },
+ {
+  "source": "concurrency-depth-owner-thread-queue",
+  "title": "owner 线程加队列，还是直接加锁",
+  "statement": "计数表很小、操作很短，只有几个线程更新。有人提议让一个 owner 线程独占它，别人经 queue.Queue 发消息。",
+  "question": "和直接加锁比，该选哪个？",
+  "point": "owner 线程有往返的代价",
+  "options": [
+   "直接加锁更简单；owner 每次多一次往返",
+   "选 owner 线程：没有锁，所以比加锁更快",
+   "用 owner 线程，吞吐随调用线程数增长"
+  ],
+  "correct": 0,
+  "why": "owner 线程适合状态大、操作长的场景；它每次调用多一次线程往返，吞吐被单个 owner 限住。",
+  "topic": "lld::concurrency-depth-owner-thread-queue"
+ },
+ {
+  "source": "concurrency-depth-thread-local-pitfall",
+  "title": "线程池里用 threading.local 存当前用户",
+  "statement": "线程池 max_workers=1，handle(user) 先读 tl.user 再写入 user（tl 是 threading.local()），依次处理 alice、bob、carol。",
+  "question": "三次读到的值依次是什么？",
+  "point": "local 跟线程走，不跟任务走",
+  "options": [
+   "[None, 'alice', 'bob']",
+   "[None, None, None]",
+   "['alice', 'bob', 'carol']"
+  ],
+  "correct": 0,
+  "why": "池复用线程，上一个任务写的值留在 local 里；要在任务入口先赋值、finally 里 del，或把用户当参数传。",
+  "topic": "lld::concurrency-depth-thread-local-pitfall"
+ },
+ {
+  "source": "concurrency-depth-copy-out-snapshot",
+  "title": "锁里返回内部列表引用",
+  "statement": "Inbox 先 add(1)，再 view = leaky()（锁内返回 self._items）、snap = items()（锁内返回 tuple），最后 add(2)。",
+  "question": "view 和 snap 各是什么？",
+  "point": "引用出锁就不受保护",
+  "options": [
+   "view 是 [1, 2]，snap 是 (1,)",
+   "view 是 [1]，snap 是 (1,)",
+   "view 是 [1, 2]，snap 是 (1, 2)"
+  ],
+  "correct": 0,
+  "why": "锁只在方法执行期间有效，返回的内部列表之后仍被别的线程改；tuple 是在锁里拷贝出的快照。",
+  "topic": "lld::concurrency-depth-copy-out-snapshot"
+ },
+ {
+  "source": "concurrency-depth-per-call-state",
+  "title": "实例属性存每次调用的中间结果",
+  "statement": "Pipeline 实例被两个线程复用，run(items) 把中间结果存在 self._out，每个元素要处理 10 ms。线程 A 处理 [1, 2]，线程 B 处理 [10, 20]。",
+  "question": "两个调用的返回值会怎样，状态该放哪？",
+  "point": "每次调用的状态放局部变量",
+  "options": [
+   "是同一个混合列表；改放局部变量",
+   "各是 [2, 4] 与 [20, 40]；实例属性每线程一份",
+   "是同一个混合列表；改用 collections.deque"
+  ],
+  "correct": 0,
+  "why": "实例属性是共享的，后到的调用把它重置，之后都往同一个列表追加；换容器不改共享，局部变量才封闭。",
+  "topic": "lld::concurrency-depth-per-call-state"
+ },
+ {
+  "source": "concurrency-depth-gil-guarantee",
+  "title": "GIL 到底保证了什么",
+  "statement": "某个对象的 n += 1，在 3.11 上 4 个线程各加一万次，压测多轮都没出错。",
+  "question": "它线程安全吗，为什么压测看不出？",
+  "point": "GIL 不保证多条字节码合起来",
+  "options": [
+   "不安全：+= 是多条字节码，不是原子",
+   "安全：GIL 保证每一行语句不被打断",
+   "安全：3.11 把 += 编译成一条原子指令"
+  ],
+  "correct": 0,
+  "why": "GIL 只保证单条字节码和单个 C 调用；+= 是读改写多条，3.11 的切换点碰巧不在其间，是实现细节。",
+  "topic": "lld::concurrency-depth-gil-guarantee"
+ },
+ {
+  "source": "concurrency-depth-visibility-happens-before",
+  "title": "Python 里的停止标志要不要同步",
+  "statement": "一个线程写 stop = True，另一个线程在 while not stop 里循环读。",
+  "question": "Python 里真正需要同步的是什么？",
+  "point": "要同步的是等待和组合",
+  "options": [
+   "等待对方做完，或几个字段要一起变",
+   "线程 B 可能永远读不到新的 stop 值",
+   "单个布尔标志也必须加锁防撕裂读"
+  ],
+  "correct": 0,
+  "why": "GIL 的交接让写入可见，也没有撕裂读；要同步的是等待（用 Event）和组合（多个字段放进同一把锁）。",
+  "topic": "lld::concurrency-depth-visibility-happens-before"
+ },
+ {
+  "source": "concurrency-depth-process-isolation",
+  "title": "多进程里模块字典加了线程锁",
+  "statement": "worker 进程里的模块级字典 counts = {'n': 0} 配了 threading.Lock。Pool(2) 的 4 次调用各做 counts['n'] += 1，父进程再打印。",
+  "question": "父进程里 counts 是什么，为什么？",
+  "point": "进程间不共享内存",
+  "options": [
+   "{'n': 0}，各进程改的是自己的副本",
+   "{'n': 4}，进程共享字典，Lock 保证计数",
+   "{'n': 2}，后结束的 worker 覆盖父进程"
+  ],
+  "correct": 0,
+  "why": "进程不共享内存，GIL 和 threading.Lock 只在一个进程里有效；子进程的改动不会回到父进程。",
+  "topic": "lld::concurrency-depth-process-isolation"
+ },
+ {
+  "source": "concurrency-depth-free-threaded-exposes",
+  "title": "换到没有 GIL 的构建会坏什么",
+  "statement": "同一份 8 线程代码在 3.11 稳定通过：共享列表 append、全局 n += 1、Lock 内的计数。",
+  "question": "换到 free-threaded 构建，哪个会坏？",
+  "point": "GIL 藏住的读改写会暴露",
+  "options": [
+   "全局 n += 1 的读改写",
+   "共享列表的单次 append 调用",
+   "Lock 内部的那个计数"
+  ],
+  "correct": 0,
+  "why": "靠 GIL 巧合安全的读改写会暴露；内置容器的单次操作有内部锁，显式的 Lock 在两个构建上语义相同。",
+  "topic": "lld::concurrency-depth-free-threaded-exposes"
+ },
+ {
+  "source": "concurrency-depth-cas-retry",
+  "title": "版本号条件更新命中 0 行",
+  "statement": "库存表加了 ver 列，更新写成 UPDATE ... SET qty=?, ver=ver+1 WHERE id=? AND ver=?，执行后 rowcount 是 0。",
+  "question": "接下来该怎么办？",
+  "point": "CAS 失败就重读重算",
+  "options": [
+   "别人先改了，重读重算再试，并设上限",
+   "更新成功但值没变，直接返回成功",
+   "库存已扣光，直接报缺货",
+   "原样把同一条 UPDATE 再发一次"
+  ],
+  "correct": 0,
+  "why": "ver 变了说明别人先改；重试要重新读值和版本再算，原样重发的旧版本永远不命中；冲突多要有上限和退避。",
+  "topic": "lld::concurrency-depth-cas-retry"
+ },
+ {
+  "source": "concurrency-depth-aba",
+  "title": "值从 100 变到 50 又变回 100",
+  "statement": "线程 1 读到余额 100，想据此放行。期间别人扣到 50 又补回 100，线程 1 随后用期望值 100 做 CAS 写入。",
+  "question": "CAS 会怎样，怎么挡住？",
+  "point": "值相同不代表没人动过",
+  "options": [
+   "成功，但不知中间变动；配递增版本号",
+   "失败，因为值经历过变化被发现",
+   "成功，值没变所以放行依据仍有效"
+  ],
+  "correct": 0,
+  "why": "CAS 只看到还是 100，不知道中间发生的事，据旧状态做的放行已过期；每次写入版本加一，一起比较。",
+  "topic": "lld::concurrency-depth-aba"
+ },
+ {
+  "source": "concurrency-depth-db-atomic-expression",
+  "title": "扣库存：读出再写回与表达式",
+  "statement": "初始 qty=1000，8 个并发连接各扣 20 次，ORM 里写 item.qty -= 1 后提交。",
+  "question": "最终 qty 会怎样，更稳的写法是什么？",
+  "point": "让数据库算新值，下限进条件",
+  "options": [
+   "常大于 840；让库算 qty - 1 并带下限",
+   "恰好 840；ORM 属性赋值生成 qty = qty - 1",
+   "常小于 840；多个连接各多扣了几次"
+  ],
+  "correct": 0,
+  "why": "属性赋值生成 SET qty = 999 这种绝对值，两个连接都读到 1000 就丢一次扣减；qty = qty - 1 加 WHERE 一条语句即原子。",
+  "topic": "lld::concurrency-depth-db-atomic-expression"
+ },
+ {
+  "source": "concurrency-depth-striped-counter",
+  "title": "Python 里照搬 LongAdder 的分段计数",
+  "statement": "Java 的 LongAdder 把计数拆成多个格子。有人要在 Python 里照做：每个线程按 get_ident() % N 落到一个带锁的格子。",
+  "question": "该怎么决定要不要这样做？",
+  "point": "先量，分段反而可能更慢",
+  "options": [
+   "先量：单锁加短临界区通常更快",
+   "直接做，分段总能减少竞争",
+   "直接做，sum(cells) 是一致的快照"
+  ],
+  "correct": 0,
+  "why": "实测分段反而更慢（3.11 单锁 0.10 s，分段 0.16 s）；没测出锁等待是瓶颈就别拆；读总数也不是快照。",
+  "topic": "lld::concurrency-depth-striped-counter"
+ },
+ {
+  "source": "concurrency-depth-cooperative-cancel",
+  "title": "怎么让后台线程停下来",
+  "statement": "后台线程在循环里干活，每轮等一会儿再继续。Python 没有 thread.kill()。",
+  "question": "怎么让它停下，为什么用 stop.wait(0.05)？",
+  "point": "协作式取消，wait 可被打断",
+  "options": [
+   "Event 通知，循环检查；wait 能被立刻唤醒",
+   "设为 daemon，主线程退出时它自动收尾",
+   "缩短 time.sleep 间隔，效果与 wait 相同"
+  ],
+  "correct": 0,
+  "why": "线程只能自己看到信号后退出；wait 在 set 后立刻返回，sleep 要睡满；daemon 退出时 finally 不执行。",
+  "topic": "lld::concurrency-depth-cooperative-cancel"
+ },
+ {
+  "source": "concurrency-depth-timeout-not-cancel",
+  "title": "result(timeout) 超时后任务停了吗",
+  "statement": "future.result(timeout=1) 抛了 TimeoutError。这个任务是不可信的第三方调用，可能死循环。",
+  "question": "要给它一个硬超时，怎么做？",
+  "point": "硬超时靠进程边界",
+  "options": [
+   "放进子进程，subprocess.run 超时杀掉",
+   "对 future 调 cancel()，在跑的会被打断",
+   "把 result 的 timeout 调小，池会终止线程"
+  ],
+  "correct": 0,
+  "why": "超时只是调用方不等了，任务线程还在跑；cancel() 只能取消还没开始的；线程杀不掉，进程可以。",
+  "topic": "lld::concurrency-depth-timeout-not-cancel"
+ },
+ {
+  "source": "concurrency-depth-graceful-shutdown",
+  "title": "关闭线程池：排队的任务怎么处理",
+  "statement": "池只有 1 个 worker，提交 5 个各 0.2 秒的任务，第 1 个已在跑时（0.05 秒后）关闭。",
+  "question": "cancel_futures=True 与 with 块退出，各会怎样？",
+  "point": "先决定排队任务做完还是丢掉",
+  "options": [
+   "cancel_futures 取消 4 个；with 等 5 个做完",
+   "with 取消 4 个；cancel_futures 等 5 个做完",
+   "两者都取消 4 个，并打断在跑的",
+   "两者都等 5 个任务全部做完"
+  ],
+  "correct": 0,
+  "why": "with 块退出等于 shutdown(wait=True)，5 个全做完；cancel_futures=True 只取消没开始的 4 个，在跑的不打断。",
+  "topic": "lld::concurrency-depth-graceful-shutdown"
+ }
+]

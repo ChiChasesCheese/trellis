@@ -1,0 +1,484 @@
+[
+ {
+  "kp": "payments-api.read-story",
+  "title": "题目背景：付款记录接口",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-readme-api",
+  "title": "README 一：三个函数与返回",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-readme-persist",
+  "title": "README 二：持久化、范围、不做什么",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-readme-http",
+  "title": "README 三：HTTP 适配器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-readme-example",
+  "title": "README 四：示例与跑法",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-models",
+  "title": "models.py 与 schema.sql：现成的类型和建库",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-template",
+  "title": "service.py：待写的三个函数",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-app",
+  "title": "app.py：怎么调用你的函数",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-tests",
+  "title": "公开测试：test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.read-reflection",
+  "title": "REFLECTION.essay：两道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-implement-file",
+  "title": "要写的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-editable",
+  "title": "要改的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-amount-range",
+  "title": "金额范围",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-json-judge",
+  "title": "付款 JSON 哪些合法",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-adapter-order",
+  "title": "适配器怎么处理付款",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-exception-500",
+  "title": "服务漏出异常",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-test-gaps",
+  "title": "公开测试没覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-adapter-judge",
+  "title": "适配器的行为",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-example-numbers",
+  "title": "README 示例的数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-reflection-topics",
+  "title": "短答问了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-column-name",
+  "title": "付款表的列名",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-schema-path",
+  "title": "schema.sql 去哪找",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-env-vars",
+  "title": "起服务的环境变量",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.recall-project-kind",
+  "title": "这是哪类题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payments-api"
+  ]
+ },
+ {
+  "kp": "payments-api.return-shapes",
+  "title": "三个函数的返回形状",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payments-api.missing-is-none",
+  "title": "账户不存在：返回 None",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "payments-api.empty-vs-missing",
+  "title": "没有付款是 0，不存在才是 None",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payments-api.signed-balance",
+  "title": "余额是流水之和，正负都算",
+  "kind": "number",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payments-api.payment-kinds",
+  "title": "付款只追加：零、负数、重复都记",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "payments-api.sequences-separate",
+  "title": "账户 id 与付款 id 各走各的",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "payments-api.failed-payment-no-id",
+  "title": "缺失账户的付款不耗 id",
+  "kind": "rule",
+  "leaves": [
+   "errors.cleanup",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payments-api.reopen-persists",
+  "title": "关库重开：数据与序列都在",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "fsm.persistence"
+  ]
+ },
+ {
+  "kp": "payments-api.http-status",
+  "title": "适配器的状态码",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payments-api.http-payment-input",
+  "title": "付款请求体：整数值才算，类型与范围由适配器挡",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payments-api.connection-owner",
+  "title": "连接归调用方",
+  "kind": "rule",
+  "leaves": [
+   "errors.cleanup",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "payments-api.state-only-in-db",
+  "title": "状态只放数据库，不放模块变量",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "payments-api.balance-derived",
+  "title": "余额不存，每次现算",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "payments-api.id-allocation",
+  "title": "id 靠 AUTOINCREMENT 分配",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "payments-api.autocommit-statement",
+  "title": "一条语句一个事务",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "payments-api.foreign-keys-pragma",
+  "title": "外键开关是连接级的",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "payments-api.insert-select-exists",
+  "title": "条件插入：检查与写入同一条语句",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "payments-api.except-integrity-swallows",
+  "title": "先插后 except IntegrityError：会吞掉真错",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "payments-api.sum-only-missing",
+  "title": "只对付款表求和，分不开缺失与空",
+  "kind": "pitfall",
+  "leaves": [
+   "api.returns",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "payments-api.inner-join-bug",
+  "title": "内连接丢掉没有付款的账户",
+  "kind": "pitfall",
+  "leaves": [
+   "structure.storage",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "payments-api.sum-null-coalesce",
+  "title": "空集的 SUM 是 NULL：COALESCE 成整数 0",
+  "kind": "mechanism",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payments-api.rowcount-before-lastrowid",
+  "title": "先看 rowcount，再读 lastrowid",
+  "kind": "pitfall",
+  "leaves": [
+   "api.returns",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "payments-api.big-balance-raw-insert",
+  "title": "余额到 2^53−1：测试直接塞一行",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation",
+   "quality.testability"
+  ]
+ },
+ {
+  "kp": "payments-api.test-observe-public",
+  "title": "测试只经公开函数观察",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payments-api.test-failure-path",
+  "title": "测失败不耗 id：看下一笔成功的",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payments-api.test-model-oracle",
+  "title": "随机对拍：参照模型要笨",
+  "kind": "test",
+  "leaves": [
+   "quality.testability",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payments-api.agent-thinking-order",
+  "title": "开题后：先合同，再测试，再给智能体",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "payments-api.agent-first-prompt",
+  "title": "给智能体的第一条指令",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payments-api.agent-diff",
+  "title": "读 diff：哪些改动要拦下",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "payments-api.extend-transfer",
+  "title": "转账：第一个需要显式事务的操作",
+  "kind": "decision",
+  "leaves": [
+   "errors.cleanup",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "payments-api.extend-index",
+  "title": "查余额变慢：先建索引",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "payments-api.postgres-sequence",
+  "title": "换成 PostgreSQL：失败的插入会烧 id",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ }
+]

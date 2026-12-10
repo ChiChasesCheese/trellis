@@ -1,0 +1,20 @@
+{"kp": "rel.error-budget", "more": "预算按请求算：只坏一部分请求也在花预算，不必全停；如每月 1000 万请求，0.1% 即 1 万个失败请求。"}
+{"kp": "cache.cdn-hit-rate", "more": "1 个百分点也值得抠：回源量与未命中率成正比，如 97% 升到 98%，回源少三分之一。"}
+{"kp": "ch.vnodes", "more": "Cassandra 里每个 vnode 对应一个 token，太多会让修复、流式搬迁等运维操作更复杂。"}
+{"kp": "cache.cdn-dynamic", "more": "整页共享缓存还有更糟的风险：键里漏掉身份信息，会把 A 的页面发给 B，是数据泄露事故。"}
+{"kp": "redis.expire-evict-internals", "more": "不为每个 key 挂定时器：百万 key 就是百万个定时器，占内存和 CPU，还抢单线程执行命令的时间。"}
+{"kp": "reads.cache-versioning", "more": "读时先取版本（版本键可单独缓存）再拼出带版本的键；CDN 和浏览器缓存也因版本在键里自然过期。"}
+{"kp": "tsdb.downsampling", "more": "降采样有损：不能由平均值算出 p99，百分位指标要在每一级存直方图或草图。"}
+{"kp": "bd.histogram-quantile", "more": "延迟跨度大且长尾时用指数桶（1–2ms、2–4ms、4–8ms…）；固定宽度桶适合值域已知、分布均匀。"}
+{"kp": "rdbms.clustered-covering", "more": "索引下推（ICP）：引擎先用索引里的列过滤，剩下的才回表。"}
+{"kp": "gfm.scope-restate", "more": "复述核心后，先问会改变设计的问题：范围边界、规模、外部平台的能力（如是否支持幂等键）。"}
+{"kp": "gfm.estimate-backcheck", "more": "数错有方向：偏大 4 倍会让缓存和分片显得“非加不可”，面试官得回头核对每个依赖它的结论。"}
+{"kp": "ledger.hold-available-balance", "more": "确认金额小于冻结额时，只扣确认额，余下部分自动回到可用额。"}
+{"kp": "kafka.replay-deterministic-sink", "more": "没有键也没有事务的下游（发邮件、调支付接口）只能靠请求自带的幂等键。"}
+{"kp": "cdc.at-least-once", "more": "商户要先落库、后返回 200；否则响应发出后处理丢了，平台以为已完成，事件不会再来。"}
+{"kp": "lt.worker-deploy", "more": "反过来，稳定的高吞吐（如每秒 1 万任务、2 秒精度）选容器加自动伸缩，冷启动会毁掉精度。"}
+{"kp": "rdbms.acid", "more": "一致性（C）由约束定义，如 CHECK、外键、唯一约束，和 CAP 里的一致性不是一回事。"}
+{"kp": "shard.when-to-shard", "more": "如每秒 1 万次写加 100 GB 数据根本不用分片；单个 Postgres 约到 TB 级存储才吃紧。"}
+{"kp": "idx.btree-default", "more": "它还贴合数据库按页读取的方式，一次读的页数少，对磁盘 I/O 友好。"}
+{"kp": "zk.chat-routing", "more": "代价：用户固定在哈希决定的服务器上，成员变化时有一部分用户要迁移，但比维护数千万条映射便宜。"}
+{"kp": "sw.burst-handling", "more": "队列只吸收短暂突发；稳态过载要靠扩容，队列掩盖不了。"}

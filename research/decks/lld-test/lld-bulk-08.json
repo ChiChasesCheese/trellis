@@ -1,0 +1,953 @@
+[
+ {
+  "source": "problems-airline-flight-vs-instance",
+  "title": "航班管理：规则与库存怎么分类",
+  "statement": "同一条航线每天都有航班，各天的剩余座位和锁各不相同。",
+  "question": "怎样建模，才能干净表达「同一航线不同日期库存不同」？",
+  "point": "规则与库存分开",
+  "options": [
+   "Flight 管规则，FlightInstance 管某天库存和锁",
+   "只用一个 Flight 类，给每个座位加一个日期字段",
+   "按日期把 Flight 复制成几百份，每份各带库存",
+   "Flight 持有库存和锁，FlightInstance 只存日期"
+  ],
+  "correct": 0,
+  "why": "规则不随日期变，库存每天变；合在一个类里，要么复制规则几百份，要么让规则对象带状态。",
+  "topic": "lld::problems-airline-flight-vs-instance"
+ },
+ {
+  "source": "problems-airline-sold-vs-seats-two-tables",
+  "title": "航班库存的存储结构",
+  "statement": "FlightInstance 要支持超售：卖出的票数可以多于物理座位数。",
+  "question": "库存该怎么记录，才表达得出超售？",
+  "point": "已售与占座分开",
+  "options": [
+   "_sold 记订单到舱位，_seats 记座位号到订单",
+   "一张座位号到状态的表，已售即占住一个座位",
+   "_seats 记订单到舱位，_sold 记座位号到订单",
+   "一张订单到座位号的表，下单时就必须配好座位"
+  ],
+  "correct": 0,
+  "why": "「卖给谁」决定能否超售，「椅子归谁」值机后才定；绑成一张表，卖出数就不可能超过座位数。",
+  "topic": "lld::problems-airline-sold-vs-seats-two-tables"
+ },
+ {
+  "source": "problems-airline-mct-belongs-to-airport",
+  "title": "最短衔接时间的归属",
+  "statement": "中转换乘要满足最短衔接时间（MCT），它取决于航站楼距离、安检和行李转运。",
+  "question": "这条规则该挂在哪个对象上？",
+  "point": "规则挂在变化源上",
+  "options": [
+   "挂在机场上：默认值加按机场覆盖",
+   "挂在每个航班上，每个航班各存一份",
+   "挂在每条航线上，按起降机场对各存一份",
+   "挂在每个 FlightInstance 上，随日期各存一份"
+  ],
+  "correct": 0,
+  "why": "决定 MCT 的是机场的物理条件；按航班或航线存，机场改布局就要改成百上千条配置。",
+  "topic": "lld::problems-airline-mct-belongs-to-airport"
+ },
+ {
+  "source": "problems-airline-atomic-cross-segment",
+  "title": "跨航段订座的加锁方式",
+  "statement": "一条中转行程跨两个 FlightInstance，要么两段都订上要么都不订，且有多线程并发。",
+  "question": "怎样加锁才既原子又不死锁？",
+  "point": "固定顺序加锁",
+  "options": [
+   "按航班号加日期排序依次加锁，查完所有段再写",
+   "每段各加各的锁，订完一段就放锁再订下一段",
+   "按请求到达的顺序加锁，各线程依各自行程顺序",
+   "固定顺序拿全锁，逐段边查边写，不够就抛异常"
+  ],
+  "correct": 0,
+  "why": "全局统一的加锁顺序消除环形等待；先查全部再写入，才有「都订上或都不订」。",
+  "topic": "lld::problems-airline-atomic-cross-segment"
+ },
+ {
+  "source": "problems-airline-no-two-phase-commit",
+  "title": "跨航段原子订座的方案选择",
+  "statement": "所有 FlightInstance 都活在同一个进程里，跨航段订座需要严格原子。",
+  "question": "应当用什么手段保证原子性？",
+  "point": "单进程用锁就够",
+  "options": [
+   "进程内固定顺序加锁，同一批锁里查完再写",
+   "两阶段提交，把每个航段当成一个参与者",
+   "Saga：逐段订座，某段失败就补偿取消前面的段",
+   "每个航段各自原子即可，不必跨段加锁"
+  ],
+  "correct": 0,
+  "why": "2PC 和 Saga 解决库存分散在多机的问题；同进程内加锁已给出严格原子，分布式只添复杂度。",
+  "topic": "lld::problems-airline-no-two-phase-commit"
+ },
+ {
+  "source": "problems-airline-denied-boarding-rule",
+  "title": "超售后登机的拒载规则",
+  "statement": "某舱超售，登机时人数多于实际座位数，要拒载一部分旅客。",
+  "question": "board() 先拒载谁，被拒载的订单变成什么状态？",
+  "point": "先拒无座者，订单留票",
+  "options": [
+   "先拒无座位号者，再拒值机最晚者；订单回 TICKETED",
+   "先拒无座位号者，再拒值机最晚者；订单直接取消",
+   "各舱合并排序，值机最晚的先拒；订单回 TICKETED",
+   "先拒值机最晚者，再拒无座位号者；订单直接取消"
+  ],
+  "correct": 0,
+  "why": "逐舱结算，不跨舱挤占；票仍在手上等客服改签，这是超售的真实代价。",
+  "topic": "lld::problems-airline-denied-boarding-rule"
+ },
+ {
+  "source": "problems-airline-change-reserve-before-release",
+  "title": "改签的步骤顺序",
+  "statement": "旅客改签：中转行程第一段不变，只换第二段。",
+  "question": "change 的步骤该怎么排？",
+  "point": "先占新，再放旧",
+  "options": [
+   "先占新行程的全部航段，再释放旧行程多余的部分",
+   "先取消旧行程，再订新行程",
+   "先释放旧行程，再占新行程，失败时重订旧行程",
+   "先占新行程，再把旧行程的全部航段整体释放"
+  ],
+  "correct": 0,
+  "why": "先取消会出现无票的瞬间，重订失败更是两头落空；共用的那段先占后放才不丢座位号。",
+  "topic": "lld::problems-airline-change-reserve-before-release"
+ },
+ {
+  "source": "problems-airline-codeshare-alias-extension",
+  "title": "代码共享航班的加法",
+  "statement": "同一架飞机在另一家航司目录里挂着不同航班号，库存必须只有一份。",
+  "question": "怎样加这个需求，才不用改订座代码？",
+  "point": "只改目录索引",
+  "options": [
+   "把市场航班号登记为同一 FlightInstance 的别名",
+   "给每个市场航班号单独建一份库存",
+   "在 reserve_across 里同步两份库存的余量",
+   "新建 Codeshare 子类，重写订座和登机逻辑"
+  ],
+  "correct": 0,
+  "why": "改动只在「航班号到对象」的索引上；分建库存会两边各卖各的，加起来卖穿座位。",
+  "topic": "lld::problems-airline-codeshare-alias-extension"
+ },
+ {
+  "source": "problems-hotel-booking-night-is-the-unit",
+  "title": "酒店库存的计量单位",
+  "statement": "6 月 1 日入住、6 月 3 日退房。",
+  "question": "库存的计量单位是什么，这次入住占用多少个单位？",
+  "point": "单位是房型的一晚",
+  "options": [
+   "一个房型的一晚，占 2 个（半开区间，退房日不占）",
+   "一个房型的一晚，占 3 个（含退房当晚）",
+   "一间房，占 1 个单位，直到退房",
+   "一天，占 3 个（1、2、3 日各一个）"
+  ],
+  "correct": 0,
+  "why": "入住 [1 日, 3 日) 住的是 1 号晚和 2 号晚；退房当天不占，也就不需要 -1 补丁。",
+  "topic": "lld::problems-hotel-booking-night-is-the-unit"
+ },
+ {
+  "source": "problems-hotel-booking-late-room-assignment",
+  "title": "酒店分房的时机",
+  "question": "酒店预订里，具体房号（如 1207）应在什么时候分给客人？",
+  "point": "晚绑定，到店分房",
+  "options": [
+   "到店入住时由前台分房，下单只认房型",
+   "下单时就分好房号，库存按每间房一条时间线记",
+   "下单时先预分房，取消或延住时再自动重排"
+  ],
+  "correct": 0,
+  "why": "提前分房把库存变成每间房一条时间线，产生碎片并要重排；晚绑定让超卖在前台显式抛异常。",
+  "topic": "lld::problems-hotel-booking-late-room-assignment"
+ },
+ {
+  "source": "problems-hotel-booking-min-not-first",
+  "title": "一段日期的可订量",
+  "statement": "客人想订 6 月 1 至 5 日，各晚剩余房量不同，其中一晚剩余为 0。",
+  "question": "「这段日期还能订几间」该怎么算？",
+  "point": "取区间内最小值",
+  "options": [
+   "取区间内每晚剩余量的最小值",
+   "取区间内第一晚的剩余量",
+   "取区间内各晚剩余量的平均值",
+   "取区间内每晚剩余量的中位数"
+  ],
+  "correct": 0,
+  "why": "客人不可能住一半换酒店，最紧的一晚决定整段；取首晚会搜到订不了的酒店，取平均会稀释 0。",
+  "topic": "lld::problems-hotel-booking-min-not-first"
+ },
+ {
+  "source": "problems-hotel-booking-counter-vs-segment-tree",
+  "title": "按晚库存用什么结构",
+  "statement": "排期 365 晚，一次住 3 晚，要查区间最紧一晚并扣减。",
+  "question": "用字典还是线段树，理由是什么？",
+  "point": "区间短就用字典",
+  "options": [
+   "字典：只动 3 个键，比线段树更快更简单",
+   "线段树：区间加和区间最值都是 O(log n)，更快",
+   "线段树：字典查区间最小值要扫完 365 晚",
+   "字典：线段树虽快，但只有内存占用更大"
+  ],
+  "correct": 0,
+  "why": "线段树一次约走 18 个结点，更新约 36 个，比 3 个键慢；区间跨格很多时线段树才赢。",
+  "topic": "lld::problems-hotel-booking-counter-vs-segment-tree"
+ },
+ {
+  "source": "problems-hotel-booking-range-reserve-atomic",
+  "title": "多晚预订的扣减形状",
+  "statement": "一笔 5 晚的预订要给每晚库存加一，并发下别人可能同时订同一房型。",
+  "question": "扣减按晚库存的正确形状是？",
+  "point": "同锁内两段式",
+  "options": [
+   "同一把锁内先查完 5 晚，全够才逐晚写入",
+   "逐晚检查，通过就立刻加一，某晚不足时抛异常",
+   "先查完 5 晚，放掉锁，再逐晚写入",
+   "先乐观地逐晚写入，某晚不足时回滚已写的晚次"
+  ],
+  "correct": 0,
+  "why": "边查边写失败时留下扣一半的库存；检查后放锁会让两个线程都看到最后一间是空的。",
+  "topic": "lld::problems-hotel-booking-range-reserve-atomic"
+ },
+ {
+  "source": "problems-hotel-booking-zero-bucket-deleted",
+  "title": "按晚库存的清理",
+  "statement": "按晚库存表是 (房型, 日期) 到已订数；取消订单后某晚的已订数减到 0。",
+  "question": "减到 0 时怎么处理，过去的日期怎么办？",
+  "point": "归零删键，历史显式清",
+  "options": [
+   "减到 0 就删键，过去的晚次用显式清理接口清掉",
+   "减到 0 就写成 0 留着，过去的晚次也留着",
+   "减到 0 就删键，过去的晚次留着不碍事"
+  ],
+  "correct": 0,
+  "why": "写 0 的表只涨不跌，会无限长大；过去的晚次再也不被查改，必须有明确的清理。",
+  "topic": "lld::problems-hotel-booking-zero-bucket-deleted"
+ },
+ {
+  "source": "problems-hotel-booking-transition-table",
+  "title": "订单状态转移的表达",
+  "statement": "订单有 RESERVED、CHECKED_IN、CHECKED_OUT、CANCELLED 四个状态，每条转移的动作只有一两行。",
+  "question": "合法转移该怎么表达？",
+  "point": "转移表，不建状态类",
+  "options": [
+   "转移表：状态到允许状态集合，不建状态类",
+   "每个状态一个类，各自实现 cancel 等行为",
+   "在各个方法里各写一串 if 判断状态",
+   "一张转移表，同时为每个状态建一个类放动作"
+  ],
+  "correct": 0,
+  "why": "表加一行就能加状态，也能直接当状态图；状态模式只在各状态行为差异很大时才值得。",
+  "topic": "lld::problems-hotel-booking-transition-table"
+ },
+ {
+  "source": "problems-hotel-booking-overbooking-and-pricing",
+  "title": "故意超卖与动态定价怎么加",
+  "statement": "要加「故意超卖」和「按夜动态定价」，按晚库存的结构一行不能改。",
+  "question": "怎么加，超卖的代价在哪里兑现？",
+  "point": "注入函数，前台兑现",
+  "options": [
+   "注入无状态函数；到店分不出房时前台抛异常",
+   "定价函数读库存对象的剩余量；到店分不出房时抛异常",
+   "注入无状态函数；库存层悄悄吞掉超卖的差额",
+   "各建抽象基类，新规则靠子类扩展；前台抛异常"
+  ],
+  "correct": 0,
+  "why": "定价拿到的剩余量是传进去的，读不到库存对象就绕不过锁；超卖的代价要在前台显式兑现。",
+  "topic": "lld::problems-hotel-booking-overbooking-and-pricing"
+ },
+ {
+  "source": "problems-restaurant-smallest-fitting-table",
+  "title": "餐厅排桌的规则",
+  "statement": "两人散客到店，一张两人桌和一张四人桌都空着。",
+  "question": "排到哪一张，原则是什么？",
+  "point": "最小够坐的桌",
+  "options": [
+   "两人桌：把大桌留给真正需要的大团体",
+   "四人桌：坐得宽松，客人体验更好",
+   "四人桌：让大桌也有人坐，提高利用率",
+   "桌号最小的那张空桌：按桌号排序取第一张"
+  ],
+  "correct": 0,
+  "why": "两人占了四人桌，下一拨四人要么等要么被拆散；并列时再按桌号排序保证结果可复现。",
+  "topic": "lld::problems-restaurant-smallest-fitting-table"
+ },
+ {
+  "source": "problems-restaurant-waitlist-skip-too-big",
+  "title": "候位名单的分桌",
+  "statement": "一张两人桌空出来，候位队首是四人团，第二位是两人团。",
+  "question": "桌子给谁，为什么不违背先到先得？",
+  "point": "跳过坐不下的团体",
+  "options": [
+   "给两人团；四人团仍排最前，等下一张大桌",
+   "给四人团，因为严格按到达顺序，坐不下就拼桌",
+   "不给任何人，等大桌空出来再按顺序叫号",
+   "给两人团，同时把四人团挪到队尾重新排队"
+  ],
+  "correct": 0,
+  "why": "跳过只发生在这一张坐不下的桌子上，四人团的排位没动；严格先进先出会让小团体白等。",
+  "topic": "lld::problems-restaurant-waitlist-skip-too-big"
+ },
+ {
+  "source": "problems-restaurant-served-total-is-query",
+  "title": "账单金额怎么得到",
+  "statement": "点菜时有的菜缺货，有的还在锅里没上桌，顾客还可能先付一半再加甜点。",
+  "question": "账单金额 served_total 应怎么得到？",
+  "point": "账单永远现算",
+  "options": [
+   "每次现算：只累加状态为 SERVED 的菜品行",
+   "下单时算好存成字段，缺货时再把金额扣减掉",
+   "下单时算好存成字段，付款和加菜时再累加上去",
+   "每次现算：累加所有没有被取消的菜品行"
+  ],
+  "correct": 0,
+  "why": "缺货行是 UNAVAILABLE 自然不计；还在锅里的不该算进账，先付再加菜也无需特殊分支。",
+  "topic": "lld::problems-restaurant-served-total-is-query"
+ },
+ {
+  "source": "problems-restaurant-split-functions-not-classes",
+  "title": "拆账方式的实现形态",
+  "statement": "拆账有平摊、按份额、按菜三种，服务员在收银界面当场选一种。",
+  "question": "这三种算法该怎么实现？",
+  "point": "无需运行时替换就别用接口",
+  "options": [
+   "三个独立函数，人选哪种就直接调哪个",
+   "三个类实现同一个 SplitStrategy 接口",
+   "一个统一入口，用 **kwargs 兼容三种参数",
+   "SplitStrategy 接口加工厂，运行时替换实现"
+  ],
+  "correct": 0,
+  "why": "没有上下文需要在运行时替换实现，三种参数形状也不同，硬凑接口只会塞 **kwargs。",
+  "topic": "lld::problems-restaurant-split-functions-not-classes"
+ },
+ {
+  "source": "problems-restaurant-largest-remainder-method",
+  "title": "按份额拆账的零头",
+  "statement": "按份额拆账时，整数除法会丢掉几分钱。",
+  "question": "这几分钱怎么分给各付款人？",
+  "point": "最大余数法，全程整数",
+  "options": [
+   "按取整损失（余数）从大到小逐分补给",
+   "用浮点数按比例算，再四舍五入每个人",
+   "全部加给最后一个付款人",
+   "按份额大小从大到小，逐分补给份额最大的人"
+  ],
+  "correct": 0,
+  "why": "整数除法加取模，同样输入永远同样输出；浮点误差会让不同机器给出不一致的结果。",
+  "topic": "lld::problems-restaurant-largest-remainder-method"
+ },
+ {
+  "source": "problems-restaurant-course-gating-ordinal",
+  "title": "课程先后顺序的实现",
+  "statement": "开胃菜要先于主菜就绪，将来还可能加甜点。",
+  "question": "这条顺序规则怎么实现，才不用随课程数增加？",
+  "point": "序数比较，一条规则",
+  "options": [
+   "课程用序数，序号更小的兄弟菜都就绪才能开始做",
+   "写 if 主菜且开胃菜未就绪 的特判",
+   "每对相邻课程各写一条 if",
+   "课程用序数，任一序号更小的兄弟菜就绪即可开始"
+  ],
+  "correct": 0,
+  "why": "特判只覆盖两道课，加甜点就要再补；序数比较一条规则管任意多道课程。",
+  "topic": "lld::problems-restaurant-course-gating-ordinal"
+ },
+ {
+  "source": "problems-restaurant-mark-unavailable-partial",
+  "title": "中途宣布缺货的影响",
+  "statement": "后厨宣布一道菜没货时，有的份已开始做，有的还在排队。",
+  "question": "这道菜的各份订单行会怎样？",
+  "point": "只动排队中的行",
+  "options": [
+   "只有排队中的转 UNAVAILABLE 并出队，在做的照常",
+   "含这道菜的整张订单失败，全部撤销",
+   "所有同款菜品行转 UNAVAILABLE，包括正在做的",
+   "只给菜单打缺货标记，已排队的行仍然照常做"
+  ],
+  "correct": 0,
+  "why": "已在锅里的份有原料；缺货是库存问题，不应变成整单的服务失败，之后再点则被拒。",
+  "topic": "lld::problems-restaurant-mark-unavailable-partial"
+ },
+ {
+  "source": "problems-restaurant-atomic-submit-rollback",
+  "title": "整批点单遇到缺货",
+  "statement": "一次点三道菜，其中一道此刻缺货。",
+  "question": "submit_items 失败后，点单上会留下几道菜？",
+  "point": "整批失败，零道",
+  "options": [
+   "零道：三行全部撤回，点单恢复原样",
+   "两道：缺货的被拒，另外两道照常留下",
+   "三道：缺货那一行标为 UNAVAILABLE 保留",
+   "一道：只保留排在最前面能做的那一道"
+  ],
+  "correct": 0,
+  "why": "缺货让整批失败并撤回，避免出现「在点单里但后厨不知道」的幽灵行。",
+  "topic": "lld::problems-restaurant-atomic-submit-rollback"
+ },
+ {
+  "source": "problems-restaurant-reservation-grace-lazy-sweep",
+  "title": "没人认领的预订怎么回收",
+  "statement": "一次预订超过宽限期，客人既没来也没取消。",
+  "question": "这个时段怎样重新变得可订可坐？",
+  "point": "懒惰清扫，不用定时器",
+  "options": [
+   "各公开方法开头先清扫，把过期预订从表里删掉",
+   "后台定时线程周期扫描并删除过期预订",
+   "过期预订留在表里，只在查询时跳过",
+   "过期预订保留，等客人取消或到店才释放"
+  ],
+  "correct": 0,
+  "why": "没人查询时过期与否无所谓；懒惰重算不用多养一个要处理并发写的线程，不删则永久占位。",
+  "topic": "lld::problems-restaurant-reservation-grace-lazy-sweep"
+ },
+ {
+  "source": "amz-aws-billing-how-asked-and-three-questions",
+  "title": "账单服务的开场澄清",
+  "statement": "要设计单个用户的月账单：每个云服务有用量和费率。",
+  "question": "哪个澄清问题的答案，决定要不要按记录编号去重？",
+  "point": "持续上报要去重",
+  "options": [
+   "用量是一次给齐，还是持续上报",
+   "费率是一口价，还是有阶梯价和免费额度",
+   "月中会不会调价，调价前的用量按哪个价算",
+   "要不要支持多币种，币种不同怎样求和"
+  ],
+  "correct": 0,
+  "why": "持续上报会重复投递，才要去重仓库；阶梯价、调价、多币种各自推动别的设计。",
+  "topic": "lld::amz-aws-billing-how-asked-and-three-questions"
+ },
+ {
+  "source": "amz-aws-billing-objects-and-their-jobs",
+  "title": "账单服务的对象划分",
+  "statement": "账单服务要去重存用量、套费率、保存价格版本、出账单。",
+  "question": "对象该怎么切分？",
+  "point": "按变化原因切分",
+  "options": [
+   "按变化原因拆：用量仓库、费率、价格版本、出账流程",
+   "一个大类里放去重字典、费率 if 链和价格表",
+   "按云服务种类拆，每种服务自带用量、费率和价格",
+   "只拆 Money 和 Invoice，计费与去重写进 Invoice"
+  ],
+  "correct": 0,
+  "why": "去重存储、计费方式、价格版本各有各的变化原因；每种服务自带一套，会让它们互相缠住。",
+  "topic": "lld::amz-aws-billing-objects-and-their-jobs"
+ },
+ {
+  "source": "amz-aws-billing-stage1-invoice-in-code",
+  "title": "第一关：用量乘费率",
+  "statement": "第 1 关：按用量乘费率汇总成账单；下一关会新增费率类。",
+  "question": "invoice 方法该怎么聚合与舍入？",
+  "point": "先聚合，只舍入一次",
+  "options": [
+   "按（服务,指标）累加用量，计费后舍入一次",
+   "逐条记录各自计费并舍入，再把各条累加成账单行",
+   "逐条记录各自计费不舍入，最后只对总额舍入一次",
+   "累加用量后，用 if 链判断费率类型来计费"
+  ],
+  "correct": 0,
+  "why": "每行舍入一次且总额为各行之和；费率交给对象，新增费率类时这个方法不用改。",
+  "topic": "lld::amz-aws-billing-stage1-invoice-in-code"
+ },
+ {
+  "source": "amz-aws-billing-tiered-pricing-is-marginal",
+  "title": "阶梯价的算法",
+  "statement": "前 51200 GB 每 GB 0.023，之后每 GB 0.022；本月用量 102400 GB。",
+  "question": "应收多少钱？",
+  "point": "边际计价",
+  "options": [
+   "2304.00：每档只收落在该档内的部分",
+   "2252.80：全部用量按 0.022 整体计价",
+   "2355.20：全部用量按 0.023 整体计价",
+   "1177.60：只收第一档的部分"
+  ],
+  "correct": 0,
+  "why": "51200×0.023=1177.60，加 51200×0.022=1126.40，共 2304.00；整体解释会得 2252.80。",
+  "topic": "lld::amz-aws-billing-tiered-pricing-is-marginal"
+ },
+ {
+  "source": "amz-aws-billing-followup-duplicate-usage-reports",
+  "title": "追问：用量记录重复上报",
+  "statement": "用量来自至少一次投递的队列，同一 usage_id 可能来多遍。",
+  "question": "入账时遇到重复的编号怎么处理？",
+  "point": "同容忽略，异内容报错",
+  "options": [
+   "内容相同则忽略并计数；内容不同则抛异常",
+   "后到的覆盖先到的，以最新一条为准",
+   "不论内容，重复编号一律忽略",
+   "只要编号重复就抛异常"
+  ],
+  "correct": 0,
+  "why": "u1 数量 10 报两遍只算 10；再来 u1 数量 11 说明数据有冲突，不能悄悄覆盖。",
+  "topic": "lld::amz-aws-billing-followup-duplicate-usage-reports"
+ },
+ {
+  "source": "amz-aws-billing-followup-mid-month-price-change",
+  "title": "追问：月中调价",
+  "statement": "10 月 16 日起某服务单价从 1 元涨到 2 元；10 日和 20 日各用了 10 小时。",
+  "question": "这两笔用量一共收多少钱？",
+  "point": "按发生时刻的版本计价",
+  "options": [
+   "30 元：各按用量发生时刻生效的价格版本",
+   "20 元：整月的用量都按调价前的 1 元计价",
+   "40 元：整月都按调价后的 2 元计"
+  ],
+  "correct": 0,
+  "why": "10 日按 1 元得 10，20 日按 2 元得 20，共 30；价格版本表带生效时间，费率类不动。",
+  "topic": "lld::amz-aws-billing-followup-mid-month-price-change"
+ },
+ {
+  "source": "amz-aws-billing-concurrency-check-then-insert-race",
+  "title": "并发上报用量的问题",
+  "statement": "多个线程同时上报同一个 usage_id，去重是「先查编号是否存在，再写入」两步。",
+  "question": "会出什么问题，怎样防止？",
+  "point": "检查加写入要同锁",
+  "options": [
+   "两线程都看到没有而各写一次；一把锁罩住检查加写入",
+   "每条字节码都是原子的，不会出问题，所以不用加锁",
+   "两线程都写一次；只给写入加锁，检查不加锁",
+   "字典会丢数据；改成多线程各写各的再合并"
+  ],
+  "correct": 0,
+  "why": "GIL 只保证单条字节码原子，查和写之间会被切走；检查不在锁内，同样会重复入账。",
+  "topic": "lld::amz-aws-billing-concurrency-check-then-insert-race"
+ },
+ {
+  "source": "amz-aws-billing-common-mistake-float-and-per-record-tiers",
+  "title": "账单金额的存法",
+  "statement": "账单加一百行后，总额必须等于各行金额之和。",
+  "question": "费率和金额该怎么存、怎么舍入？",
+  "point": "Decimal 费率，整数分",
+  "options": [
+   "费率用 Decimal，金额用整数分，每行只舍入一次",
+   "用 float 存金额和费率，只在最后对总额舍入一次",
+   "费率用 Decimal，但每条记录先舍入再累加",
+   "费率用 float，金额用整数分，逐条记录舍入"
+  ],
+  "correct": 0,
+  "why": "float 的 0.1+0.2 得 0.30000000000000004，总额与各行对不上；逐条舍入的误差会累积。",
+  "topic": "lld::amz-aws-billing-common-mistake-float-and-per-record-tiers"
+ },
+ {
+  "source": "amz-aws-billing-aggregate-before-tiering",
+  "title": "阶梯价：先聚合还是逐条",
+  "statement": "同一服务有两条用量各 30000 GB；前 51200 GB 每 GB 0.023，之后每 GB 0.022。",
+  "question": "阶梯价怎么算，结果多少？",
+  "point": "先聚合再分档",
+  "options": [
+   "先加成 60000 GB 再分档：1371.20",
+   "逐条分档，每条当作第一档：1380.00",
+   "先加成 60000 GB，整体按 0.022 计价：1320.00",
+   "先加总，整体按 0.023 计价：1380.00"
+  ],
+  "correct": 0,
+  "why": "51200×0.023+8800×0.022=1371.20；逐条各得 690，共 1380，多收客户的钱。",
+  "topic": "lld::amz-aws-billing-aggregate-before-tiering"
+ },
+ {
+  "source": "amz-locker-onsite-how-asked-and-clarify",
+  "title": "快递柜的开场澄清",
+  "statement": "要设计街角的自助取件柜：投件、取件码、过期回收。",
+  "question": "哪个澄清问题的答案，决定要不要加锁、要不要多个网点？",
+  "point": "按答案推动设计",
+  "options": [
+   "一个网点还是多个，是否多快递员并发",
+   "柜格尺寸是固定档位还是以后会加",
+   "取件码多久过期，过期后包裹去哪"
+  ],
+  "correct": 0,
+  "why": "尺寸决定柜格建模，过期决定释放逻辑；网点数与并发才推动加锁和多网点。",
+  "topic": "lld::amz-locker-onsite-how-asked-and-clarify"
+ },
+ {
+  "source": "amz-locker-onsite-notepad-at-minute-20",
+  "title": "记事本代码里的时钟",
+  "statement": "快递柜的代码写在记事本上，不运行，靠手工推演验证，其中要判断取件码是否过期。",
+  "question": "时钟和有效期该怎么来？",
+  "point": "时钟由构造函数传入",
+  "options": [
+   "由构造函数传入，推演时能让时间越过期限",
+   "方法里直接读系统时间，贴近真实情况",
+   "有效期写成模块常量，时钟仍在方法里读取"
+  ],
+  "correct": 0,
+  "why": "方法里读系统时间，纸上推演和测试都没法让时间走到过期之后。",
+  "topic": "lld::amz-locker-onsite-notepad-at-minute-20"
+ },
+ {
+  "source": "amz-locker-onsite-followups-beyond-the-four-stages",
+  "title": "追加多网点需求",
+  "statement": "单网点的柜格分配已写完，面试官追加「多个网点，选距离近且装得下的」。",
+  "question": "改动该落在哪里？",
+  "point": "新增一层，原类不动",
+  "options": [
+   "新增网点网络类做选择，单网点类不动",
+   "在单网点类里加距离排序和网点列表",
+   "把网点编号加进每个柜格，分配里多一层 if",
+   "每个网点复制一份单网点类并改名"
+  ],
+  "correct": 0,
+  "why": "选网点和在网点里选柜格互不依赖，各自变化；改单网点类就违背了新需求不碰已有代码。",
+  "topic": "lld::amz-locker-onsite-followups-beyond-the-four-stages"
+ },
+ {
+  "source": "amz-locker-onsite-dry-run-trace-one-package",
+  "title": "不运行代码如何证明正确",
+  "statement": "代码只在记事本上，三个柜格 S、M、L 全空，要证明 deposit 与 collect 正确。",
+  "question": "手工推演该怎么走才算证据？",
+  "point": "逐行走并记状态",
+  "options": [
+   "选一个包裹逐行走，每步写空闲集合和码表，含过期路径",
+   "只走一遍成功路径，失败与过期情形靠口述带过去",
+   "逐行走一遍，但只记最终的码表，不写每一步的中间状态",
+   "按伪代码逐个描述每个类的职责，说明各自为什么正确"
+  ],
+  "correct": 0,
+  "why": "每步的空闲集合和码表就是证据；漏掉失败与过期路径，就没验证到这些分支。",
+  "topic": "lld::amz-locker-onsite-dry-run-trace-one-package"
+ },
+ {
+  "source": "amz-locker-onsite-how-the-round-is-lost",
+  "title": "快递柜题的时间安排",
+  "statement": "现场只有一次写代码的机会，能追加的需求很多。",
+  "question": "该按什么顺序推进？",
+  "point": "先主流程，后扩展",
+  "options": [
+   "澄清，单网点主流程加失败路径，手工推演，再谈扩展",
+   "先写最近网点的地理算法和数据库表，再回头补主流程",
+   "先画多网点结构和持久化表，再回头写单网点主流程",
+   "直接写完整主流程不做澄清，写完之后才手工推演"
+  ],
+  "correct": 0,
+  "why": "把时间花在附带难点上，主流程没写完整也没推演过，就是最常见的丢分方式。",
+  "topic": "lld::amz-locker-onsite-how-the-round-is-lost"
+ },
+ {
+  "source": "amz-locker-onsite-from-lld-to-system-design",
+  "title": "快递柜升级为系统设计题",
+  "statement": "快递柜做成系统设计题：下单时选柜点，凭取件码取件，状态存在数据库里。",
+  "question": "怎样防止两个订单抢同一个柜格？",
+  "point": "条件更新占格",
+  "options": [
+   "柜格表上带条件更新：空闲才改为预留，预留带有效期",
+   "沿用进程内的锁，罩住选柜、占柜、发码三步",
+   "先查出一个空闲的柜格，再无条件地把它写成预留",
+   "等包裹到货取件时才分配柜格，下单时不做预留"
+  ],
+  "correct": 0,
+  "why": "内存锁变成数据库行上的条件更新；预留带有效期，没到货就到期释放。",
+  "topic": "lld::amz-locker-onsite-from-lld-to-system-design"
+ },
+ {
+  "source": "amz-round-logical-and-maintainable-scoring",
+  "title": "Amazon LLD 的评分维度",
+  "statement": "Amazon 官方把 LLD 这一轮对应的考察项叫「Logical and Maintainable」。",
+  "question": "它给哪四件事打分？",
+  "point": "考别人能否接手",
+  "options": [
+   "职责分离、命名、可扩展、测试名描述业务",
+   "算法最优性、命名、可扩展、测试覆盖率",
+   "职责分离、类图美观、可扩展、并发安全",
+   "职责分离、命名、线程安全、测试通过率"
+  ],
+  "correct": 0,
+  "why": "它考的是别人接手能不能改，而不是算法技巧或测试数量。",
+  "topic": "lld::amz-round-logical-and-maintainable-scoring"
+ },
+ {
+  "source": "amz-round-what-to-cut-when-time-runs-out",
+  "title": "时间不够时的取舍",
+  "statement": "面试剩 10 分钟，第一版类还没写完，面试官还想加需求。",
+  "question": "先砍什么、保什么？",
+  "point": "砍扩展，保核心",
+  "options": [
+   "砍完整线程安全和持久化，改口述；保核心路径",
+   "用「此处省略」之类的伪代码带过次要的类和方法",
+   "砍掉核心路径上的清晰命名，把时间留给线程安全",
+   "不再回答追加需求，只埋头把核心类的代码写完整"
+  ],
+  "correct": 0,
+  "why": "保能跑通核心路径的类，并说清下一条需求改哪个类；官方不接受伪代码。",
+  "topic": "lld::amz-round-what-to-cut-when-time-runs-out"
+ },
+ {
+  "source": "amz-round-format-dry-run-and-lp-opening",
+  "title": "Amazon LLD 面试的形式",
+  "statement": "一场 Amazon LLD 面试，先有行为面试，再做设计题。",
+  "question": "时间怎么分，代码会不会真的运行？",
+  "point": "LP 在前，不运行代码",
+  "options": [
+   "LP 占 10–30 分钟，设计约 30–45 分钟，代码不运行",
+   "LP 约 5 分钟，设计 50 分钟，代码不运行，可用伪代码",
+   "全程设计 60 分钟，代码在在线 IDE 里真正运行",
+   "LP 10–30 分钟，设计 30–45 分钟，代码要通过测试"
+  ],
+  "correct": 0,
+  "why": "代码由面试官在脑子里走一遍，语法要正确，不接受伪代码；设计时间被 LP 挤剩下。",
+  "topic": "lld::amz-round-format-dry-run-and-lp-opening"
+ },
+ {
+  "source": "amz-round-test-names-state-business-rules",
+  "title": "测试名的写法",
+  "statement": "为票价类写测试，官方要求测试名描述业务与技术需求。",
+  "question": "哪个测试名合格？",
+  "point": "测试名是一条业务规则",
+  "options": [
+   "test_weekend_fare_is_capped",
+   "test_calculate_fare",
+   "test_fare_method_returns_value",
+   "test_1_weekend_case"
+  ],
+  "correct": 0,
+  "why": "名字要读起来像业务规则，断言要与名字一致；以方法名或序号命名无法说明在验证什么。",
+  "topic": "lld::amz-round-test-names-state-business-rules"
+ },
+ {
+  "source": "amz-round-followups-one-line-change-test",
+  "title": "追加需求时的回应",
+  "statement": "第一版写完后，面试官追加「停车场要加车型」。",
+  "question": "怎样回应才算设计合格？",
+  "point": "新增，不改旧类",
+  "options": [
+   "说清落在哪个类：新增一个类或配置项，已有类不动",
+   "回头改核心的计费方法，在里面加一个车型 if 分支",
+   "重画类图重写，说明第一版范围太窄",
+   "先请面试官说明后面还会追加哪些需求，再决定动不动手"
+  ],
+  "correct": 0,
+  "why": "几乎每条追加都该只需改一行；要改核心方法，说明变与不变切错了。",
+  "topic": "lld::amz-round-followups-one-line-change-test"
+ },
+ {
+  "source": "amz-round-first-five-minutes-clarify",
+  "title": "一句话题目的前 5 分钟",
+  "statement": "题目只有一句话：「设计火车票价计算」。",
+  "question": "前 5 分钟该怎么用？",
+  "point": "先澄清再画图",
+  "options": [
+   "问操作、非法输入、范围、规模，写成需求并确认",
+   "先直接画出类图，边写代码边向面试官提问",
+   "先写核心方法，写完之后再请面试官补充需求",
+   "先问清用什么语言、算法复杂度要求，再去画类图"
+  ],
+  "correct": 0,
+  "why": "把答案写成 3–5 条需求加一条「不做什么」，让面试官确认后再画类图。",
+  "topic": "lld::amz-round-first-five-minutes-clarify"
+ },
+ {
+  "source": "amz-round-lp-bleeds-into-design-round",
+  "title": "行为面试占时后的设计",
+  "statement": "行为面试占掉前半小时，设计题只剩一半时间。",
+  "question": "怎样安排才合理？",
+  "point": "按剩余时间倒推",
+  "options": [
+   "LP 故事 2–3 分钟说完，设计按剩余时间倒推压缩",
+   "LP 故事讲透讲足，设计部分只用口述简单带过去",
+   "照 45 分钟满配走，超时再由面试官提醒",
+   "LP 每个故事 5 分钟，设计只做澄清和画类图"
+  ],
+  "correct": 0,
+  "why": "LP 故事讲太长会挤掉设计时间；步骤要随开场时长收缩，不是照满配走。",
+  "topic": "lld::amz-round-lp-bleeds-into-design-round"
+ },
+ {
+  "source": "amz-dns-resolver-what-and-three-questions",
+  "title": "DNS 解析器的开场澄清",
+  "statement": "解析器把域名翻译成 IP：先查本地缓存，没有再问上游，并缓存结果。",
+  "question": "哪一问的答案，决定要不要健康检查和备用上游？",
+  "point": "按答案推动设计",
+  "options": [
+   "上游挂了时该怎么办，要不要切换备用",
+   "上游是真实 DNS，还是自己递归查询",
+   "缓存多久，TTL 怎么定"
+  ],
+  "correct": 0,
+  "why": "上游决定抽成接口，TTL 不能写死；只有上游挂了怎么办才推动健康检查与备用。",
+  "topic": "lld::amz-dns-resolver-what-and-three-questions"
+ },
+ {
+  "source": "amz-dns-resolver-objects-and-jobs",
+  "title": "DNS 解析器的上游抽象",
+  "statement": "解析器先查缓存，没有就按顺序问健康的上游，成功后写缓存。",
+  "question": "上游该怎么抽象，为什么？",
+  "point": "上游抽成接口",
+  "options": [
+   "做成接口，每个上游自带健康状态，测试可换假的",
+   "在解析器里直接写死对真实 DNS 客户端的调用",
+   "让缓存对象在未命中时自己去问上游",
+   "每个上游一个解析器子类，各管各的缓存"
+  ],
+  "correct": 0,
+  "why": "「存多久」「问谁」「怎么串起来」各自变化；上游抽成接口，测试可替换成假的。",
+  "topic": "lld::amz-dns-resolver-objects-and-jobs"
+ },
+ {
+  "source": "amz-dns-resolver-ttl-lazy-and-active-expiry",
+  "title": "缓存过期策略",
+  "statement": "缓存读到才检查过期，有些域名之后再也没人查。",
+  "question": "过期策略该怎么设计？",
+  "point": "惰性保正确，主动保内存",
+  "options": [
+   "读时惰性过期，加按到期时间的最小堆定期清理",
+   "只做惰性过期，读到过期的条目再删除就足够了",
+   "只做定期扫描，读时不再检查过期"
+  ],
+  "correct": 0,
+  "why": "惰性保证读到的数据正确，但没人再查的域名会永久占内存；主动清理让内存有界。",
+  "topic": "lld::amz-dns-resolver-ttl-lazy-and-active-expiry"
+ },
+ {
+  "source": "amz-dns-resolver-upstream-health-and-failover",
+  "title": "上游故障切换",
+  "statement": "主上游持续超时，备用上游正常。",
+  "question": "怎样切换，又不每次都先试挂掉的那个？",
+  "point": "冷却后半开探测",
+  "options": [
+   "连续失败 3 次标不健康，冷却内跳过，冷却后放一个探测",
+   "每次请求都先试一下主上游，超时了再改试备用上游",
+   "标为不健康后一直跳过该上游，直到运维人工恢复",
+   "冷却一结束，就把全部请求恢复发往该上游"
+  ],
+  "correct": 0,
+  "why": "半开探测成功才恢复，失败继续冷却；一次放全部请求会冲垮刚恢复的上游。",
+  "topic": "lld::amz-dns-resolver-upstream-health-and-failover"
+ },
+ {
+  "source": "amz-dns-resolver-read-mostly-concurrency",
+  "title": "同名并发未命中",
+  "statement": "缓存读远多于写；同一个域名同一时刻有很多请求都没命中。",
+  "question": "怎样避免上游被打 N 次？",
+  "point": "single-flight",
+  "options": [
+   "第一个请求去问上游，其余的等同一个结果",
+   "每个线程都各问一次上游，后写入的覆盖前面的",
+   "第一个请求去问上游，其余的直接返回报错",
+   "每个线程各问一次，写入时用写时复制"
+  ],
+  "correct": 0,
+  "why": "否则同名请求会各打一次上游；等同一个结果既省上游，也不让后到的请求失败。",
+  "topic": "lld::amz-dns-resolver-read-mostly-concurrency"
+ },
+ {
+  "source": "amz-dns-resolver-negative-caching",
+  "title": "不存在域名的缓存",
+  "statement": "用户拼错域名，或扫描器反复查询不存在的域名。",
+  "question": "这些结果怎么缓存？",
+  "point": "NXDOMAIN 短 TTL",
+  "options": [
+   "NXDOMAIN 用短 TTL 缓存，超时故障不缓存",
+   "不缓存不存在的结果，每次都问上游",
+   "NXDOMAIN 和上游超时都用短 TTL 缓存",
+   "用 None 缓存 NXDOMAIN，与没查过共用一个值"
+  ],
+  "correct": 0,
+  "why": "不缓存则重复查询都打上游；故障若缓存，一次短暂故障会放大成整个 TTL 长度。",
+  "topic": "lld::amz-dns-resolver-negative-caching"
+ },
+ {
+  "source": "amz-task-scheduler-what-and-three-questions",
+  "title": "任务调度器的开场澄清",
+  "statement": "调度器接收「在某个时刻执行这个函数」的请求，到点执行。",
+  "question": "「是否也有周期任务」这一问的答案决定设计上的什么？",
+  "point": "周期任务要重新入队",
+  "options": [
+   "任务执行完要不要重新入队",
+   "要不要用线程池并行执行",
+   "任务要不要有 id 和状态",
+   "要不要线程安全"
+  ],
+  "correct": 0,
+  "why": "线程池由「在哪个线程执行」决定，id 和状态由「取消与异常」决定。",
+  "topic": "lld::amz-task-scheduler-what-and-three-questions"
+ },
+ {
+  "source": "amz-task-scheduler-objects-and-jobs",
+  "title": "调度器的角色划分",
+  "statement": "调度器要到点执行任务，「何时执行」和「在哪执行」变化原因不同。",
+  "question": "角色该怎么分？",
+  "point": "何时与在哪分开",
+  "options": [
+   "调度器持有按到期时间的堆，线程池负责执行",
+   "调度线程到点后自己执行任务，不用线程池",
+   "每个任务自带一个线程，睡到到期再运行",
+   "线程池同时持有堆并决定任务何时执行"
+  ],
+  "correct": 0,
+  "why": "调度线程自己执行任务，一个阻塞任务就会拖住所有后续任务。",
+  "topic": "lld::amz-task-scheduler-objects-and-jobs"
+ },
+ {
+  "source": "amz-task-scheduler-heap-and-condition-variable",
+  "title": "调度线程怎么等待",
+  "statement": "调度线程要睡到最早任务到期，期间可能来更早的新任务。",
+  "question": "怎样等待最合适？",
+  "point": "堆顶加条件变量",
+  "options": [
+   "看堆顶 wait(剩余时间)，新任务更早就 notify",
+   "while True 循环里 sleep(0.01) 轮询堆顶",
+   "看堆顶 wait(剩余时间)，但新任务来时不去通知",
+   "每次固定 sleep 一秒，醒来后再检查一次堆顶"
+  ],
+  "correct": 0,
+  "why": "轮询要么白烧 CPU，要么最多晚 10 毫秒；不通知则新来的更早任务会被延误。",
+  "topic": "lld::amz-task-scheduler-heap-and-condition-variable"
+ },
+ {
+  "source": "amz-task-scheduler-delayed-vs-periodic",
+  "title": "周期任务的下一次时间",
+  "statement": "周期 5 秒的任务从第 0 秒开始，每次执行耗时 3 秒。",
+  "question": "固定间隔（fixed delay）下，第二次从第几秒开始？",
+  "point": "完成时间加周期",
+  "options": [
+   "第 8 秒：完成时间加周期",
+   "第 5 秒：上次开始时间加周期",
+   "第 3 秒：完成后立即再跑"
+  ],
+  "correct": 0,
+  "why": "fixed delay 的 due = 完成时间 + 周期 = 3 + 5 = 8；fixed rate 才是 0、5、10。",
+  "topic": "lld::amz-task-scheduler-delayed-vs-periodic"
+ },
+ {
+  "source": "amz-task-scheduler-cancel-lazy-deletion",
+  "title": "取消堆里的任务",
+  "statement": "任务已在最小堆里等待，调用方要取消它。",
+  "question": "怎样取消比较合适？",
+  "point": "惰性删除",
+  "options": [
+   "标记 cancelled，弹到时跳过；垃圾多了重建堆",
+   "找到它并直接从堆的中间位置删除，再整理一遍堆",
+   "标记 cancelled，并立即重建整个堆",
+   "标记 cancelled，对已在运行的任务也强行中断"
+  ],
+  "correct": 0,
+  "why": "堆中间删除是 O(n)，标记是 O(1)；已开始运行的任务取消不了，cancel 要返回 False。",
+  "topic": "lld::amz-task-scheduler-cancel-lazy-deletion"
+ },
+ {
+  "source": "amz-task-scheduler-worker-pool-and-blocking",
+  "title": "阻塞任务的影响",
+  "statement": "调度线程自己执行任务，某个任务阻塞了 10 秒（等网络）。",
+  "question": "后面的任务会怎样，怎么改？",
+  "point": "调度只分发，池里执行",
+  "options": [
+   "全部延后；只分发，交有界池，worker 内捕获异常",
+   "不受影响，各任务到点后会自动并行地执行",
+   "全部延后；调度线程只分发，交线程池，队列不设上限",
+   "全部延后；调度线程只分发，交有界池，异常任其抛出"
+  ],
+  "correct": 0,
+  "why": "队列无界会撑爆内存；异常不在 worker 内捕获，线程会死掉，池越用越小。",
+  "topic": "lld::amz-task-scheduler-worker-pool-and-blocking"
+ },
+ {
+  "source": "amz-parking-fees-how-asked-and-three-questions",
+  "title": "停车场计费的开场澄清",
+  "statement": "停车场出场时，按停了多久、什么车型、什么时段算出该付多少钱。",
+  "question": "「费率随什么变」这一问的答案决定设计上的什么？",
+  "point": "要不要切段计费",
+  "options": [
+   "要不要把停留按时段切段，分段计费",
+   "不足一小时怎么进位、免费宽限期怎么算",
+   "封顶是按日历日算，还是从入场起算 24 小时",
+   "丢票之后按什么规则收费、收多少钱"
+  ],
+  "correct": 0,
+  "why": "进位与宽限期、封顶、丢票各是另外几问的答案，只有费率随时段变才要切段。",
+  "topic": "lld::amz-parking-fees-how-asked-and-three-questions"
+ }
+]

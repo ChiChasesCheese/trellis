@@ -1,0 +1,20 @@
+{"kp": "rt.webrtc", "verdict": "ok"}
+{"kp": "sec.password-hashing", "verdict": "ok"}
+{"kp": "rdbms.phantom", "verdict": "ok"}
+{"kp": "rdbms.explain-slow", "verdict": "ok"}
+{"kp": "rel.server-retry-control", "verdict": "ok"}
+{"kp": "rdbms.pg-indexes", "verdict": "fix", "card": {"kp": "rdbms.pg-indexes", "fmt": "mc", "q": "已有 PostgreSQL，数千万篇文章要全文搜索，无特殊需求。怎么起步？", "opts": ["tsvector 列加 GIN 索引", "先搭独立 Elasticsearch", "B-tree 索引加 LIKE '%词%'"], "why": "内置全文有词干和排序；%词% 的 LIKE 用不上 B-tree。", "based_on": ["hi-c-sd-postgres-n04-fulltext"]}, "note": "third option (JSONB @> on words) was borrowed from a neighbouring card and is not a real full-text alternative; replaced by B-tree with leading-wildcard LIKE"}
+{"kp": "rt.long-polling", "verdict": "ok"}
+{"kp": "rt.observer-pubsub", "verdict": "ok"}
+{"kp": "prox.two-approaches", "verdict": "ok"}
+{"kp": "redis.streams-queue", "verdict": "ok"}
+{"kp": "rt.aqs-juc", "verdict": "ok"}
+{"kp": "cache.stale-directives", "verdict": "fix", "card": {"kp": "cache.stale-directives", "fmt": "mc", "q": "缓存过期后用户要等回源。想过期先返旧值、后台刷新，用哪个指令？", "opts": ["stale-while-revalidate", "stale-if-error", "must-revalidate"], "why": "stale-if-error 只在源站出错时返旧；must-revalidate 要等回源。", "based_on": ["hi-sdx-cdn-stale-while-revalidate"]}, "note": "cloze blank was a translation of the sentence's own definition; now an mc that needs the directive names and separates the two stale-* directives"}
+{"kp": "redis.data-structures", "verdict": "ok"}
+{"kp": "api.rpc-grpc", "verdict": "ok"}
+{"kp": "rel.spike-postmortem", "verdict": "fix", "card": {"kp": "rel.spike-postmortem", "fmt": "qa", "q": "全链路压测怎么定出生产容量？", "a": "找延迟陡增的拐点，容量取约 70%", "why": "逐步加压；告警也设在容量 70%。", "based_on": ["bagu-spike-10x-5-postmortem"]}, "note": "cloze blanked an example constant (70%) while the sentence already gave the mechanism; qa now tests the knee-finding mechanism plus the margin"}
+{"kp": "rel.burn-rate-alert", "verdict": "ok"}
+{"kp": "rel.slo-dependency-ceiling", "verdict": "fix", "card": {"kp": "rel.slo-dependency-ceiling", "fmt": "cloze", "text": "每个请求同步调三个 99.9% 的下游，自身不出故障，整体可用性最多约 {{c1::99.7%}}。", "why": "同步依赖串联相乘，0.999³≈99.7%；要更高就把非核心依赖改缓存加降级。", "based_on": ["hi-sdx-rel-slo-dependency-ceiling"]}, "note": "mc tested only the way out, which cache+degrade answers by common sense; the point is the ceiling number, so cloze on 99.7% with the way out in why"}
+{"kp": "rel.gray-failure", "verdict": "ok"}
+{"kp": "rel.chaos-fault", "verdict": "fix", "card": {"kp": "rel.chaos-fault", "fmt": "flaw", "q": "混沌工程就是在生产里随机杀实例，看系统扛不扛得住。", "a": "不是乱砸：先定稳态指标和假设，小范围注入并设中止线，破坏稳态就修复再扩大。", "based_on": ["hi-sdx-rel-chaos-fault"]}, "note": "order is common sense (metric, hypothesis, small inject, fix); the real candidate mistake is random breakage without hypothesis and bounds, so flaw"}
+{"kp": "pplat.async-accept", "verdict": "ok"}

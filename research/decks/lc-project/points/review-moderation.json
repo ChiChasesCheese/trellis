@@ -1,0 +1,575 @@
+[
+ {
+  "kp": "review-moderation.read-story",
+  "title": "题目背景：评论审核服务（修复题）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-readme-api",
+  "title": "README 一：接口、错误码、输入",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-readme-state",
+  "title": "README 二：创建、读取、违规、封禁",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-readme-order",
+  "title": "README 三：写入顺序、审核器出错、并发",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-service-1",
+  "title": "models.py 与 service.py 一：状态、user_state、get",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-service-2",
+  "title": "service.py 二：_check 与 create",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-service-3",
+  "title": "service.py 三：edit",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-defects",
+  "title": "起始代码的五处缺陷（实测）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-already-right",
+  "title": "起始代码已经做对的（实测）",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-tests",
+  "title": "公开测试：test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.read-reflection",
+  "title": "REFLECTION.essay：三道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-editable",
+  "title": "要改的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-api-methods",
+  "title": "公开方法",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-service-error",
+  "title": "ServiceError 的属性",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-run-env",
+  "title": "运行环境",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-file-roles",
+  "title": "各文件做什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-example-judge",
+  "title": "README 示例",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-symptoms",
+  "title": "症状对应缺陷",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-starter-run",
+  "title": "起始代码上点 Run",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-test-gaps",
+  "title": "公开测试放过什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "review-moderation.recall-reflection-topics",
+  "title": "短答问了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-review-moderation",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "review-moderation.input-invalid-values",
+  "title": "用户与内容的无效输入",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "review-moderation.checker-gets-original",
+  "title": "审核器收到传入的原内容",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "review-moderation.checker-once-per-write",
+  "title": "哪些写入会问审核器",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "review-moderation.create-result-first-id",
+  "title": "新建返回的形状与第一个 id",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "review-moderation.failed-writes-keep-ids",
+  "title": "失败的写入不占 id",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.error-code-map",
+  "title": "三个错误码的对应",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "review-moderation.user-state-shape",
+  "title": "user_state 的返回",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "review-moderation.reject-one-strike",
+  "title": "被拒：违规加一，评论不动",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.strikes-never-reset",
+  "title": "违规数只增不减",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "review-moderation.third-still-rejected",
+  "title": "第三次被拒仍报 content_rejected",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "review-moderation.blocked-user-effects",
+  "title": "被封之后发生什么",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "review-moderation.state-scope",
+  "title": "状态的范围",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.create-order",
+  "title": "新建的检查顺序",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "review-moderation.edit-order",
+  "title": "编辑的检查顺序",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "review-moderation.error-precedence",
+  "title": "同时犯两个错时报哪个",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "review-moderation.edit-bumps-version",
+  "title": "编辑成功版本加一",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "review-moderation.checker-error-503",
+  "title": "审核器出错：503",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.chaining"
+  ]
+ },
+ {
+  "kp": "review-moderation.error-leaves-no-trace",
+  "title": "审核器出错什么都不改",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.base-exception-passes",
+  "title": "只翻译 Exception",
+  "kind": "rule",
+  "leaves": [
+   "errors.narrow-catch",
+   "errors.unrecoverable"
+  ]
+ },
+ {
+  "kp": "review-moderation.blocked-beats-503",
+  "title": "已封用户遇到宕机的审核器",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "review-moderation.concurrent-sixteen",
+  "title": "并发的被拒写入恰好三次",
+  "kind": "number",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "review-moderation.moderate-flow",
+  "title": "一次审核的内部步骤",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.id-after-approval",
+  "title": "id 在通过审核之后才取",
+  "kind": "mechanism",
+  "leaves": [
+   "structure.storage",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.snapshot-copies",
+  "title": "返回值是独立快照",
+  "kind": "mechanism",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "review-moderation.frozen-review",
+  "title": "冻结的评论，编辑造新值",
+  "kind": "mechanism",
+  "leaves": [
+   "data.value-entity",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "review-moderation.flag-derived",
+  "title": "flagged 现算，不另存",
+  "kind": "decision",
+  "leaves": [
+   "fsm.flags-to-states",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "review-moderation.lock-over-checker",
+  "title": "锁罩住审核器调用",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency.hazards"
+  ]
+ },
+ {
+  "kp": "review-moderation.rlock-choice",
+  "title": "用可重入锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.primitives"
+  ]
+ },
+ {
+  "kp": "review-moderation.raise-from",
+  "title": "503 保留原异常",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.chaining"
+  ]
+ },
+ {
+  "kp": "review-moderation.starter-lowercase",
+  "title": "缺陷：交给审核器的内容被转小写",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "reading.characterization"
+  ]
+ },
+ {
+  "kp": "review-moderation.starter-strike-assign",
+  "title": "缺陷：违规数赋成 1",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "review-moderation.starter-threshold",
+  "title": "缺陷：封禁门槛写成大于三",
+  "kind": "pitfall",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "review-moderation.starter-error-as-pass",
+  "title": "缺陷：审核器出错当作通过",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "review-moderation.starter-no-version",
+  "title": "缺陷：编辑后版本没加一",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "review-moderation.defects-stack",
+  "title": "缺陷叠在一起",
+  "kind": "pitfall",
+  "leaves": [
+   "debugging.reproduce",
+   "reading.characterization"
+  ]
+ },
+ {
+  "kp": "review-moderation.starter-already-right",
+  "title": "起始代码已经做对的",
+  "kind": "pitfall",
+  "leaves": [
+   "rounds.bug-bash",
+   "reading.characterization"
+  ]
+ },
+ {
+  "kp": "review-moderation.test-two-rejections",
+  "title": "抓赋值缺陷的测试",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "debugging.reproduce"
+  ]
+ },
+ {
+  "kp": "review-moderation.test-sleeping-checker",
+  "title": "并发测试里的睡眠审核器",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "review-moderation.test-public-gap",
+  "title": "公开测试只抓到一个缺陷",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "rounds.bug-bash"
+  ]
+ },
+ {
+  "kp": "review-moderation.agent-order-of-work",
+  "title": "和智能体一起练的顺序",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "review-moderation.agent-test-edit",
+  "title": "智能体改了断言",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "review-moderation.agent-pin-working",
+  "title": "先钉住已经对的行为",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "review-moderation.remote-timeout",
+  "title": "远程审核器超时",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.cancel-shutdown",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "review-moderation.remote-outside-lock",
+  "title": "远程调用移出锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.cancel-shutdown"
+  ]
+ },
+ {
+  "kp": "review-moderation.durable-upsert",
+  "title": "违规数持久化",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "concurrency-depth.atomics"
+  ]
+ }
+]

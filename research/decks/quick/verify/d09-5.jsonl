@@ -1,0 +1,20 @@
+{"kp": "contention.pg-repeatable-read", "verdict": "ok", "more": "另一差异：InnoDB 的 FOR UPDATE 读最新已提交行，与普通读的快照可能不同；PostgreSQL 保持快照。", "note": "old more moved to write skew, a neighbouring point"}
+{"kp": "contention.write-anomaly-types", "verdict": "ok"}
+{"kp": "contention.serial-execution", "verdict": "ok"}
+{"kp": "card.3ds-async", "verdict": "ok"}
+{"kp": "dlock.redlock-algorithm", "verdict": "ok"}
+{"kp": "agent.memory-quality", "verdict": "fix", "card": {"kp": "agent.memory-quality", "fmt": "mc", "q": "地址从朝阳改成海淀；下单要取新地址，售后要能查旧地址。记忆怎么更新？", "opts": ["旧地址失效归档，新地址生效", "覆盖，只留海淀", "两条并存，召回时再挑"], "why": "覆盖丢掉历史；并存会在召回时互相打架。", "more": "多来源矛盾时，记下各来源和时间，按可信度与新鲜度加权，判不了就标“不确定”。", "based_on": ["bagu-memory-3-conflict-expire", "bagu-memory-5-pollution-cold-start"]}, "note": "options were telegraphic (旧标失效归档, 新为当前); reworded into plain phrases"}
+{"kp": "ledger.debit-credit-entries", "verdict": "ok"}
+{"kp": "ledger.late-adjustment", "verdict": "ok"}
+{"kp": "recon.prefund-reserve", "verdict": "fix", "card": {"kp": "recon.prefund-reserve", "fmt": "match", "q": "预付与保证金：谁预存或扣留，防什么。", "pairs": [["向渠道预付", "渠道不愿给平台授信"], ["PSP 的滚动保证金", "防平台日后拒付率高"], ["平台暂扣卖家款", "防卖家取款后被退"]], "why": "都是对冲信用风险和时间差。", "more": "预付余额要在跌破警戒线前补充；滚动保证金按比例扣留，若干周或月后才释放。", "based_on": ["pay-reconciliation-settlement-cash-prefund"]}, "note": "'防平台日后拒付高' was ungrammatical (missing 率)"}
+{"kp": "metrics.recording-rule", "verdict": "ok"}
+{"kp": "metrics.leaf-index-pruning", "verdict": "ok"}
+{"kp": "metrics.tenant-isolation", "verdict": "ok"}
+{"kp": "net.tcp-framing", "verdict": "ok"}
+{"kp": "chatgpt.run-entity", "verdict": "ok"}
+{"kp": "chatgpt.gpu-admission", "verdict": "ok"}
+{"kp": "chatgpt.continuous-batching", "verdict": "ok"}
+{"kp": "chatgpt.token-quota", "verdict": "fix", "card": {"kp": "chatgpt.token-quota", "fmt": "mc", "q": "按 token 计费的配额，输出长度未知。怎样不超预算又不砍流？", "opts": ["入场预留最大输出，结束退还多的", "按实际用量事后扣费", "按平均输出预扣，超出事后补"], "why": "预留使一次运行永远不超出启动时的预算。", "more": "代价是预留按最坏情况占着预算：并发运行多时占用远大于实际用量，最大输出设得太大会冤枉用户。", "based_on": ["hi-c-sd-chatgpt-n10-fairness", "hi-c-sd-chatgpt-x06-token-reservation"]}, "note": "option 3 (截断) contradicted the stem (不砍流): a straw; replaced by a real alternative (average-based pre-charge); more had unexplained example numbers"}
+{"kp": "chatgpt.context-cost", "verdict": "fix", "card": {"kp": "chatgpt.context-cost", "fmt": "flaw", "q": "每轮都重发全部历史，累计输入 token 随对话轮数线性增长，长对话成本可控。", "a": "第 t 轮提示约与 t 成正比，累计是求和，呈平方增长；前缀缓存可降回线性。", "more": "缓存解决不了窗口上限，超窗口仍靠摘要或截断；摘要更新要放慢，别让缓存前缀失效。", "based_on": ["hi-c-sd-chatgpt-n11-context-cost", "hi-c-sd-chatgpt-x08-context-cost-numbers"]}, "note": "cloze on a growth-order word (平方) is guessable among 线性/指数 and is not a number or mechanism name (rule 13); now a flaw with the realistic claim of linear growth"}
+{"kp": "flink.recovery", "verdict": "ok"}
+{"kp": "es.mapping-cost", "verdict": "fix", "card": {"kp": "es.mapping-cost", "fmt": "qa", "q": "一个对象只按 2 个字段搜索，却把 10 个字段全映射进去，多出的代价是什么？", "a": "没用于搜索的字段白占每个索引的内存，拖累性能和成本", "more": "评论嵌入书的文档（nested）适合少更新、总一起查；否则为评论单独建索引，类似 SQL 的规范化取舍。", "based_on": ["hi-c-sd-elasticsearch-n03-mapping-cost"]}, "note": "answer was the arithmetic result '8 个'; now states the mechanism (unused mapped fields cost memory per index)"}

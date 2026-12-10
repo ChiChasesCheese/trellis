@@ -1,0 +1,20 @@
+{"kp": "rel.timeout-deadline", "verdict": "ok"}
+{"kp": "lt.worker-crash", "verdict": "ok"}
+{"kp": "redis.leaderboard-zset", "verdict": "ok"}
+{"kp": "cache.aside", "verdict": "ok"}
+{"kp": "blob.byte-meta-split", "verdict": "ok"}
+{"kp": "dm.facts-vs-views", "verdict": "ok"}
+{"kp": "idem.unknown-outcome", "verdict": "ok"}
+{"kp": "lt.due-lookup", "verdict": "fix", "card": {"kp": "lt.due-lookup", "fmt": "cloze", "text": "亿级待定任务里找到期的：库按（分片，到期时间）索引范围扫描近期，再放进内存{{c1::最小堆}}精筛。", "why": "堆重启会丢，只是缓存，数据库才是事实来源；粗筛开销与任务总量无关。", "based_on": ["hi-pt-job-scheduler-cron-history-5-coarse-fine"]}, "note": "blank '到期时间' was given away by '找到期的' in the same sentence and is only the index column; now blanks the fine-filter structure (coarse DB range scan + in-memory min-heap)"}
+{"kp": "lt.fire-once", "verdict": "ok"}
+{"kp": "num.db-limits", "verdict": "fix", "card": {"kp": "num.db-limits", "fmt": "cloze", "text": "多数引擎的单个数据库实例，数据量可到约 {{c1::64 TiB}}（Aurora 新版本 256 TiB），只有几 TB 就谈分片通常过早。", "why": "单实例也要有主库加读副本，复制不等于分片。", "based_on": ["hi-c-sd-numbers-to-know-n04-db-nums"]}, "note": "'没到这量级不必先谈分片' contradicted the input: write >1万 txn/s, latency, geo and backup window are also shard signals; replaced with the input's own warning about talking sharding at a few TB"}
+{"kp": "cache.hot-key", "verdict": "ok"}
+{"kp": "rt.two-hops", "verdict": "ok"}
+{"kp": "bext.freshness-window", "verdict": "ok"}
+{"kp": "bext.claim-one-refresh", "verdict": "fix", "card": {"kp": "bext.claim-one-refresh", "fmt": "qa", "q": "十台服务器同时发现同一笔转账过期，怎么保证只入队一次刷新？", "a": "入队前条件 UPDATE 抢占，影响 1 行的才入队", "why": "队列只放 transaction_id，worker 重读行，终态就丢弃。", "based_on": ["hi-fix-bound-external-02-one-refresh-per-key"]}, "note": "blank '1 行' was guessable by anyone (winner = 1 row); the mechanism is the conditional UPDATE claim, now asked directly"}
+{"kp": "bext.global-qps-cap", "verdict": "fix", "card": {"kp": "bext.global-qps-cap", "fmt": "mc", "q": "一万笔 pending 同时到期，worker 怎样调供应商才不超额度？", "opts": ["所有 worker 共用一个令牌桶", "每个 worker 各自限速到额度", "不限速，被 429 再指数退避"], "why": "额度是总量，各自限速会随 worker 数叠加；重试也占令牌。", "based_on": ["hi-fix-bound-external-03-global-qps-cap"]}, "note": "answer was the arithmetic result (200 s) of example constants; now tests the mechanism: one shared token bucket on the worker side, retries consume tokens"}
+{"kp": "dlock.fencing-token", "verdict": "ok"}
+{"kp": "dlv.hld", "verdict": "ok"}
+{"kp": "redis.pubsub", "verdict": "ok"}
+{"kp": "bound.rebuild", "verdict": "ok"}
+{"kp": "rel.bulkhead", "verdict": "ok"}

@@ -1,0 +1,20 @@
+{"kp": "rel.error-budget", "verdict": "ok"}
+{"kp": "cache.cdn-hit-rate", "verdict": "fix", "card": {"fmt": "qa", "q": "静态资源走 CDN，边缘命中率只有 40%，缓存键里多半塞进了什么？", "a": "不改变响应却进了键的东西（跟踪参数、Vary: Cookie）", "why": "它们把同一份内容拆成多份副本；从键里去掉。", "based_on": ["hi-sdx-cdn-cache-key"], "kp": "cache.cdn-hit-rate"}, "note": "qa answer named two separate things (a list); now one phrase for the principle, examples inside"}
+{"kp": "ch.vnodes", "verdict": "ok"}
+{"kp": "cache.cdn-dynamic", "verdict": "fix", "card": {"fmt": "mc", "q": "页面九成人人相同，一成是昵称、购物车数。流量翻倍，CDN 怎么吸收？", "opts": ["外壳进 CDN，个性化走 private 接口", "Cookie 加进缓存键，整页缓存", "整页不缓存，全部回源"], "why": "Cookie 入键，每用户一份副本，命中率近 0；要扩容的是个性化小接口。", "based_on": ["hi-sdx-cdn-shell-personalization"], "kp": "cache.cdn-dynamic"}, "note": "design point with two real tempting wrong choices (Cookie in key, cache nothing) and chunk had 8 flaws: tapped mc instead"}
+{"kp": "redis.expire-evict-internals", "verdict": "ok"}
+{"kp": "reads.cache-versioning", "verdict": "fix", "card": {"fmt": "qa", "q": "缓存键带版本号时，更新数据后旧条目怎么处理？", "a": "不删；版本加一后旧键没人读，等 TTL 清走", "why": "所以没有删缓存的竞态；代价是每次读多查一次版本。", "based_on": ["hi-c-sd-scaling-reads-n18-cache-versioning", "hi-sdx-cache-group-version-keys"], "kp": "reads.cache-versioning"}, "note": "yes/no question ('要不要删') could be guessed at 50%; reworded to an open question"}
+{"kp": "tsdb.downsampling", "verdict": "ok"}
+{"kp": "bd.histogram-quantile", "verdict": "ok"}
+{"kp": "rdbms.clustered-covering", "verdict": "ok"}
+{"kp": "gfm.scope-restate", "verdict": "fix", "card": {"fmt": "qa", "q": "面试官明确划掉了几项功能，开场之后你怎么处理它们？", "a": "明说一次已划掉，之后不画、不列接口", "why": "时间留给得分处。", "based_on": ["hi-mock-gofundme-01-clarify", "hi-mock-airbnb-wallet-01-clarify"], "kp": "gfm.scope-restate"}, "note": "dropped '不回头' from the answer: the summary talks of mentioning a way back once, so 'never go back' contradicts it; kept what both source cards state"}
+{"kp": "gfm.estimate-backcheck", "verdict": "ok"}
+{"kp": "ledger.hold-available-balance", "verdict": "ok"}
+{"kp": "kafka.replay-deterministic-sink", "verdict": "ok"}
+{"kp": "cdc.at-least-once", "verdict": "ok"}
+{"kp": "lt.worker-deploy", "verdict": "fix", "card": {"fmt": "mc", "q": "一分钟来 1000 个任务、下一分钟 0 个，任务都很短，工作者怎么部署？", "opts": ["无服务器函数（Lambda）", "常驻服务器多进程", "Kubernetes 容器加自动扩缩"], "why": "尖峰加短任务适合无服务器，只为执行时间付费；缺点是时长上限和冷启动。", "based_on": ["hi-c-sd-long-running-tasks-n06-workers", "hi-c-sd-job-scheduler-n10-queue-workers"], "kp": "lt.worker-deploy"}, "note": "stem said 'pay only for execution time', which names the answer; replaced by the deciding factors (spike shape, short tasks) so containers are clearly worse"}
+{"kp": "rdbms.acid", "verdict": "ok"}
+{"kp": "shard.when-to-shard", "verdict": "ok"}
+{"kp": "idx.btree-default", "verdict": "fix", "card": {"fmt": "match", "q": "查询场景配索引。", "pairs": [["经纬度邻近搜索", "geohash"], ["全文关键词搜索", "倒排索引"], ["等值加范围，拿不准", "B 树"]], "why": "B 树有序、自平衡，等值和范围都好；极高写入量才考虑 LSM。", "based_on": ["hi-c-sd-db-indexing-n05-btree-default", "hi-c-sd-db-indexing-n14-wrap"], "kp": "idx.btree-default"}, "note": "question asked for one choice ('拿不准时先选哪个') over a three-row match; reworded"}
+{"kp": "zk.chat-routing", "verdict": "ok"}
+{"kp": "sw.burst-handling", "verdict": "ok"}

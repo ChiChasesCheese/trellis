@@ -1,0 +1,20 @@
+{"kp": "scope.qps-peak", "more": "峰值倍数看场景：日内峰值取约 3 倍，黑五这类大促按 5 倍，先说明取哪个。"}
+{"kp": "scope.storage-estimate", "more": "别忘了乘副本数：同样 1 TB，三副本是 3 TB，仍属小型集群的量级。"}
+{"kp": "dlv.non-functional-reqs", "more": "量化时指明分位：写“p99 < 500 ms”比“平均 500 ms”有力，平均值会藏掉尾部。"}
+{"kp": "dlv.functional-reqs", "more": "划到范围外不是不管：说出来并让面试官确认，也展示你知道取舍。"}
+{"kp": "dlv.entities-api", "more": "令牌只证明他是谁；他能不能操作这个资源，服务端还要另做授权检查。"}
+{"kp": "num.littles-law", "more": "池子别按算出的 400 刚好配：利用率逼近 100% 时排队时间急剧上升，要留余量。"}
+{"kp": "wmock.bounded-vendor-refresh", "more": "20 次/秒是全局上限，新建、刷新、扫描三路加起来都要低于平台额度。"}
+{"kp": "wmock.recon-sweep", "more": "只扫早于 1 小时的 pending 行，避开还在途的回调；最老 pending 超 26 小时就告警。"}
+{"kp": "rt.reconnect-resume", "more": "若推的是状态而不是事件流（如拍卖价），重连直接拉最新快照，不必补发。"}
+{"kp": "reads.fanout-write-vs-read", "more": "粉丝极多的大 V 会让写放大失控，常见折中是普通人写扩散、大 V 读时再合并。"}
+{"kp": "rank.precompute-vs-funnel", "more": "漏斗前几层必须极便宜：先把海量候选缩到几百个，再给少量候选上贵模型。"}
+{"kp": "sw.batching", "more": "代价是延迟和丢失风险：窗口越长越省写，但崩溃时内存里未落盘的累加会丢。"}
+{"kp": "rt.websocket", "more": "若只需服务端单向推送，SSE 更简单，普通 HTTP 基础设施直接就能用。"}
+{"kp": "rel.degradation", "more": "降级的结果要让客户端知道，如响应带“非实时”标记，恢复后再刷新。"}
+{"kp": "race.answer-asked-first", "more": "把 0 行和 1 行各代表什么一并说清：1 行拿到了钱，0 行是余额不够，回滚返回 409。"}
+{"kp": "race.retry-vs-race", "more": "attempt_id 必须由客户端在第一次发送前生成、每次重发都带同一个，服务端生成就失效。"}
+{"kp": "ms.state-machine", "more": "条件更新影响 0 行说明状态已变：别硬写，重读当前状态，再判断是幂等成功还是非法迁移。"}
+{"kp": "rank.windowed-topk-merge", "more": "按分钟预聚合成桶后，滚动窗口的榜单可由最近 N 个分钟桶相加得到。"}
+{"kp": "kafka.at-least-once-default", "more": "至多一次也有合理场景：丢几条无所谓的指标或日志，可以换更低延迟。"}
+{"kp": "net.timeout-retry-backoff", "more": "服务端若返回 Retry-After（如 429、503），应优先遵守它，而不是自己算退避。"}

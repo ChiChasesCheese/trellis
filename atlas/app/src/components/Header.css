@@ -1,0 +1,23 @@
+.hdr {
+  height: var(--header-h); display: flex; align-items: center; gap: var(--s4); padding: 0 var(--s4);
+  border-bottom: 1px solid var(--rule); background: var(--stock);
+}
+.hdr .mark { font-weight: 600; font-size: var(--t-h4); letter-spacing: -0.01em; color: var(--graphite); }
+.hdr .mark:hover { text-decoration: none; }
+.hdr .sum { color: var(--pencil); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.hdr .sum b { color: var(--graphite); font-weight: 600; font-family: var(--mono); font-size: 12.5px; }
+.hdr .grow { flex: 1; }
+.hdr .search {
+  width: 220px; height: 32px; padding: 0 var(--s3);
+  border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--well);
+}
+.hdr .search::placeholder { color: var(--faint); }
+@media (max-width: 700px) {
+  .hdr { gap: var(--s2); }
+  .hdr .sum, .hdr .grow { display: none; }
+  .hdr .search { width: auto; flex: 1; min-width: 0; }
+  .hdr .push { margin-left: auto; }
+  /* touch: the search box and the theme button are 44 px targets (the header grows from 56 to fit them) */
+  .hdr .search { height: 44px; }
+  .hdr .btn { height: 44px; min-width: 44px; }
+}

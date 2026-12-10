@@ -1,0 +1,20 @@
+{"kp": "rel.constant-work", "verdict": "ok"}
+{"kp": "cache.why-when", "verdict": "fix", "card": {"kp": "cache.why-when", "fmt": "flaw", "q": "读多的服务，我一开口就说上 Redis 缓存，先把读都挡在数据库前面。", "a": "没有量化瓶颈；先说什么慢、慢多少，库够用就不缓存。", "why": "缓存带来失效与故障的新麻烦。", "based_on": ["hi-c-sd-caching-n12-how", "hi-c-sd-scaling-reads-n08-app-caching"]}, "note": "mc was solvable by elimination (architecture and TTL are obviously later steps); replaced by a flaw on the real mistake: jumping to Redis before quantifying the bottleneck"}
+{"kp": "reads.escalation-order", "verdict": "ok"}
+{"kp": "metrics.meta-monitoring", "verdict": "ok"}
+{"kp": "shard.global-index", "verdict": "ok"}
+{"kp": "cass.when-to-use", "verdict": "ok"}
+{"kp": "agent.hybrid-recall", "verdict": "ok"}
+{"kp": "reads.indexing", "verdict": "ok"}
+{"kp": "paycor.rounding", "verdict": "fix", "card": {"kp": "paycor.rounding", "fmt": "flaw", "q": "手续费逐笔舍入再汇总，和汇总后一次舍入，结果是一样的，舍入点随便选。", "a": "结果会不同；舍入点按渠道和合同口径定，全系统统一。", "why": "例：2.9%，三笔各 0.50 美元，逐笔 0.03，汇总 0.04。", "based_on": ["pay-correctness-money-representation-rounding-point-choices"]}, "note": "mc was self-solving (stem says 渠道按笔, right option says 每笔) and tested nothing of the core, that per-item and aggregate rounding differ and the point must be fixed centrally; flaw states the false equivalence"}
+{"kp": "rel.retry-needs-idempotency", "verdict": "ok"}
+{"kp": "idx.lsm-read", "verdict": "ok"}
+{"kp": "lt.async-costs", "verdict": "fix", "card": {"kp": "lt.async-costs", "fmt": "mc", "q": "同步接口改成入队加 worker，下面哪个是同步版本没有的新故障？", "opts": ["毒消息反复让 worker 崩溃", "数据库连接池被打满", "下游服务超时让请求失败"], "why": "队列满、毒消息、何时放弃重试，同步系统不用规划。", "based_on": ["hi-c-sd-long-running-tasks-n04-costs"]}, "note": "two wrong options were both slow-database variants of one mistake; replaced the third with a different sync-era failure (downstream timeout)"}
+{"kp": "dm.single-vs-per-kind", "verdict": "ok"}
+{"kp": "contention.guard-right-resource", "verdict": "ok"}
+{"kp": "num.queue-numbers", "verdict": "ok"}
+{"kp": "num.latency-overestimate", "verdict": "ok"}
+{"kp": "num.coordinated-omission", "verdict": "ok"}
+{"kp": "num.p999-cost", "verdict": "fix", "card": {"kp": "num.p999-cost", "fmt": "qa", "q": "p99.9 的慢请求为什么不能靠优化代码路径压下去？", "a": "主要来自 GC、丢包重传、调度等随机事件，不在热点路径上", "why": "要靠超配余量、对冲请求、隔离后台任务去买。", "based_on": ["hi-sdx-p999-cost"]}, "note": "qa asked two things (which events, and why code paths stop working); reduced to one question"}
+{"kp": "net.dns-resolve-ttl", "verdict": "ok"}
+{"kp": "whook.backlog-isolation", "verdict": "fix", "card": {"kp": "whook.backlog-isolation", "fmt": "mc", "q": "某商户宕机一小时，积压 36 万条回调事件，这些积压该放哪？", "opts": ["存进投递表，不占队列头", "留在共享队列头部等重试", "放内存里按商户排队"], "why": "积压只能堵它自己；放存储，不放内存和队列头部。", "based_on": ["hi-pt-tt-merchant-webhook-delivery-1-backlog-number"]}, "note": "why and option claimed 'blocks other merchants in the same partition' and 'release at due time', which this point's cards do not state; reworded to what the cards say (store it, not in memory or queue head)"}

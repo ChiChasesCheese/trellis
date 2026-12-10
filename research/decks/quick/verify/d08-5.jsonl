@@ -1,0 +1,20 @@
+{"kp": "recon.aggregate-fuzzy-match", "verdict": "ok"}
+{"kp": "recon.fuzzy-match-pitfall", "verdict": "ok"}
+{"kp": "recon.exception-cases", "verdict": "ok", "more": "任何自动调账也要写正式分录并留规则编号，不能静默改余额。", "note": "old more switched to case aggregation, a side topic; replaced with the auto-adjustment boundary from the tradeoff card"}
+{"kp": "ig.read-time-filter", "verdict": "ok"}
+{"kp": "ig.new-follow-backfill", "verdict": "ok"}
+{"kp": "ig.active-users-only-fanout", "verdict": "ok"}
+{"kp": "ig.fanout-task-split", "verdict": "ok"}
+{"kp": "ig.threshold-hysteresis", "verdict": "ok"}
+{"kp": "ig.media-variants-abr", "verdict": "fix", "card": {"kp": "ig.media-variants-abr", "fmt": "mc", "q": "手机、电视、电脑看同一批图片视频，兼顾画质与带宽，怎么存？", "opts": ["多档分辨率变体，CDN 按终端选", "只存一份高清原图，靠 CDN", "上传时压成一份小图，各设备共用"], "why": "单份高清浪费小屏带宽，单份小图伤大屏画质。", "more": "代价是存储要放多个版本，上传管线多一段延迟。", "based_on": ["hi-c-sd-instagram-n11-media-delivery"]}, "note": "wrong option 3 (direct S3 + more bandwidth) was a straw man nobody picks; replaced with the real compromise of one small image, a different mistake from one big image; stem now names the quality side; more trimmed to one idea"}
+{"kp": "vmod.parallel-scoring-missing-score", "verdict": "ok"}
+{"kp": "vmod.rules-as-data-versioned", "verdict": "ok"}
+{"kp": "vmod.shadow-backtest-rescore", "verdict": "fix", "card": {"kp": "vmod.shadow-backtest-rescore", "fmt": "mc", "q": "新规则上线前，怎么看它在过去几天视频上多判少判多少（不重跑模型）？", "opts": ["回放已存分数批量求值", "影子运行，等新视频比较", "拿旧规则的历史结论推算"], "why": "分数已存，换规则只需重算判定；影子运行看的是之后的真实流量。", "more": "回放看过影响面后，再按 草稿→影子→灰度→全量 逐级放量，随时可回滚。", "based_on": ["hi-tt-video-moderation-system"]}, "note": "order draft/shadow/canary/full is a standard rollout sequence (rule 11: little tempting) and skips the point's core, replay of saved scores; replaced by an mc on replay vs shadow vs inferring from old verdicts; staged order moved into more"}
+{"kp": "reads.deleted-items-cdn", "verdict": "ok"}
+{"kp": "reads.jitter-negative", "verdict": "ok"}
+{"kp": "reads.when-not-to", "verdict": "ok"}
+{"kp": "reads.scenario-notes", "verdict": "ok"}
+{"kp": "ai.decode-bandwidth", "verdict": "ok"}
+{"kp": "ipblock.per-ip-lookup-api", "verdict": "ok", "more": "例如 5,000 万活跃 IP、缓存 3 天，约需 193 个并发调用，要与对方协商配额。", "note": "old more was a three-item list; replaced by the sizing from the source, labelled as an example"}
+{"kp": "ipblock.live-session-recheck", "verdict": "ok"}
+{"kp": "ipblock.prefix-match-structures", "verdict": "ok"}

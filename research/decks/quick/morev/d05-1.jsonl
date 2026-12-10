@@ -1,0 +1,20 @@
+{"kp": "rk.client-generated-key", "verdict": "ok"}
+{"kp": "redis.failover-lost-writes", "verdict": "ok"}
+{"kp": "rk.unique-constraint-replay", "verdict": "ok"}
+{"kp": "rl.four-algorithms-compare", "verdict": "ok"}
+{"kp": "cap.consistency-grading", "verdict": "ok"}
+{"kp": "idem.key-by-scenario", "verdict": "fix", "more": "键只能识别重复；防两个节点同时执行，还要 CAS 或租约加围栏令牌，任务本身也要幂等。", "note": "“键只挡重复触发”与“防双发”混说，两者是同一件事的两个说法，指代不清；改成键与互斥手段分工"}
+{"kp": "rk.per-boundary-keys", "verdict": "ok"}
+{"kp": "rk.server-issued-key", "verdict": "fix", "more": "同类做法：叫车先估价拿服务端发的 fare_id，下单带上并加唯一约束；再叫一辆须重新估价。", "note": "“同样如此”无指代（卡上没说服务端先发键）"}
+{"kp": "rk.own-retry-recognition", "verdict": "ok"}
+{"kp": "metrics.edge-preaggregate", "verdict": "fix", "more": "代价是延迟：flush 间隔越长数据越晚；告警要求 1 分钟内，间隔可放到 10–15 秒，不能到分钟级。", "note": "“故取”把来源的“可放到”说成定值"}
+{"kp": "metrics.resolution-select", "verdict": "ok"}
+{"kp": "metrics.cardinality-guard", "verdict": "fix", "more": "序列数理论上是各标签取值数之积：1000 主机×5 区域×200 端点×10 状态码×5 方法≈5000 万。", "note": "“×10×5”因子未说明"}
+{"kp": "metrics.query-cache-align", "verdict": "ok"}
+{"kp": "metrics.alert-state-machine", "verdict": "ok"}
+{"kp": "like.fact-table", "verdict": "ok"}
+{"kp": "like.batch-status-read", "verdict": "ok"}
+{"kp": "metrics.alert-eval-mode", "verdict": "ok"}
+{"kp": "agent.mcp", "verdict": "ok"}
+{"kp": "redis.sentinel", "verdict": "fix", "more": "哨兵只解决高可用，不做分片；数据量超过单机时要上 Cluster。", "note": "“只管故障转移”过头（哨兵还负责监控与通知）"}
+{"kp": "jobsched.lease-renew-cost", "verdict": "fix", "more": "对比 SQS 可见性超时：设 30 秒时，运行不满 30 秒的作业一次延长都不用调，续约更少。", "note": "“它”指代不清"}

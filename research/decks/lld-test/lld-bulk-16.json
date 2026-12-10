@@ -1,0 +1,917 @@
+[
+ {
+  "source": "hi-c-lld-intro-b03-py-which-concurrency",
+  "title": "Python 并发模型：线程、进程还是 asyncio",
+  "statement": "图片流水线每张图做纯 Python 的像素计算，机器有 8 核，要把核用满。",
+  "question": "选哪种并发模型？",
+  "point": "按瓶颈选并发模型",
+  "options": [
+   "多进程，每个进程各有自己的 GIL",
+   "8 个线程，GIL 会把计算分到各核",
+   "asyncio，单线程事件循环就足够快"
+  ],
+  "correct": 0,
+  "why": "纯 Python 计算持有 GIL，线程不会更快；多进程各有 GIL，代价是数据要序列化、启动慢。",
+  "topic": "lld::hi-c-lld-intro-b03-py-which-concurrency"
+ },
+ {
+  "source": "hi-c-lld-correctness-n01-problem",
+  "title": "订座竞态：两人同时订同一座位",
+  "statement": "Alice 和 Bob 同时订 7A，两人的检查都得到「空闲」，然后各自写入订单。",
+  "question": "最后会发生什么？",
+  "point": "检查和动作被切开",
+  "options": [
+   "后写覆盖先写，两人都以为订到，不报错",
+   "两个线程各等对方的锁，永远卡住",
+   "只是订座变慢，最后结果仍然正确"
+  ],
+  "correct": 0,
+  "why": "检查的结论在动作前已过期；危险在于悄悄给出错误结果，不是死锁，也不是变慢。",
+  "topic": "lld::hi-c-lld-correctness-n01-problem"
+ },
+ {
+  "source": "hi-c-lld-correctness-n02-solutions-order",
+  "title": "并发正确性：四种解法的选用顺序",
+  "question": "默认先选哪种方案，什么信号才换成细粒度锁？",
+  "point": "默认粗粒度锁",
+  "options": [
+   "默认一把粗粒度锁，竞争成为瓶颈才换细粒度",
+   "默认每个资源一把细粒度锁，免得日后竞争",
+   "默认原子变量，比锁轻；吞吐不够再换锁"
+  ],
+  "correct": 0,
+  "why": "粗锁最简单、最易证明正确，人触发的操作竞争很少；原子变量只够单个变量。",
+  "topic": "lld::hi-c-lld-correctness-n02-solutions-order"
+ },
+ {
+  "source": "hi-c-lld-correctness-n03-coarse",
+  "title": "粗粒度锁怎样挡住双订",
+  "statement": "订座用一把锁保护全部订座操作，代码用 with self._lock 包住。",
+  "question": "双订被挡住，靠的是什么？",
+  "point": "检查与写入同一临界区",
+  "options": [
+   "检查空闲与写入订单在同一个临界区里",
+   "只给写入订单加锁，检查放在锁外更快",
+   "检查两遍，第二遍仍空闲才写入订单"
+  ],
+  "correct": 0,
+  "why": "两步之间插不进别人，Bob 进入时座位已被占，干净地失败；with 保证异常也会释放。",
+  "topic": "lld::hi-c-lld-correctness-n03-coarse"
+ },
+ {
+  "source": "hi-c-lld-correctness-n04-coarse-mistakes",
+  "title": "检查与更新用了两把不同的锁",
+  "statement": "订座代码用 lock1 保护检查座位，用 lock2 保护写入订单。",
+  "question": "两个线程为什么仍可能双订？",
+  "point": "同一不变量同一把锁",
+  "options": [
+   "两把锁互不协调，两线程可各持一把同时进入",
+   "两把锁会互相等待，两个线程各等一把而死锁",
+   "锁的数量太少，应该每个座位一把细粒度锁才能挡住"
+  ],
+  "correct": 0,
+  "why": "维护同一个不变量的所有操作必须用同一把锁，检查和更新都要在持锁期间完成。",
+  "topic": "lld::hi-c-lld-correctness-n04-coarse-mistakes"
+ },
+ {
+  "source": "hi-c-lld-correctness-n05-rwlock",
+  "title": "读写锁：读写比例接近一半一半",
+  "statement": "一个计数表，读和写的次数大致各占一半。",
+  "question": "该用哪种锁？",
+  "point": "接近 1:1 用互斥锁",
+  "options": [
+   "普通互斥锁，读写锁的簿记开销反而更大",
+   "读写锁，读者之间可以同时进入，更快",
+   "读写锁，写者独占，不会被读者打断"
+  ],
+  "correct": 0,
+  "why": "读写锁适合读远多于写；比例接近 1:1 时簿记开销更大，往往比互斥锁更慢。",
+  "topic": "lld::hi-c-lld-correctness-n05-rwlock"
+ },
+ {
+  "source": "hi-c-lld-correctness-n06-fine",
+  "title": "细粒度锁：为什么还要一把管理锁",
+  "statement": "按座位一把锁，用「座位到锁」的映射管理，创建锁时还要用一把管理锁保护映射。",
+  "question": "这把管理锁防的是什么？",
+  "point": "创建锁也是先检查后操作",
+  "options": [
+   "创建锁是先检查后操作，同座可能建出两把锁",
+   "换座时两个线程按相反顺序加锁，造成死锁",
+   "座位太多时同时订座的线程数量失控而卡顿"
+  ],
+  "correct": 0,
+  "why": "两线程各得一把不同的锁，以为互斥其实没有，双订回来；换座死锁靠统一加锁顺序解决。",
+  "topic": "lld::hi-c-lld-correctness-n06-fine"
+ },
+ {
+  "source": "hi-c-lld-correctness-n07-fine-challenges",
+  "title": "换座死锁怎么修",
+  "statement": "Alice 把 7A 换成 12B，Bob 把 12B 换成 7A，都先锁自己的座位再等对方的，各持一把互相等。",
+  "question": "怎么修？",
+  "point": "全局统一加锁顺序",
+  "options": [
+   "所有线程按全局统一顺序加锁，如按 id 排序",
+   "每个线程先锁自己的座位，再锁想换的座位",
+   "只锁想换到的座位，自己原来的座位不加锁"
+  ],
+  "correct": 0,
+  "why": "排序后两人都先抢 12B，一个等另一个，不成环；少锁一把则交换不再原子。",
+  "topic": "lld::hi-c-lld-correctness-n07-fine-challenges"
+ },
+ {
+  "source": "hi-c-lld-correctness-n08-atomics",
+  "title": "CAS 失败意味着什么",
+  "statement": "用 CAS 记录历史最大并发数：读当前值，算新值，CAS 写入，结果返回 false。",
+  "question": "接下来怎么做？",
+  "point": "CAS 失败就重读重试",
+  "options": [
+   "有人改过值，重读当前值、重算后再试",
+   "锁被别人占着，应阻塞到锁释放再继续",
+   "当前值已等于新值，不必再写，直接返回"
+  ],
+  "correct": 0,
+  "why": "CAS 仅当当前值等于期望值才写；失败说明期间有人改过，要重读重试，它本身不加锁。",
+  "topic": "lld::hi-c-lld-correctness-n08-atomics"
+ },
+ {
+  "source": "hi-c-lld-correctness-n09-atomics-limit",
+  "title": "两个原子引用订相邻座位",
+  "question": "最坏会留下什么状态？",
+  "point": "多变量规则回到锁",
+  "options": [
+   "一个 CAS 成功一个失败，只订了一半",
+   "两个 CAS 都成功，但后一个覆盖前一个",
+   "两个 CAS 互相等待，永远卡住"
+  ],
+  "correct": 0,
+  "why": "硬件只保证单个变量原子，两次 CAS 之间有缝隙；涉及多个变量的业务规则要回到锁。",
+  "statement": "要同时订相邻的 7A 和 7B，用两个独立的原子引用，各做一次 CAS。",
+  "topic": "lld::hi-c-lld-correctness-n09-atomics-limit"
+ },
+ {
+  "source": "hi-c-lld-correctness-n10-confinement",
+  "title": "线程封闭的代价",
+  "statement": "把数据分区，线程一管 A 到 M，线程二管 N 到 Z，每个线程只碰自己那份。",
+  "question": "它的主要代价是什么？",
+  "point": "同步换成架构复杂度",
+  "options": [
+   "跨分区仍要协调，热点分区造成不均",
+   "分区内每次访问仍要加细粒度锁防竞态",
+   "分区之间只能串行，吞吐低于粗粒度锁"
+  ],
+  "correct": 0,
+  "why": "数据只被一个线程访问就没有竞态；代价是同步复杂度换成架构复杂度，且必须严格执行。",
+  "topic": "lld::hi-c-lld-correctness-n10-confinement"
+ },
+ {
+  "source": "hi-c-lld-correctness-n11-common-bugs",
+  "title": "两类常见 bug 与解法对应",
+  "statement": "两类 bug：先检查后操作，和单个变量的读改写（如 count++）。",
+  "question": "它们各该怎么修？",
+  "point": "认出形状再选工具",
+  "options": [
+   "前者必须用锁罩住整段；后者用原子变量或锁",
+   "两者都只用原子变量，免掉锁的全部开销",
+   "前者用原子变量就够；后者必须用锁罩住整段"
+  ],
+  "correct": 0,
+  "why": "检查与行动之间条件会失效，必须让整段不可分；只有单变量读改写才可用原子变量。",
+  "topic": "lld::hi-c-lld-correctness-n11-common-bugs"
+ },
+ {
+  "source": "hi-c-lld-correctness-n12-check-then-act",
+  "title": "识别先检查后操作",
+  "question": "怎样判断一段代码是先检查后操作？",
+  "point": "动作依赖检查仍成立",
+  "options": [
+   "动作正确与否，取决于检查时的条件现在仍成立",
+   "代码对共享变量做算术，结果被另一线程覆盖",
+   "代码在同一个操作里同时持有至少两把锁"
+  ],
+  "correct": 0,
+  "why": "条件在两步之间变了，动作就错；覆盖更新属于读改写，持多把锁则是死锁的话题。",
+  "topic": "lld::hi-c-lld-correctness-n12-check-then-act"
+ },
+ {
+  "source": "hi-c-lld-correctness-n13-cta-examples",
+  "title": "连接池里的先检查后操作",
+  "statement": "两个线程同时看到 7 号连接空闲，都把它发了出去。",
+  "question": "会出现什么后果？",
+  "point": "同一连接发给两人",
+  "options": [
+   "两个请求共用一个连接，查询互相污染",
+   "连接被泄漏，池里可用连接越来越少",
+   "池里的连接总数反而超过原来的池大小"
+  ],
+  "correct": 0,
+  "why": "检查与发放被切开，同一连接发给了两个人；连接池并发高，才值得按连接细粒度加锁。",
+  "topic": "lld::hi-c-lld-correctness-n13-cta-examples"
+ },
+ {
+  "source": "hi-c-lld-correctness-n14-rmw",
+  "title": "读改写丢失更新",
+  "statement": "两个线程执行 count++，都读到 5，各自算出 6 后写回。",
+  "question": "count 最后是多少，属于哪种 bug？",
+  "point": "读改写丢更新",
+  "options": [
+   "6，一次更新被覆盖而丢失（读改写）",
+   "6，依据过期的检查行动（先检查后操作）",
+   "7，两次增量都生效，只是顺序不定"
+  ],
+  "correct": 0,
+  "why": "count++ 是读、加一、写三步；读改写是更新被覆盖，先检查后操作才是据过期信息行动。",
+  "topic": "lld::hi-c-lld-correctness-n14-rmw"
+ },
+ {
+  "source": "hi-c-lld-correctness-n15-rmw-examples",
+  "title": "计数、聚合、库存各用原子还是锁",
+  "statement": "三个更新：命中计数器；指标聚合（总和与次数）；库存扣减（先查数量再扣）。",
+  "question": "各该用什么？",
+  "point": "单变量原子，其余锁",
+  "options": [
+   "计数器用原子递增，聚合和库存各用一把锁",
+   "三个都改成原子变量，更轻也更快",
+   "计数器与聚合用原子变量，只有库存用锁",
+   "计数器用锁，聚合与库存用原子变量"
+  ],
+  "correct": 0,
+  "why": "计数器只有一个变量；聚合的两个变量必须一致，库存是先查后扣，这两项要锁住整段。",
+  "topic": "lld::hi-c-lld-correctness-n15-rmw-examples"
+ },
+ {
+  "source": "hi-c-lld-correctness-n16-decision-tree",
+  "title": "锁成瓶颈之后的升级顺序",
+  "statement": "机器产生的高流量下，已确认粗粒度锁成为瓶颈。",
+  "question": "按决策顺序，下一步做什么？",
+  "point": "细粒度锁加统一顺序",
+  "options": [
+   "改细粒度锁并统一加锁顺序，仍不够再封闭",
+   "直接做线程封闭，按分区把数据交给各线程",
+   "把共享状态全改成原子变量，省去所有的锁"
+  ],
+  "correct": 0,
+  "why": "顺序是粗锁、单变量用原子、细粒度锁加统一顺序、线程封闭，越往后架构代价越高。",
+  "topic": "lld::hi-c-lld-correctness-n16-decision-tree"
+ },
+ {
+  "source": "hi-c-lld-correctness-x01-lock-too-early",
+  "title": "找出 book 里锁的错误",
+  "statement": "book 在 with self._lock 里只算 free = seat not in self._owner，写入订单放在 with 之后。",
+  "question": "并发下它会出什么问题？",
+  "point": "锁释放得太早",
+  "options": [
+   "检查和写入被切开，两线程都看到空闲，双订回来",
+   "with 离开时锁不释放，后面的线程全卡住",
+   "两线程同时写入时，后到者会抛出异常而失败"
+  ],
+  "correct": 0,
+  "why": "锁在检查后就释放，别的线程能在两步之间插入；检查、写入、返回要放进同一个 with。",
+  "topic": "lld::hi-c-lld-correctness-x01-lock-too-early"
+ },
+ {
+  "source": "hi-c-lld-correctness-x02-limiter-math",
+  "title": "限流器无锁时能多放多少",
+  "statement": "上限 100，某用户已用 99。十个线程同时到达，检查和更新都没加锁。",
+  "question": "最多放行几个？计数器最后是多少？",
+  "point": "检查更新不加锁会超放",
+  "options": [
+   "放行 10 个，计数器写成 100",
+   "放行 10 个，计数器写成 109",
+   "只放行 1 个，计数器写成 100"
+  ],
+  "correct": 0,
+  "why": "十个线程都读到 99、都通过，各自写回 100；实际已用 109，计数却是 100，错误不会被纠正。",
+  "topic": "lld::hi-c-lld-correctness-x02-limiter-math"
+ },
+ {
+  "source": "hi-c-lld-correctness-x03-granularity",
+  "title": "三个场景选锁粒度",
+  "statement": "(a) 演唱会订座，用户手动点；(b) 每秒数千次查询的连接池；(c) 停车场入口，几秒进一辆车。",
+  "question": "各选什么粒度的锁？",
+  "point": "人触发用粗锁",
+  "options": [
+   "订座和停车场用粗锁，连接池按连接加锁",
+   "三者都按资源细粒度加锁，以免日后重构",
+   "订座按座位，连接池一把锁，停车场按车位"
+  ],
+  "correct": 0,
+  "why": "人触发或并发极低的用粗锁；机器流量大、不同连接互不冲突，才值得细化。",
+  "topic": "lld::hi-c-lld-correctness-x03-granularity"
+ },
+ {
+  "source": "hi-c-lld-correctness-x04-swap-deadlock",
+  "title": "同时锁三个以上座位",
+  "statement": "细粒度锁下，一次操作要同时锁三个座位。",
+  "question": "怎样避免死锁？",
+  "point": "先排序再依次加锁",
+  "options": [
+   "座位 id 排序后依次获取，排序键稳定且唯一",
+   "按各调用方传入的顺序依次获取座位的锁",
+   "每个座位用一次 CAS 原子占用，不必再加锁"
+  ],
+  "correct": 0,
+  "why": "不同线程传入顺序不同就会成环；统一排序后无环，多把锁可用 ExitStack 管理释放。",
+  "topic": "lld::hi-c-lld-correctness-x04-swap-deadlock"
+ },
+ {
+  "source": "hi-c-lld-correctness-x05-two-seats",
+  "title": "原子地订相邻两座：哪些做法成立",
+  "statement": "要原子地订相邻的 7A 和 7B 两个座位。",
+  "question": "哪些做法能做到？（多选）",
+  "point": "多变量规则回到锁",
+  "options": [
+   "一把粗粒度锁，检查两座后一起写入",
+   "座位 id 排序后加两把细锁，再检查写入",
+   "线程封闭，要求两座位在同一分区",
+   "对两个座位各做一次 CAS 原子更新"
+  ],
+  "correct": [
+   0,
+   1,
+   2
+  ],
+  "why": "两次 CAS 之间有缝隙，一成一败就订了一半；业务规则涉及多个变量就回到锁或分区。",
+  "topic": "lld::hi-c-lld-correctness-x05-two-seats"
+ },
+ {
+  "source": "hi-c-lld-correctness-x06-lock-map-race",
+  "title": "没保护的 _get_lock 有什么问题",
+  "statement": "_get_lock(seat) 写成 if seat not in locks: locks[seat] = Lock()，没有任何保护。",
+  "question": "它的问题是什么？",
+  "point": "建锁也要原子",
+  "options": [
+   "先检查后操作，同一座位会建出两把不同的锁",
+   "每个座位的锁永不清理，映射随座位无限增长",
+   "换座时两线程按相反顺序取锁，造成死锁"
+  ],
+  "correct": 0,
+  "why": "两线程各得一把锁以为互斥，其实没有，双订回来且难复现；用管理锁、预建或锁条带修。",
+  "topic": "lld::hi-c-lld-correctness-x06-lock-map-race"
+ },
+ {
+  "source": "hi-c-lld-correctness-x07-atomic-or-lock",
+  "title": "四个共享状态：原子还是锁",
+  "statement": "四个共享状态：访问次数、响应时间总和与请求数（求平均）、库存数量、服务关闭标志。",
+  "question": "哪些必须用锁？（多选）",
+  "point": "多变量或业务规则用锁",
+  "options": [
+   "响应时间总和与请求数一起更新",
+   "库存数量，先查再扣",
+   "网站访问次数，单个变量递增",
+   "服务是否关闭的标志，单变量读写"
+  ],
+  "correct": [
+   0,
+   1
+  ],
+  "why": "业务规则或多变量要用锁；分开两个原子会让平均值短暂不一致，库存先查再扣是先检查后操作。",
+  "topic": "lld::hi-c-lld-correctness-x07-atomic-or-lock"
+ },
+ {
+  "source": "hi-c-lld-correctness-x08-partition",
+  "title": "线程封闭遇到跨分区订单",
+  "statement": "座位按区拆给两线程：A 到 M 归线程一，N 到 Z 归线程二。一个订单要订 F 区和 R 区各一座。",
+  "question": "这单怎么处理？",
+  "point": "跨分区仍要协调",
+  "options": [
+   "路由给协调线程，或要求同单座位同分区",
+   "两个线程各订自己分区的座位，各自成败",
+   "线程一直接修改线程二的分区，不做同步"
+  ],
+  "correct": 0,
+  "why": "封闭只对单分区操作成立，跨分区仍要协调；LLD 里通常用锁就够，封闭是追问下的扩展。",
+  "topic": "lld::hi-c-lld-correctness-x08-partition"
+ },
+ {
+  "source": "hi-c-lld-correctness-x09-reduce-locks",
+  "title": "面试官嫌锁慢怎么答",
+  "statement": "面试官说「锁很慢，能不能去掉」。",
+  "question": "有层次的回答，第一步是什么？",
+  "point": "先确认瓶颈",
+  "options": [
+   "先确认锁竞争确实是瓶颈，临界区是否过长",
+   "直接改成线程封闭，按分区彻底去掉锁",
+   "把检查拆到锁外，只留更新在锁里缩短持锁"
+  ],
+  "correct": 0,
+  "why": "先量再改；缩短临界区也不能把检查和更新拆开，之后才是细化粒度、原子变量、读写锁、分区。",
+  "topic": "lld::hi-c-lld-correctness-x09-reduce-locks"
+ },
+ {
+  "source": "hi-c-lld-correctness-b01-py-striping",
+  "title": "锁条带：多键操作为什么去重再排序",
+  "statement": "16 把锁，键哈希到条带；swap 要锁两个座位所在的条带，两座可能落在同一条带。",
+  "question": "swap 为什么对条带编号去重并排序？",
+  "point": "去重防自锁，排序防成环",
+  "options": [
+   "去重防同条带二次加锁死锁，排序统一加锁顺序",
+   "排序防同条带二次加锁死锁，去重统一加锁顺序",
+   "去重只为少加一次锁提速，排序统一加锁顺序"
+  ],
+  "correct": 0,
+  "why": "Lock 不可重入，同一条带加两次会自己卡死；各线程顺序不同会成环，所以要排序。",
+  "topic": "lld::hi-c-lld-correctness-b01-py-striping"
+ },
+ {
+  "source": "hi-c-lld-correctness-b02-py-rwlock",
+  "title": "手写读写锁会饿死谁",
+  "statement": "手写的读写锁偏向读者：只要读者在，新读者就能进。",
+  "question": "读者源源不断时会怎样，怎么改？",
+  "point": "写者优先防饿死",
+  "options": [
+   "写者等不到读者数归零而饿死；写者排队时挡住新读者",
+   "读者等不到写者释放而饿死；读者排队时挡住新写者",
+   "写者与读者互相持锁而死锁；让读者先释放读锁"
+  ],
+  "correct": 0,
+  "why": "写者优先在有写者排队时挡住新读者；代价是读者可能变慢。",
+  "topic": "lld::hi-c-lld-correctness-b02-py-rwlock"
+ },
+ {
+  "source": "hi-c-lld-correctness-b03-py-cas",
+  "title": "乐观并发为什么要版本号",
+  "statement": "乐观并发：读取时带版本号，写入时校验，不一致就重试，锁只保护比较并替换那一瞬。",
+  "question": "为什么校验版本号，而不是只比较值是否相同？",
+  "point": "版本号识别 ABA",
+  "options": [
+   "值相同不代表没被改过，如 A 改成 B 又改回 A",
+   "比较值要拷贝整个对象，整型版本号开销更小",
+   "值有时是对象，不能比较相等，必须另设版本号"
+  ],
+  "correct": 0,
+  "why": "版本号只增不减，能识别 A 到 B 再回 A 的 ABA 问题；耗时的计算放在锁外。",
+  "topic": "lld::hi-c-lld-correctness-b03-py-cas"
+ },
+ {
+  "source": "hi-c-lld-correctness-b04-hold-lock-io",
+  "title": "锁内发邮件，怎么改",
+  "statement": "在锁内给订单发邮件并更新状态；网络调用很慢，会卡住所有等锁的线程。",
+  "question": "怎么改才既不卡别人，又不重复处理？",
+  "point": "锁内改状态，锁外做 I/O",
+  "options": [
+   "锁内标记「处理中」，放锁后发邮件，再加锁记结果",
+   "放锁后直接发邮件，不记录状态，靠邮件服务去重",
+   "仍在锁内发邮件，改用更细的锁减少等待者"
+  ],
+  "correct": 0,
+  "why": "锁内只改内存状态；「处理中」标记保证不被重复处理，慢 I/O 和回调放到锁外。",
+  "topic": "lld::hi-c-lld-correctness-b04-hold-lock-io"
+ },
+ {
+  "source": "hi-c-lld-coordination-n01-problem",
+  "title": "后台处理要解决的三件事",
+  "statement": "把发邮件、缩图等慢任务放到后台线程，用队列交接。",
+  "question": "这套设计要同时解决哪三件事？",
+  "point": "等待、背压、线程安全",
+  "options": [
+   "空时睡眠来了即醒；生产者跟不上时变慢；线程安全",
+   "空时短睡眠轮询；队列无限增长做缓冲；线程安全",
+   "空时忙等保证低延迟；生产者跟不上时变慢；线程安全",
+   "空时睡眠来了即醒；队列无限增长做缓冲；线程安全"
+  ],
+  "correct": 0,
+  "why": "忙等吃光 CPU，轮询把浪费换成延迟，无界队列会耗尽内存；要高效等待、背压、线程安全。",
+  "topic": "lld::hi-c-lld-coordination-n01-problem"
+ },
+ {
+  "source": "hi-c-lld-coordination-n02-solutions",
+  "title": "协调的两条路线：共享状态与消息传递",
+  "statement": "后台处理任务有两条路线：多线程共享一个队列，或每个组件有自己的邮箱互发消息。",
+  "question": "为什么前者需要锁和条件变量，后者不需要？",
+  "point": "共享才需要同步",
+  "options": [
+   "队列被多线程共享要同步；actor 的状态只归自己",
+   "共享队列只是被读取，并不需要同步，邮箱才要加锁",
+   "actor 靠原子变量代替了锁和条件变量"
+  ],
+  "correct": 0,
+  "why": "共享队列被多线程直接读写，要锁和条件变量；actor 不共享状态，只互发消息。",
+  "topic": "lld::hi-c-lld-coordination-n02-solutions"
+ },
+ {
+  "source": "hi-c-lld-coordination-n03-wait-notify",
+  "title": "条件变量：醒来后为什么要重新检查",
+  "statement": "条件变量的标准写法是 with cond: while not ready: cond.wait()。",
+  "question": "为什么条件放在 while 里，而不是 if？",
+  "point": "醒来后条件要重查",
+  "options": [
+   "重新拿锁前东西可能已被取走，还会有虚假唤醒",
+   "wait 返回时锁还在别人手里，循环是在等锁",
+   "notify 有时会丢失，循环负责补发通知"
+  ],
+  "correct": 0,
+  "why": "被唤醒到重新拿到锁之间别的线程可能已拿走东西，系统也可能无通知就唤醒，所以必须重查。",
+  "topic": "lld::hi-c-lld-coordination-n03-wait-notify"
+ },
+ {
+  "source": "hi-c-lld-coordination-n05-blocking-queue",
+  "title": "阻塞队列：为什么是默认答案",
+  "statement": "生产者-消费者问题，可以自己写锁加条件变量，也可以直接用阻塞队列。",
+  "question": "为什么优先阻塞队列？",
+  "point": "一次解决等待与背压",
+  "options": [
+   "空时 get 阻塞、满时 put 阻塞，一次解决两件事",
+   "队列内部完全不用锁，所以比条件变量实现更快一些",
+   "队列默认是无界的，所以生产者永远都不会被阻塞或变慢"
+  ],
+  "correct": 0,
+  "why": "空时消费者睡眠、来活即醒，满时生产者放慢形成背压；同步由队列处理，容量永远要传入。",
+  "topic": "lld::hi-c-lld-coordination-n05-blocking-queue"
+ },
+ {
+  "source": "hi-c-lld-coordination-n06-queue-pitfalls",
+  "title": "突发流量下的队列容量",
+  "statement": "尖峰期每秒到达 500 个，工人每秒处理 100 个，持续 10 秒。",
+  "question": "队列至少要缓冲多少个？",
+  "point": "(到达-处理)×时长",
+  "options": [
+   "4000 个",
+   "5000 个",
+   "1000 个",
+   "400 个"
+  ],
+  "correct": 0,
+  "why": "缓冲量 = (到达速率 − 处理速率) × 尖峰时长 = (500−100)×10 = 4000。",
+  "topic": "lld::hi-c-lld-coordination-n06-queue-pitfalls"
+ },
+ {
+  "source": "hi-c-lld-coordination-n07-shutdown",
+  "title": "InterruptedException 的处理",
+  "statement": "Java 工人线程阻塞在 take()，停机时被中断，代码 catch 住了 InterruptedException。",
+  "question": "catch 之后应该怎么处理？",
+  "point": "不能吞掉中断",
+  "options": [
+   "向上抛出，或重新设置中断状态让上层知道",
+   "忽略这个异常，继续循环去取下一个任务并正常处理",
+   "清除中断状态，当作什么都没有发生过"
+  ],
+  "correct": 0,
+  "why": "中断是停机信号，吞掉就让上层不知道线程被中断了；要么抛出，要么重设中断状态。",
+  "topic": "lld::hi-c-lld-coordination-n07-shutdown"
+ },
+ {
+  "source": "hi-c-lld-coordination-n08-actor-model",
+  "title": "Actor 为什么不需要锁",
+  "question": "为什么 actor 的业务代码里不需要锁？",
+  "point": "状态独占加邮箱",
+  "options": [
+   "状态只被自己按序访问，同步集中在邮箱一处",
+   "每个 actor 配一把专用锁，一次只放一个线程进入",
+   "状态可被多线程同时修改，冲突时重试保证正确"
+  ],
+  "correct": 0,
+  "why": "actor 有邮箱、一次只处理一条消息、只改自己的状态，没有共享，业务逻辑里也就没有锁。",
+  "topic": "lld::hi-c-lld-coordination-n08-actor-model"
+ },
+ {
+  "source": "hi-c-lld-coordination-n09-actor-vs-queue",
+  "title": "Actor 与队列加工人池的思路差别",
+  "question": "队列加工人池与 actor，在思路上差在哪？",
+  "point": "共享数据 vs 所有权",
+  "options": [
+   "前者想共享数据与同步，后者想消息与所有权",
+   "前者想消息与所有权，后者想共享数据与同步",
+   "前者便于分布到多台机器，后者只能单机"
+  ],
+  "correct": 0,
+  "why": "工人池里多个工人可能碰同一份数据仍需锁；actor 独占自己的数据，也便于分布到多台机器。",
+  "topic": "lld::hi-c-lld-coordination-n09-actor-vs-queue"
+ },
+ {
+  "source": "hi-c-lld-coordination-n10-actor-challenges",
+  "title": "Actor 去掉锁之后的新问题",
+  "statement": "用 actor 去掉了业务代码里的锁。",
+  "question": "它会带来哪些新问题？（多选）",
+  "point": "邮箱、顺序、调试",
+  "options": [
+   "邮箱会满，要配置大小和丢弃、阻塞或背压",
+   "不同发送者的消息交错，顺序不确定",
+   "跨多个 actor 追踪一个请求比看调用栈难",
+   "同一发送者连发给 B 的两条消息也会乱序",
+   "请求-应答天然同步，调用方自动拿到回信"
+  ],
+  "correct": [
+   0,
+   1,
+   2
+  ],
+  "why": "同一发送者到同一接收者有序；请求-应答是异步的，要自己带回复地址再等响应。",
+  "topic": "lld::hi-c-lld-coordination-n10-actor-challenges"
+ },
+ {
+  "source": "hi-c-lld-coordination-n11-common-overview",
+  "title": "识别生产者-消费者的伪装",
+  "statement": "题目写着「请求结束后再处理」「这个太慢，不能放在请求里做」「流量有尖峰」。",
+  "question": "应该想到哪种模式？",
+  "point": "听措辞认出队列",
+  "options": [
+   "生产者-消费者，用有界阻塞队列加工人",
+   "信号量，限制同时在处理的请求数量上限",
+   "细粒度锁，给每个请求单独配一把锁保护"
+  ],
+  "correct": 0,
+  "why": "这些措辞指向异步处理和突发缓冲；工具是有界阻塞队列加一组工人，有状态实体多时才考虑 actor。",
+  "topic": "lld::hi-c-lld-coordination-n11-common-overview"
+ },
+ {
+  "source": "hi-c-lld-coordination-n12-async-requests",
+  "title": "注册后发欢迎邮件",
+  "statement": "注册接口要在注册后发欢迎邮件，连接邮件服务器约要 500 毫秒。",
+  "question": "接口处理器该怎么做？",
+  "point": "先响应，后处理",
+  "options": [
+   "只存用户，把发信任务放入队列后立刻返回",
+   "存用户并同步发信，发完再返回，保证送达",
+   "存用户和发信都交给工人，接口立刻返回"
+  ],
+  "correct": 0,
+  "why": "同步发信让每次注册多等 500 毫秒，邮件服务挂了还拖累注册；存用户是最小必要工作，留在接口里。",
+  "topic": "lld::hi-c-lld-coordination-n12-async-requests"
+ },
+ {
+  "source": "hi-c-lld-coordination-n13-bursty",
+  "title": "为什么不按峰值配工人",
+  "statement": "峰值每秒 10000 个请求，每个工人每秒处理 10 个，常态只需约 100 个工人。",
+  "question": "为什么用 100 个工人加队列，而不是按峰值配 1000 个？",
+  "point": "队列抹平尖峰",
+  "options": [
+   "1000 个工人 99% 时间闲着，队列把尖峰抹平",
+   "队列让每个工人处理得更快，超过每秒 10 个",
+   "100 个工人更省内存，处理能力与 1000 个相同"
+  ],
+  "correct": 0,
+  "why": "尖峰时请求在队列里排队，工人按正常速度消化，过后排空；队列不会提高单个工人的速度。",
+  "topic": "lld::hi-c-lld-coordination-n13-bursty"
+ },
+ {
+  "source": "hi-c-lld-coordination-n14-coordination-tree",
+  "title": "异步交接的决策顺序",
+  "question": "遇到异步处理，默认答什么，何时才提 actor？",
+  "point": "默认队列，必要才 actor",
+  "options": [
+   "默认有界阻塞队列，有许多有状态实体才提 actor",
+   "默认 actor，因为它不需要锁，队列只作补充",
+   "默认无界队列，省去容量估算，等内存告急之后再加上限"
+  ],
+  "correct": 0,
+  "why": "有界阻塞队列同时解决高效等待、背压和线程安全；被问替代方案或实体各有状态时再提 actor。",
+  "topic": "lld::hi-c-lld-coordination-n14-coordination-tree"
+ },
+ {
+  "source": "hi-c-lld-coordination-x01-burst-math",
+  "title": "尖峰过后多久排空",
+  "statement": "常态每秒 100 个请求；尖峰持续 10 秒，每秒 10000 个；工人池每秒处理 1000 个。",
+  "question": "尖峰结束后，积压大约多久排空？",
+  "point": "积压除以净排空速率",
+  "options": [
+   "约 100 秒",
+   "约 90 秒",
+   "约 900 秒",
+   "约 10 秒"
+  ],
+  "correct": 0,
+  "why": "积压 90000；尖峰后到达回到每秒 100，净排空 900 每秒，90000÷900=100 秒。",
+  "topic": "lld::hi-c-lld-coordination-x01-burst-math"
+ },
+ {
+  "source": "hi-c-lld-coordination-x02-full-policy",
+  "title": "队列满了选哪种策略",
+  "statement": "三个生产者：(a) 夜间批处理送数据；(b) 用户下单的 HTTP 接口；(c) 前端点击分析事件。",
+  "question": "队列满时各用什么策略？",
+  "point": "看调用方能否等",
+  "options": [
+   "批处理阻塞，下单超时返回 503，点击丢弃",
+   "批处理丢弃，下单阻塞，点击超时返回 503",
+   "三者全部阻塞 put，保证一条任务都不丢失",
+   "三者全部立即丢弃并记录，以保护队列不满"
+  ],
+  "correct": 0,
+  "why": "判断依据是能不能让调用方等、丢了有没有代价；请求路径不能无限等，分析事件允许丢。",
+  "topic": "lld::hi-c-lld-coordination-x02-full-policy"
+ },
+ {
+  "source": "hi-c-lld-coordination-x04-poison-pill",
+  "title": "毒丸要放几颗",
+  "statement": "四个工人共用一个任务队列，用毒丸停机，队列里还有未处理的任务。",
+  "question": "放几颗毒丸？排在已有任务之后会怎样？",
+  "point": "每个工人一颗",
+  "options": [
+   "四颗；先进先出，毒丸前的任务会先处理完",
+   "一颗；每个工人都会读到同一颗并退出",
+   "四颗；工人读到毒丸就退出，剩余任务丢弃"
+  ],
+  "correct": 0,
+  "why": "工人读到毒丸就退出，不会再读下一颗；毒丸排在后面是排空式停机，立即停机要用中断或标志。",
+  "topic": "lld::hi-c-lld-coordination-x04-poison-pill"
+ },
+ {
+  "source": "hi-c-lld-coordination-x05-polling-cost",
+  "title": "把轮询睡眠缩短的代价",
+  "statement": "工人用 sleep(0.001) 轮询空队列，代替原来的 sleep(0.1)。",
+  "question": "这样改的代价是什么？",
+  "point": "轮询是延迟与 CPU 的取舍",
+  "options": [
+   "延迟降低，但空闲时每秒醒 1000 次占用 CPU",
+   "延迟降到接近 0，空闲时 CPU 也降到 0",
+   "平均延迟仍约 100 毫秒，只是醒得更勤"
+  ],
+  "correct": 0,
+  "why": "sleep(0.1) 平均多等约 50 毫秒；缩短睡眠只是换成 CPU 浪费，阻塞等待才去掉这个取舍。",
+  "topic": "lld::hi-c-lld-coordination-x05-polling-cost"
+ },
+ {
+  "source": "hi-c-lld-coordination-x06-unbounded-memory",
+  "title": "无界队列多久耗尽堆",
+  "statement": "生产者每秒放 10000 个任务，消费者每秒处理 1000 个，每个约 1 KB，堆 8 GB，队列无界。",
+  "question": "大约多久耗尽堆？",
+  "point": "净增速率算耗尽时间",
+  "options": [
+   "约 15 分钟",
+   "约 2.5 小时",
+   "约 1.5 分钟"
+  ],
+  "correct": 0,
+  "why": "净增 9000 个每秒约 9 MB/s，8 GB÷9 MB/s≈900 秒；OOM 会让整个进程崩溃，接口也不可用。",
+  "topic": "lld::hi-c-lld-coordination-x06-unbounded-memory"
+ },
+ {
+  "source": "hi-c-lld-coordination-x07-queue-or-actor",
+  "title": "三个场景选队列还是 actor",
+  "statement": "(a) 注册后发欢迎邮件；(b) 聊天室各有成员列表和历史；(c) 每个品种的订单簿须顺序处理。",
+  "question": "各选什么？",
+  "point": "有状态实体选 actor",
+  "options": [
+   "邮件用队列加工人池，房间和订单簿用 actor",
+   "邮件、聊天房间用队列，订单簿用 actor",
+   "三者都用 actor，统一成一种模型",
+   "邮件用 actor，聊天房间和订单簿用队列加工人池"
+  ],
+  "correct": 0,
+  "why": "邮件只是后台处理任务；房间和订单簿各有独立状态、要顺序处理，actor 独占数据，无需锁。",
+  "topic": "lld::hi-c-lld-coordination-x07-queue-or-actor"
+ },
+ {
+  "source": "hi-c-lld-coordination-x08-actor-order",
+  "title": "Actor 的跨发送者消息顺序",
+  "statement": "账户 actor B 收到 A 的「存 100」和 C 的「查余额」，C 的查询必须反映这笔存款。",
+  "question": "怎么保证？",
+  "point": "不依赖跨发送者顺序",
+  "options": [
+   "让 C 等 A 的确认再发，或同放一个 actor",
+   "什么都不用做，A 先发的就一定先被 B 处理",
+   "依赖邮箱，它会把各发送者的消息按发送时间排序"
+  ],
+  "correct": 0,
+  "why": "同一发送者到同一接收者才有序；不同发送者交错顺序不确定，需要因果顺序就让 C 等确认。",
+  "topic": "lld::hi-c-lld-coordination-x08-actor-order"
+ },
+ {
+  "source": "hi-c-lld-coordination-x09-result-back",
+  "title": "异步任务的结果怎么回给用户",
+  "statement": "导出接口把「生成报表」放进队列后就返回了。",
+  "question": "用户怎么拿到结果？",
+  "point": "任务 id 加状态查询",
+  "options": [
+   "返回任务 id 和处理中，用户轮询或等通知",
+   "不记录任务，用户隔一会儿重新打开页面就有了",
+   "队列里放整份报表对象，用户直接去队列读取"
+  ],
+  "correct": 0,
+  "why": "先存「待处理」记录，工人完成后更新结果位置；队列里放任务 id，失败要可重试且幂等。",
+  "topic": "lld::hi-c-lld-coordination-x09-result-back"
+ },
+ {
+  "source": "hi-c-lld-coordination-b01-py-two-cond",
+  "title": "有界缓冲为什么用两个条件变量",
+  "statement": "有界缓冲用一把锁加 not_empty 和 not_full 两个条件：put 后唤醒消费者，get 后唤醒生产者。",
+  "question": "用两个条件而不是一个，好处是什么？",
+  "point": "只唤醒该醒的一方",
+  "options": [
+   "只唤醒该醒的一方，避免所有线程一起被叫醒",
+   "两个条件各配一把锁，放入与取出互不阻塞",
+   "分开两个条件后，等待时不用再 while 重查"
+  ],
+  "correct": 0,
+  "why": "两个条件共用同一把锁，放入与取出仍互斥；醒来后仍要 while 重查，好处是不惊群。",
+  "topic": "lld::hi-c-lld-coordination-b01-py-two-cond"
+ },
+ {
+  "source": "hi-c-lld-coordination-b02-py-bounded-exec",
+  "title": "ThreadPoolExecutor 的隐患",
+  "statement": "生产快于消费时，直接对 ThreadPoolExecutor 不停 submit。",
+  "question": "隐患是什么，怎么加背压？",
+  "point": "内部队列无界",
+  "options": [
+   "内部队列无界会吃光内存，用信号量限在途任务数",
+   "内部队列无界会吃光内存，用信号量限制线程数量",
+   "内部队列是有界的，满了会拒绝任务，把队列调大即可"
+  ],
+  "correct": 0,
+  "why": "信号量计数已提交未完成的任务，满了阻塞或超时拒绝；完成回调里归还，异常也不泄漏名额。",
+  "topic": "lld::hi-c-lld-coordination-b02-py-bounded-exec"
+ },
+ {
+  "source": "hi-c-lld-coordination-b03-py-async-actor",
+  "title": "asyncio 版 actor 的请求-应答",
+  "statement": "asyncio 版账户 actor 用 asyncio.Queue 当邮箱，请求方要查余额，得到 actor 的回信。",
+  "question": "请求-应答怎么做？",
+  "point": "消息里带 Future",
+  "options": [
+   "消息里带 Future，actor 回填，请求方 await 它",
+   "请求方绕过邮箱，直接读取 actor 的内部 _bal 属性",
+   "actor 把结果放回自己的邮箱，请求方再从这个邮箱里取走"
+  ],
+  "correct": 0,
+  "why": "邮箱是 actor 的输入，状态只归它自己；回信靠消息携带 Future，actor 处理时 set_result。",
+  "topic": "lld::hi-c-lld-coordination-b03-py-async-actor"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n01-problem",
+  "title": "连接池悄悄挂起",
+  "statement": "池里 5 个连接，数据库正常，监控没有错误，服务却挂起了。",
+  "question": "这属于哪类问题，为什么没有报错？",
+  "point": "稀缺不是正确性",
+  "options": [
+   "稀缺：连接被占着不还，后来的请求只能一直等",
+   "正确性：并发写弄坏了连接状态，而错误被悄悄吞掉了",
+   "死锁：线程各持一把锁互等，所以没有报错"
+  ],
+  "correct": 0,
+  "why": "稀缺的危险是容量有限，5 个连接面对 100 个并发请求；没有东西崩溃，所以没有报错。",
+  "topic": "lld::hi-c-lld-scarcity-n01-problem"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n02-solutions-overview",
+  "title": "稀缺资源：信号量还是资源池",
+  "statement": "(a) 外部接口最多同时 5 个并发请求；(b) 复用 5 个昂贵的有状态连接。",
+  "question": "各用什么工具？",
+  "point": "无对象用信号量",
+  "options": [
+   "(a) 信号量；(b) 资源池，阻塞队列装连接",
+   "(a) 阻塞队列装对象；(b) 信号量计许可数量",
+   "两者都用信号量，连接也只是一个许可"
+  ],
+  "correct": 0,
+  "why": "信号量只给「允许」，适合没有具体对象要交出的限流；要交出有状态的具体对象就用资源池。",
+  "topic": "lld::hi-c-lld-scarcity-n02-solutions-overview"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n03-semaphore",
+  "title": "信号量许可用尽时",
+  "statement": "信号量许可数为 N，N 个线程都已 acquire 且没有释放，第 N+1 个线程调用 acquire。",
+  "question": "会发生什么？",
+  "point": "为零时 acquire 阻塞",
+  "options": [
+   "阻塞，直到有某个线程 release 才继续",
+   "立即抛出异常，由调用方自己捕获它之后再去重试一次",
+   "立即返回，许可数减成负数后继续"
+  ],
+  "correct": 0,
+  "why": "许可为零时下一个 acquire 阻塞，用操作系统原语睡眠，release 时唤醒，不用自己实现。",
+  "topic": "lld::hi-c-lld-scarcity-n03-semaphore"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n04-semaphore-pitfall",
+  "title": "信号量漏还许可",
+  "statement": "信号量代码里没写 finally 或 with，临界区中途抛出了异常。",
+  "question": "这种情况反复出现后会怎样？",
+  "point": "异常路径也要归还",
+  "options": [
+   "漏掉许可，漏满 N 次后线程永远阻塞且无报错",
+   "漏满 N 次时服务立刻崩溃，并留下明确的报错日志",
+   "许可会随抛异常的线程结束自动归还，没有影响"
+  ],
+  "correct": 0,
+  "why": "每抛一次漏一个许可，漏满后所有后来的线程永久阻塞；所以一开始就用 with 或 try/finally。",
+  "topic": "lld::hi-c-lld-scarcity-n04-semaphore-pitfall"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n05-pool",
+  "title": "连接池为什么用阻塞队列",
+  "question": "连接池为什么用阻塞队列，而不是信号量？",
+  "point": "要发放具体对象",
+  "options": [
+   "要发放的是具体的连接对象，信号量只给「允许」",
+   "信号量本身不是线程安全的，只有队列才是线程安全的",
+   "信号量等待时只能轮询，阻塞队列才能睡眠"
+  ],
+  "correct": 0,
+  "why": "队列启动时放入 N 个连接，get 取、put 还，空了 get 阻塞；归还仍要放进 finally。",
+  "topic": "lld::hi-c-lld-scarcity-n05-pool"
+ },
+ {
+  "source": "hi-c-lld-scarcity-n06-pool-init",
+  "title": "连接池的初始化、校验与容量",
+  "statement": "连接池要决定：何时建连接、取出要不要校验、队列容量多大；题目没有强调启动速度。",
+  "question": "面试默认怎么答？",
+  "point": "启动全建，取出校验",
+  "options": [
+   "启动时全建好，取出时校验，队列容量等于池大小",
+   "按需创建，取出时不做校验，队列容量也不设任何上限",
+   "启动时全建好，取出时不校验，连接不会失效"
+  ],
+  "correct": 0,
+  "why": "全建好避开按需创建的竞态；连接可能因空闲被关，取出要测；容量等于池大小，池就不会超限。",
+  "topic": "lld::hi-c-lld-scarcity-n06-pool-init"
+ }
+]

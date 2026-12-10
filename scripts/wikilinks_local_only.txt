@@ -1,0 +1,16 @@
+(../headlands/behavioral/00_how_it_works.md)
+(../headlands/behavioral/stories/R1_quant-stroller-research-platform.md)
+(../headlands/behavioral/stories/S3_silent-null-root-cause.md)
+(../headlands/behavioral/stories/S5_cutover-with-the-production-query.md)
+(../headlands/behavioral/stories/S7_schema-pool-and-why-a-clone-is-fast.md)
+(../headlands/behavioral/stories/S8_fix-one-then-scan-the-repo.md)
+R1_quant-stroller-research-platform
+S10_retract-own-number
+S1_settlement-pipeline-never-drop-bad-data
+S3_silent-null-root-cause
+S5_cutover-with-the-production-query
+S6_per-row-cost-times-peak-rows
+S7_schema-pool-and-why-a-clone-is-fast
+S8_fix-one-then-scan-the-repo
+hi-sdx-email-spf-dkim-dmarc
+src-abhaypaswan-chat-room-clip

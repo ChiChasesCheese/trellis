@@ -1,0 +1,586 @@
+[
+ {
+  "kp": "tool-call-agent.read-story",
+  "title": "题目背景：智能体循环要写",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-api-messages",
+  "title": "README 一：入口、消息形状、返回",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-transcript",
+  "title": "一次真实运行的对话记录",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-concurrency",
+  "title": "README 二：并发执行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-errors",
+  "title": "README 三：工具错误与异常",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-budgets-replay",
+  "title": "README 四：预算与重放",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-validation",
+  "title": "README 五：协议校验与数据所有权",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-workers-example",
+  "title": "README 六：worker 与 README 例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-template-tools",
+  "title": "service.py 与 market_tools.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-tests",
+  "title": "test_client.py 与 test_support.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.read-reflection",
+  "title": "REFLECTION.essay：三个问题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-task",
+  "title": "要实现的是什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-editable",
+  "title": "要改哪些文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-model-contract",
+  "title": "模型与工具的约定",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-tool-message",
+  "title": "成功的 tool 消息",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-transcript-count",
+  "title": "模型每轮看到几条消息",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-defaults",
+  "title": "默认预算",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-no-real-model",
+  "title": "测试环境",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-public-tests",
+  "title": "公开测试覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-not-graded",
+  "title": "不在自动评分内的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-sequential-not-enough",
+  "title": "为什么不能顺序跑",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-open-choices",
+  "title": "README 写了与没写的",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-time",
+  "title": "预计用时",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.recall-reflection",
+  "title": "REFLECTION 三个话题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-tool-call-agent"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.input-types",
+  "title": "入口校验：question 为 str，预算为精确 int（布尔、浮点无效）",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.parameters"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.transcript-roles",
+  "title": "一轮并发工具后的对话记录：assistant 先于它的 tool 结果，终答也入记录",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.terminal-empty",
+  "title": "没有 tool_calls 就终止，空文本也算",
+  "kind": "rule",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.intermediate-text",
+  "title": "带调用的响应里，text 只是中间文字，不是 answer",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.return-keys",
+  "title": "成功返回恰好四个键",
+  "kind": "rule",
+  "leaves": [
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.tool-calls-count",
+  "title": "返回的 tool_calls 数的是不同 ID，未知工具也算",
+  "kind": "number",
+  "leaves": [
+   "data.invariants",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.snapshot-copy",
+  "title": "模型拿到的是整段对话的深拷贝快照",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.response-shape",
+  "title": "模型响应的形状：两层字典的键恰好是规定的那几个",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.json-values",
+  "title": "arguments 里哪些值合法：精确类型、有限 float、str 键",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "python.typing"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.process-order",
+  "title": "一个响应的处理顺序：校验、预检（冲突与预算），然后才执行",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.boundary-validation",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.unknown-tool",
+  "title": "未知工具得到 unknown_tool，并占一次工具尝试",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.tool-error-cases",
+  "title": "哪些情况是 tool_error：异常、绑定失败、非 JSON 返回",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.narrow-catch"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.failure-destinations",
+  "title": "三类失败的归宿：畸形输出抛错，工具异常变结果，模型异常原样传出",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "errors.chaining"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.no-exception-text",
+  "title": "tool_error 不带异常文本",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.batch-continues",
+  "title": "一个工具失败不取消同批其余调用",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values",
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.base-exception",
+  "title": "BaseException：同批已启动的调用结束后原样传出",
+  "kind": "rule",
+  "leaves": [
+   "errors.unrecoverable",
+   "concurrency-depth.cancel-shutdown"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.test-overlap",
+  "title": "测试怎样确定地证明同批工具重叠：屏障",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.test-cap-peak",
+  "title": "测试怎样同时证明重叠与上限：屏障凑齐 workers 个，峰值等于 workers",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "problems.components.thread-pool"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.result-order",
+  "title": "结果按请求顺序追加，与完成顺序无关",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.test-reverse-order",
+  "title": "测试怎样造出反序完成：Event 链，不靠 sleep",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.single-worker-order",
+  "title": "max_workers 为 1 时按首次出现的顺序执行",
+  "kind": "rule",
+  "leaves": [
+   "concurrency.patterns"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.pool-join",
+  "title": "整批等完才继续：with 块退出时 join 全部线程",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.cancel-shutdown",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.model-budget-timing",
+  "title": "最后一轮仍要工具：先处理完这批，再抛 model budget exceeded",
+  "kind": "rule",
+  "leaves": [
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.dup-ids",
+  "title": "重复 ID 共享一次执行，每次出现各得一条结果",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.replay-cross",
+  "title": "同 ID 同名同参，跨响应命中缓存，不执行、不计数",
+  "kind": "rule",
+  "leaves": [
+   "structure.storage",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.signature-equality",
+  "title": "参数相等：规范化 JSON 文本，不是 dict 相等",
+  "kind": "rule",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.canonical-sort",
+  "title": "规范化文本必须 sort_keys，键顺序无关",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.id-conflict",
+  "title": "同 ID 不同名字或参数抛 ValueError，整个响应零执行",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.budget-preflight",
+  "title": "工具预算整响应预留：超额则一个都不执行，之前批次不回滚",
+  "kind": "rule",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.budget-count-fresh",
+  "title": "预算只数新 ID，重复和缓存命中不占",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.budget-boundary",
+  "title": "新 ID 数等于剩余额度时放行，严格大于才拒",
+  "kind": "number",
+  "leaves": [
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.error-precedence",
+  "title": "最后一轮响应超工具预算：本实现抛 tool budget exceeded，不是 model",
+  "kind": "decision",
+  "leaves": [
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.ownership-copies",
+  "title": "四处深拷贝：响应、工具参数、工具结果、模型快照",
+  "kind": "mechanism",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.replay-copy",
+  "title": "每次重放给独立副本",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.registry-copy",
+  "title": "工具注册表在运行开始时复制",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.per-run-state",
+  "title": "每次运行有自己的缓存和计数，模块里没有可变全局",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.threads-return-values",
+  "title": "工作线程只返回值，主线程统一写缓存和记录",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.text-not-instruction",
+  "title": "模型文本和工具输出不是指令，改不了预算",
+  "kind": "rule",
+  "leaves": [
+   "ai.risks"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.reduce-turns",
+  "title": "减少轮数：让模型一个响应请求全部独立调用",
+  "kind": "decision",
+  "leaves": [
+   "concurrency.patterns",
+   "api.parameters"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.restart-order",
+  "title": "不可逆工具加重启：先写 pending，再带幂等键调用，再写 done",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.pending-unknown",
+  "title": "pending 表示结果未知：先问下游，不直接重跑",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.untrusted-outside",
+  "title": "不可信的模型与工具：沙箱、墙钟超时、授权、输出上限放在循环之外",
+  "kind": "decision",
+  "leaves": [
+   "ai.risks",
+   "concurrency-depth.cancel-shutdown"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.thread-unkillable",
+  "title": "线程不能被强杀，超时要放在进程边界",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.cancel-shutdown"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.gil",
+  "title": "GIL 下线程池只帮 I/O 型工具，计算型要进程池",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency.model",
+   "concurrency-depth.selection"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.agent-order",
+  "title": "接到项目的思考顺序：先把规则写成断言，再单线程，最后并发",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "tool-call-agent.agent-diff",
+  "title": "审智能体的 diff：改测试、改签名、把并发写成顺序循环",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "ai.failure-modes"
+  ]
+ }
+]

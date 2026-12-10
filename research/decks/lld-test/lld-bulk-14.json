@@ -1,0 +1,898 @@
+[
+ {
+  "source": "hi-c-lld-parking-lot-n10-fee-placement",
+  "title": "停车场：计费逻辑的归属",
+  "statement": "停车场目前只有一个简单的小时费率，要决定 calculate_fee 写在哪。",
+  "question": "calculate_fee 放在哪里最合适？",
+  "point": "计费放协调者",
+  "options": [
+   "放在 ParkingLot，票保持纯数据",
+   "放在 Ticket 上，票既是记录又当计价器",
+   "抽成定价策略接口，由 Lot 持有"
+  ],
+  "correct": 0,
+  "why": "票若兼任计价器就有两个变化理由；需求只有一个费率时建策略接口违反 YAGNI。",
+  "topic": "lld::hi-c-lld-parking-lot-n10-fee-placement"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n11-enter",
+  "title": "停车场进场方法的步骤顺序",
+  "question": "enter 里找位、造票、改占用集合、存票表，顺序怎么排才不留脏状态？",
+  "point": "先校验后改状态",
+  "options": [
+   "找位与造票在前，最后才改共享状态",
+   "先把车位加入占用集合，再造票并存表",
+   "先存入票表，再去找位并加入占用集合"
+  ],
+  "correct": 0,
+  "why": "可能出错的步骤先做，出错时什么都没改，不必回滚；先改状态再失败会留下脏状态。",
+  "topic": "lld::hi-c-lld-parking-lot-n11-enter"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n12-exit",
+  "title": "停车场出场：两处状态的遗漏",
+  "statement": "出场要做两件事：把车位从占用集合移除，把票从活跃票表删除。",
+  "question": "如果各漏掉其中一件，分别会怎样？",
+  "point": "释放与删票同做",
+  "options": [
+   "漏释放：车位永久占用；漏删票：票能再用",
+   "漏释放：票能再用；漏删票：车位永久占用",
+   "两种遗漏都只多占内存，不影响正确性",
+   "漏释放：费用算错；漏删票：车位永久占用"
+  ],
+  "correct": 0,
+  "why": "占用集合管车位，票表管票的有效性；两处必须一起改，漏哪处就坏哪处。",
+  "topic": "lld::hi-c-lld-parking-lot-n12-exit"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n13-find-fee",
+  "title": "停车场：整小时数的整数取整",
+  "statement": "时长以毫秒计，一小时是 3600000 毫秒，要得到向上取整的小时数。",
+  "question": "用整数运算怎么算这个小时数？",
+  "point": "有余数才加一",
+  "options": [
+   "整除取小时数，有余数才加一",
+   "整除取小时数，再无条件加上一小时",
+   "转成浮点小时数，四舍五入后再乘费率"
+  ],
+  "correct": 0,
+  "why": "一律加一会把恰好 2 小时收成 3 小时；四舍五入把 2 小时 20 分收成 2 小时。",
+  "topic": "lld::hi-c-lld-parking-lot-n13-find-fee"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n14-levels",
+  "title": "停车场：资深与中级的差别",
+  "question": "在这道题上，资深候选人的表现区别于中级的是什么？",
+  "point": "主动讲取舍",
+  "options": [
+   "主动讲取舍，扩展先给简单方案再说何时抽象",
+   "开场就把定价抽成策略接口，为扩展预留位置",
+   "反复推敲类边界，确认无误后才动笔"
+  ],
+  "correct": 0,
+  "why": "资深不纠结类边界、主动讲取舍；在需求出现前就建策略是过早抽象。",
+  "topic": "lld::hi-c-lld-parking-lot-n14-levels"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n15-verification",
+  "title": "停车场：走查时每一步该核对什么",
+  "statement": "写完 enter 和 exit 后，你用三个车位的例子逐步走查进场、出场、重复出场、满场。",
+  "question": "每一步之后，最该核对哪一项？",
+  "point": "核对两份状态一致",
+  "options": [
+   "占用集合与活跃票表是否对得上",
+   "每次返回值是否与手算的预期相同",
+   "票号是否唯一且无法被猜到"
+  ],
+  "correct": 0,
+  "why": "这两份状态必须同进同退，不一致就是漏改或多改；只看返回值发现不了这种漂移。",
+  "topic": "lld::hi-c-lld-parking-lot-n15-verification"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n16-ext-floors",
+  "title": "停车场多楼层：谁决定选哪一层",
+  "statement": "单层停车场扩成十层的商场车库，ParkingLot 与 ParkingFloor 之间要分工。",
+  "question": "先填低层、均衡各层这类选层策略，该由谁来定？",
+  "point": "Lot 定顺序",
+  "options": [
+   "Lot 定遍历楼层的顺序，楼层答空位数并找位",
+   "各层互相协调，由剩余车位最多的那层主动接车",
+   "Lot 绕过楼层，直接扫所有车位自己统计空位"
+  ],
+  "correct": 0,
+  "why": "楼层拥有自己的车位，只暴露空位数和找位；Lot 只决定顺序，策略可以替换。",
+  "topic": "lld::hi-c-lld-parking-lot-n16-ext-floors"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n17-ext-pricing",
+  "title": "停车场：不同车型不同价格",
+  "statement": "摩托车每小时 3 美元、汽车 5 美元、大型车 8 美元，现有设计只有一个统一费率。",
+  "question": "怎么改最合适？",
+  "point": "一张费率表就够",
+  "options": [
+   "Lot 里放车型到费率的表，按票上车型查",
+   "每种车型写一个定价策略类，实现统一接口",
+   "进场时把费率抄进票里，出场按票计费"
+  ],
+  "correct": 0,
+  "why": "只有三个费率，一张表足够；票里存费率会让票可变，策略接口要规则复杂才值得。",
+  "topic": "lld::hi-c-lld-parking-lot-n17-ext-pricing"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n18-ext-lock",
+  "title": "停车场：多入口并发的最简修法",
+  "statement": "两个入口的线程同时找到同一个空车位，各自占用并发票。",
+  "question": "最简单够用的修法是什么？",
+  "point": "一把锁串行化",
+  "options": [
+   "进场和出场共用一把锁，整体串行",
+   "只给进场加锁，出场不改占用集合",
+   "换成线程安全的集合，不再加锁"
+  ],
+  "correct": 0,
+  "why": "出场同样改占用集合和票表，要受同一套保护；竞态在检查与占用之间，换集合堵不住。",
+  "topic": "lld::hi-c-lld-parking-lot-n18-ext-lock"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-n19-ext-optimistic",
+  "title": "停车场：读写锁加重试的权威检查",
+  "statement": "停车场搜索只读占用集合、认领时才拿写锁；同样的逻辑也可能跑在 Node.js 这类单线程 async 环境。",
+  "question": "要保证不重复分配，哪两条必须成立？",
+  "point": "写锁内再查，async 也有竞态",
+  "options": [
+   "写锁内再确认车位仍空闲，被抢就重试",
+   "async 里 await 处也会交错，仍需事务或锁",
+   "搜索时读到的空位可信，认领可直接占用",
+   "单线程事件循环不会交错，async 里无需保护"
+  ],
+  "correct": [
+   0,
+   1
+  ],
+  "why": "读到的空位只是线索，须在写锁内重查；单线程也会在 await 处交错，同样有检查后操作竞态。",
+  "topic": "lld::hi-c-lld-parking-lot-n19-ext-optimistic"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x01-fee-cases",
+  "title": "停车场：临界时长的费用手算",
+  "statement": "费率 500 分/小时，不足一小时按一小时，且至少收一小时；算法是整除后有余数才加一。",
+  "question": "这个算法在哪种时长上收费不对？",
+  "point": "0 毫秒会收 0",
+  "options": [
+   "停 0 毫秒，收 0 分",
+   "恰好 1 小时，收 500 分",
+   "停 1 小时又 1 毫秒，收 1000 分",
+   "停 2.5 小时，收 1500 分"
+  ],
+  "correct": 0,
+  "why": "0 毫秒整除得 0、无余数，收 0 分，需显式取 max(小时数, 1)；其余三种算法本就正确。",
+  "topic": "lld::hi-c-lld-parking-lot-x01-fee-cases"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x02-broken-spot",
+  "title": "停车场：新增车位损坏状态",
+  "statement": "需求变了：车位可能损坏，损坏的不能分配。",
+  "question": "“损坏”与“被占用”该怎么放？",
+  "point": "固有与关系状态分开",
+  "options": [
+   "损坏放车位上，占用仍归 Lot 的集合",
+   "合成一个状态字段，一次判断即可",
+   "损坏也记进 Lot 的占用集合，一并排除"
+  ],
+  "correct": 0,
+  "why": "损坏由维护触发，占用由进出场触发，合并会让进场逻辑改维护状态，还有占用中被标损坏的怪情形。",
+  "topic": "lld::hi-c-lld-parking-lot-x02-broken-spot"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x03-state-order",
+  "title": "停车场：先改状态再造票的后果",
+  "statement": "某实现的 enter 先把车位加入占用集合，再生成票号、读时间、造票。",
+  "question": "造票时抛了异常，会留下什么？",
+  "point": "幽灵占用",
+  "options": [
+   "车位被占却无票指向，永远不会被释放",
+   "占用集合随异常自动回滚，车位仍可再分配",
+   "车位被占，但下一次出场会顺带释放它"
+  ],
+  "correct": 0,
+  "why": "没有票就不会有出场，占用无人清理；异常不会自动撤销已做的修改，容量悄悄流失。",
+  "topic": "lld::hi-c-lld-parking-lot-x03-state-order"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x04-two-gates",
+  "title": "停车场：两个入口抢最后一个车位",
+  "statement": "最后只剩一个汽车位，北门和南门同时进来一辆车。",
+  "question": "锁必须把哪些步骤放进同一次持锁？",
+  "point": "检查与占用同锁",
+  "options": [
+   "读占用集合找空位，和写入占用集合",
+   "只包住写入占用集合那一步，找位留在锁外",
+   "只包住读占用集合找空位，写入留在锁外"
+  ],
+  "correct": 0,
+  "why": "两线程都读到空位再各自写入，同一车位就发出两张票；找到和占用必须不可分割。",
+  "topic": "lld::hi-c-lld-parking-lot-x04-two-gates"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x05-extra-types",
+  "title": "停车场：摩托车可停汽车位",
+  "statement": "需求变了：摩托车位满了，摩托车可以停汽车位，汽车不能停摩托车位。",
+  "question": "该怎么改，又按什么计费？",
+  "point": "只改一张映射",
+  "options": [
+   "改车型到车位类型的有序映射，按车型计费",
+   "改映射，但摩托先试汽车位再试摩托位，按车型计费",
+   "改映射，摩托停汽车位时按汽车位的价收"
+  ],
+  "correct": 0,
+  "why": "映射有序，先小位后大位，大位留给大车；票存车位编号与类型无关，摩托停汽车位仍按摩托收。",
+  "topic": "lld::hi-c-lld-parking-lot-x05-extra-types"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x06-lost-ticket",
+  "title": "停车场：司机丢了票",
+  "statement": "面试官追问：司机丢了票，现在只有票号能定位一次停车。",
+  "question": "设计缺什么，该怎么补？",
+  "point": "补第二条线索",
+  "options": [
+   "缺另一条线索：票里记车牌，Lot 加车牌索引",
+   "票号改成自增数字，便于人工查找",
+   "只在占用集合里记车牌，凭车牌释放车位"
+  ],
+  "correct": 0,
+  "why": "凭车牌找回原票才能算时长和费用；只记在占用集合里找不到进场时间，自增号还可被猜。",
+  "topic": "lld::hi-c-lld-parking-lot-x06-lost-ticket"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x08-ticket-id",
+  "title": "停车场：票号为什么不能自增",
+  "statement": "票号既标识一次停车，也是出场凭证；现在用 1、2、3 递增的数字。",
+  "question": "别人猜到你的票号 87 会怎样，该怎么生成？",
+  "point": "标识兼凭证要不可猜",
+  "options": [
+   "他能抢先替你出场；改用随机唯一标识",
+   "他只能看到你的信息；自增数字没问题",
+   "他能抢先替你出场；换更大的自增计数器"
+  ],
+  "correct": 0,
+  "why": "凭证必须不可猜；计数器变大仍可猜，还要在多入口下加锁。",
+  "topic": "lld::hi-c-lld-parking-lot-x08-ticket-id"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x09-floor-balance",
+  "title": "停车场：楼层空位计数的代价",
+  "statement": "十层车库要选剩余车位最多的楼层；现在每次进场都扫描全部几千个车位来统计各层空位。",
+  "question": "怎么改，改完要付出什么代价？",
+  "point": "空位计数是冗余状态",
+  "options": [
+   "每层维护按类型的空位计数；须与占用集合同步、并发加锁",
+   "每层维护空位计数；一致性有保证，代价只是多占内存",
+   "每层维护空位计数；漏更新的偏差下次扫描时自动修正"
+  ],
+  "correct": 0,
+  "why": "进出场增减计数，选层只比十个数；但漏改一处就漂移，缓存把一致性变成你的责任。",
+  "topic": "lld::hi-c-lld-parking-lot-x09-floor-balance"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x10-pricing-evolve",
+  "title": "停车场：何时把定价抽成策略",
+  "statement": "定价从统一费率，到按车型，再到夜间半价、日封顶、会员折扣。",
+  "question": "在哪个信号出现时才抽成策略？",
+  "point": "规则相互组合时",
+  "options": [
+   "规则开始互相组合，if 越堆越长",
+   "一旦出现按车型的费率表，就该抽成策略",
+   "一出现第三条规则就抽象，越早越稳妥"
+  ],
+  "correct": 0,
+  "why": "一个费率或一张车型表在 Lot 里就够；转折点是规则组合或各停车场规则不同，之前建策略是 YAGNI。",
+  "topic": "lld::hi-c-lld-parking-lot-x10-pricing-evolve"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-x11-test-list",
+  "title": "停车场：并发测试的断言",
+  "statement": "测试里用 50 个线程同时抢 10 个车位。",
+  "question": "这个并发测试该断言什么？",
+  "point": "成功数等于车位数",
+  "options": [
+   "成功数恰好为 10，且没有重复车位",
+   "每个线程耗时都低于某个上限",
+   "成功数不超过 10，不必看有无重复"
+  ],
+  "correct": 0,
+  "why": "既不能超发也不能重发；只看不超过 10，同一车位发给两人的错误就漏掉了。",
+  "topic": "lld::hi-c-lld-parking-lot-x11-test-list"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-b04-derived-index",
+  "title": "停车场：占用集合与现实对账",
+  "statement": "占用集合是票表的派生索引；现实里车可能闯杆走了，集合与现实漂移。",
+  "question": "怎样发现并修复漂移？",
+  "point": "周期对账以权威为准",
+  "options": [
+   "周期重算应有的集合，比对差异，按规则修正",
+   "给两份状态加更严的锁，保证永远不会不一致",
+   "传感器一有变化，就直接改占用集合和票表"
+  ],
+  "correct": 0,
+  "why": "漂移来自物理世界，锁防不住；要有权威来源，派生部分可重建，分歧按规则处理。",
+  "topic": "lld::hi-c-lld-parking-lot-b04-derived-index"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-b01-py-money-time",
+  "title": "停车场：大整数时长的取整",
+  "statement": "HOUR 为 3_600_000，ms = HOUR * 10**13 + 1。",
+  "question": "-(-ms // HOUR) 与 math.ceil(ms / HOUR) 分别得多少？",
+  "point": "除法先变浮点",
+  "options": [
+   "10**13+1 与 10**13",
+   "都是 10**13+1",
+   "10**13 与 10**13+1",
+   "都是 10**13"
+  ],
+  "correct": 0,
+  "why": "/ 先转成 53 位精度的浮点，末尾的 +1 被丢；// 是精确整数运算，向负无穷取整再取反即向上取整。",
+  "topic": "lld::hi-c-lld-parking-lot-b01-py-money-time"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-b02-py-pricing-callable",
+  "title": "停车场：Python 里的定价策略",
+  "statement": "策略的约定只是“票加出场时间得到费用”，需要多种定价可替换。",
+  "question": "在 Python 里最轻的写法是什么？",
+  "point": "函数即策略",
+  "options": [
+   "一个函数签名，用 partial 固定费率",
+   "抽象基类加每种定价一个子类",
+   "把规则写进 Ticket 方法，让票自己算"
+  ],
+  "correct": 0,
+  "why": "策略的全部接口就是一个签名；partial 固定前面的参数，不必为一个方法建类层次。",
+  "topic": "lld::hi-c-lld-parking-lot-b02-py-pricing-callable"
+ },
+ {
+  "source": "hi-c-lld-parking-lot-b03-py-optimistic-claim",
+  "title": "停车场：乐观认领在 Python 里能快多少",
+  "statement": "无锁搜索候选车位，持锁时再确认并占用；在 Python 里与整个 enter 加锁相比。",
+  "question": "它的并发收益如何？",
+  "point": "GIL 下收益很小",
+  "options": [
+   "收益很小，因为 GIL 让搜索本就不并行",
+   "明显更快，搜索可以在多核上并行",
+   "更快也更安全，GIL 保证无锁读不会过期"
+  ],
+  "correct": 0,
+  "why": "这个方案适合能多核并行的语言；搜索结果仍随时可能过期，所以锁内必须重做检查。",
+  "topic": "lld::hi-c-lld-parking-lot-b03-py-optimistic-claim"
+ },
+ {
+  "source": "hi-qb-parking-lot-system",
+  "title": "停车场管理系统：并发下要保护什么",
+  "statement": "停车场管理系统：多车型、多层、多出入口、不同计费规则，面试官看类的边界、扩展点和并发正确性。",
+  "question": "整体设计的主线该抓什么？",
+  "point": "隔离变化点，保护共享状态",
+  "options": [
+   "分配与计费做成可替换策略；空位堆与票据同锁保护",
+   "按车型建继承层次；每个车位各加一把锁",
+   "只把计费做成策略；分配固定为编号顺序，不加锁"
+  ],
+  "correct": 0,
+  "why": "变化在分配与计费，策略化后加规则不改流程；竞态只出在空位堆与票据，检查并取走须同锁。",
+  "topic": "lld::hi-qb-parking-lot-system"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-1-strategies",
+  "title": "停车场管理系统：变化点与隔离",
+  "question": "这道题里最常变化的是什么，怎么隔离？",
+  "point": "分配与计费做策略",
+  "options": [
+   "车位分配和计费规则，各做成可替换策略",
+   "车型的差异，每种车型各建一个子类",
+   "只有计费规则会变，只把计费做成策略"
+  ],
+  "correct": 0,
+  "why": "分配与计费两处都会变，策略化后加规则或充电位只增代码不改流程；车型规则放表里。",
+  "topic": "lld::hi-pt-parking-lot-system-1-strategies"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-2-compat-table",
+  "title": "停车场管理系统：车型与车位兼容",
+  "statement": "摩托可以停小型位，大型车不能停小型位。",
+  "question": "这类规则放哪里，摩托怎么选位？",
+  "point": "兼容表数据加贪心",
+  "options": [
+   "放兼容表里，先试最合适类型再升级",
+   "放继承里，各车型类自己判断能停哪些位",
+   "放兼容表里，从最大的类型开始试"
+  ],
+  "correct": 0,
+  "why": "规则是数据不是行为，继承会让层次膨胀；先小后大才能把大车位留给大车。",
+  "topic": "lld::hi-pt-parking-lot-system-2-compat-table"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-3-nearest-heap",
+  "title": "停车场管理系统：最近优先的分配",
+  "statement": "入场要快速找到离出入口最近的空位，且有多个出入口。",
+  "question": "数据结构怎么选？",
+  "point": "每类型一个最小堆",
+  "options": [
+   "每种车位类型一个按距离排序的最小堆",
+   "按车位编号顺序取第一个空位，释放时原位放回",
+   "释放时合并相邻空位，并重新分配已入场车辆"
+  ],
+  "correct": 0,
+  "why": "取最近 O(log n)，多入口时距离取各入口最小值；编号顺序会让用户走很远，重分配则不属于本题。",
+  "topic": "lld::hi-pt-parking-lot-system-3-nearest-heap"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-4-alloc-lock",
+  "title": "停车场管理系统：分配器的锁粒度",
+  "statement": "几千个车位，每秒只有数次进出；分配器要保证同一车位不分给两辆车。",
+  "question": "锁的粒度怎么选？",
+  "point": "一把锁够用",
+  "options": [
+   "一把锁包住检查并取走，足够用",
+   "每种车位类型各一把锁，并发更高",
+   "不加锁，靠堆的弹出操作自身保证原子"
+  ],
+  "correct": 0,
+  "why": "流量很小，一把锁足够；分类型加锁会引入多锁顺序问题，复合的检查加取走也不是原子的。",
+  "topic": "lld::hi-pt-parking-lot-system-4-alloc-lock"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-5-exit-idempotent",
+  "title": "停车场管理系统：重复离场的后果",
+  "statement": "离场请求因网络重试被收到两次；未结束的票存在字典 _active 里。",
+  "question": "怎样判断这是第二次，保证不重复释放车位？",
+  "point": "用 pop 的返回值判重",
+  "options": [
+   "用 _active.pop(票号, None) 的返回值判断",
+   "先判断票号在不在 _active，在就释放再 del",
+   "要求调用方不要重发，服务端不额外判断"
+  ],
+  "correct": 0,
+  "why": "pop 一步取出并删除，返回空即已处理；先查后删之间会被别的线程插入。",
+  "topic": "lld::hi-pt-parking-lot-system-5-exit-idempotent"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-6-pay-then-release",
+  "title": "停车场管理系统：缴费与释放的先后",
+  "statement": "离场流程里有缴费和释放车位两步，缴费可能失败。",
+  "question": "缴费失败时，车位应怎么处理？",
+  "point": "先缴费后释放",
+  "options": [
+   "抛异常，车位保持占用，用户可重试",
+   "先释放车位，缴费失败时再把它占回来",
+   "释放车位并记下欠费，下次进场时补缴"
+  ],
+  "correct": 0,
+  "why": "释放即可再分配，而车还在场内，就成了一个车位两辆车；失败时车位必须仍占着。",
+  "topic": "lld::hi-pt-parking-lot-system-6-pay-then-release"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-7-fee-policy",
+  "title": "停车场管理系统：复杂计费怎么设计",
+  "statement": "计费要支持免费时段、阶梯、每日封顶、会员折扣这些规则。",
+  "question": "怎样设计计费？",
+  "point": "策略加装饰器",
+  "options": [
+   "每种规则一个策略实现，折扣装饰器组合，金额用整数分",
+   "在 exit 里用 if 链判断，金额用整数分",
+   "每种规则一个策略实现，折扣装饰器组合，金额用浮点"
+  ],
+  "correct": 0,
+  "why": "规则可组合就做成策略；金额用整数分，浮点乘折扣会引入误差。",
+  "topic": "lld::hi-pt-parking-lot-system-7-fee-policy"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-8-recovery",
+  "title": "停车场管理系统：重启后恢复占用状态",
+  "statement": "进程重启后内存里的占用状态全部丢了。",
+  "question": "怎样恢复？",
+  "point": "以票据为准重建",
+  "options": [
+   "持久化未结束票据，启动时遍历重建分配器",
+   "同时持久化票据与占用标志，启动时分别读回",
+   "只持久化占用标志，票据按需重新计算"
+  ],
+  "correct": 0,
+  "why": "车位使用状态以票据为准，不另存占用标志，免得两处状态不一致；标志里没有进场时间。",
+  "topic": "lld::hi-pt-parking-lot-system-8-recovery"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-10-testing",
+  "title": "停车场管理系统：测试与扩展的做法",
+  "question": "测计费时间、扩高并发入口、支持多个停车场，各怎么做？",
+  "point": "注入时钟与实例化",
+  "options": [
+   "注入 now 测时间；每区一个分配器，多场用实例",
+   "注入 now 测时间；全局唯一分配器，多场用单例",
+   "用 sleep 等时间流逝；每区一个分配器，多场用实例"
+  ],
+  "correct": 0,
+  "why": "注入时间让计费测试稳定；每区一个分配器分散并发；ParkingLot 是实例各持分配器，不是单例。",
+  "topic": "lld::hi-pt-parking-lot-system-10-testing"
+ },
+ {
+  "source": "hi-pt-parking-lot-system-9-extensions",
+  "title": "停车场管理系统：加电动车充电位",
+  "statement": "追问：再加电动车充电位，系统该怎么改。",
+  "question": "怎么改，核心流程要不要动？",
+  "point": "加类型与表项",
+  "options": [
+   "加车位类型和兼容表条目，车型加需充电属性",
+   "给 Spot 加充电子类，重写分配器的入场流程",
+   "给 Car 加电动车子类，兼容表保持不动"
+  ],
+  "correct": 0,
+  "why": "规则是数据，扩展只增类型与表项，不重写流程；充电计费另做策略。",
+  "topic": "lld::hi-pt-parking-lot-system-9-extensions"
+ },
+ {
+  "source": "hi-qb-kv-store-eviction",
+  "title": "内存键值存储：O(1) 的 LFU",
+  "statement": "设计的是可配置淘汰策略的键值存储，LFU 要求淘汰时找最小频次的 key 是 O(1)。",
+  "question": "LFU 怎么组织数据？",
+  "point": "频次桶加最小频次",
+  "options": [
+   "频次到有序 key 集合，记住最小频次",
+   "把所有 key 放小根堆，按频次取堆顶",
+   "频次桶挪动，但不记最小频次，淘汰时从 1 往上找"
+  ],
+  "correct": 0,
+  "why": "访问时把 key 从 f 桶挪到 f+1 桶；原桶空且是最小频次则加一；堆是 O(log n)，不记最小频次要往上找。",
+  "topic": "lld::hi-qb-kv-store-eviction"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-1-decouple",
+  "title": "内存键值存储：核心拆成几部分",
+  "statement": "设计 Redis-lite：多种数据结构、可切换的淘汰策略和 TTL。",
+  "question": "核心怎么拆，策略接口回答什么问题？",
+  "point": "三部件加受害者",
+  "options": [
+   "存储层、数据结构层、策略；策略只答谁是受害者",
+   "同样三层，但策略自己遍历字典并删除受害者",
+   "存储层、数据结构层、过期层；淘汰写在存储层里"
+  ],
+  "correct": 0,
+  "why": "策略不碰数据，只回答受害者是谁，新增结构或策略都不改已有代码。",
+  "topic": "lld::hi-pt-kv-store-eviction-1-decouple"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-2-fetch-flow",
+  "title": "内存键值存储：命令的统一流程",
+  "statement": "所有命令共用 _fetch，加锁之后依次处理过期、类型和容量。",
+  "question": "加锁之后各步应怎样排序？",
+  "point": "过期先于类型",
+  "options": [
+   "先惰性过期，再类型检查，新键才腾空间",
+   "先类型检查，再惰性过期，新键才腾空间",
+   "先腾空间，再惰性过期，最后类型检查"
+  ],
+  "correct": 0,
+  "why": "过期的键要当作不存在，不该再检查它的类型；已存在的键不需要腾空间，只有新建才要。",
+  "topic": "lld::hi-pt-kv-store-eviction-2-fetch-flow"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-3-lru",
+  "title": "内存键值存储：O(1) 的 LRU",
+  "statement": "用 OrderedDict 实现 LRU，访问和淘汰都要 O(1)。",
+  "question": "访问时和淘汰时各做什么？",
+  "point": "访问移尾，淘汰取头",
+  "options": [
+   "访问 move_to_end，淘汰取队首第一个",
+   "访问 move_to_end，淘汰取队尾最后一个",
+   "访问只记时间戳，淘汰时取最小时间戳"
+  ],
+  "correct": 0,
+  "why": "队尾是最近使用，队首最久未用；时间戳方案淘汰要扫所有键，是 O(n)。",
+  "topic": "lld::hi-pt-kv-store-eviction-3-lru"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-6-expire-vs-evict",
+  "title": "内存键值存储：过期单用惰性或主动",
+  "question": "过期只用惰性或只用主动，各会出什么问题？",
+  "point": "惰性加主动并用",
+  "options": [
+   "只惰性会泄漏内存；只主动仍可能读到过期值",
+   "只惰性会读到过期值；只主动仍会泄漏内存",
+   "单用任何一种都没问题，并用只是为了更快"
+  ],
+  "correct": 0,
+  "why": "惰性保证读不到过期值，却清不掉无人访问的键；主动抽样清得掉，但两次抽样之间仍可能读到过期值。",
+  "topic": "lld::hi-pt-kv-store-eviction-6-expire-vs-evict"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-9-locking",
+  "title": "内存键值存储：为什么 get 也要写锁",
+  "statement": "存储用一把全局锁保护，有人提议 get 只拿读锁。",
+  "question": "为什么 get 也要拿写锁？",
+  "point": "读会改淘汰元数据",
+  "options": [
+   "读会改 LRU 顺序与 LFU 频次",
+   "get 命中时可能要插入新键并触发腾空间",
+   "读写锁允许并发读，用在 LRU 上并发度更高"
+  ],
+  "correct": 0,
+  "why": "读会改变淘汰元数据（LRU 顺序、LFU 频次），所以也是写；读写锁对 LRU 无益。",
+  "topic": "lld::hi-pt-kv-store-eviction-9-locking"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-7-capacity-bytes",
+  "title": "内存键值存储：容量按字节算",
+  "statement": "容量上限按键数算，但一个有序集合可能有百万个成员。",
+  "question": "更真实的做法是什么？",
+  "point": "按字节循环淘汰",
+  "options": [
+   "每个值给 size_of，总字节超限就循环淘汰",
+   "按字节算，但每次插入只淘汰一个键就够了",
+   "仍按键数算，大集合里按元素逐个淘汰"
+  ],
+  "correct": 0,
+  "why": "一次大插入可能要赶走好几个键，所以要循环；淘汰粒度是 key，不是元素。",
+  "topic": "lld::hi-pt-kv-store-eviction-7-capacity-bytes"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-10-lru-vs-lfu",
+  "title": "内存键值存储：大扫描下的 LRU 与 LFU",
+  "statement": "一次性扫描读了大量只用一次的冷键，缓存里原有一批长期热点。",
+  "question": "LRU 与 LFU 各受什么影响？",
+  "point": "LRU 被冲，LFU 抗扫描",
+  "options": [
+   "LRU 的热数据被冲掉；LFU 抗扫描",
+   "LFU 的热数据被冲掉；LRU 抗扫描",
+   "两者都不受影响；LRU 的新键不会被淘汰"
+  ],
+  "correct": 0,
+  "why": "LRU 只看最近，冷键挤掉热键；LFU 看频次，只用一次的冷键先被淘汰，缺点是新数据频次低。",
+  "topic": "lld::hi-pt-kv-store-eviction-10-lru-vs-lfu"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-8-transaction",
+  "title": "内存键值存储：事务回滚与淘汰",
+  "statement": "事务里的插入触发了淘汰，之后某条命令抛错，需要回滚。",
+  "question": "事务怎么做到全有或全无，被淘汰的键怎么办？",
+  "point": "快照回滚，淘汰不回",
+  "options": [
+   "同锁提交，首次触碰留快照；被淘汰的键不回滚",
+   "同锁提交，首次触碰留快照；被淘汰的键也还原",
+   "边执行边直接改数据，抛错时逆向执行已完成的全部命令"
+  ],
+  "correct": 0,
+  "why": "淘汰是缓存语义下可接受的副作用（Redis 同样），要写明；快照只覆盖事务触碰过的键。",
+  "topic": "lld::hi-pt-kv-store-eviction-8-transaction"
+ },
+ {
+  "source": "hi-pt-kv-store-eviction-11-switch-granularity",
+  "title": "内存键值存储：运行时切换淘汰策略",
+  "statement": "策略只持有元数据，需要在运行时把 LRU 换成 LFU。",
+  "question": "怎样切换，代价是什么？",
+  "point": "重建策略丢历史",
+  "options": [
+   "用现有键重建新策略，丢失访问历史",
+   "把旧策略的元数据换算成新格式，访问历史得以保留",
+   "新策略只管切换后写入的键，旧键保持不动"
+  ],
+  "correct": 0,
+  "why": "策略只持有元数据，要对全部现有键重新 on_insert 重建新策略，旧对象里的访问历史随之丢失。",
+  "topic": "lld::hi-pt-kv-store-eviction-11-switch-granularity"
+ },
+ {
+  "source": "hi-c-lld-connect-four-n01-whole-answer",
+  "title": "四子棋：状态与方向的表示",
+  "question": "这道题里游戏状态和四个判胜方向分别怎么表示？",
+  "point": "枚举加方向向量",
+  "options": [
+   "状态用枚举，方向用向量数据",
+   "状态用布尔标志，方向各建一个检查器类",
+   "状态用枚举，方向各建一个检查器类",
+   "状态用三个布尔，方向用向量数据"
+  ],
+  "correct": 0,
+  "why": "状态只有三种，枚举让非法组合无法表示；四个方向算法相同，只差一对数字，应参数化。",
+  "topic": "lld::hi-c-lld-connect-four-n01-whole-answer"
+ },
+ {
+  "source": "hi-c-lld-connect-four-n02-understanding",
+  "title": "四子棋：澄清答案如何影响设计",
+  "statement": "澄清得知：满列、没轮到时只返回失败，且不能破坏游戏状态。",
+  "question": "这个答案对设计有什么影响？",
+  "point": "先校验再改状态",
+  "options": [
+   "每次走棋要先校验，通过后才改状态",
+   "要给 Board 加悔棋栈，失败时回退",
+   "要提供读取棋盘和合法走法的方法"
+  ],
+  "correct": 0,
+  "why": "失败不能留下半截状态，所以所有会失败的检查排在改动之前；悔棋和读接口来自别的澄清。",
+  "topic": "lld::hi-c-lld-connect-four-n02-understanding"
+ },
+ {
+  "source": "hi-c-lld-connect-four-n05-class-approach",
+  "title": "四子棋：由需求推出 Game 的状态",
+  "statement": "类设计自顶向下，对每条需求问：为了强制这条规则，这个类必须记住什么。",
+  "question": "“两名玩家轮流投子”要求 Game 记住什么？",
+  "point": "规则推出状态",
+  "options": [
+   "两名玩家、当前玩家和棋盘",
+   "游戏状态枚举，以及赢家是谁",
+   "已走的步数和每一步的完整记录"
+  ],
+  "correct": 0,
+  "why": "轮流规则需要知道有谁、轮到谁、盘面如何；状态与赢家来自结束与获胜规则，走棋历史在范围外。",
+  "topic": "lld::hi-c-lld-connect-four-n05-class-approach"
+ },
+ {
+  "source": "hi-c-lld-connect-four-n08-game-api",
+  "title": "四子棋：界面如何读到 Game 状态",
+  "statement": "界面要显示轮到谁、谁赢了；makeMove 是 Game 唯一改变状态的方法。",
+  "question": "Game 该怎样提供这些信息？",
+  "point": "只读方法加单写口",
+  "options": [
+   "提供只读 getter，写入口仍只有 makeMove",
+   "界面自己去读 Board，数子来推断轮到谁",
+   "加 setCurrentPlayer，让界面去同步回合"
+  ],
+  "correct": 0,
+  "why": "规则集中在唯一写入口，出问题只查一处；让界面自己推断或设置，就把回合逻辑拆到别处。",
+  "topic": "lld::hi-c-lld-connect-four-n08-game-api"
+ },
+ {
+  "source": "hi-c-lld-connect-four-n11-impl-approach",
+  "title": "四子棋：每个方法怎么讲",
+  "question": "实现阶段，每个方法按什么结构讲？",
+  "point": "先主路径后边界",
+  "options": [
+   "先写一切顺利时的主路径，再逐条列边界情况",
+   "先列全部边界和异常，主路径最后再补上",
+   "先写最聪明的优化版本，再退回到简单版本"
+  ],
+  "correct": 0,
+  "why": "系统列出边界显示你按生产代码思考；风格追求清晰，不做过早优化。",
+  "topic": "lld::hi-c-lld-connect-four-n11-impl-approach"
+ },
+ {
+  "source": "hi-lld-connect-four-1-requirements",
+  "title": "四子棋：明确排除的范围",
+  "statement": "澄清之后，要给出需求和明确排除的范围。",
+  "question": "下面哪一组应该列为明确排除？",
+  "point": "范围外清单",
+  "options": [
+   "界面、并发多局、走棋历史、可配置棋盘大小",
+   "满列投子、没轮到下棋、结束后再下的拒绝",
+   "横竖斜连成四子获胜，满盘无人赢为平局"
+  ],
+  "correct": 0,
+  "why": "后两组是需求本身：非法操作要清楚拒绝，结局要有胜与平；排除是为了不过度设计。",
+  "topic": "lld::hi-lld-connect-four-1-requirements"
+ },
+ {
+  "source": "hi-lld-connect-four-2-entities",
+  "title": "四子棋：回合与连线归谁管",
+  "question": "“轮到谁”和“是否连成四子”分别归哪个类？",
+  "point": "游戏规则与物理规则",
+  "options": [
+   "轮到谁归 Game，连成四子归 Board",
+   "连成四子归 Game，轮到谁归 Board",
+   "两者都归 Game，Board 只存网格",
+   "连成四子归 Board，轮到谁归 Player"
+  ],
+  "correct": 0,
+  "why": "Game 管游戏规则（回合、状态），Board 管物理规则（边界、落点、连线）；Player 只是数据。",
+  "topic": "lld::hi-lld-connect-four-2-entities"
+ },
+ {
+  "source": "hi-lld-connect-four-3-game-state",
+  "title": "四子棋：布尔标志与枚举",
+  "statement": "游戏状态用 isOver、hasWinner、isDraw 三个布尔值表示。",
+  "question": "这样有什么问题，怎么改？",
+  "point": "让非法状态无法表示",
+  "options": [
+   "8 种组合里有非法的，类型拦不住；改成一个枚举",
+   "没有问题，每次更新同步标志即可，枚举只是风格",
+   "改成枚举后，winner 字段就不会与 state 不一致"
+  ],
+  "correct": 0,
+  "why": "只有进行中、获胜、平局三种状态；枚举之后 winner 仍可能与 state 不一致，理想是 WON 携带赢家。",
+  "topic": "lld::hi-lld-connect-four-3-game-state"
+ },
+ {
+  "source": "hi-lld-connect-four-4-board-interface",
+  "title": "四子棋：Board 的格子与落点",
+  "question": "格子里存什么，Game 怎样拿到落点？",
+  "point": "存棋色，返回落点行",
+  "options": [
+   "存棋色；placeDisc 返回落点行，失败为 -1",
+   "存 Player；placeDisc 返回布尔，Game 再扫列",
+   "存棋色；Game 先调 canPlace 再落子"
+  ],
+  "correct": 0,
+  "why": "存棋色让 Board 脱离 Player 单独可测；校验集中在 placeDisc 一处，Game 只看是否 -1。",
+  "topic": "lld::hi-lld-connect-four-4-board-interface"
+ },
+ {
+  "source": "hi-lld-connect-four-5-make-move",
+  "title": "四子棋：makeMove 的步骤顺序",
+  "question": "makeMove 里的这些步骤应怎样排序？",
+  "point": "先校验后变更",
+  "options": [
+   "先拒绝已结束与没轮到，再落子，最后判胜平并换人",
+   "先落子，再检查是不是轮到该玩家，不对就撤销落子",
+   "先检查回合再落子，之后无条件换人，包括获胜后"
+  ],
+  "correct": 0,
+  "why": "失败要在改动前拒绝，不留半截状态；换人只在游戏仍进行时做，否则赢家的回合被错误交出。",
+  "topic": "lld::hi-lld-connect-four-5-make-move"
+ },
+ {
+  "source": "hi-lld-connect-four-6-place-disc",
+  "title": "四子棋：子如何落到最低空位",
+  "statement": "棋盘行 0 在顶部，行 5 在底部。",
+  "question": "怎样找到落点，又怎样判断列是否已满？",
+  "point": "自底向上，看顶行",
+  "options": [
+   "从底行向上找第一个空格；顶行非空即满",
+   "从行 0 向下找第一个空格；底行非空即满",
+   "从底行向上找；底行非空即满"
+  ],
+  "correct": 0,
+  "why": "子堆在底部，顶行有子才说明整列已满；底行先被填，所以底行非空不代表满列。",
+  "topic": "lld::hi-lld-connect-four-6-place-disc"
+ },
+ {
+  "source": "hi-lld-connect-four-7-check-win",
+  "title": "四子棋：判断刚落的一子是否连四",
+  "question": "检查刚落的一子是否连成四子，四个方向怎么处理？",
+  "point": "方向向量加两侧计数",
+  "options": [
+   "方向向量数据，从落点向两侧数同色，满四即赢",
+   "每个方向建一个 WinChecker 类，多态调用",
+   "方向向量数据，只从落点向一侧数同色，满四即赢"
+  ],
+  "correct": 0,
+  "why": "落点常在连线中间，要两侧都数再加落点；四个方向算法相同，建四个类是为不存在的需求预留。",
+  "topic": "lld::hi-lld-connect-four-7-check-win"
+ },
+ {
+  "source": "hi-lld-connect-four-8-verification",
+  "title": "四子棋：用什么局面走查",
+  "question": "写完后验证 makeMove 与 checkWin，拿什么样的局面走查最有效？",
+  "point": "从已有子的局面走",
+  "options": [
+   "构造已有若干子的局面再走几步，覆盖多条规则",
+   "从空盘一路走到满盘，每步状态都写满白板",
+   "只构造一步即赢的局面，只测 checkWin"
+  ],
+  "correct": 0,
+  "why": "一条路径同时验证落点、垂直连线、状态转换和结束后拒绝；不必写满每一步，口头走几个用例即可。",
+  "topic": "lld::hi-lld-connect-four-8-verification"
+ },
+ {
+  "source": "hi-lld-connect-four-9-extensions",
+  "title": "四子棋：悔棋落在哪个类",
+  "statement": "面试官追问：怎么加悔棋。",
+  "question": "改动落在哪个类，怎么做？",
+  "point": "Game 记录并撤销",
+  "options": [
+   "落在 Game：makeMove 记走法压栈，撤销弹栈并清格",
+   "落在 Board：每格存落子序号，撤销按序号清格",
+   "落在 Game，但只把当前玩家换回去，Board 不动"
+  ],
+  "correct": 0,
+  "why": "Game 掌管生命周期和回合，所有走棋都经 makeMove；撤销还要清格、重置状态和赢家。",
+  "topic": "lld::hi-lld-connect-four-9-extensions"
+ },
+ {
+  "source": "hi-lld-connect-four-10-levels",
+  "title": "四子棋：资深与中级的差别",
+  "question": "面试官对资深与中级的区别，主要看什么？",
+  "point": "不靠提示说出理由",
+  "options": [
+   "不靠提示就说出理由，如 Player 为何是纯数据",
+   "实现得更多，写出联网对战和旁观者代码",
+   "用上更多设计模式，如给 Player 做接口和子类"
+  ],
+  "correct": 0,
+  "why": "差别不在写得多，而在能否说出理由；把模式用在需求不存在的地方是反信号。",
+  "topic": "lld::hi-lld-connect-four-10-levels"
+ }
+]

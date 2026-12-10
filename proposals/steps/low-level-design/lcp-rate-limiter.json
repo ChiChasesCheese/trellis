@@ -1,0 +1,8 @@
+{
+ "lcproject.lcp-rate-limiter": [
+  "lcp-rate-limiter-contract-rules",
+  "lcp-rate-limiter-state-and-invariant",
+  "lcp-rate-limiter-reflection-lock-atomicity",
+  "lcp-rate-limiter-reflection-multi-instance"
+ ]
+}

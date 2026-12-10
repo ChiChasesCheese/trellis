@@ -1,0 +1,478 @@
+[
+ {
+  "kp": "apparel-shopping-cart.read-story",
+  "title": "题目背景：服装店的购物车组件",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-readme-api",
+  "title": "README 一：构造、加一、改量",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-readme-snapshot",
+  "title": "README 二：快照、合计、隔离",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-readme-example",
+  "title": "README 三：两个示例",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-template",
+  "title": "cart.py：给你的骨架",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-models",
+  "title": "models.py：四个数据类",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-server",
+  "title": "server.py：怎么调用你的购物车",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-tests",
+  "title": "公开测试：test_client.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.read-reflection",
+  "title": "REFLECTION.essay：两道短答",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-implement-file",
+  "title": "要实现的文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-task-kind",
+  "title": "题型是补全",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-methods",
+  "title": "三个方法的签名",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-ui-calls",
+  "title": "页面操作对应的调用",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-line-rules",
+  "title": "加一与改量的规则",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-example-total",
+  "title": "示例一的总价",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-example-order",
+  "title": "示例二的行序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-snapshot-fields",
+  "title": "快照元素的字段",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-empty",
+  "title": "empty 的含义",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-limits",
+  "title": "三个数字上限",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-http-reject",
+  "title": "HTTP 层拒绝什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-big-total",
+  "title": "超过 32 位的总价",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-tests-gaps",
+  "title": "公开测试没覆盖什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-reflection-topics",
+  "title": "短答问了什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.recall-time-python",
+  "title": "时间与版本",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-apparel-shopping-cart"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-update-keeps-position",
+  "title": "已有的行改量，位置不动",
+  "kind": "rule",
+  "leaves": [
+   "fluency.collections",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-update-zero-readd",
+  "title": "走 updateLine 删除再设回，落在末尾",
+  "kind": "rule",
+  "leaves": [
+   "fluency.collections",
+   "reading.predict-behaviour"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-products-all-listed",
+  "title": "products 列全目录，没加的是 0",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-total-quantity",
+  "title": "totalQuantity 是数量之和，不是行数",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-zero-price-line",
+  "title": "单价 0 的商品照样成行",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-identity-by-id",
+  "title": "商品身份只看 id",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-error-precedence",
+  "title": "ID 与数量都错：先报未知商品",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-add-at-max",
+  "title": "数量已满时加一被拒",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.rule-failure-no-trace",
+  "title": "失败的调用不留痕",
+  "kind": "rule",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.number-bounds",
+  "title": "金额范围与 32 位、2**53",
+  "kind": "number",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.number-catalog-total",
+  "title": "目录放满的总价",
+  "kind": "number",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.mech-dict-order",
+  "title": "字典的插入序就是行序",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.collections",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.decision-row-storage",
+  "title": "行序与数量存成什么",
+  "kind": "decision",
+  "leaves": [
+   "structure.storage",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.decision-where-copy",
+  "title": "构造时拷成冻结条目",
+  "kind": "decision",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.decision-derived-totals",
+  "title": "合计现算，不另存",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.decision-mutable-snapshot",
+  "title": "快照用可变数据类",
+  "kind": "decision",
+  "leaves": [
+   "oop.values",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.mech-snapshot-fresh",
+  "title": "快照每次现建",
+  "kind": "mechanism",
+  "leaves": [
+   "data.defensive-copy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.mech-instance-state",
+  "title": "状态放在实例上",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.mutability",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.decision-no-lock",
+  "title": "顺序调用不加锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.pitfall-store-zero",
+  "title": "0 不能入库",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.pitfall-pop-absent",
+  "title": "pop 要给默认值",
+  "kind": "pitfall",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.pitfall-max-boundary",
+  "title": "上限用 >=，不是 >",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.pitfall-bool-int",
+  "title": "True 也是 int",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.pitfall-assert-validate",
+  "title": "校验不用 assert",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.pitfall-shallow-copy",
+  "title": "list() 是浅拷贝",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.test-held-snapshot",
+  "title": "留着旧快照，之后深比较",
+  "kind": "test",
+  "leaves": [
+   "testing.pytest-tools",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.test-input-leak",
+  "title": "构造后改输入，断言原值",
+  "kind": "test",
+  "leaves": [
+   "data.defensive-copy",
+   "testing.pytest-tools"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.test-differential",
+  "title": "随机对拍的期望值",
+  "kind": "test",
+  "leaves": [
+   "testing.coverage-limits",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.agent-order-of-thinking",
+  "title": "开工的思考顺序",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.decomposition"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.agent-template-alias",
+  "title": "模板里的别名",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "apparel-shopping-cart.agent-red-test",
+  "title": "测试变红时先判谁错",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "rounds.ai-assisted"
+  ]
+ }
+]

@@ -1,0 +1,20 @@
+{"kp": "recon.settlement-batch-net", "verdict": "fix", "more": "完整对账是三方：账本对 PSP 报告证明交易两边都有，PSP 批次对银行流水才证明钱真到了。", "note": "old line was ambiguous about which two sides are compared at batch level (bank vs ledger); rewritten with the correct pairs"}
+{"kp": "olap.lakehouse", "verdict": "ok"}
+{"kp": "kafka.append-log-offset", "verdict": "ok"}
+{"kp": "bd.structure-pick", "verdict": "ok"}
+{"kp": "agent.rag-eval", "verdict": "ok"}
+{"kp": "cap.three-properties", "verdict": "ok"}
+{"kp": "redis.when-not", "verdict": "ok"}
+{"kp": "idx.latch", "verdict": "ok"}
+{"kp": "idx.quadtree-rtree", "verdict": "ok"}
+{"kp": "idx.clustered-vs-heap", "verdict": "fix", "more": "主键越长，每个二级索引都越胖；随机主键（如 UUIDv4）让插入散落各叶子页，页分裂变多。", "note": "recommendation 'InnoDB 主键宜短' was the extender's advice; replaced by the source's stated costs"}
+{"kp": "chess.undo-race", "verdict": "ok"}
+{"kp": "chess.disconnect-grace", "verdict": "ok"}
+{"kp": "kafka.consumer-count-vs-partitions", "verdict": "fix", "more": "直接给原 topic 加分区也行，但哈希(键)%分区数会变，同键新旧消息落到不同分区，按键顺序被打破。", "note": "'不直接加分区' overstated; the summary allows adding partitions, with this side effect"}
+{"kp": "rdbms.shard-ops", "verdict": "fix", "more": "回滚要预案：新库接受写入后旧库就落后，直接切回会丢更新，要先把新库增量反向同步回旧库。", "note": "old line opened a second topic (sharding algorithm) while the card is about migration order; replaced with the rollback caveat from the source"}
+{"kp": "rl.sliding-counter-error", "verdict": "ok"}
+{"kp": "rl.leaky-vs-token-bucket", "verdict": "fix", "more": "对照：面向用户的查询接口用令牌桶，平均速率受限但允许桶容量大小的突发，延迟更低。", "note": "old line repeated the right option's '突发排队'; replaced with the contrasting token-bucket case"}
+{"kp": "rl.lua-token-bucket-script", "verdict": "ok"}
+{"kp": "rl.multi-rule-same-shard", "verdict": "fix", "more": "一次脚本做完还减少检查次数；限流分片数由检查次数决定，所以同槽还能省分片。", "note": "old line (429/Retry-After/backoff) opened a client-experience topic unrelated to shard placement; replaced with the check-volume effect from the source"}
+{"kp": "rl.layered-failure-policy", "verdict": "ok"}
+{"kp": "rl.banlist-local-cache", "verdict": "ok"}

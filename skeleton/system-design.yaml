@@ -1,0 +1,2495 @@
+# Hello Interview system design, mirroring the site's order, plus the extra topics and mock fixes. The domain `system-design`
+# reaches Anki through the merged view skeleton/sysdesign.yaml (research/sysdesign/gen.py). Its low-level-design part
+# moved to skeleton/low-level-design.yaml on 2026-11-28.
+domain: system-design
+title: System Design
+deck: System Design
+lang: zh
+fold: true
+fold_code: 25
+anki_via: sysdesign
+vault: domains/system-design
+study:
+  order: core-first
+  mix: new-first
+  new_per_day: 15
+  reviews_per_day: 200
+nodes:
+- id: fix
+  order: 0
+  core: true
+  title: 重点补强（Weak Spots）
+  summary: 按常见薄弱点组织：每个模式先讲机制，再放进多道题里练。
+  children:
+  - id: fix.gofundme
+    title: GoFundMe：逐条改进
+    summary: GoFundMe 常见追问：弱回答、差在哪、应该怎么说、白板怎么改。
+  - id: fix.retry-key
+    title: 副作用之前先定重试键
+    summary: 扣款、下单、抢票之前，先让客户端拿到一个每次重试都带上的键。
+  - id: fix.apply-once
+    title: 派生状态只应用一次
+    summary: 总额、计数、库存这类派生值：队列会重放，用已应用表保证每个事件只加一次。
+  - id: fix.bounded-read
+    title: 热点页面读有界的小结构
+    summary: 最近 N 条、最大 N 条、排行榜：每个字段对应一个裁剪到固定长度的结构。
+  - id: fix.component-cost
+    title: 加组件先说职责和新问题
+    summary: 加 Redis、队列、分片之前，说清它做什么、带来什么新故障、怎么处理。
+  - id: fix.scope-math
+    title: 范围和估算
+    summary: 面试官划掉的范围不再花时间；估算当场算对，并用它推出设计。
+  - id: fix.gofundme-mock
+    title: 模拟面试 · GoFundMe
+    summary: 按面试的真实进程一问一答：每一步说什么、白板画到哪。
+- id: qb
+  order: 1
+  core: true
+  title: 高频真题（Question Bank）
+  summary: Hello Interview 题库里被报告最多的设计题，每题一张完整解答；课程部分是它们的先修。
+  children:
+  - id: qb.sd
+    title: 系统设计高频题
+    summary: 系统设计高频题：按被报告次数从高到低。
+    children:
+    - id: qb.sd.messenger-chat-system
+      title: 聊天与即时通讯系统
+      summary: 被报告 190 次。
+      children:
+      - id: qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        title: 先修 · 网络基础
+        summary: 聊天与即时通讯系统 用到的概念。
+      - id: qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+        title: 先修 · DynamoDB
+        summary: 聊天与即时通讯系统 用到的概念。
+      - id: qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        title: 先修 · Redis
+        summary: 聊天与即时通讯系统 用到的概念。
+      - id: qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        title: 先修 · 分片（Sharding）
+        summary: 聊天与即时通讯系统 用到的概念。
+      - id: qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        title: 先修 · 数据建模
+        summary: 聊天与即时通讯系统 用到的概念。
+      - id: qb.sd.messenger-chat-system.answer
+        title: 解答 · 聊天与即时通讯系统
+        summary: 被报告 190 次。
+      - id: qb.sd.messenger-chat-system.points
+        title: 要点 · 聊天与即时通讯系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.job-scheduler-cron-history
+      title: 分布式任务调度器（含 cron 与一年执行历史）
+      summary: 被报告 180 次。
+      children:
+      - id: qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        title: 先修 · Kafka
+        summary: 分布式任务调度器（含 cron 与一年执行历史） 用到的概念。
+      - id: qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+        title: 先修 · Temporal
+        summary: 分布式任务调度器（含 cron 与一年执行历史） 用到的概念。
+      - id: qb.sd.job-scheduler-cron-history.answer
+        title: 解答 · 分布式任务调度器（含 cron 与一年执行历史）
+        summary: 被报告 180 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+      - id: qb.sd.job-scheduler-cron-history.points
+        title: 要点 · 分布式任务调度器（含 cron 与一年执行历史）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.online-chess-platform
+      title: 在线国际象棋平台
+      summary: 被报告 155 次。
+      children:
+      - id: qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        title: 先修 · 一致性哈希
+        summary: 在线国际象棋平台 用到的概念。
+      - id: qb.sd.online-chess-platform.answer
+        title: 解答 · 在线国际象棋平台
+        summary: 被报告 155 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: qb.sd.online-chess-platform.points
+        title: 要点 · 在线国际象棋平台
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.news-aggregator-feed
+      title: 新闻聚合信息流
+      summary: 被报告 109 次。
+      children:
+      - id: qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        title: 先修 · 缓存
+        summary: 新闻聚合信息流 用到的概念。
+      - id: qb.sd.news-aggregator-feed.answer
+        title: 解答 · 新闻聚合信息流
+        summary: 被报告 109 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.news-aggregator-feed.points
+        title: 要点 · 新闻聚合信息流
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.top-k-counts
+      title: Top-K 热门榜（视频播放、歌曲、话题标签）
+      summary: 被报告 106 次。
+      children:
+      - id: qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+        title: 先修 · 时序数据库
+        summary: Top-K 热门榜（视频播放、歌曲、话题标签） 用到的概念。
+      - id: qb.sd.top-k-counts.answer
+        title: 解答 · Top-K 热门榜（视频播放、歌曲、话题标签）
+        summary: 被报告 106 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+      - id: qb.sd.top-k-counts.points
+        title: 要点 · Top-K 热门榜（视频播放、歌曲、话题标签）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.book-seller-platform
+      title: 图书比价代购平台
+      summary: 被报告 105 次。
+      children:
+      - id: qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        title: 先修 · API 设计
+        summary: 图书比价代购平台 用到的概念。
+      - id: qb.sd.book-seller-platform.answer
+        title: 解答 · 图书比价代购平台
+        summary: 被报告 105 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: qb.sd.book-seller-platform.points
+        title: 要点 · 图书比价代购平台
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.payment-batch-processing
+      title: 支付处理系统（冻结加每日批量结算）
+      summary: 被报告 93 次。
+      children:
+      - id: qb.sd.payment-batch-processing.answer
+        title: 解答 · 支付处理系统（冻结加每日批量结算）
+        summary: 被报告 93 次。
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.payment-batch-processing.points
+        title: 要点 · 支付处理系统（冻结加每日批量结算）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.notification-system-scale
+      title: 通知系统（支持单发与群发，百万级每秒）
+      summary: 被报告 78 次。
+      children:
+      - id: qb.sd.notification-system-scale.pre-sd-deep-dives-cassandra
+        title: 先修 · Cassandra
+        summary: 通知系统（支持单发与群发，百万级每秒） 用到的概念。
+      - id: qb.sd.notification-system-scale.answer
+        title: 解答 · 通知系统（支持单发与群发，百万级每秒）
+        summary: 被报告 78 次。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.notification-system-scale.points
+        title: 要点 · 通知系统（支持单发与群发，百万级每秒）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.url-shortener-design
+      title: 短链接服务
+      summary: 被报告 76 次。
+      children:
+      - id: qb.sd.url-shortener-design.answer
+        title: 解答 · 短链接服务
+        summary: 被报告 76 次。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+      - id: qb.sd.url-shortener-design.points
+        title: 要点 · 短链接服务
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.donations-website-charities
+      title: 限时慈善捐款网站
+      summary: 被报告 70 次。
+      children:
+      - id: qb.sd.donations-website-charities.answer
+        title: 解答 · 限时慈善捐款网站
+        summary: 被报告 70 次。
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.donations-website-charities.points
+        title: 要点 · 限时慈善捐款网站
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: qb.sd.donations-website-charities.mock
+        title: 模拟面试 · 限时慈善捐款网站
+        summary: 按面试的真实进程一问一答：每一步说什么、白板画到哪。
+    - id: qb.sd.web-crawler-design
+      title: 网络爬虫（Web Crawler）
+      summary: 被报告 64 次。
+      children:
+      - id: qb.sd.web-crawler-design.answer
+        title: 解答 · 网络爬虫（Web Crawler）
+        summary: 被报告 64 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+      - id: qb.sd.web-crawler-design.points
+        title: 要点 · 网络爬虫（Web Crawler）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.distributed-rate-limiter
+      title: 分布式限流器
+      summary: 被报告 63 次。
+      children:
+      - id: qb.sd.distributed-rate-limiter.pre-sd-deep-dives-api-gateway
+        title: 先修 · API 网关
+        summary: 分布式限流器 用到的概念。
+      - id: qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+        title: 先修 · CAP 定理
+        summary: 分布式限流器 用到的概念。
+      - id: qb.sd.distributed-rate-limiter.answer
+        title: 解答 · 分布式限流器
+        summary: 被报告 63 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+      - id: qb.sd.distributed-rate-limiter.points
+        title: 要点 · 分布式限流器
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.food-item-reviews
+      title: 带打赏的菜品评价系统
+      summary: 被报告 55 次。
+      children:
+      - id: qb.sd.food-item-reviews.answer
+        title: 解答 · 带打赏的菜品评价系统
+        summary: 被报告 55 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+      - id: qb.sd.food-item-reviews.points
+        title: 要点 · 带打赏的菜品评价系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.hotel-booking-system
+      title: 酒店预订系统（Expedia 型聚合与自营）
+      summary: 被报告 45 次。
+      children:
+      - id: qb.sd.hotel-booking-system.pre-sd-deep-dives-elasticsearch
+        title: 先修 · Elasticsearch
+        summary: 酒店预订系统（Expedia 型聚合与自营） 用到的概念。
+      - id: qb.sd.hotel-booking-system.answer
+        title: 解答 · 酒店预订系统（Expedia 型聚合与自营）
+        summary: 被报告 45 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+      - id: qb.sd.hotel-booking-system.points
+        title: 要点 · 酒店预订系统（Expedia 型聚合与自营）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: qb.sd.hotel-booking-system.more
+        title: 补充 · 酒店预订系统（Expedia 型聚合与自营）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: qb.sd.metrics-monitoring-alerts
+      title: 指标监控与告警平台
+      summary: 被报告 44 次。
+      children:
+      - id: qb.sd.metrics-monitoring-alerts.answer
+        title: 解答 · 指标监控与告警平台
+        summary: 被报告 44 次。
+        requires:
+        - qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.metrics-monitoring-alerts.points
+        title: 要点 · 指标监控与告警平台
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.file-sync-system
+      title: 云盘与文件同步系统
+      summary: 被报告 43 次。
+      children:
+      - id: qb.sd.file-sync-system.answer
+        title: 解答 · 云盘与文件同步系统
+        summary: 被报告 43 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+      - id: qb.sd.file-sync-system.points
+        title: 要点 · 云盘与文件同步系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.feature-flag-service
+      title: 功能开关服务（Feature Flag Service）
+      summary: 被报告 39 次。
+      children:
+      - id: qb.sd.feature-flag-service.answer
+        title: 解答 · 功能开关服务（Feature Flag Service）
+        summary: 被报告 39 次。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+      - id: qb.sd.feature-flag-service.points
+        title: 要点 · 功能开关服务（Feature Flag Service）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.like-unlike-system
+      title: 点赞与取消点赞系统
+      summary: 被报告 30 次。
+      children:
+      - id: qb.sd.like-unlike-system.answer
+        title: 解答 · 点赞与取消点赞系统
+        summary: 被报告 30 次。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: qb.sd.like-unlike-system.points
+        title: 要点 · 点赞与取消点赞系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.stock-trading-platform
+      title: 简化版股票交易平台
+      summary: 被报告 13 次。
+      children:
+      - id: qb.sd.stock-trading-platform.answer
+        title: 解答 · 简化版股票交易平台
+        summary: 被报告 13 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+      - id: qb.sd.stock-trading-platform.points
+        title: 要点 · 简化版股票交易平台
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.coding-contest-platform
+      title: 在线判题与编程竞赛平台（LeetCode）
+      summary: 被报告 11 次。
+      children:
+      - id: qb.sd.coding-contest-platform.answer
+        title: 解答 · 在线判题与编程竞赛平台（LeetCode）
+        summary: 被报告 11 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+      - id: qb.sd.coding-contest-platform.points
+        title: 要点 · 在线判题与编程竞赛平台（LeetCode）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.merchant-product-listings
+      title: 商家商品上架与更新系统
+      summary: 被报告 11 次。
+      children:
+      - id: qb.sd.merchant-product-listings.answer
+        title: 解答 · 商家商品上架与更新系统
+        summary: 被报告 11 次。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.hotel-booking-system.pre-sd-deep-dives-elasticsearch
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.merchant-product-listings.points
+        title: 要点 · 商家商品上架与更新系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.disposable-email
+      title: 临时邮箱服务
+      summary: 被报告 10 次。
+      children:
+      - id: qb.sd.disposable-email.answer
+        title: 解答 · 临时邮箱服务
+        summary: 被报告 10 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.notification-system-scale.pre-sd-deep-dives-cassandra
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.disposable-email.points
+        title: 要点 · 临时邮箱服务
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.stock-price-alerts
+      title: 股票价格提醒系统
+      summary: 被报告 9 次。
+      children:
+      - id: qb.sd.stock-price-alerts.answer
+        title: 解答 · 股票价格提醒系统
+        summary: 被报告 9 次。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+      - id: qb.sd.stock-price-alerts.points
+        title: 要点 · 股票价格提醒系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.chatbot-design
+      title: 对话式 AI 聊天服务
+      summary: 被报告 9 次。
+      children:
+      - id: qb.sd.chatbot-design.pre-sd-deep-dives-vector-databases
+        title: 先修 · 向量数据库
+        summary: 对话式 AI 聊天服务 用到的概念。
+      - id: qb.sd.chatbot-design.answer
+        title: 解答 · 对话式 AI 聊天服务
+        summary: 被报告 9 次。
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+      - id: qb.sd.chatbot-design.points
+        title: 要点 · 对话式 AI 聊天服务
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.crowdfunding-share-purchase
+      title: 限时众筹购股系统
+      summary: 被报告 8 次。
+      children:
+      - id: qb.sd.crowdfunding-share-purchase.answer
+        title: 解答 · 限时众筹购股系统
+        summary: 被报告 8 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.crowdfunding-share-purchase.points
+        title: 要点 · 限时众筹购股系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.social-feed-generation
+      title: 社交信息流生成系统（News Feed）
+      summary: 被报告 7 次。
+      children:
+      - id: qb.sd.social-feed-generation.answer
+        title: 解答 · 社交信息流生成系统（News Feed）
+        summary: 被报告 7 次。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: qb.sd.social-feed-generation.points
+        title: 要点 · 社交信息流生成系统（News Feed）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.video-moderation-system
+      title: 视频内容审核系统
+      summary: 被报告 4 次。
+      children:
+      - id: qb.sd.video-moderation-system.answer
+        title: 解答 · 视频内容审核系统
+        summary: 被报告 4 次。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+      - id: qb.sd.video-moderation-system.points
+        title: 要点 · 视频内容审核系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.flight-search-system
+      title: 机票搜索系统（按调用计费的多供应商聚合）
+      summary: 被报告 4 次。
+      children:
+      - id: qb.sd.flight-search-system.answer
+        title: 解答 · 机票搜索系统（按调用计费的多供应商聚合）
+        summary: 被报告 4 次。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+      - id: qb.sd.flight-search-system.points
+        title: 要点 · 机票搜索系统（按调用计费的多供应商聚合）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.photo-storage-sharing
+      title: 照片存储与分享系统（Google Photos）
+      summary: 被报告 3 次。
+      children:
+      - id: qb.sd.photo-storage-sharing.answer
+        title: 解答 · 照片存储与分享系统（Google Photos）
+        summary: 被报告 3 次。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+      - id: qb.sd.photo-storage-sharing.points
+        title: 要点 · 照片存储与分享系统（Google Photos）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.feature-flags-service
+      title: 功能开关服务
+      summary: 被报告 3 次。
+      children:
+      - id: qb.sd.feature-flags-service.answer
+        title: 解答 · 功能开关服务
+        summary: 被报告 3 次。
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+      - id: qb.sd.feature-flags-service.points
+        title: 要点 · 功能开关服务
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.realtime-game-leaderboard
+      title: 在线游戏排行榜
+      summary: 在线游戏排行榜：完整解答。
+      children:
+      - id: qb.sd.realtime-game-leaderboard.answer
+        title: 解答 · 在线游戏排行榜
+        summary: 在线游戏排行榜：完整解答。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+      - id: qb.sd.realtime-game-leaderboard.points
+        title: 要点 · 在线游戏排行榜
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: qb.sd.realtime-game-leaderboard.more
+        title: 补充 · 在线游戏排行榜
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: qb.sd.github-cicd-workflow
+      title: CI/CD 流水线平台（GitHub Actions）
+      summary: CI/CD 流水线平台（GitHub Actions）：完整解答。
+      children:
+      - id: qb.sd.github-cicd-workflow.answer
+        title: 解答 · CI/CD 流水线平台（GitHub Actions）
+        summary: CI/CD 流水线平台（GitHub Actions）：完整解答。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: qb.sd.github-cicd-workflow.points
+        title: 要点 · CI/CD 流水线平台（GitHub Actions）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.metrics-aggregator
+      title: 指标聚合系统
+      summary: 指标聚合系统：完整解答。
+      children:
+      - id: qb.sd.metrics-aggregator.answer
+        title: 解答 · 指标聚合系统
+        summary: 指标聚合系统：完整解答。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+      - id: qb.sd.metrics-aggregator.points
+        title: 要点 · 指标聚合系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.global-ip-blocking
+      title: 分布式黑名单封禁系统
+      summary: 分布式黑名单封禁系统：完整解答。
+      children:
+      - id: qb.sd.global-ip-blocking.answer
+        title: 解答 · 分布式黑名单封禁系统
+        summary: 分布式黑名单封禁系统：完整解答。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.distributed-rate-limiter.pre-sd-deep-dives-api-gateway
+      - id: qb.sd.global-ip-blocking.points
+        title: 要点 · 分布式黑名单封禁系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.web-crawler-restricted-communication
+      title: 节点不能通信的网络爬虫
+      summary: 节点不能通信的网络爬虫：完整解答。
+      children:
+      - id: qb.sd.web-crawler-restricted-communication.answer
+        title: 解答 · 节点不能通信的网络爬虫
+        summary: 节点不能通信的网络爬虫：完整解答。
+        requires:
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+      - id: qb.sd.web-crawler-restricted-communication.points
+        title: 要点 · 节点不能通信的网络爬虫
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.driver-heatmap-backend
+      title: 司机实时热力图
+      summary: 司机实时热力图：完整解答。
+      children:
+      - id: qb.sd.driver-heatmap-backend.pre-sd-deep-dives-proximity-search
+        title: 先修 · 邻近搜索（Proximity Search）
+        summary: 司机实时热力图 用到的概念。
+      - id: qb.sd.driver-heatmap-backend.answer
+        title: 解答 · 司机实时热力图
+        summary: 司机实时热力图：完整解答。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+      - id: qb.sd.driver-heatmap-backend.points
+        title: 要点 · 司机实时热力图
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.distributed-file-system
+      title: 分布式文件系统
+      summary: 分布式文件系统：完整解答。
+      children:
+      - id: qb.sd.distributed-file-system.answer
+        title: 解答 · 分布式文件系统
+        summary: 分布式文件系统：完整解答。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.distributed-file-system.points
+        title: 要点 · 分布式文件系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.key-value-store
+      title: 分布式键值存储
+      summary: 分布式键值存储：完整解答。
+      children:
+      - id: qb.sd.key-value-store.answer
+        title: 解答 · 分布式键值存储
+        summary: 分布式键值存储：完整解答。
+        requires:
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+      - id: qb.sd.key-value-store.points
+        title: 要点 · 分布式键值存储
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: qb.sd.key-value-store.more
+        title: 补充 · 分布式键值存储
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: qb.sd.nearby-restaurants-app
+      title: 外卖平台（Uber Eats）
+      summary: 外卖平台（Uber Eats）：完整解答。
+      children:
+      - id: qb.sd.nearby-restaurants-app.answer
+        title: 解答 · 外卖平台（Uber Eats）
+        summary: 外卖平台（Uber Eats）：完整解答。
+        requires:
+        - qb.sd.driver-heatmap-backend.pre-sd-deep-dives-proximity-search
+        - qb.sd.hotel-booking-system.pre-sd-deep-dives-elasticsearch
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+      - id: qb.sd.nearby-restaurants-app.points
+        title: 要点 · 外卖平台（Uber Eats）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: qb.sd.nearby-restaurants-app.more
+        title: 补充 · 外卖平台（Uber Eats）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: qb.sd.delayed-payment-scheduler
+      title: 延迟支付调度服务
+      summary: 延迟支付调度服务：完整解答。
+      children:
+      - id: qb.sd.delayed-payment-scheduler.answer
+        title: 解答 · 延迟支付调度服务
+        summary: 延迟支付调度服务：完整解答。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+      - id: qb.sd.delayed-payment-scheduler.points
+        title: 要点 · 延迟支付调度服务
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: qb.sd.typeahead-search-system
+      title: 搜索联想（Typeahead）
+      summary: 搜索联想（Typeahead）：完整解答。
+      children:
+      - id: qb.sd.typeahead-search-system.answer
+        title: 解答 · 搜索联想（Typeahead）
+        summary: 搜索联想（Typeahead）：完整解答。
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: qb.sd.typeahead-search-system.points
+        title: 要点 · 搜索联想（Typeahead）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: qb.sd.typeahead-search-system.more
+        title: 补充 · 搜索联想（Typeahead）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: qb.sd.tiktok-meeting-room-booking
+      title: 会议室预订系统
+      summary: 会议室预订系统：完整解答。
+      children:
+      - id: qb.sd.tiktok-meeting-room-booking.answer
+        title: 解答 · 会议室预订系统
+        summary: 会议室预订系统：完整解答。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+      - id: qb.sd.tiktok-meeting-room-booking.points
+        title: 要点 · 会议室预订系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+- id: tt
+  order: 2
+  core: true
+  title: TikTok 高频设计题
+  summary: TikTok / 字节面经里的设计题，支付方向优先；和题库重复的题共用同一份解答，先修指向它第一次出现的位置。
+  children:
+  - id: tt.sd
+    title: TikTok 系统设计
+    summary: TikTok 系统设计：支付方向在前，其后是通用高频题。
+    children:
+    - id: tt.sd.payment-batch-processing
+      title: 支付系统（收单、扣款、确认）
+      summary: TikTok 报告 6 次 · 支付方向第一
+      children:
+      - id: tt.sd.payment-batch-processing.answer
+        title: 解答 · 支付系统（收单、扣款、确认）
+        summary: TikTok 报告 6 次 · 支付方向第一
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+    - id: tt.sd.tt-live-gift-coin-settlement
+      title: 直播虚拟礼物：金币记账与主播结算
+      summary: TikTok 高级岗报告 · 钱包团队方向
+      children:
+      - id: tt.sd.tt-live-gift-coin-settlement.answer
+        title: 解答 · 直播虚拟礼物：金币记账与主播结算
+        summary: TikTok 高级岗报告 · 钱包团队方向
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+      - id: tt.sd.tt-live-gift-coin-settlement.points
+        title: 要点 · 直播虚拟礼物：金币记账与主播结算
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.tt-wallet-ledger-service
+      title: 钱包与复式账本服务
+      summary: 支付方向通用题
+      children:
+      - id: tt.sd.tt-wallet-ledger-service.answer
+        title: 解答 · 钱包与复式账本服务
+        summary: 支付方向通用题
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+      - id: tt.sd.tt-wallet-ledger-service.points
+        title: 要点 · 钱包与复式账本服务
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+      - id: tt.sd.tt-wallet-ledger-service.more
+        title: 补充 · 钱包与复式账本服务
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: tt.sd.tt-payment-reconciliation
+      title: 支付对账系统
+      summary: 支付追问高频：对账、退款不破坏对账
+      children:
+      - id: tt.sd.tt-payment-reconciliation.answer
+        title: 解答 · 支付对账系统
+        summary: 支付追问高频：对账、退款不破坏对账
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+      - id: tt.sd.tt-payment-reconciliation.points
+        title: 要点 · 支付对账系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.tt-merchant-webhook-delivery
+      title: 商户回调（Webhook）投递系统
+      summary: 支付追问：异步结算与回调丢失、重复
+      children:
+      - id: tt.sd.tt-merchant-webhook-delivery.answer
+        title: 解答 · 商户回调（Webhook）投递系统
+        summary: 支付追问：异步结算与回调丢失、重复
+        requires:
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+      - id: tt.sd.tt-merchant-webhook-delivery.points
+        title: 要点 · 商户回调（Webhook）投递系统
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.top-k-counts
+      title: Top-K 排行榜（按国家热歌、滑动窗口热帖）
+      summary: TikTok 报告 3 次
+      children:
+      - id: tt.sd.top-k-counts.answer
+        title: 解答 · Top-K 排行榜（按国家热歌、滑动窗口热帖）
+        summary: TikTok 报告 3 次
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+    - id: tt.sd.video-moderation-system
+      title: 内容 / 视频审核系统
+      summary: TikTok 报告 7 次
+      children:
+      - id: tt.sd.video-moderation-system.answer
+        title: 解答 · 内容 / 视频审核系统
+        summary: TikTok 报告 7 次
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+    - id: tt.sd.tt-flash-sale-ticketing
+      title: 秒杀抢票（排队、限流、防超卖）
+      summary: TikTok 报告 2 次
+      children:
+      - id: tt.sd.tt-flash-sale-ticketing.pre-sd-in-a-hurry-patterns
+        title: 先修 · 常见模式速览
+        summary: 秒杀抢票（排队、限流、防超卖） 用到的概念。
+      - id: tt.sd.tt-flash-sale-ticketing.answer
+        title: 解答 · 秒杀抢票（排队、限流、防超卖）
+        summary: TikTok 报告 2 次
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+      - id: tt.sd.tt-flash-sale-ticketing.points
+        title: 要点 · 秒杀抢票（排队、限流、防超卖）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.tt-realtime-auction-bidding
+      title: 实时竞价拍卖
+      summary: TikTok 报告 2 次
+      children:
+      - id: tt.sd.tt-realtime-auction-bidding.answer
+        title: 解答 · 实时竞价拍卖
+        summary: TikTok 报告 2 次
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+      - id: tt.sd.tt-realtime-auction-bidding.points
+        title: 要点 · 实时竞价拍卖
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.job-scheduler-cron-history
+      title: 分布式任务调度器
+      summary: TikTok 报告 2 次 · 失败处理是评分点
+      children:
+      - id: tt.sd.job-scheduler-cron-history.answer
+        title: 解答 · 分布式任务调度器
+        summary: TikTok 报告 2 次 · 失败处理是评分点
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal
+    - id: tt.sd.metrics-monitoring-alerts
+      title: 监控告警 / 指标聚合
+      summary: TikTok 报告 3 次
+      children:
+      - id: tt.sd.metrics-monitoring-alerts.answer
+        title: 解答 · 监控告警 / 指标聚合
+        summary: TikTok 报告 3 次
+        requires:
+        - qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+    - id: tt.sd.tt-for-you-feed
+      title: 短视频推荐信息流（For You）
+      summary: TikTok 报告 3 次
+      children:
+      - id: tt.sd.tt-for-you-feed.answer
+        title: 解答 · 短视频推荐信息流（For You）
+        summary: TikTok 报告 3 次
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.chatbot-design.pre-sd-deep-dives-vector-databases
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+      - id: tt.sd.tt-for-you-feed.points
+        title: 要点 · 短视频推荐信息流（For You）
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.messenger-chat-system
+      title: 直播评论 / 聊天系统
+      summary: TikTok 报告 2–3 次
+      children:
+      - id: tt.sd.messenger-chat-system.answer
+        title: 解答 · 直播评论 / 聊天系统
+        summary: TikTok 报告 2–3 次
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+    - id: tt.sd.tt-cache-consistency-hot-keys
+      title: 缓存一致性与热点 Key
+      summary: TikTok 设计轮常见追问
+      children:
+      - id: tt.sd.tt-cache-consistency-hot-keys.answer
+        title: 解答 · 缓存一致性与热点 Key
+        summary: TikTok 设计轮常见追问
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+      - id: tt.sd.tt-cache-consistency-hot-keys.points
+        title: 要点 · 缓存一致性与热点 Key
+        summary: 从完整解答拆出的单个知识点，每张注明出自哪一部分；可以单独随机复习。
+    - id: tt.sd.url-shortener-design
+      title: 短链接
+      summary: TikTok 电面报告
+      children:
+      - id: tt.sd.url-shortener-design.answer
+        title: 解答 · 短链接
+        summary: TikTok 电面报告
+        requires:
+        - qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+    - id: tt.sd.distributed-rate-limiter
+      title: 全局 API 限流器
+      summary: TikTok 报告
+      children:
+      - id: tt.sd.distributed-rate-limiter.answer
+        title: 解答 · 全局 API 限流器
+        summary: TikTok 报告
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding
+        - qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing
+        - qb.sd.distributed-rate-limiter.pre-sd-deep-dives-api-gateway
+        - qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem
+    - id: tt.sd.notification-system-scale
+      title: 通知推送（百万设备扇出）
+      summary: TikTok 报告
+      children:
+      - id: tt.sd.notification-system-scale.answer
+        title: 解答 · 通知推送（百万设备扇出）
+        summary: TikTok 报告
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.messenger-chat-system.pre-sd-deep-dives-redis
+        - qb.sd.book-seller-platform.pre-sd-core-concepts-api-design
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+        - qb.sd.notification-system-scale.pre-sd-deep-dives-cassandra
+    - id: tt.sd.metrics-aggregator
+      title: 指标聚合系统
+      summary: 指标聚合系统：完整解答。
+      children:
+      - id: tt.sd.metrics-aggregator.answer
+        title: 解答 · 指标聚合系统
+        summary: 指标聚合系统：完整解答。
+        requires:
+        - qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka
+        - qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases
+    - id: tt.sd.tiktok-meeting-room-booking
+      title: 会议室预订系统
+      summary: 会议室预订系统：完整解答。
+      children:
+      - id: tt.sd.tiktok-meeting-room-booking.answer
+        title: 解答 · 会议室预订系统
+        summary: 会议室预订系统：完整解答。
+        requires:
+        - qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling
+  - id: tt.lc
+    title: TikTok 算法题
+    summary: 报告过的算法题，共用 LeetCode 牌组的同一份解答。
+    children:
+    - id: tt.lc.symmetric-tree
+      title: LC 101 对称二叉树
+      summary: TikTok 面试里被报告过的算法题。
+    - id: tt.lc.accounts-merge
+      title: LC 721 账户合并
+      summary: TikTok 面试里被报告过的算法题。
+    - id: tt.lc.lowest-common-ancestor-of-a-binary-tree
+      title: LC 236 二叉树的最近公共祖先
+      summary: TikTok 面试里被报告过的算法题。
+    - id: tt.lc.number-of-distinct-islands
+      title: LC 694 不同岛屿的数量
+      summary: TikTok 面试里被报告过的算法题。
+    - id: tt.lc.nearest-exit-from-entrance-in-maze
+      title: LC 1926 迷宫中离入口最近的出口
+      summary: TikTok 面试里被报告过的算法题。
+    - id: tt.lc.number-of-islands
+      title: LC 200 岛屿数量
+      summary: TikTok 面试里被报告过的算法题。
+    - id: tt.lc.implement-trie-prefix-tree
+      title: LC 208 实现 Trie (前缀树)
+      summary: TikTok 面试里被报告过的算法题。
+- id: sd
+  order: 3
+  title: 系统设计（System Design）
+  summary: Hello Interview 的系统设计（System Design）课程，结构与原站一致。
+  children:
+  - id: sd.cross
+    title: 跨题模式（Patterns across questions）
+    summary: 多道题共用的机制：在每道题里怎么用、为什么不同、新题该选哪种。
+    children:
+    - id: sd.cross.idempotency-keys
+      title: 幂等键与只生效一次 (Idempotency Keys / Exactly-once Effect)
+      summary: 用唯一约束先原子占住一个由业务意图决定的键，再把业务动作与结果保存放进同一事务，让重试和并发重复请求合并成一次生效。（涉及 9 题）
+    - id: sd.cross.append-only-ledger
+      title: 只追加账本与派生余额 (Append-only Ledger / Double-entry)
+      summary: 把借贷平衡的只追加分录当作唯一事实，余额与历史余额只是同事务更新的派生投影，纠错只靠新的冲正分录。（涉及 7 题）
+    - id: sd.cross.reserve-confirm-saga
+      title: 先预留再确认与补偿 (Reserve-Confirm / Saga instead of 2PC)
+      summary: 跨两个系统时先做可撤销的预留，再做不可逆的动作，最后确认；任何一步失败都有明确的释放或补偿，而不依赖分布式事务。（涉及 8 题）
+    - id: sd.cross.unknown-outcome-and-reconciliation
+      title: 结果未知与对账修复 (Unknown Outcome / Reconciliation)
+      summary: 跨系统调用超时时不知道对方到底成没成，所以先写本地记录、保留 UNKNOWN 状态、用查询回查，并让独立来源的记录定期互相印证来发现和修复差异。（涉及 8 题）
+    - id: sd.cross.entity-state-machine
+      title: 实体状态机与合法迁移 (Entity State Machine)
+      summary: 把业务实体建成有限状态机，迁移表声明合法的跳转，用条件更新或单线程执行迁移，让重试、过期和并发都只能走合法路径。（涉及 8 题）
+    - id: sd.cross.transactional-outbox
+      title: 事务外盒与可靠发布事件 (Transactional Outbox)
+      summary: 把业务状态变更和要发出的事件放进同一个本地事务，再由中继进程把它们至少一次地投递到队列，消除“库改了消息没发”的双写问题。（涉及 8 题）
+    - id: sd.cross.retry-backoff-dead-letter
+      title: 至少一次、重试退避与死信 (At-least-once / Retry / Backoff / DLQ)
+      summary: 对不可靠的下游只能保证至少一次，用指数退避加抖动、重试上限、死信队列和接收方去重来换取不丢，并避免重试风暴。（涉及 8 题）
+    - id: sd.cross.downstream-protection
+      title: 下游保护：熔断、隔离与扇出预算 (Circuit Breaker / Bulkhead / Fan-out Budget)
+      summary: 对慢的、坏的、按调用计费的下游，用熔断快速失败、按下游隔离并发额度、缓存合并重复请求和调用预算，既保护对方也保护自己。（涉及 7 题）
+    - id: sd.cross.rate-limiting
+      title: 限流算法与原子计数 (Rate Limiting)
+      summary: 限流是对海量计数器做低延迟的原子读改写，核心取舍是算法（令牌桶/滑动窗口）、状态放哪里与分片，以及限流器自身故障时放行还是拒绝。（涉及 7 题）
+    - id: sd.cross.fan-out-write-vs-read
+      title: 写扩散与读聚合 (Fan-out on Write vs on Read)
+      summary: 一份内容要到达很多接收者时，在写入时推到每个人的收件箱（快读、贵写）或在读取时再聚合（便宜写、贵读），大扇出的热点对象单独走混合方案。（涉及 7 题）
+    - id: sd.cross.realtime-push-connections
+      title: 实时推送与有状态连接 (WebSocket / Real-time Push)
+      summary: 有状态的长连接需要路由（对方在哪台网关）、断线重连后用游标补收，以及在推送不可靠时用拉取兜底。（涉及 7 题）
+    - id: sd.cross.hot-key-contention
+      title: 热点键与竞争 (Hot Keys / Sharded Counters)
+      summary: 单个计数器、账户、拍品或缓存键被集中读写时，把它拆成子计数器或批量合并，或让它由单一写者串行处理，并接受读侧的少量延迟。（涉及 8 题）
+    - id: sd.cross.single-writer-ordering
+      title: 单写者、序号与版本排序 (Single Writer / Sequence Numbers / Versioning)
+      summary: 同一实体的事件要有唯一的先后：用分区键保证单写者，用递增序号或版本号让乱序、重复和迟到的消息可以被识别和丢弃。（涉及 9 题）
+    - id: sd.cross.atomic-conditional-update
+      title: 原子条件更新与防超卖 (Conditional Update / Optimistic Concurrency)
+      summary: 用一条带条件的原子更新（影响行数为 0 即失败）或乐观版本号同时完成“检查够不够”和“占住”，在不持有长锁的情况下避免超卖和超额占用。（涉及 8 题）
+    - id: sd.cross.admission-control-queue
+      title: 准入控制、排队与削峰 (Admission Control / Queue-based Load Leveling)
+      summary: 面对远超容量的尖峰，不是想办法处理所有请求，而是逐层便宜地拒绝、把必须处理的放进队列平滑消费，并提前预热扩容。（涉及 8 题）
+    - id: sd.cross.caching-invalidation
+      title: 缓存、失效与一致性窗口 (Caching / Invalidation)
+      summary: 缓存把一个正确的数据库变成两份会分叉的副本，所以要把不一致窗口压小并有兜底，同时防止缓存失效时压垮数据库。（涉及 8 题）
+    - id: sd.cross.facts-vs-derived-views
+      title: 事实与派生视图 (Source of Truth vs Derived Views / CQRS)
+      summary: 把“发生了什么”的事实存成可重放的真相，把计数、搜索索引、排行榜、时间线等读优化的视图做成派生数据，由事件流或批处理更新，必要时可重建。（涉及 8 题）
+    - id: sd.cross.versioned-rules-config
+      title: 版本化规则与配置分发 (Versioned Rules / Control Plane vs Data Plane)
+      summary: 把规则或配置做成带版本号和生效时间的数据，控制面集中管理，数据面本地求值并可回滚、可复现，而不是每次请求都远程判定。（涉及 6 题）
+    - id: sd.cross.blob-metadata-split
+      title: 字节与元数据分离 (Blob vs Metadata Split)
+      summary: 大而不可变的字节放进对象存储并经 CDN 或直传，小而常变的元数据放进分片数据库，两者的一致性与扩展方式完全不同。（涉及 5 题）
+    - id: sd.cross.timers-scheduling-time
+      title: 定时触发、到期查找与时间语义 (Timers / Cron / Time Semantics)
+      summary: 在海量待定任务中找出现在到期的那一小撮，用时间排序的结构分级，并处理 cron、时区、夏令时与月末等时间语义。（涉及 7 题）
+    - id: sd.cross.ranking-and-leaderboards
+      title: 排序、排行榜与 Top-K (Ranking / Leaderboards / Top-K)
+      summary: 排序要么在读取时对少量候选做（漏斗），要么在写入后预计算成有序集合或滑动窗口聚合，选择取决于基数、实时性和精确或近似。（涉及 7 题）
+    - id: sd.cross.search-index-filtering
+      title: 检索：倒排索引、预聚合搜索与过滤 (Search Index / Filtering)
+      summary: 搜索走为读优化、可略微过期的派生索引，按条件组合过滤，下单或查看详情时再回到真相核验。（涉及 6 题）
+    - id: sd.cross.consistency-tradeoffs
+      title: 强一致与最终一致的取舍 (Strong vs Eventual Consistency)
+      summary: 按数据的含义分级：钱和库存必须强一致、恰好一次，点赞数、搜索结果、展示余额可以最终一致，并明确每一层的可容忍窗口。（涉及 8 题）
+    - id: sd.cross.async-pipeline-backpressure
+      title: 异步流水线、背压与批量 (Async Pipeline / Backpressure / Batching)
+      summary: 用有界队列把调用方的低延迟与下游的慢处理隔开，处理背压、批量、写成功才确认和优雅关闭，让阶段可以独立扩展与重放。（涉及 9 题）
+    - id: sd.cross.observer-pubsub
+      title: 观察者与发布订阅 (Observer / Pub-Sub)
+      summary: 把“发生了什么”和“谁关心”解耦：状态变化发布事件，订阅者各自响应（补货、提醒、通知），主流程不依赖订阅者。（涉及 6 题）
+  - id: sd.in-a-hurry
+    title: 速成（In a Hurry）
+    summary: 系统设计（System Design） · 速成（In a Hurry），按 Hello Interview 的顺序。
+    children:
+    - id: sd.in-a-hurry.introduction
+      title: 系统设计速成：总览
+      summary: Hello Interview：System Design in a Hurry。
+      children:
+      - id: sd.in-a-hurry.introduction.notes
+        title: 摘要 · 系统设计速成：总览
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.introduction.exam
+        title: 考点 · 系统设计速成：总览
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.introduction.beyond
+        title: 拓展 · 系统设计速成：总览
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-a-hurry.how-to-prepare
+      title: 怎样准备系统设计面试
+      summary: Hello Interview：How to Prepare for System Design Interviews。
+      children:
+      - id: sd.in-a-hurry.how-to-prepare.notes
+        title: 摘要 · 怎样准备系统设计面试
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.how-to-prepare.exam
+        title: 考点 · 怎样准备系统设计面试
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.how-to-prepare.beyond
+        title: 拓展 · 怎样准备系统设计面试
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-a-hurry.delivery
+      title: 答题框架（Delivery Framework）
+      summary: Hello Interview：System Design Delivery Framework。
+      children:
+      - id: sd.in-a-hurry.delivery.notes
+        title: 摘要 · 答题框架（Delivery Framework）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.delivery.exam
+        title: 考点 · 答题框架（Delivery Framework）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.delivery.beyond
+        title: 拓展 · 答题框架（Delivery Framework）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.in-a-hurry.delivery.more
+        title: 补充 · 答题框架（Delivery Framework）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.in-a-hurry.core-concepts
+      title: 核心概念速览
+      summary: Hello Interview：Core Concepts for System Design Interviews。
+      children:
+      - id: sd.in-a-hurry.core-concepts.notes
+        title: 摘要 · 核心概念速览
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.core-concepts.exam
+        title: 考点 · 核心概念速览
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.core-concepts.beyond
+        title: 拓展 · 核心概念速览
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.in-a-hurry.core-concepts.more
+        title: 补充 · 核心概念速览
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.in-a-hurry.key-technologies
+      title: 关键技术速览
+      summary: Hello Interview：System Design Key Technologies。
+      children:
+      - id: sd.in-a-hurry.key-technologies.notes
+        title: 摘要 · 关键技术速览
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.key-technologies.exam
+        title: 考点 · 关键技术速览
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.key-technologies.beyond
+        title: 拓展 · 关键技术速览
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-a-hurry.patterns
+      title: 常见模式速览
+      summary: Hello Interview：System Design Interview Patterns。
+      children:
+      - id: sd.in-a-hurry.patterns.notes
+        title: 摘要 · 常见模式速览
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.patterns.exam
+        title: 考点 · 常见模式速览
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.patterns.beyond
+        title: 拓展 · 常见模式速览
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-a-hurry.problem-breakdowns
+      title: 经典题拆解怎么用
+      summary: Hello Interview：Bitly。
+      children:
+      - id: sd.in-a-hurry.problem-breakdowns.notes
+        title: 摘要 · 经典题拆解怎么用
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-a-hurry.problem-breakdowns.exam
+        title: 考点 · 经典题拆解怎么用
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-a-hurry.problem-breakdowns.beyond
+        title: 拓展 · 经典题拆解怎么用
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+  - id: sd.core-concepts
+    title: 核心概念（Core Concepts）
+    summary: 系统设计（System Design） · 核心概念（Core Concepts），按 Hello Interview 的顺序。
+    children:
+    - id: sd.core-concepts.networking-essentials
+      title: 网络基础
+      summary: Hello Interview：Networking Essentials for System Design Interviews。
+      children:
+      - id: sd.core-concepts.networking-essentials.notes
+        title: 摘要 · 网络基础
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.networking-essentials.exam
+        title: 考点 · 网络基础
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.networking-essentials.beyond
+        title: 拓展 · 网络基础
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.networking-essentials.more
+        title: 补充 · 网络基础
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.api-design
+      title: API 设计
+      summary: Hello Interview：API Design for System Design Interviews。
+      children:
+      - id: sd.core-concepts.api-design.notes
+        title: 摘要 · API 设计
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.api-design.exam
+        title: 考点 · API 设计
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.api-design.beyond
+        title: 拓展 · API 设计
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.core-concepts.data-modeling
+      title: 数据建模
+      summary: Hello Interview：Data Modeling for System Design Interviews。
+      children:
+      - id: sd.core-concepts.data-modeling.notes
+        title: 摘要 · 数据建模
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.data-modeling.exam
+        title: 考点 · 数据建模
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.data-modeling.beyond
+        title: 拓展 · 数据建模
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.data-modeling.more
+        title: 补充 · 数据建模
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.caching
+      title: 缓存
+      summary: Hello Interview：Caching for System Design Interviews。
+      children:
+      - id: sd.core-concepts.caching.notes
+        title: 摘要 · 缓存
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.caching.exam
+        title: 考点 · 缓存
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.caching.beyond
+        title: 拓展 · 缓存
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.caching.more
+        title: 补充 · 缓存
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.sharding
+      title: 分片（Sharding）
+      summary: Hello Interview：Sharding in System Design Interviews。
+      children:
+      - id: sd.core-concepts.sharding.notes
+        title: 摘要 · 分片（Sharding）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.sharding.exam
+        title: 考点 · 分片（Sharding）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.sharding.beyond
+        title: 拓展 · 分片（Sharding）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.sharding.more
+        title: 补充 · 分片（Sharding）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.consistent-hashing
+      title: 一致性哈希
+      summary: Hello Interview：Consistent Hashing for System Design Interviews。
+      children:
+      - id: sd.core-concepts.consistent-hashing.notes
+        title: 摘要 · 一致性哈希
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.consistent-hashing.exam
+        title: 考点 · 一致性哈希
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.consistent-hashing.beyond
+        title: 拓展 · 一致性哈希
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.consistent-hashing.more
+        title: 补充 · 一致性哈希
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.cap-theorem
+      title: CAP 定理
+      summary: Hello Interview：CAP Theorem for System Design Interviews。
+      children:
+      - id: sd.core-concepts.cap-theorem.notes
+        title: 摘要 · CAP 定理
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.cap-theorem.exam
+        title: 考点 · CAP 定理
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.cap-theorem.beyond
+        title: 拓展 · CAP 定理
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.cap-theorem.more
+        title: 补充 · CAP 定理
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.db-indexing
+      title: 数据库索引
+      summary: Hello Interview：Database Indexing for System Design Interviews。
+      children:
+      - id: sd.core-concepts.db-indexing.notes
+        title: 摘要 · 数据库索引
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.db-indexing.exam
+        title: 考点 · 数据库索引
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.db-indexing.beyond
+        title: 拓展 · 数据库索引
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.db-indexing.more
+        title: 补充 · 数据库索引
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.core-concepts.numbers-to-know
+      title: 必须知道的数字
+      summary: Hello Interview：Numbers to Know for System Design Interviews。
+      children:
+      - id: sd.core-concepts.numbers-to-know.notes
+        title: 摘要 · 必须知道的数字
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.core-concepts.numbers-to-know.exam
+        title: 考点 · 必须知道的数字
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.core-concepts.numbers-to-know.beyond
+        title: 拓展 · 必须知道的数字
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.core-concepts.numbers-to-know.more
+        title: 补充 · 必须知道的数字
+        summary: 细节、故障场景和追问，补本页没讲到的。
+  - id: sd.patterns
+    title: 常见模式（Patterns）
+    summary: 系统设计（System Design） · 常见模式（Patterns），按 Hello Interview 的顺序。
+    children:
+    - id: sd.patterns.realtime-updates
+      title: 实时更新
+      summary: Hello Interview：Real-time Updates Pattern for System Design Interviews。
+      children:
+      - id: sd.patterns.realtime-updates.notes
+        title: 摘要 · 实时更新
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.realtime-updates.exam
+        title: 考点 · 实时更新
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.realtime-updates.beyond
+        title: 拓展 · 实时更新
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.patterns.dealing-with-contention
+      title: 处理争用（Contention）
+      summary: Hello Interview：Dealing with Contention Pattern for System Design Interviews。
+      children:
+      - id: sd.patterns.dealing-with-contention.notes
+        title: 摘要 · 处理争用（Contention）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.dealing-with-contention.exam
+        title: 考点 · 处理争用（Contention）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.dealing-with-contention.beyond
+        title: 拓展 · 处理争用（Contention）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.patterns.dealing-with-contention.more
+        title: 补充 · 处理争用（Contention）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.patterns.multi-step-processes
+      title: 多步骤流程
+      summary: Hello Interview：Multi-step Processes Pattern for System Design Interviews。
+      children:
+      - id: sd.patterns.multi-step-processes.notes
+        title: 摘要 · 多步骤流程
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.multi-step-processes.exam
+        title: 考点 · 多步骤流程
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.multi-step-processes.beyond
+        title: 拓展 · 多步骤流程
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.patterns.multi-step-processes.more
+        title: 补充 · 多步骤流程
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.patterns.scaling-reads
+      title: 扩展读
+      summary: Hello Interview：How to scale reads in your system design interview。
+      children:
+      - id: sd.patterns.scaling-reads.notes
+        title: 摘要 · 扩展读
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.scaling-reads.exam
+        title: 考点 · 扩展读
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.scaling-reads.beyond
+        title: 拓展 · 扩展读
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.patterns.scaling-reads.more
+        title: 补充 · 扩展读
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.patterns.scaling-writes
+      title: 扩展写
+      summary: Hello Interview：How to scale writes in your system design interview。
+      children:
+      - id: sd.patterns.scaling-writes.notes
+        title: 摘要 · 扩展写
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.scaling-writes.exam
+        title: 考点 · 扩展写
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.scaling-writes.beyond
+        title: 拓展 · 扩展写
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.patterns.large-blobs
+      title: 大文件（Blob）处理
+      summary: Hello Interview：Handling Large Blobs Pattern for System Design Interviews。
+      children:
+      - id: sd.patterns.large-blobs.notes
+        title: 摘要 · 大文件（Blob）处理
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.large-blobs.exam
+        title: 考点 · 大文件（Blob）处理
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.large-blobs.beyond
+        title: 拓展 · 大文件（Blob）处理
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.patterns.large-blobs.more
+        title: 补充 · 大文件（Blob）处理
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.patterns.long-running-tasks
+      title: 长时间运行的任务
+      summary: Hello Interview：Managing Long Running Tasks Pattern for System Design Interviews。
+      children:
+      - id: sd.patterns.long-running-tasks.notes
+        title: 摘要 · 长时间运行的任务
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.patterns.long-running-tasks.exam
+        title: 考点 · 长时间运行的任务
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.patterns.long-running-tasks.beyond
+        title: 拓展 · 长时间运行的任务
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+  - id: sd.deep-dives
+    title: 关键技术深入（Key Technologies）
+    summary: 系统设计（System Design） · 关键技术深入（Key Technologies），按 Hello Interview 的顺序。
+    children:
+    - id: sd.deep-dives.redis
+      title: Redis
+      summary: Hello Interview：Redis Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.redis.notes
+        title: 摘要 · Redis
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.redis.exam
+        title: 考点 · Redis
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.redis.beyond
+        title: 拓展 · Redis
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.elasticsearch
+      title: Elasticsearch
+      summary: Hello Interview：Elasticsearch Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.elasticsearch.notes
+        title: 摘要 · Elasticsearch
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.elasticsearch.exam
+        title: 考点 · Elasticsearch
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.elasticsearch.beyond
+        title: 拓展 · Elasticsearch
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.kafka
+      title: Kafka
+      summary: Hello Interview：Kafka Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.kafka.notes
+        title: 摘要 · Kafka
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.kafka.exam
+        title: 考点 · Kafka
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.kafka.beyond
+        title: 拓展 · Kafka
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.deep-dives.kafka.more
+        title: 补充 · Kafka
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.deep-dives.temporal
+      title: Temporal
+      summary: Hello Interview：Temporal Deep Dive。
+      children:
+      - id: sd.deep-dives.temporal.notes
+        title: 摘要 · Temporal
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.temporal.exam
+        title: 考点 · Temporal
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.temporal.beyond
+        title: 拓展 · Temporal
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.api-gateway
+      title: API 网关
+      summary: Hello Interview：API Gateway Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.api-gateway.notes
+        title: 摘要 · API 网关
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.api-gateway.exam
+        title: 考点 · API 网关
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.api-gateway.beyond
+        title: 拓展 · API 网关
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.deep-dives.api-gateway.more
+        title: 补充 · API 网关
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.deep-dives.cassandra
+      title: Cassandra
+      summary: Hello Interview：Cassandra Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.cassandra.notes
+        title: 摘要 · Cassandra
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.cassandra.exam
+        title: 考点 · Cassandra
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.cassandra.beyond
+        title: 拓展 · Cassandra
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.dynamodb
+      title: DynamoDB
+      summary: Hello Interview：DynamoDB Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.dynamodb.notes
+        title: 摘要 · DynamoDB
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.dynamodb.exam
+        title: 考点 · DynamoDB
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.dynamodb.beyond
+        title: 拓展 · DynamoDB
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.postgres
+      title: PostgreSQL
+      summary: Hello Interview：PostgreSQL Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.postgres.notes
+        title: 摘要 · PostgreSQL
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.postgres.exam
+        title: 考点 · PostgreSQL
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.postgres.beyond
+        title: 拓展 · PostgreSQL
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.deep-dives.postgres.more
+        title: 补充 · PostgreSQL
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.deep-dives.flink
+      title: Flink
+      summary: Hello Interview：Flink Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.flink.notes
+        title: 摘要 · Flink
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.flink.exam
+        title: 考点 · Flink
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.flink.beyond
+        title: 拓展 · Flink
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.deep-dives.flink.more
+        title: 补充 · Flink
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.deep-dives.zookeeper
+      title: ZooKeeper
+      summary: Hello Interview：ZooKeeper Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.zookeeper.notes
+        title: 摘要 · ZooKeeper
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.zookeeper.exam
+        title: 考点 · ZooKeeper
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.zookeeper.beyond
+        title: 拓展 · ZooKeeper
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.deep-dives.zookeeper.more
+        title: 补充 · ZooKeeper
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.deep-dives.proximity-search
+      title: 邻近搜索（Proximity Search）
+      summary: Hello Interview：Proximity Search in System Design Interviews。
+      children:
+      - id: sd.deep-dives.proximity-search.notes
+        title: 摘要 · 邻近搜索（Proximity Search）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.proximity-search.exam
+        title: 考点 · 邻近搜索（Proximity Search）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.proximity-search.beyond
+        title: 拓展 · 邻近搜索（Proximity Search）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.vector-databases
+      title: 向量数据库
+      summary: Hello Interview：Vector Databases Deep Dive for System Design Interviews。
+      children:
+      - id: sd.deep-dives.vector-databases.notes
+        title: 摘要 · 向量数据库
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.vector-databases.exam
+        title: 考点 · 向量数据库
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.vector-databases.beyond
+        title: 拓展 · 向量数据库
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.time-series-databases
+      title: 时序数据库
+      summary: Hello Interview：Time Series Databases for System Design Interviews。
+      children:
+      - id: sd.deep-dives.time-series-databases.notes
+        title: 摘要 · 时序数据库
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.time-series-databases.exam
+        title: 考点 · 时序数据库
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.time-series-databases.beyond
+        title: 拓展 · 时序数据库
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.data-structures-for-big-data
+      title: 大数据数据结构
+      summary: Hello Interview：Data Structures for Big Data in System Design Interviews。
+      children:
+      - id: sd.deep-dives.data-structures-for-big-data.notes
+        title: 摘要 · 大数据数据结构
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.data-structures-for-big-data.exam
+        title: 考点 · 大数据数据结构
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.data-structures-for-big-data.beyond
+        title: 拓展 · 大数据数据结构
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.deep-dives.change-data-capture
+      title: 变更数据捕获（CDC）
+      summary: Hello Interview：Change Data Capture in System Design Interviews。
+      children:
+      - id: sd.deep-dives.change-data-capture.notes
+        title: 摘要 · 变更数据捕获（CDC）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.deep-dives.change-data-capture.exam
+        title: 考点 · 变更数据捕获（CDC）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.deep-dives.change-data-capture.beyond
+        title: 拓展 · 变更数据捕获（CDC）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.deep-dives.change-data-capture.more
+        title: 补充 · 变更数据捕获（CDC）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+  - id: sd.problem-breakdowns
+    title: 经典题拆解（Problem Breakdowns）
+    summary: 系统设计（System Design） · 经典题拆解（Problem Breakdowns），按 Hello Interview 的顺序。
+    children:
+    - id: sd.problem-breakdowns.bitly
+      title: 短链接服务（Bitly）
+      summary: Hello Interview：Design a URL Shortener Like Bitly。
+      children:
+      - id: sd.problem-breakdowns.bitly.notes
+        title: 摘要 · 短链接服务（Bitly）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.bitly.exam
+        title: 考点 · 短链接服务（Bitly）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.bitly.beyond
+        title: 拓展 · 短链接服务（Bitly）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.bitly.more
+        title: 补充 · 短链接服务（Bitly）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.dropbox
+      title: 文件存储（Dropbox）
+      summary: Hello Interview：Design a File Storage Service Like Dropbox。
+      children:
+      - id: sd.problem-breakdowns.dropbox.notes
+        title: 摘要 · 文件存储（Dropbox）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.dropbox.exam
+        title: 考点 · 文件存储（Dropbox）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.dropbox.beyond
+        title: 拓展 · 文件存储（Dropbox）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.dropbox.more
+        title: 补充 · 文件存储（Dropbox）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.gopuff
+      title: 本地配送（Gopuff）
+      summary: Hello Interview：Design a Local Delivery Service like Gopuff。
+      children:
+      - id: sd.problem-breakdowns.gopuff.notes
+        title: 摘要 · 本地配送（Gopuff）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.gopuff.exam
+        title: 考点 · 本地配送（Gopuff）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.gopuff.beyond
+        title: 拓展 · 本地配送（Gopuff）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.ticketmaster
+      title: 票务预订（Ticketmaster）
+      summary: Hello Interview：Design a Ticket Booking Site Like Ticketmaster。
+      children:
+      - id: sd.problem-breakdowns.ticketmaster.notes
+        title: 摘要 · 票务预订（Ticketmaster）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.ticketmaster.exam
+        title: 考点 · 票务预订（Ticketmaster）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.ticketmaster.beyond
+        title: 拓展 · 票务预订（Ticketmaster）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.fb-news-feed
+      title: Facebook 信息流
+      summary: Hello Interview：Design Facebook's News Feed。
+      children:
+      - id: sd.problem-breakdowns.fb-news-feed.answer
+        title: 完整答案 · Facebook 信息流
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.fb-news-feed.notes
+        title: 摘要 · Facebook 信息流
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.fb-news-feed.exam
+        title: 考点 · Facebook 信息流
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.fb-news-feed.beyond
+        title: 拓展 · Facebook 信息流
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.fb-news-feed.more
+        title: 补充 · Facebook 信息流
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.tinder
+      title: 约会应用（Tinder）
+      summary: Hello Interview：Design a Dating App Like Tinder。
+      children:
+      - id: sd.problem-breakdowns.tinder.notes
+        title: 摘要 · 约会应用（Tinder）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.tinder.exam
+        title: 考点 · 约会应用（Tinder）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.tinder.beyond
+        title: 拓展 · 约会应用（Tinder）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.tinder.more
+        title: 补充 · 约会应用（Tinder）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.leetcode
+      title: 在线判题平台（LeetCode）
+      summary: Hello Interview：Design a Coding Platform Like LeetCode。
+      children:
+      - id: sd.problem-breakdowns.leetcode.notes
+        title: 摘要 · 在线判题平台（LeetCode）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.leetcode.exam
+        title: 考点 · 在线判题平台（LeetCode）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.leetcode.beyond
+        title: 拓展 · 在线判题平台（LeetCode）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.leetcode.more
+        title: 补充 · 在线判题平台（LeetCode）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.whatsapp
+      title: 即时通讯（WhatsApp）
+      summary: Hello Interview：Design a Messaging App Like WhatsApp。
+      children:
+      - id: sd.problem-breakdowns.whatsapp.answer
+        title: 完整答案 · 即时通讯（WhatsApp）
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.whatsapp.notes
+        title: 摘要 · 即时通讯（WhatsApp）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.whatsapp.exam
+        title: 考点 · 即时通讯（WhatsApp）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.whatsapp.beyond
+        title: 拓展 · 即时通讯（WhatsApp）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.whatsapp.more
+        title: 补充 · 即时通讯（WhatsApp）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.distributed-rate-limiter
+      title: 分布式限流器
+      summary: Hello Interview：Design a Distributed Rate Limiter。
+      children:
+      - id: sd.problem-breakdowns.distributed-rate-limiter.answer
+        title: 完整答案 · 分布式限流器
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.distributed-rate-limiter.notes
+        title: 摘要 · 分布式限流器
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.distributed-rate-limiter.exam
+        title: 考点 · 分布式限流器
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.distributed-rate-limiter.beyond
+        title: 拓展 · 分布式限流器
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.distributed-rate-limiter.more
+        title: 补充 · 分布式限流器
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.youtube
+      title: 视频平台（YouTube）
+      summary: Hello Interview：Design a Video Streaming Platform Like YouTube。
+      children:
+      - id: sd.problem-breakdowns.youtube.answer
+        title: 完整答案 · 视频平台（YouTube）
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.youtube.notes
+        title: 摘要 · 视频平台（YouTube）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.youtube.exam
+        title: 考点 · 视频平台（YouTube）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.youtube.beyond
+        title: 拓展 · 视频平台（YouTube）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.youtube.more
+        title: 补充 · 视频平台（YouTube）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.fb-live-comments
+      title: Facebook 直播评论
+      summary: Hello Interview：Design Facebook's Live Comments System。
+      children:
+      - id: sd.problem-breakdowns.fb-live-comments.notes
+        title: 摘要 · Facebook 直播评论
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.fb-live-comments.exam
+        title: 考点 · Facebook 直播评论
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.fb-live-comments.beyond
+        title: 拓展 · Facebook 直播评论
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.fb-live-comments.more
+        title: 补充 · Facebook 直播评论
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.top-k
+      title: YouTube 热门 Top K
+      summary: Hello Interview：Design YouTube's Top K Videos Feature。
+      children:
+      - id: sd.problem-breakdowns.top-k.notes
+        title: 摘要 · YouTube 热门 Top K
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.top-k.exam
+        title: 考点 · YouTube 热门 Top K
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.top-k.beyond
+        title: 拓展 · YouTube 热门 Top K
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.top-k.more
+        title: 补充 · YouTube 热门 Top K
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.uber
+      title: 网约车（Uber）
+      summary: Hello Interview：Design a Ride-Sharing Service Like Uber。
+      children:
+      - id: sd.problem-breakdowns.uber.notes
+        title: 摘要 · 网约车（Uber）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.uber.exam
+        title: 考点 · 网约车（Uber）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.uber.beyond
+        title: 拓展 · 网约车（Uber）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.uber.mock
+        title: 模拟面试 · 网约车（Uber）
+        summary: 按面试的真实进程一问一答：每一步说什么、白板画到哪。
+      - id: sd.problem-breakdowns.uber.more
+        title: 补充 · 网约车（Uber）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.web-crawler
+      title: 网络爬虫
+      summary: Hello Interview：Design a Web Crawler。
+      children:
+      - id: sd.problem-breakdowns.web-crawler.notes
+        title: 摘要 · 网络爬虫
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.web-crawler.exam
+        title: 考点 · 网络爬虫
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.web-crawler.beyond
+        title: 拓展 · 网络爬虫
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.web-crawler.more
+        title: 补充 · 网络爬虫
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.ad-click-aggregator
+      title: 广告点击聚合
+      summary: Hello Interview：Design an Ad Click Aggregator。
+      children:
+      - id: sd.problem-breakdowns.ad-click-aggregator.notes
+        title: 摘要 · 广告点击聚合
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.ad-click-aggregator.exam
+        title: 考点 · 广告点击聚合
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.ad-click-aggregator.beyond
+        title: 拓展 · 广告点击聚合
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.ad-click-aggregator.more
+        title: 补充 · 广告点击聚合
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.fb-post-search
+      title: Facebook 帖子搜索
+      summary: Hello Interview：Design Facebook's Post Search。
+      children:
+      - id: sd.problem-breakdowns.fb-post-search.notes
+        title: 摘要 · Facebook 帖子搜索
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.fb-post-search.exam
+        title: 考点 · Facebook 帖子搜索
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.fb-post-search.beyond
+        title: 拓展 · Facebook 帖子搜索
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.fb-post-search.more
+        title: 补充 · Facebook 帖子搜索
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.yelp
+      title: 商户点评（Yelp）
+      summary: Hello Interview：Design a Local Business Review Site Like Yelp。
+      children:
+      - id: sd.problem-breakdowns.yelp.notes
+        title: 摘要 · 商户点评（Yelp）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.yelp.exam
+        title: 考点 · 商户点评（Yelp）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.yelp.beyond
+        title: 拓展 · 商户点评（Yelp）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.yelp.more
+        title: 补充 · 商户点评（Yelp）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.instagram
+      title: 图片分享（Instagram）
+      summary: Hello Interview：Design a Photo Sharing App Like Instagram。
+      children:
+      - id: sd.problem-breakdowns.instagram.notes
+        title: 摘要 · 图片分享（Instagram）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.instagram.exam
+        title: 考点 · 图片分享（Instagram）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.instagram.beyond
+        title: 拓展 · 图片分享（Instagram）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.instagram.more
+        title: 补充 · 图片分享（Instagram）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.strava
+      title: 运动记录（Strava）
+      summary: Hello Interview：Design a Fitness Tracking App Like Strava。
+      children:
+      - id: sd.problem-breakdowns.strava.notes
+        title: 摘要 · 运动记录（Strava）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.strava.exam
+        title: 考点 · 运动记录（Strava）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.strava.beyond
+        title: 拓展 · 运动记录（Strava）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.distributed-cache
+      title: 分布式缓存（Redis）
+      summary: Hello Interview：Design a Distributed Cache Like Redis。
+      children:
+      - id: sd.problem-breakdowns.distributed-cache.notes
+        title: 摘要 · 分布式缓存（Redis）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.distributed-cache.exam
+        title: 考点 · 分布式缓存（Redis）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.distributed-cache.beyond
+        title: 拓展 · 分布式缓存（Redis）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.distributed-cache.more
+        title: 补充 · 分布式缓存（Redis）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.online-auction
+      title: 在线拍卖（eBay）
+      summary: Hello Interview：Design an Online Auction Platform Like eBay。
+      children:
+      - id: sd.problem-breakdowns.online-auction.answer
+        title: 完整答案 · 在线拍卖（eBay）
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.online-auction.notes
+        title: 摘要 · 在线拍卖（eBay）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.online-auction.exam
+        title: 考点 · 在线拍卖（eBay）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.online-auction.beyond
+        title: 拓展 · 在线拍卖（eBay）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.job-scheduler
+      title: 分布式任务调度（Airflow）
+      summary: Hello Interview：Design a Distributed Job Scheduler Like Airflow。
+      children:
+      - id: sd.problem-breakdowns.job-scheduler.answer
+        title: 完整答案 · 分布式任务调度（Airflow）
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.job-scheduler.notes
+        title: 摘要 · 分布式任务调度（Airflow）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.job-scheduler.exam
+        title: 考点 · 分布式任务调度（Airflow）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.job-scheduler.beyond
+        title: 拓展 · 分布式任务调度（Airflow）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.google-news
+      title: 新闻聚合（Google News）
+      summary: Hello Interview：Design a News Aggregator like Google News。
+      children:
+      - id: sd.problem-breakdowns.google-news.notes
+        title: 摘要 · 新闻聚合（Google News）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.google-news.exam
+        title: 考点 · 新闻聚合（Google News）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.google-news.beyond
+        title: 拓展 · 新闻聚合（Google News）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.google-news.more
+        title: 补充 · 新闻聚合（Google News）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.camelcamelcamel
+      title: 价格追踪（CamelCamelCamel）
+      summary: Hello Interview：Design a Price Tracking Service like CamelCamelCamel。
+      children:
+      - id: sd.problem-breakdowns.camelcamelcamel.notes
+        title: 摘要 · 价格追踪（CamelCamelCamel）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.camelcamelcamel.exam
+        title: 考点 · 价格追踪（CamelCamelCamel）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.camelcamelcamel.beyond
+        title: 拓展 · 价格追踪（CamelCamelCamel）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.notification-system
+      title: 通知系统
+      summary: Hello Interview：Design a Notification System。
+      children:
+      - id: sd.problem-breakdowns.notification-system.notes
+        title: 摘要 · 通知系统
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.notification-system.exam
+        title: 考点 · 通知系统
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.notification-system.beyond
+        title: 拓展 · 通知系统
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.notification-system.more
+        title: 补充 · 通知系统
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.robinhood
+      title: 股票交易（Robinhood）
+      summary: Hello Interview：Design a Stock Trading Platform Like Robinhood。
+      children:
+      - id: sd.problem-breakdowns.robinhood.answer
+        title: 完整答案 · 股票交易（Robinhood）
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.robinhood.notes
+        title: 摘要 · 股票交易（Robinhood）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.robinhood.exam
+        title: 考点 · 股票交易（Robinhood）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.robinhood.beyond
+        title: 拓展 · 股票交易（Robinhood）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.robinhood.more
+        title: 补充 · 股票交易（Robinhood）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.google-docs
+      title: 协同文档（Google Docs）
+      summary: Hello Interview：Design a Collaborative Document Editor Like Google Docs。
+      children:
+      - id: sd.problem-breakdowns.google-docs.notes
+        title: 摘要 · 协同文档（Google Docs）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.google-docs.exam
+        title: 考点 · 协同文档（Google Docs）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.google-docs.beyond
+        title: 拓展 · 协同文档（Google Docs）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.google-docs.more
+        title: 补充 · 协同文档（Google Docs）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.payment-system
+      title: 支付系统（Stripe）
+      summary: Hello Interview：Design a Payment System like Stripe。
+      children:
+      - id: sd.problem-breakdowns.payment-system.notes
+        title: 摘要 · 支付系统（Stripe）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.payment-system.exam
+        title: 考点 · 支付系统（Stripe）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.payment-system.beyond
+        title: 拓展 · 支付系统（Stripe）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.problem-breakdowns.metrics-monitoring
+      title: 指标监控（Datadog）
+      summary: Hello Interview：Design a Metrics Monitoring Platform like Datadog。
+      children:
+      - id: sd.problem-breakdowns.metrics-monitoring.answer
+        title: 完整答案 · 指标监控（Datadog）
+        summary: 最佳实践的完整答案：架构图、每条路径的流程图、每个深挖的机制与故障处理。
+      - id: sd.problem-breakdowns.metrics-monitoring.notes
+        title: 摘要 · 指标监控（Datadog）
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.metrics-monitoring.exam
+        title: 考点 · 指标监控（Datadog）
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.metrics-monitoring.beyond
+        title: 拓展 · 指标监控（Datadog）
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.metrics-monitoring.more
+        title: 补充 · 指标监控（Datadog）
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.online-chess
+      title: 在线国际象棋
+      summary: Hello Interview：Design an Online Chess Platform。
+      children:
+      - id: sd.problem-breakdowns.online-chess.notes
+        title: 摘要 · 在线国际象棋
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.online-chess.exam
+        title: 考点 · 在线国际象棋
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.online-chess.beyond
+        title: 拓展 · 在线国际象棋
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.online-chess.more
+        title: 补充 · 在线国际象棋
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.chatgpt
+      title: ChatGPT
+      summary: Hello Interview：Design ChatGPT。
+      children:
+      - id: sd.problem-breakdowns.chatgpt.notes
+        title: 摘要 · ChatGPT
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.chatgpt.exam
+        title: 考点 · ChatGPT
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.chatgpt.beyond
+        title: 拓展 · ChatGPT
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.chatgpt.more
+        title: 补充 · ChatGPT
+        summary: 细节、故障场景和追问，补本页没讲到的。
+    - id: sd.problem-breakdowns.flash-sale
+      title: 秒杀系统
+      summary: Hello Interview：Design a Flash Sale System。
+      children:
+      - id: sd.problem-breakdowns.flash-sale.notes
+        title: 摘要 · 秒杀系统
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.problem-breakdowns.flash-sale.exam
+        title: 考点 · 秒杀系统
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.problem-breakdowns.flash-sale.beyond
+        title: 拓展 · 秒杀系统
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+      - id: sd.problem-breakdowns.flash-sale.more
+        title: 补充 · 秒杀系统
+        summary: 细节、故障场景和追问，补本页没讲到的。
+  - id: sd.in-the-wild
+    title: 真实系统案例（In the Wild）
+    summary: 系统设计（System Design） · 真实系统案例（In the Wild），按 Hello Interview 的顺序。
+    children:
+    - id: sd.in-the-wild.in-the-wild
+      title: 真实系统案例：总览
+      summary: Hello Interview：In the Wild - Real-World System Design from Engineering Blogs。
+      children:
+      - id: sd.in-the-wild.in-the-wild.notes
+        title: 摘要 · 真实系统案例：总览
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.in-the-wild.exam
+        title: 考点 · 真实系统案例：总览
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.in-the-wild.beyond
+        title: 拓展 · 真实系统案例：总览
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-the-wild.shopify-inventory-reservations
+      title: Shopify 库存预留：从 Redis 到 MySQL
+      summary: Hello Interview：How Shopify Moved Inventory Reservations from Redis to MySQL。
+      children:
+      - id: sd.in-the-wild.shopify-inventory-reservations.notes
+        title: 摘要 · Shopify 库存预留：从 Redis 到 MySQL
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.shopify-inventory-reservations.exam
+        title: 考点 · Shopify 库存预留：从 Redis 到 MySQL
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.shopify-inventory-reservations.beyond
+        title: 拓展 · Shopify 库存预留：从 Redis 到 MySQL
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-the-wild.discord-messages-scylladb
+      title: Discord 万亿消息迁到 ScyllaDB
+      summary: Hello Interview：How Discord Moved Trillions of Messages to ScyllaDB。
+      children:
+      - id: sd.in-the-wild.discord-messages-scylladb.notes
+        title: 摘要 · Discord 万亿消息迁到 ScyllaDB
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.discord-messages-scylladb.exam
+        title: 考点 · Discord 万亿消息迁到 ScyllaDB
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.discord-messages-scylladb.beyond
+        title: 拓展 · Discord 万亿消息迁到 ScyllaDB
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-the-wild.slack-job-queue
+      title: Slack 在 Redis 任务队列前加 Kafka
+      summary: Hello Interview：How Slack Put Kafka in Front of Its Redis Job Queue。
+      children:
+      - id: sd.in-the-wild.slack-job-queue.notes
+        title: 摘要 · Slack 在 Redis 任务队列前加 Kafka
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.slack-job-queue.exam
+        title: 考点 · Slack 在 Redis 任务队列前加 Kafka
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.slack-job-queue.beyond
+        title: 拓展 · Slack 在 Redis 任务队列前加 Kafka
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-the-wild.figma-multiplayer
+      title: Figma 多人编辑与简化 CRDT
+      summary: Hello Interview：How Figma Built Multiplayer Editing on Simplified CRDTs。
+      children:
+      - id: sd.in-the-wild.figma-multiplayer.notes
+        title: 摘要 · Figma 多人编辑与简化 CRDT
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.figma-multiplayer.exam
+        title: 考点 · Figma 多人编辑与简化 CRDT
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.figma-multiplayer.beyond
+        title: 拓展 · Figma 多人编辑与简化 CRDT
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-the-wild.spotify-data-lake-point-queries
+      title: Spotify 在 EB 级数据湖上做点查
+      summary: Hello Interview：How Spotify Serves Point Queries from an Exabyte Data Lake。
+      children:
+      - id: sd.in-the-wild.spotify-data-lake-point-queries.notes
+        title: 摘要 · Spotify 在 EB 级数据湖上做点查
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.spotify-data-lake-point-queries.exam
+        title: 考点 · Spotify 在 EB 级数据湖上做点查
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.spotify-data-lake-point-queries.beyond
+        title: 拓展 · Spotify 在 EB 级数据湖上做点查
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+    - id: sd.in-the-wild.meta-zgateway-zippydb
+      title: Meta 把数据库扩展到百万客户端的 5 个技巧
+      summary: Hello Interview：5 Techniques Meta Uses to Scale a Database to Millions of Clients。
+      children:
+      - id: sd.in-the-wild.meta-zgateway-zippydb.notes
+        title: 摘要 · Meta 把数据库扩展到百万客户端的 5 个技巧
+        summary: 按小节总结这一章的核心内容。
+      - id: sd.in-the-wild.meta-zgateway-zippydb.exam
+        title: 考点 · Meta 把数据库扩展到百万客户端的 5 个技巧
+        summary: 这一章里的内容会怎么被问到。
+      - id: sd.in-the-wild.meta-zgateway-zippydb.beyond
+        title: 拓展 · Meta 把数据库扩展到百万客户端的 5 个技巧
+        summary: 这一章没讲、但 senior 面试会追问的内容。
+- id: more
+  order: 5
+  title: 补充：题目与概念（More）
+  summary: 本 deck 没有对应页面的题目和概念：服务架构、可靠性、安全、AI 系统等。
+  children:
+  - id: more.unique-id-generator
+    title: 发号器（Unique ID Generator）
+    summary: 补充：发号器（Unique ID Generator）。
+  - id: more.cdn-design
+    title: 内容分发网络（CDN）设计
+    summary: 补充：内容分发网络（CDN）设计。
+  - id: more.pastebin
+    title: 文本分享（Pastebin）
+    summary: 补充：文本分享（Pastebin）。
+  - id: more.object-storage
+    title: 对象存储（S3）
+    summary: 补充：对象存储（S3）。
+  - id: more.auth-service
+    title: 认证与身份服务
+    summary: 补充：认证与身份服务。
+  - id: more.reddit
+    title: 论坛与楼中楼评论（Reddit）
+    summary: 补充：论坛与楼中楼评论（Reddit）。
+  - id: more.social-graph
+    title: 社交图谱与好友搜索
+    summary: 补充：社交图谱与好友搜索。
+  - id: more.email-service
+    title: 邮件服务（Gmail）
+    summary: 补充：邮件服务（Gmail）。
+  - id: more.video-conferencing
+    title: 视频会议（Zoom）
+    summary: 补充：视频会议（Zoom）。
+  - id: more.google-maps
+    title: 地图与导航（Google Maps）
+    summary: 补充：地图与导航（Google Maps）。
+  - id: more.calendar
+    title: 日历与排期（Google Calendar）
+    summary: 补充：日历与排期（Google Calendar）。
+  - id: more.e-commerce
+    title: 电商平台（Amazon）
+    summary: 补充：电商平台（Amazon）。
+  - id: more.encoding
+    title: 编码与模式演进（Encoding & Evolution）
+    summary: 补充：编码与模式演进（Encoding & Evolution）。
+  - id: more.replication
+    title: 复制（Replication）
+    summary: 补充：复制（Replication）。
+  - id: more.clocks
+    title: 时钟、顺序与故障检测
+    summary: 补充：时钟、顺序与故障检测。
+  - id: more.analytics
+    title: 分析型系统：OLAP、数仓与批处理
+    summary: 补充：分析型系统：OLAP、数仓与批处理。
+  - id: more.architecture
+    title: 服务架构：微服务、服务发现、Serverless
+    summary: 补充：服务架构：微服务、服务发现、Serverless。
+  - id: more.reliability
+    title: 可靠性：可用性、超时重试、故障隔离、SLO
+    summary: 补充：可靠性：可用性、超时重试、故障隔离、SLO。
+  - id: more.observability
+    title: 可观测性（Observability）
+    summary: 补充：可观测性（Observability）。
+  - id: more.multi-region
+    title: 多区域部署（Multi-Region）
+    summary: 补充：多区域部署（Multi-Region）。
+  - id: more.infra
+    title: 平台基础设施：容器、服务网格、发布
+    summary: 补充：平台基础设施：容器、服务网格、发布。
+  - id: more.security
+    title: 安全：认证、OAuth、密码、授权
+    summary: 补充：安全：认证、OAuth、密码、授权。
+  - id: more.ai-systems
+    title: AI 系统：LLM、RAG、推理服务、评测
+    summary: 补充：AI 系统：LLM、RAG、推理服务、评测。
+  - id: more.error-tracking
+    title: 错误追踪与异常聚合（Bugsnag、Sentry）
+    summary: 补充：错误追踪与异常聚合（Bugsnag、Sentry）。
+  - id: more.test-platform
+    title: 测试执行平台（稀缺硬件上的大规模测试）
+    summary: 补充：测试执行平台（稀缺硬件上的大规模测试）。
+  - id: more.rag-grounding
+    title: RAG 双管道与引用溯源（RAG Pipelines, Grounding）
+    summary: 补充：RAG 双管道与引用溯源（RAG Pipelines, Grounding）。
+  - id: more.llm-evals-tracing
+    title: LLM 评测集与管道追踪（Eval Sets, Pipeline Tracing）
+    summary: 补充：LLM 评测集与管道追踪（Eval Sets, Pipeline Tracing）。
+  - id: more.batch-join-vectorized
+    title: 批处理 join 策略与向量化执行（Join Strategies, Vectorized Execution）
+    summary: 补充：批处理 join 策略与向量化执行（Join Strategies, Vectorized Execution）。
+  - id: more.queue-vs-log
+    title: 队列还是日志、何时不该异步（Queue vs Log, When Not to Go Async）
+    summary: 补充：队列还是日志、何时不该异步（Queue vs Log, When Not to Go Async）。
+  - id: more.outbox-ops-2pc
+    title: Outbox 运维与 Spanner 式两阶段提交（Outbox Ops, Spanner-Style 2PC）
+    summary: 补充：Outbox 运维与 Spanner 式两阶段提交（Outbox Ops, Spanner-Style 2PC）。
+  - id: more.replication-lag-anomalies
+    title: 复制延迟的读异常与新从库搭建（Replication Lag Anomalies, Follower Bootstrap）
+    summary: 补充：复制延迟的读异常与新从库搭建（Replication Lag Anomalies, Follower Bootstrap）。
+  - id: more.consistency-ladder
+    title: 一致性阶梯与 CAP 证明思路（Consistency Ladder, CAP Proof）
+    summary: 补充：一致性阶梯与 CAP 证明思路（Consistency Ladder, CAP Proof）。
+  - id: more.multi-leader-topologies
+    title: 多主复制的拓扑与适用场景（Multi-Leader Topologies）
+    summary: 补充：多主复制的拓扑与适用场景（Multi-Leader Topologies）。
+  - id: more.failure-detection-pauses
+    title: 超时证明不了死亡：网络排队与进程停顿（Failure Detection, Process Pauses）
+    summary: 补充：超时证明不了死亡：网络排队与进程停顿（Failure Detection, Process Pauses）。
+  - id: more.skew-types
+    title: 数据倾斜与访问倾斜（Data Skew vs Access Skew）
+    summary: 补充：数据倾斜与访问倾斜（Data Skew vs Access Skew）。
+  - id: more.nfr-pillars
+    title: 非功能需求三支柱与负载描述（Reliability / Scalability / Maintainability）
+    summary: 补充：非功能需求三支柱与负载描述（Reliability / Scalability / Maintainability）。
+  - id: more.network-details
+    title: 连接池、TLS 会话恢复与 DNS 记录细节（Connection Pool, TLS Resumption, DNS Records）
+    summary: 补充：连接池、TLS 会话恢复与 DNS 记录细节（Connection Pool, TLS Resumption, DNS Records）。
+  - id: more.api-grpc-webhook
+    title: gRPC 流模式与 Webhook 对轮询（gRPC Streaming, Webhooks vs Polling）
+    summary: 补充：gRPC 流模式与 Webhook 对轮询（gRPC Streaming, Webhooks vs Polling）。
+  - id: more.sli-symptom-alerts
+    title: 比率型 SLI 与症状告警（Ratio SLI, Symptom Alerts）
+    summary: 补充：比率型 SLI 与症状告警（Ratio SLI, Symptom Alerts）。
+  - id: more.storage-engine-internals
+    title: 存储引擎的写前日志、放大三角与 SSTable 有序性（WAL, Amplification, SSTable）
+    summary: 补充：存储引擎的写前日志、放大三角与 SSTable 有序性（WAL, Amplification, SSTable）。
+  - id: more.object-vs-file
+    title: 对象存储与文件系统、存算分离（Object vs File, Storage-Compute Separation）
+    summary: 补充：对象存储与文件系统、存算分离（Object vs File, Storage-Compute Separation）。
+  - id: more.online-migration-ladder
+    title: 零停机在线迁移与单库扩展梯子（Online Migration, Scaling Ladder）
+    summary: 补充：零停机在线迁移与单库扩展梯子（Online Migration, Scaling Ladder）。
+  - id: more.doc-vs-kv
+    title: 文档与键值的取舍、状态词汇冲突（Locality Cost, Vocabulary Collision）
+    summary: 补充：文档与键值的取舍、状态词汇冲突（Locality Cost, Vocabulary Collision）。
+  - id: more.fu-lock-service
+    title: ZooKeeper 与共识：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：ZooKeeper 与共识：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-auction
+    title: 在线拍卖：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：在线拍卖：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-calendar
+    title: 日历与排期：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：日历与排期：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-chat
+    title: 即时通讯：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：即时通讯：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-chatgpt
+    title: ChatGPT：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：ChatGPT：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-distributed-cache
+    title: 分布式缓存：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：分布式缓存：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-e-commerce
+    title: 电商平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：电商平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-flash-sale
+    title: 秒杀系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：秒杀系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-food-delivery
+    title: 外卖平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：外卖平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-job-scheduler
+    title: 分布式任务调度：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：分布式任务调度：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-news-feed
+    title: 信息流：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：信息流：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-notification
+    title: 通知系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：通知系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-object-storage
+    title: 对象存储：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：对象存储：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-online-judge
+    title: 在线判题：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：在线判题：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-pastebin
+    title: 文本分享：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：文本分享：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-payment
+    title: 支付系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：支付系统：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-post-search
+    title: 帖子搜索：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：帖子搜索：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-rate-limiter
+    title: 分布式限流器：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：分布式限流器：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-reddit
+    title: 论坛与楼中楼评论：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：论坛与楼中楼评论：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-ticketmaster
+    title: 票务预订：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：票务预订：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-uber
+    title: 网约车：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：网约车：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-web-crawler
+    title: 网络爬虫：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：网络爬虫：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-yelp
+    title: 商户点评：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：商户点评：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-youtube
+    title: 视频平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）
+    summary: 补充：视频平台：规模演进与取舍追问（Scale & Trade-off Follow-ups）。

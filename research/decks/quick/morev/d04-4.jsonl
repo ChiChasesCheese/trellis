@@ -1,0 +1,20 @@
+{"kp": "agent.harness", "verdict": "ok"}
+{"kp": "rt.volatile-cas-jmm", "verdict": "ok"}
+{"kp": "tsdb.append-only", "verdict": "ok"}
+{"kp": "ch.modulo-problem", "verdict": "ok"}
+{"kp": "ms.orchestration", "verdict": "ok"}
+{"kp": "cache.delete-fail-cdc", "verdict": "ok"}
+{"kp": "es.scatter-gather", "verdict": "ok"}
+{"kp": "pplat.timeout-budget-bulkhead", "verdict": "ok"}
+{"kp": "rdbms.numbers", "verdict": "fix", "more": "能从内存满足的查询比访问磁盘的快几个数量级，工作集一旦超过内存，性能就显著下降。", "note": "first half ('rough orders of magnitude, not hard limits') repeated the card text which says 粗略量级; kept the memory-vs-disk boundary"}
+{"kp": "net.tcp-udp-choice", "verdict": "ok"}
+{"kp": "redis.replication-async", "verdict": "ok"}
+{"kp": "prox.hot-cells", "verdict": "ok"}
+{"kp": "api.rest-resources", "verdict": "ok"}
+{"kp": "olap.batch-rerun", "verdict": "ok"}
+{"kp": "dm.interview-bar", "verdict": "fix", "more": "清单出现在高层设计画数据库时；更早的需求阶段只需列出核心实体，通常与表或集合一一对应。", "note": "'不必把所有东西范式化' repeated the card's why (bar is low); replaced with when the checklist is used vs the entity list"}
+{"kp": "dm.requirements-factors", "verdict": "ok"}
+{"kp": "dm.acid-not-invariants", "verdict": "ok"}
+{"kp": "blob.presign-security", "verdict": "ok"}
+{"kp": "cap.linearizable-needed", "verdict": "ok"}
+{"kp": "rel.shuffle-sharding", "verdict": "ok"}

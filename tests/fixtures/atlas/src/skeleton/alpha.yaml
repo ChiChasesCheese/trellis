@@ -1,0 +1,42 @@
+domain: alpha
+title: 甲 Alpha
+vault: domains/alpha
+nodes:
+- id: basics
+  title: 基础
+  core: true
+  children:
+  - id: basics.one
+    title: 第一课
+    summary: 先学这个
+  - id: basics.two
+    title: 第二课
+    requires:
+    - basics.one
+  - id: basics.three
+    title: 第三课
+    requires:
+    - basics.one
+- id: hard
+  title: 难点
+  children:
+  - id: hard.weak
+    title: 总是忘
+  - id: hard.sealed
+    title: 依赖总是忘的
+    requires:
+    - hard.weak
+  - id: hard.svg
+    title: 带图的一课
+- id: gap
+  title: 空缺
+  children:
+  - id: gap.empty
+    title: 还没有卡
+- id: media
+  title: 富文本
+  children:
+  - id: media.mermaid
+    title: 流程图
+  - id: media.hostile
+    title: 含恶意 HTML

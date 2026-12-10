@@ -1,0 +1,20 @@
+{"kp": "rt.collections-choice", "verdict": "ok"}
+{"kp": "agent.rag-debugging", "verdict": "ok"}
+{"kp": "tsdb.query-execution", "verdict": "ok"}
+{"kp": "tsdb.out-of-order", "verdict": "ok"}
+{"kp": "blob.quarantine-scan", "verdict": "ok"}
+{"kp": "blob.s3-conditional-write", "verdict": "ok"}
+{"kp": "foodrev.ratio-threshold-maturity", "verdict": "fix", "card": {"kp": "foodrev.ratio-threshold-maturity", "fmt": "mc", "q": "好评比例随投票波动。按比例打赏何时付款才不误付？", "opts": ["设最小票数，过成熟期结算一次", "比例一过阈值就立刻付", "每天重算，过阈值就补付"], "why": "实时或反复触发会误付；只在结算时刻付，唯一键保证只付一次。", "based_on": ["hi-pt-food-item-reviews-6-ratio-rule"]}, "note": "right option and the 'maturity only' wrong option differed by one word (partly right); stem named the min-votes hint. Replaced with two real realtime-trigger mistakes."}
+{"kp": "foodrev.vote-fraud-defenses", "verdict": "fix", "card": {"kp": "foodrev.vote-fraud-defenses", "fmt": "flaw", "q": "防刷票只要给每个账号限频，就能挡住互刷团伙。", "a": "多账号互刷不受单账号限频约束；还要投票资格、付款观察期扣无效票、每日额度。", "based_on": ["hi-pt-food-item-reviews-7-anti-fraud"]}, "note": "original statement ('其他都不用做') was a straw claim no candidate says; reworded to the realistic claim."}
+{"kp": "foodrev.rating-aggregate", "verdict": "ok"}
+{"kp": "cap.offline-multileader", "verdict": "ok"}
+{"kp": "notif.priority-physical-isolation", "verdict": "fix", "card": {"kp": "notif.priority-physical-isolation", "fmt": "mc", "q": "服务商额度固定，活动积压 100 万条会占满它，验证码要 5 秒内到。怎么办？", "opts": ["验证码单独队列、工作池、额度", "积压时自动扩容工作进程", "只拆队列，其余共用"], "why": "瓶颈是服务商限速，加机器没用；队列、池、额度任一处共享都会串扰。", "based_on": ["hi-c-sd-notification-system-n11-priority-problem", "hi-c-sd-notification-system-n16-final-design"]}, "note": "option 'only split the queue' was partly right; the stem now states the shared-quota condition that makes it clearly wrong."}
+{"kp": "notif.reserved-slice-floor", "verdict": "ok"}
+{"kp": "notif.lazy-fanout-cursor", "verdict": "ok"}
+{"kp": "notif.expiry-checked-twice", "verdict": "ok"}
+{"kp": "notif.check-then-record-dedup", "verdict": "ok"}
+{"kp": "notif.preference-suppressed", "verdict": "ok"}
+{"kp": "net.lb-types", "verdict": "ok"}
+{"kp": "cass.partition-sizing", "verdict": "fix", "card": {"kp": "cass.partition-sizing", "fmt": "flaw", "q": "传感器表按 device_id 分区、时间做聚簇键，每台设备的分区大小不用操心。", "a": "分区无限增大；分区键加时间桶，如 (device_id, day)。", "based_on": ["hi-c-sd-cassandra-x02-iot-key"], "why": "先估算每分区大小。"}, "note": "answer carried the 3.1 GB figure without its assumptions (1 row/s, 100 B/row); tests the mechanism instead."}
+{"kp": "heat.cell-delta-on-crossing", "verdict": "ok"}
+{"kp": "heat.silent-driver-timeout", "verdict": "ok"}

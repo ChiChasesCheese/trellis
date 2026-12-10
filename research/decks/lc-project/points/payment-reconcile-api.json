@@ -1,0 +1,663 @@
+[
+ {
+  "kp": "payment-reconcile-api.read-story",
+  "title": "题目背景：ReconcileHub 付款对账服务",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-skeleton",
+  "title": "公开 API 与骨架：service.py、models.py",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-invoices",
+  "title": "README 一：登记发票批次",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-payment-parse",
+  "title": "README 二：付款串、forgiveness、key",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-tiers",
+  "title": "README 三：三级匹配",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-ties",
+  "title": "README 四：同一级里的平局",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-settle-idem",
+  "title": "README 五：结算返回与幂等重放",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-list-http",
+  "title": "README 六：列表、并发、HTTP 契约",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-readme-batch",
+  "title": "README 七：事务批次与示例",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-adapter",
+  "title": "app.py 与 server.py：写好的 HTTP 适配",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-tests",
+  "title": "test_client.py：6 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.read-reflection",
+  "title": "REFLECTION.essay：三道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-editable",
+  "title": "要改的是哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-error-meaning",
+  "title": "README 里的 (409, 代码) 是什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-return-batch",
+  "title": "批次成功返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-starter-judge",
+  "title": "骨架与适配层里有什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "structure.api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-run-judge",
+  "title": "怎么跑",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-time",
+  "title": "估计完成时间",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-http-judge",
+  "title": "适配层怎么回错误",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-batch-example",
+  "title": "README 批次示例的三个状态码",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "errors.retry"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-marker-note",
+  "title": "PAYİNG 算不算标记",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "parsing-io.regex"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-tests-gaps",
+  "title": "哪些改动公开测试发现不了",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-test-batch",
+  "title": "批次测试查什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.recall-reflection-topics",
+  "title": "REFLECTION 三道题问什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-payment-reconcile-api",
+   "ai.delegation"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.split-three-parts",
+  "title": "登记一行按 `, ` 切成恰好三段，每段去空白",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "parsing-io.formats"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.id-length",
+  "title": "发票号与付款号去空白后长度 1..64",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.date-strict",
+  "title": "到期日：严格 YYYY-MM-DD 的真实日历日",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "parsing-io.regex"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.amount-ascii",
+  "title": "金额：ASCII 数字的正整数分，前导零可以",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.isdigit-not-ascii",
+  "title": "`isdigit()` 认全角数字，要加 `isascii()`",
+  "kind": "pitfall",
+  "leaves": [
+   "errors.boundary-validation",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.amount-digit-limit",
+  "title": "`int()` 转超过 4300 位的字符串抛 ValueError",
+  "kind": "number",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.exceptions-vs-values"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.register-error-order",
+  "title": "登记错误按行序：格式错与批内重复先遇到的赢，账本已有最后查",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.register-all-or-nothing",
+  "title": "登记批次原子：先查完再写入",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.memo-keeps-commas",
+  "title": "付款串按 `, ` 最多切三段，备注保留逗号",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.formats",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.payment-forms",
+  "title": "付款串至少两段：付款号、金额；备注可缺",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.formats",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.forgiveness-key-valid",
+  "title": "forgiveness 非负整数且 bool 不算；key 长度 1..64，空白算内容",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.result-status-codes",
+  "title": "命中 201；未匹配与重放 200；同键异请求 409",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.tier-priority-id",
+  "title": "一级 id 命中不看金额，优先于 exact",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.exact-beats-fuzzy",
+  "title": "上一级有候选就不看下一级",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.marker-two-words",
+  "title": "id 标记有两个：paying for: 与 paying off:",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.regex",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.marker-ignorecase",
+  "title": "标记用 re.IGNORECASE 在原串上找，不能 lower()",
+  "kind": "mechanism",
+  "leaves": [
+   "parsing-io.regex",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.marker-variants",
+  "title": "标记变体：冒号后不必空格，号区分大小写、取到逗号",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.regex",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.id-ends-at-comma",
+  "title": "标记后的发票号取到下一个逗号，不是逗号加空格",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.regex",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.markers-left-to-right",
+  "title": "多个标记从左到右扫，已付的号跳过",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.regex",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.fuzzy-closed",
+  "title": "fuzzy 只在 forgiveness > 0 时启用，区间是闭的",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.tiebreak-order",
+  "title": "同级平局依次比到期日、金额差、发票号",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.tiebreak-apply",
+  "title": "到期日先于金额差：早到期差 4 的胜过晚到期差 1 的",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.message-amount-parsed",
+  "title": "message 里的金额是解析后的整数",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.no-key-reevaluates",
+  "title": "没有 key 的请求永远按当前账本匹配",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.validate-before-key",
+  "title": "先校验请求、再查键",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.fingerprint",
+  "title": "幂等指纹是（付款串去首尾空白，forgiveness）",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.replay-frozen",
+  "title": "重放不重新匹配、不改状态，哪怕账本已变",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.replay-copy-bug",
+  "title": "回执存响应的私有副本，不与返回值共用字典",
+  "kind": "pitfall",
+  "leaves": [
+   "data.defensive-copy",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.unmatched-cached",
+  "title": "未匹配的结果带键时也缓存",
+  "kind": "rule",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.critical-section",
+  "title": "同键并发：查键、匹配、结算、记回执在同一个临界区",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.one-lock",
+  "title": "一把锁罩住全部状态，不用每张发票一把锁",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.selection"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.status-derived",
+  "title": "发票状态由 settled_by 推出，不另存一份",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "principles.simplicity"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.list-order",
+  "title": "列表按（到期日，发票号）升序，字段恰好五个",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.snapshots-detached",
+  "title": "返回值与输入互相脱钩，都是新字典",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.batch-shape",
+  "title": "批次形状：非空字典列表，必须有 payment，只许三个键",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.batch-first-error",
+  "title": "批次逐行校验并执行，第一个错误按行序胜出",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.batch-rows-see-earlier",
+  "title": "批次每行看得见前面行的结算和同键重放",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "concurrency-depth.compound-actions"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.batch-unmatched-ok",
+  "title": "批次里未匹配的行是成功的行，不触发回滚",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.batch-rollback",
+  "title": "批次回滚只撤销这一批的结算和回执，批前状态保留",
+  "kind": "rule",
+  "leaves": [
+   "patterns.command",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.rollback-sequence",
+  "title": "批次事务：开日志、逐行记、出错倒序撤销、最后放锁",
+  "kind": "mechanism",
+  "leaves": [
+   "patterns.command",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.lock-covers-rollback",
+  "title": "回滚要在放锁之前完成：事务套在锁里面",
+  "kind": "pitfall",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.safe-structures"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.undo-log-count",
+  "title": "撤销日志的代价与改动成正比，不随账本变大",
+  "kind": "number",
+  "leaves": [
+   "performance.complexity-constants",
+   "patterns.command"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.linear-scan",
+  "title": "先线性扫描，不预先建索引",
+  "kind": "decision",
+  "leaves": [
+   "performance.complexity-constants",
+   "principles.simplicity"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.no-strategy-tiers",
+  "title": "三级匹配写成直线代码，不用策略加责任链",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "refactoring.over-abstraction"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.http-routes",
+  "title": "HTTP：键来自请求头只对 /payments，批次的键在行里",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.test-half-batch",
+  "title": "读线程测试：调小切换间隔，只许读到全未付或全已付",
+  "kind": "test",
+  "leaves": [
+   "concurrency-depth.testing",
+   "testing.flaky"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.multi-instance",
+  "title": "多实例：整批一个事务，结算用条件更新，键靠主键约束",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "structure.storage"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.key-expiry",
+  "title": "回执过期：保留期长于重试窗口，过期的键被拒绝",
+  "kind": "decision",
+  "leaves": [
+   "errors.retry",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.agent-order",
+  "title": "用智能体：先合同、再断言、一次一个失败、最后自己读 diff",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.agent-public-tests-partial",
+  "title": "六个公开测试全绿也不算完：重放、并发它们都没测",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.coverage-limits"
+  ]
+ },
+ {
+  "kp": "payment-reconcile-api.agent-mistakes",
+  "title": "智能体常犯：整串 lower、float 金额、幂等只比付款号、改测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ }
+]

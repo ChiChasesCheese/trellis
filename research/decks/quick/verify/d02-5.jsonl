@@ -1,0 +1,20 @@
+{"kp": "reads.read-replicas", "verdict": "ok"}
+{"kp": "idx.lsm-vs-btree", "verdict": "fix", "card": {"kp": "idx.lsm-vs-btree", "fmt": "flaw", "q": "LSM 把随机写变成顺序写，所以不管读写比例，选 LSM 都比 B 树快。", "a": "LSM 只是把成本转到读和压实；写多读少选 LSM，读多、过滤排序多、延迟要稳选 B 树。", "based_on": ["hi-c-sd-db-indexing-x03-lsm-or-btree", "hi-c-sd-time-series-databases-x07-lsm-or-btree"]}, "note": "Two-option mc was a coin flip with the answer cued by 'many writes, few queries'; the 'LSM always faster' misconception tests the tradeoff itself."}
+{"kp": "paycor.webhook-inbox", "verdict": "fix", "card": {"kp": "paycor.webhook-inbox", "fmt": "flaw", "q": "收到支付回调，验签后先处理业务，处理完再记下 event_id 防重复。", "a": "顺序反了：先以 (psp, event_id) 主键写 inbox，插入成功才处理。", "why": "重复回调插入冲突就跳过；立即返回 2xx。", "based_on": ["bagu-payment-idempotency-4-callback", "pay-landscape-business-scenarios-failure-double-credit"]}, "note": "Blank on the key tuple had other fillers (transaction_id, event_id, order no.) and a source card names a different key; blank the core rule (process only if insert succeeded). (then made a flaw: the cloze blank was still forced by grammar)"}
+{"kp": "net.trust-boundary-user-id", "verdict": "ok"}
+{"kp": "swp.vendor-ref", "verdict": "ok"}
+{"kp": "swp.rate-limited-sweep", "verdict": "fix", "card": {"kp": "swp.rate-limited-sweep", "fmt": "mc", "q": "webhook 挂 2 小时积压十几万笔，平台限 50 次/秒，用户刷新共用。怎么补查？", "opts": ["扫描限 10 次/秒，几小时补完", "扫描占满 50 次/秒追平", "不限速，并发查完"], "why": "预留额度不挤掉用户刷新；不限速会冲垮平台。", "based_on": ["hi-fix-recon-sweep-03-cadence-and-rate"]}, "note": "Right option was the principle in its own words and the shared 50/s limit was not in the stem, so 'full quota' was not clearly wrong; made the right option a concrete setting (10/s, hours) and stated the shared cap."}
+{"kp": "swp.alert-on-age", "verdict": "ok"}
+{"kp": "rel.retry-amplification", "verdict": "ok"}
+{"kp": "bound.subscribe-first", "verdict": "ok"}
+{"kp": "rdbms.composite", "verdict": "ok"}
+{"kp": "idem.natural-idempotent", "verdict": "ok"}
+{"kp": "bd.cms", "verdict": "ok"}
+{"kp": "blob.content-chunking", "verdict": "fix", "card": {"kp": "blob.content-chunking", "fmt": "cloze", "text": "文件切块后，用{{c1::内容哈希}}当块名，服务器已有同名块就跳过上传。", "why": "元数据记块列表，实现去重、增量同步与断点续传。", "based_on": ["hi-c-sd-large-blobs-b04-content-hash"]}, "note": "Blank '缺失的块' was given away by '已存在的不用传' beside it (rule 9) and tested a detail; blank the mechanism (content hash as block name)."}
+{"kp": "dlock.lock-is-optimization", "verdict": "ok"}
+{"kp": "recon.three-way-layers", "verdict": "ok"}
+{"kp": "redis.lock-failure", "verdict": "ok"}
+{"kp": "contention.pessimistic-lock", "verdict": "ok"}
+{"kp": "rt.hashmap-internals", "verdict": "ok"}
+{"kp": "idx.hash-index", "verdict": "ok"}
+{"kp": "rel.autoscale-limits", "verdict": "fix", "card": {"kp": "rel.autoscale-limits", "fmt": "flaw", "q": "应用实例都在报数据库连接耗尽，我打开自动扩容多加实例就能扛住。", "a": "瓶颈在有状态层，加实例无用；先解瓶颈，已知尖峰要预扩容。", "why": "扩容还有冷启动延迟。", "based_on": ["hi-pt-coding-contest-platform-8-pre-scale", "hi-pt-github-cicd-workflow-7-burst-scale"]}, "note": "Answer named the flaw but gave no right way; added fix-the-bottleneck and pre-scale for known peaks (sources), dropped the unsupported 'quota' line to fit length."}

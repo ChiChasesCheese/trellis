@@ -1,0 +1,74 @@
+{"kp": "file-deduplication.path-identity", "verdict": "ok"}
+{"kp": "file-deduplication.process-once", "verdict": "ok"}
+{"kp": "file-deduplication.one-pass-input", "verdict": "ok"}
+{"kp": "file-deduplication.lstat-not-stat", "verdict": "ok"}
+{"kp": "file-deduplication.symlink-issue", "verdict": "ok"}
+{"kp": "file-deduplication.special-file", "verdict": "ok"}
+{"kp": "file-deduplication.discovery-isolation", "verdict": "ok"}
+{"kp": "file-deduplication.issue-message", "verdict": "ok"}
+{"kp": "file-deduplication.files-considered", "verdict": "ok"}
+{"kp": "file-deduplication.limits-and-empty", "verdict": "ok"}
+{"kp": "file-deduplication.empty-files", "verdict": "ok"}
+{"kp": "file-deduplication.size-first", "verdict": "ok"}
+{"kp": "file-deduplication.size-boundary", "verdict": "ok"}
+{"kp": "file-deduplication.sample-two-segments", "verdict": "ok"}
+{"kp": "file-deduplication.sample-max-bytes", "verdict": "ok"}
+{"kp": "file-deduplication.sample-overlap", "verdict": "ok"}
+{"kp": "file-deduplication.sample-hook-return", "verdict": "ok"}
+{"kp": "file-deduplication.funnel-gate", "verdict": "ok"}
+{"kp": "file-deduplication.funnel-order", "verdict": "ok"}
+{"kp": "file-deduplication.full-streaming", "verdict": "ok"}
+{"kp": "file-deduplication.digest-not-equality", "verdict": "ok"}
+{"kp": "file-deduplication.collision-buckets", "verdict": "ok"}
+{"kp": "file-deduplication.compare-stop-early", "verdict": "ok"}
+{"kp": "file-deduplication.compare-cost", "verdict": "ok"}
+{"kp": "file-deduplication.no-filecmp", "verdict": "ok"}
+{"kp": "file-deduplication.canonical-order", "verdict": "ok"}
+{"kp": "file-deduplication.sort-by-str", "verdict": "ok"}
+{"kp": "file-deduplication.issues-sorted-unique", "verdict": "ok"}
+{"kp": "file-deduplication.failure-isolation", "verdict": "ok", "more": "`a` 的全量钩子记 0；它先前成功的抽样字节照计。", "note": "more said `a` records 0 bytes in total; its successful sample bytes (2) are counted (bytes_hashed=14 verified)."}
+{"kp": "file-deduplication.hook-failure-partner", "verdict": "ok"}
+{"kp": "file-deduplication.compare-blame", "verdict": "ok"}
+{"kp": "file-deduplication.rep-handover", "verdict": "ok"}
+{"kp": "file-deduplication.bytes-hashed-rules", "verdict": "ok"}
+{"kp": "file-deduplication.bytes-hashed-number", "verdict": "ok"}
+{"kp": "file-deduplication.one-pool", "verdict": "ok", "more": "两个池、`max_workers=3`：两级同时堵住时，活动钩子可到 6。", "note": "'实测峰值 6' only holds when both stages are blocked at once; reproduced 6 with a gated probe, one pool gives 3."}
+{"kp": "file-deduplication.exactly-max-workers", "verdict": "ok"}
+{"kp": "file-deduplication.batch-pipelining", "verdict": "ok"}
+{"kp": "file-deduplication.single-writer", "verdict": "ok", "more": "默认切换间隔下一次不丢；`setswitchinterval(1e-6)` 后丢 78%：GIL 只是藏起竞争。", "note": "'丢约四分之一' did not reproduce: 0 lost in 5 runs of 8 threads x 200000 on 3.14 (GIL on). With switchinterval 1e-6 it lost 78%. A race the GIL hides must not be claimed to show up readily."}
+{"kp": "file-deduplication.unbounded-in-flight", "verdict": "ok"}
+{"kp": "file-deduplication.changed-file-snapshot", "verdict": "ok"}
+{"kp": "file-deduplication.changed-file-effect", "verdict": "fix", "card": {"kp": "file-deduplication.changed-file-effect", "fmt": "mc", "q": "本实现不检测变化。发现后 `a` 被追加了内容，伙伴 `b` 没变。结果？", "code_q": ["scan([a, b])  # 发现之后，a 被追加了一个字节"], "opts": ["不成组也无问题：漏报不误报", "报「读取期间被修改」", "仍成一组，按旧大小比较"], "why": "全量哈希读到新内容，摘要与 `b` 不同。", "snippet": ["# 成组只看最后一次逐字节比较", "same = _same_content(rep, path)"], "more": "要让变化显式可见，就得前后各 `lstat`；快照卷能让所有读取看到同一时刻。", "based_on": ["article", "reflection", "solution"]}, "note": "the why said the bytewise comparison reads the new content, but a's full digest already differs from b's so the comparison is never reached (verified: groups=(), issues=(), bytes_hashed 17)"}
+{"kp": "file-deduplication.hard-links", "verdict": "ok"}
+{"kp": "file-deduplication.hardlink-saving", "verdict": "ok"}
+{"kp": "file-deduplication.workers-by-storage", "verdict": "fix", "card": {"kp": "file-deduplication.workers-by-storage", "fmt": "match", "q": "多线程读文件哈希，worker 数各受什么限制？", "pairs": [["本机固态盘", "处理器核数"], ["机械盘", "磁头寻道"], ["对象存储", "请求限速与计费"]], "why": "经验法则，不是测量：哈希耗处理器；机械盘并发读退化成随机读。", "more": "固定一组文件、调 worker 数，吞吐不再增长处再留余量。", "based_on": ["article", "reflection"]}, "note": "the rows '接近核数 / 1 到 2 个' were judgement numbers; the match now pairs each storage with what limits workers (defensible, labelled rule of thumb), no counts"}
+{"kp": "file-deduplication.open-files", "verdict": "ok"}
+{"kp": "file-deduplication.hashlib-gil", "verdict": "fix", "card": {"kp": "file-deduplication.hashlib-gil", "fmt": "mc", "q": "多线程哈希大文件为什么真的更快？", "opts": ["`hashlib` 对大块数据释放 GIL", "`ThreadPoolExecutor` 偷用多进程", "只有读盘并行，哈希仍串行"], "why": "文档：一次 `update` 超过 2047 字节就释放 GIL。", "snippet": ["digest.update(chunk)  # chunk 为 1 MiB"], "more": "每次 `update` 只喂 2047 字节以内不释放 GIL：1 MiB 块才并行。", "based_on": ["article", "reflection"]}, "note": "replaced the one page-cache timing (0.17 s/0.05 s) and the '0.14 s pure-python' timing by the documented behaviour (hashlib docs: GIL released when more than 2047 bytes are given at once to constructor or update); also verified with a 10 s switchinterval: another thread ran 21 times during a 256 MiB update and 0 times during a 0.2 s pure-Python loop"}
+{"kp": "file-deduplication.test-collision", "verdict": "ok"}
+{"kp": "file-deduplication.test-concurrency-cap", "verdict": "ok"}
+{"kp": "file-deduplication.test-brute-force", "verdict": "ok"}
+{"kp": "file-deduplication.agent-checklist", "verdict": "ok"}
+{"kp": "file-deduplication.agent-build-order", "verdict": "fix", "card": {"kp": "file-deduplication.agent-build-order", "fmt": "mc", "q": "分关实现这个项目，线程池并发放在哪一关？", "opts": ["最后，串行版全绿之后", "第一，先搭好线程池骨架", "与发现一起，一次写完"], "why": "并发只重写 `_narrow`；发现、钩子、比较已被测试钉住。", "more": "时间不够先砍并发、先交串行版；抽样边界与路径身份不能砍。", "based_on": ["readme", "article"]}, "note": "order card made 失败隔离 and 线程池 interchangeable: the isolation is one try/except at the same spot (the call, or future.result()) in a serial or a concurrent _narrow, so both orders are right. Made it an mc about where concurrency goes (last), which does not depend on the commuting pair"}
+{"kp": "file-deduplication.agent-mutation", "verdict": "ok", "more": "把组改按 `Path` 排序，参考测试仍全绿；要有 `a.txt` 与 `a/b` 两个组才变红。", "note": "ran 10 mutations against the reference tests: each of overlap/no tail/trust digest/stat/fail counts/unique sampled/rep drop/pool 1/pool+1/sort-in-verify-by-Path is caught, but sorting groups by Path(canonical) survives (48 passed); a pair of groups a.txt and a/b exposes it (verified)."}
+{"kp": "file-deduplication.read-story", "verdict": "fix", "card": {"kp": "file-deduplication.read-story", "fmt": "read", "title": "ArchiveSweep：什么系统、难在哪、要交什么", "body": "归档摄取服务的去重这一步。给它一批文件或目录路径，它递归扫描，找出**内容逐字节相同**的文件，按组报告。\n\n**难在哪** 磁盘读得越少越好；哈希碰撞时也不能判错；一个文件出问题（缺失、读失败）不能拖垮整次扫描。\n\n**你要交** 在 `deduplicator.py` 里写完 `scan` 和两个钩子，再填 `REFLECTION.essay`。\n\n**给你** 数据类、构造函数校验、三个方法签名（方法体都是 `raise NotImplementedError`）、3 个公开测试。\n\n**怎么评** README 说测试在 `_sample_fingerprint` 和 `_full_digest` 两个阶段边界观察，没说有多少个、怎么提交。「隐藏测试」只在加分部分出现一次：它们不据 REFLECTION 评额外行为。\n\n**时间** 预计 60 分钟。\n\n**运行** 只用标准库；点 IDE 的 **Run** 跑公开测试。README 没写 Python 版本，也没有端口（这不是服务）。`requirements.txt` 列 pytest、pytest-timeout 和它们的依赖。\n\n**考点**（OVERVIEW） 递归扫描与路径、大小与抽样多级过滤、SHA-256 与碰撞、有界内存的流式读、逐字节比较、并发与 worker 上限、文件系统错误隔离、统计与记账、软链接与硬链接。\n\n| 文件 | 作用 | 改？ |\n|---|---|---|\n| `README.md` | 完整合同 | 明令不改 |\n| `OVERVIEW.md` | 一页摘要 | 不用改 |\n| `deduplicator.py` | 数据类和空脚手架 | **改** |\n| `test_client.py` | 3 个公开测试 | 明令不改，回归测试另写 |\n| `REFLECTION.essay` | 3 道讨论题 | **改** |\n| `requirements.txt` | 测试依赖 | 不用改 |\n\nREADME 还提到 `README_CN.md`，工作区里没有这个文件。", "key": "按内容找重复文件：写 deduplicator.py，60 分钟", "based_on": ["readme", "overview"]}, "note": "README 没有「隐藏测试在两个钩子处观察」：它说 Tests observe these two stage boundaries（没说 hidden）；hidden tests 只在 Bonus 一句。也去掉 README 没写的「没权限」。"}
+{"kp": "file-deduplication.read-readme-api", "verdict": "ok"}
+{"kp": "file-deduplication.read-readme-discovery", "verdict": "ok"}
+{"kp": "file-deduplication.read-readme-pipeline", "verdict": "ok"}
+{"kp": "file-deduplication.read-readme-failure", "verdict": "ok"}
+{"kp": "file-deduplication.read-readme-example", "verdict": "ok"}
+{"kp": "file-deduplication.read-template-data", "verdict": "ok"}
+{"kp": "file-deduplication.read-template-class", "verdict": "fix", "card": {"kp": "file-deduplication.read-template-class", "fmt": "read", "title": "deduplicator.py（下）：FileDeduplicator", "body": "类，原样：\n\n```python\nclass FileDeduplicator:\n    def __init__(self, max_workers: int = 4, sample_size: int = 4096):\n        if max_workers < 1 or sample_size < 1:\n            raise ValueError(\"limits must be positive\")\n        self.max_workers = max_workers\n        self.sample_size = sample_size\n\n    def _full_digest(self, path: Path) -> tuple[str, int]:\n        \"\"\"Return the file's full-content fingerprint and bytes read.\"\"\"\n        raise NotImplementedError\n\n    def _sample_fingerprint(self, path: Path, size: int) -> tuple[str, int]:\n        \"\"\"Return a sample-based fingerprint and bytes read for a file.\"\"\"\n        raise NotImplementedError\n\n    def scan(self, paths: Iterable[str | Path]) -> ScanReport:\n        \"\"\"Scan the supplied roots and return all duplicate groups and issues.\"\"\"\n        raise NotImplementedError\n```\n\n| 成员 | 状态 |\n|---|---|\n| `__init__` | 已给：两个限制必须为正，否则 `ValueError` |\n| `_full_digest(path)` | 你写：全量流式 SHA-256 |\n| `_sample_fingerprint(path, size)` | 你写：头尾抽样 |\n| `scan(paths)` | 你写：整条流水线 |\n\nREADME 只说分组用「发现时记下的大小」，没明说钩子的 `size` 是不是同一个值。参考解把发现时 `lstat` 得到的大小传给钩子。", "key": "构造函数校验已给；三个方法体全是 NotImplementedError", "based_on": ["template", "readme", "solution"]}, "note": "README 的分组句用 recorded during discovery，没连到钩子参数；原句把「没说从哪来」说死了，改成准确的范围，并保留参考解的做法（已跑：solution 传 lstat 的 st_size）。"}
+{"kp": "file-deduplication.read-tests", "verdict": "ok"}
+{"kp": "file-deduplication.read-reflection", "verdict": "ok"}
+{"kp": "file-deduplication.recall-mode", "verdict": "ok"}
+{"kp": "file-deduplication.recall-files", "verdict": "ok"}
+{"kp": "file-deduplication.recall-signatures", "verdict": "ok"}
+{"kp": "file-deduplication.recall-report-fields", "verdict": "ok"}
+{"kp": "file-deduplication.recall-example", "verdict": "fix", "card": {"kp": "file-deduplication.recall-example", "fmt": "mc", "q": "`a.txt`=`c.txt`，`b.txt`=`d.txt`，两对内容不同，另给不存在的 `missing.txt`。报告里有什么？", "opts": ["2 组、1 条 issue", "2 组、0 条 issue", "1 组、1 条 issue"], "why": "canonical 是 `a.txt` 与 `b.txt`；缺失路径不挡住别的组。", "more": "组按 canonical 排序，`a.txt` 的组在前。", "based_on": ["readme"]}, "note": "原题干没说两对彼此不同；若 a=b，「1 组、1 条 issue」也对，选项不唯一。"}
+{"kp": "file-deduplication.recall-public-tests", "verdict": "ok"}
+{"kp": "file-deduplication.recall-starter-result", "verdict": "ok"}
+{"kp": "file-deduplication.recall-open-choices", "verdict": "ok"}
+{"kp": "file-deduplication.recall-reflection-topics", "verdict": "ok"}
+{"kp": "file-deduplication.recall-time", "verdict": "ok"}
+{"kp": "file-deduplication.recall-defaults", "verdict": "ok"}
+{"kp": "file-deduplication.recall-scaffold-given", "verdict": "ok"}

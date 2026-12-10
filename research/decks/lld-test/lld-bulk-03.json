@@ -1,0 +1,949 @@
+[
+ {
+  "source": "concurrency-free-threading-pep703",
+  "title": "无 GIL 构建与锁规则",
+  "statement": "Python 3.13 起有可选的无 GIL 构建，多个线程能真正同时执行字节码。",
+  "question": "对 x += 1、先查后改、跨对象不变量这类代码，保护规则要怎么调整？",
+  "point": "不靠 GIL，一律用锁",
+  "options": [
+   "不用调整，无论哪种构建都要用锁保护复合操作",
+   "只有无 GIL 构建才需要，默认构建可省",
+   "只给 x += 1 补锁，跨对象不变量不必",
+   "无 GIL 构建下单条字节码原子，可去掉锁"
+  ],
+  "correct": 0,
+  "why": "GIL 从来只保证单条字节码；复合操作本就不安全，无 GIL 只是让缺锁的错更容易暴露。",
+  "topic": "lld::concurrency-free-threading-pep703"
+ },
+ {
+  "source": "structure-storage-chm-compound-ops",
+  "title": "dict 加锁存余额为何还丢钱",
+  "statement": "余额存在 dict 里，类里有一把 Lock，但 balances[u] = balances[u] + amount 没放进锁里。",
+  "question": "为什么仍会丢钱，该怎么改？",
+  "point": "读改写整体加锁",
+  "options": [
+   "读、算、写是三步，整条语句包进同一把锁",
+   "dict 单次读写不是原子的，改用线程安全 dict",
+   "读、算、写三步各自单独拿一次锁，互不连续",
+   "改成 balances[u] += amount 就原子了"
+  ],
+  "correct": 0,
+  "why": "GIL 只保证每一步各自原子；两线程都读到旧值就丢更新。分三次拿锁，中间照样被交错。",
+  "topic": "lld::structure-storage-chm-compound-ops"
+ },
+ {
+  "source": "structure-state-entry-exit-actions",
+  "title": "状态进入时的副作用放哪",
+  "statement": "进入 SHIPPED 状态要发邮件、停取消倒计时、释放预留库存。",
+  "question": "这些副作用写在哪里，和状态切换的先后怎么排？",
+  "point": "状态落地后再副作用",
+  "options": [
+   "写在状态机内：先验守卫、切状态，再跑副作用",
+   "写在状态机内：先跑副作用，再切换状态",
+   "写在各调用方：切换成功后各自执行"
+  ],
+  "correct": 0,
+  "why": "副作用先跑而切换失败，就会出现邮件已发、订单却没变成 SHIPPED；放调用方则每处都要背清单。",
+  "topic": "lld::structure-state-entry-exit-actions"
+ },
+ {
+  "source": "structure-state-table-vs-state-pattern",
+  "title": "转移表还是状态模式",
+  "statement": "限时机考里，订单生命周期和电梯控制各需要一个状态机。",
+  "question": "两者各该选转移表/枚举，还是每个状态一个类？",
+  "point": "复杂度在哪就用哪个",
+  "options": [
+   "订单用表，电梯每态行为不同用类",
+   "两者都用状态类，对扩展更开放更稳",
+   "两者都用表，类的文件多会拖慢限时作答",
+   "订单用状态类，电梯用表，按状态个数选"
+  ],
+  "correct": 0,
+  "why": "订单各态只差允许往哪走，表更短更安全；电梯对同一请求各态响应不同，类才能去掉大 if/elif。",
+  "topic": "lld::structure-state-table-vs-state-pattern"
+ },
+ {
+  "source": "structure-api-leaking-internals",
+  "title": "直接返回内部列表的隐患",
+  "statement": "class Cart 里 items() 直接 return self._items。",
+  "question": "返回内部列表会出什么故障？方法该怎么改？",
+  "point": "返回快照或只读视图",
+  "options": [
+   "能 append 绕过校验；返回快照或只读视图",
+   "遍历会变慢；改成返回迭代器",
+   "只是命名不规范；把字段改成 __items 就封装了",
+   "遍历时可能与内部修改冲突；加一把读锁即可"
+  ],
+  "correct": 0,
+  "why": "封装是外部拿不到指向可变内部状态的引用；改名或加锁都挡不住 cart.items().append(x)。",
+  "topic": "lld::structure-api-leaking-internals"
+ },
+ {
+  "source": "problems-splitwise-pairwise-ledger",
+  "title": "Splitwise 余额怎么存",
+  "statement": "既要答「谁欠谁多少」，又要答「每个人净欠多少」；查询频繁，流水会积累多年。",
+  "question": "余额该选哪种存法？",
+  "point": "按用户对存净额",
+  "options": [
+   "每对用户存一行净额，查一对就是一次字典查找",
+   "每人存一个净额，「谁欠谁」从净额反推",
+   "每人存一个净额，要看明细时翻开销流水",
+   "不存余额，每次查询都从开销流水现算"
+  ],
+  "correct": 0,
+  "why": "每人净额说不出是谁欠的；现算是 O(流水长度)，越查越慢；按对存，两问都是一次查找或一趟遍历。",
+  "topic": "lld::problems-splitwise-pairwise-ledger"
+ },
+ {
+  "source": "problems-splitwise-canonical-key-and-shrink",
+  "title": "账本键与归零行的处理",
+  "statement": "账本 dict 存每一对用户的净额。",
+  "question": "键该怎么设计，净额归零的行该怎么处理？",
+  "point": "键规范化，归零删行",
+  "options": [
+   "键按 id 排序成唯一一行，归零就删掉整行",
+   "(A,B) 和 (B,A) 各存一行，归零后留个 0",
+   "键按 id 排序成唯一一行，归零后留 0 保留历史",
+   "(A,B) 和 (B,A) 各存一行，归零时删掉整行"
+  ],
+  "correct": 0,
+  "why": "两个方向各一行会对不上，且同时互欠本不该存在；留 0 则让唯一无限增长的账本背满死条目。",
+  "topic": "lld::problems-splitwise-canonical-key-and-shrink"
+ },
+ {
+  "source": "problems-splitwise-largest-remainder",
+  "title": "分不尽的一分钱归谁",
+  "statement": "10 分按 C 50%、A 25%、B 25% 拆，向下取整得 5、2、2，合计只有 9。",
+  "question": "多出的 1 分按什么规则补，才公平、可复现、可解释？",
+  "point": "最大余数法补零头",
+  "options": [
+   "精确份额取整，按小数部分从大到小补",
+   "把全部余数补给参与人列表里的第一个人",
+   "用 float 算出每人份额后直接 round",
+   "把余数补给份额最大的那个人，其余照旧"
+  ],
+  "correct": 0,
+  "why": "小数部分 0.5/0.5/0 补给 A；补给 C 则整除的人多拿；float 的 round(2.5) 是 2，余数消失。",
+  "topic": "lld::problems-splitwise-largest-remainder"
+ },
+ {
+  "source": "problems-splitwise-split-class-not-function",
+  "title": "拆分策略为何写成类",
+  "statement": "停车场设计里的策略写成了普通函数。",
+  "question": "Splitwise 的四种拆分方式为什么反而该用基类加子类？",
+  "point": "带数据或共享代码用类",
+  "options": [
+   "要携带数据并在构造时校验，且共享取整补余代码",
+   "四种拆分都无状态且单方法，类只是写法更规范",
+   "有了类，入口才能用 isinstance 区分四种拆分",
+   "闭包不能传参，函数写不出按百分比拆分"
+  ],
+  "correct": 0,
+  "why": "无状态、单方法、互不共享代码才退回函数；这里表要校验、取整补余要共享，抄三遍就会丢一分钱。",
+  "topic": "lld::problems-splitwise-split-class-not-function"
+ },
+ {
+  "source": "problems-splitwise-validation-in-strategy",
+  "title": "拆分校验写在哪",
+  "statement": "「精确金额之和等于总额」「百分比之和为 100」这类校验要放在某处。",
+  "question": "校验该放在哪，各类检查什么时候做？",
+  "point": "校验归拆分策略",
+  "options": [
+   "写在各策略里，与金额无关的构造时查，其余 compute 查",
+   "写在入口 add_expense，按拆分类型分支统一校验",
+   "全部推迟到 compute 里做，因为都要用到总额",
+   "全部放在策略构造时，包括精确金额之和"
+  ],
+  "correct": 0,
+  "why": "入口写类型判断链，每加一种拆分都得回头改；百分比之和与金额无关，越早失败越好。",
+  "topic": "lld::problems-splitwise-validation-in-strategy"
+ },
+ {
+  "source": "problems-splitwise-expense-immutable",
+  "title": "开销份额何时算、怎么存",
+  "statement": "一笔已记录的开销要支持「撤销」这个追问。",
+  "question": "份额该何时算、怎么存？撤销又怎么实现？",
+  "point": "构造时冻结，红冲撤销",
+  "options": [
+   "构造时算一次并冻结；撤销记一笔取负的反向账",
+   "每次访问时重新现算；撤销直接改写那笔原账",
+   "构造时算一次但保持可变；撤销删除那笔原账",
+   "构造时冻结；撤销给开销加一个已作废字段"
+  ],
+  "correct": 0,
+  "why": "冻结让历史不随输入漂移；红冲保留完整流水，开销也不必为「可撤销」加任何可变字段。",
+  "topic": "lld::problems-splitwise-expense-immutable"
+ },
+ {
+  "source": "problems-splitwise-greedy-not-optimal",
+  "title": "债务化简贪心的保证",
+  "statement": "最大债权人配最大债务人的贪心，处理净额 [+3, +2, -3, +2, -4]。",
+  "question": "最少需要几笔？贪心保证什么、不保证什么？",
+  "point": "贪心不保证最少笔数",
+  "options": [
+   "最少 3 笔；贪心至多 n-1 笔，但不保证最少",
+   "最少 3 笔；贪心每步归零一人，所以必为最少",
+   "最少 4 笔；贪心的 n-1 笔上限就是最优解",
+   "最少 2 笔；贪心至多 n-1 笔，不保证最少"
+  ],
+  "correct": 0,
+  "why": "+3 与 -3 对冲 1 笔，+2/+2/-4 再 2 笔共 3 笔；贪心先拿 -4 配 +3，要 4 笔。",
+  "topic": "lld::problems-splitwise-greedy-not-optimal"
+ },
+ {
+  "source": "problems-splitwise-balance-sign-bug",
+  "title": "净额符号写反的后果",
+  "statement": "账本每行存「hi 欠 lo」，正值表示 hi 欠 lo；算净额时却对 hi 加、对 lo 减。",
+  "question": "会出现什么现象？测试怎么写才抓得住？",
+  "point": "断言完整的转账映射",
+  "options": [
+   "化简转账方向对调；断言完整转账映射",
+   "欠款列表出错，化简正常；断言金额集合就能抓到",
+   "直接抛异常；断言转账笔数就能抓到",
+   "仅化简转账的付款收款对调；断言金额集合就够"
+  ],
+  "correct": 0,
+  "why": "欠款列表读的是同一行符号，一字不差；只比金额或笔数的测试对这个 bug 完全是瞎的。",
+  "topic": "lld::problems-splitwise-balance-sign-bug"
+ },
+ {
+  "source": "problems-splitwise-lock-and-notify",
+  "title": "锁放哪一层、通知在哪",
+  "statement": "Splitwise 要支持多线程并发记账，还要给订阅者发通知。",
+  "question": "锁放账本还是门面？通知在锁内还是锁外发？",
+  "point": "锁在门面，通知在锁外",
+  "options": [
+   "锁放门面覆盖整笔账；通知放锁外",
+   "锁放在账本数据结构内部；通知放锁外",
+   "锁放门面；通知放锁内，以保证回调顺序",
+   "锁放在账本数据结构内部；通知放锁内"
+  ],
+  "correct": 0,
+  "why": "一笔账要改好几行，账本内锁只能保证单行，会读到半成品；锁内回调把临界区长度交给外人。",
+  "topic": "lld::problems-splitwise-lock-and-notify"
+ },
+ {
+  "source": "problems-online-auction-proxy-bidding-three-rules",
+  "title": "代理出价怎么算现价",
+  "statement": "领先者上限 L、现价 P、加价档 k，新挑战者上限 M。",
+  "question": "换人、不换人时当前价怎么算，最后还要做什么？",
+  "point": "分支算价后取大",
+  "options": [
+   "换人 min(M,L+k)，不换 min(L,M+k)，再取 max",
+   "换人 min(M,L+k)，不换 min(L,M+k)，直接用",
+   "换人 L+k，不换 M+k，之后再与现价取 max",
+   "换人 min(M,L+k)，不换则现价保持不变"
+  ],
+  "correct": 0,
+  "why": "min 处理险胜，max(P,新价) 保证价格只涨不跌；漏掉它，小额出价会把价格打下去。",
+  "topic": "lld::problems-online-auction-proxy-bidding-three-rules"
+ },
+ {
+  "source": "problems-online-auction-leader-raises-own-max",
+  "title": "领先者提高自己的上限",
+  "statement": "当前领先者把自己的出价上限从 150 提到 210。",
+  "question": "当前价涨不涨？走哪条路径，门槛怎么定？",
+  "point": "自己加价只改上限",
+  "options": [
+   "价格不动，单开路径，须超过他自己现有上限",
+   "涨到 min(210, 旧上限+k)，按新挑战者处理",
+   "直接涨到 210，因为他承诺了更高价",
+   "价格不动，单开路径，须达到现价加一档"
+  ],
+  "correct": 0,
+  "why": "没人应该和自己竞价；领先者的门槛是超过自己现有上限，现价本来就是他在付。",
+  "topic": "lld::problems-online-auction-leader-raises-own-max"
+ },
+ {
+  "source": "problems-online-auction-tie-goes-to-earliest",
+  "title": "两人上限相同谁赢",
+  "statement": "A 先、B 后，两人设了相同的上限 210 元。",
+  "question": "谁领先，最终价是多少？",
+  "point": "先到者赢，价到上限",
+  "options": [
+   "A 赢，价格被抬到 210",
+   "B 赢，因为新出价覆盖旧出价",
+   "A 赢，价格仍停在 A 原来的现价",
+   "无人领先，双方重新出价"
+  ],
+  "correct": 0,
+  "why": "换人要求新上限严格更高；相同则不换人，在位者被顶到 min(L, M+k)，即共同上限。",
+  "topic": "lld::problems-online-auction-tie-goes-to-earliest"
+ },
+ {
+  "source": "problems-online-auction-reserve-vs-starting-price",
+  "title": "起拍价与底价的分工",
+  "statement": "拍卖里卖家设了起拍价和底价两个数。",
+  "question": "它们各控制哪一步，要不要合成一个字段？",
+  "point": "两个独立字段",
+  "options": [
+   "起拍价限首次出价；底价定成交并参与抬价；分开存",
+   "起拍价限首次出价，底价定成交；合成一个字段即可",
+   "起拍价定成交与抬价；底价限首次出价；分开存",
+   "二者都只在拍卖结算时才判断；分开存两个字段"
+  ],
+  "correct": 0,
+  "why": "起拍价公开、底价不公开；合成一个会暴露心理价位，或让底价失去保密的意义。",
+  "topic": "lld::problems-online-auction-reserve-vs-starting-price"
+ },
+ {
+  "source": "problems-online-auction-exactly-once-lazy-tick",
+  "title": "拍卖到点怎么结束",
+  "statement": "拍卖到截止时间要结束；进程可能重启，也可能没人访问这场拍卖。",
+  "question": "怎样做才能保证结束事件恰好发生一次？",
+  "point": "读写时惰性推进状态",
+  "options": [
+   "每次读写先在锁内把状态推进到当前时间",
+   "每场拍卖挂一个 sleep 定时器，到点触发结束",
+   "交给周期扫描线程，读写只读当前状态",
+   "定时器加扫描线程，两路到点都发结束事件"
+  ],
+  "correct": 0,
+  "why": "定时器会随重启丢失、延时还要重排；扫描间隔内读到的仍是旧状态；锁内推进不依赖它们。",
+  "topic": "lld::problems-online-auction-exactly-once-lazy-tick"
+ },
+ {
+  "source": "problems-online-auction-lock-per-auction",
+  "title": "拍卖锁的粒度",
+  "statement": "多场拍卖之间没有共享的资金或库存，一次出价只影响一件拍品。",
+  "question": "锁挂在每场 Auction 上还是 AuctionHouse 上？依据是什么？",
+  "point": "锁粒度等于原子状态边界",
+  "options": [
+   "挂每场 Auction；锁的范围等于必须一起改的状态",
+   "挂 AuctionHouse；一把全局锁最不易出错",
+   "挂 AuctionHouse；像交易所一样改动要跨对象原子",
+   "不加锁；GIL 已保证一次出价是原子的"
+  ],
+  "correct": 0,
+  "why": "全局锁会让爆款最后十秒的出价洪峰堵死其他冷门拍卖；GIL 只保证单条字节码不被打断。",
+  "topic": "lld::problems-online-auction-lock-per-auction"
+ },
+ {
+  "source": "problems-online-auction-callable-watcher-not-abc",
+  "title": "拍卖订阅者的 Python 写法",
+  "statement": "拍卖要在出价、延期、结束时通知订阅者。",
+  "question": "订阅者的类型怎么定？事件里该带什么？",
+  "point": "Callable 订阅，事件自带内容",
+  "options": [
+   "普通 Callable；事件带齐现价、领先者等信息",
+   "AuctionObserver 抽象基类；事件带齐现价等信息",
+   "普通 Callable；事件只带提示，订阅者回读 auction",
+   "AuctionObserver 抽象基类；事件只带提示文字"
+  ],
+  "correct": 0,
+  "why": "只有一个方法就是函数，不必继承；事件不带内容会逼订阅者绕过锁去读正在变化的数据。",
+  "topic": "lld::problems-online-auction-callable-watcher-not-abc"
+ },
+ {
+  "source": "problems-online-auction-shrinking-containers",
+  "title": "拍卖系统里会增长的容器",
+  "statement": "拍卖系统长期运行，有些容器会一直增长。",
+  "question": "哪些容器必须有收缩机制，各靠什么收缩？",
+  "point": "关注者表与拍品目录",
+  "options": [
+   "关注者表靠退订和结束清空；目录靠 purge",
+   "只有出价历史一个，靠定期归档清理",
+   "关注者表和出价历史，结束时都清空",
+   "只有拍品目录一个，靠 purge 清理旧拍卖"
+  ],
+  "correct": 0,
+  "why": "出价历史是故意只增不减的审计流水；关注者表在结束时清空，才让 Auction 对象能被回收。",
+  "topic": "lld::problems-online-auction-shrinking-containers"
+ },
+ {
+  "source": "problems-online-shopping-reserve-timing",
+  "title": "库存该在何时锁定",
+  "statement": "电商库存可以在加购、下单、扣款成功后三个时机之一锁定。",
+  "question": "通行做法是哪个时机？",
+  "point": "下单时预留并设过期",
+  "options": [
+   "下单时预留，带过期时间覆盖付款那几分钟",
+   "加购物车时就锁定，防止结账时发现没货可卖",
+   "扣款成功后再扣现货，不占用库存",
+   "下单时预留，但不设过期，避免误释放"
+  ],
+  "correct": 0,
+  "why": "加购即锁被不结账的购物车占死而少卖；先收钱后发现没货则超卖；预留必须过期。",
+  "topic": "lld::problems-online-shopping-reserve-timing"
+ },
+ {
+  "source": "problems-online-shopping-reservation-expiry",
+  "title": "预留过期如何落到实处",
+  "statement": "库存预留带一个过期时间，要避免它沦为装饰字段。",
+  "question": "实现上必须做到哪些？",
+  "point": "过期要被执行",
+  "options": [
+   "注入时钟；读写前删过期预留并还额度；过期提交失败",
+   "用 time.time() 记录；过期由后台定时任务提示",
+   "只记录过期时刻；提交时不检查，由客服处理",
+   "过期预留标记失效但留在表里，便于审计"
+  ],
+  "correct": 0,
+  "why": "过期要被执行：真正删除并还回额度，提交失败才是时限被强制处；预留表不删就会无限增长。",
+  "topic": "lld::problems-online-shopping-reservation-expiry"
+ },
+ {
+  "source": "problems-online-shopping-transition-table",
+  "title": "订单状态怎么建模",
+  "statement": "订单有 created/paid/shipped/delivered/cancelled 五个状态。",
+  "question": "用什么表示状态和转移最合适？主要理由是什么？",
+  "point": "枚举加转移表",
+  "options": [
+   "枚举加转移表：非法状态无法表示",
+   "几个布尔字段：简单，少一层间接",
+   "每态一个类：每个状态的行为本来就不同"
+  ],
+  "correct": 0,
+  "why": "n 个布尔有 2ⁿ 种组合，合法仅 5 种；订单各态什么也不做，只差允许往哪走，不必建五个类。",
+  "topic": "lld::problems-online-shopping-transition-table"
+ },
+ {
+  "source": "problems-online-shopping-illegal-transition-raises",
+  "title": "非法转移的处理方式",
+  "statement": "订单被要求做转移表不允许的跳转，比如还没付款就发货。",
+  "question": "非法转移怎么处理？状态字段怎么暴露？转移要不要留痕？",
+  "point": "抛异常，状态只读",
+  "options": [
+   "抛异常；状态只读，只经 transition_to 改并留历史",
+   "静默忽略；状态只读，只经 transition_to 改并留历史",
+   "抛异常；另提供 setter，客服可直接修正状态",
+   "抛异常；状态只读，转移时不留历史记录"
+  ],
+  "correct": 0,
+  "why": "被吞掉的非法转移让调用方以为发了货，对账时才浮现；有 setter，不变式就等于不存在。",
+  "topic": "lld::problems-online-shopping-illegal-transition-raises"
+ },
+ {
+  "source": "problems-online-shopping-saga-vs-try-except",
+  "title": "下单失败的补偿方式",
+  "statement": "下单跨「预留库存、扣款、扣减库存、创建运单」四个会失败、又不在同一事务里的参与方。",
+  "question": "补偿逻辑该怎么组织？",
+  "point": "Saga 成对声明补偿",
+  "options": [
+   "Saga：每步成对声明动作与补偿，失败时反向补偿",
+   "嵌套 try/except：每层 except 各自写补偿",
+   "Saga：步骤只写动作，补偿统一写在最外层 except"
+  ],
+  "correct": 0,
+  "why": "嵌套 try/except 会把退款等补偿抄多遍，还容易补偿没执行的步骤；Saga 加参与方只多一项。",
+  "topic": "lld::problems-online-shopping-saga-vs-try-except"
+ },
+ {
+  "source": "problems-online-shopping-compensate-failed-step",
+  "title": "Saga 回滚补偿哪些步骤",
+  "statement": "Saga 回滚时只补偿「已经成功完成」的步骤，以扣款步骤为例。",
+  "question": "这样够不够？这条规则对补偿动作有什么要求？",
+  "point": "失败步也补偿，要幂等",
+  "options": [
+   "不够，失败的那步也要补偿；补偿须幂等并容忍没生效",
+   "够，失败的步骤本来就没生效，无需补偿",
+   "不够，失败的那步也补偿；补偿可假设动作已生效",
+   "够，只补偿已完成的步骤，但补偿要幂等"
+  ],
+  "correct": 0,
+  "why": "扣款可能已扣走钱却在记账时失败；补偿因此可能在动作没生效时被调用，补货等必须判断是否真扣过。",
+  "topic": "lld::problems-online-shopping-compensate-failed-step"
+ },
+ {
+  "source": "problems-online-shopping-idempotency-key",
+  "title": "退款按什么寻址",
+  "statement": "下单失败要退款，而扣款响应可能在网络上丢失。",
+  "question": "退款接口该按什么标识寻址？为什么？",
+  "point": "按调用方生成的幂等键",
+  "options": [
+   "调用方生成的幂等键；发请求前就有，丢响应也能退",
+   "扣款返回的回执号；它由支付方生成，更可信",
+   "扣款返回的回执号；丢了就先重试扣款拿回执"
+  ],
+  "correct": 0,
+  "why": "钱已扣、响应丢了，回执号永远拿不到；网关保证同键重复扣款只扣一次、对没扣过的键退款无操作。",
+  "topic": "lld::problems-online-shopping-idempotency-key"
+ },
+ {
+  "source": "problems-online-shopping-price-on-listing",
+  "title": "价格和库存挂在哪个对象上",
+  "statement": "电商设计要为同一件商品支持卖家挂牌。",
+  "question": "价格库存挂在 Product 还是 Listing？第二个卖家出现时有何区别？",
+  "point": "价格库存挂在挂牌上",
+  "options": [
+   "挂 Listing：第二个卖家零改动，比价顺带有",
+   "挂 Product：第二个卖家来时只需加一个字段",
+   "挂 Product：先保持简单，需求来了再重构购物车和订单行"
+  ],
+  "correct": 0,
+  "why": "挂 Product 时第二个卖家一来，购物车、订单行、库存三处都要改；多一层挂牌同时买到三样东西才值得。",
+  "topic": "lld::problems-online-shopping-price-on-listing"
+ },
+ {
+  "source": "problems-online-shopping-pricing-rule-function",
+  "title": "促销规则的写法",
+  "statement": "电商要加「满 300 减 10%」这类促销，规则只读订单行，彼此独立。",
+  "question": "促销规则该写成什么，判据是什么？",
+  "point": "无状态单方法用函数",
+  "options": [
+   "Callable 函数列表：无状态、单方法、不共享代码",
+   "DiscountStrategy 抽象基类：规则要多处复用",
+   "抽象基类：要用 isinstance 区分促销种类",
+   "函数闭包：规则要在构造时校验自带的数据"
+  ],
+  "correct": 0,
+  "why": "抽象基类只是给一次性计算多包一层壳；规则带需校验的数据或共享算法时才升级成类。",
+  "topic": "lld::problems-online-shopping-pricing-rule-function"
+ },
+ {
+  "source": "problems-food-delivery-role-on-every-edge",
+  "title": "三方订单状态机的权限",
+  "statement": "外卖订单在顾客、餐厅、骑手三方之间流转。",
+  "question": "状态机除了能不能走这条边，还要回答什么？放在哪？",
+  "point": "角色挂在每条边上",
+  "options": [
+   "谁有资格走；允许的角色直接挂在每条边上",
+   "谁有资格走；另建一张权限表，按方法名查",
+   "谁有资格走；写在各个方法里的 if 判断中"
+  ],
+  "correct": 0,
+  "why": "三方系统里每条边都属于某一方；许可和边分表，键必须一一对应，漏一行没人发现。",
+  "topic": "lld::problems-food-delivery-role-on-every-edge"
+ },
+ {
+  "source": "problems-food-delivery-illegal-vs-unpermitted",
+  "title": "两种不允许要分开吗",
+  "statement": "订单状态机里，「菜还没好就取餐」和「顾客标记已送达」都被拒绝。",
+  "question": "这两种拒绝该抛同一个异常吗？",
+  "point": "流程错与权限错分开",
+  "options": [
+   "分开：边不存在是流程错，边存在但没资格是权限错",
+   "合并成一个 ValueError，靠消息文字区分原因",
+   "分开：边不存在是权限错，边存在但没资格是流程错",
+   "分开抛出，但两者按同一告警级别处理"
+  ],
+  "correct": 0,
+  "why": "流程错该等；权限错多半是客户端 bug 或越权，要查来源。合并后分不清「系统慢」与「有人越权」。",
+  "topic": "lld::problems-food-delivery-illegal-vs-unpermitted"
+ },
+ {
+  "source": "problems-food-delivery-dispatch-after-acceptance",
+  "title": "骑手何时派、出餐时间何时算",
+  "statement": "外卖平台要给订单派骑手，并估出餐时间 ready_at。",
+  "question": "派单和 ready_at 的计算分别发生在哪一刻？",
+  "point": "接单后才派并算出餐",
+  "options": [
+   "接单后才派骑手，ready_at 接单时算",
+   "下单时就派骑手，ready_at 在下单时算",
+   "下单时就派骑手，ready_at 在接单时再算",
+   "接单后才派骑手，ready_at 在下单时算"
+  ],
+  "correct": 0,
+  "why": "餐厅可能拒单，提前派出的骑手白跑；下单时后厨排了多少单还不知道，ready_at 只能在接单时算。",
+  "topic": "lld::problems-food-delivery-dispatch-after-acceptance"
+ },
+ {
+  "source": "problems-food-delivery-dispatch-timing-tradeoff",
+  "title": "骑手何时出发的判据",
+  "statement": "骑手派早会在店门口空等，派晚会让顾客吃到凉菜。",
+  "question": "既要菜不凉、又要骑手空等有上限，派单判据怎么写？",
+  "point": "到店时刻对比出餐时刻",
+  "options": [
+   "现在出发到店早于 ready_at−可接受空等就再等",
+   "现在出发到店若晚于 ready_at+可接受空等，就再等一轮",
+   "只要 ready_at 还没到就再等一轮，不看路程",
+   "餐厅一接单就出发，空等成本由骑手承担"
+  ],
+  "correct": 0,
+  "why": "发车时刻自然落在 ready_at−路程−可接受空等：骑手最多空等一小段，菜不用等。",
+  "topic": "lld::problems-food-delivery-dispatch-timing-tradeoff"
+ },
+ {
+  "source": "problems-food-delivery-batch-one-inequality",
+  "title": "拼单只留哪条约束",
+  "statement": "骑手要拼两三单，直觉上有三条约束：店要近、出餐时间要接近、别太耽误第一单。",
+  "question": "只留一条就够，留哪一条？",
+  "point": "只约束首单增加的时延",
+  "options": [
+   "首单因拼单增加的时延不超过上限",
+   "两家店之间的行驶距离不超过某个上限",
+   "两单预计出餐时间之差不超过某个上限",
+   "三条约束全留下，各设一个独立阈值"
+  ],
+  "correct": 0,
+  "why": "店距和出餐差都已体现在首单时延这个不等式里；多一个旋钮就多一处取舍，阈值还会互相打架。",
+  "topic": "lld::problems-food-delivery-batch-one-inequality"
+ },
+ {
+  "source": "problems-food-delivery-batch-has-no-state-machine",
+  "title": "批次要不要状态机",
+  "statement": "骑手一次带走的两三单组成一个批次（batch）。",
+  "question": "批次要不要另配一套状态机？依据是什么？",
+  "point": "无独有问题就无独立状态",
+  "options": [
+   "不要：批次状态是各订单状态之和，多一份真相",
+   "要：否则取走一单时无法表示批次的中间态",
+   "要：批次完成与否订单状态回答不了",
+   "不要：批次本来就不记录订单 id，没有状态可管"
+  ],
+  "correct": 0,
+  "why": "「整批送完了吗」只是对订单状态的一次查询；两套状态不一致时没人知道该信哪个。",
+  "topic": "lld::problems-food-delivery-batch-has-no-state-machine"
+ },
+ {
+  "source": "problems-food-delivery-menu-check-is-atomic",
+  "title": "菜品校验放哪、售罄怎么办",
+  "statement": "后厨随时改菜品可售状态，可能恰在顾客点提交的那一刻。",
+  "question": "校验放在哪一步？某道菜售罄时少送还是整单失败？",
+  "point": "锁内一次做完，整单失败",
+  "options": [
+   "在餐厅锁内一次完成校验并抄价；整单失败",
+   "先查菜品可售，稍后再另取价格；整单失败",
+   "在餐厅锁内校验抄价；少送售罄的菜，其余照送",
+   "下单时不校验，餐厅接单时才逐道确认；整单失败"
+  ],
+  "correct": 0,
+  "why": "拆成两步就留下缝；少送一道成本不减、满意度断崖，要支持也得先问顾客。餐厅仍保留拒单权。",
+  "topic": "lld::problems-food-delivery-menu-check-is-atomic"
+ },
+ {
+  "source": "problems-food-delivery-closing-is-not-cancelling",
+  "title": "餐厅中途打烊的处理",
+  "statement": "餐厅中途打烊，手上有已接单和未接单两种订单。",
+  "question": "两类订单各怎么处理？",
+  "point": "已接做完，未接代拒",
+  "options": [
+   "已接的照常做完送；未接的由平台代为拒绝",
+   "已接和未接的都由平台取消并退款",
+   "已接的照常送；未接的保留，等明天开店再接",
+   "已接的由平台取消；未接的由平台代为拒绝"
+  ],
+  "correct": 0,
+  "why": "接单即承诺，菜已在做；未接单只是批量走已有的 REJECTED 边，没有 ready_at，不在派单候选里。",
+  "topic": "lld::problems-food-delivery-closing-is-not-cancelling"
+ },
+ {
+  "source": "problems-digital-wallet-transfer-atomicity",
+  "title": "余额不足的转账为何两边不变",
+  "statement": "数字钱包一笔转账因转出方余额不足而失败，转出和转入余额都没变。",
+  "question": "实现上是怎么做到的？",
+  "point": "先校验，后落地",
+  "options": [
+   "持两把锁先校验，通过后才写账本改余额",
+   "先扣转出方的钱，发现转入失败再回滚",
+   "先校验余额，但校验在锁外做，以缩短临界区"
+  ],
+  "correct": 0,
+  "why": "失败路径根本不碰状态，就不需要回滚；回滚本身要重新拿锁，也可能失败。校验放锁外则会先查后改。",
+  "topic": "lld::problems-digital-wallet-transfer-atomicity"
+ },
+ {
+  "source": "problems-digital-wallet-external-account",
+  "title": "充值提现的双分录",
+  "statement": "钱包要求每次资金移动都是两条分录，但充值和提现只涉及一个用户账户。",
+  "question": "怎么让它们也满足双分录？",
+  "point": "保留 EXTERNAL 账户",
+  "options": [
+   "保留账户 EXTERNAL 作对手，转账接口拒绝它",
+   "充值提现只记一条分录，转账才记两条",
+   "保留账户 EXTERNAL 作对手，转账接口也允许它",
+   "保留账户 EXTERNAL，按普通账户校验不得为负"
+  ],
+  "correct": 0,
+  "why": "三类操作都收敛到同一个 _move；EXTERNAL 允许为负，若转账接口放行它，调用方就能绕过余额校验凭空转账。",
+  "topic": "lld::problems-digital-wallet-external-account"
+ },
+ {
+  "source": "problems-digital-wallet-signed-delta-not-kind",
+  "title": "分录怎么表示方向和金额",
+  "statement": "双分录账本里，一条分录要同时表示方向和金额。",
+  "question": "该用什么字段表示，主要理由是什么？",
+  "point": "带符号 delta",
+  "options": [
+   "带符号整数 delta：方向与大小合一，两条相加为零可验",
+   "kind 枚举加非负 amount：教科书写法，更清晰",
+   "debit 和 credit 两个非负字段，各存一边的金额"
+  ],
+  "correct": 0,
+  "why": "kind 与 amount 必须保持一致，漏同步就悄悄算错且不抛异常；符号已表达方向，再加 Enum 是冗余。",
+  "topic": "lld::problems-digital-wallet-signed-delta-not-kind"
+ },
+ {
+  "source": "problems-digital-wallet-balance-cache-vs-derive",
+  "title": "余额缓存与对账",
+  "statement": "余额是钱包里被调用最频繁的操作，账本里的历史分录越积越多。",
+  "question": "余额怎么存，怎么保证它可信？",
+  "point": "缓存余额，账本对账",
+  "options": [
+   "缓存余额，同临界区更新，定期用账本对账覆盖",
+   "缓存在账户上，同临界区更新；不必再核对，不会漂移",
+   "缓存在账户上，异步更新；核对不一致时以缓存为准",
+   "不缓存，每次查询都从账本全部分录现算"
+  ],
+  "correct": 0,
+  "why": "缓存可能漂移，所以要定期从账本重新推导；账本是被信任的一方，缓存只是它的投影。",
+  "topic": "lld::problems-digital-wallet-balance-cache-vs-derive"
+ },
+ {
+  "source": "problems-digital-wallet-lock-ordering-stable-key",
+  "title": "转账两把锁的加锁顺序",
+  "statement": "一次转账要同时锁住转出和转入两个账户。",
+  "question": "加锁顺序该按什么定，为什么？",
+  "point": "稳定键排序避免死锁",
+  "options": [
+   "按账户 id 排序，两个方向都先锁同一个，破坏环形等待",
+   "按 (from, to) 参数顺序，先锁转出方最符合业务",
+   "按线程到达的先后顺序依次加锁，谁先到谁先锁"
+  ],
+  "correct": 0,
+  "why": "参数顺序下 transfer(A,B) 与 transfer(B,A) 会互相等待，AB-BA 死锁且没有任何异常提示。",
+  "topic": "lld::problems-digital-wallet-lock-ordering-stable-key"
+ },
+ {
+  "source": "problems-digital-wallet-idempotency-reuses-account-lock",
+  "title": "幂等转账为何不单建锁表",
+  "statement": "幂等转账要保证同一个 client_key 重试不会把钱移动两次。",
+  "question": "为什么直接复用两把账户锁，不为 client_key 另建一张锁表？",
+  "point": "重试竞争同一对账户锁",
+  "options": [
+   "重试必然竞争同一对账户锁，已够用；锁表无出口会无限增长",
+   "client_key 唯一，重试不会并发到达，所以不需要锁",
+   "client_key 锁表更细更快，账户锁只负责保护余额"
+  ],
+  "correct": 0,
+  "why": "先到的请求持锁写入缓存，后到的拿到锁一查就命中；用过的 key 不会再来，锁表没有天然出口。",
+  "topic": "lld::problems-digital-wallet-idempotency-reuses-account-lock"
+ },
+ {
+  "source": "problems-digital-wallet-idempotency-conflict",
+  "title": "幂等检查漏掉的风险",
+  "statement": "幂等检查只看 client_key 是否出现过，命中就返回缓存的回执。",
+  "question": "这会漏掉什么风险？该怎么补？",
+  "point": "同 key 异参数要报冲突",
+  "options": [
+   "同 key 配不同参数被悄悄丢弃；比对参数，不一致抛冲突",
+   "同一笔转账会被执行两次；给 client_key 加唯一索引",
+   "同 key 配不同参数被悄悄丢弃；命中后一律重新执行转账",
+   "同 key 配不同参数被丢弃；命中时返回缓存并写一条告警日志"
+  ],
+  "correct": 0,
+  "why": "调用方以为成功，钱却没按新参数移动，比执行两次更隐蔽；只有抛冲突才能逼出键生成的 bug。",
+  "topic": "lld::problems-digital-wallet-idempotency-conflict"
+ },
+ {
+  "source": "problems-digital-wallet-ledger-append-only-idempotency-purged",
+  "title": "哪个容器要清理",
+  "statement": "钱包里有两个持续增长的容器：账本分录表和幂等缓存。",
+  "question": "哪个该有定期清理的出口，为什么？",
+  "point": "清幂等缓存，不清账本",
+  "options": [
+   "只清幂等缓存：重试窗口过后无用；分录是审计真源",
+   "两个都要清理，免得两张表都无限增长下去",
+   "只清分录表：幂等缓存要永久保留以防重放",
+   "两个都不清理：历史本来就必须永久可查"
+  ],
+  "correct": 0,
+  "why": "分录是唯一历史，清理等于销毁账目；幂等记录过了重试窗口就没有存在理由。",
+  "topic": "lld::problems-digital-wallet-ledger-append-only-idempotency-purged"
+ },
+ {
+  "source": "problems-ride-sharing-offer-not-assignment",
+  "title": "找到司机后指派还是要约",
+  "statement": "网约车派单系统给乘客找到了一位候选司机。",
+  "question": "该直接指派行程，还是发一张要约？",
+  "point": "要约，不撒谎",
+  "options": [
+   "发要约：司机 accept 前，行程里没有司机",
+   "直接指派，司机不接再改派：先占住司机更稳",
+   "发要约，但不设超时，司机什么时候都可以接单"
+  ],
+  "correct": 0,
+  "why": "未经同意就写入「他在跑这单」是撒谎，后面的补偿都在给它打补丁；逐个要约的时延靠短超时和候选上限控制。",
+  "topic": "lld::problems-ride-sharing-offer-not-assignment"
+ },
+ {
+  "source": "problems-ride-sharing-offered-status-cas",
+  "title": "要约期间司机算不算空闲",
+  "statement": "一张要约敞开的十几秒里，要防止同一位司机被两位乘客同时匹配。",
+  "question": "司机算空闲吗？状态和防并发该怎么设计？",
+  "point": "OFFERED 状态加锁内 CAS",
+  "options": [
+   "不算；设 OFFERED 状态，锁内做比较并交换占用",
+   "算；用 is_available 布尔字段，先查再改",
+   "不算；设 OFFERED 状态，但状态检查放在锁外",
+   "不算；用布尔字段，GIL 保证先查再改是安全的"
+  ],
+  "correct": 0,
+  "why": "先查后改是两段字节码，GIL 只保证单条不被打断；抢不到司机是正常路径，所以返回 bool 而不抛异常。",
+  "topic": "lld::problems-ride-sharing-offered-status-cas"
+ },
+ {
+  "source": "problems-ride-sharing-decline-timeout-and-terminal",
+  "title": "拒单、超时与候选耗尽",
+  "statement": "司机可能拒单，也可能不吭声直到要约超时；所有候选都问遍仍没人接。",
+  "question": "拒单与超时走几条路径？候选耗尽时行程停在哪？",
+  "point": "一条路径，耗尽即取消",
+  "options": [
+   "一条路径；耗尽后转为系统发起的 CANCELLED 并写原因",
+   "两条路径；耗尽后保持 REQUESTED 继续等司机",
+   "一条路径；耗尽后停在 REQUESTED，让 App 继续转圈",
+   "两条路径；耗尽后转为 CANCELLED"
+  ],
+  "correct": 0,
+  "why": "对乘客而言被拒和没人理没区别；终态要确定，不能让乘客停在无人管的「正在找车」里。",
+  "topic": "lld::problems-ride-sharing-decline-timeout-and-terminal"
+ },
+ {
+  "source": "problems-ride-sharing-two-tables-not-state-classes",
+  "title": "行程生命周期的建模",
+  "statement": "行程经过 REQUESTED 到 COMPLETED，另有 CANCELLED；只有取消要按角色限制，其余转移谁发起都行。",
+  "question": "用状态模式，还是别的做法？各张表管什么？",
+  "point": "两张表：许可与权限",
+  "options": [
+   "两张表：一张管能往哪走，一张管谁有权取消",
+   "状态模式：六个状态类，各自实现各动作",
+   "两张表：一张管能往哪走，一张管每态要执行的动作",
+   "一张表：每条边都挂上允许的角色"
+  ],
+  "correct": 0,
+  "why": "各态只差允许与否，不像电梯各态行为不同；两件事挤进一张表会变成特判，表还能被程序读。",
+  "topic": "lld::problems-ride-sharing-two-tables-not-state-classes"
+ },
+ {
+  "source": "problems-ride-sharing-in-progress-is-not-cancellable",
+  "title": "行程中能否取消",
+  "statement": "行程已处在 IN_PROGRESS，乘客已上车；有人想给它加一条通向 CANCELLED 的边。",
+  "question": "这条边该加吗？中途要结束怎么办？",
+  "point": "中途结束不是取消",
+  "options": [
+   "不加；另设 end_early 动作和新边，按里程计费",
+   "加上这条边，乘客或平台在路上出事时可取消",
+   "不加；中途下车复用 CANCELLED，并按里程计费",
+   "只给平台加这条边，乘客和司机都不能取消"
+  ],
+  "correct": 0,
+  "why": "中途下车有账要结，语义与取消相反；复用 CANCELLED 会污染取消率，客服也分不清。",
+  "topic": "lld::problems-ride-sharing-in-progress-is-not-cancellable"
+ },
+ {
+  "source": "problems-ride-sharing-match-policy-is-a-function",
+  "title": "匹配规则怎么留缝",
+  "statement": "匹配规则要从最近优先，换成距离、评分、空闲时长的综合打分。",
+  "question": "在 Python 里怎么留这条缝？排序时要注意什么？",
+  "point": "函数策略加稳定并列",
+  "options": [
+   "函数类型的策略；排序键用 (score, driver.id)",
+   "抽象基类加子类；排序键用 (score, driver.id)",
+   "函数类型的策略；只按 score 排序，同分按字典迭代顺序",
+   "抽象基类加子类；只按 score 排序"
+  ],
+  "correct": 0,
+  "why": "单方法无状态就该是函数；同分时看字典迭代顺序，测试会飘、线上投诉无法复现。",
+  "topic": "lld::problems-ride-sharing-match-policy-is-a-function"
+ },
+ {
+  "source": "problems-ride-sharing-surge-locked-at-request",
+  "title": "动态加价倍数按几倍收",
+  "statement": "乘客下单时 App 显示 1.5 倍加价，行程结束时实时倍数已回到 1.0。",
+  "question": "该按几倍收钱？倍数用什么类型存？",
+  "point": "下单时锁定，用 Fraction",
+  "options": [
+   "1.5 倍，下单锁定；用 Fraction(3, 2)",
+   "1.0 倍，以结束时的实时倍数为准；用 Fraction",
+   "1.5 倍，下单时写进行程；用 float，最后 round"
+  ],
+  "correct": 0,
+  "why": "结束时重算会让报价无法兑现；Fraction 从整数对构造，整套计价只在最后取整一次，对账等式恒成立。",
+  "topic": "lld::problems-ride-sharing-surge-locked-at-request"
+ },
+ {
+  "source": "problems-ride-sharing-legs-make-pooling-free",
+  "title": "为拼车提前怎么建模",
+  "statement": "第 1 关把 rider_id、pickup、dropoff 直接放在 Trip 上，第 4 关要加拼车。",
+  "question": "会怎样？正确的建模是什么？",
+  "point": "行程持有多条腿",
+  "options": [
+   "三个字段要变列表而推倒重来；行程持有一串 RideLeg",
+   "只需再加一个字段；拼车另建 Trip 的子类",
+   "要重写；加第二位乘客时触发一次状态转移，加 POOLED 状态",
+   "要改成三个并行列表；行程仍直接持有这些字段"
+  ],
+  "correct": 0,
+  "why": "独享与拼车是一条腿与两条腿；加人不调用任何状态转移，拼车前后状态轨迹相同。",
+  "topic": "lld::problems-ride-sharing-legs-make-pooling-free"
+ },
+ {
+  "source": "problems-stock-brokerage-book-knows-no-money",
+  "title": "订单簿要不要管钱",
+  "statement": "股票交易系统里有订单簿，也有账户、资金与持仓。",
+  "question": "订单簿该不该负责扣钱过户？边界切在哪？",
+  "point": "簿只管股数配对",
+  "options": [
+   "不该：簿只管排序配对，资金交给 Brokerage",
+   "该：撮合循环里直接扣钱过户，省掉一层结算",
+   "不该：簿只存价格，成交股数由 Brokerage 另算"
+  ],
+  "correct": 0,
+  "why": "撮合可脱离钱被单独测试，资金规则改动碰不到撮合；反面写法钱不够时要回滚对手单，几乎必然写错。",
+  "topic": "lld::problems-stock-brokerage-book-knows-no-money"
+ },
+ {
+  "source": "problems-stock-brokerage-reserve-before-match",
+  "title": "购买力何时校验",
+  "statement": "股票买单要保证有足够现金。",
+  "question": "购买力该在什么时候校验和占用？",
+  "point": "报单时冻结",
+  "options": [
+   "报单那一刻冻结，买单锁数量×限价，撮合不再失败",
+   "撮合成功后再扣钱，钱不够就回滚对手单的成交",
+   "报单时只检查一下余额，不冻结，成交时才扣款",
+   "撮合成功后再扣钱，不够就拒绝这张单，保留成交"
+  ],
+  "correct": 0,
+  "why": "撮合后再发现钱不够，对手单的成交量已变，要原样放回原位置几乎不可能；只查不冻则两张单可花同一笔钱。",
+  "topic": "lld::problems-stock-brokerage-reserve-before-match"
+ },
+ {
+  "source": "problems-stock-brokerage-price-level-dict-fifo",
+  "title": "订单簿用堆还是价位表",
+  "statement": "订单簿要支持取最优价、按价格时间优先取单、挂单、撤单；真实市场撤单远多于成交。",
+  "question": "每侧用堆，还是价位表加每价位一个 FIFO？撤单代价如何？",
+  "point": "价位表加 dict FIFO",
+  "options": [
+   "价位表，每价位一个 dict FIFO；撤单 O(1)",
+   "每侧一个堆：撤单 O(log n)，直接删除",
+   "价位表，每价位一个 deque；撤单 O(1)",
+   "每侧一个堆：撤单打标记，堆大小跟挂单量"
+  ],
+  "correct": 0,
+  "why": "堆不能按单号删，惰性删除使堆大小与历史报单量同阶；deque 从中间删是 O(n)，dict 保序且 O(1) 删键。",
+  "topic": "lld::problems-stock-brokerage-price-level-dict-fifo"
+ },
+ {
+  "source": "problems-stock-brokerage-trade-at-resting-price",
+  "title": "买卖交叉时成交价",
+  "statement": "限价买单出价 100，簿子上先挂着一张 97 的卖单，两张单交叉了。",
+  "question": "成交价是多少？多出来的钱怎么处理？",
+  "point": "按挂单方的价成交",
+  "options": [
+   "97；差额退给来单方",
+   "100；买方愿意出的价就是成交价",
+   "98.5 的中间价；差额各退一半",
+   "97；差额归卖方，作为价格改善"
+  ],
+  "correct": 0,
+  "why": "挂单方先到，它公布的价是市场已承诺的价；来单方出得更好是自己的事，冻结按限价、扣款按成交价。",
+  "topic": "lld::problems-stock-brokerage-trade-at-resting-price"
+ },
+ {
+  "source": "problems-stock-brokerage-market-buy-buying-power",
+  "title": "市价买单怎么算冻结",
+  "statement": "限价买单按限价冻结资金；市价买单不带价，要立即按对手价成交。",
+  "question": "市价买单按什么价冻结资金？",
+  "point": "按试算的最差一档冻结",
+  "options": [
+   "先试算簿子，按最差一档价冻结；与撮合同锁",
+   "按最新成交价估算冻结；成交时多退少补",
+   "先试算簿子，按最差一档价冻结；与撮合分锁",
+   "按卖一价冻结；吃不够的部分挂单等待"
+  ],
+  "correct": 0,
+  "why": "最新成交价是过去的价，簿子可能已跳空；同锁才让试算不过期。市价单永远不挂单，剩余量作废。",
+  "topic": "lld::problems-stock-brokerage-market-buy-buying-power"
+ }
+]

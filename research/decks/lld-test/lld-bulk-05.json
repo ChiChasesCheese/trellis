@@ -1,0 +1,906 @@
+[
+ {
+  "source": "problems-tic-tac-toe-two-win-questions",
+  "title": "井字棋：bot 问「走这格会赢吗」",
+  "statement": "棋盘用增量计数器回答「刚落的这一手赢了吗」，bot 还要问「走这一格会不会赢」。",
+  "question": "bot 的这个假设问题该怎么回答？",
+  "point": "假设问句用纯函数",
+  "options": [
+   "另写纯函数，四向数同色子，该格无条件算 1 子",
+   "先把计数器加上，不赢再减回来",
+   "直接读计数器，差一子就判会赢",
+   "另写纯函数，四向数同色子，按该格当前内容计"
+  ],
+  "correct": 0,
+  "why": "计数器记已发生的事，加了再减会污染状态、易漏减；纯函数把该格无条件算 1 子，落子前后都能问。",
+  "topic": "lld::problems-tic-tac-toe-two-win-questions"
+ },
+ {
+  "source": "problems-tic-tac-toe-undo-no-command",
+  "title": "井字棋：悔棋与重做的历史怎么存",
+  "statement": "井字棋只有「落一个子」这一种操作，要支持悔棋和重做。",
+  "question": "走子历史该怎么建模？",
+  "point": "单一操作不上 Command",
+  "options": [
+   "冻结的 Move 记录，撤销就是清格并退回判定状态",
+   "每步一个 Command，各带 execute 与 undo",
+   "Move 记录里存着棋盘引用，以便直接 undo"
+  ],
+  "correct": 0,
+  "why": "只有一种操作时 Command 只多一层间接，还要持棋盘引用，历史存不进 JSON；出现认输、提和等多种操作才翻转。",
+  "topic": "lld::problems-tic-tac-toe-undo-no-command"
+ },
+ {
+  "source": "problems-tic-tac-toe-player-thin-strategy",
+  "title": "井字棋：换成电脑玩家不改棋局类",
+  "statement": "机考第 4 关要把一方换成电脑玩家，而且不许改棋盘和棋局类。",
+  "question": "Player 该怎么建模？",
+  "point": "身份加可选决策函数",
+  "options": [
+   "身份加可选 strategy，保留两个入口",
+   "抽象基类 Player，人类子类读 input()",
+   "身份加可选 strategy，棋局只留一个入口"
+  ],
+  "correct": 0,
+  "why": "棋局主动调 choose_move 会把 input() 拖进库代码、测试要伪造 stdin；两个入口第 1 关就有，加机器人不动棋盘棋局。",
+  "topic": "lld::problems-tic-tac-toe-player-thin-strategy"
+ },
+ {
+  "source": "problems-tic-tac-toe-readonly-view-protocol",
+  "title": "井字棋：给 bot 看盘面不给改",
+  "statement": "bot 需要看盘面；直接把棋盘对象传给它，它就能调 place() 改棋盘。",
+  "question": "怎样让策略只能读、改不了？",
+  "point": "Protocol 加元组快照",
+  "options": [
+   "只含读方法的 Protocol，且 rows 等返回元组快照",
+   "写一个只读包装类，四个读方法原样转发给棋盘",
+   "只含读方法的 Protocol，但 rows 直接返回内部列表"
+  ],
+  "correct": 0,
+  "why": "转发包装类不守不变式，view._board 一取就绕过；返回内部列表则外部拿到手仍能改盘，快照才是硬的。",
+  "topic": "lld::problems-tic-tac-toe-readonly-view-protocol"
+ },
+ {
+  "source": "problems-cricinfo-derive-not-maintain",
+  "title": "Cricinfo：总分与出局数怎么得到",
+  "statement": "第三裁判可能推翻一次出局，总分、wickets、击球手个人得分都要随之改对。",
+  "question": "这些统计该怎么得到？",
+  "point": "追加事件，统计重放",
+  "options": [
+   "只追加球事件日志，统计每次查询时重放得出",
+   "每记一球增量更新各字段，改判时写反向操作",
+   "每记一球增量更新，改判时只回退 wickets 与总分"
+  ],
+  "correct": 0,
+  "why": "增量方案每条修正都要手写反向操作，漏一条就是隐藏 bug；重放时改判只是换最后一条事件，零额外代码。",
+  "topic": "lld::problems-cricinfo-derive-not-maintain"
+ },
+ {
+  "source": "problems-cricinfo-ball-outcome-properties",
+  "title": "Cricinfo：额外球的规则放在哪",
+  "statement": "wide、no ball、bye、leg bye 对合法球、击球手得分、投手失分的回答两两不同。",
+  "question": "这套规则该写在哪里？",
+  "point": "规则做成属性",
+  "options": [
+   "BallOutcome 的只读属性，重放只调用它们",
+   "重放循环里的一串 if 判断",
+   "重放循环与 Innings.record 各写一份判断"
+  ],
+  "correct": 0,
+  "why": "属性让所有调用方读到同一套规则，规则变了只改一处；写在循环里则校验与测试都要把判断再写一遍。",
+  "topic": "lld::problems-cricinfo-ball-outcome-properties"
+ },
+ {
+  "source": "problems-cricinfo-wide-noball-simplification",
+  "title": "Cricinfo：wide / no ball 的得分怎么存",
+  "statement": "wide 完全不计击球手得分；no ball 打出的分照记击球手，球队另加 1 分判罚。",
+  "question": "BallOutcome 怎么表示得分才守得住这条规则？",
+  "point": "分字段加构造校验",
+  "options": [
+   "击球手分与额外分分两个字段，构造时校验非法组合",
+   "只存一个总跑动，重放时按球种拆给两边",
+   "击球手分与额外分分两个字段，不校验，靠调用方保证"
+  ],
+  "correct": 0,
+  "why": "wide 带击球手分会在构造时抛 InvalidDeliveryError；不校验或不分字段，错误会悄悄混进总分。",
+  "topic": "lld::problems-cricinfo-wide-noball-simplification"
+ },
+ {
+  "source": "problems-cricinfo-strike-rotation-two-independent-rules",
+  "title": "Cricinfo：击球手轮转怎么写",
+  "statement": "末球单数跑动时，换端与换 over 两次轮转会相互抵消。",
+  "question": "这两条轮转规则在代码里该怎么写？",
+  "point": "编码规则不编码巧合",
+  "options": [
+   "两条规则各自独立判断，抵消是自然结果",
+   "合并成特例：单数跑动与换 over 同时命中就不轮转",
+   "每球记一个标志位，防止同一球被轮转两次"
+  ],
+  "correct": 0,
+  "why": "抵消只是两条规则的巧合；把巧合写成特例，遇到会打破它的新情形就会算错。",
+  "topic": "lld::problems-cricinfo-strike-rotation-two-independent-rules"
+ },
+ {
+  "source": "problems-cricinfo-amend-last-ball-only",
+  "title": "Cricinfo：改判能改到哪一球",
+  "statement": "日志只追加事件，统计靠重放；第三裁判的裁决总在下一球投出之前做出。",
+  "question": "amend_last_ball 的修正范围该怎么定？",
+  "point": "只许改最近一球",
+  "options": [
+   "只允许改最近一球，接口禁掉现实里不会发生的操作",
+   "按编号可改任意历史事件，重放后自动保持一致",
+   "可改任意事件，改完重算此后所有击球手统计"
+  ],
+  "correct": 0,
+  "why": "改更早的出局会让此后上场者的成绩无法自洽归属；只改最后一球，重放后自动一致的承诺永远成立。",
+  "topic": "lld::problems-cricinfo-amend-last-ball-only"
+ },
+ {
+  "source": "problems-cricinfo-commentary-feed-wrapper",
+  "title": "Cricinfo：直播评论订阅加在哪里",
+  "statement": "要加直播评论订阅，这个需求不影响记分本身。",
+  "question": "订阅列表与通知逻辑放在哪？",
+  "point": "外包一层不改核心",
+  "options": [
+   "外部 Feed 类包住 Innings，成功后再通知",
+   "直接加进 Innings，记分之后顺手通知",
+   "外部 Feed 持有 Innings，被它回调通知"
+  ],
+  "correct": 0,
+  "why": "Innings 承载全部规则、已充分测试，包装类让它一行不改；绕过包装直接记分，订阅者只是收不到。",
+  "topic": "lld::problems-cricinfo-commentary-feed-wrapper"
+ },
+ {
+  "source": "problems-cricinfo-notify-outside-lock",
+  "title": "Cricinfo：通知订阅者要不要持锁",
+  "statement": "CommentaryFeed 通知外部订阅者，订阅者收到第一条后可能在回调里再调用 subscribe / unsubscribe。",
+  "question": "_notify 该怎么写才不会把自己锁死？",
+  "point": "调用外部前先放锁",
+  "options": [
+   "持锁复制订阅者列表，释放锁后再逐个调用",
+   "持锁遍历 self._subscribers，逐个调用",
+   "持锁复制订阅者列表，仍在持锁时逐个调用"
+  ],
+  "correct": 0,
+  "why": "回调重入会让线程再取自己已持有的不可重入锁；只复制列表而不放锁，重入照样死锁。",
+  "topic": "lld::problems-cricinfo-notify-outside-lock"
+ },
+ {
+  "source": "problems-cricinfo-format-is-one-number",
+  "title": "Cricinfo：从 T20 扩到 ODI 与 Test",
+  "statement": "现在要把赛制从 T20 扩展到 ODI，再到不限 over 数的 Test。",
+  "question": "代码上要怎么改？",
+  "point": "赛制只是一个数字",
+  "options": [
+   "枚举与映射表各加一行，其余代码不动",
+   "Match.start_innings 里按赛制加分支",
+   "为每种赛制写一个 Innings 子类"
+  ],
+  "correct": 0,
+  "why": "赛制只决定一局限定几个 over；记分、额外球、轮转、改判都与赛制无关，所以老代码一字不改。",
+  "topic": "lld::problems-cricinfo-format-is-one-number"
+ },
+ {
+  "source": "problems-chess-piece-is-a-value",
+  "title": "国际象棋：棋子要不要记自己的位置",
+  "statement": "多数题解给棋子一个 (row, col) 字段，而棋盘的格子也记着谁站在哪。",
+  "question": "棋子该怎么建模？",
+  "point": "一个事实一个持有者",
+  "options": [
+   "只带颜色的不可变值，出发格作参数传入走法生成",
+   "棋子带 row、col，走子时同时改棋盘与棋子",
+   "棋子与棋盘各存位置，再用测试断言两者一致"
+  ],
+  "correct": 0,
+  "why": "位置存两处，试走回滚要同步上千次，漏改一处只留幽灵；值对象全局 12 个实例，落子只动棋盘字典。",
+  "topic": "lld::problems-chess-piece-is-a-value"
+ },
+ {
+  "source": "problems-chess-pseudo-then-filter",
+  "title": "国际象棋：谁来判断「这手合法吗」",
+  "statement": "一匹被对方车牵制的马，自己的跳法没问题，但一动就把王暴露了。",
+  "question": "合法性判断该怎么分工？",
+  "point": "棋子生成，棋盘过滤",
+  "options": [
+   "棋子只生成伪合法着法，棋盘试走并检查己方王",
+   "每个棋子的 can_move 里自己检查王会不会挨将",
+   "棋子生成着法，牵制、闪将、被将各写专门规则"
+  ],
+  "correct": 0,
+  "why": "合法性是整个局面的性质；塞进六个棋子类要复制六遍还易无限递归，两段式让四类情形自动正确。",
+  "topic": "lld::problems-chess-pseudo-then-filter"
+ },
+ {
+  "source": "problems-chess-make-unmake-memento",
+  "title": "国际象棋：试走用 make/unmake 的代价",
+  "statement": "过滤合法着法时，在原棋盘上落子、检查、再精确退回，不深拷贝。",
+  "question": "这样做回滚要存什么，并发上要注意什么？",
+  "point": "旧值随记录，读路径用快照",
+  "options": [
+   "存易位权等三项旧值；并发读走不可变快照",
+   "存易位权等三项旧值；并发读给棋盘加读写锁",
+   "只存起点终点被吃子；生成着法只读，线程安全",
+   "不存旧值，回滚时倒推；并发读走不可变快照"
+  ],
+  "correct": 0,
+  "why": "易位权、过路兵目标格、五十步计数推不回去，须随记录存；生成着法会改棋盘，只读路径用快照。",
+  "topic": "lld::problems-chess-make-unmake-memento"
+ },
+ {
+  "source": "problems-chess-castling-rights-not-has-moved",
+  "title": "国际象棋：易位权怎么表示",
+  "statement": "王车易位要求王和车都没动过，常见写法是在棋子上放 has_moved 布尔字段。",
+  "question": "易位权该怎么表示才不漏情形？",
+  "point": "易位权属于局面",
+  "options": [
+   "棋盘上的权利集合，起点或终点命中就丢权",
+   "棋子上的 has_moved，王与车走动时置真",
+   "易位前检查王和车是否仍站在原格"
+  ],
+  "correct": 0,
+  "why": "车在原地被吃时 has_moved 仍为假；集合加查表让王走、车走、车被吃三种情形走同一行代码，悔棋也一并回退。",
+  "topic": "lld::problems-chess-castling-rights-not-has-moved"
+ },
+ {
+  "source": "problems-chess-en-passant-two-squares",
+  "title": "国际象棋：吃过路兵对一手棋记录的要求",
+  "statement": "吃过路兵时白兵落在 d6，被吃的黑兵却站在 d5，而且只在对方双步推进的紧接着一手有效。",
+  "question": "一手棋的记录与时效该怎么设计？",
+  "point": "被吃子与目标格分开",
+  "options": [
+   "被吃子与被吃格各一字段，时效用棋盘级目标格",
+   "被吃子记在目标格上，时效用棋盘级目标格",
+   "被吃子与被吃格各一字段，时效记在兵对象上"
+  ],
+  "correct": 0,
+  "why": "用目标格顶替被吃格，d5 的兵会留在盘上；目标格每手覆盖，也是推不回去的状态，悔棋靠记录里的旧值还原。",
+  "topic": "lld::problems-chess-en-passant-two-squares"
+ },
+ {
+  "source": "problems-chess-promotion-four-moves",
+  "title": "国际象棋：升变怎么出着法",
+  "statement": "兵从 e7 走到 e8，可以变后、车、象或马。",
+  "question": "走法生成与对外下棋接口该怎么处理升变？",
+  "point": "升变是四手不同的棋",
+  "options": [
+   "落点吐出四手着法，调用方必须声明升变成什么",
+   "只吐一手着法，默认升后，调用方可自行改",
+   "落点吐出四手着法，调用方不声明就默认升后"
+  ],
+  "correct": 0,
+  "why": "落点相同结果不同，合法着法数是判将死、逼和的依据；默认升后是真实 bug，逼和时常要升马。",
+  "topic": "lld::problems-chess-promotion-four-moves"
+ },
+ {
+  "source": "problems-chess-repetition-fingerprint",
+  "title": "国际象棋：三次重复的局面指纹",
+  "statement": "三次重复和棋要数「同一个局面出现了几次」。",
+  "question": "局面指纹应由哪些部分组成？",
+  "point": "指纹含四样要素",
+  "options": [
+   "摆放、该走棋方、易位权、过路兵权利",
+   "只比对子力摆放，不看其他三样要素",
+   "摆放、该走棋方、易位权，不含过路兵"
+  ],
+  "correct": 0,
+  "why": "摆法相同但轮到的人不同，或王动过丢了易位权，都不是同一局面；只比摆法会误判和棋，漏吃过路兵也一样。",
+  "topic": "lld::problems-chess-repetition-fingerprint"
+ },
+ {
+  "source": "problems-chess-notation-long-algebraic",
+  "title": "国际象棋：着法记谱选哪种",
+  "statement": "给着法加记谱，要求新需求不碰走法生成的代码。",
+  "question": "着法记录上的纯方法该输出哪种记号？",
+  "point": "记谱不依赖局面",
+  "options": [
+   "长代数 Ng1-f3，只看这一手自己",
+   "标准代数 SAN 的 Nf3，作为着法上的纯方法",
+   "长代数 Ng1-f3，但消歧时查当前局面"
+  ],
+  "correct": 0,
+  "why": "SAN 要判断是否消歧，必须重新生成当前局面的全部合法着法，反过来依赖走法生成；长代数则不需要。",
+  "topic": "lld::problems-chess-notation-long-algebraic"
+ },
+ {
+  "source": "problems-deck-of-cards-rules-not-on-card",
+  "title": "扑克牌：点数规则放在牌上吗",
+  "statement": "一副通用扑克牌要先打 21 点，之后还要支持战争、斗地主。",
+  "question": "各游戏的点数规则该放在哪？",
+  "point": "规则属于游戏不属于牌",
+  "options": [
+   "Card 只存 rank 与 suit，规则在游戏的取值表",
+   "Card 加 value，A 另给 possible_scores",
+   "每个游戏一个 Card 子类，如 BlackJackCard"
+  ],
+  "correct": 0,
+  "why": "属性正确值取决于玩哪个游戏，就不属于 Card；A 是两个候选值，value 本身已错到要靠另一个方法纠正。",
+  "topic": "lld::problems-deck-of-cards-rules-not-on-card"
+ },
+ {
+  "source": "problems-deck-of-cards-deck-hides-its-cards",
+  "title": "扑克牌：Deck 对外给什么接口",
+  "statement": "牌鞋要保证用注入的随机源洗牌、不被偷看、不被凭空加牌。",
+  "question": "Deck 的对外接口该怎么给？",
+  "point": "只给数量与发牌",
+  "options": [
+   "只给 remaining 与 deal，牌不够就整体失败、一张不发",
+   "提供 get_cards 返回内部列表，调用方自觉不改",
+   "只给 remaining 与 deal，牌不够就先发出能发的"
+  ],
+  "correct": 0,
+  "why": "交出列表等于交出洗牌、偷看、造牌三种权力；发牌半成功比失败难查，所以要原子，抛有名字的异常。",
+  "topic": "lld::problems-deck-of-cards-deck-hides-its-cards"
+ },
+ {
+  "source": "problems-deck-of-cards-ace-eleven-or-one",
+  "title": "二十一点：A 怎么算点数",
+  "statement": "一手牌里每张 A 可算 11 也可算 1。",
+  "question": "一手牌的点数怎么算？",
+  "point": "最多一张 A 算 11",
+  "options": [
+   "A 全按 1 求和，有 A 且加 10 不超 21 才加 10",
+   "对每张 A 取 1 或 11，枚举后取不超 21 的最大值",
+   "A 全按 1 求和，只要有 A 就加 10"
+  ],
+  "correct": 0,
+  "why": "两张 A 都算 11 就是 22 已爆，所以只有两种情形；写法还白送 is_soft，软 17 是庄家策略分水岭。",
+  "topic": "lld::problems-deck-of-cards-ace-eleven-or-one"
+ },
+ {
+  "source": "problems-deck-of-cards-two-cards-and-settle-order",
+  "title": "二十一点：黑杰克的定义与结算顺序",
+  "statement": "一局结算要判黑杰克、爆牌、比点数；黑杰克与普通 21 点赔率不同。",
+  "question": "黑杰克指什么，结算按什么顺序判？",
+  "point": "两张才算黑杰克，先判它",
+  "options": [
+   "恰好两张凑 21；先黑杰克，再爆牌，最后比点数",
+   "任意张数凑 21；先黑杰克，再爆牌，最后比点数",
+   "恰好两张凑 21；先爆牌，再黑杰克，最后比点数",
+   "任意张数凑 21；先比点数，再看爆牌"
+  ],
+  "correct": 0,
+  "why": "三张 7 是 21 点但不是黑杰克，赔率不同；顺序错了，双方都是黑杰克会被算成普通平局甚至某方胜。",
+  "topic": "lld::problems-deck-of-cards-two-cards-and-settle-order"
+ },
+ {
+  "source": "problems-deck-of-cards-counting-is-an-observer",
+  "title": "二十一点：算牌怎么接入牌鞋",
+  "statement": "牌鞋要支持算牌，算牌体系有 Hi-Lo、KO、Omega II 等多种。",
+  "question": "算牌该怎么接入牌鞋？",
+  "point": "牌鞋广播，算牌器观察",
+  "options": [
+   "牌鞋广播带内容的事件，算牌器作观察者，洗牌也发事件",
+   "牌鞋里加 running_count 字段，发牌时顺手加减",
+   "牌鞋只发「有事发生」通知，算牌器回读 shoe.remaining"
+  ],
+  "correct": 0,
+  "why": "焊进一种体系就只支持这一种；事件不自带内容，订阅者回读主体状态是反向依赖，并发时还读到中间状态。",
+  "topic": "lld::problems-deck-of-cards-counting-is-an-observer"
+ },
+ {
+  "source": "problems-deck-of-cards-enum-closed-extend-the-composition",
+  "title": "扑克牌：加小丑牌的扩展点",
+  "statement": "花色和点数写成 Enum，现在要加小丑牌或第五门花色，而且不许改动任何游戏代码。",
+  "question": "扩展点该放在哪里？",
+  "point": "扩展牌堆组成而非枚举",
+  "options": [
+   "build_deck 的参数清单，函数遍历清单而不是枚举",
+   "继承 Suit 枚举，写 MoreSuits(Suit)",
+   "枚举里预留成员，造牌仍遍历 for s in Suit"
+  ],
+  "correct": 0,
+  "why": "有成员的 Enum 不能继承；遍历整个枚举把牌堆组成钉死在类型上，换参数清单则五门花色也能直接打 21 点。",
+  "topic": "lld::problems-deck-of-cards-enum-closed-extend-the-composition"
+ },
+ {
+  "source": "problems-deck-of-cards-unknown-card-fails-loudly",
+  "title": "二十一点：取值表里没有这张牌",
+  "statement": "牌堆加入小丑牌后，21 点的取值表里没有这个点数。",
+  "question": "查表遇到不认识的牌该怎么处理？",
+  "point": "未知输入大声失败",
+  "options": [
+   "抛有名字的异常，提示往取值表里加一条",
+   "values.get(rank, 0)，按 0 分继续",
+   "写一条日志，按 0 分继续"
+  ],
+  "correct": 0,
+  "why": "默认值吞掉未知输入，整局以没人注意的错误分数结束；宁可停下，也不猜一个值继续跑，日志也拦不住。",
+  "topic": "lld::problems-deck-of-cards-unknown-card-fails-loudly"
+ },
+ {
+  "source": "problems-deck-of-cards-shoe-lock-and-immutable-cards",
+  "title": "扑克牌：多张桌子共用牌鞋的锁",
+  "statement": "多张桌子同时从同一只赌场牌鞋发牌。",
+  "question": "锁加在哪里，粒度多大？",
+  "point": "deal 加锁，一鞋一锁",
+  "options": [
+   "Shoe.deal 一鞋一把锁，Card 不用锁",
+   "全局一把锁，所有牌鞋与桌子共用同一把",
+   "每张 Card 一把锁，因为牌会被多线程共享"
+  ],
+  "correct": 0,
+  "why": "deal 是检查、切出、删除的 check-then-act，被切走会发出重叠的牌；frozen 的 Card 天生线程安全，GIL 也保不住复合操作。",
+  "topic": "lld::problems-deck-of-cards-shoe-lock-and-immutable-cards"
+ },
+ {
+  "source": "problems-snake-and-ladder-validate-at-construction",
+  "title": "蛇梯棋：连跳链的死循环怎么防",
+  "statement": "面试官没有要求连跳。梯子 12→25、蛇 25→12 首尾互指，追跳跃链的 while 会永远转不出来。",
+  "question": "该怎么避免这个死循环？",
+  "point": "构造时拒绝连跳布局",
+  "options": [
+   "构造时拒绝首尾相接的布局，走子只查一次",
+   "走子时限制追链最多十次，超过就停在当前那一格",
+   "对每次掷骰的输入做校验，拒绝落入链的点数"
+  ],
+  "correct": 0,
+  "why": "这是棋盘配置的问题，输入校验发现不了；构造时求交集拒绝后，一次移动至多一跳，while 直接消失。",
+  "topic": "lld::problems-snake-and-ladder-validate-at-construction"
+ },
+ {
+  "source": "problems-snake-and-ladder-two-kinds-of-nontermination",
+  "title": "蛇梯棋：三种停不下来各用什么药",
+  "statement": "三种停不下来：蛇梯首尾相接追链、掷六再掷不收敛、必须精确踩终点的整局。",
+  "question": "三种各该用什么药？",
+  "point": "三种停不下来三种药",
+  "options": [
+   "连跳靠构造校验，连掷靠一轮上限，整局靠轮数预算",
+   "连跳靠轮数预算，连掷靠构造校验，整局靠一轮上限",
+   "连跳靠一轮上限，连掷靠轮数预算，整局靠构造校验",
+   "连跳靠构造校验，连掷与整局共用轮数预算"
+  ],
+  "correct": 0,
+  "why": "连跳是配置问题，构造时拒绝；连掷要一轮上限并抛异常；整局给轮数预算与放弃结果，悄悄停下等于改规则。",
+  "topic": "lld::problems-snake-and-ladder-two-kinds-of-nontermination"
+ },
+ {
+  "source": "problems-snake-and-ladder-die-is-a-callable",
+  "title": "蛇梯棋：骰子的可替换性怎么表达",
+  "statement": "骰子要能换：公平骰、灌铅骰、测试用的定死序列。",
+  "question": "在 Python 里骰子该怎么建模？",
+  "point": "单方法接口用函数类型",
+  "options": [
+   "Die = Callable[[], int]，公平骰是个闭包",
+   "DiceRollStrategy 抽象基类加子类，外包 Dice",
+   "去掉策略模式，棋局里按骰子种类写 if"
+  ],
+  "correct": 0,
+  "why": "只有一个方法、没有共享实现的接口，Python 里的载体就是函数；策略模式没被拒绝，换的只是载体。",
+  "topic": "lld::problems-snake-and-ladder-die-is-a-callable"
+ },
+ {
+  "source": "problems-snake-and-ladder-extra-turn-is-not-pip-sum",
+  "title": "蛇梯棋：掷到六再掷一次怎么走",
+  "statement": "掷到六再掷一次，这次掷出 2；第 6 格有一架通往 30 格的梯子。",
+  "question": "这一轮该怎么走？",
+  "point": "加轮是再走一段",
+  "options": [
+   "先走 6 格上梯到 30，再走 2 格到 32",
+   "两次点数相加成 8，一步直接走到第 8 格",
+   "两段各自移动，整轮结束后再统一查一次跳跃表"
+  ],
+  "correct": 0,
+  "why": "加轮是再走一段，每段都走完整流程；点数攒起来一步走会跨过中间格的梯子，结果与 32 不同且不报错。",
+  "topic": "lld::problems-snake-and-ladder-extra-turn-is-not-pip-sum"
+ },
+ {
+  "source": "problems-snake-and-ladder-turn-is-a-transaction",
+  "title": "蛇梯棋：连掷三个六整轮作废",
+  "statement": "连续三个六整轮作废，而前两个六已经把人往前挪了两段。",
+  "question": "回合循环该怎么组织？",
+  "point": "回合是事务，作废即丢弃",
+  "options": [
+   "位移先写进 pending，轮末整体提交",
+   "走一步改一步，作废时按位移逐步反向撤销",
+   "前两个六先攒着点数，确认不是第三个六再落地"
+  ],
+  "correct": 0,
+  "why": "作废就是丢弃 pending，不需要为每种位移写逆操作；逆操作是新的出错面，换位这类双人位移也天然被包住。",
+  "topic": "lld::problems-snake-and-ladder-turn-is-a-transaction"
+ },
+ {
+  "source": "problems-snake-and-ladder-two-refused-classes",
+  "title": "蛇梯棋：Snake、Ladder 与 Player 类",
+  "statement": "蛇和梯子只差方向，且有「和领先者换位」这种同时移动两人的规则。",
+  "question": "这几个类该怎么处理？",
+  "point": "问不变量归谁",
+  "options": [
+   "Jump 算 kind，位置归 Game，Player 退成名字",
+   "保留 Snake、Ladder 子类，Player 自己持有位置",
+   "保留两个子类，位置归 Game，Player 退成名字"
+  ],
+  "correct": 0,
+  "why": "方向能从数据算出，子类还多出「向上的蛇」的错误面；换位要整体维护位置，所以位置归 Game。",
+  "topic": "lld::problems-snake-and-ladder-two-refused-classes"
+ },
+ {
+  "source": "problems-snake-and-ladder-effects-compose",
+  "title": "蛇梯棋：格子效果怎么扩展",
+  "statement": "面试官最后加一条：踩到传送门要和当前领先者换位置，且不许改回合循环。",
+  "question": "格子效果函数该怎么写？",
+  "point": "效果返回变化，不直接改",
+  "options": [
+   "返回位置变化，只读上下文，引擎校验后提交",
+   "直接修改位置字典，改完不返回任何东西",
+   "只返回当前玩家的新格子，换位由回合循环特判"
+  ],
+  "correct": 0,
+  "why": "返回变化能随一轮作废一起丢弃、原子地同时移动两人，引擎还能校验；效果是外部代码，输出必须校验。",
+  "topic": "lld::problems-snake-and-ladder-effects-compose"
+ },
+ {
+  "source": "problems-snake-and-ladder-lock-per-game-and-gil",
+  "title": "蛇梯棋：多局并发的锁放哪一层",
+  "statement": "一个服务里同时跑很多局蛇梯棋，而棋局类里一把锁都没有。",
+  "question": "真要并发时，锁该怎么放？",
+  "point": "一局一把锁",
+  "options": [
+   "一局一把锁，保护 play_turn 的读改写",
+   "全局一把锁，所有对局都排队等它",
+   "不加锁，GIL 已让 play_turn 原子执行"
+  ],
+  "correct": 0,
+  "why": "play_turn 是跨十几次属性读写的复合操作，GIL 保不住；全局锁让对局互相排队，一局一把按对局分片。",
+  "topic": "lld::problems-snake-and-ladder-lock-per-game-and-gil"
+ },
+ {
+  "source": "problems-task-management-list-is-workflow-state",
+  "title": "任务看板：列与状态的关系",
+  "statement": "看板里的卡片要沿着工作流，从待办一路走到完成。",
+  "question": "「列」与「状态」该怎么建模？",
+  "point": "列即状态节点",
+  "options": [
+   "列就是状态节点，移动卡片即一次状态转移",
+   "卡片另设 status 字段，列只做展示分区",
+   "列与 status 各自存储，移动时同步更新两者"
+  ],
+  "correct": 0,
+  "why": "两个字段迟早不一致，没有机制阻止；列即状态，转移表约束的就是列与列之间的边，无需同步逻辑。",
+  "topic": "lld::problems-task-management-list-is-workflow-state"
+ },
+ {
+  "source": "problems-task-management-rank-not-index",
+  "title": "任务看板：卡片在列内的位置",
+  "statement": "用户经常把一张卡挪到列首。",
+  "question": "卡片在列内的位置该用什么存？",
+  "point": "位置用秩不用下标",
+  "options": [
+   "卡片自带的可排序浮点秩，只改这一张",
+   "列表下标，挪动后重算它后面所有卡",
+   "整数序号，挪动后重算被跨越的那些卡"
+  ],
+  "correct": 0,
+  "why": "下标不是卡片自己的属性，挪一张要改后面整列；秩让位置随卡片走，写一张卡自己的秩，O(1)。",
+  "topic": "lld::problems-task-management-rank-not-index"
+ },
+ {
+  "source": "problems-task-management-rank-exhausted-rebalance",
+  "title": "任务看板：秩的间距耗尽怎么办",
+  "statement": "反复把新卡插进同一对相邻卡之间，取中点的秩越来越近；要保持均摊插入代价接近 O(1)。",
+  "question": "间距耗尽时系统该怎么办？",
+  "point": "挤爆时才整列重铺",
+  "options": [
+   "插入抛信号异常，调用方把整列重新铺开再插",
+   "继续取中点，让浮点数的舍入自己去处理",
+   "每次插入之前都先把整列的秩重新铺开一遍"
+  ],
+  "correct": 0,
+  "why": "中点最终会因舍入等于某一端；整列重铺 O(列长)，只在这条缝挤爆那一次付，每次都铺会毁掉 O(1)。",
+  "topic": "lld::problems-task-management-rank-exhausted-rebalance"
+ },
+ {
+  "source": "problems-task-management-workflow-per-board",
+  "title": "任务看板：工作流由谁持有",
+  "statement": "一个团队的流程是待办、进行中、评审、完成，另一个团队多一条评审打回进行中的边。",
+  "question": "工作流（状态与转移规则）该由谁持有？",
+  "point": "工作流跟着看板走",
+  "options": [
+   "每块看板持有自己的转移表，由创建者声明",
+   "全局唯一的待办、进行中、完成三段式",
+   "每块看板自选状态集合，转移规则全局统一"
+  ],
+  "correct": 0,
+  "why": "真实团队的状态与转移各不相同；移动卡片前查的是这块看板自己的表，才符合 Jira 风格。",
+  "topic": "lld::problems-task-management-workflow-per-board"
+ },
+ {
+  "source": "problems-task-management-workflow-table-not-state-classes",
+  "title": "任务看板：转移规则的表示",
+  "statement": "各列之间唯一的实质差别，是允许转到哪些列。",
+  "question": "转移规则该怎么表示？",
+  "point": "差异是数据就用表",
+  "options": [
+   "dict[状态, set[状态]] 转移表，加边只改数据",
+   "每个状态一个类，用虚方法判断能否转移",
+   "在移动方法里用 if/elif 链逐条硬写每条边"
+  ],
+  "correct": 0,
+  "why": "状态模式要求不同状态执行不同代码，这里只是数据；状态类写法每加一块看板、改一条边都要改类。",
+  "topic": "lld::problems-task-management-workflow-table-not-state-classes"
+ },
+ {
+  "source": "problems-task-management-overdue-filtered-index",
+  "title": "任务看板：逾期查询的索引",
+  "statement": "产品只要求「把全站所有逾期的卡都列出来」，不要求取下一张最快到期的。",
+  "question": "逾期查询该配什么索引？",
+  "point": "过滤索引，不必排序",
+  "options": [
+   "只收未归档且设了到期日的字典索引",
+   "按到期日排序的堆，反复弹出最早到期者",
+   "字典索引收所有卡，含已归档的与无到期日的"
+  ],
+  "correct": 0,
+  "why": "批量查询不需要顺序，只需要别扫不相关的卡；以后要「24 小时内到期」这类有序查询，再换结构只动一个方法。",
+  "topic": "lld::problems-task-management-overdue-filtered-index"
+ },
+ {
+  "source": "problems-task-management-archive-shrinks-indexes",
+  "title": "任务看板：归档时索引怎么处理",
+  "statement": "一个活跃看板在办的卡只有几十张，一年下来归档的卡是它的几十倍。",
+  "question": "归档一张卡时，三类索引该怎么处理？",
+  "point": "归档立刻摘除索引",
+  "options": [
+   "立即从三类索引摘除，主表仍可查到",
+   "只打 archived 标记，查询时再过滤",
+   "从索引摘除，同时把卡从主表里删掉"
+  ],
+  "correct": 0,
+  "why": "只打标记会让每条查询的代价随历史卡数增长；索引管看板上显示什么，主表管这张卡曾存在过。",
+  "topic": "lld::problems-task-management-archive-shrinks-indexes"
+ },
+ {
+  "source": "problems-task-management-checklist-proves-extension",
+  "title": "任务看板：清单为何不碰 CardStore",
+  "statement": "第 4 关给卡片加一份可勾选的清单，位置用秩维护，索引由 CardStore 统一管理。",
+  "question": "为什么清单的增删勾选不需要改 CardStore？",
+  "point": "不碰索引字段就不碰索引",
+  "options": [
+   "清单只写卡片自己的字段，不触及索引数据",
+   "清单勾选会触发秩更新，CardStore 已覆盖",
+   "清单另有独立的索引，由新增的类单独管理"
+  ],
+  "correct": 0,
+  "why": "列、指派人、到期日才是三类索引依赖的数据，只能经 CardStore 写；新功能不碰它们，天然不会破坏索引。",
+  "topic": "lld::problems-task-management-checklist-proves-extension"
+ },
+ {
+  "source": "problems-social-network-friend-vs-follow",
+  "title": "社交网络：好友与关注的关系",
+  "statement": "产品里既有「仅好友可见」，也有关注不认识的公众人物。",
+  "question": "好友与关注该怎么建模？",
+  "point": "好友与关注两套关系",
+  "options": [
+   "两套独立关系：好友成对同意，关注单向订阅",
+   "只用好友这一种关系，信息流只显示好友的帖子",
+   "只用关注这一种关系，互相关注就算是好友"
+  ],
+  "correct": 0,
+  "why": "好友是对称同意的信任圈，关注是单向订阅；任何一种都模拟不出另一种的语义，大V账号就要求单向关系。",
+  "topic": "lld::problems-social-network-friend-vs-follow"
+ },
+ {
+  "source": "problems-social-network-mutual-friend-request-collapse",
+  "title": "社交网络：双向好友请求的处理",
+  "statement": "A 给 B 发了一条待处理的好友请求，此后 B 也主动给 A 发了一条好友请求。",
+  "question": "第二条请求该怎么处理？",
+  "point": "双向意愿直接成友",
+  "options": [
+   "查到反向待处理请求，直接接受，两人成为好友",
+   "各留一条待处理请求，等其中一方再确认",
+   "拒绝第二条请求，提示对方已有待处理请求"
+  ],
+  "correct": 0,
+  "why": "两个方向的意愿本来一致，没有理由再让人确认；留两条互相矛盾的请求会让系统显得没反应。",
+  "topic": "lld::problems-social-network-mutual-friend-request-collapse"
+ },
+ {
+  "source": "problems-social-network-fanout-write-vs-read",
+  "title": "社交网络：读写比悬殊时选哪种扩散",
+  "statement": "刷信息流的次数是发帖次数的 100 倍。",
+  "question": "信息流该选哪种生成方式？",
+  "point": "贵的放在次数少的路径",
+  "options": [
+   "写扩散，把 O(粉丝数) 放在次数少的发帖上",
+   "读扩散，把 O(关注数) 的代价放在每次刷新上",
+   "两种总代价相同，按实现难易任选"
+  ],
+  "correct": 0,
+  "why": "刷新 100 倍时，读扩散每次要乘 O(关注数)，总量远超写扩散；读写比接近 1:1 或写更多时才反过来。",
+  "topic": "lld::problems-social-network-fanout-write-vs-read"
+ },
+ {
+  "source": "problems-social-network-celebrity-skip-fanout",
+  "title": "社交网络：大V发帖的写扩散",
+  "statement": "用写扩散生成信息流，其中一个账号有几百万粉丝。",
+  "question": "这个账号发帖时该怎么处理？",
+  "point": "大V账号跳过写扩散",
+  "options": [
+   "粉丝数达阈值的账号跳过写扩散，粉丝刷新时现场合并",
+   "按帖子热度分流，仅热门帖子跳过写扩散，其余照常写入",
+   "照常把这条帖子写入每个粉丝的收件箱"
+  ],
+  "correct": 0,
+  "why": "写入量是粉丝数，百万级是尖峰负载；要按账号而不是按帖子分流，大V始终是少数，读时合并代价可控。",
+  "topic": "lld::problems-social-network-celebrity-skip-fanout"
+ },
+ {
+  "source": "problems-social-network-can-view-single-place",
+  "title": "社交网络：可见性判定的组织",
+  "statement": "可见性有拉黑、作者本人、公开、仅好友、指定分组五条判断，数量与顺序都固定。",
+  "question": "这套判定逻辑该怎么组织？",
+  "point": "可见性判定只存在一处",
+  "options": [
+   "写成一个 can_view 函数，各条路径都调用它",
+   "拆成责任链，每条规则各写一个节点类",
+   "拆成可插拔的规则对象，运行时按需注册组合"
+  ],
+  "correct": 0,
+  "why": "责任链解决顺序会变的问题，这里固定；要紧的是判定只存在一处，新规则改一处就对信息流与单条查询都生效。",
+  "topic": "lld::problems-social-network-can-view-single-place"
+ },
+ {
+  "source": "problems-social-network-block-covers-fanned-out-posts",
+  "title": "社交网络：拉黑与已推送的帖子",
+  "statement": "写扩散已把帖子 id 推进关注者收件箱，随后作者拉黑了其中一个关注者。",
+  "question": "对方的信息流里还能看到这条帖子吗？",
+  "point": "读时过 can_view",
+  "options": [
+   "看不到，读取时每个候选都过 can_view",
+   "看得到，除非拉黑时遍历所有收件箱删除",
+   "看得到，推送出去的帖子已经无法再收回"
+  ],
+  "correct": 0,
+  "why": "收件箱里只是候选 id，每次读都过 can_view，拉黑立即生效；取关则不同，推出去的快照收不回。",
+  "topic": "lld::problems-social-network-block-covers-fanned-out-posts"
+ },
+ {
+  "source": "problems-social-network-like-idempotent-set",
+  "title": "社交网络：点赞的存储设计",
+  "statement": "用户会重复点击、客户端会超时重试、还会双击误触点赞。",
+  "question": "点赞该怎么存储？",
+  "point": "点赞用集合保幂等",
+  "options": [
+   "post_id 对应用户集合，重复点赞返回 False",
+   "post_id 对应整数计数，每次点击都加一次",
+   "整数计数，另存最近一次点击时间用来去重"
+  ],
+  "correct": 0,
+  "why": "计数器会被重复点击抬高；集合天然去重、like_count 取大小，多存一个 user id 在这个规模下不是问题。",
+  "topic": "lld::problems-social-network-like-idempotent-set"
+ },
+ {
+  "source": "problems-social-network-comment-independent-entity",
+  "title": "社交网络：加评论与点赞怎么加",
+  "statement": "机考第 4 关要在社交网络里加评论和点赞，判分点是信息流生成不被牵动。",
+  "question": "评论与点赞该怎么加？",
+  "point": "互动独立于信息流",
+  "options": [
+   "Comment 独立实体，点赞用映射，信息流不动",
+   "评论放进 Post 的列表字段，信息流同步读取展示",
+   "评论独立实体，但 publish 里新增评论数计数字段"
+  ],
+  "correct": 0,
+  "why": "信息流只关心帖子对这人是否可见；评论数从评论字典派生，互动只依附内容存储，FeedService 一行不改。",
+  "topic": "lld::problems-social-network-comment-independent-entity"
+ },
+ {
+  "source": "problems-chat-room-server-arrival-order",
+  "title": "聊天室：消息历史的排序依据",
+  "statement": "两台设备的系统时钟不保证同步，网络延迟也不保证有序。",
+  "question": "消息历史该按什么排序？",
+  "point": "服务端到达序号",
+  "options": [
+   "服务端在到达时分配的房间内递增 seq",
+   "消息里携带的客户端发送时间戳，按它升序排",
+   "发送方设备本地维护的递增消息序号，按它排序"
+  ],
+  "correct": 0,
+  "why": "seq 由服务器单方面分配，是所有参与者唯一能达成一致的顺序；send_message 接口索性不收客户端时间戳。",
+  "topic": "lld::problems-chat-room-server-arrival-order"
+ },
+ {
+  "source": "problems-chat-room-direct-room-is-a-flag-not-subclass",
+  "title": "聊天室：私聊要不要子类",
+  "statement": "私聊除了成员数固定为二，发消息、读历史、标记已读的逻辑与群聊完全相同。",
+  "question": "私聊该怎么建模？",
+  "point": "没有行为差异不继承",
+  "options": [
+   "同一个 Room 类加一个 is_direct 字段",
+   "PrivateChat 子类继承 Room，单独处理私聊",
+   "抽象基类 Room 加两个子类各自实现发消息"
+  ],
+  "correct": 0,
+  "why": "继承买的是多态，这里没有方法需要按私聊分支；子类只会让共享代码分裂成两条路径。",
+  "topic": "lld::problems-chat-room-direct-room-is-a-flag-not-subclass"
+ },
+ {
+  "source": "problems-chat-room-unread-derived-from-cursor",
+  "title": "聊天室：未读数怎么得到",
+  "statement": "每个用户在每个房间都有一个「读到第几条」的已读游标。",
+  "question": "未读消息数该怎么得到？",
+  "point": "未读数从游标现算",
+  "options": [
+   "按游标现算：seq 大于游标且非自己发的消息数",
+   "单独维护计数器，来一条消息加一、读时清零",
+   "按游标现算：seq 大于游标的全部消息数，含自己发的"
+  ],
+  "correct": 0,
+  "why": "计数器与历史是两份状态，一次漏更新就永久漂移且不易测出；游标是唯一存储，未读数永远与它一致。",
+  "topic": "lld::problems-chat-room-unread-derived-from-cursor"
+ },
+ {
+  "source": "problems-chat-room-connection-protocol",
+  "title": "聊天室：投递抽象的类型选择",
+  "statement": "向在线成员投递消息，真实实现包装 WebSocket，测试里要换成一个把消息记进列表的假连接。",
+  "question": "这个投递抽象该怎么定义？",
+  "point": "结构化子类型更灵活",
+  "options": [
+   "单方法 Protocol，假连接无需继承直接传入",
+   "abc.ABC 基类，各实现类必须显式继承",
+   "不设抽象，直接依赖 WebSocket 对象再 mock"
+  ],
+  "correct": 0,
+  "why": "调用方只关心有没有 deliver 方法；Protocol 是结构化子类型，假连接可与真实实现毫无继承关系。",
+  "topic": "lld::problems-chat-room-connection-protocol"
+ },
+ {
+  "source": "problems-chat-room-reconnect-reuses-cursor",
+  "title": "聊天室：重新上线后怎么补齐消息",
+  "statement": "用户断线期间，消息仍在正常写入历史，只是没有在线连接可推送。",
+  "question": "用户重新上线后，错过的消息靠什么补齐？",
+  "point": "游标加历史查询",
+  "options": [
+   "用已读游标调 history 一次拉齐",
+   "给每个离线用户维护一条待推送队列，上线后推送并清空",
+   "另存每个用户的断线时间，重连后按这个时间去查历史"
+  ],
+  "correct": 0,
+  "why": "组合两个已有机制，不新建子系统；待推送队列要设上限与清理，还和历史是同一份数据的两份拷贝。",
+  "topic": "lld::problems-chat-room-reconnect-reuses-cursor"
+ },
+ {
+  "source": "problems-chat-room-typing-shrinks-on-disconnect",
+  "title": "聊天室：断线时要清理什么",
+  "statement": "用户断开连接，实现里只摘掉了他的连接对象。",
+  "question": "还需要清理什么，靠什么定位房间？",
+  "point": "断线清所有房间输入态",
+  "options": [
+   "清他所有房间的输入状态，靠 user 到房间的反向索引",
+   "只清他最近一次输入的那个房间，靠连接对象定位",
+   "不清理，输入状态属于持久数据，重连时延续使用"
+  ],
+  "correct": 0,
+  "why": "否则他会在所有曾输入的房间里永远显示正在输入；反向索引直接定位，不必遍历全部房间，且这类状态描述此刻。",
+  "topic": "lld::problems-chat-room-typing-shrinks-on-disconnect"
+ },
+ {
+  "source": "problems-chat-room-edit-preserves-position",
+  "title": "聊天室：编辑消息的写法",
+  "statement": "Message 被投递给多个在线成员，可能被多个调用方同时持有引用。",
+  "question": "编辑一条已发出的消息该怎么写？",
+  "point": "不可变快照整体替换",
+  "options": [
+   "replace 生成新快照整体替换，seq 与 id 不变",
+   "直接修改可变 Message 对象上的 text 字段，原地更新",
+   "新建一条消息追加到历史末尾，并把旧的那条标记删除"
+  ],
+  "correct": 0,
+  "why": "frozen 的 Message 无锁可共享；替换新快照后 seq 不变，历史里的相对位置不受编辑影响。",
+  "topic": "lld::problems-chat-room-edit-preserves-position"
+ },
+ {
+  "source": "problems-chat-room-dm-idempotent-index",
+  "title": "聊天室：私聊房间的幂等索引",
+  "statement": "私聊的身份只由「这两个人是谁」决定，direct_room(a, b) 与 direct_room(b, a) 可能被反复调用。",
+  "question": "该怎么做索引，才能每次返回同一个房间？",
+  "point": "无序对用 frozenset",
+  "options": [
+   "以两人 id 的 frozenset 为键，缺则创建",
+   "以房间名为键，名字由两个 id 按传入顺序拼接",
+   "以 (a, b) 元组为键，直接按传入顺序查"
+  ],
+  "correct": 0,
+  "why": "frozenset 天然无序，{a,b} 与 {b,a} 是同一个键，不必额外排序；顺序颠倒也查到同一间房。",
+  "topic": "lld::problems-chat-room-dm-idempotent-index"
+ }
+]

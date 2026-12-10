@@ -1,0 +1,577 @@
+[
+ {
+  "kp": "receivable-allocation.read-story",
+  "title": "题目背景：应收款汇总与分账",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-readme-api",
+  "title": "README 一：适配器、接口与记录",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-readme-rules",
+  "title": "README 二：汇总与分账规则",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-readme-limits",
+  "title": "README 三：输入限制、清单与运行",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-readme-example",
+  "title": "README 四：例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-models",
+  "title": "models.py：四个冻结记录",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-service",
+  "title": "service.py：要补的两个空桩",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-csv-io",
+  "title": "csv_io.py：只读的 CSV 适配器",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-tests",
+  "title": "test_client.py：4 个公开例子",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.read-reflection",
+  "title": "REFLECTION.essay：两道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-editable",
+  "title": "要改的是哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-signatures",
+  "title": "两个函数各返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-field-order",
+  "title": "Transaction 的字段顺序",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "api.hard-to-misuse"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-allocation-shape",
+  "title": "Allocation 记录长什么样",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-bps-unit",
+  "title": "percentage 的 value 是什么单位",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-example-numbers",
+  "title": "README 例子的三个数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-public-cases",
+  "title": "4 个公开例子里有什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-immutability-check",
+  "title": "输入没被改的检查为什么不跑",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "testing.pytest-tools"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-row-compare",
+  "title": "公开测试怎么比较返回的行",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-amount-type",
+  "title": "amount 必须是什么类型",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-call-keywords",
+  "title": "测试怎么调用你的函数",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-limits",
+  "title": "README 的三个数字上限",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-python-version",
+  "title": "README 写的 Python 版本",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-reflection-q1",
+  "title": "REFLECTION 第 1 题的例子",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "ai.specs"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.recall-reflection-q2",
+  "title": "REFLECTION 第 2 题",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-receivable-allocation",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.key-triple",
+  "title": "分组键 (商户, 卡类型, 付款日)：精确匹配、区分大小写",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.value-entity"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.customer-not-in-key",
+  "title": "客户编号不参与分组",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.duplicate-rows-count",
+  "title": "完全相同的两行交易各算一次，金额相加",
+  "kind": "rule",
+  "leaves": [
+   "data.value-entity",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.empty-inputs",
+  "title": "空交易得空；空应收款得空；空合约只剩商户行",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.name-not-position",
+  "title": "三种记录字段顺序不同，建键按名字取",
+  "kind": "pitfall",
+  "leaves": [
+   "api.hard-to-misuse",
+   "data.primitive-obsession"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.first-seen-order",
+  "title": "字典累加：行序是键首次出现的顺序",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.bps-floor",
+  "title": "百分比请求额 = 原始金额 × 基点 // 10000，向下取整",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.percentage-original",
+  "title": "百分比永远基于原始金额，不基于剩余",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.original-vs-remaining",
+  "title": "例子：1001 分，固定 400 再 2500 基点，是 250 不是 150",
+  "kind": "number",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.test-catches-remaining",
+  "title": "抓出「百分比读剩余」的用例：固定额在前，百分比在后",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.min-request-remaining",
+  "title": "每份合约实际拿到 min(请求, 剩余)",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.first-come",
+  "title": "钱不够：按输入顺序先到先得，不按比例缩小",
+  "kind": "decision",
+  "leaves": [
+   "data.invariants",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.over-100-percent",
+  "title": "百分比之和超过 100%：后到的只拿剩下的",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.unmatched-ignored",
+  "title": "键不在应收款里的合约被忽略",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.positive-only",
+  "title": "合约行只在拿到正数时输出",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.contract-row-shape",
+  "title": "合约行：id 是 contract_id，卡类型与付款日沿用应收款",
+  "kind": "rule",
+  "leaves": [
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.merchant-row-always",
+  "title": "每笔应收款一行商户余额，零也要出",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.full-assignment",
+  "title": "整笔分走后商户行是 0，不是消失",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.no-merge",
+  "title": "不同合约不合并成一行",
+  "kind": "rule",
+  "leaves": [
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.remainder-to-merchant",
+  "title": "取整零头留在剩余，最后归商户",
+  "kind": "number",
+  "leaves": [
+   "data.invariants",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.allocate-one-steps",
+  "title": "一笔应收款的分账步骤顺序",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.funds-invariants",
+  "title": "Funds 的不变量：original 不动，remaining 只减不增",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "python.dataclasses-enums"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.negative-request",
+  "title": "负请求会让 remaining 变大（造钱）",
+  "kind": "pitfall",
+  "leaves": [
+   "data.invariants",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.conservation",
+  "title": "逐笔守恒：各行金额之和等于应收金额",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "errors.bug-vs-failure"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.assert-vs-exception",
+  "title": "守恒检查用具名异常，不用 assert",
+  "kind": "decision",
+  "leaves": [
+   "errors.bug-vs-failure",
+   "errors.unrecoverable"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.integer-cents",
+  "title": "金额全程 int，不能是 float",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.float-trap",
+  "title": "先乘后整除：除成小数再乘会差 1",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.round-trap",
+  "title": "round 是四舍五入，不是向下取整",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.float-bound",
+  "title": "乘积 ≤ 10^13 < 2^53：浮点写法在界内碰巧对",
+  "kind": "decision",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.group-contracts",
+  "title": "合约先按键归组，再逐笔应收款取自己那组",
+  "kind": "mechanism",
+  "leaves": [
+   "performance.data-structures",
+   "performance.complexity-constants"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.scan-cost",
+  "title": "逐笔扫描全部合约是 n×m：一万 × 一万是一亿次比较",
+  "kind": "number",
+  "leaves": [
+   "performance.complexity-constants"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.duplicate-key-rejected",
+  "title": "同键应收款出现两次，本实现拒绝",
+  "kind": "decision",
+  "leaves": [
+   "errors.boundary-validation",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.kind-enum",
+  "title": "合约种类用 Enum，未知种类抛错",
+  "kind": "decision",
+  "leaves": [
+   "python.dataclasses-enums",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.no-inplace-sort",
+  "title": "不对参数列表原地 sort，要排序用 sorted",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.mutability",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.frozen-no-copy",
+  "title": "冻结记录加新建列表：结果与输入互不相连，不必拷贝",
+  "kind": "decision",
+  "leaves": [
+   "oop.values",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.stateless-repeat",
+  "title": "无状态：没有模块级缓存、可变默认参数，重复调用独立",
+  "kind": "mechanism",
+  "leaves": [
+   "concurrency-depth.confinement",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.snapshot-test",
+  "title": "输入不变的测试：调用前取副本，不是别名",
+  "kind": "test",
+  "leaves": [
+   "testing.pytest-tools",
+   "data.defensive-copy"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.fraction-oracle",
+  "title": "用 Fraction 写独立实现，随机数据逐行对拍",
+  "kind": "test",
+  "leaves": [
+   "testing.test-first",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.order-unconstrained",
+  "title": "返回顺序不限：测试排序后再比，不依赖行序",
+  "kind": "test",
+  "leaves": [
+   "testing.pytest-tools",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.readme-numbers-first",
+  "title": "先把 README 的数字例子写成测试，再让智能体实现",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.public-tests-gaps",
+  "title": "4 个公开例子全绿，浮点、round、零商户行、改输入仍潜伏",
+  "kind": "agent",
+  "leaves": [
+   "ai.failure-modes",
+   "ai.verification"
+  ]
+ },
+ {
+  "kp": "receivable-allocation.semantics-yourself",
+  "title": "一次一个失败测试；取整与基数自己定",
+  "kind": "agent",
+  "leaves": [
+   "ai.decomposition",
+   "ai.delegation"
+  ]
+ }
+]

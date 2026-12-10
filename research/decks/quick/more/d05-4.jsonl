@@ -1,0 +1,20 @@
+{"kp": "reads.derived-rebuild", "more": "前提：日志保留期够长或有可重放的归档，输入不可变，v2 才重建得出来。"}
+{"kp": "leet.fresh-sandbox", "more": "热池大小要做容量规划：太小则突发时仍要冷启动，太大则空占算力。"}
+{"kp": "leet.judge-time-limit", "more": "多线程的 CPU 时间是各线程之和，所以还要同时限制进程数和线程数。"}
+{"kp": "os.page-cache-fsync", "more": "fsync 很贵，所以日志引擎常成批 fsync（组提交），多条记录共摊一次落盘。"}
+{"kp": "vec.ann-approx", "more": "质量看召回率：真正的前 K 个里找到的比例，如 0.95；召回、延迟、内存三者可调。"}
+{"kp": "contention.occ-retry-loop", "more": "重试要限次数，事务里不能有外部副作用，如发邮件，否则每重试一次就发一次。"}
+{"kp": "recon.daily-flow", "more": "落库前先校验文件行数、合计与文件尾一致，确认拉到的是完整文件。"}
+{"kp": "pay.batch-settlement-tradeoff", "more": "授权只是冻结额度，真正划款发生在批量结算时，两步之间才有被拒的窗口。"}
+{"kp": "pay.webhook-delivery-retry", "more": "退避再加随机抖动，免得大量失败的 Webhook 在同一时刻重试。"}
+{"kp": "mr.async-rpo", "more": "要 RPO 为零必须同步多数派复制，代价是每次写入多等一次跨区域往返。"}
+{"kp": "dm.kv-store", "more": "KV 适合缓存、会话存储、功能开关这类只按精确键读取的数据。"}
+{"kp": "cache.write-patterns", "more": "Redis 本身不原生支持写穿，要靠应用代码或框架实现。"}
+{"kp": "sw.lsm-write-path", "more": "代价：读可能要查多个 SSTable，压缩还造成写放大，所以写多读少才选它。"}
+{"kp": "overview.derived-data-sync", "more": "例：Elasticsearch 写入后默认约 1 秒才可搜索，刚发的帖子搜不到属预期。"}
+{"kp": "yt.abr-manifest-segments", "more": "片段要能独立播放；按固定 5MB 顺序分块下载，只有部分格式才能边下边播。"}
+{"kp": "yt.segmented-multiformat-storage", "more": "代价：后处理要变成流水线，先切片再按片段生成各格式，还要管好片段引用。"}
+{"kp": "yt.transcode-dag-keyframe-split", "more": "片段、音频放 S3，worker 之间只传 URL，不传文件本身。"}
+{"kp": "yt.bandwidth-dominates-estimate", "more": "870 Gbps 是平均值，峰值通常是其数倍，出口要按太比特级准备。"}
+{"kp": "yt.tiered-transcode-ladder", "more": "高档位生成期间观众降级播放现有档位；播放量阈值是运营参数，按实际分布调。"}
+{"kp": "ms.durable-execution", "more": "不用引擎就得自己写轮询、防两台同时认领的锁、重试，还没有补偿（撤销已提交步骤）。"}

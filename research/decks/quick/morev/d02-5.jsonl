@@ -1,0 +1,20 @@
+{"kp": "reads.read-replicas", "verdict": "ok"}
+{"kp": "idx.lsm-vs-btree", "verdict": "ok"}
+{"kp": "paycor.webhook-inbox", "verdict": "fix", "more": "处理慢于渠道超时阈值就会被重发；重发若赶在记录之前到达，就再处理一次，如 10 美元充值加两次币。", "note": "old line said 'without dedup', but the flawed order does dedup (late); now shows why the late record still double-credits. Incident from source."}
+{"kp": "net.trust-boundary-user-id", "verdict": "ok"}
+{"kp": "swp.vendor-ref", "verdict": "fix", "more": "崩在中间的行只有 transaction_id；它也是平台处的引用号，所以 webhook 和扫描照样对得上这一行。", "note": "old 'look up and store back' step is not in the source, and the source says the row is still matched by transaction_id; replaced with the source's statement."}
+{"kp": "swp.rate-limited-sweep", "verdict": "ok"}
+{"kp": "swp.alert-on-age", "verdict": "fix", "more": "补回比例（扫描补回数占当天转账数）超过 1%（容量估算的假设值）或高出前 7 天均值 3 倍，说明 webhook 出问题。", "note": "'补回比例' was undefined on the card; defined it, kept the assumed-value qualifier."}
+{"kp": "rel.retry-amplification", "verdict": "ok"}
+{"kp": "bound.subscribe-first", "verdict": "fix", "more": "断线重连时推送只是提示：事件带版本号，发现跳号就主动拉一次当前值，再配低频兜底轮询。", "note": "old line said 'same idea' but told to GET first then listen, which is the order the card calls wrong; replaced with the source's gap-detection design."}
+{"kp": "rdbms.composite", "verdict": "ok"}
+{"kp": "idem.natural-idempotent", "verdict": "ok"}
+{"kp": "bd.cms", "verdict": "ok"}
+{"kp": "blob.content-chunking", "verdict": "ok"}
+{"kp": "dlock.lock-is-optimization", "verdict": "ok"}
+{"kp": "recon.three-way-layers", "verdict": "ok"}
+{"kp": "redis.lock-failure", "verdict": "ok"}
+{"kp": "contention.pessimistic-lock", "verdict": "ok"}
+{"kp": "rt.hashmap-internals", "verdict": "ok"}
+{"kp": "idx.hash-index", "verdict": "ok"}
+{"kp": "rel.autoscale-limits", "verdict": "fix", "more": "扩容信号可看排队等待时间 p99；某 CI/CD 平台用暖池加自动伸缩，冷启动按约 30 秒（假设值）估算。", "note": "'该场景' had no referent on the card (30 s comes from a CI/CD platform card); named the source system and kept the assumption qualifier."}

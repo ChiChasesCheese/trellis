@@ -1,0 +1,20 @@
+{"kp": "recon.why-reconcile", "more": "难点在口径：银行常只给汇总不给明细，时间差又混着真差异，所以先分类，只把真差异留给人工。"}
+{"kp": "gw.shared-rate-limit-counter", "more": "共享计数每个请求多一次 Redis 往返；把总配额拆给各实例本地限流可省往返，但分得不一定刚好。"}
+{"kp": "race.three-tools", "more": "锁用于条件跨多行时，要按固定顺序加锁以防死锁；持锁期间不要调外部服务。"}
+{"kp": "bound.why-bounded", "more": "计数别放进被裁剪的集合：被裁掉后再 ZINCRBY 会从 0 起算，计数放榜外，榜里写绝对值。"}
+{"kp": "api.status-codes", "more": "202 表示已接受但还没处理完，比如通知异步发送；它和“已送达”不是一回事。"}
+{"kp": "obs.red-use", "more": "排查顺序：先用 RED 发现用户受影响，再用 USE 查是哪个资源造成的。"}
+{"kp": "obs.canonical-log", "more": "用户、商户、请求 ID 这类高基数字段不适合放指标，放进每请求一行的日志里按需查询。"}
+{"kp": "redis.distributed-lock", "more": "Redis 里的锁会过期，持锁的人可能已被别人取代，所以数据库约束才是最后一道防线。"}
+{"kp": "reads.cdn-edge", "more": "代价是几十上百个边缘节点都要做缓存失效，但读多的应用源站负载可降 90% 以上。"}
+{"kp": "gfm.truth-derived-copy", "more": "热点在 campaign_totals 的总额行；真扛不住就拆成 N 个子计数行，读时求和。"}
+{"kp": "paycor.webhook-role", "more": "webhook 只当加速通知，兜底靠轮询：定期扫描卡在处理中的订单，向渠道查真实状态。"}
+{"kp": "paycor.webhook-signature", "more": "换密钥时新旧两把并存一段时间，请求头里放两个签名，任一通过即可，不用停机。"}
+{"kp": "bd.bloom-semantics", "more": "插入的元素远超设计规模，位数组被盖满，“可能在”几乎总成立，过滤器就失效了。"}
+{"kp": "rel.retry-what", "more": "重试要有次数上限，间隔指数退避并加随机抖动，否则失败的请求同时重试，反而冲垮恢复中的下游。"}
+{"kp": "cache.hit-rate-math", "more": "命中率高还不够：单个 Redis 节点约承受 10 万 QPS 量级，一个 20 万 QPS 的热 key 会占满它所在节点。"}
+{"kp": "gfm.pending-settlement", "more": "PSP 的幂等记录通常只保留约一天（以所用 PSP 文档为准），Pending 必须在这个窗口内查清。"}
+{"kp": "paycor.minor-units", "more": "金额乘费率这类要小数的计算，用 Decimal 或带明确舍入规则的整数，结果再落回整数最小单位。"}
+{"kp": "rel.retry-dead-letter", "more": "要监控死信队列的深度和增长速度：持续增长往往意味着有 bug，修好后可人工放回主队列。"}
+{"kp": "reads.fanout-hybrid", "more": "分流阈值要调：太低挡不住写放大，太高则让太多用户走较慢的读时合并，例如粉丝数 10 万。"}
+{"kp": "arch.config-session", "more": "配置中心常用长轮询：服务端挂起请求约 60 秒，有变更立即返回，客户端处理完再发下一次。"}

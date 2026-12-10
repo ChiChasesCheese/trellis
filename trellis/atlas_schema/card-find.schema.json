@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "card-find.schema.json",
+ "title": "trellis.card-find/1",
+ "description": "d/<domain>/cards/find.json: every card's id, node and label, for search without reading card files",
+ "type": "object",
+ "required": [
+  "schema",
+  "cards"
+ ],
+ "additionalProperties": false,
+ "properties": {
+  "schema": {
+   "const": "trellis.card-find/1"
+  },
+  "cards": {
+   "type": "array",
+   "items": {
+    "type": "array",
+    "prefixItems": [
+     {
+      "type": "string"
+     },
+     {
+      "type": "string"
+     },
+     {
+      "type": "string"
+     }
+    ],
+    "minItems": 3,
+    "maxItems": 3
+   }
+  }
+ }
+}

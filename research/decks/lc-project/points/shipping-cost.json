@@ -1,0 +1,606 @@
+[
+ {
+  "kp": "shipping-cost.read-story",
+  "title": "题目背景：运费报价，补三个方法",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-readme-contract",
+  "title": "README 一：接口与通用格式",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-readme-register",
+  "title": "README 二：登记费率 register_rules",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-readme-quote",
+  "title": "README 三：报价 calculate_shipping",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-readme-list-state",
+  "title": "README 四：列表与自己的状态",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-readme-example",
+  "title": "README 五：例子与考点",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-template",
+  "title": "service.py：要补的空壳",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-http",
+  "title": "app.py、server.py、models.py：给好的 HTTP 层",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-tests",
+  "title": "test_client.py：8 个公开测试",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.read-reflection",
+  "title": "REFLECTION.essay：三道题",
+  "kind": "file",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-editable",
+  "title": "要改的是哪两个文件",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-returns",
+  "title": "三个方法成功时返回什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost",
+   "api.returns"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-example-tiers",
+  "title": "例子里 keyboard 各段的费用",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-crate-line",
+  "title": "一行规则怎么读",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-tests-gaps",
+  "title": "公开测试没查到什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-http-status",
+  "title": "HTTP 层的三个状态码",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-adapter-facts",
+  "title": "供给的适配器做什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-which-file-converts",
+  "title": "谁把 ServiceError 变成响应",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-mode",
+  "title": "这道题是哪种模式",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-time",
+  "title": "建议时间",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-reflection-topics",
+  "title": "REFLECTION 三题各问什么",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.recall-reflection-facts",
+  "title": "REFLECTION 的要求",
+  "kind": "recall",
+  "leaves": [
+   "lcproject.lcp-shipping-cost"
+  ]
+ },
+ {
+  "kp": "shipping-cost.strings-exact",
+  "title": "国家码与商品名的格式",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "parsing-io.regex"
+  ]
+ },
+ {
+  "kp": "shipping-cost.numbers-ascii",
+  "title": "数字 token 的写法",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "parsing-io.parse-errors"
+  ]
+ },
+ {
+  "kp": "shipping-cost.rule-six-fields",
+  "title": "一条规则的六段",
+  "kind": "rule",
+  "leaves": [
+   "parsing-io.parse-errors",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.empty-batch",
+  "title": "空批次与非法容器",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "shipping-cost.syntax-before-schedule",
+  "title": "语法错先于分段错",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.error-contract"
+  ]
+ },
+ {
+  "kp": "shipping-cost.zero-anchor",
+  "title": "最小数量 0 是分段错",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "shipping-cost.tiers-continuous",
+  "title": "分段表要连续",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.max-below-min",
+  "title": "最大小于最小",
+  "kind": "rule",
+  "leaves": [
+   "testing.partitioning",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.group-then-sort",
+  "title": "先按对分组再排序",
+  "kind": "rule",
+  "leaves": [
+   "fluency.collections",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "shipping-cost.atomic-batch",
+  "title": "整批原子",
+  "kind": "rule",
+  "leaves": [
+   "data.invariants",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "shipping-cost.replace-per-pair",
+  "title": "按对整体替换",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "shipping-cost.registered-count",
+  "title": "registered_count 数输入行数",
+  "kind": "number",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "shipping-cost.quote-error-layers",
+  "title": "报价的错误层次",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "shipping-cost.items-container-first",
+  "title": "订单容器不合法先于国家 404",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.empty-order-ok",
+  "title": "已知国家的空订单",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.quote-precedence-pairs",
+  "title": "同时犯两个错报哪个",
+  "kind": "rule",
+  "leaves": [
+   "api.error-contract",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.quantity-range",
+  "title": "订单数量的范围",
+  "kind": "rule",
+  "leaves": [
+   "errors.boundary-validation",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.merge-before-pricing",
+  "title": "同商品先合并再算价",
+  "kind": "rule",
+  "leaves": [
+   "fluency.collections",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.fill-from-unit-one",
+  "title": "逐档累计，不取代",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "shipping-cost.tier-kinds",
+  "title": "两种档怎么收费",
+  "kind": "rule",
+  "leaves": [
+   "api.specs",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "shipping-cost.quote-shape",
+  "title": "breakdown 的数量是合并后的",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "shipping-cost.breakdown-sort",
+  "title": "breakdown 的排序",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "shipping-cost.bound-two-checks",
+  "title": "两处金额上界",
+  "kind": "rule",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.bound-inclusive",
+  "title": "上界含边界",
+  "kind": "number",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.list-shape",
+  "title": "列表的行与排序",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "shipping-cost.list-filter",
+  "title": "列表的国家过滤",
+  "kind": "rule",
+  "leaves": [
+   "api.returns",
+   "api.specs"
+  ]
+ },
+ {
+  "kp": "shipping-cost.detached-results",
+  "title": "返回值与内部状态分离",
+  "kind": "rule",
+  "leaves": [
+   "data.defensive-copy",
+   "fluency.mutability"
+  ]
+ },
+ {
+  "kp": "shipping-cost.parse-number-steps",
+  "title": "解析数字的步骤",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.time-numbers",
+   "parsing-io.parse-errors"
+  ]
+ },
+ {
+  "kp": "shipping-cost.int-4300-limit",
+  "title": "int() 的位数上限",
+  "kind": "mechanism",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.digit-class-unicode",
+  "title": "\\d 匹配 Unicode 数字",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.regex",
+   "fluency.strings-bytes"
+  ]
+ },
+ {
+  "kp": "shipping-cost.country-fullmatch",
+  "title": "国家码要整串匹配",
+  "kind": "pitfall",
+  "leaves": [
+   "parsing-io.regex",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.register-phases",
+  "title": "登记的三个阶段",
+  "kind": "mechanism",
+  "leaves": [
+   "errors.cleanup",
+   "data.invariants"
+  ]
+ },
+ {
+  "kp": "shipping-cost.staged-copy-atomic",
+  "title": "原子靠局部副本",
+  "kind": "decision",
+  "leaves": [
+   "errors.cleanup",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "shipping-cost.schedule-cursor",
+  "title": "游标扫一遍校验",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "shipping-cost.final-cursor-check",
+  "title": "循环结束后游标不是 None",
+  "kind": "mechanism",
+  "leaves": [
+   "data.invariants",
+   "data.optional"
+  ]
+ },
+ {
+  "kp": "shipping-cost.tier-charge-closed",
+  "title": "闭区间的件数要加一",
+  "kind": "pitfall",
+  "leaves": [
+   "fluency.time-numbers",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.enum-not-strategy",
+  "title": "枚举而不是策略类",
+  "kind": "decision",
+  "leaves": [
+   "patterns.strategy",
+   "oop.values"
+  ]
+ },
+ {
+  "kp": "shipping-cost.exact-integers",
+  "title": "金额用精确整数",
+  "kind": "decision",
+  "leaves": [
+   "fluency.time-numbers",
+   "errors.boundary-validation"
+  ]
+ },
+ {
+  "kp": "shipping-cost.quote-phases",
+  "title": "报价的内部步骤",
+  "kind": "mechanism",
+  "leaves": [
+   "api.error-contract",
+   "fluency.collections"
+  ]
+ },
+ {
+  "kp": "shipping-cost.test-bound-pair",
+  "title": "钉住上界的一对测试",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "fluency.time-numbers"
+  ]
+ },
+ {
+  "kp": "shipping-cost.test-batch-rollback",
+  "title": "钉住整批原子的测试",
+  "kind": "test",
+  "leaves": [
+   "testing.partitioning",
+   "errors.cleanup"
+  ]
+ },
+ {
+  "kp": "shipping-cost.agent-oracle",
+  "title": "朴素实现做对照",
+  "kind": "agent",
+  "leaves": [
+   "ai.verification",
+   "testing.partitioning"
+  ]
+ },
+ {
+  "kp": "shipping-cost.agent-pin-order",
+  "title": "错误顺序交给智能体前",
+  "kind": "agent",
+  "leaves": [
+   "ai.delegation",
+   "ai.failure-modes"
+  ]
+ },
+ {
+  "kp": "shipping-cost.agent-examples-first",
+  "title": "README 的例子先变测试",
+  "kind": "agent",
+  "leaves": [
+   "ai.specs",
+   "testing.test-first"
+  ]
+ },
+ {
+  "kp": "shipping-cost.merge-complexity",
+  "title": "报价的复杂度",
+  "kind": "decision",
+  "leaves": [
+   "fluency.collections",
+   "structure.api"
+  ]
+ },
+ {
+  "kp": "shipping-cost.lock-scope",
+  "title": "要线程安全，锁包多大",
+  "kind": "decision",
+  "leaves": [
+   "concurrency-depth.compound-actions",
+   "concurrency-depth.confinement"
+  ]
+ },
+ {
+  "kp": "shipping-cost.version-snapshot",
+  "title": "一个报价用同一版本",
+  "kind": "decision",
+  "leaves": [
+   "data.evolution",
+   "concurrency-depth.atomics"
+  ]
+ }
+]

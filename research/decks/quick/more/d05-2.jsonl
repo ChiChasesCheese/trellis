@@ -1,0 +1,20 @@
+{"kp": "jobsched.misfire-overlap", "more": "取决于作业语义：每日提醒、刷新缓存这类补多次没意义，补一次或跳过即可。"}
+{"kp": "jobsched.scanner-ha", "more": "还要加报警：超过 N 分钟没有扫描完成就告警，否则扫描器静默失效没人知道。"}
+{"kp": "jobsched.redis-delay-queue", "more": "队列可重建：数据库才是事实来源，Redis 宕机丢掉的最近写入靠扫库补回。"}
+{"kp": "redis.replica-read", "more": "代价是读压力回到主节点，所以窗口要短，只对刚写过的用户和键这么做。"}
+{"kp": "num.tail-amplification", "more": "串行链路也放大：10 跳各有 1% 慢，约 9.6% 的请求会碰上一个慢跳。"}
+{"kp": "whook.delivery-model", "more": "任务入队按 endpoint_id 哈希分区，便于限制对单个端点的并发。"}
+{"kp": "cass.gossip", "more": "选对端时偏向种子节点（seed），免得集群分裂成互不知晓的小团体。"}
+{"kp": "cache.big-key", "more": "经验值：String 超 10KB、集合超 5000 个元素或超 1MB 要警惕，超 10MB 必须处理。"}
+{"kp": "agent.chunking", "more": "经验上用约 200–400 Token 的小块建索引，命中后取所属约 1000–1500 Token 的大块给模型。"}
+{"kp": "dm.graph-fit", "more": "关系库每多一跳多一次自连接，代价随整张边表增长；图库只随实际走过的边增长。"}
+{"kp": "rt.go-gmp", "more": "阻塞在系统调用里的 M 不占 P，P 可以交给别的 M 继续跑队列里的 G。"}
+{"kp": "tkt.admission-sizing", "more": "目的：如 50 万请求/s 的开售，只放约 2000 人进入预占，其余在上层便宜地拒掉。"}
+{"kp": "tkt.lottery-admission", "more": "做法：对（密钥, user_id, sale_id）取哈希再取模，小于阈值才放行，阈值即放行概率。"}
+{"kp": "tkt.layered-reject", "more": "客户端遇到 429 要指数退避加抖动，否则一个失败请求会放大成十个。"}
+{"kp": "os.process-thread-coroutine", "more": "对照：协程切换最轻，但其中一次阻塞调用会卡住所在线程上的其他协程。"}
+{"kp": "kafka.backlog-guardrails", "more": "防护不止告警：容量预留生产峰值 2–3 倍的消费能力，毒消息走死信队列。"}
+{"kp": "agent.exit-conditions", "more": "另有重复动作检测：连续几步工具名和规范化参数都相同，就判无进展并停止。"}
+{"kp": "agent.tool-errors", "more": "参数错、没权限这类确定性错误立即失败；限流和瞬时网络错才在预算内退避重试。"}
+{"kp": "s3.placement-group-crush", "more": "迁移量约等于新容量占比：例如 100 台加 10 台，约 9% 的放置组换位置。"}
+{"kp": "s3.metadata-shard-sizing", "more": "分片数取吞吐下界与容量下界的大者；例：每片存 2 TB 时容量下界约 382，更小。"}

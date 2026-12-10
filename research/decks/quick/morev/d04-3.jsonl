@@ -1,0 +1,20 @@
+{"kp": "cap.split-brain", "verdict": "fix", "more": "租约的前提是时钟漂移有界，新主得等老租约过期才能选出；fencing token 只比较编号，不依赖时钟。", "note": "'最后一道挡板' is the extender's wording, not in the source; replaced by the source-backed contrast (lease needs bounded drift, token is clock-free)"}
+{"kp": "chess.single-writer-game", "verdict": "ok"}
+{"kp": "chess.move-no", "verdict": "ok"}
+{"kp": "chess.persist-before-broadcast", "verdict": "ok"}
+{"kp": "chess.owner-failover", "verdict": "ok"}
+{"kp": "chess.elo-window-matching", "verdict": "fix", "more": "窗口要设上限，等到超时仍无人就提示稍后再来；放宽的速度和上限看玩家等待时间的分布来调。", "note": "old line moved to a second topic (two matchers picking the same player); replaced with the window cap/timeout and tuning, which is the card's point (n04 and title)"}
+{"kp": "chess.server-clock", "verdict": "ok"}
+{"kp": "rdbms.sharding", "verdict": "ok"}
+{"kp": "agent.function-calling", "verdict": "ok"}
+{"kp": "agent.memory-tiers", "verdict": "ok"}
+{"kp": "agent.agent-eval", "verdict": "ok"}
+{"kp": "rl.token-bucket-lazy-refill", "verdict": "ok"}
+{"kp": "rl.fixed-window-boundary-burst", "verdict": "ok"}
+{"kp": "rl.client-identity", "verdict": "ok"}
+{"kp": "rl.reject-vs-queue", "verdict": "ok"}
+{"kp": "rt.chm-design", "verdict": "ok"}
+{"kp": "api.jwt-pitfalls", "verdict": "ok"}
+{"kp": "paycor.unknown-choices", "verdict": "ok"}
+{"kp": "net.layers-request", "verdict": "ok"}
+{"kp": "gfm.bounded-structures", "verdict": "ok"}

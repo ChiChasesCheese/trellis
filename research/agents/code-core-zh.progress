@@ -1,0 +1,1 @@
+all 397 cards already carry zh (verified 2026-11-28 with grep -rLE '^## (Q )?zh' = 0 files); nothing to do; validate 0 errors

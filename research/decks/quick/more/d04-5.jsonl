@@ -1,0 +1,20 @@
+{"kp": "rel.constant-work", "more": "代价是故意浪费，总在做最大工作量，只适合健康检查、配置这类小载荷的控制面，不适合数据面。"}
+{"kp": "cache.why-when", "more": "量化的例子：高峰期用户资料每秒查库 500 次、每次 30 毫秒；有了这种数字，再谈缓存什么、怎么失效。"}
+{"kp": "reads.escalation-order", "more": "硬件升级（如机械盘换 SSD，随机 I/O 快 10 到 100 倍）是最快买时间的手段，但解决不了所有问题，提一句即可。"}
+{"kp": "metrics.meta-monitoring", "more": "外部那套应更简单、部署与存储分开，盯摄入速率、Kafka 滞后、评估器是否按时运行、通知投递成功率。"}
+{"kp": "shard.global-index", "more": "索引有自己的写容量：DynamoDB 里全局索引吸收不了写入时，主表写入也被限流，索引反过来拖垮主表。"}
+{"kp": "cass.when-to-use", "more": "它适合的是写吞吐极高、可用性优先、按分区键读的场景（消息、时序、IoT），建模风险在分区键与分区大小。"}
+{"kp": "agent.hybrid-recall", "more": "召回率低先查证据有没有进粗召回候选池（如 Top-50）；没有再查入库解析、Chunk 切分、元数据过滤是否过严。"}
+{"kp": "reads.indexing", "more": "没索引慢在要逐页把磁盘页读进内存；索引直接指出目标在哪几页，SSD 上随机访问也仍比顺序慢。"}
+{"kp": "paycor.rounding", "more": "差额随笔数放大。例（假设值）：费率 2.9%，每天 300 万笔 0.50 美元，逐笔舍入每天约差 1.35 万美元。"}
+{"kp": "rel.retry-needs-idempotency", "more": "键由客户端生成，服务端用唯一约束或状态机去重，遇到重复请求直接返回第一次的结果。"}
+{"kp": "idx.lsm-read", "more": "范围多、读延迟敏感的负载偏向 B 树；LSM 里 leveled 压实让每层只有一个文件覆盖该范围，开销较小。"}
+{"kp": "lt.async-costs", "more": "另一个代价是最终一致：API 返回时工作还没完成，用户可能先看到旧数据，还得多存任务状态、提供状态查询。"}
+{"kp": "dm.single-vs-per-kind", "more": "单表还有个坑：索引和清理（vacuum）横跨所有类型，一个热点类型会拖累其他类型。"}
+{"kp": "contention.guard-right-resource", "more": "剩余数量改成派生数据：由座位行统计，或缓存在演出行里，与卖座放在同一事务内更新。"}
+{"kp": "num.queue-numbers", "more": "队列不可用时下单会失败，要预先决定降级（先写发件箱表，由后台任务补发）还是直接失败。"}
+{"kp": "num.latency-overestimate", "more": "缓存的适用时机：延迟需求低于单库下限（如低于 1 毫秒）、库 CPU 因读持续偏高，或有昂贵的聚合、联接查询。"}
+{"kp": "num.coordinated-omission", "more": "按固定到达率发压的工具有 wrk2、k6 的 constant-arrival-rate；也可用 HdrHistogram 补记缺失样本。"}
+{"kp": "num.p999-cost", "more": "何时才值得买：尾部落在价值最高的流量上，或高扇出让 p99.9 变成用户的中位数。"}
+{"kp": "net.dns-resolve-ttl", "more": "要换 IP，常见做法是切换前先把 TTL 调低、等旧 TTL 过期后再改记录，缩短旧缓存的窗口。"}
+{"kp": "whook.backlog-isolation", "more": "商户恢复时别一下全放：积压按从旧到新分批放出，从小并发慢启动，退避加抖动，免得再次打垮它。"}

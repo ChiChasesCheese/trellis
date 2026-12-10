@@ -1,0 +1,731 @@
+{
+ "schema": "trellis.domain/1",
+ "id": "gamma",
+ "title": "丙 Gamma",
+ "lang": "zh",
+ "nodes": [
+  {
+   "id": "weak",
+   "parent": null,
+   "title": "一批薄弱",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 0,
+   "order": 0,
+   "leaf": false,
+   "cards": 18,
+   "studied": 18,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.345,
+   "judged": 18,
+   "due": 2,
+   "bearing": 6,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "weak.w0",
+   "parent": "weak",
+   "title": "薄弱 0",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 1,
+   "leaf": true,
+   "cards": 3,
+   "studied": 3,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.279,
+   "judged": 3,
+   "due": 1,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [
+    "weak"
+   ],
+   "readings": [],
+   "seen": [
+    "gamma-w0-0",
+    "gamma-w0-1",
+    "gamma-w0-2"
+   ]
+  },
+  {
+   "id": "weak.w1",
+   "parent": "weak",
+   "title": "薄弱 1",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [
+    "dep.d10"
+   ],
+   "depth": 1,
+   "order": 2,
+   "leaf": true,
+   "cards": 3,
+   "studied": 3,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.315,
+   "judged": 3,
+   "due": 0,
+   "bearing": 1,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [
+    "weak"
+   ],
+   "readings": [],
+   "seen": [
+    "gamma-w1-0",
+    "gamma-w1-1",
+    "gamma-w1-2"
+   ]
+  },
+  {
+   "id": "weak.w2",
+   "parent": "weak",
+   "title": "薄弱 2",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [
+    "dep.d20",
+    "dep.d21"
+   ],
+   "depth": 1,
+   "order": 3,
+   "leaf": true,
+   "cards": 3,
+   "studied": 3,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.342,
+   "judged": 3,
+   "due": 0,
+   "bearing": 2,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [
+    "weak"
+   ],
+   "readings": [],
+   "seen": [
+    "gamma-w2-0",
+    "gamma-w2-1",
+    "gamma-w2-2"
+   ]
+  },
+  {
+   "id": "weak.w3",
+   "parent": "weak",
+   "title": "薄弱 3",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 4,
+   "leaf": true,
+   "cards": 3,
+   "studied": 3,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.362,
+   "judged": 3,
+   "due": 1,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [
+    "weak"
+   ],
+   "readings": [],
+   "seen": [
+    "gamma-w3-0",
+    "gamma-w3-1",
+    "gamma-w3-2"
+   ]
+  },
+  {
+   "id": "weak.w4",
+   "parent": "weak",
+   "title": "薄弱 4",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [
+    "dep.d40"
+   ],
+   "depth": 1,
+   "order": 5,
+   "leaf": true,
+   "cards": 3,
+   "studied": 3,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.379,
+   "judged": 3,
+   "due": 0,
+   "bearing": 1,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [
+    "weak"
+   ],
+   "readings": [],
+   "seen": [
+    "gamma-w4-0",
+    "gamma-w4-1",
+    "gamma-w4-2"
+   ]
+  },
+  {
+   "id": "weak.w5",
+   "parent": "weak",
+   "title": "薄弱 5",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [
+    "dep.d50",
+    "dep.d51"
+   ],
+   "depth": 1,
+   "order": 6,
+   "leaf": true,
+   "cards": 3,
+   "studied": 3,
+   "reach": 1.0,
+   "level": 5,
+   "hold": 0.393,
+   "judged": 3,
+   "due": 0,
+   "bearing": 2,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [
+    "weak"
+   ],
+   "readings": [],
+   "seen": [
+    "gamma-w5-0",
+    "gamma-w5-1",
+    "gamma-w5-2"
+   ]
+  },
+  {
+   "id": "dep",
+   "parent": null,
+   "title": "依赖它们",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 0,
+   "order": 7,
+   "leaf": false,
+   "cards": 6,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "dep.d10",
+   "parent": "dep",
+   "title": "依赖 1-0",
+   "summary": "",
+   "core": false,
+   "requires": [
+    "weak.w1"
+   ],
+   "required_by": [],
+   "depth": 1,
+   "order": 8,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [
+    "weak.w1"
+   ],
+   "flags": [
+    "sealed"
+   ],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "dep.d20",
+   "parent": "dep",
+   "title": "依赖 2-0",
+   "summary": "",
+   "core": false,
+   "requires": [
+    "weak.w2"
+   ],
+   "required_by": [],
+   "depth": 1,
+   "order": 9,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [
+    "weak.w2"
+   ],
+   "flags": [
+    "sealed"
+   ],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "dep.d21",
+   "parent": "dep",
+   "title": "依赖 2-1",
+   "summary": "",
+   "core": false,
+   "requires": [
+    "weak.w2"
+   ],
+   "required_by": [],
+   "depth": 1,
+   "order": 10,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [
+    "weak.w2"
+   ],
+   "flags": [
+    "sealed"
+   ],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "dep.d40",
+   "parent": "dep",
+   "title": "依赖 4-0",
+   "summary": "",
+   "core": false,
+   "requires": [
+    "weak.w4"
+   ],
+   "required_by": [],
+   "depth": 1,
+   "order": 11,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [
+    "weak.w4"
+   ],
+   "flags": [
+    "sealed"
+   ],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "dep.d50",
+   "parent": "dep",
+   "title": "依赖 5-0",
+   "summary": "",
+   "core": false,
+   "requires": [
+    "weak.w5"
+   ],
+   "required_by": [],
+   "depth": 1,
+   "order": 12,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [
+    "weak.w5"
+   ],
+   "flags": [
+    "sealed"
+   ],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "dep.d51",
+   "parent": "dep",
+   "title": "依赖 5-1",
+   "summary": "",
+   "core": false,
+   "requires": [
+    "weak.w5"
+   ],
+   "required_by": [],
+   "depth": 1,
+   "order": 13,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [
+    "weak.w5"
+   ],
+   "flags": [
+    "sealed"
+   ],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start",
+   "parent": null,
+   "title": "可以开始",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 0,
+   "order": 14,
+   "leaf": false,
+   "cards": 7,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": false,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s0",
+   "parent": "start",
+   "title": "起点 0",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 15,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s1",
+   "parent": "start",
+   "title": "起点 1",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 16,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s2",
+   "parent": "start",
+   "title": "起点 2",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 17,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s3",
+   "parent": "start",
+   "title": "起点 3",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 18,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s4",
+   "parent": "start",
+   "title": "起点 4",
+   "summary": "",
+   "core": false,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 19,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s5",
+   "parent": "start",
+   "title": "起点 5",
+   "summary": "",
+   "core": true,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 20,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  },
+  {
+   "id": "start.s6",
+   "parent": "start",
+   "title": "起点 6",
+   "summary": "",
+   "core": true,
+   "requires": [],
+   "required_by": [],
+   "depth": 1,
+   "order": 21,
+   "leaf": true,
+   "cards": 1,
+   "studied": 0,
+   "reach": 0.0,
+   "level": 0,
+   "hold": null,
+   "judged": 0,
+   "due": 0,
+   "bearing": 0,
+   "ready": true,
+   "sealed_by": [],
+   "flags": [],
+   "readings": [],
+   "seen": []
+  }
+ ],
+ "leaves": 19,
+ "cards": 31,
+ "studied": 18,
+ "reach": 0.581,
+ "level": 3,
+ "hold": 0.345,
+ "weak": [
+  "weak.w0",
+  "weak.w1",
+  "weak.w2",
+  "weak.w3",
+  "weak.w4",
+  "weak.w5"
+ ],
+ "uncovered": [],
+ "uncovered_count": 0,
+ "due": 2,
+ "weak_count": 6,
+ "ready_count": 7,
+ "sealed_count": 6,
+ "next": {
+  "weak": [
+   {
+    "id": "weak.w2",
+    "hold": 0.342,
+    "judged": 3,
+    "bearing": 2,
+    "urgency": 0.912
+   },
+   {
+    "id": "weak.w5",
+    "hold": 0.393,
+    "judged": 3,
+    "bearing": 2,
+    "urgency": 0.841
+   },
+   {
+    "id": "weak.w1",
+    "hold": 0.315,
+    "judged": 3,
+    "bearing": 1,
+    "urgency": 0.753
+   },
+   {
+    "id": "weak.w4",
+    "hold": 0.379,
+    "judged": 3,
+    "bearing": 1,
+    "urgency": 0.682
+   },
+   {
+    "id": "weak.w0",
+    "hold": 0.279,
+    "judged": 3,
+    "bearing": 0,
+    "urgency": 0.5
+   }
+  ],
+  "ready": [
+   {
+    "id": "start.s5",
+    "core": true
+   },
+   {
+    "id": "start.s6",
+    "core": true
+   },
+   {
+    "id": "start.s0",
+    "core": false
+   },
+   {
+    "id": "start.s1",
+    "core": false
+   },
+   {
+    "id": "start.s2",
+    "core": false
+   }
+  ],
+  "sealed": 6,
+  "uncovered": 0
+ },
+ "snapshot_date": "2026-11-28",
+ "card_files": {
+  "dep": "d/gamma/cards/dep.jsonl",
+  "start": "d/gamma/cards/start.jsonl",
+  "weak": "d/gamma/cards/weak.jsonl"
+ },
+ "card_where": "d/gamma/cards/where.json",
+ "card_find": "d/gamma/cards/find.json"
+}

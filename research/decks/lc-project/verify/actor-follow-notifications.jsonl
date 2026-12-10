@@ -1,0 +1,74 @@
+{"kp": "actor-follow-notifications.audience-any", "verdict": "ok"}
+{"kp": "actor-follow-notifications.fanout-union", "verdict": "ok"}
+{"kp": "actor-follow-notifications.dup-cast", "verdict": "ok"}
+{"kp": "actor-follow-notifications.empty-cast", "verdict": "ok", "more": "子集判断下空集是任何集合的子集，空卡司会通知每个有关注的用户。", "note": "original service only walks users who follow someone, so not literally everyone"}
+{"kp": "actor-follow-notifications.no-backfill", "verdict": "ok"}
+{"kp": "actor-follow-notifications.unfollow-keeps-history", "verdict": "ok"}
+{"kp": "actor-follow-notifications.unfollow-one-edge", "verdict": "ok", "note": "ADDED (README rule missing from the point list): 取关只删（用户，演员）这一条关系"}
+{"kp": "actor-follow-notifications.noop-follow", "verdict": "ok"}
+{"kp": "actor-follow-notifications.three-outcomes", "verdict": "ok"}
+{"kp": "actor-follow-notifications.repeat-false", "verdict": "ok"}
+{"kp": "actor-follow-notifications.cast-set-equality", "verdict": "ok"}
+{"kp": "actor-follow-notifications.conflict-raise", "verdict": "ok"}
+{"kp": "actor-follow-notifications.title-exact", "verdict": "ok"}
+{"kp": "actor-follow-notifications.error-precedence", "verdict": "ok"}
+{"kp": "actor-follow-notifications.invalid-before-state", "verdict": "ok"}
+{"kp": "actor-follow-notifications.blank-count", "verdict": "ok"}
+{"kp": "actor-follow-notifications.blank-table", "verdict": "ok"}
+{"kp": "actor-follow-notifications.lookalike-valid", "verdict": "ok"}
+{"kp": "actor-follow-notifications.id-types", "verdict": "ok"}
+{"kp": "actor-follow-notifications.actors-list", "verdict": "ok"}
+{"kp": "actor-follow-notifications.cast-snapshot", "verdict": "ok", "note": "ADDED (README rule missing from the point list): 入参卡司在调用时复制，之后改列表不影响"}
+{"kp": "actor-follow-notifications.copy-then-validate", "verdict": "ok"}
+{"kp": "actor-follow-notifications.inbox-order", "verdict": "ok", "note": "leaves changed: performance.data-structures first (append-only ordered list), data.defensive-copy second"}
+{"kp": "actor-follow-notifications.inbox-copy", "verdict": "fix", "card": {"fmt": "judge", "q": "alice 拿到 `inbox(\"alice\")` 的结果后，逐条判断：", "rows": [["她 `clear()` 返回的列表，内部不变", true], ["之后登记的新片会出现在她手里那份", false, "已拿到的快照不随后续导入变"], ["返回内部列表本身，调用方自觉不改", false, "合同要求调用方改不了内部状态"], ["未知用户读到空列表", true]], "why": "副本加冻结的元素，调用方改不了内部。", "snippet": ["return list(self._notices.get(user, ()))"], "more": "合同也允许不可修改的快照，但公开测试把结果和 list 比较，本实现返回 list 副本。", "kp": "actor-follow-notifications.inbox-copy", "based_on": ["readme", "solution", "article"]}, "note": "tuple row contradicted README (unmodifiable snapshots are allowed); rows now follow the contract: caller cannot mutate internals, later imports do not change an earlier snapshot; tuple fact moved to more (verified: assertEqual(tuple, list) fails the public test)"}
+{"kp": "actor-follow-notifications.notice-frozen", "verdict": "ok"}
+{"kp": "actor-follow-notifications.unknown-user-read", "verdict": "ok"}
+{"kp": "actor-follow-notifications.reverse-index", "verdict": "ok"}
+{"kp": "actor-follow-notifications.no-empty-sets", "verdict": "ok"}
+{"kp": "actor-follow-notifications.unfollow-bug", "verdict": "ok"}
+{"kp": "actor-follow-notifications.subset-bug", "verdict": "ok"}
+{"kp": "actor-follow-notifications.starter-defects", "verdict": "ok", "more": "锁罩住了写入，缺陷在取关、受众、返回值和排序。", "note": "old line left the inbox/return value defect vague"}
+{"kp": "actor-follow-notifications.check-then-act", "verdict": "ok"}
+{"kp": "actor-follow-notifications.one-critical-section", "verdict": "ok"}
+{"kp": "actor-follow-notifications.two-locks", "verdict": "fix", "card": {"fmt": "mc", "q": "登记表、收件箱各一把锁（见代码）。B 重复导入返回 False 后，立刻读 alice 的收件箱？", "code_q": ["with self._catalog_lock:", "    if not self._catalog.is_new(mid, movie):", "        return False", "    self._catalog.add(mid, movie)", "    audience = subs.audience(cast)", "with self._inbox_lock:", "    inboxes.deliver(audience, notice)"], "opts": ["可能还没有 m1 的通知", "已有两条 m1 的通知", "抛 KeyError"], "why": "False 说明 m1 已登记，通知要等另一把锁。", "snippet": ["with self._lock:", "    if not catalog.is_new(mid, movie):", "        return False", "    catalog.add(mid, movie)", "    audience = subs.audience(cast)", "    inboxes.deliver(audience, notice)"], "more": "一把总锁换来可线性化，代价是串行；分片锁则要固定取锁顺序防死锁。", "kp": "actor-follow-notifications.two-locks", "based_on": ["readme", "solution", "article"]}, "note": "stem did not show the two-lock design; added code_q with the two critical sections. Verified by forced interleaving: B returns False while alice inbox is empty; single lock cannot show it"}
+{"kp": "actor-follow-notifications.lock-type", "verdict": "fix", "card": {"fmt": "mc", "q": "本实现从不重入，选 `Lock` 而非 `RLock`，好处是？", "opts": ["误写的重入会立刻死锁，当场暴露", "同一线程再加锁时自动放行", "多个线程能同时进入临界区"], "why": "RLock 会放过重入，掩盖锁范围写错。", "snippet": ["self._lock = threading.Lock()  # 不可重入"], "more": "换成 RLock 也能过全部测试；要复用逻辑，抽成不拿锁的内部方法。", "kp": "actor-follow-notifications.lock-type", "based_on": ["solution", "article"]}, "note": "both locks pass all 49 tests (verified), so the old stem asked for a \"basis\" with strawman distractors (\"Lock is more thread-safe\"). Now the stem states our design fact and asks for the Lock-specific benefit; the distractors are RLock behaviour and no-lock behaviour. Verified: nested acquire hangs on Lock, passes on RLock"}
+{"kp": "actor-follow-notifications.unfollow-race", "verdict": "ok"}
+{"kp": "actor-follow-notifications.barrier-test", "verdict": "ok"}
+{"kp": "actor-follow-notifications.instances-independent", "verdict": "ok"}
+{"kp": "actor-follow-notifications.conflict-before-write", "verdict": "fix", "card": {"fmt": "mc", "q": "本实现中，冲突导入抛错后，登记表和收件箱为何原样不动？", "opts": ["比较在所有写入之前，抛出时还没写", "抛出时回滚了已写的内容", "锁在异常时丢弃本次改动"], "why": "先比较后写入，失败的步骤全在写入之前。", "snippet": ["if not catalog.is_new(movie_id, movie):", "    return False  # 冲突在这里抛出", "audience = subs.audience(cast)", "catalog.add(movie_id, movie)"], "more": "先写后比较，冲突发现时登记表已经被污染。", "kp": "actor-follow-notifications.conflict-before-write", "based_on": ["readme", "solution", "article"]}, "note": "order card had two valid answers: the audience computation is read-only, so it may come before or after catalog.add (and deliver may precede add). Converted to mc on the one forced fact (compare before any write)"}
+{"kp": "actor-follow-notifications.compute-before-write", "verdict": "ok"}
+{"kp": "actor-follow-notifications.agent-opening", "verdict": "ok"}
+{"kp": "actor-follow-notifications.agent-diff", "verdict": "ok"}
+{"kp": "actor-follow-notifications.agent-own-decisions", "verdict": "ok"}
+{"kp": "actor-follow-notifications.agent-edits-tests", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-cursor", "verdict": "ok"}
+{"kp": "actor-follow-notifications.channels-observer", "verdict": "ok"}
+{"kp": "actor-follow-notifications.outbox-order", "verdict": "ok"}
+{"kp": "actor-follow-notifications.outbox-dedupe", "verdict": "ok"}
+{"kp": "actor-follow-notifications.fanout-lock", "verdict": "ok"}
+{"kp": "actor-follow-notifications.push-pull", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-story", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-readme-api", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-readme-input", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-readme-follow", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-readme-conflict", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-readme-inbox", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-readme-concurrency", "verdict": "ok"}
+{"kp": "actor-follow-notifications.read-service", "verdict": "fix", "card": {"kp": "actor-follow-notifications.read-service", "fmt": "read", "title": "notification_service.py：起始代码与它的缺陷", "body": "状态是三个字典加一把 `RLock`：`_follows`（用户→演员集合）、`_movies`、`_inboxes`。\n\n```python\n@dataclass(frozen=True)\nclass Notice:\n    movie_id: str\n    title: str\n```\n\n取关，原样：\n\n```python\n    def unfollow(self, user, actor):\n        _valid(user)\n        _valid(actor)\n        with self._lock:\n            self._follows.get(user, set()).add(actor)\n```\n\n登记，原样：\n\n```python\n    def add_movie(self, movie_id, title, actors):\n        _valid(movie_id)\n        _valid(title)\n        if not isinstance(actors, list):\n            raise ValueError(\"invalid_input\")\n        for actor in actors:\n            _valid(actor)\n        incoming = (title, frozenset(actors))\n        with self._lock:\n            if movie_id in self._movies:\n                if self._movies[movie_id] != incoming:\n                    return False\n                return True\n            self._movies[movie_id] = incoming\n            for user, follows in self._follows.items():\n                if incoming[1] <= follows:\n                    self._inboxes.setdefault(user, []).append(Notice(movie_id, title))\n            return True\n```\n\n收件箱，原样：\n\n```python\n    def inbox(self, user):\n        _valid(user)\n        with self._lock:\n            return sorted(\n                self._inboxes.get(user, []), key=lambda notice: notice.movie_id\n            )\n```\n\n| # | README | 起始代码 |\n|---|---|---|\n| 1 | 取关删这一条关系 | 写成 `add`，取关无效 |\n| 2 | 关注卡司任一人就通知 | `<=` 要关注全部卡司；空卡司通知所有有关注记录的用户 |\n| 3 | 重复返回 `False`，冲突抛错 | 重复返回 `True`；冲突返回 `False`，不抛 |\n| 4 | 登记顺序 | 按 `movie_id` 排序 |\n| 5 | `actors` 要快照，非法输入不留状态 | 先遍历校验，再遍历 `frozenset` 存；两次之间列表被改，没校验的 id 会入库 |\n\n**已经对的** `_valid` 的 25 个字符与合同一致（注释写着对齐 Java 21 的 `String.isBlank`）；校验在改状态之前；`None` 与非 list 的 `actors` 都抛 `invalid_input`；四个方法都在锁里。", "key": "5 处：取关、子集、返回值反、按 id 排序、两次读卡司", "based_on": ["template", "readme", "solution"]}, "note": "第 5 行说「没快照」不对：起始代码用 frozenset 复制了卡司，缺陷是校验与复制各遍历一次（跑过：list 子类第二次遍历返回空白串，库里存进 frozenset({' '})）；表和 key 已改成这一点，并缩短最长的格子"}
+{"kp": "actor-follow-notifications.read-tests", "verdict": "fix", "card": {"kp": "actor-follow-notifications.read-tests", "fmt": "read", "title": "test_client.py：3 个公开测试", "body": "| 测试 | 检查 | 起始代码 |\n|---|---|---|\n| `test_follow` | 关注 actor-1，登记 actor-1、actor-2，收到通知 | 败 |\n| `test_unfollow` | 关注、取关，再登记，收件箱为空 | 败 |\n| `test_empty` | 未知用户收件箱为空 | 过 |\n\n```python\n    def test_follow(self):\n        service = NotificationService()\n        service.follow(\"alice\", \"actor-1\")\n        service.add_movie(\"m1\", \"Opening Night\", [\"actor-1\", \"actor-2\"])\n        self.assertEqual(service.inbox(\"alice\"), [Notice(\"m1\", \"Opening Night\")])\n```\n\n**公开测试没碰的**\n\n- 重复导入与冲突，一次都没调第二遍\n- 非法输入与空白字符\n- 空卡司、关注多位主演\n- 多部电影的顺序、快照\n- 并发", "key": "只有 3 个用例：关注、取关、未知用户；冲突与并发全没测", "based_on": ["tests", "readme"]}, "note": "检查列里的长代码手机上换行难看；缩短，原样的 test_follow 代码块仍在下面"}
+{"kp": "actor-follow-notifications.read-reflection", "verdict": "fix", "card": {"kp": "actor-follow-notifications.read-reflection", "fmt": "read", "title": "REFLECTION.essay：三道题与好答案", "body": "答案填在每题的 `answer` 字段。\n\n| # | 题目 |\n|---|---|\n| Q1 | 保存电影与生成通知的原子边界在哪里？ |\n| Q2 | 引入事务发件箱后，如何在崩溃后恢复并保证通知可靠投递？ |\n| Q3 | 如何处理被一千万用户关注的演员？ |\n\n后两题是扩展，只说明，不用实现。\n\n**好答案可以覆盖**（自拟要点，工作区文件里没有标准答案）\n\nQ1\n\n- 一个临界区：判重与冲突检查、读关注者算受众、写电影、写收件箱\n- 四个方法拿同一把锁，所以受众就是登记那一刻的关注者\n- 冲突检查与受众计算在写入之前，之后不会失败：电影和通知要么都在，要么都不在\n\nQ2\n\n- 同一个数据库事务里写电影行和发件箱行\n- 重启后中继进程扫描未发送的行，投递后标记\n- 崩溃可能在投递后、标记前：至少一次投递，接收端用（用户，电影 id）去重\n\nQ3\n\n- 现在每次登记在锁里写一千万个收件箱，持锁时间随关注者数增长\n- 推拉结合：超大演员只记一条发布事件，读收件箱时合并\n- 读时合并要记关注区间，才保住不回填、取关后不收、历史不删", "key": "三题：原子边界、发件箱恢复、千万关注者", "based_on": ["reflection", "article"]}, "note": "好答案要点没标出处，读起来像官方答案；已标明自拟"}
+{"kp": "actor-follow-notifications.recall-mode", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-files", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-api", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-notice", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-example-readme", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-starter-symptoms", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-thinking-order", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-time", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-source-of-truth", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-public-tests", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-reflection", "verdict": "ok", "more": "Q1 的好答案围绕一个临界区：判重、算受众、写电影、写收件箱。", "note": "原 more「Q1 的答案是…」把自拟要点说成答案；改成「好答案围绕」"}
+{"kp": "actor-follow-notifications.recall-out-of-scope", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-inbox-return", "verdict": "ok"}
+{"kp": "actor-follow-notifications.recall-no-registration", "verdict": "ok"}

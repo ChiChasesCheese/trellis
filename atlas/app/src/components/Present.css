@@ -1,0 +1,28 @@
+.pres { position: fixed; inset: 0; z-index: 10; background: var(--stock); display: flex; flex-direction: column; touch-action: pan-y; }
+.pres-top { display: flex; align-items: center; justify-content: space-between; padding: var(--s3) var(--s4); }
+.pres-body { flex: 1; min-height: 0; overflow-y: auto; display: flex; }
+.pres-slide { margin: auto; width: min(760px, 100%); padding: var(--s6) var(--s6) var(--s8); }
+.pres-slide h1 { font-size: var(--t-h1); line-height: 1.2; letter-spacing: -0.02em; font-weight: 600; margin: 0 0 var(--s4); }
+.pres-slide .sum { font-size: var(--t-h4); color: var(--pencil); margin: 0 0 var(--s6); }
+.pres-slide .figure { margin-bottom: var(--s3); }
+.pres-slide .kids { margin-top: var(--s6); columns: 2 240px; column-gap: var(--s6); }
+.pres-slide .kids li { break-inside: avoid; }
+.pres-slide .more { color: var(--faint); font-size: var(--t-meta); margin: var(--s3) 0 0; }
+/* a rule where the slide ends, then 24 px of clear air above the buttons */
+.pres-nav { display: flex; align-items: center; justify-content: center; gap: var(--s4); padding: var(--s6) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); }
+.pres-nav .btn { min-width: 44px; height: 44px; }
+/* on a big screen the walk is read from across a room: type and ticks go up by half */
+@media (min-width: 1200px) {
+  .pres-slide .kids { columns: 3 280px; }
+  .pres-slide { width: min(1120px, 100%); padding: var(--s8) var(--s8) calc(var(--s8) * 1.5); }
+  .pres-slide h1 { font-size: calc(var(--t-h1) * 1.5); }
+  .pres-slide .sum { font-size: calc(var(--t-h4) * 1.5); }
+  .pres-slide .figure b { font-size: calc(var(--t-h2) * 1.5); }
+  .pres-slide .figure span { font-size: 19.5px; }
+  .pres-slide .kids li span:first-child { font-size: 20px !important; }
+  .pres-slide .more { font-size: 15px; }
+  .pres-slide .num { font-size: 18px; }
+  .pres .strip { gap: 3px; }
+  .pres .strip i { width: 7.5px; height: 13.5px; }
+  .pres .strip--big i { width: 10.5px; height: 19.5px; }
+}

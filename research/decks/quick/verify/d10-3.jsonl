@@ -1,0 +1,20 @@
+{"kp": "rt.hashmap-not-threadsafe", "verdict": "ok"}
+{"kp": "agent.injection-sandbox", "verdict": "ok"}
+{"kp": "os.oom-killer", "verdict": "ok"}
+{"kp": "notif.platform-not-provider", "verdict": "ok", "more": "平台自己的难点是接受的通知不丢、验证码在洪峰里 5 秒送到、至少一次之上尽量不重复。", "note": "old more (scope only when the requirement asks for own channels) is not in the input; replaced with what the source states"}
+{"kp": "notif.preference-matrix", "verdict": "ok"}
+{"kp": "notif.per-channel-queues-receipts", "verdict": "ok"}
+{"kp": "notif.provider-feedback-loop", "verdict": "ok"}
+{"kp": "notif.fifo-dedup-limits", "verdict": "fix", "card": {"kp": "notif.fifo-dedup-limits", "fmt": "cloze", "text": "SQS FIFO 去重窗口只有 {{c1::5 分钟}}，且只防入队重复，不能替代端到端去重。", "why": "窗口外的重复认不出；消费者调完服务商还没删消息就死亡的重复也管不到。", "more": "死信队列回放可能在几小时后，所以端到端去重键的保留时间要覆盖最晚的重试或回放。", "based_on": ["hi-c-sd-notification-system-b02-sqs-fifo"]}, "note": "core idea (queue dedup is not end-to-end dedup) was only in why/more; moved into the sentence, blank stays the 5-minute window"}
+{"kp": "notif.priority-inflation-quota", "verdict": "ok"}
+{"kp": "recon.float-financing", "verdict": "ok"}
+{"kp": "recon.funds-pool", "verdict": "ok"}
+{"kp": "recon.payout-prefund-exhaustion", "verdict": "fix", "card": {"kp": "recon.payout-prefund-exhaustion", "fmt": "mc", "q": "节日提现活动让打款翻倍，预存只够平日，假期银行不能调拨。怎么防被拒？", "opts": ["按池预测流出，先拨足预存", "盯余额，快见底再调拨", "被拒后，恢复了统一重试"], "why": "假日无法调拨，预存归零就全被拒；活动要和资金预测挂钩。", "more": "例（假设数）：预存 32 万美元、平日每天打款约 18 万；翻倍到约 36 万，假期第一天预存就见底。", "based_on": ["pay-reconciliation-settlement-cash-failure-weekend"]}, "note": "stem 'before launch' gave away the two after-the-fact options; asks how to avoid rejection instead; example numbers labelled as assumed"}
+{"kp": "typeahead.prefix-kv-table", "verdict": "fix", "card": {"kp": "typeahead.prefix-kv-table", "fmt": "mc", "q": "搜索联想要按前缀取最热 10 条，线上读路径怎么做？", "opts": ["预算好“前缀→前 10”表", "在线遍历前缀树取最热", "关系库 LIKE 后排序取 10"], "why": "点查容易分片和缓存；遍历要访问整棵子树，前缀越短越慢。", "more": "整张表可以整份换版本，比逐个更新树节点好切换；代价是每个前缀占一条记录。", "based_on": ["hi-pt-typeahead-search-system-2-kv-table"]}, "note": "stem 'short prefix subtree is huge' gave away the reason in the question; old more claimed a space saving the input does not state"}
+{"kp": "typeahead.offline-rebuild-snapshot", "verdict": "ok", "more": "不在线更新的原因：按每天 5 亿次搜索、每次约 20 个前缀，约 11.6 万次写/秒，且短前缀成写热点。", "note": "old more restated the pipeline and the freshness trade-off; replaced with the reason for rebuilding offline (from the input, numbers labelled)"}
+{"kp": "uber.location-write-volume", "verdict": "ok"}
+{"kp": "uber.driver-exclusive-lock", "verdict": "ok"}
+{"kp": "uber.accept-race", "verdict": "ok"}
+{"kp": "uber.driver-timeout-workflow", "verdict": "ok"}
+{"kp": "sec.ssrf", "verdict": "ok"}
+{"kp": "heat.time-window-snapshots", "verdict": "ok", "more": "各分钟相加会把中途换格的司机重复计数，热力图可接受；要精确去重才用 HyperLogLog。", "note": "old more used 'each layer' which is undefined on the card; replaced with the aggregation caveat from the source"}

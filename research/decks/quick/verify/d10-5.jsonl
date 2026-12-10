@@ -1,0 +1,20 @@
+{"kp": "wallet.hot-account-math", "verdict": "ok"}
+{"kp": "wallet.window-netting", "verdict": "ok"}
+{"kp": "wallet.cross-shard-default", "verdict": "ok"}
+{"kp": "sec.refresh-rotation", "verdict": "ok"}
+{"kp": "sec.auth-code-channels", "verdict": "ok", "more": "对机密客户端，兑换时还要 client_secret 和注册过的 redirect_uri 全部对上，只截获 code 不够。", "note": "old more only repeated the 'token in URL' idea already in the flaw; replaced with the second check at redemption (from source)"}
+{"kp": "os.lt-et", "verdict": "ok"}
+{"kp": "rt.fullgc-troubleshoot", "verdict": "ok"}
+{"kp": "es.pagination", "verdict": "ok"}
+{"kp": "es.segments", "verdict": "ok"}
+{"kp": "chat.sharded-pubsub", "verdict": "ok"}
+{"kp": "sec.pkce", "verdict": "ok"}
+{"kp": "ledger.fx-clearing-journal", "verdict": "ok", "more": "中转账户的余额就是平台承担的汇率风险，要监控；平台在市场上平掉头寸后，价差才确认为收入。", "note": "more used undefined jargon (敞口, 平仓); same fact in plain words"}
+{"kp": "notif.frequency-cap-digest", "verdict": "fix", "card": {"kp": "notif.frequency-cap-digest", "fmt": "mc", "q": "多个业务方都给同一用户发通知，用户被轰炸，频率该谁管？", "opts": ["通知系统按用户统一限频聚合", "业务方各自限频后直调服务商", "服务商那边配速率上限"], "why": "各自调用会重复建设、撞速率限制，没有统一上限和退订。", "more": "聊天类按会话合并成“你有 3 条新消息”这样的摘要（digest），促销类则按用户设每天上限。", "based_on": ["hi-pt-notification-system-scale-10-frequency-digest"]}, "note": "stem 'no bombing, no loss' ruled out both wrong options by itself, so a reader who knew nothing could tap the right one; now tests who owns the cap with two real alternatives, digest moved to more"}
+{"kp": "notif.campaign-cancel-mark-check", "verdict": "ok"}
+{"kp": "es.shard-sizing", "verdict": "ok"}
+{"kp": "es.node-failure", "verdict": "ok"}
+{"kp": "notif.visibility-timeout-tuning", "verdict": "ok"}
+{"kp": "es.nrt-refresh", "verdict": "ok"}
+{"kp": "es.hot-counter", "verdict": "ok"}
+{"kp": "es.geo", "verdict": "fix", "card": {"kp": "es.geo", "fmt": "qa", "q": "Elasticsearch 的 geo_point 靠什么索引结构，在经纬度二维上直接缩小范围？", "a": "BKD 树（k-d 树的块存储变体）", "why": "不像分别给纬度、经度各建 B 树那样受限。", "more": "字段类型：单个点用 geo_point，配送区这类多边形、线、圆用 geo_shape。", "based_on": ["hi-c-sd-elasticsearch-n08-geo"]}, "note": "old card: geo_shape for a polygon is guessable from the name; now tests the BKD mechanism from the summary, field-type choice moved to more"}

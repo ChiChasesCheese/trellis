@@ -1,0 +1,20 @@
+{"kp": "obs.exemplars", "verdict": "fix", "more": "示例点不能按用户或订单检索，也不一定恰好是你要查的那个请求；找指定请求仍得去追踪系统按条件搜。", "note": "old line restated the card's why (few representative samples) in its first half; kept only the new boundary (no lookup by user/order)"}
+{"kp": "cap.conflict-resolution", "verdict": "ok"}
+{"kp": "leet.sandbox-hardening", "verdict": "fix", "more": "这层只防内核逃逸，不能代替资源上限、超时和关网络，前几项照样要设。", "note": "old line restated the source's 'small startup cost for kernel isolation' (already in the match answer) and 'outermost isolation' was muddled; kept the defence-in-depth boundary only"}
+{"kp": "leet.code-exec-options", "verdict": "ok"}
+{"kp": "leet.test-harness", "verdict": "fix", "more": "答案不唯一的题（如有多种合法输出）不能逐字比较，改用特殊判题程序（checker）按条件验证。", "note": "old line repeated the card's answer (serialization format + per-language harness); replaced with the checker for multi-solution problems (same source card)"}
+{"kp": "leet.rank-key", "verdict": "fix", "more": "有序集合只有一个分数，可压成 解题数×M−最后解出秒数，M 须大于赛制最大秒数（90 分钟共 5400 秒，取 10000）。", "note": "10000 was presented as the constant; the rule is M above the maximum seconds"}
+{"kp": "book.vendor-adapter-three-tiers", "verdict": "ok"}
+{"kp": "book.external-stock-no-promise", "verdict": "ok"}
+{"kp": "book.who-collects-payment", "verdict": "ok"}
+{"kp": "cap.consistency-spectrum", "verdict": "ok"}
+{"kp": "api.rbac-ratelimit", "verdict": "ok"}
+{"kp": "shard.cross-shard-query", "verdict": "ok"}
+{"kp": "idx.compaction", "verdict": "fix", "more": "光把压实调快没用：它和线上读写抢同一份 CPU 与磁盘，延迟更差；Discord 的 Cassandra 就陷入过这种循环。", "note": "'也不行' had no antecedent on the card; reworded so the line reads on its own"}
+{"kp": "bd.bloom-sizing", "verdict": "ok"}
+{"kp": "paycor.atomic-boundary", "verdict": "ok"}
+{"kp": "prox.candidate-filter", "verdict": "ok"}
+{"kp": "net.latency-physics", "verdict": "fix", "more": "对比：附近服务器的延迟不到 1 ms，纽约到伦敦的请求常在 80 ms 以上，下限之外还有处理时间。", "note": "first half ('this is only a floor') repeated the card text which already says 下限; kept the comparison anchor from the source"}
+{"kp": "ch.rebalance-strategies", "verdict": "ok"}
+{"kp": "num.app-server-numbers", "verdict": "ok"}
+{"kp": "prox.geohash-precision", "verdict": "ok"}

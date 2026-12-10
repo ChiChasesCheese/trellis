@@ -1,0 +1,12 @@
+companies_from: vault/interviews/companies
+domains:
+- alpha
+- beta
+- gamma
+strip_tags:
+- '公司::'
+site:
+  title: Trellis 样例
+  expand_depth: 2
+  sort: studied
+  show_next: true

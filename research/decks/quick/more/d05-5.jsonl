@@ -1,0 +1,20 @@
+{"kp": "lt.graceful-shutdown", "more": "任务租期（可见性超时）要长于宽限期，否则旧 worker 还没退出，新 worker 已接手同一任务。"}
+{"kp": "cronhist.materialize-next-run-only", "more": "算下一次时用任务存的 cron 表达式加 IANA 时区，夏令时才算得对。"}
+{"kp": "cronhist.hot-cold-split", "more": "量级估算：热数据是 GB 级，一年历史约 1×10^11 条、每条约 150 字节，合计约 16 TB。"}
+{"kp": "ms.workflow-engines", "more": "Step Functions 标准工作流最长运行一年，状态之间传的负载上限 256KiB。"}
+{"kp": "rdbms.vacuum-bloat", "more": "PostgreSQL 17 的 transaction_timeout 限制整个事务的时长，超时就终止会话，可防长事务拖住清理。"}
+{"kp": "es.mapping-types", "more": "字段类型建好后一般不能原地改，换类型要新建索引再 reindex，所以导入前先设好映射。"}
+{"kp": "net.tcp-reliability-congestion", "more": "高延迟链路上单连接吞吐受窗口限制，所以跨洋上传要分块并行、就近接入。"}
+{"kp": "recon.tplusn-in-transit", "more": "平台若承诺卖家比 T+N 更早提现，差出来的这几天由平台自有现金垫付。"}
+{"kp": "redis.geo-bitmap-hll", "more": "Geo 底层是 geohash 加有序集合（ZSET），先取方形格子里的候选，再按真实半径过滤。"}
+{"kp": "rt.threadpool-flow", "more": "队列若无界就永远不会满，maximumPoolSize 和拒绝策略都不会生效。"}
+{"kp": "reads.mv-maintenance", "more": "增量时 SUM、COUNT 可直接加减差量，精确去重计数和复杂连接则要保存算子状态。"}
+{"kp": "cap.failover-loss", "more": "故障检测超时设太短，负载一高响应变慢就误切换，新主还得扛下全部流量。"}
+{"kp": "cache.eviction", "more": "Redis 的 LRU 是近似的：随机抽几个 key（maxmemory-samples，如 5 个），淘汰其中最久未访问的。"}
+{"kp": "lt.id-not-payload", "more": "队列消息有大小上限，如 SQS 单条 1MB，大数据本来就放不进去。"}
+{"kp": "ipblock.control-data-plane-split", "more": "估算：规则不到 200 MB、本地查表不到 1 微秒，所以每个节点内存放得下。"}
+{"kp": "ipblock.snapshot-pull-versioned", "more": "该设计里节点每 10 秒轮询一次几字节的版本清单（CDN 命中），变更传播 p99 约 30 秒。"}
+{"kp": "ipblock.region-scoped-rules", "more": "好处：节点内存占用和收到的变更条数，都比装全量规则时少。"}
+{"kp": "ipblock.pre-publish-gates", "more": "另一道闸门：单次变更条数超过阈值（如总量的 1%）就拒绝，等人工确认。"}
+{"kp": "ipblock.last-good-snapshot", "more": "节点重启后也是先从本地磁盘加载最后一份好快照，再追增量更新。"}
+{"kp": "tsdb.time-partition", "more": "TimescaleDB 把时间分区叫 chunk；分区只是逻辑切分，不一定分在不同机器上。"}

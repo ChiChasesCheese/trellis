@@ -1,0 +1,20 @@
+{"kp": "flink.windows", "verdict": "ok"}
+{"kp": "topk.window-choice", "verdict": "fix", "card": {"kp": "topk.window-choice", "fmt": "flaw", "q": "滑动一小时榜，每分钟只往窗口表加刚结束那分钟的计数就行。", "a": "滑动还得减去 60 分钟前那分钟的计数；只加不减的是对齐窗口。", "based_on": ["hi-pt-top-k-counts-7-tumbling-sliding", "hi-c-sd-top-k-n12-sliding"]}, "note": "Old card only tested the 43200x native-sliding cost (already covered by flink.windows); now tests the point's core: aligned = add only, sliding = minute-bucket add and subtract."}
+{"kp": "topk.window-tables", "verdict": "ok"}
+{"kp": "topk.rolling-vs-aligned", "verdict": "ok"}
+{"kp": "flink.checkpoint-barrier", "verdict": "ok"}
+{"kp": "topk.space-saving", "verdict": "fix", "card": {"kp": "topk.space-saving", "fmt": "mc", "q": "取前 1000 名最热元素：要算法本身存元素 ID、不另配堆、内存固定。选哪个？", "opts": ["Space-Saving，槽数略大于 1000", "Count-Min Sketch", "哈希表精确计数每个元素"], "why": "CMS 不存元素，要另配堆；哈希表内存随元素数增长。", "based_on": ["hi-c-sd-top-k-b03-space-saving"]}, "note": "HyperLogLog was a straw option and its why claim is outside this input; replaced by the real alternative (exact hash table), whose memory growth is the fixed-memory contrast."}
+{"kp": "topk.cms-merge", "verdict": "fix", "card": {"kp": "topk.cms-merge", "fmt": "flaw", "q": "8 个子分片各报本片 Top K，按合计排序就是全局 Top K。", "a": "某元素可能每片都排不进前 K，合计却最大；应取各片候选并集，用逐格相加的 CMS 重新打分。", "based_on": ["hi-sdx-topk-ss-cms-merge"]}, "note": "Stem was ambiguous ('union then sort' by what); now one clear flaw (local Top K only) and the fix names candidate union plus merged-CMS scoring."}
+{"kp": "topk.trending-variants", "verdict": "fix", "card": {"kp": "topk.trending-variants", "fmt": "match", "q": "Top-K 榜的变体需求配做法。", "pairs": [["单用户近 7 天", "合并 7 个日桶"], ["越新权重越高", "指数衰减分数"], ["按地区分榜", "地区放进键里"]], "why": "单用户数据一台机器放得下，不需要草图。", "based_on": ["hi-pt-top-k-counts-10-variants"]}, "note": "Point lists three parallel variants but the flaw card tested only the first; match covers all three and is tapped."}
+{"kp": "lt.enqueue-gap", "verdict": "ok"}
+{"kp": "dlock.gc-pause-lease", "verdict": "fix", "card": {"kp": "dlock.gc-pause-lease", "fmt": "mc", "q": "长 GC 停顿，续期线程一起停，锁被别人拿走。怎么挡住旧持有者醒来后的写？", "opts": ["写入带 epoch，存储拒绝旧世代", "把锁的 TTL 调得更长", "醒来先查还持锁再写"], "why": "停顿时长不可预知；检查与写之间仍可再停顿。", "based_on": ["bagu-lock-watchdog-3-gc-pause", "hi-pt-tt-realtime-auction-bidding-5-epoch"]}, "note": "'Renew more often' was refuted by the stem itself (renewal thread is frozen) so it was no real alternative; replaced by 'longer TTL'. Why now states the reasoning for both wrong options."}
+{"kp": "flink.exactly-once-boundary", "verdict": "ok"}
+{"kp": "pay.payment-intent-vs-transaction", "verdict": "ok"}
+{"kp": "pay.cdc-audit-event-log", "verdict": "ok"}
+{"kp": "pay.signed-request-nonce", "verdict": "ok"}
+{"kp": "pay.crash-point-recovery", "verdict": "ok"}
+{"kp": "pay.batch-date-from-created-at", "verdict": "ok"}
+{"kp": "pay.batch-immutable-partitioned-files", "verdict": "ok"}
+{"kp": "metrics.notification-service", "verdict": "ok"}
+{"kp": "ms.idempotency-key", "verdict": "ok"}
+{"kp": "foodrev.votes-vs-money-split", "verdict": "ok"}

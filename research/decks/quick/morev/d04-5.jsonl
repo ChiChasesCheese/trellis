@@ -1,0 +1,20 @@
+{"kp": "rel.constant-work", "verdict": "ok"}
+{"kp": "cache.why-when", "verdict": "ok"}
+{"kp": "reads.escalation-order", "verdict": "ok"}
+{"kp": "metrics.meta-monitoring", "verdict": "ok"}
+{"kp": "shard.global-index", "verdict": "ok"}
+{"kp": "cass.when-to-use", "verdict": "ok"}
+{"kp": "agent.hybrid-recall", "verdict": "ok"}
+{"kp": "reads.indexing", "verdict": "fix", "more": "SSD 不能替代索引：它的随机访问仍明显慢于顺序，只是差距比机械盘小；没索引就得逐页把磁盘页读进内存。", "note": "old line ended with an SSD clause that did not follow from the index explanation; reordered so the SSD boundary is the point"}
+{"kp": "paycor.rounding", "verdict": "ok"}
+{"kp": "rel.retry-needs-idempotency", "verdict": "ok"}
+{"kp": "idx.lsm-read", "verdict": "fix", "more": "leveled 压实层内文件不重叠，范围扫描比 size-tiered 少读文件；读延迟敏感、范围多的负载仍偏向 B 树。", "note": "'开销较小' had no comparison target (source cut at 'size-tiered'); named it, and used the non-overlap fact from the point's other source card instead of the loose 'one file per level'"}
+{"kp": "lt.async-costs", "verdict": "ok"}
+{"kp": "dm.single-vs-per-kind", "verdict": "fix", "more": "单表的主要代价：类型专属的列对其他类型都可空，“退款必须有原发票”这类约束只能靠检查约束或应用代码。", "note": "'单表还有个坑' had no antecedent on the card; replaced with the main cost of the single table (nullable columns, constraints), which the summary names"}
+{"kp": "contention.guard-right-resource", "verdict": "ok"}
+{"kp": "num.queue-numbers", "verdict": "ok"}
+{"kp": "num.latency-overestimate", "verdict": "ok"}
+{"kp": "num.coordinated-omission", "verdict": "ok"}
+{"kp": "num.p999-cost", "verdict": "ok"}
+{"kp": "net.dns-resolve-ttl", "verdict": "ok"}
+{"kp": "whook.backlog-isolation", "verdict": "ok"}

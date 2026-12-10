@@ -1,0 +1,20 @@
+{"kp": "redis.slow-commands", "verdict": "ok"}
+{"kp": "vmod.threshold-gray-zone", "verdict": "ok"}
+{"kp": "vmod.model-rollout", "verdict": "ok"}
+{"kp": "crawl.job-progress-counter", "verdict": "ok"}
+{"kp": "crawl.termination-detection", "verdict": "ok"}
+{"kp": "crawl.politeness-receive-count", "verdict": "fix", "card": {"kp": "crawl.politeness-receive-count", "fmt": "mc", "q": "同域名积压数千 URL，礼貌延后让它们反复被取到，超次进死信。守间隔又不丢，治本？", "opts": ["按域名分队列，到期才取", "调大 maxReceiveCount", "取到就抓，不等间隔"], "why": "根因是礼貌等待和拉取失败共用了一个计数器。", "more": "另一种改法：在元数据库里自己记真正的拉取失败次数，死信队列只凭它判断。", "based_on": ["hi-c-sd-web-crawler-x01-receive-count"]}, "note": "Raising maxReceiveCount was only ruled out by the word 治本; the backlog size in the stem now makes it clearly wrong (the count grows with the backlog)."}
+{"kp": "mpl.bulk-vs-single-paths", "verdict": "ok"}
+{"kp": "mpl.partial-failure-error-file", "verdict": "ok"}
+{"kp": "mpl.merchant-fairness", "verdict": "ok"}
+{"kp": "lb.season-region-keys", "verdict": "ok"}
+{"kp": "linux.oom-confirm", "verdict": "fix", "card": {"kp": "linux.oom-confirm", "fmt": "mc", "q": "进程突然没了，应用日志没有报错。哪个证据能直接证明是被 OOM Killer 杀的？", "opts": ["dmesg -T 里的 killed process", "free -h 的 free 列很小", "崩溃前 ps 内存榜第一"], "why": "SIGKILL 来不及写日志；free 列小多半是缓存占用。", "more": "容器里看 Pod 的 OOMKilled 和退出码 137（128+9，SIGKILL）；超容器上限被杀时整机可能还很空闲。", "based_on": ["bagu-mem-oom-1-oom-check"]}, "note": "Option 'free 一列' was too terse (could be read as the whole free output); now names the free column of free -h."}
+{"kp": "contention.2pl-vs-ssi", "verdict": "ok"}
+{"kp": "contention.ssi-detection", "verdict": "fix", "card": {"kp": "contention.ssi-detection", "fmt": "flaw", "q": "SSI 只需在读的时候检查有没有并发的写，写入时不用再查别人读过什么。", "a": "写入也要查：写进别人读过的范围同样产生读写依赖，两个方向都要检测。", "more": "发现时不立刻中止：写者可能自己回滚，所以推迟到提交，依赖成环才中止。", "based_on": ["hi-sdx-cont-ssi-detection", "hi-c-sd-gopuff-b02-ssi-and-claim"]}, "note": "Old flaw (abort at detection vs at commit) tested a side detail; the point's core is the two detection moments (read sees a concurrent write, write hits a read range), so the flaw now targets that and the commit-time deferral moves to more."}
+{"kp": "arch.api-evolution", "verdict": "ok"}
+{"kp": "arch.distributed-monolith", "verdict": "ok"}
+{"kp": "arch.sync-chain", "verdict": "ok"}
+{"kp": "arch.faas-db-pressure", "verdict": "ok"}
+{"kp": "api.param-placement", "verdict": "ok"}
+{"kp": "api.error-envelope", "verdict": "ok"}
+{"kp": "api.filter-sort", "verdict": "ok"}

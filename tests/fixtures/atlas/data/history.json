@@ -1,0 +1,22 @@
+{
+ "schema": "trellis.history/1",
+ "domains": {
+  "alpha": [
+   {
+    "date": "2026-11-28",
+    "cards": 14,
+    "studied": 8,
+    "hold": 0.686
+   }
+  ],
+  "beta": [],
+  "gamma": [
+   {
+    "date": "2026-11-28",
+    "cards": 31,
+    "studied": 18,
+    "hold": 0.345
+   }
+  ]
+ }
+}
