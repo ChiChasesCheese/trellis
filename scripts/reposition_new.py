@@ -6,10 +6,14 @@ Run with desktop Anki closed and a backup taken; then reopen and sync. AnkiConne
 reposition alone syncs normally; only schema changes force a full sync.
 """
 import json
+import subprocess
 import sys
 
 from anki.collection import Collection
 
+# Writing under a running Anki orphans its WAL and leaves it reading a mixed database (2026-12-14). Refuse.
+if subprocess.run(["pgrep", "-x", "Anki"], capture_output=True).returncode == 0:
+    sys.exit("desktop Anki is running: quit it first (nothing was changed)")
 col = Collection(sys.argv[1])
 plan = json.load(open(sys.argv[2], encoding="utf-8"))
 rank: dict[str, int] = {}

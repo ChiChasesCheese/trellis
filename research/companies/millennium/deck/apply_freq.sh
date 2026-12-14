@@ -23,7 +23,11 @@ uv run python scripts/company_deck.py --deck "$DECK" deal          # moves the n
 sync
 
 ac guiExitAnki >/dev/null || true                                  # positions need desktop Anki closed
-for _ in $(seq 30); do pgrep -xq anki || pgrep -fq "Anki.app" || break; sleep 2; done
+osascript -e 'quit app "Anki"' >/dev/null 2>&1 || true
+# The main process is "Anki" (capital A); "Anki.app" also matches its web helpers. Never write while it runs: on
+# 2026-12-14 the old check timed out, the script repositioned under a running Anki, and its WAL was orphaned.
+for _ in $(seq 90); do pgrep -xq Anki || break; sleep 2; done
+if pgrep -xq Anki; then echo "Anki is still running: quit it, then rerun (nothing was repositioned)" >&2; exit 1; fi
 mkdir -p "$BACKUP" && cp "$COL"* "$BACKUP"/
 uv run --no-project --with anki==26.9.3 python -I scripts/reposition_new.py "$COL" sources/local/plan/millennium/lc_plan.json "$DECK"
 open -a Anki
