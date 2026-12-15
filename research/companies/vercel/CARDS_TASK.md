@@ -42,8 +42,9 @@ that teach those points. Repo `/Users/chiserver/sessions/trellis`.
   must print True (write the block to a scratch file first).
 - **General cards carry no company talk.** In ai-eng, ml-system-design, sr-craft, test-release, cdn-content, ai-dev,
   python, code-core: no "Vercel asks …", no "for this interview". A Vercel product may appear as one named example among
-  others. Facts about Vercel's products live in the `vercel` domain, with the page and the date read on the card's last
-  line (`来源：<url>（2026-12-15 读）`), because the products are in beta and change.
+  others. Facts about Vercel's products live in the `vercel` domain, with the page and the date read in the card's source fold at the end
+  (`<details class="pt" markdown="1"><summary>出处</summary> … <url>（2026-12-15 读） … </details>`, as existing cards do; `plain_style`
+  bans a bare `来源：` line and the words 置信度 / 报告里 on learning pages), because the products are in beta and change.
 - **Design problems** (`ml-system-design:agents.*`): follow `vault/domains/ml-system-design/cards/genai/msd-genai-chat-assistant-*.md`:
   step 1 is the full answer (**全景**｜完整答案: requirements with numbers, scale estimate you compute, architecture
   diagram, data flow, the deep dives to raise, what each level adds); then one card per deep dive (the leaf's points);
