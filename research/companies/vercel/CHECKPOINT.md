@@ -16,9 +16,17 @@
 
 ## State
 
-- 2026-12-15: JD saved; GitHub sweep done (no Vercel-specific repo, ten agent-question banks listed).
-  Phase 1 research launched: three agents on `RESEARCH_TASK.md` (company, interview reports, skill map).
+- 2026-12-15: JD saved; GitHub sweep (no Vercel-specific repo). Phase 1 research accepted after review and spot checks:
+  `COMPANY_BRIEF.md` + `catalog/raw/company.md` (company, products, platform lifecycle), `catalog/CATALOG.md` (22 question
+  families; the Agent team's loop is not public), `SKILL_MAP.md` (143 leaves).
+- Coverage verified card by card (`VERIFY_TASK.md`, `verify/group1.json`, `verify/group2.json`): 34 covered, 84 thin,
+  25 missing. Homes in `tools/data7.py`; new nodes added by `tools/add_nodes.py` (ai-eng sandbox children, t03, t05, t12;
+  ml-system-design `agents`; sr-craft t05; test-release; new `skeleton/vercel.yaml`).
+- Card writing (`CARDS_TASK.md`; work lists `cards/<unit>.md` from `tools/units.py`): units design, ai-eng-agent,
+  vercel-agent launched. Waiting: ai-eng-sandbox, ai-eng-rest, ops, coding, vercel-platform, narrative.
 
 ## Next
 
-Review the three research deliverables, then write `CARDS_TASK.md` and launch card agents per domain.
+Each unit: review the cards (re-derive facts, check every listed point is taught), a verifier pass, commit. Then the
+runnable Python practice set in `vault/interviews/companies/vercel/practice/`, the kit pages (README, loop guide,
+technical rounds), the overlay and sprint deck (ask Chi before creating the Anki deck), import.
