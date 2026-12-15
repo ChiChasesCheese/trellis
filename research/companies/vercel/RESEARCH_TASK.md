@@ -10,6 +10,28 @@ Chi: backend software engineer at PayPal (Java/Python services, payments), MS CS
 Next.js + Vercel (AikiCard) and this repo (trellis: a Python CLI, an Anki pipeline, a Preact/TypeScript site on
 GitHub Pages). He studies in Chinese.
 
+## The bar (Chi, 2026-12-15): real due diligence, not a finished-looking file
+
+Chi: "绝对每个子 agent 以及你都不能为完成任务而完成，而是真的做到尽调，并且涵盖所有的内容，并且生成的叶子和框架以及
+卡片都能够自包含……不能没有深度。" What that means here, checkably:
+
+- **Read the primary source in full** before writing about it: the Vercel blog post, the docs page, the changelog
+  entry, the engineer's talk or thread. A search-result snippet is never a source. If you could not read it, say so.
+- **Mechanism over label.** For every product, technique or question family, write how it works, what it costs, where
+  it breaks and what the alternative is. "Vercel Sandbox runs untrusted code" is a label; which isolation (microVM?
+  Firecracker?), what limits, how long a session lives, how files and network are handled, what that means for an
+  agent, is the content.
+- **Coverage is judged against the JD, line by line.** Every duty and requirement in the Vercel Agent posting must map
+  to something you wrote, or be listed as a gap with the reason. Finish with that mapping table.
+- **No padding.** A row, leaf or paragraph stays only if it tells Chi something he could not get from the rest. Generic
+  "AI engineer" filler that any company page would have is cut. Fewer, deeper entries beat a long thin list.
+- **Say what you do not know.** Unknown stays unknown; never fill a gap with a plausible guess. Mark inferences as
+  inferences, with the evidence.
+- **Self-contained and ordered** (skill map and everything after it): a leaf is a question an interviewer could ask
+  plus what a strong answer must contain; every term a leaf needs is taught by an earlier leaf (give `requires`) or
+  defined in one line. Chi is a backend engineer, not an ML researcher.
+- Budget: up to **60** web searches each (three agents share one window). Spend them on primary sources.
+
 Rules for all three agents:
 - Repo `/Users/chiserver/sessions/trellis`. Write only inside `research/companies/vercel/`, in the files your section
   names. Do not touch `vault/`, skeletons, Anki or git (no commit, no push). Do not spawn agents.
@@ -18,7 +40,7 @@ Rules for all three agents:
   the numbers). Never cite lodely or vervecopilot.
 - GitHub before the web (`gh api -X GET search/repositories …`, `search/code …`). A failed fetch is recorded with the
   path that failed, never as "the site has nothing". Medium, LeetCode Discuss and some sites refuse fetches.
-- Budget: at most 40 web searches. Write as you go, so a usage-limit death leaves usable files.
+- Write as you go, so a usage-limit death leaves usable files.
 - Resume rule: if your output files already exist, read them, keep what is there and continue.
 - Files are in English; quote Chinese sources in Chinese. Name no private individual except people who speak for
   Vercel in public (executives, the team's public engineers and their posts).
