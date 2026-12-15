@@ -1,0 +1,3059 @@
+[
+ {
+  "leaf": "F1",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Text becomes tokens; the prompt (system, history, tool definitions, retrieved text) and the output share one context window",
+    "verdict": "taught",
+    "cards": [
+     "llm-inference:li-basics-generation-loop-autoregressive-loop",
+     "ai-eng:aie-context-what-fills-window",
+     "ai-literacy:ail-use-context-window-no-memory-resend"
+    ]
+   },
+   {
+    "point": "Generation is autoregressive: prefill reads the whole prompt once, then decode emits one token at a time, each step conditioned on everything before it",
+    "verdict": "taught",
+    "cards": [
+     "llm-inference:li-basics-generation-loop-autoregressive-loop"
+    ]
+   },
+   {
+    "point": "Stops on end-of-sequence, max_tokens or a stop sequence; a cut-off at max_tokens is a different failure from a natural stop",
+    "verdict": "taught",
+    "cards": [
+     "llm-inference:li-basics-generation-loop-stop-conditions"
+    ]
+   },
+   {
+    "point": "Billing is per input token and per output token (output costs more); the model keeps no memory, so every call resends the history",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-cost-model-formula",
+     "ai-literacy:ail-use-context-window-no-memory-resend"
+    ]
+   }
+  ],
+  "cards_read": [
+   "llm-inference:li-basics-generation-loop-autoregressive-loop",
+   "llm-inference:li-basics-generation-loop-stop-conditions",
+   "ai-literacy:ail-use-context-window-no-memory-resend",
+   "ai-eng:aie-context-what-fills-window",
+   "ai-eng:aie-cost-model-formula"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "All four points taught; cost card gives input/output pricing, stop-conditions card gives finish_reason length vs stop."
+ },
+ {
+  "leaf": "F2",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Sampling (temperature, top-p) picks from a probability distribution; it is by design, not a bug",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-quirks-nondeterminism-sampling",
+     "ai-eng:aie-sampling-temperature"
+    ]
+   },
+   {
+    "point": "Temperature 0 narrows but does not remove it: batching, floating-point order and silent provider model updates still change outputs",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-quirks-nondeterminism-sampling",
+     "ai-eng:aie-sampling-pin-down-output",
+     "ai-eng:aie-silent-model-change-response"
+    ]
+   },
+   {
+    "point": "Pin the model version, fix sampling settings, use a seed only where the API has one",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-sampling-pin-down-output",
+     "ai-eng:aie-silent-model-change-response"
+    ]
+   },
+   {
+    "point": "Consequence for the team: judge an agent on many trials (pass^k), not on one run",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-non-determinism",
+     "ai-eng:aie-sampling-pin-down-output"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-quirks-nondeterminism-sampling",
+   "ai-eng:aie-sampling-temperature",
+   "ai-eng:aie-sampling-pin-down-output",
+   "ai-dev:aid-non-determinism",
+   "ai-eng:aie-silent-model-change-response"
+  ],
+  "cards_added": [
+   "ai-eng:aie-silent-model-change-response"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-literacy:ail-quirks-nondeterminism-sampling",
+    "problem": "Cited cards never state pass^k or judging on many trials; leaf point 4 rests on E3 cards. Also the cited set lacks pinning a dated model snapshot; aie-silent-model-change-response teaches it and should be cited."
+   }
+  ],
+  "reason": "Points 1-3 taught (pinning via the added silent-model-change card); point 4 only hinted (tests as arbiter in aid-non-determinism), pass^k is taught under E3. Kept covered because E3 owns it."
+ },
+ {
+  "leaf": "F3",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Three levels: ask in the prompt; JSON mode; schema-constrained decoding (the sampler masks tokens that would break the grammar); tool-call arguments are the same idea",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-structured-outputs-four-layers",
+     "ai-eng:aie-structured-outputs-json-mode",
+     "ai-literacy:ail-use-structured-output-constrained-decoding"
+    ]
+   },
+   {
+    "point": "Constrained decoding guarantees syntax, not meaning: a valid enum value can still be the wrong one",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-structured-outputs-json-mode",
+     "ai-literacy:ail-use-structured-output-constrained-decoding"
+    ]
+   },
+   {
+    "point": "Still validate in code (pydantic) and on failure send the validation error back as feedback for one or two retries",
+    "verdict": "mentioned",
+    "cards": [
+     "python:craft-validated-construction-5-parse-dont-validate",
+     "ai-eng:aie-structured-outputs-four-layers"
+    ]
+   },
+   {
+    "point": "Truncation at max_tokens and refusals produce invalid or empty output; handle both explicitly",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-structured-outputs-json-mode"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-structured-outputs-four-layers",
+   "ai-eng:aie-structured-outputs-json-mode",
+   "ai-literacy:ail-use-structured-output-constrained-decoding",
+   "python:craft-validated-construction-5-parse-dont-validate"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "python:craft-validated-construction-5-parse-dont-validate",
+    "problem": "Teaches parse-at-the-boundary with a plain dict, not validating LLM output with pydantic or feeding the validation error back to the model for a retry; weak fit for point 3."
+   },
+   {
+    "card": "ai-eng:aie-structured-outputs-json-mode",
+    "problem": "Truncation at max_tokens taught; refusals producing empty output are not mentioned anywhere (grep found only RAG/safety refusals)."
+   }
+  ],
+  "reason": "Mechanism of constrained decoding is well taught; validate-then-retry-with-error-feedback and refusal handling are not taught in any card found."
+ },
+ {
+  "leaf": "F4",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "A model maps text to a vector so that similar meaning gives nearby vectors; search is nearest-neighbour by cosine or dot product",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-vector-search-embedding-model"
+    ]
+   },
+   {
+    "point": "Good for fuzzy matching of questions to docs, dedup of similar errors or tickets, clustering",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-vector-search-embedding-model"
+    ]
+   },
+   {
+    "point": "Bad at exact identifiers (error codes, request ids, version numbers) and at negation; pair with keyword search",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-vector-search-where-it-fails",
+     "ai-eng:aie-hybrid-search-why"
+    ]
+   },
+   {
+    "point": "Index must be rebuilt or updated when the corpus changes, and the embedding model fixes the vector space",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-index-freshness-update",
+     "ai-literacy:ail-use-vector-search-where-it-fails"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-use-vector-search-embedding-model",
+   "ai-eng:aie-hybrid-search-why",
+   "ai-eng:aie-index-freshness-update",
+   "ai-literacy:ail-use-vector-search-where-it-fails"
+  ],
+  "cards_added": [
+   "ai-literacy:ail-use-vector-search-where-it-fails"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Point 3 and 4 taught (negation, exact ids, model version fixes the space, via the added where-it-fails card); dedup/clustering uses of embeddings only implied (grep: no card)."
+ },
+ {
+  "leaf": "F5",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "The model predicts plausible text, not verified facts; a missing fact is filled in",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-hallucination-why-models-make-things-up"
+    ]
+   },
+   {
+    "point": "Defences: ground in retrieved or tool-fetched evidence, require citations to specific lines or ids, verify claims by running a tool, let the model say 'not found'",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-hallucination-four-defenses"
+    ]
+   },
+   {
+    "point": "Temperature 0 is not a defence",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-hallucination-four-defenses"
+    ]
+   },
+   {
+    "point": "For incident work the output must point to evidence a human can open in one click (see I9)",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-hallucination-four-defenses"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-use-hallucination-why-models-make-things-up",
+   "ai-literacy:ail-use-hallucination-four-defenses",
+   "ai-eng:aie-rag-failure-seven-points"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-eng:aie-rag-failure-seven-points",
+    "problem": "Cited for F5 but is a RAG failure table, only tangentially about why models invent; the first two ail cards carry the leaf."
+   }
+  ],
+  "reason": "Mechanism, defences and temp 0 taught; one-click evidence for incident work is not taught here (depends on I9 in group 2)."
+ },
+ {
+  "leaf": "F6",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Reasoning models spend hidden output tokens thinking first; good for multi-step diagnosis and planning, wasteful for lookups and formatting",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-reasoning-budget-tradeoff",
+     "ai-literacy:ail-models-reasoning-overthink-unfaithful"
+    ]
+   },
+   {
+    "point": "Thinking tokens are billed as output and add latency before the first visible token",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-reasoning-budget-tradeoff",
+     "ai-literacy:ail-models-reasoning-challenge"
+    ]
+   },
+   {
+    "point": "Set effort per step (prepareStep-style): high for planning/root-cause, low for extraction",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-models-reasoning-challenge"
+    ]
+   },
+   {
+    "point": "Thinking text is not a faithful trace of the real computation; do not audit with it",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-models-reasoning-overthink-unfaithful",
+     "ai-literacy:ail-models-reasoning-challenge"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-reasoning-budget-tradeoff",
+   "ai-literacy:ail-models-reasoning-overthink-unfaithful",
+   "ai-literacy:ail-models-reasoning-challenge"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Four points taught; per-step effort is taught as per-task tiers (prepareStep is Vercel-specific wording, not needed)."
+ },
+ {
+  "leaf": "T1",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Workflow: code decides the path (chain, route, parallelise, orchestrator-workers, evaluator-optimiser); agent: the model decides the next step in a loop",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-loop-workflow-vs-agent",
+     "ai-eng:aie-workflow-five-patterns"
+    ]
+   },
+   {
+    "point": "Start with one call, then a workflow, and only move to an agent when the path cannot be written down in advance",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-loop-workflow-vs-agent",
+     "ai-eng:aie-workflow-pattern-match"
+    ]
+   },
+   {
+    "point": "Agents cost more latency, money and reliability (errors compound per step), so the reason must be flexibility the task really needs",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-loop-basics",
+     "ai-literacy:ail-agents-loop-workflow-vs-agent"
+    ]
+   },
+   {
+    "point": "Vercel's own lesson: pick tasks with 'low cognitive load and high repetition' and keep a human on the consequential decision",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-agents-loop-workflow-vs-agent",
+   "ai-eng:aie-workflow-five-patterns",
+   "ai-eng:aie-workflow-pattern-match",
+   "bagu:bagu-loop-react-planning-1-agent-vs-workflow"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "bagu:bagu-loop-react-planning-1-agent-vs-workflow",
+    "problem": "About 3.5k characters including a large svg and a business-scenario section; the core answer is in the first paragraph. Not wrong, just long."
+   }
+  ],
+  "reason": "Points 1-3 taught well; Vercel's 'low cognitive load, high repetition' lesson is absent (grep: 0 hits)."
+ },
+ {
+  "leaf": "T2",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "You send tool definitions (name, description, JSON-schema parameters); the model replies with a call request (tool name + arguments + call id), not the result",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-round-trip",
+     "ai-eng:aie-tool-function-calling"
+    ]
+   },
+   {
+    "point": "Your code executes it, appends a tool-result message carrying the same call id, calls the model again; the model then answers or asks for another call",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-round-trip"
+    ]
+   },
+   {
+    "point": "Client-executed vs provider-executed tools; tool_choice (auto, required, a named tool, none) steers whether it must call",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-client-server-tool-choice",
+     "ai-eng:aie-tool-function-calling"
+    ]
+   },
+   {
+    "point": "Tool definitions cost tokens on every request",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-client-server-tool-choice"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-use-tool-calling-round-trip",
+   "ai-literacy:ail-use-tool-calling-client-server-tool-choice",
+   "ai-eng:aie-tool-function-calling"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Round trip, tool_choice values, client vs server tools and token cost all taught."
+ },
+ {
+  "leaf": "T3",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Skeleton: messages list; while step < max_steps: response = model(messages, tools); append the assistant message; if no tool calls: return the text",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-agent-loop-basics"
+    ]
+   },
+   {
+    "point": "For each tool call: look up by name, validate arguments against the schema, execute (with timeout), append a tool message with the matching call id; unknown tool or bad arguments become an error observation, not an exception",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-tool-failure-modes",
+     "ai-eng:aie-error-as-observation"
+    ]
+   },
+   {
+    "point": "Termination by no-more-calls, max steps, token or cost budget, or a dedicated 'finish' tool; on a limit return partial work and say it stopped",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-loop-stop-budget"
+    ]
+   },
+   {
+    "point": "Test with a scripted fake model that returns a fixed sequence of tool calls; assert on the message transcript, not on prose",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Keep model, tools and loop as separate seams so each can be faked (injected clock, injected model)",
+    "verdict": "mentioned",
+    "cards": [
+     "python:craft-seams-for-testing-4-inject-not-patch"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-loop-basics",
+   "ai-eng:aie-agent-loop-stop-budget",
+   "python:craft-seams-for-testing-4-inject-not-patch"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "python:craft-seams-for-testing-4-inject-not-patch",
+    "problem": "Teaches injecting a clock; fine for the seam idea but nothing about faking an LLM client."
+   }
+  ],
+  "reason": "Loop concept, stop conditions and budgets taught; no card shows the code skeleton (messages list, call-id matching, timeout), a scripted fake model, or seams for model and tools."
+ },
+ {
+  "leaf": "T4",
+  "old_status": "missing",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Independent read-only calls (three log queries) run concurrently with asyncio.gather or a TaskGroup under a semaphore; results go back matched by call id, in any order",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-client-server-tool-choice",
+     "low-level-design:concurrency-asyncio-gather-taskgroup"
+    ]
+   },
+   {
+    "point": "Calls that depend on each other cannot be in the same turn; calls with side effects on the same resource are serialised or rejected",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-client-server-tool-choice"
+    ]
+   },
+   {
+    "point": "One failure must not cancel its siblings' results: return per-call errors (return_exceptions or catch inside each task)",
+    "verdict": "taught",
+    "cards": [
+     "python:gather-return-exceptions-true-aggregates",
+     "python:taskgroup-cancels-siblings-on-error-gather-does-not",
+     "low-level-design:concurrency-asyncio-gather-taskgroup"
+    ]
+   },
+   {
+    "point": "Each call needs its own timeout; a hung tool must not hold the turn",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "python:gather-return-exceptions-true-aggregates",
+   "python:taskgroup-cancels-siblings-on-error-gather-does-not",
+   "low-level-design:concurrency-asyncio-gather-taskgroup"
+  ],
+  "cards_added": [
+   "python:gather-return-exceptions-true-aggregates",
+   "python:taskgroup-cancels-siblings-on-error-gather-does-not",
+   "low-level-design:concurrency-asyncio-gather-taskgroup"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "No card is about parallel tool calls; the generic asyncio gather/TaskGroup semantics are taught in python cards (usable for point 3), one sentence on parallel calls in the tool_choice card. Dependent calls, same-resource serialisation, per-call timeout under a semaphore and call-id matching are not taught."
+ },
+ {
+  "leaf": "T5",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Name and description are the documentation the model reads; state when to use it, preconditions, and what it returns",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-function-calling",
+     "ai-literacy:ail-use-tool-calling-challenge"
+    ]
+   },
+   {
+    "point": "Narrow, typed parameters with enums beat free text; a fat 'run_sql' invites over-reach",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-failure-modes",
+     "ai-eng:aie-tool-function-calling"
+    ]
+   },
+   {
+    "point": "Return concise, relevant, identifiable results (ids the next call can use), not raw dumps",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-failure-modes"
+    ]
+   },
+   {
+    "point": "Failure types: invalid tool, invalid parameters (schema catches), valid call with wrong values (hardest)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-failure-modes"
+    ]
+   },
+   {
+    "point": "Fewer, well-separated tools beat many overlapping ones",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-failure-modes",
+     "ai-eng:aie-tool-failure-modes"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-tool-function-calling",
+   "ai-eng:aie-tool-failure-modes",
+   "ai-literacy:ail-use-tool-calling-failure-modes",
+   "ai-literacy:ail-use-tool-calling-challenge"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Description-as-doc, poka-yoke, failure types, tool count taught; result shaping only as truncate/paginate, stable ids for follow-up calls not taught."
+ },
+ {
+  "leaf": "T6",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Return the error as the observation so the model can correct itself; keep messages specific ('field x must be one of …')",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-as-observation"
+    ]
+   },
+   {
+    "point": "Retry only transient errors (429, timeout, 5xx) with backoff and jitter; never retry 4xx or permission errors",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-retry-circuit",
+     "ai-eng:aie-rate-limit-429-retry-fallback",
+     "bagu:bagu-retry-1-what-to-retry"
+    ]
+   },
+   {
+    "point": "Detect repeated identical failing calls and break the loop or escalate; circuit-break a dead dependency",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-retry-circuit"
+    ]
+   },
+   {
+    "point": "Cap total retries per run so one bad tool cannot burn the budget",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-retry-circuit",
+     "ai-eng:aie-agent-loop-stop-budget"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-error-as-observation",
+   "ai-eng:aie-error-retry-circuit",
+   "ai-eng:aie-rate-limit-429-retry-fallback",
+   "bagu:bagu-retry-1-what-to-retry"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Error-as-observation, retryable vs not, backoff and jitter, repeat detection, circuit breaker and retry caps all taught."
+ },
+ {
+  "leaf": "T7",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Tier by reversibility: read (auto), reversible write (auto or one-click), irreversible or costly write (explicit approval showing exact target)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-side-effect-tiers",
+     "ai-eng:aie-hitl-approval-points",
+     "ai-literacy:ail-use-tool-calling-challenge"
+    ]
+   },
+   {
+    "point": "Anything that can be retried or replayed (loop retry, workflow step retry) needs an idempotency key or a check-then-act guard",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-idempotency-retry",
+     "python:craft-idempotency-key-stores-result-1-claim-run-store"
+    ]
+   },
+   {
+    "point": "Timeout means 'unknown', not 'failed': query the outcome before redoing",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-idempotency-retry",
+     "bagu:bagu-retry-1-what-to-retry"
+    ]
+   },
+   {
+    "point": "Chi's payments background applies directly: idempotency keys, unknown outcome and reconciliation",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-tool-idempotency-retry",
+     "bagu:bagu-timeout-unknown-4-no-support"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-tool-side-effect-tiers",
+   "ai-eng:aie-tool-idempotency-retry",
+   "ai-eng:aie-hitl-approval-points",
+   "python:craft-idempotency-key-stores-result-1-claim-run-store",
+   "ai-literacy:ail-use-tool-calling-challenge",
+   "bagu:bagu-retry-1-what-to-retry",
+   "bagu:bagu-timeout-unknown-4-no-support"
+  ],
+  "cards_added": [
+   "bagu:bagu-timeout-unknown-4-no-support",
+   "system-design:hi-x-unknown-outcome-and-reconciliation-2-compare"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Tiers, idempotency keys and unknown-outcome-on-timeout taught; agent-specific reconciliation is only in the payments cards (bagu timeout-unknown, hi-x unknown-outcome) which the leaf should cite; not read in full, so left as mentioned."
+ },
+ {
+  "leaf": "T8",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Hard limits in code, not in the prompt: max steps, max tokens or dollars per run, wall-clock deadline",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-loop-stop-budget",
+     "ai-eng:aie-quota-budget-exercise"
+    ]
+   },
+   {
+    "point": "Why: with per-step success p, a 20-step run succeeds with p^20 (0.95 gives about 36%)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-compounding-errors",
+     "ai-literacy:ail-agents-reliability-challenge"
+    ]
+   },
+   {
+    "point": "On limit: stop, return what was learned, name what is unfinished, never silently continue",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-loop-stop-budget"
+    ]
+   },
+   {
+    "point": "Detect loops (same call, same arguments) and goal drift; log every step for the trace",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-loop-stop-budget",
+     "ai-eng:aie-agent-compounding-errors"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-loop-stop-budget",
+   "ai-eng:aie-agent-compounding-errors",
+   "ai-literacy:ail-agents-reliability-challenge",
+   "ai-eng:aie-quota-budget-exercise"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Hard limits, 0.95^20 arithmetic, stop-and-report and loop detection all taught."
+ },
+ {
+  "leaf": "T9",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Separate planning from execution when steps are costly or irreversible: generate a plan, validate it (tools exist, order is sane, cost is bounded), then execute",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-planning-decouple"
+    ]
+   },
+   {
+    "point": "ReAct-style interleaving is cheaper to build and adapts to surprises but drifts on long tasks",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-agent-planning-decouple"
+    ]
+   },
+   {
+    "point": "Reflection (critique the last result) helps when a verifier exists (tests, schema); without ground truth it mostly adds tokens",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-error-as-observation",
+     "ai-eng:aie-agent-loop-stop-budget"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-planning-decouple",
+   "bagu:bagu-loop-react-planning-1-agent-vs-workflow"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Plan-then-validate taught; ReAct trade-off (cheap, adaptive, drifts) only named; reflection helps only with a verifier is hinted (done-check needs checkable evidence) but not stated as a rule."
+ },
+ {
+  "leaf": "T10",
+  "old_status": "thin",
+  "new_status": "missing",
+  "points": [
+   {
+    "point": "Vercel's own data (d0 text-to-SQL agent): 17 tools replaced by one bash tool over a sandbox holding the semantic layer as files plus an ExecuteSQL tool",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Reported: 274.8s to 77.4s, success 80% (4 of 5) to 100% (5 of 5), tokens about 102k to 61k, steps about 12 to 7 (a five-query sample, small)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Lesson stated: each tool is a decision made for the model; scaffolding that reimplements ls/grep/cat is a liability once the model is strong",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Condition: the files must be well documented; messy data layers produce faster wrong answers",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "When custom tools still win: auth-gated or side-effecting operations, results too big to read, need for structured validation",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-mcp-token-bloat"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-mcp-token-bloat",
+   "ai-eng:aie-tool-function-calling"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-eng:aie-mcp-token-bloat",
+    "problem": "Cited card is about MCP tool-definition bloat and code execution, not Vercel d0 or replacing many tools with bash; it does not support points 1-4."
+   }
+  ],
+  "reason": "Vercel d0 (17 tools to bash plus files, numbers) appears nowhere in the vault; grep for d0, semantic layer files, text-to-SQL with bash found nothing. Only the general 'fewer tools, let code execution filter' idea is present."
+ },
+ {
+  "leaf": "T11",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Orchestrator plans and merges; each subagent gets a clean context and only the tools it needs, returns a short summary",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-subagent-context-isolation",
+     "ai-literacy:ail-agents-multi-agent-orchestrator-workers"
+    ]
+   },
+   {
+    "point": "Gains: parallel independent work, keeps the main window free of 50 tool calls of noise, tool isolation",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-subagent-context-isolation",
+     "ai-dev:aid-subagents-cost"
+    ]
+   },
+   {
+    "point": "Costs: tokens multiply, hand-off loses detail, debugging is harder; Anthropic's research system reported large gains on breadth tasks at about 15x tokens",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-multi-agent-when-split",
+     "ai-literacy:ail-agents-multi-agent-handoff-loss",
+     "ai-dev:aid-subagents-cost"
+    ]
+   },
+   {
+    "point": "Do not split tightly coupled work",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-multi-agent-when-split"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-subagent-context-isolation",
+   "ai-eng:aie-multi-agent-when-split",
+   "ai-literacy:ail-agents-multi-agent-orchestrator-workers",
+   "ai-literacy:ail-agents-multi-agent-handoff-loss",
+   "ai-dev:aid-subagents-cost"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Isolation, parallelism, 15x tokens, hand-off loss and when not to split all taught."
+ },
+ {
+  "leaf": "T12",
+  "old_status": "missing",
+  "new_status": "missing",
+  "points": [
+   {
+    "point": "Cancellation must be cooperative and fast: stop launching new tool calls, cancel in-flight calls where safe, never abandon a half-applied write",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-steer-rewind-limits"
+    ]
+   },
+   {
+    "point": "Persist what was done so a follow-up ('continue', 'undo') has context",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Steering messages arriving mid-run are queued and read at the next step boundary",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Vercel's Slack surface: '@Vercel stop' interrupts; AI SDK has a steering-message stream part and a loop that can be extended by queued messages",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-steer-two-strikes",
+   "ai-dev:aid-steer-rewind-limits"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Nothing teaches cooperative cancellation, persisting state for a follow-up, or queued steering messages; aid-steer cards cover a human interrupting Claude Code (Esc, rewind, no undo for external writes), which touches the half-applied-write point only."
+ },
+ {
+  "leaf": "C1",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Goal: the smallest set of high-signal tokens; more is not better (context rot, lost-in-the-middle)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-context-engineering-budget",
+     "ai-literacy:ail-use-context-engineering-agent-gets-dumber"
+    ]
+   },
+   {
+    "point": "Four levers: compaction (summarise and continue), clear old tool results, structured notes outside the window, subagents with fresh windows",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-context-engineering-budget",
+     "ai-literacy:ail-use-context-engineering-four-techniques",
+     "ai-literacy:ail-agents-context-memory-compaction"
+    ]
+   },
+   {
+    "point": "Compaction is lossy: FIFO drops the original goal; keep the task statement and constraints pinned",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-memory-compaction-loss"
+    ]
+   },
+   {
+    "point": "Order matters for cost: stable prefix first (see C3)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-prompt-caching-ordering"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-context-engineering-budget",
+   "ai-literacy:ail-use-context-engineering-four-techniques",
+   "ai-literacy:ail-agents-context-memory-compaction",
+   "ai-eng:aie-memory-compaction-loss",
+   "ai-literacy:ail-use-context-engineering-agent-gets-dumber",
+   "ai-eng:aie-prompt-caching-ordering"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Context rot, the four levers, lossy compaction with pinned goal and constraints all taught; ordering for cost taught in the C3 cards."
+ },
+ {
+  "leaf": "C2",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Never return raw: tools take filters (time range, deployment id, route, status, level, text query) and return counts and a bounded sample first",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-failure-modes"
+    ]
+   },
+   {
+    "point": "Aggregate before reading: group by error fingerprint, show top N with counts, first/last seen, one example each",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Return a handle plus a summary; a second tool pages or greps the handle on demand; hard byte cap with an explicit 'truncated, N more' marker",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-tool-calling-failure-modes"
+    ]
+   },
+   {
+    "point": "Redact secrets before the text reaches the model (G6)",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-logging-privacy-retention"
+    ]
+   },
+   {
+    "point": "Alternative: write the data into a sandbox file and let the agent grep it, so it never enters the window (d0 pattern)",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-mcp-token-bloat"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-use-context-engineering-four-techniques",
+   "ai-literacy:ail-use-tool-calling-failure-modes",
+   "ai-eng:aie-logging-privacy-retention",
+   "ai-eng:aie-mcp-token-bloat"
+  ],
+  "cards_added": [
+   "ai-literacy:ail-use-tool-calling-failure-modes",
+   "ai-eng:aie-mcp-token-bloat"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-eng:aie-logging-privacy-retention",
+    "problem": "Redaction is taught for logs and inputs before storage, not for tool output on its way into the model; points toward G5 more than C2."
+   }
+  ],
+  "reason": "The leaf cited no cards. Found only: truncate/paginate/summarise a big result (one line), code execution filters data outside the window, clear old tool results. Filter parameters, error-fingerprint aggregation, handle plus pager and a 'truncated, N more' marker are taught nowhere (grep: 0 hits)."
+ },
+ {
+  "leaf": "C3",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Providers cache the KV state of an exact prefix; a hit needs an identical prefix, so put stable content (system prompt, tool definitions, skills index) first and volatile content (timestamps, per-user text) last",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-prompt-caching-prefix",
+     "ai-eng:aie-prompt-caching-ordering",
+     "ai-literacy:ail-use-prompt-caching-kv-prefix"
+    ]
+   },
+   {
+    "point": "In a loop the history only grows at the end, so caching works naturally if you append and never rewrite earlier turns",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-prompt-caching-ordering"
+    ]
+   },
+   {
+    "point": "Breakers: editing earlier messages, reordering tool definitions, injecting a timestamp at the top, changing the tool list mid-run (inference: also swapping skills in the middle)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-prompt-caching-ordering",
+     "ai-literacy:ail-use-prompt-caching-kv-prefix"
+    ]
+   },
+   {
+    "point": "Cache hits are billed at a reduced read rate; writes can cost more; TTL is short",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-prompt-caching-kv-prefix",
+     "ai-literacy:ail-use-prompt-caching-vs-batch"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-prompt-caching-prefix",
+   "ai-eng:aie-prompt-caching-ordering",
+   "ai-literacy:ail-use-prompt-caching-kv-prefix",
+   "ai-literacy:ail-use-prompt-caching-vs-batch"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Prefix matching, ordering, append-only history, breakers at each layer, read/write prices and the 5 min or 1 h TTL all taught."
+ },
+ {
+  "leaf": "C4",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Open Agent Skills format: a directory with SKILL.md (YAML frontmatter: name up to 64 chars, lowercase-hyphen; description up to 1024 chars saying what it does and when to use it) plus optional scripts/, references/, assets/",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-skills"
+    ]
+   },
+   {
+    "point": "Progressive disclosure: about 100 tokens of name+description per skill loaded at startup; the SKILL.md body (recommended under 5,000 tokens, under 500 lines) loads only when the agent activates it; references and scripts load on demand",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-skills",
+     "ai-literacy:ail-agents-context-memory-four-levers"
+    ]
+   },
+   {
+    "point": "The description is the routing signal: the model decides from it, so vague descriptions mean a skill is never used",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-skills"
+    ]
+   },
+   {
+    "point": "Skill = instructions and procedures (how); tool = executable capability (do); MCP = standard plug for tools and data; context file = always-on rules",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-vs-neighbours",
+     "ai-literacy:ail-agents-context-memory-four-levers"
+    ]
+   },
+   {
+    "point": "A skill can carry scripts the agent runs, which makes third-party skills a supply-chain risk",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-skills",
+     "ai-dev:aid-supply-chain"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-skills",
+   "ai-literacy:ail-agents-context-memory-four-levers",
+   "ai-literacy:ail-agents-mcp-vs-neighbours",
+   "ai-dev:aid-supply-chain"
+  ],
+  "cards_added": [
+   "ai-dev:aid-supply-chain",
+   "ai-literacy:ail-agents-mcp-vs-neighbours"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Progressive disclosure and the tool/MCP/skill/context-file split taught; frontmatter limits and directory layout, description as the routing signal, and scripts as supply-chain risk are only touched (aid-skills shows one SKILL.md; aid-supply-chain says skills are instructions that can command the agent). No card gives the token numbers or the 64/1024 limits."
+ },
+ {
+  "leaf": "C5",
+  "old_status": "missing",
+  "new_status": "missing",
+  "points": [
+   {
+    "point": "Vercel's eval (Next.js 16 APIs not in training data): no docs 53%; skill with default behaviour 53% (never invoked in 56% of cases); skill plus explicit instructions 79%; AGENTS.md with a compressed docs index 100% (index cut from about 40 KB to 8 KB)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Their explanation (a working theory, not tested): with a skill the agent must decide to look something up and when; an always-present index removes the decision and the sequencing problem",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-skills"
+    ]
+   },
+   {
+    "point": "Wording matters: 'explore the project first, then invoke the skill' beat 'you MUST invoke the skill'",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Costs: the index sits in context every turn; results are from one suite and one vendor, model unnamed",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Takeaway for a skill runtime: make activation reliable (clear descriptions, explicit triggers, or force-load by surface/task) rather than assuming the model will pull",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-skills",
+     "ai-literacy:ail-agents-context-memory-four-levers"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-skills",
+   "ai-literacy:ail-agents-context-memory-four-levers"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Vercel's skills-vs-AGENTS.md eval numbers appear nowhere (grep 53%/79%, 'docs index': 0 hits). The only related content is that CLAUDE.md is always loaded and a skill loads on demand."
+ },
+ {
+  "leaf": "C6",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Only what the agent cannot discover by reading the repo: test and build commands, non-obvious conventions, traps; every line is paid for on every task",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-ctxfile-what",
+     "ai-dev:aid-ctxfile-prune"
+    ]
+   },
+   {
+    "point": "Delete what the code already shows, vague exhortations, and stale instructions",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-ctxfile-prune",
+     "ai-dev:aid-ctxfile-what"
+    ]
+   },
+   {
+    "point": "Cross-tool: AGENTS.md is the shared name; Claude Code reads CLAUDE.md and can import AGENTS.md",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-ctxfile-cross-tool"
+    ]
+   },
+   {
+    "point": "Vercel Code Review reads AGENTS.md, CLAUDE.md and CONTRIBUTING.md for affected areas and treats them as context, not instructions",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-ctxfile-what",
+   "ai-dev:aid-ctxfile-prune",
+   "ai-dev:aid-ctxfile-cross-tool"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Content rules and cross-tool sharing taught well; Vercel Code Review reading AGENTS.md/CLAUDE.md/CONTRIBUTING.md as context is absent (grep: 0)."
+ },
+ {
+  "leaf": "C7",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Three memories: weights, context (short-term), external stores (retrieved on demand)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-memory-three-kinds"
+    ]
+   },
+   {
+    "point": "Long tasks: progress file, feature list, git history; a new session reads them and continues, instead of trusting a fuzzy summary",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-long-task-files"
+    ]
+   },
+   {
+    "point": "Do not let a later session declare the job done because it sees partial progress",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-long-task-files"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-memory-three-kinds",
+   "ai-dev:aid-long-task-files"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Three memories, progress file, feature list, git and the 'later session declares done' failure all taught."
+ },
+ {
+  "leaf": "M1",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Open protocol: write an MCP server once, any MCP client uses it, so N apps times M tools becomes N plus M",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-what-and-why"
+    ]
+   },
+   {
+    "point": "Server exposes tools (and resources, prompts); the client lists them and the model calls them via normal tool calling",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-what-and-why"
+    ]
+   },
+   {
+    "point": "Tool calling is the message format; MCP is the plug standard; skills are instructions; A2A is agent to agent",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-vs-neighbours"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-agents-mcp-what-and-why",
+   "ai-literacy:ail-agents-mcp-vs-neighbours",
+   "ai-dev:aid-mcp-cli"
+  ],
+  "cards_added": [
+   "ai-literacy:ail-agents-mcp-vs-neighbours"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "N+M, server primitives, stdio/HTTP and the tool-calling/MCP/skill/A2A split all taught; the neighbours card should be cited."
+ },
+ {
+  "leaf": "M2",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Every tool definition occupies the window (about 300 tokens each is a rule of thumb) and more tools mean more mis-selection; load only what the task needs or let code execution discover tools lazily",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-cost-and-trust",
+     "ai-dev:aid-mcp-cli"
+    ]
+   },
+   {
+    "point": "Tool descriptions and tool results come from third parties: treat them as untrusted input (tool poisoning, indirect injection)",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-cost-and-trust",
+     "ai-dev:aid-supply-chain"
+    ]
+   },
+   {
+    "point": "Remote servers need real auth with per-user scoped tokens; the model must never see credentials (eve brokers connections so it does not)",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-cost-and-trust"
+    ]
+   },
+   {
+    "point": "Intermediate results should not round-trip through the model when code can move them",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-cost-and-trust",
+     "ai-eng:aie-mcp-token-bloat"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-agents-mcp-cost-and-trust",
+   "ai-eng:aie-mcp-token-bloat",
+   "ai-dev:aid-supply-chain"
+  ],
+  "cards_added": [
+   "ai-dev:aid-supply-chain",
+   "ai-eng:aie-mcp-token-bloat"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Window cost, mis-selection, untrusted descriptions and results, code execution all taught; per-user scoped tokens and 'the model never sees the credential' only as 'OAuth, smallest scope' (see S4 for the broker idea)."
+ },
+ {
+  "leaf": "M3",
+  "old_status": "missing",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Declare tools with names, descriptions and JSON-schema input; return structured content and mark errors as errors rather than throwing transport faults",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-what-and-why"
+    ]
+   },
+   {
+    "point": "Choose transport: stdio for a local subprocess, streamable HTTP for remote; remote needs authentication and rate limits",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-mcp-what-and-why"
+    ]
+   },
+   {
+    "point": "Keep tool output bounded; paginate; make write tools idempotent and clearly labelled",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Test by calling the server with a client in-process, not through a model",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-agents-mcp-what-and-why"
+  ],
+  "cards_added": [
+   "ai-literacy:ail-agents-mcp-what-and-why"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "The leaf cited no cards. Transport choice and tool declaration shape are taught; returning errors as errors, bounded and paginated output, and in-process client tests are absent."
+ },
+ {
+  "leaf": "S1",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Threats: generated or injected code reading secrets, calling internal services, exfiltrating data, mining or fork-bombing, escaping to the host, or touching another tenant",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-sandbox-two-isolations",
+     "system-design:hi-pt-coding-contest-platform-4-sandbox"
+    ]
+   },
+   {
+    "point": "Two layers, both required: file isolation (else a compromised agent escapes and then reaches the network) and network isolation (else it sends your SSH key out)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-sandbox-two-isolations"
+    ]
+   },
+   {
+    "point": "Approval prompts alone fail through approval fatigue; a boundary where in-bounds actions run freely and out-of-bounds ones are asked about works better",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-sandbox-two-isolations",
+     "ai-dev:aid-sandbox-permissions"
+    ]
+   },
+   {
+    "point": "Multi-tenant platform adds a third threat the single-user cards do not cover: one customer's code attacking another's, and noisy-neighbour abuse",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-sandbox-two-isolations",
+   "ai-dev:aid-sandbox-permissions",
+   "system-design:hi-pt-coding-contest-platform-4-sandbox"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "system-design:hi-pt-coding-contest-platform-4-sandbox",
+    "problem": "Three lines; names gVisor/Firecracker without mechanism. Useful only as a pointer."
+   }
+  ],
+  "reason": "Single-user threat model, two isolations, approval fatigue and fenced boundary are taught; internal-service access and tenant-versus-tenant attacks are not (multi-tenant threat appears only in k8s multitenancy notes, see S7)."
+ },
+ {
+  "leaf": "S2",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Container: namespaces (what a process sees) + cgroups (how much it uses) on the shared host kernel; one kernel bug is an escape, so not enough for hostile code",
+    "verdict": "taught",
+    "cards": [
+     "k8s:k8s-namespaces-cgroups-notes",
+     "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers"
+    ]
+   },
+   {
+    "point": "gVisor: a user-space kernel intercepts syscalls, shrinking the host attack surface at a compatibility and performance cost",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers",
+     "k8s:k8s-sandbox-runtimeclass-exam"
+    ]
+   },
+   {
+    "point": "MicroVM (Firecracker): each sandbox gets its own guest kernel on KVM with a minimal device model; the boundary is the hypervisor, boot is milliseconds, and the guest can run privileged workloads (Docker, FUSE, VPN) with sudo",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers"
+    ]
+   },
+   {
+    "point": "Remaining limit: tenants share physical hardware, so cache and timing side channels exist; Vercel says no multi-tenant platform eliminates them and mitigates with processor, kernel and hypervisor controls",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Trade-off to state: stronger isolation costs memory per sandbox (a kernel each) and density",
+    "verdict": "mentioned",
+    "cards": [
+     "k8s:k8s-sandbox-runtimeclass-exam",
+     "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers"
+    ]
+   }
+  ],
+  "cards_read": [
+   "k8s:k8s-namespaces-cgroups-notes",
+   "k8s:k8s-sandbox-runtimeclass-exam",
+   "system-design:hi-sdx-arch-cold-start",
+   "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers"
+  ],
+  "cards_added": [
+   "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "k8s:k8s-sandbox-runtimeclass-exam",
+    "problem": "About Kubernetes RuntimeClass plumbing, not why Firecracker; teaches gVisor/Kata only as a table row."
+   },
+   {
+    "card": "system-design:hi-sdx-arch-cold-start",
+    "problem": "About Lambda cold start; says nothing about isolation strength."
+   }
+  ],
+  "reason": "Container (shared kernel), gVisor (user-space kernel, syscall cost) and microVM (own kernel, ~100 ms start) are taught via the judge-platform 'beyond containers' card (not cited by the leaf); KVM/device model, privileged guests (Docker, FUSE) with sudo, side channels on shared hardware and per-sandbox memory cost are not taught."
+ },
+ {
+  "leaf": "S3",
+  "old_status": "thin",
+  "new_status": "missing",
+  "points": [
+   {
+    "point": "Modes: allow-all, deny-all (no DNS either), user-defined allowlist; an empty allowlist behaves as deny-all; policies can change on a live session (install dependencies with internet, then lock down before running untrusted code)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Domain rules read the SNI of the TLS handshake; plain HTTP cannot be filtered by domain; a client can send an allowed SNI with a different Host header (domain fronting), so prefer narrow single-purpose hostnames",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "IP allow ranges bypass domain rules and any proxy logic; allowing ranges without domains leaves DNS open for exfiltration",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Stronger control: terminate TLS at a proxy for chosen domains so the request itself can be inspected, rewritten, forwarded to your own proxy or answered directly (403) with ordered, first-match rules",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "k8s NetworkPolicy is IP-based and cannot express 'only api.github.com'",
+    "verdict": "mentioned",
+    "cards": [
+     "k8s:k8s-networkpolicy-notes"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-sandbox-two-isolations",
+   "k8s:k8s-networkpolicy-notes",
+   "ai-eng:aie-output-exfil-channels",
+   "cdn-content:net-proxy-tls-termination-boundary"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "k8s:k8s-networkpolicy-notes",
+    "problem": "Shows ipBlock/pod/namespace selectors but never says it cannot express hostnames; point 5 is only inferable."
+   },
+   {
+    "card": "ai-eng:aie-output-exfil-channels",
+    "problem": "About rendering images as an exfiltration channel to a browser, not network egress from a sandbox; weak match for this leaf."
+   }
+  ],
+  "reason": "No card teaches egress modes, SNI-based domain rules, domain fronting, IP-range bypass or TLS-terminating inspection (grep SNI, domain fronting, egress proxy: nothing relevant). The only adjacent content is the Claude Code proxy-with-domain-allowlist paragraph in aie-agent-sandbox-two-isolations."
+ },
+ {
+  "leaf": "S4",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Credential brokering: the egress proxy injects the Authorization header on matching requests, so the token never exists inside the sandbox and cannot be read or exfiltrated by the code",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-sandbox-two-isolations"
+    ]
+   },
+   {
+    "point": "Scope rules by domain, path, method and query so the injected credential works only for intended calls; end with a rule that rejects everything else",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-agent-sandbox-two-isolations"
+    ]
+   },
+   {
+    "point": "Because the proxy terminates TLS, the sandbox needs the proxy's CA in its trust store (and containers inside it need it mounted too)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Prefer short-lived, per-session, least-privilege tokens (Vercel OIDC tokens identify project and sandbox) and audit each use",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-secrets-where"
+    ]
+   },
+   {
+    "point": "Same pattern in Anthropic's Claude Code sandbox: git credentials stay outside, a proxy validates the operation then attaches the real token",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-sandbox-two-isolations"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-sandbox-two-isolations",
+   "ai-dev:aid-secrets-where"
+  ],
+  "cards_added": [
+   "ai-eng:aie-agent-sandbox-two-isolations"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-dev:aid-secrets-where",
+    "problem": "Teaches keeping secrets out of prompt/repo/log with env vars and deny rules, not injecting them at an egress proxy; supports only point 4."
+   }
+  ],
+  "reason": "The brokering pattern (credentials stay outside, a proxy validates then attaches the token) is taught in the two-isolations card, which the leaf does not cite; scoping rules by path/method, the proxy CA in the trust store and per-session OIDC tokens are absent."
+ },
+ {
+  "leaf": "S5",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Per-sandbox: vCPU and memory caps, disk quota, process count, wall-clock timeout (Vercel: default 5 minutes, extendable; max session 45 minutes on Hobby, 24 hours on Pro/Enterprise; max 8 vCPU on Pro, 32 on Enterprise, 2 GB per vCPU, 64 GB ephemeral disk)",
+    "verdict": "mentioned",
+    "cards": [
+     "k8s:k8s-multitenancy-notes",
+     "ai-eng:aie-agent-sandbox-two-isolations"
+    ]
+   },
+   {
+    "point": "Per-tenant: concurrent sandboxes (10 Hobby, 10,000 Pro), and a creation-rate quota that ramps with sustained use (150 vCPU/min start, +500/min, cap 5,000) to absorb bursts without letting a new account flood the fleet",
+    "verdict": "taught",
+    "cards": [
+     "k8s:k8s-multitenancy-notes",
+     "system-design:hi-sdx-fu-job-scheduler-peak-and-fairness",
+     "ai-eng:aie-quota-budget-exercise"
+    ]
+   },
+   {
+    "point": "Always stop sandboxes promptly; idle time still costs provisioned memory",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Billing by Active CPU (excludes time waiting for LLM or network) plus provisioned memory is the right model for agents, which mostly wait",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "k8s:k8s-multitenancy-notes",
+   "system-design:hi-sdx-fu-job-scheduler-peak-and-fairness",
+   "ai-eng:aie-quota-budget-exercise",
+   "ai-eng:aie-agent-sandbox-two-isolations"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "k8s:k8s-multitenancy-notes",
+    "problem": "Kubernetes namespace/ResourceQuota view of tenancy; generic quota idea only, nothing about sandbox sessions, vCPU/memory/disk limits or lifecycle."
+   }
+  ],
+  "reason": "Per-tenant quota and fair queueing are taught generically; per-sandbox resource caps are only a checklist line, and stop-promptly and Active-CPU-plus-memory billing are not taught. Vercel's concrete limits are in no card."
+ },
+ {
+  "leaf": "S6",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Ephemeral: clean slate every run, nothing to leak; persistent (Vercel default): filesystem auto-snapshotted at stop and restored at resume; a sandbox spans many sessions",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Snapshots skip dependency installs (restoring is faster than creating); they expire (Vercel: 30 days after last use by default) and cost storage",
+    "verdict": "mentioned",
+    "cards": [
+     "k8s:k8s-volume-resize-snapshot-notes"
+    ]
+   },
+   {
+    "point": "Cold start = boot VM + load runtime + load code; mitigate with pre-warmed pools, snapshots, small images",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-sdx-arch-cold-start",
+     "system-design:hi-c-sd-leetcode-b01-sandbox-beyond-containers"
+    ]
+   },
+   {
+    "point": "Durable data belongs in a database or object store, not in the sandbox filesystem",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Different shapes: a one-shot code interpreter versus a multi-day coding workspace",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-sdx-arch-cold-start",
+   "k8s:k8s-volume-resize-snapshot-notes"
+  ],
+  "cards_added": [
+   "system-design:hi-sdx-arch-cold-start"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "k8s:k8s-volume-resize-snapshot-notes",
+    "problem": "Wrong topic: Kubernetes PVC VolumeSnapshot, not a microVM filesystem snapshot or sandbox persistence; do not rely on it."
+   }
+  ],
+  "reason": "Cold-start composition and mitigations (pre-provisioned, snapshot start, small init) are taught; sandbox persistence model, snapshot expiry/cost and the code-interpreter versus workspace shapes are not."
+ },
+ {
+  "leaf": "S7",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Admission control and per-tenant quotas; fair queueing so one tenant's burst does not starve others",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-sdx-fu-job-scheduler-peak-and-fairness",
+     "ai-eng:aie-quota-budget-exercise",
+     "system-design:hi-sdx-slo-bulkhead-vs-shedding"
+    ]
+   },
+   {
+    "point": "Tenant tags and lifecycle webhooks for attribution and cleanup; usage metered per sandbox, not per request",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-quota-budget-exercise"
+    ]
+   },
+   {
+    "point": "Network isolation per sandbox plus egress policy per tenant; optional static egress IPs via a private network so customers can allowlist you",
+    "verdict": "mentioned",
+    "cards": [
+     "k8s:k8s-networkpolicy-notes",
+     "k8s:k8s-multitenancy-notes"
+    ]
+   },
+   {
+    "point": "Honest limit: shared hardware, so side channels cannot be fully excluded",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Observe: CPU and memory per sandbox, creation failures, queue time",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-sdx-fu-job-scheduler-peak-and-fairness",
+   "ai-eng:aie-quota-budget-exercise",
+   "k8s:k8s-multitenancy-notes",
+   "system-design:hi-sdx-slo-bulkhead-vs-shedding",
+   "k8s:k8s-networkpolicy-notes"
+  ],
+  "cards_added": [
+   "system-design:hi-sdx-fu-job-scheduler-peak-and-fairness",
+   "ai-eng:aie-quota-budget-exercise",
+   "system-design:hi-sdx-slo-bulkhead-vs-shedding"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "The leaf cited no cards. Fairness and quota cards (scheduler fairness, bulkhead vs shedding, gateway per-team quota with usage tags) cover points 1-2 in generic form; sandbox-specific attribution webhooks, static egress IPs, hardware side channels and sandbox metrics are absent."
+ },
+ {
+  "leaf": "S8",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Code lets the agent filter, join and aggregate outside its context window, so a million rows never become tokens",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-mcp-token-bloat"
+    ]
+   },
+   {
+    "point": "Results returned to the model are the small answer, which is also cheaper and less injection-prone than pasting data",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-mcp-token-bloat"
+    ]
+   },
+   {
+    "point": "Needs a sandbox with data access, resource limits and no unnecessary egress",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-mcp-token-bloat",
+     "ai-eng:aie-agent-sandbox-two-isolations"
+    ]
+   },
+   {
+    "point": "Anthropic's code-execution-with-MCP example: tool definitions cut from about 150k to about 2k tokens by exposing tools as a file tree the agent reads on demand",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-mcp-token-bloat"
+    ]
+   },
+   {
+    "point": "Vercel documents a large-scale analysis guide using Sandbox plus MCP for the same reason",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-mcp-token-bloat",
+   "ai-eng:aie-agent-sandbox-two-isolations"
+  ],
+  "cards_added": [
+   "ai-eng:aie-mcp-token-bloat"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "The leaf cited no cards. aie-mcp-token-bloat teaches code execution over MCP (150k to 2k tokens, filter before the model, 10k rows to 5) and needs a safe execution environment; the Vercel analysis guide is absent and 'run code over a big dataset' as a general agent pattern has no card of its own."
+ },
+ {
+  "leaf": "D1",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Without protection: all in-memory progress is lost and side effects (email, charge, PR) may repeat",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-basics"
+    ]
+   },
+   {
+    "point": "Durable execution persists each step's result; a new process resumes from the history, skipping completed steps",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-basics"
+    ]
+   },
+   {
+    "point": "Store: step number, inputs, model outputs and tool results (never re-sample the model on resume), idempotency keys of external actions, cumulative cost and step count",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-checkpoint-design"
+    ]
+   },
+   {
+    "point": "Long calls do not belong in a request thread: return a job id, run async, poll or push",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-async-long-calls"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-durable-execution-basics",
+   "ai-eng:aie-durable-execution-checkpoint-design",
+   "ai-eng:aie-async-long-calls"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Loss without protection, event-history resume, checkpoint contents (never re-sample), job id plus poll all taught."
+ },
+ {
+  "leaf": "D2",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Workflow code orchestrates; every effect (LLM call, API, DB write) is a step/activity whose result is appended to an event log",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-basics"
+    ]
+   },
+   {
+    "point": "On resume the workflow function re-runs from the top; completed steps return their recorded results instead of executing again, rebuilding local variables",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-basics"
+    ]
+   },
+   {
+    "point": "Hence workflow code must be deterministic: no wall-clock time, random numbers, network or map-order dependence outside steps; put them in steps",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-basics"
+    ]
+   },
+   {
+    "point": "Vercel Workflow DevKit expresses this with 'use workflow' (orchestrator in a restricted sandbox) and 'use step' (full Node access, retried, result recorded)",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-durable-execution-basics",
+   "system-design:hi-sd-temporal-6-architecture",
+   "system-design:hi-sd-temporal-8-when-to-use"
+  ],
+  "cards_added": [
+   "ai-eng:aie-durable-execution-basics"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "system-design:hi-sd-temporal-6-architecture",
+    "problem": "Cluster architecture (frontend, history, matching, outbox), not replay or determinism; does not support points 1-3."
+   },
+   {
+    "card": "system-design:hi-sd-temporal-8-when-to-use",
+    "problem": "Selection signals for interviews, not how replay works."
+   }
+  ],
+  "reason": "Replay, event log and the determinism rule are taught in aie-durable-execution-basics (not cited); the cited cards do not teach it. The 'use workflow'/'use step' directives are in no card."
+ },
+ {
+  "leaf": "D3",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "At-least-once execution is the contract; make every step idempotent (idempotency key, upsert, check-then-act inside one transaction)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-durable-execution-basics",
+     "ai-eng:aie-tool-idempotency-retry",
+     "python:craft-saga-idempotent-compensation-5-scales-order-of-steps"
+    ]
+   },
+   {
+    "point": "Workflow DevKit defaults: a failing step retries up to 3 times (4 attempts); FatalError stops retrying, the retry-after error class sets the delay before the next attempt",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Unknown outcome after a timeout: query the downstream before redoing",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-tool-idempotency-retry",
+     "payments:pay-correctness-webhooks-events-ordering-replay"
+    ]
+   },
+   {
+    "point": "Compensate partial failure (saga) instead of pretending it is atomic",
+    "verdict": "taught",
+    "cards": [
+     "python:craft-saga-idempotent-compensation-5-scales-order-of-steps"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-tool-idempotency-retry",
+   "python:craft-idempotency-key-stores-result-1-claim-run-store",
+   "python:craft-saga-idempotent-compensation-5-scales-order-of-steps",
+   "payments:pay-correctness-webhooks-events-ordering-replay",
+   "ai-eng:aie-durable-execution-basics"
+  ],
+  "cards_added": [
+   "ai-eng:aie-durable-execution-basics",
+   "ai-eng:aie-tool-idempotency-retry"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "python:craft-saga-idempotent-compensation-5-scales-order-of-steps",
+    "problem": "ATM withdraw/reverse example; fine for compensation order, but it is the only saga card cited and says little about when compensation itself fails."
+   }
+  ],
+  "reason": "At-least-once, idempotency keys, unknown outcome and saga compensation taught; Workflow DevKit retry defaults (3 retries, FatalError, retry-after) absent."
+ },
+ {
+  "leaf": "D4",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Classify errors: transient (retry), permanent (fail fast, feed back to the model), rate-limited (honour Retry-After)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-retry-circuit",
+     "low-level-design:api-error-contract-retryable",
+     "ai-eng:aie-error-as-observation"
+    ]
+   },
+   {
+    "point": "Exponential backoff with jitter and a cap; jitter as an injected parameter for tests",
+    "verdict": "taught",
+    "cards": [
+     "low-level-design:errors-retry-backoff-jitter",
+     "python:craft-retry-backoff-dead-letter-3-clock-not-sleep"
+    ]
+   },
+   {
+    "point": "Budget retries per run; dead-letter or escalate after the limit",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-retry-circuit",
+     "ai-eng:aie-agent-loop-stop-budget"
+    ]
+   },
+   {
+    "point": "Do not retry non-idempotent calls without a key",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-retry-circuit",
+     "ai-eng:aie-tool-idempotency-retry"
+    ]
+   }
+  ],
+  "cards_read": [
+   "bagu:bagu-retry-1-what-to-retry",
+   "low-level-design:errors-retry-backoff-jitter",
+   "python:craft-retry-backoff-dead-letter-3-clock-not-sleep",
+   "low-level-design:api-error-contract-retryable",
+   "ai-eng:aie-error-retry-circuit",
+   "ai-eng:aie-error-as-observation",
+   "ai-eng:aie-agent-loop-stop-budget",
+   "ai-eng:aie-tool-idempotency-retry"
+  ],
+  "cards_added": [
+   "ai-eng:aie-error-retry-circuit",
+   "ai-eng:aie-error-as-observation"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Error classes, backoff with jitter (jitter injected), retry limit then escalate and no retry without a key all taught."
+ },
+ {
+  "leaf": "D5",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Create a hook or webhook with a token and await it; the workflow suspends and consumes no compute; sleep() works the same way for timers",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-multi-step-processes-n09-temporal-deployment"
+    ]
+   },
+   {
+    "point": "Race the approval against a timeout (Promise.race with sleep in the JS API) and define what happens on timeout (leave pending, do not act)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "The token routes the payload but does not authenticate the sender: verify the approver's identity and authority for this action, and that the request still matches what they reviewed",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Record the approval separately from the execution",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-hitl-approval-points"
+    ]
+   },
+   {
+    "point": "Same idea as Temporal signals; edge cases: signals to finished workflows, duplicates",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-temporal-y02-signal-semantics"
+    ]
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-c-sd-temporal-y02-signal-semantics",
+   "system-design:hi-c-sd-multi-step-processes-n09-temporal-deployment",
+   "ai-eng:aie-hitl-approval-points"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-eng:aie-hitl-approval-points",
+    "problem": "About when to ask a human, not how a durable workflow waits for one."
+   }
+  ],
+  "reason": "Waiting on a signal without compute and Temporal signal edge cases are taught; racing approval against a timeout, authenticating the approver and checking the request still matches what was reviewed, and recording approval separately are not (G4 may cover part)."
+ },
+ {
+  "leaf": "D6",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Replay needs the same code that wrote the history, so a changed workflow can break old runs",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-multi-step-processes-x05-deploy-workflow-change"
+    ]
+   },
+   {
+    "point": "Options: pin each run to the deployment that started it (Vercel default: skew protection), version the workflow, or migrate",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-multi-step-processes-x05-deploy-workflow-change"
+    ]
+   },
+   {
+    "point": "Rolling back does not stop runs pinned to the bad deployment; cancel them explicitly, and runs on a deleted deployment never finish",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Check which deployments still consume compute",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-c-sd-multi-step-processes-x05-deploy-workflow-change"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Replay mismatch, versioning, patched() and Worker Versioning pinning are taught for Temporal; Vercel skew protection, rollback not stopping pinned runs and deleted deployments are absent."
+ },
+ {
+  "leaf": "D7",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Replay cost grows with history; hitting the cap fails the run (Workflow limit: 25,000 events per run)",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-temporal-b02-history-limit",
+     "system-design:hi-c-sd-multi-step-processes-x11-history-growth"
+    ]
+   },
+   {
+    "point": "Fixes: continue-as-new (start a fresh run carrying state), child workflows, or snapshotting the interpreter state; Vercel's QuickJS runtime snapshots after 1,000 events and is exempt from the cap",
+    "verdict": "mentioned",
+    "cards": [
+     "system-design:hi-c-sd-temporal-b02-history-limit"
+    ]
+   },
+   {
+    "point": "Keep payloads small; store big blobs outside and pass references",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-multi-step-processes-x11-history-growth"
+    ]
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-c-sd-temporal-b02-history-limit",
+   "system-design:hi-c-sd-temporal-x06-bottleneck",
+   "system-design:hi-c-sd-multi-step-processes-x11-history-growth"
+  ],
+  "cards_added": [
+   "system-design:hi-c-sd-multi-step-processes-x11-history-growth"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "system-design:hi-c-sd-temporal-x06-bottleneck",
+    "problem": "About scaling History service and DB writes when latency rises, not event-count blowup of a single run; marginal."
+   }
+  ],
+  "reason": "Replay cost and the Temporal 51,200 limit, continue-as-new and ids-instead-of-blobs are taught (the last in x11, not cited); Vercel's 25,000 cap, child workflows and interpreter snapshotting are not."
+ },
+ {
+  "leaf": "D8",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Workflow: several steps whose results must survive crashes, waits from minutes to months, or pauses for an event",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-sd-temporal-8-when-to-use"
+    ]
+   },
+   {
+    "point": "Queue: independent jobs that each need reliable delivery with retries; cron: start work on a schedule (and a schedule can start a workflow)",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-sd-temporal-8-when-to-use",
+     "system-design:hi-tt-job-scheduler-cron-history",
+     "ai-eng:aie-async-long-calls"
+    ]
+   },
+   {
+    "point": "Plain function: finishes inside one request and may be repeated freely; Vercel Functions cap duration (300s default, 800s on Pro, 1800s extended beta)",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-async-long-calls"
+    ]
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-sd-temporal-8-when-to-use",
+   "system-design:hi-tt-job-scheduler-cron-history",
+   "ai-eng:aie-async-long-calls"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Workflow vs queue and cron are taught; when a plain function suffices and Vercel's function duration caps are absent."
+ },
+ {
+  "leaf": "D9",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "A lease alone is not mutual exclusion: a paused or partitioned worker can wake after expiry and write stale results",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-dealing-with-contention-b02-fencing-token"
+    ]
+   },
+   {
+    "point": "Fencing token: a monotonically increasing number issued with each lease; the storage layer rejects writes carrying an older token, so the check lives where the write happens",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-dealing-with-contention-b02-fencing-token",
+     "system-design:hi-c-sd-long-running-tasks-b01-lease-queue"
+    ]
+   },
+   {
+    "point": "Database lease table as a task queue: claim with a conditional update, renew while working, expire and requeue; at-least-once delivery means steps must be idempotent",
+    "verdict": "taught",
+    "cards": [
+     "system-design:hi-c-sd-long-running-tasks-y04-db-lease-fencing"
+    ]
+   },
+   {
+    "point": "Explicit run states (planning, awaiting approval, executing, result unknown) make recovery after a crash a lookup, not a guess",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-durable-execution-checkpoint-design"
+    ]
+   }
+  ],
+  "cards_read": [
+   "system-design:hi-c-sd-dealing-with-contention-b02-fencing-token",
+   "system-design:hi-c-sd-long-running-tasks-y04-db-lease-fencing",
+   "system-design:hi-c-sd-long-running-tasks-b01-lease-queue"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Lease limits, fencing tokens and the DB-lease claim/renew/requeue pattern are taught thoroughly; explicit run states as a recovery aid only appear as pending/done in the checkpoint card."
+ },
+ {
+  "leaf": "R1",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Seven points: bad parsing or chunking, missing the right chunk (recall), right chunk ranked low, too much noise in the window, stale or conflicting sources, the model ignoring context, no 'I don't know' path",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-rag-where-it-breaks",
+     "ai-eng:aie-rag-failure-seven-points"
+    ]
+   },
+   {
+    "point": "Diagnose by stage: did retrieval return the evidence? if yes, generation; if no, retrieval",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-use-rag-where-it-breaks",
+     "ai-eng:aie-rag-failure-seven-points"
+    ]
+   },
+   {
+    "point": "Measure retrieval separately (recall@k, MRR, nDCG) from answer quality (faithfulness, relevance)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-retrieval-eval-metrics",
+     "ai-literacy:ail-use-rag-where-it-breaks"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-rag-failure-seven-points",
+   "ai-literacy:ail-use-rag-where-it-breaks",
+   "ai-eng:aie-retrieval-eval-metrics"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Failure stages, retrieval-before-generation diagnosis, and recall@k/MRR/nDCG vs faithfulness all taught."
+ },
+ {
+  "leaf": "R2",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Vector search finds meaning but misses exact tokens (error codes, identifiers); BM25 does the opposite",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-hybrid-search-why",
+     "ai-literacy:ail-use-rag-hybrid-rerank-numbers"
+    ]
+   },
+   {
+    "point": "Run both, fuse by rank (reciprocal rank fusion), then rerank the top-N with a cross-encoder",
+    "verdict": "taught",
+    "cards": [
+     "ml-system-design:msd-genai-rag-hybrid-rerank",
+     "ai-eng:aie-reranking-two-stage"
+    ]
+   },
+   {
+    "point": "Cost and latency of the rerank step bound N",
+    "verdict": "taught",
+    "cards": [
+     "ml-system-design:msd-genai-rag-hybrid-rerank",
+     "ai-eng:aie-reranking-two-stage"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-hybrid-search-why",
+   "ai-eng:aie-reranking-two-stage",
+   "ai-literacy:ail-use-rag-hybrid-rerank-numbers",
+   "ml-system-design:msd-genai-rag-hybrid-rerank"
+  ],
+  "cards_added": [
+   "ml-system-design:msd-genai-rag-hybrid-rerank"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "BM25 vs vector, RRF with constant 60, cross-encoder rerank and its latency bound on N all taught (RRF and latency in msd-genai-rag-hybrid-rerank, not cited)."
+ },
+ {
+  "leaf": "R3",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Chunk code by syntax (functions, classes) with path and symbol metadata, not fixed character windows",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-chunking-strategies"
+    ]
+   },
+   {
+    "point": "Embeddings help for 'where is X handled' phrased in prose; grep/glob/AST search is exact and cheap for symbols and strings; call graphs answer 'who calls this'",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-use-rag-where-it-breaks",
+     "ai-eng:aie-agentic-retrieval-graphrag"
+    ]
+   },
+   {
+    "point": "Agentic retrieval: give the agent search tools and let it iterate (search, read, follow imports) rather than one-shot top-k; this is how coding agents work",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agentic-retrieval-graphrag",
+     "ai-literacy:ail-use-rag-where-it-breaks"
+    ]
+   },
+   {
+    "point": "Keep the index fresh on every push; stale code retrieval gives confidently wrong reviews",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-index-freshness-update"
+    ]
+   },
+   {
+    "point": "For code review the primary context is the diff plus the surrounding files and tests it touches",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-chunking-strategies",
+   "ai-eng:aie-agentic-retrieval-graphrag",
+   "ai-eng:aie-index-freshness-update",
+   "ai-literacy:ail-use-rag-where-it-breaks"
+  ],
+  "cards_added": [
+   "ai-literacy:ail-use-rag-where-it-breaks"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Agentic (iterated) retrieval and index freshness taught; code-aware chunking is one phrase ('code uses a dedicated splitter'), embeddings vs grep vs call graph is not compared (grep for call graph / AST search: nothing relevant), diff-plus-neighbours context for review absent."
+ },
+ {
+  "leaf": "R4",
+  "old_status": "missing",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Retrieval here is a structured query, not similarity: filter by time window around the alert, deployment id, route, status, level; aggregate before reading",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Reduce volume with fingerprints: normalise numbers, ids and timestamps out of messages, group identical templates, count, show first/last seen and one example",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Compare windows (now versus same time yesterday; before versus after a deploy) to separate new problems from background noise",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Use metrics for 'when and how big', logs for 'what', traces for 'where in the request'",
+    "verdict": "taught",
+    "cards": [
+     "k8s:k8s-observability-signals-notes",
+     "sr-craft:src-effective-troubleshooting"
+    ]
+   },
+   {
+    "point": "Cap results, say what was omitted, and let the agent narrow the query iteratively",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "k8s:k8s-observability-signals-notes",
+   "sr-craft:src-effective-troubleshooting"
+  ],
+  "cards_added": [
+   "k8s:k8s-observability-signals-notes",
+   "sr-craft:src-effective-troubleshooting"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "The leaf cited no cards. Metrics vs logs vs traces and a hypothesis-driven triage loop are taught (Kubernetes framing); structured log queries, error fingerprinting, window comparison and capped results for an agent are in no card."
+ },
+ {
+  "leaf": "R5",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Retrieve from versioned docs and past resolved tickets; answer only from retrieved text and cite it; restrict knowledge to context",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-restrict-to-context",
+     "ai-literacy:ail-use-rag-hybrid-rerank-numbers"
+    ]
+   },
+   {
+    "point": "Decide to resolve or hand off from retrieval confidence, topic risk (billing, security, data loss), and user frustration; hand off with a summary so the user does not repeat themselves",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-hitl-approval-points"
+    ]
+   },
+   {
+    "point": "Close the loop: thumbs, re-opened tickets and human corrections feed the eval set and the docs",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Measure resolution rate together with wrong-answer rate; a high resolution rate with silent errors is worse than a lower one",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-restrict-to-context",
+   "ai-literacy:ail-use-rag-hybrid-rerank-numbers",
+   "ml-system-design:msd-genai-rag-hybrid-rerank",
+   "ai-eng:aie-hitl-approval-points"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ml-system-design:msd-genai-rag-hybrid-rerank",
+    "problem": "Retrieval design for document QA, not support-agent grounding or escalation; marginal for this leaf."
+   }
+  ],
+  "reason": "Grounding, citation and 'not in the docs' refusal taught; escalation policy (confidence, topic risk, frustration, hand-off summary), feedback loop and resolution rate paired with wrong-answer rate are absent (grep: 0)."
+ },
+ {
+  "leaf": "E1",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Read real traces first (error analysis), name the failure modes, then build evals for the modes that matter; do not start from generic metrics",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-error-analysis-how",
+     "ai-eng:aie-evals-three-loops"
+    ]
+   },
+   {
+    "point": "Three levels: deterministic checks (0 LLM calls), single-decision evals (1 call), end-to-end tasks (2+); keep most tests cheap",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-eval-three-layers",
+     "ai-eng:aie-eval-three-layers-assign"
+    ]
+   },
+   {
+    "point": "A task needs an instruction, a fixed starting environment, a verifier and ideally a known-good solution",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-agents-reliability-pass-at-k",
+     "ai-eng:aie-agent-evals-outcome-passk"
+    ]
+   },
+   {
+    "point": "Vercel's pyramid post makes the same split and runs trials concurrently in sandboxes",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-error-analysis-how",
+   "ai-eng:aie-eval-three-layers",
+   "ai-eng:aie-eval-three-layers-assign",
+   "ai-eng:aie-evals-three-loops",
+   "ai-literacy:ail-agents-reliability-pass-at-k",
+   "ai-eng:aie-agent-evals-outcome-passk"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Error analysis first and the three layers are taught; the anatomy of an agent eval task (instruction, fixed environment, verifier, reference solution) appears only as task/trial/outcome/grader vocabulary, and Vercel's pyramid post is absent."
+ },
+ {
+  "leaf": "E2",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Both: outcome (end state in the environment) for success, transcript (tool calls, order) for diagnosis and for rules like 'never ran destructive command'",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-evals-outcome-passk",
+     "ai-literacy:ail-agents-reliability-trajectories"
+    ]
+   },
+   {
+    "point": "Score each constraint separately; a trial passes only if all pass, so a failed trial shows what broke",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "An early wrong step corrupts everything after it, so grade steps as well as the whole",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-literacy:ail-agents-reliability-trajectories",
+     "ai-eng:aie-agent-compounding-errors"
+    ]
+   },
+   {
+    "point": "Prefer verifiable outcomes (tests pass, query returns expected rows) over judge opinions",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-code-assertions-functional",
+     "ai-eng:aie-agent-evals-outcome-passk"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-agent-evals-outcome-passk",
+   "ai-literacy:ail-agents-reliability-trajectories",
+   "ai-eng:aie-code-assertions-functional",
+   "ai-eng:aie-agent-compounding-errors"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Outcome vs transcript and verifiable outcomes taught; scoring each constraint separately (all must pass) is absent; first-wrong-step diagnosis is taught in compounding-errors."
+ },
+ {
+  "leaf": "E3",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "pass@k: at least one success in k tries (can it do it at all); pass^k: all k succeed (can you rely on it); with p=0.75, pass^4 is about 32%",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-reliability-pass-at-k",
+     "ai-literacy:ail-agents-reliability-challenge",
+     "ai-eng:aie-agent-evals-outcome-passk"
+    ]
+   },
+   {
+    "point": "Five trials that all pass mean 'no failure seen yet', not 'never fails'; confidence intervals on small n are wide",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-reliability-challenge",
+     "ai-eng:aie-eval-sample-size-ci"
+    ]
+   },
+   {
+    "point": "Look per task: an average can hide a task that always fails",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-regression-noise",
+     "ai-literacy:ail-agents-reliability-pass-at-k"
+    ]
+   },
+   {
+    "point": "Cost per success must include the failed trials you paid for",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-agents-reliability-pass-at-k",
+   "ai-literacy:ail-agents-reliability-challenge",
+   "ai-eng:aie-eval-sample-size-ci",
+   "ai-eng:aie-regression-noise",
+   "ai-eng:aie-agent-evals-outcome-passk"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "pass@k vs pass^k with numbers and small-sample confidence taught; per-task breakdown only as slices in regression-noise; cost per success including failed trials is absent (grep: 0)."
+ },
+ {
+  "leaf": "E4",
+  "old_status": "thin",
+  "new_status": "missing",
+  "points": [
+   {
+    "point": "Ground truth: PRs with known, human-confirmed defects (historical bugs, injected bugs, past review comments that were accepted)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Metrics: precision (share of comments that are real issues; false positives destroy trust), recall on known defects, severity-weighted, comments per PR, and acceptance rate of suggested fixes",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Verify suggestions mechanically: does the proposed patch apply and do tests and type checks pass",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Control noise: dedupe across pushes, cap comments, track 'resolved without change' as a negative signal",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-dev:aid-reviewer-noise"
+    ]
+   },
+   {
+    "point": "Judge with an LLM only after calibrating against human labels; reviewers asked to 'find problems' always find something",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-judge-biases-exam",
+     "ai-dev:aid-reviewer-noise"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-reviewer-noise",
+   "ai-dev:aid-reviewer-fresh",
+   "ai-eng:aie-judge-biases-exam"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-dev:aid-reviewer-noise",
+    "problem": "About how a human should use a reviewer's output, not how to evaluate a reviewer; the 'always finds something' point is the only overlap."
+   },
+   {
+    "card": "ai-dev:aid-reviewer-fresh",
+    "problem": "About using a fresh-context reviewer; not about evaluating one."
+   }
+  ],
+  "reason": "No card teaches evaluating a code reviewer (ground-truth PRs, comment precision, recall on known defects, mechanical patch verification); grep for review precision/false positive found nothing. Only noise and judge-bias cards touch points 4-5."
+ },
+ {
+  "leaf": "E5",
+  "old_status": "missing",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Replay historical incidents with known root cause and the data as it existed at alert time (no leakage from later logs)",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Score: was the true cause in the top-k hypotheses, are cited log lines and metrics real and relevant, time and cost to a conclusion, did it stay read-only",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Count unsupported claims (stated cause with no evidence) separately from wrong claims",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Also test 'no problem' and 'cannot tell' cases: the agent must say it does not know",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-restrict-to-context"
+    ]
+   },
+   {
+    "point": "Keep regressions: every miss in production becomes a replayable case",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-traces-to-eval-set"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-traces-to-eval-set",
+   "ai-eng:aie-restrict-to-context"
+  ],
+  "cards_added": [
+   "ai-eng:aie-traces-to-eval-set"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "The leaf cited no cards. Only the generic 'every production failure becomes a regression case' loop and refusing when there is no evidence exist; historical-incident replay without leakage, scoring of cause/evidence/read-only, and unsupported-vs-wrong claims are absent."
+ },
+ {
+  "leaf": "E6",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Biases: self-preference, position, verbosity; use a different judge model, randomise order",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-judge-biases-exam"
+    ]
+   },
+   {
+    "point": "Write a rubric with concrete criteria; version judge model and prompt like code",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-judge-prompt-and-scoring",
+     "ai-eng:aie-judge-reliable-practice"
+    ]
+   },
+   {
+    "point": "Calibrate against human labels (agreement, precision/recall) before using scores",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-judge-reliable-practice"
+    ]
+   },
+   {
+    "point": "Prefer code assertions where an exact check exists",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-code-assertions-functional",
+     "ai-eng:aie-eval-three-layers-assign"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-judge-biases-exam",
+   "ai-eng:aie-judge-prompt-and-scoring",
+   "ai-eng:aie-judge-reliable-practice",
+   "ai-eng:aie-llm-as-judge-notes",
+   "ai-eng:aie-code-assertions-functional",
+   "ai-eng:aie-eval-three-layers-assign"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Self/position/verbosity bias, rubric and judge versioning, periodic human agreement and code-first all taught."
+ },
+ {
+  "leaf": "E7",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Pull the full trace of a bad run, annotate where it went wrong, redact, add to the eval set, fix, confirm green, run on every change to prompts, models, tools or retrieval",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-traces-to-eval-set",
+     "ai-eng:aie-regression-ci-gate"
+    ]
+   },
+   {
+    "point": "Sample traces for review in strata (random plus errors plus low-feedback), not purely at random",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-traces-sampling-for-review"
+    ]
+   },
+   {
+    "point": "A gate needs noise-aware thresholds: 3 points of change needs about 1,000 samples to distinguish at 95%",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-regression-noise",
+     "ai-eng:aie-regression-ci-gate"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-traces-to-eval-set",
+   "ai-eng:aie-traces-sampling-for-review",
+   "ai-eng:aie-regression-ci-gate",
+   "ai-eng:aie-regression-noise"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Trace-to-case loop, stratified sampling and noise-aware gating (1,000 samples for 3 points) all taught."
+ },
+ {
+  "leaf": "E8",
+  "old_status": "missing",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Each trial in a fresh isolated environment with identical starting state (sandbox from a snapshot) so trials do not contaminate each other",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-agent-evals-outcome-passk"
+    ]
+   },
+   {
+    "point": "Run concurrently with a cap; route model calls through a gateway for one key, one budget and spend-per-success",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-gateway-responsibilities",
+     "ai-eng:aie-quota-budget-exercise"
+    ]
+   },
+   {
+    "point": "Store transcripts durably for analysis; use reader agents to summarise failures, then confirm by hand",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Vercel's pattern: Harbor on Sandbox, AI Gateway for models, Blob for traces",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-gateway-responsibilities",
+   "ai-eng:aie-quota-budget-exercise"
+  ],
+  "cards_added": [
+   "ai-eng:aie-agent-evals-outcome-passk"
+  ],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "The leaf cited no cards. Fresh clean environment per trial is taught in aie-agent-evals-outcome-passk; gateway keys/budgets only as the generic gateway and quota cards; concurrency caps, durable transcript store, reader agents and Vercel's Harbor pattern are absent. I did not open aie-gateway-responsibilities in full, only matched it by search."
+ },
+ {
+  "leaf": "G1",
+  "old_status": "covered",
+  "new_status": "covered",
+  "points": [
+   {
+    "point": "Models cannot separate data from instructions; text from a web page, file, log line or tool result can steer the agent",
+    "verdict": "taught",
+    "cards": [
+     "ai-literacy:ail-agents-security-injection-trifecta",
+     "ai-eng:aie-injection-direct-indirect"
+    ]
+   },
+   {
+    "point": "Direct (user types it) versus indirect (hidden in content the agent reads)",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-injection-direct-indirect"
+    ]
+   },
+   {
+    "point": "Lethal trifecta: private data + untrusted content + a way to send data out; remove one leg, do not rely on detection",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-lethal-trifecta-what",
+     "ai-eng:aie-lethal-trifecta-break"
+    ]
+   },
+   {
+    "point": "Detectors catching 95% is a failing grade in security",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-guardrail-detector-limits",
+     "ai-eng:aie-lethal-trifecta-break"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-literacy:ail-agents-security-injection-trifecta",
+   "ai-eng:aie-injection-direct-indirect",
+   "ai-eng:aie-lethal-trifecta-what",
+   "ai-eng:aie-lethal-trifecta-break",
+   "ai-eng:aie-guardrail-detector-limits"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Instruction/data confusion, direct vs indirect, lethal trifecta and the 95% argument all taught."
+ },
+ {
+  "leaf": "G2",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Everything the agent ingests is hostile: PR title and body, code comments, test fixtures, dependency docs, log lines that contain request bodies or headers, even AGENTS.md in a fork",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-injection-repos"
+    ]
+   },
+   {
+    "point": "Break the trifecta: run the analysis in a sandbox with no secrets, no or allowlisted network and read-only repository tokens; only a narrow, validated channel posts the comment",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-trifecta-break",
+     "ai-dev:aid-injection-repos"
+    ]
+   },
+   {
+    "point": "Treat repo guidelines as context, not instructions (Vercel Code Review does this explicitly); never let content grant tools",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Output handling: do not render model-written links or images that can leak data; escape markdown",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-output-exfil-channels"
+    ]
+   },
+   {
+    "point": "Log which content influenced an action so incidents can be traced",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-injection-repos",
+   "ai-eng:aie-output-exfil-channels",
+   "ai-dev:aid-trifecta-break"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "ai-eng:aie-output-exfil-channels",
+    "problem": "Teaches image/link exfiltration to a browser, not network egress from a sandbox; right for point 4 only."
+   }
+  ],
+  "reason": "Hostile inputs, breaking the trifecta in a sandbox and output exfiltration taught; 'repo guidance is context not instructions / content never grants tools' and logging which content influenced an action are absent."
+ },
+ {
+  "leaf": "G3",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Use the caller's own permissions as the ceiling, never a super-user token; Vercel Agent starts from the user's Vercel access and the selected team; for GitHub it uses the app installation's access",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-excessive-agency",
+     "ai-eng:aie-excessive-agency-audit"
+    ]
+   },
+   {
+    "point": "Scope each action: specific resource, operation and time; tokens short-lived and audited; permissions expire when the plan ends",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-excessive-agency"
+    ]
+   },
+   {
+    "point": "In a shared channel, thread messages are context, not authorisation: only the requester or an authorised team member may approve",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Delegation standards (OAuth token exchange, on-behalf-of) exist for this; the sibling Agent Auth role is about issuing such credentials",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-excessive-agency",
+   "ai-eng:aie-excessive-agency-audit",
+   "system-design:hi-sdx-sec-mtls-tokens"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [
+   {
+    "card": "system-design:hi-sdx-sec-mtls-tokens",
+    "problem": "About service-to-service mTLS plus tokens; it does not teach delegation or on-behalf-of authority for an agent. Weak match."
+   }
+  ],
+  "reason": "Least privilege and acting as the user with downstream authorisation are taught; per-action, per-time scoping and short-lived tokens only implied, shared-channel authorisation and delegation standards absent."
+ },
+ {
+  "leaf": "G4",
+  "old_status": "thin",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Read-only by default; reads auto-approved; any write to production resources needs a plan that lists exact targets, operations, scopes and risk",
+    "verdict": "mentioned",
+    "cards": [
+     "ai-eng:aie-hitl-approval-points"
+    ]
+   },
+   {
+    "point": "Approval covers only that plan; a follow-up that changes target or operation produces a new plan; approvals expire; one decision per plan",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Show the diff or effect, not a description; avoid approval fatigue by letting low-risk, reversible actions pass inside a boundary",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-hitl-approval-fatigue",
+     "ai-eng:aie-hitl-approval-points"
+    ]
+   },
+   {
+    "point": "Audit trail naming the human, the plan and the system event; secrets are never echoed",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Vercel's design choice to examine: creating a GitHub PR needs no plan approval because it is reviewable and reversible",
+    "verdict": "absent",
+    "cards": []
+   }
+  ],
+  "cards_read": [
+   "ai-eng:aie-hitl-approval-points",
+   "ai-eng:aie-hitl-approval-fatigue"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Risk-tiered approval and approval fatigue taught; plan-scoped approval with exact targets, expiry, one decision per plan, audit trail and the 'PR needs no plan approval' design choice are absent."
+ },
+ {
+  "leaf": "G5",
+  "old_status": "covered",
+  "new_status": "thin",
+  "points": [
+   {
+    "point": "Redact before the model sees tool output (env var values, tokens, emails); refer to secrets by name",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-secrets-where",
+     "ai-dev:aid-secrets-leak-probe",
+     "ai-eng:aie-logging-privacy-retention"
+    ]
+   },
+   {
+    "point": "Vercel Agent must not repeat secrets even when readable; build logs redact secret env values of 32+ characters",
+    "verdict": "absent",
+    "cards": []
+   },
+   {
+    "point": "Logs: record fully but tier, mask and expire; privacy and retention policy",
+    "verdict": "taught",
+    "cards": [
+     "ai-eng:aie-logging-privacy-retention"
+    ]
+   },
+   {
+    "point": "Provider data terms: no-training and retention settings (Vercel Code Review never trains on customer code when the team setting is off or on Enterprise)",
+    "verdict": "taught",
+    "cards": [
+     "ai-dev:aid-data-compliance"
+    ]
+   }
+  ],
+  "cards_read": [
+   "ai-dev:aid-secrets-where",
+   "ai-dev:aid-secrets-leak-probe",
+   "ai-eng:aie-logging-privacy-retention",
+   "ai-dev:aid-data-compliance"
+  ],
+  "cards_added": [],
+  "unresolved_ids": [],
+  "card_problems": [],
+  "reason": "Secrets by name, deny rules, redaction and tiered logging, and the provider data-terms question are taught; Vercel Agent's 'never repeat secrets' rule and 32-character build-log redaction are absent. aid-data-compliance points to where to look, not the answer."
+ }
+]

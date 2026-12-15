@@ -135,6 +135,12 @@ for l in LEAVES:
     P("")
     P(f"- **Cards:** " + (" ".join(f"`{c}`" for c in l.cards) if l.cards else "none"))
     P(f"- **Status reason:** {l.why}")
+    if getattr(l, "gaps", None):
+        P("- **Still to teach** (no card teaches these points; *mentioned* = named without the why or how):")
+        for verdict, point in l.gaps:
+            P(f"  - *{verdict}*: {point}")
+    if getattr(l, "problems", None):
+        P("- **Card problems:** " + "; ".join(f"`{x['card']}`: {x['problem']}" for x in l.problems))
     if l.home != "—": P(f"- **Home:** `{l.home}`")
     if l.note: P(f"- **Note:** {l.note}")
     P(f"- **Evidence:** {l.ev}")

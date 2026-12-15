@@ -232,3 +232,36 @@ nodes:
     title: 设计个性化信息流与「你可能认识的人」
     summary: 信息流排序的多目标、图特征与好友推荐、去重与多样性。
     requires: [classic.two-stage]
+- id: agents
+  order: 9
+  core: true
+  title: Agent 系统设计题
+  summary: 让 agent 在生产里替用户干活的系统：排查事故、审代码、跑不可信代码、持久工作流、多入口、运行时技能、客服、平台工具集、后台编码。
+  children:
+  - id: agents.investigation
+    title: 设计一个生产事故排查 agent：告警一响，几分钟内给出根因
+    summary: 触发与去重、只读工具（日志、指标、部署、配置、代码）、假设与证据的循环、停止与升级、报告里的证据链接、评测与成本。
+  - id: agents.code-review
+    title: 设计一个 AI code review bot：每天几百万个 PR
+    summary: GitHub 事件与 webhook、取上下文、多轮检查与去重、在沙箱里验证、评论质量与噪音、成本与延迟。
+  - id: agents.sandbox-service
+    title: 设计一个沙箱服务：替成千上万客户的 agent 跑不可信代码
+    summary: microVM 调度、快照与预热池、网络出口与凭据注入、配额与计费、多租户隔离与逃逸后的爆炸半径。
+  - id: agents.durable-workflow
+    title: 设计一个持久工作流引擎：给要跑几小时、几天的 agent 用
+    summary: 事件日志与重放、步骤至少执行一次与幂等、等待人工审批、版本固定、事件太多时拆分。
+  - id: agents.multi-surface
+    title: 设计一个同时跑在控制台、Slack 和 CLI 里的 agent
+    summary: 核心与适配层、会话与身份、权限与审批在各入口一致、流式输出与长任务回报。
+  - id: agents.skill-runtime
+    title: 设计运行时技能注入：不重新部署就学会新技能，按需加载
+    summary: 技能的格式与描述、怎么选中、加载到哪里（提示词、工具、沙箱）、版本与回滚、评测门槛。
+  - id: agents.support
+    title: 设计一个能自己解决大多数工单的客服 agent
+    summary: 从文档和账户数据检索、能做的操作与审批、何时转人工、怎么衡量解决率与误判。
+  - id: agents.platform-toolset
+    title: 设计一套工具和技能，教 agent 理解一个部署平台
+    summary: 部署、函数、日志、指标、DNS 各给什么工具；工具粒度与数量；只读与可写的边界。
+  - id: agents.background-coding
+    title: 设计一个后台编码 agent：接下任务，在云上跑几小时，最后开 PR
+    summary: 沙箱里的仓库与依赖、长任务的检查点、测试验证、PR 的拆分与说明、失败后怎么交还给人。

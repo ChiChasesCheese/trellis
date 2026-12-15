@@ -159,6 +159,11 @@ nodes:
     title: Agentic retrieval 与 GraphRAG
     summary: 多跳问题单次检索不够；图索引的构建成本和适用面
     core: false
+  - id: t03.retrieval-logs-metrics
+    title: 从日志和指标里检索：不是文档的数据怎么找
+    summary: 按时间窗、服务、状态码、错误签名查询；先聚合再看原文；为什么 embedding 不适合日志；结果太大时怎么裁剪
+    core: false
+    requires: [t03.agentic-retrieval-graphrag]
   - id: t03.index-incremental-update-data-freshness
     title: Index 的 incremental update 与 data freshness
     summary: 变更捕获、软删除、嵌入版本；索引与源数据不一致怎么发现
@@ -234,6 +239,38 @@ nodes:
     title: Agent sandbox 与 execution environment
     summary: 容器、网络出口控制、资源限额；代码解释器与浏览器的隔离
     core: false
+    children:
+    - id: t04.agent-sandbox-execution-environment.threat-model
+      title: Agent 为什么需要 sandbox：到底在防什么
+      summary: 生成的代码可能写错，也可能被注入的指令操纵；要保护宿主机、其他租户、密钥和内网；多租户平台多一类威胁：一个客户的代码攻击另一个客户
+      core: true
+    - id: t04.agent-sandbox-execution-environment.isolation
+      title: 隔离边界：container、gVisor、microVM（Firecracker）
+      summary: 共享内核、用户态内核、独立内核三档；逃逸面、启动时间和开销怎么取舍；为什么跑陌生代码的平台选 microVM
+      core: true
+      requires: [t04.agent-sandbox-execution-environment.threat-model]
+    - id: t04.agent-sandbox-execution-environment.egress
+      title: 网络出口：allowlist、代理与它们的漏洞
+      summary: 按域名放行为什么不够：SNI、domain fronting、直连 IP、DNS 外带；TLS 终止检查的代价；默认拒绝还是默认放行
+      core: true
+      requires: [t04.agent-sandbox-execution-environment.isolation]
+    - id: t04.agent-sandbox-execution-environment.credentials
+      title: Credential brokering：代码能用密钥，却读不到它
+      summary: 出口代理在网络层替请求加上凭据，按 host、path、method 限定；为什么不把 token 放进环境变量或文件
+      core: true
+      requires: [t04.agent-sandbox-execution-environment.egress]
+    - id: t04.agent-sandbox-execution-environment.limits
+      title: 限额与生命周期：超时、CPU、内存、并发与费用
+      summary: 一次运行不能拖垮集群或账单：会话超时、资源上限、空闲回收、并发配额、按实际 CPU 计费
+      requires: [t04.agent-sandbox-execution-environment.isolation]
+    - id: t04.agent-sandbox-execution-environment.state
+      title: 状态：一次性还是持久、snapshot 与 warm pool
+      summary: 文件系统快照与恢复、预热池怎样缩短启动和装依赖的时间；持久状态带来的泄漏与清理问题
+      requires: [t04.agent-sandbox-execution-environment.limits]
+    - id: t04.agent-sandbox-execution-environment.code-vs-tools
+      title: 让 agent 写代码来跑，还是调用工具
+      summary: 大数据分析、多步计算时写代码更省 token、更准；专用工具更可控、更好审计；工具太多反而变慢变脆
+      requires: [t04.agent-sandbox-execution-environment.threat-model]
   - id: t04.agent-compounding-errors-loops-goal-drift-over-a
     title: Agent 的典型失败：compounding errors、loops、goal drift、over-action
     summary: 每步 95% 成功，二十步后剩多少；从轨迹里定位首个出错步
@@ -289,6 +326,16 @@ nodes:
     title: Agent evals：trajectory、tool calls、end-state check
     summary: 评结果还是评过程；多轮与有状态环境的评测；pass@k 与 pass^k（可靠性）
     core: false
+  - id: t05.eval-code-review-agent
+    title: 评测 AI code reviewer：precision、recall 与噪音
+    summary: 用带真实缺陷的历史 PR 和人工注入的缺陷做测试集；评论被采纳率；误报的代价比漏报更容易毁掉信任
+    core: false
+    requires: [t05.agent-evals-trajectory-tool-calls-end-state-chec]
+  - id: t05.eval-investigation-agent
+    title: 评测事故排查 agent：标注过的真实事故与遥测回放
+    summary: 根因是否命中、证据能否点开核对、用了多久花了多少钱；没有标准答案时怎么让 judge 对齐值班工程师
+    core: false
+    requires: [t05.agent-evals-trajectory-tool-calls-end-state-chec]
   - id: t05.online-evals-production-monitoring-sampled-scori
     title: Online evals 与 production monitoring：sampled scoring、guardrail metrics、user signals
     summary: 离线好不等于线上好；漂移时报警
@@ -525,3 +572,40 @@ nodes:
     - t05.regression-tests-ci-gate
   summary: LLM gateway 与 platform
   order: 11
+- id: t12
+  title: AI 交互界面与产品体验
+  summary: 把 agent 放到用户面前：流式输出、展示进度与审批、生成式 UI、Slack 与 CLI、多端一致，以及什么样的 AI 交互算好
+  order: 12
+  children:
+  - id: t12.streaming
+    title: 流式输出：协议、半成品结构、取消与重连
+    summary: SSE 与分块格式；结构化输出边生成边解析；用户取消要一路传到模型调用；断线后能接着读的流
+    core: true
+  - id: t12.progress-and-approvals
+    title: 在界面上展示工具调用、长任务与审批
+    summary: 每一步在做什么、还要多久、哪里要用户点头；审批卡片该写什么才能一次看懂
+    core: true
+    requires: [t12.streaming]
+  - id: t12.generative-ui
+    title: Generative UI：返回结构化数据，由客户端渲染组件
+    summary: 什么时候用组件代替文字；数据结构的约定、版本与降级
+    requires: [t12.streaming]
+  - id: t12.slack
+    title: 把 agent 放进 Slack：约束与设计
+    summary: 3 秒内必须回应、线程里的上下文、谁能看到什么、消息更新的频率限制、长任务怎么回报
+    core: true
+    requires: [t12.progress-and-approvals]
+  - id: t12.cli
+    title: 同一个 agent 跑在 CLI 里会变什么
+    summary: 交互与非交互模式、退出码、管道输出、本地执行前的确认
+    requires: [t12.progress-and-approvals]
+  - id: t12.one-agent-many-surfaces
+    title: 一个 agent、多个入口：核心与适配层怎么分
+    summary: 会话、权限、技能和审批放在核心；各入口只管输入、输出和呈现；同一次对话在不同入口之间接续
+    core: true
+    requires: [t12.slack, t12.cli]
+  - id: t12.good-ai-interaction
+    title: 什么样的 AI 交互算好：没有设计师也能做对
+    summary: 首字快、说清楚正在做什么、可以打断和撤销、错误与不确定性直说、给出能核对的证据
+    core: true
+    requires: [t12.progress-and-approvals]

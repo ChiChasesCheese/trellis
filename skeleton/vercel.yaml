@@ -1,0 +1,126 @@
+# Vercel · Software Engineer, Vercel Agent (NYC): the knowledge that belongs to Vercel itself — the company, the
+# platform an investigating agent reasons about, the building blocks Vercel ships for agents, the Vercel Agent product,
+# and the role. General knowledge (agent engineering, sandboxes, evals, incident method, design problems) lives in its
+# own domains (ai-eng, ml-system-design, sr-craft, test-release, python …); the sprint deck deals both through an
+# overlay (research/companies/vercel/). Facts carry the Vercel page and the date read: the products are in public beta.
+# Study order is top to bottom.
+domain: vercel
+title: Vercel
+deck: "📦 其他::Vercel"
+lang: zh
+vault: interviews/companies/vercel/deck
+study:
+  order: core-first
+  mix: new-first
+  new_per_day: 30
+  reviews_per_day: 200
+nodes:
+- id: company
+  order: 1
+  core: true
+  title: 公司：Vercel 卖什么、怎么赚钱、为什么自称 agentic infrastructure
+  summary: 从托管前端到给人和 agent 跑软件的平台；营收与融资、客户、竞争对手、最近一年的新闻。
+  children:
+  - id: company.business
+    title: 业务与融资
+    summary: 按用量计费的托管与运行时；Series F 估值 93 亿美元；营收没有公开，只有第三方估算；公开的客户名单。
+  - id: company.positioning
+    title: 定位的变化：从 frontend cloud 到 AI Cloud 再到 agentic infrastructure
+    summary: 每一次改名背后发布了什么产品；对这个团队意味着什么。
+    requires: [company.business]
+  - id: company.competitors
+    title: 同类产品：别人的 code review agent 和事故排查 agent 怎么做
+    summary: Cursor Bugbot、CodeRabbit、Greptile、Datadog Bits AI、Resolve 公开过的设计，以及 Vercel 说自己哪里不同。
+    requires: [company.positioning]
+  - id: company.news
+    title: 最近一年的新闻
+    summary: Ship 2026、eve、AI SDK 7、Workflow、Sandbox 正式发布、收购，以及 Security Review。
+    requires: [company.positioning]
+- id: platform
+  order: 2
+  core: true
+  title: 平台：一个 web 应用在 Vercel 上的一生
+  summary: 从 git push 到线上请求，再到日志和告警；排查 agent 要推理的就是这些环节，以及它们各自怎么出错。
+  children:
+  - id: platform.deployments
+    title: 构建与部署：git push 之后发生什么
+    summary: 克隆、缓存、构建、不可变部署、预览与生产、回滚；环境变量在构建期和运行期；域名、DNS 与证书；常见的构建失败。
+  - id: platform.functions
+    title: Functions 与 Fluid compute
+    summary: 一个实例同时服务多个请求、按实际 CPU 计费、时长与内存上限、冷启动、区域；以及 5xx 各自意味着什么。
+    requires: [platform.deployments]
+  - id: platform.observability
+    title: 日志、指标、链路与异常告警
+    summary: 运行时日志的条数与保留期、指标、traces、错误与用量异常告警怎么判定、log drains；agent 能读到什么。
+    requires: [platform.functions]
+  - id: platform.ai-gateway
+    title: AI Gateway
+    summary: 一个入口接多家模型、回退顺序、预算与 402、请求日志、零加价与 BYOK。
+    requires: [platform.functions]
+- id: stack
+  order: 3
+  core: true
+  title: 构建 agent 的积木：AI SDK、Workflow、Sandbox、eve 与 skills
+  summary: Vercel 开源和托管的 agent 组件：各自解决什么、怎么工作、默认值和上限是多少。
+  children:
+  - id: stack.ai-sdk
+    title: AI SDK 的 agent 循环
+    summary: 模型 + 工具 + 循环；默认的停止条件；每一步之间能改什么（模型、可用工具、上下文）；工具审批；子 agent；流式输出到界面。
+  - id: stack.workflow
+    title: Workflow SDK：持久执行
+    summary: "\"use workflow\" 与 \"use step\"；按事件日志重放所以必须确定性；步骤的重试与幂等；sleep 与 hook；事件数与重放时长的上限。"
+    requires: [stack.ai-sdk]
+  - id: stack.sandbox
+    title: Vercel Sandbox
+    summary: 每个沙箱一台 Firecracker microVM；会话时长、CPU 与并发上限；快照与持久化；网络防火墙与凭据注入；计费；公开的漏洞挑战结果。
+    requires: [stack.ai-sdk]
+  - id: stack.eve-skills
+    title: eve、skills 与 MCP
+    summary: eve 的约定（技能、子 agent、审批、渠道）；技能按描述匹配才加载；Agent Plugins 与 skills.sh；MCP 的接入方式。
+    requires: [stack.ai-sdk]
+  - id: stack.reading-typescript
+    title: 读懂 AI SDK 的 TypeScript 代码
+    summary: generateText、streamText、tool 的定义、Next.js 的 route handler 怎么返回一个流；够读代码、够在白板上讲即可。
+    requires: [stack.ai-sdk]
+- id: agent
+  order: 4
+  core: true
+  title: Vercel Agent：团队在做的产品
+  summary: 入口与技能、代码审查、生产排查、安全访问生产的设计、Vercel 自己做 agent 学到的东西。
+  children:
+  - id: agent.product
+    title: 产品：入口、技能与计费
+    summary: 控制台、Slack、GitHub、CLI；Code Review、Investigations、Security Review、Chat 等技能；按 token 计费；JD 说要合成一个 agent。
+  - id: agent.access
+    title: 怎么安全地访问生产：计划、审批与短期令牌
+    summary: 默认只读；超出只读要整份计划审批；换取带作用域的短期令牌，由平台在每次调用时检查；公开承认的缺口。
+    requires: [agent.product]
+  - id: agent.code-review
+    title: Code Review 与 Security Review 怎么工作
+    summary: 从 diff 出发读周边代码和 AGENTS.md；在沙箱里跑测试验证发现与修复；仓库里的指南只当上下文不当指令。
+    requires: [agent.product]
+  - id: agent.investigations
+    title: Investigations：异常告警之后 agent 做什么
+    summary: 只对中高严重度告警自动运行；查告警前后的日志和指标、找相关变更、流式给出结论与下一步；成本随读取量增长。
+    requires: [agent.product]
+  - id: agent.lessons
+    title: Vercel 自己做 agent 学到的东西
+    summary: d0 把工具从十几个减到一个 bash；低认知负荷、高重复的任务先上；客服 agent 的解决率；evals 的分层做法。
+    requires: [agent.investigations]
+- id: role
+  order: 5
+  core: true
+  title: 岗位与面试
+  summary: JD 逐句读懂团队要做什么；面试流程里已知和未知的部分；该问对方什么。
+  children:
+  - id: role.jd
+    title: 逐句读 JD：每一条职责背后的技术
+    summary: 排查与修复、持久的多步工作流、教 agent 理解平台的技能、多入口的体验、运行时技能注入；每条对应要准备的知识。
+  - id: role.loop
+    title: 面试流程：已知与未知
+    summary: 公开报告里 Vercel 工程师面试的轮次和题型；Agent 团队没有公开报告，哪些是推断。
+    requires: [role.jd]
+  - id: role.questions
+    title: 反问清单
+    summary: 公开资料答不了、对判断这个岗位最有用的问题：技能注入怎么做、评测门槛、团队分工、代码语言。
+    requires: [role.loop]

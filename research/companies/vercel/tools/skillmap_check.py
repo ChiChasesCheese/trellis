@@ -22,7 +22,8 @@ for l in LEAVES:
         if c not in ids: print(f"{l.id}: card missing {c}"); bad += 1
     if l.status == "covered" and len(l.cards) < 2: print(f"{l.id}: covered with <2 cards"); bad += 1
     if l.status == "thin" and not l.cards: print(f"{l.id}: thin with no cards"); bad += 1
-    if l.status == "missing" and l.cards: print(f"{l.id}: missing but has cards {l.cards}"); 
+    # after VERIFY_TASK a missing leaf may cite neighbouring cards that only mention its points
+    if l.status == "missing" and l.cards and not getattr(l, "gaps", None): print(f"{l.id}: missing but has cards {l.cards}"); 
     if l.home != "—":
         dom, _, nid = l.home.partition(":")
         if dom != "vercel" and not has_node(dom, nid): print(f"{l.id}: home node not found {l.home}"); bad += 1

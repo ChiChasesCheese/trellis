@@ -277,6 +277,16 @@ nodes:
     title: Effective troubleshooting
     summary: 假设驱动的单人排障方法
     core: false
+  - id: t05.tie-regression-to-change
+    title: Tie a regression to a change
+    summary: 把异常开始的时刻和部署、配置、开关、依赖的变更对齐；逐个排除流量与上游；在两次部署之间二分
+    core: false
+    requires: [t05.effective-troubleshooting]
+  - id: t05.investigation-report
+    title: Investigation reports
+    summary: 一份排查报告写什么：影响、时间线、根因与它的证据、置信度、还不知道的、下一步；证据要能一键点开
+    core: false
+    requires: [t05.effective-troubleshooting]
   - id: t05.emergency-response
     title: Emergency response
     summary: 故障案例的经验：先止血、别慌、事前演练

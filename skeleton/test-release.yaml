@@ -207,6 +207,10 @@ nodes:
   - id: triage.bug-reports
     title: 缺陷报告与缺陷生命周期
     summary: 一份能直接行动的缺陷报告包含什么；缺陷从提出到关闭的状态与回归测试。
+  - id: triage.build-failures
+    title: 构建失败：分类、诊断与自动修复的边界
+    summary: 依赖与锁文件、类型或编译错误、环境变量缺失、内存或超时、缓存污染；从构建日志定位第一处错误；哪些能自动修、哪些必须交给人。
+    requires: [triage.classification]
 - id: metrics
   order: 11
   title: 质量指标（Quality Metrics）
