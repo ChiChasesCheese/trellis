@@ -31,6 +31,21 @@ class Order:
     approver: Item | None = None
 
 
+@dataclass(frozen=True)
+class Window:
+    start: int
+    end: int
+
+    def check(self):
+        return [("end", "must be greater than start")] if self.end <= self.start else []
+
+
+@dataclass(frozen=True)
+class Plan:
+    name: str
+    windows: list[Window]
+
+
 GOOD = {"service": "api", "severity": "high", "affected_users": 12}
 
 
@@ -157,7 +172,7 @@ def test_validation_error_goes_back_to_the_model_and_the_second_answer_wins(impl
     fb = seen[2]["content"]
     assert "severity" in fb and "affected_users" in fb and "high" in fb  # fields and rules, not just "invalid"
     assert len(fb) < 600
-    assert res.messages == seen  # the result carries the conversation that produced it
+    assert res.messages == seen  # the messages as sent for the last call; the accepted answer is not appended
 
 
 @pytest.mark.part3
@@ -196,7 +211,7 @@ def test_truncated_output_is_never_parsed_and_the_retry_gets_more_room(impl):
     res = impl.structured_call(m, USER, Incident, max_tokens=100)
     assert res.attempts == 2
     assert [c[1] for c in m.calls] == [100, 200]
-    assert "cut off" in m.calls[1][0][-1]["content"] or "limit" in m.calls[1][0][-1]["content"]
+    assert "cut off" in m.calls[1][0][-1]["content"]
     m2 = FakeModel(impl, [impl.ModelReply('{"service": "ap', "max_tokens")] * 3)
     with pytest.raises(impl.StructuredOutputError):
         impl.structured_call(m2, USER, Incident, max_repairs=2, max_tokens=10)
@@ -236,6 +251,23 @@ def test_feedback_names_nested_paths_and_is_capped(impl):
 
 
 @pytest.mark.part4
+def test_cross_field_rules_run_after_the_fields_are_valid(impl):
+    ok = impl.parse(Plan, {"name": "p", "windows": [{"start": 1, "end": 5}]})
+    assert ok.windows[0].end == 5
+    got = paths(impl, Plan, {"name": "p", "windows": [{"start": 1, "end": 5}, {"start": 7, "end": 7}]})
+    assert list(got) == ["windows[1].end"] and "greater" in got["windows[1].end"]
+    assert set(paths(impl, Plan, {"name": "p", "windows": [{"start": 9}]})) == {"windows[0].end"}  # a missing field: check() never runs
+    assert "required" in paths(impl, Plan, {"name": "p", "windows": [{"start": 9}]})["windows[0].end"]
+
+
+@pytest.mark.part2
+@pytest.mark.edge
+def test_non_finite_numbers_are_rejected(impl):
+    data = impl.extract_json('{"service": "a", "severity": "low", "affected_users": 1, "confidence": 1e999}')
+    assert set(paths(impl, Incident, data)) == {"confidence"}
+
+
+@pytest.mark.part4
 @pytest.mark.edge
 def test_hostile_text_cannot_reach_business_logic_or_execute(impl, tmp_path):
     marker = tmp_path / "pwned"
@@ -245,8 +277,11 @@ def test_hostile_text_cannot_reach_business_logic_or_execute(impl, tmp_path):
     got = impl.extract_json('{"service": "api", "severity": "high", "affected_users": 1, "__class__": "x"}')
     assert set(paths(impl, Incident, got)) == {"__class__"}  # reaches parse as data, and parse rejects it
     assert not marker.exists()
-    deep = "[" * 500 + "]" * 500
-    try:
+    deep = "[" * 100_000 + "]" * 100_000
+    with pytest.raises(impl.NoJsonFound):  # nesting the decoder cannot handle counts as "not JSON", never RecursionError
         impl.extract_json(deep)
-    except (impl.NoJsonFound, ValueError, RecursionError):
-        pass  # may fail, but must not crash the process or hang
+    m = FakeModel(impl, [deep, j(GOOD)])
+    assert impl.structured_call(m, USER, Incident).attempts == 2  # and the repair loop carries on
+    m2 = FakeModel(impl, ["[" * 100_000] * 3)
+    with pytest.raises(impl.StructuredOutputError):
+        impl.structured_call(m2, USER, Incident)

@@ -75,5 +75,6 @@ def fit(
     store: Store | None = None,
     summarizer: Callable[[list[Message]], str] | None = None,
     summary_budget: int = 200,
+    keep_recent: int | None = None,
 ) -> FitResult:
     raise NotImplementedError

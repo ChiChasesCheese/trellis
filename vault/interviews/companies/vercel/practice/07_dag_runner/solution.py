@@ -22,6 +22,7 @@ class Task:
     fn: Callable[[dict[str, Any]], Awaitable[Any]]  # receives {dep id: dep value}
     deps: tuple[str, ...] = ()
     retries: int = 0  # extra attempts after the first
+    timeout: float | None = None  # seconds per attempt; an attempt that runs longer fails with TimeoutError
 
 
 @dataclass(frozen=True)
@@ -36,30 +37,31 @@ class TaskResult:
 
 
 def find_cycle(deps: dict[str, Sequence[str]]) -> list[str] | None:
-    """A concrete cycle [x, y, ..., x] (each element depends on the next), or None. Deterministic."""
+    """A concrete cycle [x, y, ..., x] (each element depends on the next), or None. Deterministic, iterative."""
     WHITE, GREY, BLACK = 0, 1, 2
     color = {n: WHITE for n in deps}
-    stack: list[str] = []
-
-    def visit(n: str) -> list[str] | None:
-        color[n] = GREY
-        stack.append(n)
-        for d in deps[n]:
+    for root in deps:
+        if color[root] != WHITE:
+            continue
+        path = [root]  # the current DFS path; next[i] is the next dependency of path[i] to try
+        nxt = [0]
+        color[root] = GREY
+        while path:
+            n = path[-1]
+            i = nxt[-1]
+            if i == len(deps[n]):
+                color[n] = BLACK
+                path.pop()
+                nxt.pop()
+                continue
+            nxt[-1] += 1
+            d = deps[n][i]
             if color[d] == GREY:
-                return stack[stack.index(d):] + [d]
+                return path[path.index(d):] + [d]
             if color[d] == WHITE:
-                found = visit(d)
-                if found:
-                    return found
-        stack.pop()
-        color[n] = BLACK
-        return None
-
-    for n in deps:
-        if color[n] == WHITE:
-            found = visit(n)
-            if found:
-                return found
+                color[d] = GREY
+                path.append(d)
+                nxt.append(0)
     return None
 
 
@@ -78,24 +80,31 @@ class Scheduler:
         self._state = {n: "pending" for n in deps}
         self._dependants: dict[str, list[str]] = {n: [] for n in deps}
         for n, ds in self._deps.items():
-            for d in ds:
+            for d in dict.fromkeys(ds):
                 self._dependants[d].append(n)
+        self._index = {n: i for i, n in enumerate(deps)}
+        self._missing = {n: len(set(ds)) for n, ds in self._deps.items()}  # dependencies not yet done
+        self._ready = {n for n, k in self._missing.items() if k == 0}
 
     def state(self, id: str) -> str:
         return self._state[id]
 
     def ready(self) -> list[str]:
-        return [n for n, s in self._state.items()
-                if s == "pending" and all(self._state[d] == "done" for d in self._deps[n])]
+        return sorted(self._ready, key=self._index.__getitem__)
 
     def start(self, id: str) -> None:
-        if id not in self.ready():
+        if id not in self._ready:
             raise ValueError(f"{id!r} is not ready")
+        self._ready.discard(id)
         self._state[id] = "running"
 
     def succeed(self, id: str) -> None:
         self._expect(id, "running")
         self._state[id] = "done"
+        for n in self._dependants[id]:
+            self._missing[n] -= 1
+            if self._missing[n] == 0 and self._state[n] == "pending":
+                self._ready.add(n)
 
     def fail(self, id: str) -> list[str]:
         """Mark failed; skip every transitive dependant. Returns the newly skipped ids in declaration order."""
@@ -111,12 +120,14 @@ class Scheduler:
         out = [n for n in self._state if n in hit and self._state[n] == "pending"]
         for n in out:
             self._state[n] = "skipped"
+            self._ready.discard(n)
         return out
 
     def cancel_pending(self) -> list[str]:
         out = [n for n, s in self._state.items() if s == "pending"]
         for n in out:
             self._state[n] = "cancelled"
+        self._ready.clear()
         return out
 
     @property
@@ -146,7 +157,9 @@ async def _attempt(t: Task, inputs: dict[str, Any], sleep: Callable[[float], Awa
     while True:
         attempts += 1
         try:
-            return TaskResult("ok", await t.fn(inputs), None, attempts)
+            coro = t.fn(inputs)
+            value = await (coro if t.timeout is None else asyncio.wait_for(coro, t.timeout))
+            return TaskResult("ok", value, None, attempts)
         except Exception as exc:  # CancelledError is a BaseException and passes through
             if attempts > t.retries:
                 return TaskResult("failed", None, exc, attempts)

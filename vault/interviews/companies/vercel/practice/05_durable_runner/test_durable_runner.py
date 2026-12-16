@@ -40,23 +40,32 @@ class Bank:
 
 
 class CrashJournal:
-    """Wraps a Journal; dies at the n-th append, before or after the record is stored."""
+    """Wraps a Journal; dies at the n-th WRITE (append, update or add_event), before or after it is stored."""
 
-    def __init__(self, impl, inner=None, at=None, after=False):
-        self.inner = inner or impl.Journal()
+    def __init__(self, impl, at=None, after=False):
+        self.inner = impl.Journal()
         self.at, self.after, self.n = at, after, 0
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
 
-    def append(self, run_id, rec):
+    def _write(self, method, *args, **kwargs):
         self.n += 1
         dying = self.at == self.n
         if dying and not self.after:
-            raise Crash("before append")
-        self.inner.append(run_id, rec)
+            raise Crash("before write")
+        getattr(self.inner, method)(*args, **kwargs)
         if dying and self.after:
-            raise Crash("after append")
+            raise Crash("after write")
+
+    def append(self, *a, **k):
+        self._write("append", *a, **k)
+
+    def update(self, *a, **k):
+        self._write("update", *a, **k)
+
+    def add_event(self, *a, **k):
+        self._write("add_event", *a, **k)
 
 
 def make(impl, journal=None, clock=None):
@@ -202,7 +211,7 @@ def test_a_failing_step_retries_with_the_same_key_up_to_four_attempts(impl):
         return "ok"
 
     assert runner.run("r", lambda ctx: ctx.step("s", flaky)).value == "ok"
-    assert seen == ["r:0"] * 4 and len(waits) == 3
+    assert seen == ["r:0"] * 4 and waits == [1.0, 2.0, 4.0]  # default backoff: 1, 2, 4, ... capped at 30
 
     seen.clear()
 
@@ -410,34 +419,30 @@ def long_flow(bank):
     return wf
 
 
-def drive(impl, bank, journal, clock, wf, deliver_with=None):
-    """Keep running the workflow like a scheduler would: after a crash, after time passes, after an event."""
+def finish(impl, bank, journal, clock, wf=None, rounds=50):
+    """What a scheduler does: after a crash run again; after a suspension move time or deliver the approval."""
     runner = impl.Runner(journal, clock, wait=lambda s: None)
-    for _ in range(40):
-        try:
-            res = runner.run("r", wf)
-        except Crash:
-            continue  # the process died; a fresh attempt replays
-        if res.status == "completed":
-            return res
+
+    def on_suspend(res):
         if res.token:
             runner.deliver("r", res.token, ok_payload(impl))
         else:
             clock.advance(61)
-    raise AssertionError("never completed")
+
+    return runner.drive("r", wf or long_flow(bank), on_suspend=on_suspend, crash_types=(Crash,), max_rounds=rounds)
 
 
 @pytest.mark.part4
 @pytest.mark.parametrize("after", [False, True])
-@pytest.mark.parametrize("at", [1, 2, 3, 4, 5])  # the flow writes five records
+@pytest.mark.parametrize("at", [1, 2, 3, 4, 5, 6, 7, 8])
 def test_crash_at_every_journal_write_each_effect_happens_exactly_once(impl, at, after):
+    """The flow makes 5 appends, 2 updates (sleep done, decision recorded) and 1 add_event: 8 writes."""
     bank, clock = Bank(), Clock()
     journal = CrashJournal(impl, at=at, after=after)
-    res = drive(impl, bank, journal, clock, long_flow(bank))
+    res = finish(impl, bank, journal, clock)
     assert res.value == ["one", "two", "approved", "three"]
     assert len(bank.applied) == 3  # one real effect per step, whatever the crash did to the journal
-    names = [n for n, _ in bank.calls]
-    assert all(names.count(n) >= 1 for n in ("one", "two", "three"))
+    assert journal.n >= 8  # the crash really happened at a write that exists
 
 
 @pytest.mark.part4
@@ -445,8 +450,76 @@ def test_crash_at_every_journal_write_each_effect_happens_exactly_once(impl, at,
 def test_crash_after_the_effect_but_before_the_result_is_recorded(impl, victim):
     bank, clock = Bank(), Clock()
     bank.crash_after_effect = {victim}
-    res = drive(impl, bank, impl.Journal(), clock, long_flow(bank))
+    res = finish(impl, bank, impl.Journal(), clock)
     assert res.status == "completed"
     assert len(bank.applied) == 3
     attempts = [k for n, k in bank.calls if n == victim]
     assert len(attempts) == 2 and attempts[0] == attempts[1]  # at-least-once: tried twice, same idempotency key
+
+
+@pytest.mark.part4
+def test_drive_gives_up_instead_of_looping_forever(impl):
+    bank, clock = Bank(), Clock()
+    runner = impl.Runner(impl.Journal(), clock, wait=lambda s: None)
+    with pytest.raises(RuntimeError):
+        runner.drive("r", long_flow(bank), on_suspend=lambda res: None, crash_types=(Crash,), max_rounds=5)  # nobody ever delivers
+
+
+@pytest.mark.part4
+@pytest.mark.edge
+def test_equality_at_the_deadline_sleep_is_due_approval_is_timed_out_event_is_valid(impl):
+    bank = Bank()
+    runner, clock, _ = make(impl)
+    start = clock()
+    assert runner.run("s", sleeper(bank)).status == "suspended"
+    clock.t = start + 3600  # exactly the wake time
+    assert runner.run("s", sleeper(bank)).status == "completed"
+
+    clock.t = start
+    runner.run("t", approver(bank))  # no event, exactly the timeout
+    clock.t = start + 600
+    assert runner.run("t", approver(bank)).value == "timed_out"
+
+    clock.t = start
+    tok = runner.run("e", approver(bank)).token
+    clock.t = start + 600
+    runner.deliver("e", tok, ok_payload(impl))  # delivered exactly at the deadline: still counts
+    assert runner.run("e", approver(bank)).value == "approved"
+
+
+@pytest.mark.part4
+@pytest.mark.edge
+def test_the_first_valid_event_wins(impl):
+    bank = Bank()
+    runner, _, _ = make(impl)
+    tok = runner.run("r", approver(bank)).token
+    runner.deliver("r", tok, ok_payload(impl, approved=False))
+    runner.deliver("r", tok, ok_payload(impl, approved=True))
+    assert runner.run("r", approver(bank)).value == "rejected"
+
+
+@pytest.mark.part4
+@pytest.mark.edge
+def test_a_changed_sleep_duration_is_non_determinism(impl):
+    runner, _, _ = make(impl)
+    runner.run("r", lambda ctx: ctx.sleep("nap", 60))
+    with pytest.raises(impl.NonDeterminismError):
+        runner.run("r", lambda ctx: ctx.sleep("nap", 61))
+
+
+@pytest.mark.part4
+@pytest.mark.edge
+def test_the_workflow_cannot_change_the_journal_by_mutating_a_result(impl):
+    runner, _, _ = make(impl)
+    seen = []
+
+    def wf(ctx):
+        r = ctx.step("make", lambda key: {"items": [1, 2]})
+        seen.append(list(r["items"]))
+        r["items"].append(99)  # a careless workflow edits what it was given
+        return len(r["items"])
+
+    assert runner.run("r", wf).value == 3
+    assert runner.run("r", wf).value == 3  # replay still starts from [1, 2]
+    assert seen == [[1, 2], [1, 2]]
+    assert runner.journal.records("r")[0].result == {"items": [1, 2]}

@@ -120,7 +120,7 @@ def test_system_prompt_and_the_last_user_turn_are_never_dropped(impl):
 # ---------------------------------------------------------------- Part 2: reserving room and the property test
 
 
-@pytest.mark.part2
+@pytest.mark.part1
 def test_output_and_tool_definitions_come_out_of_the_budget(impl):
     h = history()
     total = toks(impl, h)
@@ -131,7 +131,7 @@ def test_output_and_tool_definitions_come_out_of_the_budget(impl):
     assert res2.dropped and res2.tokens <= total - 1
 
 
-@pytest.mark.part2
+@pytest.mark.part1
 def test_the_default_estimate_is_on_the_safe_side(impl):
     for text in ["hello world", "x" * 1000, "你好" * 300, "def f(x):\n    return x * 2\n" * 40]:
         assert impl.estimate_tokens(text) >= len(text) / 4
@@ -153,9 +153,19 @@ def random_history(rng):
                 msgs.extend(result(c, rng.randint(1, 120)) for c in cids)
             else:
                 msgs.append(asst(rng.randint(1, 60)))
+    if rng.random() < 0.3 and len(msgs) > 2:  # an earlier fit left a summary right after the system prompt
+        at = 1 if msgs[0]["role"] == "system" else 0
+        msgs.insert(at, {"role": "user", "content": "sum" * rng.randint(1, 10), "summary": True})
+    if rng.random() < 0.3 and len(msgs) > 3 and any(i > 0 and m["role"] == "user" for i, m in enumerate(msgs)):  # a system reminder in the middle of the history
+        spots = [i for i, m in enumerate(msgs) if i > 0 and m["role"] == "user"]  # between turns, never inside a tool group
+        msgs.insert(rng.choice(spots), sysm(rng.randint(1, 20)))
     for i, m in enumerate(msgs):
         m["content"] += f"#{i}"  # every message distinct, so membership tests are exact
     return msgs
+
+
+def real_users(h):
+    return [i for i, m in enumerate(h) if m["role"] == "user" and not m.get("summary")]
 
 
 def is_subsequence(small, big):
@@ -183,8 +193,8 @@ def test_property_the_result_always_fits_keeps_pins_and_stays_consistent(impl):
         assert is_subsequence(out, h)  # order preserved, nothing invented
         assert len(res.dropped) + len(out) == len(h)
         systems = [m for m in h if m["role"] == "system"]
-        assert [m for m in out if m["role"] == "system"] == systems
-        last_user = max(i for i, m in enumerate(h) if m["role"] == "user")
+        assert [m for m in out if m["role"] == "system"] == systems  # all of them, wherever they sit
+        last_user = real_users(h)[-1]
         assert out[len(out) - (len(h) - last_user):] == h[last_user:]  # the last user turn is whole
         called = {c["id"] for m in out for c in m.get("tool_calls") or []}
         answered = {m["tool_call_id"] for m in out if m["role"] == "tool"}
@@ -197,8 +207,74 @@ def test_property_the_result_always_fits_keeps_pins_and_stays_consistent(impl):
         if res.dropped:
             idx = sorted(h.index(m) for m in res.dropped)
             non_sys = [i for i, m in enumerate(h) if m["role"] != "system" and i < last_user]
+            # (the dropped ones are a prefix of the droppable messages, in order)
             assert idx == non_sys[: len(idx)]  # only the oldest are gone
     assert fitted > 100
+
+
+def long_turn(n_groups):
+    h = [sysm(), user(10, "1"), asst(10, "1"), user(10, "2")]
+    for k in range(n_groups):
+        h += [call(f"c{k}", 0, {"i": k}), result(f"c{k}", 40)]
+    return h
+
+
+@pytest.mark.part2
+def test_one_long_agent_turn_drops_the_oldest_tool_groups_inside_it(impl):
+    h = long_turn(30)  # one real user message, thirty tool steps
+    budget = toks(impl, h) // 2
+    with pytest.raises(impl.BudgetError):
+        impl.fit(h, budget, count=C)  # by default the whole current turn is pinned
+    res = impl.fit(h, budget, count=C, keep_recent=3)
+    assert res.tokens == toks(impl, res.messages) <= budget
+    assert res.messages[0]["role"] == "system" and res.messages[1:2] == [h[3]]  # the user message of this turn stays
+    assert res.messages[-6:] == h[-6:]  # the last three call/result groups stay whole
+    kept_calls = [c["id"] for m in res.messages for c in m.get("tool_calls") or []]
+    assert kept_calls == sorted(kept_calls, key=lambda x: int(x[1:])) and kept_calls[-3:] == ["c27", "c28", "c29"]
+    assert {m["tool_call_id"] for m in res.messages if m["role"] == "tool"} == set(kept_calls)  # pairs intact
+    assert [m for m in h if m in res.dropped] == res.dropped  # dropped in original order, oldest first
+
+
+@pytest.mark.part2
+def test_keep_recent_never_breaks_the_floor(impl):
+    h = long_turn(10)
+    floor = toks(impl, [h[0], h[3]] + h[-4:])
+    assert impl.fit(h, floor, count=C, keep_recent=2).messages == [h[0], h[3]] + h[-4:]
+    with pytest.raises(impl.BudgetError) as e:
+        impl.fit(h, floor - 1, count=C, keep_recent=2)
+    assert e.value.needed == floor
+
+
+@pytest.mark.part2
+@pytest.mark.edge
+def test_a_summary_from_an_earlier_fit_is_not_the_last_user_message(impl):
+    summary = {"role": "user", "content": "sum" * 3, "summary": True}
+    h = [sysm(), summary, asst(10), call("c1"), result("c1", 500), call("c2"), result("c2", 10)]
+    last_group = toks(impl, [h[0]] + h[-2:])
+    res = impl.fit(h, last_group, count=C)  # no real user message: only the last group (and system) is pinned
+    assert res.messages == [h[0]] + h[-2:] and h[1] in res.dropped
+
+
+@pytest.mark.part2
+@pytest.mark.edge
+def test_property_with_a_long_turn_window(impl):
+    rng = random.Random(11)
+    checked = 0
+    for _ in range(300):
+        h = random_history(rng)
+        budget = rng.randint(1, toks(impl, h) + 20)
+        try:
+            res = impl.fit(h, budget, count=C, keep_recent=2)
+        except impl.BudgetError:
+            continue
+        checked += 1
+        out = res.messages
+        assert res.tokens == toks(impl, out) <= budget and is_subsequence(out, h)
+        assert [m for m in out if m["role"] == "system"] == [m for m in h if m["role"] == "system"]
+        assert h[real_users(h)[-1]] in out and out[-1] == h[-1]
+        called = {c["id"] for m in out for c in m.get("tool_calls") or []}
+        assert {m["tool_call_id"] for m in out if m["role"] == "tool"} <= called
+    assert checked > 100
 
 
 # ---------------------------------------------------------------- Part 3: big tool results become a handle and a summary
@@ -217,8 +293,9 @@ def test_a_big_result_is_replaced_by_a_handle_and_a_summary_line(impl):
     tool = [m for m in res.messages if m["role"] == "tool"][0]
     assert tool["tool_call_id"] == "c1"  # still answers its call
     assert res.replaced == ["res-1"] and store.items["res-1"] == log  # the full text is kept elsewhere
-    assert "res-1" in tool["content"] and "ERROR build failed in step 3" in tool["content"]
-    assert len(tool["content"]) < 300 and str(len(log)) in tool["content"]
+    assert tool["content"] == f"[result stored as res-1: ERROR build failed in step 3 ({len(log)} chars, 2001 lines)]"
+    assert impl.placeholder("h", "\n\n  first real line  \nsecond\n") == "[result stored as h: first real line (29 chars, 4 lines)]"
+    assert impl.placeholder("h", "") == "[result stored as h:  (0 chars, 0 lines)]"
     assert res.dropped == [] and res.tokens <= 5000  # replacing was enough: nothing had to be dropped
     assert h[3]["content"] == log  # the input is untouched
 
@@ -230,6 +307,14 @@ def test_small_results_stay_and_replacement_applies_inside_the_latest_turn(impl)
     res = impl.fit(h, 10_000, count=C, max_result_tokens=500, store=store)
     contents = {m["tool_call_id"]: m["content"] for m in res.messages if m["role"] == "tool"}
     assert contents["c1"] == "r" * 50 and "res-1" in contents["c2"] and len(store.items) == 1
+
+
+@pytest.mark.part3
+def test_several_big_results_are_stored_in_message_order(impl):
+    store = Store()
+    h = [sysm(), user(10), call("c1"), result("c1", text="first\n" + "x" * 900), call("c2"), result("c2", text="second\n" + "y" * 900)]
+    res = impl.fit(h, 5000, count=C, max_result_tokens=100, store=store)
+    assert res.replaced == ["res-1", "res-2"] and store.items["res-1"].startswith("first") and store.items["res-2"].startswith("second")
 
 
 @pytest.mark.part3
@@ -294,8 +379,10 @@ def test_the_summary_is_cut_to_its_budget_and_skipped_when_nothing_was_dropped(i
 def test_no_room_for_a_summary_means_no_summary_not_an_error(impl):
     h = history()
     pinned = [h[0]] + h[-1:]
-    res = impl.fit(h, toks(impl, pinned), count=C, summarizer=lambda d: "anything")
+    called = []
+    res = impl.fit(h, toks(impl, pinned), count=C, summarizer=lambda d: called.append(d) or "anything")
     assert res.messages == pinned and not any(m.get("summary") for m in res.messages)
+    assert called == [] and res.dropped  # messages were dropped, but with no room for a summary the summariser is not called
 
 
 @pytest.mark.part4

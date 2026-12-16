@@ -74,7 +74,7 @@ def test_graph_errors_before_anything_runs(impl):
         impl.validate([p.task(impl, "a", ["ghost"])])
     with pytest.raises(impl.CycleError) as e:
         run(impl.run_dag([p.task(impl, "ok"), p.task(impl, "a", ["b"]), p.task(impl, "b", ["a"])]))
-    assert set(e.value.cycle) == {"a", "b"} and isinstance(e.value, ValueError)
+    assert e.value.cycle == ["a", "b", "a"] and isinstance(e.value, ValueError)
     assert p.log == []  # even the harmless task did not start
 
 
@@ -185,7 +185,8 @@ def test_skip_policy_skips_dependants_and_lets_the_rest_finish(impl):
              p.task(impl, "x", yields=5), p.task(impl, "y", ["x"])]
     res = run(impl.run_dag(tasks, on_failure="skip"))
     assert [(k, v.status) for k, v in res.items()] == [("a", "failed"), ("b", "skipped"), ("c", "skipped"), ("x", "ok"), ("y", "ok")]
-    assert res["a"].error is boom and "a" in str(res["b"].error) and res["a"].attempts == 1
+    assert res["a"].error is boom and res["a"].attempts == 1
+    assert res["b"].error == "dependency 'a' failed" and res["c"].error == "dependency 'a' failed"  # the root cause, for every dependant
     assert ("start", "b") not in p.log and ("start", "c") not in p.log
 
 
@@ -236,6 +237,33 @@ def test_retry_backoff_uses_the_injected_sleep(impl):
 # ---------------------------------------------------------------- Part 4: caller cancellation and determinism
 
 
+@pytest.mark.part3
+def test_cancel_policy_keeps_the_real_result_of_tasks_that_finished_in_the_same_turn(impl):
+    p = Probe()
+    tasks = [p.task(impl, "bad", fail=RuntimeError("x"), yields=1), p.task(impl, "same", yields=1), p.task(impl, "slow", yields=50)]
+    res = run(impl.run_dag(tasks, on_failure="cancel", limit=3))
+    assert [res[k].status for k in ("bad", "same", "slow")] == ["failed", "ok", "cancelled"]
+
+
+@pytest.mark.part4
+def test_per_task_timeout_fails_the_attempt_and_can_be_retried(impl):
+    calls = []
+
+    async def sometimes_slow(inputs):
+        calls.append(1)
+        if len(calls) == 1:
+            await asyncio.Event().wait()  # hangs on the first attempt only
+        return "fine"
+
+    async def always_slow(inputs):
+        await asyncio.Event().wait()
+
+    tasks = [impl.Task("a", sometimes_slow, (), 1, 0.01), impl.Task("b", always_slow, (), 0, 0.01), impl.Task("c", sometimes_slow, ("b",))]
+    res = run(impl.run_dag(tasks))
+    assert (res["a"].status, res["a"].attempts, res["a"].value) == ("ok", 2, "fine")
+    assert res["b"].status == "failed" and isinstance(res["b"].error, TimeoutError) and res["c"].status == "skipped"
+
+
 @pytest.mark.part4
 @pytest.mark.edge
 def test_cancelling_the_caller_cancels_every_child_and_leaks_nothing(impl):
@@ -259,7 +287,7 @@ def test_cancelling_the_caller_cancels_every_child_and_leaks_nothing(impl):
     assert sorted(p.cancelled) == ["a", "b"] and ("start", "c") not in p.log
 
 
-@pytest.mark.part4
+@pytest.mark.part2
 def test_the_same_graph_gives_the_same_order_every_time(impl):
     def once():
         p = Probe()
@@ -276,8 +304,14 @@ def test_the_same_graph_gives_the_same_order_every_time(impl):
 def test_empty_graph_and_error_in_one_branch_with_a_deep_chain(impl):
     assert run(impl.run_dag([])) == {}
     p = Probe()
-    chain = [p.task(impl, f"n{i}", [f"n{i-1}"] if i else [], fail=RuntimeError("mid") if i == 40 else None) for i in range(200)]
+    n = 3000
+    chain = [p.task(impl, f"n{i}", [f"n{i-1}"] if i else [], fail=RuntimeError("mid") if i == 40 else None) for i in reversed(range(n))]
+    assert impl.find_cycle({t.id: t.deps for t in chain}) is None  # declared last-dependency-first: a recursive DFS is n deep
     res = run(impl.run_dag(chain, limit=4))
-    assert res["n39"].status == "ok" and res["n40"].status == "failed" and res["n41"].status == "skipped" and res["n199"].status == "skipped"
+    assert res["n39"].status == "ok" and res["n40"].status == "failed" and res["n41"].status == "skipped" and res[f"n{n-1}"].status == "skipped"
+    loop = {f"n{i}": (f"n{i+1}",) for i in range(n - 1)}
+    loop[f"n{n-1}"] = ("n0",)
+    cyc = impl.find_cycle(loop)
+    assert len(cyc) == n + 1 and cyc[0] == cyc[-1]
     with pytest.raises(ValueError):
         run(impl.run_dag([p.task(impl, "a")], on_failure="explode"))

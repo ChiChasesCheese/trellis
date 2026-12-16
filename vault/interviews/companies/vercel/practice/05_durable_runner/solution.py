@@ -1,6 +1,7 @@
 """A tiny durable step runner: journal, replay, idempotency keys, sleep and approval. Reference solution."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
 import time
@@ -118,7 +119,7 @@ class Ctx:
         h = digest(list(args))
         i, rec = self._next("step", name, h)
         if rec is not None:
-            return rec.result
+            return copy.deepcopy(rec.result)
         key = f"{self.run_id}:{i}"
         attempt = 0
         while True:
@@ -136,7 +137,7 @@ class Ctx:
         result = json.loads(json.dumps(result))
         self._journal.append(self.run_id, Record("step", name, h, result, True))
         self._refresh()
-        return result
+        return copy.deepcopy(result)  # the workflow gets its own copy; mutating it cannot change the journal
 
     # -- timers
     def sleep(self, name: str, seconds: float) -> None:
@@ -194,6 +195,30 @@ class Runner:
         if ctx._i < len(ctx._records):
             raise NonDeterminismError(f"journal has {len(ctx._records) - ctx._i} record(s) the code never reached")
         return RunResult("completed", value)
+
+    def drive(
+        self,
+        run_id: str,
+        workflow: Callable[..., Any],
+        *args: Any,
+        on_suspend: Callable[[RunResult], None],
+        crash_types: tuple[type[BaseException], ...] = (),
+        max_rounds: int = 50,
+    ) -> RunResult:
+        """Scheduler loop: run until completed. A crash (one of `crash_types`) means the process died: run again.
+        A suspension is handed to `on_suspend` (which advances time or delivers an event), then run again."""
+        for _ in range(max_rounds):
+            try:
+                res = self.run(run_id, workflow, *args)
+            except crash_types:
+                continue
+            if res.status == "completed":
+                return res
+            try:
+                on_suspend(res)
+            except crash_types:
+                pass
+        raise RuntimeError(f"run {run_id!r} did not complete in {max_rounds} rounds")
 
     def deliver(self, run_id: str, token: str, payload: dict) -> bool:
         """Record an approval event. False if the token is unknown or that approval is already decided."""

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+import math
 import re
 import types
 import typing
@@ -71,7 +72,34 @@ _DECODER = json.JSONDecoder(parse_constant=_no_constant)
 _FENCE = re.compile(r"```[A-Za-z0-9_-]*[ \t]*\n(.*?)```", re.S)
 
 
+MAX_DEPTH = 64
+
+
+def _too_deep(text: str) -> bool:
+    """One linear pass: does bracket nesting (outside double-quoted strings) ever exceed MAX_DEPTH?"""
+    depth, in_str, esc = 0, False, False
+    for ch in text:
+        if in_str:
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch in "{[":
+            depth += 1
+            if depth > MAX_DEPTH:
+                return True
+        elif ch in "}]":
+            depth = max(0, depth - 1)
+    return False
+
+
 def _first_json(text: str) -> Any:
+    if _too_deep(text):
+        raise NoJsonFound(f"nesting deeper than {MAX_DEPTH}")
     i = 0
     while i < len(text):
         if text[i] in "{[":
@@ -133,6 +161,9 @@ def _build(tp: Any, value: Any, path: str, errors: list[FieldError], meta: dict)
         if isinstance(value, bool) or not isinstance(value, (int, float)):
             errors.append(FieldError(path, f"expected number, got {type(value).__name__}"))
             return value
+        if not math.isfinite(value):
+            errors.append(FieldError(path, "must be a finite number"))
+            return value
         _range(value, path, errors, meta)
         return float(value)
     if tp is str:
@@ -178,7 +209,16 @@ def _build_object(cls: type, data: Any, path: str, errors: list[FieldError]) -> 
                 errors.append(FieldError(join(f.name), "required field is missing"))
             continue
         kwargs[f.name] = _build(hints[f.name], data[f.name], join(f.name), errors, dict(f.metadata))
-    return cls(**kwargs) if len(errors) == before else None
+    if len(errors) != before:
+        return None
+    obj = cls(**kwargs)
+    check = getattr(obj, "check", None)  # optional cross-field rules: check() -> [(field path or "", message)]
+    if check:
+        for sub, msg in check():
+            errors.append(FieldError(join(sub) if sub else path, msg))
+        if len(errors) != before:
+            return None
+    return obj
 
 
 def parse(cls: type, data: Any) -> Any:

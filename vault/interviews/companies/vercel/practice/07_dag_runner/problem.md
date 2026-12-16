@@ -1,8 +1,8 @@
 # 07 · 依赖图执行器：并行跑有依赖的任务，检测环，处理失败
 
-限时 50 分钟，Python（标准库，`asyncio`）。
+限时 60 分钟，Python（标准库，`asyncio`）。
 
-第一遍先用 30 分钟做完 Part 1–2，跑 `-m \"part1 or part2\"` 的测试；Part 3–4 对应面试官的追问，第二遍再做全套。
+第一遍先做 Part 1–2（约 33 分钟），跑 `-m \"part1 or part2\"` 的测试；Part 3–4（约 27 分钟）对应面试官的追问，第二遍再做全套。
 
 一个智能体平台经常把一件事拆成很多小任务：拉日志、查部署、读代码、跑测试，其中一些要等另一些的结果。这些任务和依赖关系构成一张有向无环图（DAG）。这组练习让你写它的执行器：先检查图有没有问题，再让互相独立的任务并行跑（同时最多 N 个），某个任务失败时按策略处理它的下游，并且每次运行的结果顺序都一样。调度的"决策"写成一个纯状态机，这样不用线程和时钟就能测。
 
@@ -18,21 +18,23 @@
 | 并发上限（limit） | 同一时刻最多有多少个任务在运行 |
 | 失败策略（`on_failure`） | `"skip"`：失败任务的下游全部跳过，不相关的任务继续跑；`"cancel"`：任何一个任务失败，立刻取消所有还在跑的和还没开始的任务 |
 | 重试（retries） | 任务自己的"额外尝试次数"，失败后重跑 |
+| 超时（timeout） | `Task.timeout` 秒内没跑完的一次尝试算失败（`TimeoutError`），可以被重试 |
 | 取消（cancellation） | `asyncio` 里对一个任务调 `.cancel()`，它在下一个 `await` 处收到 `CancelledError` |
 
 ## 接口约定
 
-`starter.py` 已经给出：`Task(id, fn, deps=(), retries=0)`、`TaskResult(status, value, error, attempts)`、`GraphError`、`CycleError`（带 `.cycle`）。结果状态是 `"ok"`、`"failed"`、`"skipped"`、`"cancelled"` 之一。
+`starter.py` 已经给出：`Task(id, fn, deps=(), retries=0, timeout=None)`、`TaskResult(status, value, error, attempts)`、`GraphError`、`CycleError`（带 `.cycle`）。结果状态是 `"ok"`、`"failed"`、`"skipped"`、`"cancelled"` 之一。
 
 ## 任务
 
-### Part 1：图检查和纯调度器（约 15 分钟）
+### Part 1：图检查和纯调度器（约 18 分钟）
 
-- `find_cycle(deps) -> list[str] | None`：`deps` 是 `{任务: 依赖列表}`。有环时返回一个具体的环 `[x, y, ..., x]`（首尾相同，每个元素依赖下一个）；自己依赖自己是 `["a", "a"]`。环外的节点不在结果里。同一张图每次返回同一个环。
+- `find_cycle(deps) -> list[str] | None`：`deps` 是 `{任务: 依赖列表}`。有环时返回一个具体的环 `[x, y, ..., x]`（首尾相同，每个元素依赖下一个）；自己依赖自己是 `["a", "a"]`。环外的节点不在结果里。同一张图每次返回同一个环：按声明顺序做深度优先，依赖按列出的顺序走，所以例子里 `a` 依赖 `b`、`b` 依赖 `a` 得到 `["a", "b", "a"]`。**必须用迭代，不能递归**：3000 个任务按"最后的依赖写在最前面"的顺序声明成一条链，递归的实现会爆栈。
 - `validate(tasks) -> {id: deps}`：id 重复、依赖不存在抛 `GraphError`；有环抛 `CycleError`（`GraphError` 的子类）。
 - `Scheduler(deps)`：纯状态机，没有线程、时钟、`asyncio`。状态：`pending`、`running`、`done`、`failed`、`skipped`、`cancelled`。
+  - `state(id)`：返回上面六个状态之一。
   - `ready()`：状态为 `pending` 且所有依赖都 `done` 的任务，按声明顺序。
-  - `start(id)`：`pending → running`，没有就绪时抛 `ValueError`。`succeed(id)`：`running → done`。其余非法转换抛 `ValueError`。
+  - `start(id)`：`pending → running`；如果 `id` 当前不在 `ready()` 里（依赖没完成，或者已经开始过）抛 `ValueError`。`succeed(id)`：`running → done`。其余非法转换抛 `ValueError`。
   - `fail(id) -> list[str]`：`running → failed`，它的所有传递下游（还在 `pending` 的）变成 `skipped`，按声明顺序返回。已经完成的、不相干的不动；一个任务只要有一个依赖失败就被跳过，哪怕它的其他依赖都成功了。
   - `cancel_pending()`：把所有 `pending` 变成 `cancelled` 并返回。`finished`：没有 `pending` 或 `running`。
 
@@ -44,18 +46,19 @@
 - 用就绪集合驱动：就绪的任务按声明顺序启动，直到达到 `limit`；任何一个任务结束就立刻再看有没有新就绪的，不要按"层"等一批全部完成（一个慢任务不能拖住不相干的链）。
 - 每个任务只收到它自己依赖的返回值。
 - 返回字典的键顺序等于 `tasks` 的声明顺序，和谁先完成无关。
+- 相同的图和相同的任务行为，每次运行启动顺序、完成顺序和结果完全一致：同一批同时完成的任务按声明顺序处理。
 
 ### Part 3：失败和重试（约 15 分钟）
 
-- `"skip"`：失败任务得 `TaskResult("failed", error=异常)`；它的传递下游得 `"skipped"`，`error` 里写明是哪个依赖失败了；其余任务照常运行。
-- `"cancel"`：第一个失败出现后，取消所有正在运行的任务（它们真的收到 `CancelledError`），状态 `"cancelled"`；没开始的也是 `"cancelled"`，不启动。失败的任务本身仍是 `"failed"`。
+- `"skip"`：失败任务得 `TaskResult("failed", error=异常)`；它的传递下游得 `"skipped"`，`error` 是字符串 `dependency '<失败任务的 id>' failed`，id 是最初失败的那个任务（根因），直接依赖和间接依赖都一样；其余任务照常运行。
+- `"cancel"`：第一个失败出现后，取消所有正在运行的任务（它们真的收到 `CancelledError`），状态 `"cancelled"`；没开始的也是 `"cancelled"`，不启动。失败的任务本身仍是 `"failed"`。同一轮里已经成功完成的任务保留 `"ok"`，不会被改成 `"cancelled"`（只有此刻仍在运行的才被取消）；失败任务的下游也是 `"cancelled"`，不是 `"skipped"`。
 - 重试：`Task.retries` 是失败后的额外尝试次数。`TaskResult.attempts` 是实际尝试数；最终失败保留最后一次的异常。两次尝试之间等 `retry_delay * 2**(第几次失败 - 1)` 秒，用注入的 `sleep` 等待（测试里不真等）。取消不是失败，不重试。
 
-### Part 4：调用者取消和确定性（约 10 分钟）
+### Part 4：超时和调用者取消（约 12 分钟）
 
+- `Task.timeout`：一次尝试超过这个秒数就以 `TimeoutError` 失败，计入 `attempts`，按 `retries` 重试；最终仍失败就是 `"failed"`，它的下游按失败策略处理。
 - 调用者取消了 `run_dag` 本身（`task.cancel()`）：所有子任务都要被取消并等到它们结束，不能留下游离的任务；`CancelledError` 继续向外抛。
-- 相同的图和相同的任务行为，每次运行启动顺序、完成顺序和结果完全一致（同一批同时完成的任务按声明顺序处理）。
-- 空图返回 `{}`；200 个任务的长链中间失败，其后全部被跳过。
+- 空图返回 `{}`；3000 个任务的长链（按依赖写在后面的顺序声明）中间失败，其后全部被跳过。
 
 ## 例子
 
@@ -71,7 +74,7 @@ a → c → d
 | 2 | e 成功 | 启动 c |
 | 3 | b、c 都成功 | d 就绪，d 收到 `{"b": ..., "c": ...}` |
 
-如果 b 失败：`"skip"` 下 d 被跳过，c 和 e 照常完成；`"cancel"` 下正在运行的 c 被取消，d 是 `"cancelled"`。
+如果 b 失败：`"skip"` 下 d 被跳过，c 和 e 照常完成；`"cancel"` 下正在运行的 c 被取消，d 是 `"cancelled"`；如果 c 恰好在同一轮成功完成，c 保留 `"ok"`。
 
 ## 边界情况
 
@@ -90,6 +93,7 @@ a → c → d
 | 为什么调度器要写成纯状态机？ | 并发的难点是"决策"，不是"等待"。决策是纯函数，测试只要喂事件、看就绪集合，不需要线程、时钟或 `sleep` |
 | 失败时取消还是跳过？ | 看任务是否有副作用和下游是否独立。互相独立的检查（lint、test）适合跳过下游、其余继续；有共同资源或预算的流程适合快速取消 |
 | 怎么支持"失败后继续用上游缓存"？ | 给任务加输出缓存，键由任务 id 和输入哈希组成；失败重跑只重跑失败任务和它的下游 |
+| `ready()` 每次扫描全部任务行不行？ | 任务多了是 O(n²)。维护每个任务还差几个依赖和一个就绪集合，完成一个任务只更新它的下游 |
 | 并发上限怎么选？ | 受下游限流、CPU、内存约束；上限是总量，不是每层；需要时按资源类型分别限流（信号量） |
 | 任务数很多时的内存和递归？ | 迭代而不是递归遍历，长链不会爆栈；结果按需丢弃不再有人依赖的值 |
 

@@ -22,6 +22,7 @@ class Task:
     fn: Callable[[dict[str, Any]], Awaitable[Any]]  # receives {dep id: dep value}
     deps: tuple[str, ...] = ()
     retries: int = 0  # extra attempts after the first
+    timeout: float | None = None  # seconds per attempt; an attempt that runs longer fails with TimeoutError
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,7 @@ class TaskResult:
 
 
 def find_cycle(deps: dict[str, Sequence[str]]) -> list[str] | None:
-    """A concrete cycle [x, y, ..., x] (each element depends on the next), or None. Deterministic."""
+    """A concrete cycle [x, y, ..., x] (each element depends on the next), or None. Deterministic. Iterative: a 5,000-task chain must not hit the recursion limit."""
     raise NotImplementedError
 
 

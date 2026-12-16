@@ -50,7 +50,8 @@ class Record:
 
 
 class Journal:
-    """In-memory, append-only per run. Events (approval payloads) are kept apart from the records."""
+    """In-memory per run. Records are only appended, except that `update` marks a sleep or approval done.
+    Events (approval payloads) are kept apart from the records."""
 
     def __init__(self) -> None:
         raise NotImplementedError
@@ -108,6 +109,19 @@ class Runner:
         raise NotImplementedError
 
     def run(self, run_id: str, workflow: Callable[..., Any], *args: Any) -> RunResult:
+        raise NotImplementedError
+
+    def drive(
+        self,
+        run_id: str,
+        workflow: Callable[..., Any],
+        *args: Any,
+        on_suspend: Callable[[RunResult], None],
+        crash_types: tuple[type[BaseException], ...] = (),
+        max_rounds: int = 50,
+    ) -> RunResult:
+        """Run until completed. A crash (one of `crash_types`) means the process died: run again. A suspension goes to
+        `on_suspend(result)` (it advances time or delivers an event), then run again. RuntimeError after `max_rounds`."""
         raise NotImplementedError
 
     def deliver(self, run_id: str, token: str, payload: dict) -> bool:

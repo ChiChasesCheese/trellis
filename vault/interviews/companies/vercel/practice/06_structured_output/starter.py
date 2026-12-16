@@ -5,6 +5,7 @@ import json
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+MAX_DEPTH = 64  # bracket nesting deeper than this anywhere in the text: NoJsonFound, without trying to parse
 MAX_FEEDBACK_ERRORS = 8  # a repair message lists at most this many errors, then 'and N more'
 
 
@@ -68,7 +69,8 @@ def extract_json(text: str) -> Any:
 
 
 def parse(cls: type, data: Any) -> Any:
-    """Build the (frozen) dataclass `cls` from decoded JSON, or raise ValidationError listing every problem found."""
+    """Build the (frozen) dataclass `cls` from decoded JSON, or raise ValidationError listing every problem found.
+    After a successful build, if the object has a `check()` method, its `(sub_path, message)` pairs are errors too."""
     raise NotImplementedError
 
 

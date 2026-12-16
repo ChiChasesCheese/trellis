@@ -1,8 +1,8 @@
 # 06 · 结构化输出：从模型文本到带类型的对象，失败时带着错误让模型重试
 
-限时 50 分钟，Python（标准库）。
+限时 60 分钟，Python（标准库）。
 
-第一遍先用 30 分钟做完 Part 1–2，跑 `-m \"part1 or part2\"` 的测试；Part 3–4 对应面试官的追问，第二遍再做全套。
+第一遍先做 Part 1–2（约 32 分钟），跑 `-m \"part1 or part2\"` 的测试；Part 3–4（约 28 分钟）对应面试官的追问，第二遍再做全套。
 
 让大模型"返回 JSON"，在生产里至少有四种出错方式：回答里夹着解释文字或代码块；JSON 语法对但字段缺了、类型不对、值越界；输出被 token 上限截断；模型拒绝回答。这组练习让你写一个小库：从文本里取出 JSON，校验成带类型的冻结对象，失败时把"哪个字段、违反了什么规则"写成一条短消息发回给模型，最多重试几次。模型用一个剧本假模型代替，没有网络。
 
@@ -22,23 +22,25 @@
 
 `starter.py` 已经给出异常类、`FieldError`、`ModelReply(text, stop_reason)`、`Result(value, attempts, messages)` 和模型协议 `complete(messages, max_tokens) -> ModelReply`。消息是 `{"role": ..., "content": ...}` 字典。
 
-校验用数据类的类型注解驱动，支持：`str`、`int`、`float`、`bool`、`Literal[...]`、`list[T]`、`tuple[T, ...]`、`T | None`、嵌套数据类。约束写在 `field(metadata=...)` 里：`min`、`max`（数值）、`min_len`、`max_len`（字符串和列表长度）。
+校验用数据类的类型注解驱动。Part 2 只需要平的字段：`str`、`int`、`float`、`bool`、`Literal[...]`、`list[标量]`、`tuple[标量, ...]`；Part 4 再加上嵌套数据类、`list[数据类]`、`数据类 | None`、`T | None`。其他注解（`int | str`、`dict`、`set` 等）一律报错 `unsupported type`，不猜。约束写在 `field(metadata=...)` 里：`min`、`max`（数值）、`min_len`、`max_len`（字符串和列表长度）。
 
 ## 任务
 
-### Part 1：从文本里取出 JSON（约 10 分钟）
+### Part 1：从文本里取出 JSON（约 12 分钟）
 
 `extract_json(text) -> Any`：
 
 - 优先取代码围栏（```` ``` ```` 或 ```` ```json ````）里的第一个能解析的 JSON 对象或数组；没有围栏就在整段文本里找第一个能解析的 `{` 或 `[`。
 - 候选解析失败（比如 `{oops}`）就跳过，继续往后找。字符串里的大括号不影响。
+- 括号嵌套（双引号字符串之外的 `{` `[`）在文本任何位置超过 `MAX_DEPTH = 64` 层：不去解析，直接当作找不到，抛 `NoJsonFound`。用一遍线性扫描判断，10 万层的 `[` 既不会 `RecursionError`，也不会慢。
 - 找不到抛 `NoJsonFound`（`ValueError` 的子类）。`{'a': None}`、`NaN`、`__import__(...)` 这类不是 JSON 的东西一律当作找不到。**不许用 `eval`**，用 `json.JSONDecoder.raw_decode`。顶层是数字或字符串的不算。
 
-### Part 2：校验成带类型的对象（约 15 分钟）
+### Part 2：校验成带类型的平对象（约 20 分钟）
 
 `parse(cls, data) -> cls 的实例`：
 
 - 缺必填字段、未知字段、类型不对、违反 `Literal` 或范围或长度约束，都要报错；全部问题一次列出，抛 `ValidationError`，其 `errors` 是 `FieldError(path, message)` 列表，信息里要有规则（比如允许的取值、下限）。
+- 非有限的数（`1e999` 解出来是 `inf`）不接受，报错。
 - 严格类型：字符串 `"12"` 不是 `int`；`True` 不是 `int`；`1.5` 不是 `int`；`float` 字段接受整数并转成 `float`；`null` 不等于"没有这个字段"。
 - 未知字段拒绝，不是悄悄丢掉。顶层不是对象时 `path` 是 `""`。
 - 有默认值的字段可以缺省；成功时返回数据类实例（`tuple` 注解的字段把 JSON 数组转成元组）。
@@ -47,19 +49,20 @@
 
 `structured_call(model, messages, cls, *, max_repairs=2, max_tokens=1024) -> Result`：
 
-- 调 `model.complete`，对回复做 `extract_json` 加 `parse`。成功就返回 `Result(value, attempts, messages)`，`messages` 是产生这个结果的完整对话。
+- 调 `model.complete`，对回复做 `extract_json` 加 `parse`。成功就返回 `Result(value, attempts, messages)`，`messages` 是**最后一次**调用模型时发出去的消息列表（最终被接受的回答不追加进去）。
 - 失败（没有 JSON，或校验错误）：把模型自己的回答作为 `assistant` 消息、`feedback(error)` 作为 `user` 消息追加，再调一次。总共最多 `1 + max_repairs` 次调用，用完抛 `StructuredOutputError(attempts, last_error, messages)`。
-- `feedback(error, truncated=False)`：一条短消息，逐条列出出错字段和规则，最后要求"只回复修正后的 JSON"；最多列 `MAX_FEEDBACK_ERRORS` 条，多的写成"and N more"。没有 JSON 的情形和截断各有一句自己的说明。
+- `feedback(error, truncated=False)`：一条短消息，逐条列出出错字段和规则，最后要求"只回复修正后的 JSON"；最多列 `MAX_FEEDBACK_ERRORS` 条，多的写成"and N more"。没有 JSON 的情形和截断各有一句自己的说明：没有 JSON 的那句必须含 `JSON`，截断的那句必须含 `cut off`；校验错误的每一行必须含字段路径和规则，并且整条消息少于 600 个字符。
 - 不修改调用者传入的 `messages` 列表。
 - `stop_reason == "refusal"`：立刻抛 `Refused(text)`，不解析、不重试。
 - `stop_reason == "max_tokens"`：**不解析**这条回复（哪怕它看起来是完整的 JSON），按失败处理，反馈里说明被截断，并且下一次调用把 `max_tokens` 翻倍。
 
-### Part 4：嵌套结构和防护（约 10 分钟）
+### Part 4：嵌套结构、跨字段规则和防护（约 13 分钟）
 
-- 嵌套数据类、`list[数据类]`、`数据类 | None` 都要支持；错误路径指到里面，比如 `items[1].qty`、`approver.qty`、`items[2].sku`。
+- 嵌套数据类、`list[数据类]`、`数据类 | None` 都要支持（`None` 只对 `| None` 的字段有效）；错误路径指到里面，比如 `items[1].qty`、`approver.qty`、`items[2].sku`。
 - 列表元素类型错、整个字段该是数组却给了对象，路径分别是 `items[0]`、`items`。
+- 跨字段规则：数据类可以有一个 `check()` 方法，返回 `[(子路径, 消息)]`（子路径为空表示对象本身）。所有字段都校验通过之后才调用它，返回的每一项成为 `FieldError`，路径是对象路径加子路径，比如 `windows[1].end`；字段本身有错时不调用。
 - 一次回答里有很多错误时，反馈仍然是有长度上限的短消息。
-- 输入是恶意文本时：不执行任何东西；`__class__` 这类字段名作为普通未知字段被拒绝；很深的嵌套不能让进程崩溃或卡死。
+- 输入是恶意文本时：不执行任何东西；`__class__` 这类字段名作为普通未知字段被拒绝；10 万层嵌套的 `[` 当作找不到 JSON（Part 1），修复循环照常进行，用完次数得到 `StructuredOutputError`。
 
 ## 例子
 

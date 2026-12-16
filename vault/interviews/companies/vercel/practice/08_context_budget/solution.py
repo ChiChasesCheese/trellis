@@ -67,8 +67,9 @@ def group_messages(messages: list[Message]) -> list[list[Message]]:
 
 
 def placeholder(handle: str, content: str) -> str:
-    first = content.strip().splitlines()[0] if content.strip() else ""
-    return f"{PLACEHOLDER_PREFIX}{handle}: {first[:100]} ({len(content)} chars, {content.count(chr(10)) + 1} lines)]"
+    lines = content.splitlines()
+    first = next((ln.strip() for ln in lines if ln.strip()), "")
+    return f"{PLACEHOLDER_PREFIX}{handle}: {first[:100]} ({len(content)} chars, {len(lines)} lines)]"
 
 
 def _truncate_to(text: str, limit: int, fits: Callable[[str], bool]) -> str:
@@ -96,6 +97,7 @@ def fit(
     store: Store | None = None,
     summarizer: Callable[[list[Message]], str] | None = None,
     summary_budget: int = 200,
+    keep_recent: int | None = None,
 ) -> FitResult:
     available = budget - reserve_output - tools_tokens
     msgs = [dict(m) for m in messages]  # never mutate the caller's messages
@@ -113,8 +115,12 @@ def fit(
                 replaced.append(handle)
 
     groups = group_messages(msgs)
-    last_user = max((i for i, g in enumerate(groups) if g[0]["role"] == "user"), default=len(groups) - 1)
-    pinned = [g[0]["role"] == "system" or i >= last_user for i, g in enumerate(groups)]
+    last_user = max((i for i, g in enumerate(groups) if g[0]["role"] == "user" and not g[0].get("summary")),
+                    default=len(groups) - 1)  # a summary written by an earlier fit is not a real user turn
+    if keep_recent is None:
+        pinned = [g[0]["role"] == "system" or i >= last_user for i, g in enumerate(groups)]
+    else:  # a long agent turn: only the user message and the last `keep_recent` groups are untouchable
+        pinned = [g[0]["role"] == "system" or i == last_user or i >= len(groups) - keep_recent for i, g in enumerate(groups)]
     cost = [sum(message_tokens(m, count) for m in g) for g in groups]
     total = sum(cost)
     if total <= available:
