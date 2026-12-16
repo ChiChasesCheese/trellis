@@ -14,7 +14,7 @@ Sources and dates are in `catalog/raw/company.md` (section letters below). Every
 - 2026 news: Ship 2026 (SF, London, Berlin, NYC): Python on Vercel GA, Daemons, Drives, Connect GA, AI SDK 7, Agent Stack, eve; eve 1.0 GA 2026-11-17;
   Better Auth acquired 2026-07-07 (agent identity); Stakpak (an open-source DevOps agent team) joined mid-July (secondary sources only); Security Review beta 2026-11-02.
 - Culture: no official values page was reachable. What shows in public: Vercel builds its own agents on its own platform and writes them up (d0, lead agent,
-  community agent, support agent "Vertex" at 91% of tickets). The JD asks for people who learn fast and build UI "without waiting for a designer".
+  community agent, support agent "Vertex": 91% of tickets in the Ship 2026 recap (Oct), 92% in the eve launch post (2026-11-17)). The JD asks for people who learn fast and build UI "without waiting for a designer".
 
 ## 2. What the Vercel Agent is and how it works (A)
 Surfaces: dashboard chat, Slack (`@Vercel`), GitHub, CLI. Skills: Code Review, Investigations, Security Review, Installation (opens a PR), Flag cleanup, Chat. Public beta, Pro and Enterprise.
