@@ -49,8 +49,18 @@ Vercel 卖网站和 agent 的托管与运行环境（部署、函数、沙箱、
 
 每个分区里带"say"或"面试里被问"的卡，是要说出声的答案。
 
-## 只有你能填的空
+## 自我介绍、故障故事和电话后要记的事
 
-- 【待补：电话里你要讲的 60 秒自我介绍，重点放在"生产里的长流程和幂等"】
-- 【待补：一个你亲手排查过的线上故障，带数字，用来答项目深挖】
-- 【待补：对方告诉你的轮数、时长、能否用 Python 和 AI 工具，打完电话回来填】
+**60 秒自我介绍（英文，电话开头用）：**
+
+> I'm a backend engineer at PayPal on Braintree's payments data. I built the American Express settlement and fee pipeline from a stub, tens of millions of transactions a year, and I own it end to end, including on-call: I built its tracing and observability on Sentry and Datadog and I run the root-cause investigations. I also led a cutover of 13.7 million rows to a new data source at better than 99.9% field-level parity, which is mostly a story about idempotency, unknown outcomes and reconciliation. Outside work I build AI products: an iOS app on OpenAI, a Next.js app on Vercel, and a study system where agents write content and an independent agent verifies it before I accept it. The Vercel Agent is the job I do on call, made into a product: investigate with evidence, act only with scoped permission, and survive a crash halfway through. That's why I applied.
+
+**一个亲手排查过的问题（项目深挖用）：** 净结算切换，1,370 万行从旧数据源迁到新数据源。
+- **情况：** 新旧两边要逐字段一致，差一点就是错账。
+- **怎么查：** 先按字段统计不一致的行数，把差异按"哪个字段、什么取值"分组。每组提一个假设（精度、时区、空值、枚举映射），用一条查询证实或排除，一次只改一个地方。
+- **结果：** 字段级一致率超过 99.9%。剩下的差异逐条说明原因，留作对账记录，没有被悄悄抹平。
+- **和这个岗位的关系：** 这就是排查 agent 要做的事：竞争假设，每个配一条最便宜的区分查询，结论带证据。
+
+**电话后要记的事：** 先按下面的默认情况准备，打完电话按对方说的改这一行。
+- 招聘官电话，然后一轮技术电话（小型有状态工具的现场编码），然后 4–5 轮现场面（编码、系统设计、项目深挖、价值观）。
+- 编码语言先按 Python 准备，现场要求 TypeScript 再切过去。
