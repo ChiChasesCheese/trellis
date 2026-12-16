@@ -1,0 +1,219 @@
+"""Run tasks that depend on each other, in parallel up to a limit. Reference solution."""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass, field
+from typing import Any, Awaitable, Callable, Sequence
+
+
+class GraphError(ValueError):
+    """Duplicate task id or a dependency on a task that does not exist."""
+
+
+class CycleError(GraphError):
+    def __init__(self, cycle: list[str]):
+        super().__init__("dependency cycle: " + " -> ".join(cycle))
+        self.cycle = cycle
+
+
+@dataclass(frozen=True)
+class Task:
+    id: str
+    fn: Callable[[dict[str, Any]], Awaitable[Any]]  # receives {dep id: dep value}
+    deps: tuple[str, ...] = ()
+    retries: int = 0  # extra attempts after the first
+
+
+@dataclass(frozen=True)
+class TaskResult:
+    status: str  # "ok" | "failed" | "skipped" | "cancelled"
+    value: Any = None
+    error: BaseException | str | None = None
+    attempts: int = 0
+
+
+# ------------------------------------------------------------------ Part 1: graph and pure scheduler
+
+
+def find_cycle(deps: dict[str, Sequence[str]]) -> list[str] | None:
+    """A concrete cycle [x, y, ..., x] (each element depends on the next), or None. Deterministic."""
+    WHITE, GREY, BLACK = 0, 1, 2
+    color = {n: WHITE for n in deps}
+    stack: list[str] = []
+
+    def visit(n: str) -> list[str] | None:
+        color[n] = GREY
+        stack.append(n)
+        for d in deps[n]:
+            if color[d] == GREY:
+                return stack[stack.index(d):] + [d]
+            if color[d] == WHITE:
+                found = visit(d)
+                if found:
+                    return found
+        stack.pop()
+        color[n] = BLACK
+        return None
+
+    for n in deps:
+        if color[n] == WHITE:
+            found = visit(n)
+            if found:
+                return found
+    return None
+
+
+class Scheduler:
+    """Pure state machine: no threads, no clock. States: pending, running, done, failed, skipped, cancelled."""
+
+    def __init__(self, deps: dict[str, Sequence[str]]):
+        for n, ds in deps.items():
+            for d in ds:
+                if d not in deps:
+                    raise GraphError(f"{n!r} depends on unknown task {d!r}")
+        cycle = find_cycle(deps)
+        if cycle:
+            raise CycleError(cycle)
+        self._deps = {n: tuple(ds) for n, ds in deps.items()}
+        self._state = {n: "pending" for n in deps}
+        self._dependants: dict[str, list[str]] = {n: [] for n in deps}
+        for n, ds in self._deps.items():
+            for d in ds:
+                self._dependants[d].append(n)
+
+    def state(self, id: str) -> str:
+        return self._state[id]
+
+    def ready(self) -> list[str]:
+        return [n for n, s in self._state.items()
+                if s == "pending" and all(self._state[d] == "done" for d in self._deps[n])]
+
+    def start(self, id: str) -> None:
+        if id not in self.ready():
+            raise ValueError(f"{id!r} is not ready")
+        self._state[id] = "running"
+
+    def succeed(self, id: str) -> None:
+        self._expect(id, "running")
+        self._state[id] = "done"
+
+    def fail(self, id: str) -> list[str]:
+        """Mark failed; skip every transitive dependant. Returns the newly skipped ids in declaration order."""
+        self._expect(id, "running")
+        self._state[id] = "failed"
+        hit: set[str] = set()
+        todo = list(self._dependants[id])
+        while todo:
+            n = todo.pop()
+            if n not in hit:
+                hit.add(n)
+                todo.extend(self._dependants[n])
+        out = [n for n in self._state if n in hit and self._state[n] == "pending"]
+        for n in out:
+            self._state[n] = "skipped"
+        return out
+
+    def cancel_pending(self) -> list[str]:
+        out = [n for n, s in self._state.items() if s == "pending"]
+        for n in out:
+            self._state[n] = "cancelled"
+        return out
+
+    @property
+    def finished(self) -> bool:
+        return all(s not in ("pending", "running") for s in self._state.values())
+
+    def _expect(self, id: str, want: str) -> None:
+        if self._state[id] != want:
+            raise ValueError(f"{id!r} is {self._state[id]}, not {want}")
+
+
+def validate(tasks: Sequence[Task]) -> dict[str, tuple[str, ...]]:
+    seen: dict[str, tuple[str, ...]] = {}
+    for t in tasks:
+        if t.id in seen:
+            raise GraphError(f"duplicate task id {t.id!r}")
+        seen[t.id] = t.deps
+    Scheduler(seen)  # raises on unknown deps and cycles
+    return seen
+
+
+# ------------------------------------------------------------------ Parts 2-4: the runner
+
+
+async def _attempt(t: Task, inputs: dict[str, Any], sleep: Callable[[float], Awaitable[None]], retry_delay: float) -> TaskResult:
+    attempts = 0
+    while True:
+        attempts += 1
+        try:
+            return TaskResult("ok", await t.fn(inputs), None, attempts)
+        except Exception as exc:  # CancelledError is a BaseException and passes through
+            if attempts > t.retries:
+                return TaskResult("failed", None, exc, attempts)
+            if retry_delay:
+                await sleep(retry_delay * 2 ** (attempts - 1))
+
+
+async def run_dag(
+    tasks: Sequence[Task],
+    *,
+    limit: int = 4,
+    on_failure: str = "skip",
+    sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+    retry_delay: float = 0.0,
+) -> dict[str, TaskResult]:
+    if limit < 1:
+        raise ValueError("limit must be >= 1")
+    if on_failure not in ("skip", "cancel"):
+        raise ValueError("on_failure must be 'skip' or 'cancel'")
+    order = {t.id: i for i, t in enumerate(tasks)}
+    sched = Scheduler(validate(tasks))  # nothing has started if this raises
+    by_id = {t.id: t for t in tasks}
+    results: dict[str, TaskResult] = {}
+    running: dict[asyncio.Future, str] = {}
+
+    async def stop_running() -> None:
+        for fut in running:
+            fut.cancel()
+        await asyncio.gather(*running, return_exceptions=True)
+
+    try:
+        stopping = False
+        while True:
+            if not stopping:
+                for tid in sched.ready():
+                    if len(running) >= limit:
+                        break
+                    sched.start(tid)
+                    t = by_id[tid]
+                    inputs = {d: results[d].value for d in t.deps}
+                    running[asyncio.ensure_future(_attempt(t, inputs, sleep, retry_delay))] = tid
+            if not running:
+                break
+            done, _ = await asyncio.wait(list(running), return_when=asyncio.FIRST_COMPLETED)
+            for fut in sorted(done, key=lambda f: order[running[f]]):
+                tid = running.pop(fut)
+                res = fut.result()
+                results[tid] = res
+                if res.status == "ok":
+                    sched.succeed(tid)
+                    continue
+                for s in sched.fail(tid):
+                    results[s] = (TaskResult("cancelled") if on_failure == "cancel"
+                                  else TaskResult("skipped", error=f"dependency {tid!r} failed"))
+                if on_failure == "cancel":
+                    stopping = True
+            if stopping:
+                for tid in running.values():
+                    results[tid] = TaskResult("cancelled")
+                await stop_running()
+                running.clear()
+                for tid in sched.cancel_pending():
+                    results[tid] = TaskResult("cancelled")
+                break
+    finally:
+        if running:  # the caller cancelled us: take the children down with us
+            for fut in running:
+                fut.cancel()
+            await asyncio.gather(*running, return_exceptions=True)
+    return {t.id: results[t.id] for t in tasks}
