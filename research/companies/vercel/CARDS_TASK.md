@@ -56,6 +56,9 @@ that teach those points. Repo `/Users/chiserver/sessions/trellis`.
 
 - `uv run trellis --domain <domain> validate`: 0 errors, and no `not_self_contained` or `leans_on_source` warning on your cards.
 - `python3 scripts/plain_style.py <card>` on every card you wrote; `python3 scripts/phone_diagrams.py <your card folder>`.
+- `uv run python scripts/term_order.py <domain>` reports 0 used before taught, for domains that keep
+  `research/domains/<domain>/terms.yaml` (ai-eng and the newer domains). A plain backend word is not a taught term;
+  a real term used before its leaf is defined on the card (`term（…）`) or the card moves.
 - Every mermaid block render-checked. `git checkout -q uv.lock` after uv touched it.
 - Resume rule: list your nodes' cards first; a point already taught by a card you wrote earlier is skipped.
 - Never `git add` or commit; never touch Anki; no subagents. Web: at most 40 searches, primary sources first.
