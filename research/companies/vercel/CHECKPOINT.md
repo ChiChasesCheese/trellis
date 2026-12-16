@@ -22,8 +22,15 @@
 - Coverage verified card by card (`VERIFY_TASK.md`, `verify/group1.json`, `verify/group2.json`): 34 covered, 84 thin,
   25 missing. Homes in `tools/data7.py`; new nodes added by `tools/add_nodes.py` (ai-eng sandbox children, t03, t05, t12;
   ml-system-design `agents`; sr-craft t05; test-release; new `skeleton/vercel.yaml`).
-- Card writing (`CARDS_TASK.md`; work lists `cards/<unit>.md` from `tools/units.py`): units design, ai-eng-agent,
-  vercel-agent launched. Waiting: ai-eng-sandbox, ai-eng-rest, ops, coding, vercel-platform, narrative.
+- Card writing (`CARDS_TASK.md`, lists `cards/<unit>.md`), each unit = writer → independent review (`CARDS_VERIFY.md`,
+  reports in `review/`) → orchestrator spot checks → commit with `trellis ids --update`:
+  - committed: ai-eng-agent (29), design (58), vercel stack (45), ai-eng-sandbox (25), vercel agent + role (49).
+  - written, under review: ai-eng-rest (60, review `review/ai-eng-rest.md` in progress).
+  - being written: ops (incident method, builds, DNS, code-review practice).
+  - not started: coding (python / code-core / low-level-design cards), vercel-platform, narrative (private).
+- Practice (`PRACTICE_TASK.md`): 01–08 committed and accepted by verify_suites; independent review `review/practice.md`
+  (7 wrong, 30 unclear): 01–04 being fixed by their writer; 05–08 fixes not started.
+- Vercel facts moved out of general cards: `cards/routed.md` (sandbox ones already added to vercel stack.sandbox).
 
 ## Next
 
