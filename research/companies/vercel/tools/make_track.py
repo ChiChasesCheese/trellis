@@ -127,7 +127,7 @@ def main():
         "track": "tracks/agent-engineer.yaml",
         "before": [
             {"title": "Vercel：公司、产品与岗位", "parts": vercel(
-                "role.jd", "company.business", "company.positioning", "agent.product", "agent.access",
+                "core", "role.jd", "company.business", "company.positioning", "agent.product", "agent.access",
                 "agent.code-review", "agent.investigations", "agent.lessons", "role.loop", "role.questions",
                 "company.competitors", "company.news")},
             {"title": "Vercel：构建 agent 的积木", "parts": vercel(

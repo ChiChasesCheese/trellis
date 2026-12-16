@@ -50,6 +50,7 @@ domains:            # Chi's whitelist of 2026-11-28; nothing else is published
   - sr-craft
   - under-the-hood
   - psych
+  - vercel            # the Vercel Agent prep: the company, its platform, its agent building blocks, the role (Chi, 2026-12-15)
 
 exclude:            # subtrees that are personal or company prep without a company word in their id
   sysdesign: [s08, fix]           # the TikTok branch; Chi's mock-interview fixes
@@ -57,6 +58,7 @@ exclude:            # subtrees that are personal or company prep without a compa
 
 allow:              # company words that are the subject itself
   - snowflake                                            # the domain is Snowflake internals
+  - vercel                                               # the domain is Vercel itself (prep is public by default)
   - low-level-design:problems.machines.amazon-locker     # a standard LLD problem, asked everywhere
   - low-level-design:lld.problem-breakdowns.amazon-locker   # the same problem in the Hello Interview breakdowns
 

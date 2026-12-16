@@ -7,9 +7,9 @@ type: qa
 You changed DNS records for a custom domain, yet some users still reach the old target hours later. Why, and how do you check?
 
 ## A
-**Two ways to wire it.** Add the records at your own DNS host, or delegate the whole zone by changing the `NS` records at the registrar to the platform's nameservers. Delegation is simpler and enables wildcard certificates, but you must recreate every other record (mail `MX`, `TXT` for SPF and DKIM) at the new host first, and an `NS` change can take 24–48 hours because the parent zone's `NS` answers are cached for that long.
+**Resolvers cache the old answer.** A resolver keeps an answer for the record's TTL. Lowering the TTL does not help resolvers that already cached the old answer for the **old** TTL. So: lower the TTL (say from 86,400 s to 300 s) at least one old-TTL ahead of the change, switch, then raise it again. **Negative answers are cached too** (RFC 2308): if someone resolved the name before you created the record, `NXDOMAIN` can persist for the zone's negative TTL.
 
-**Why it takes time: caching.** A resolver keeps an answer for the record's TTL. Lowering the TTL does not help resolvers that already cached the old answer for the **old** TTL. So: lower the TTL (say from 86,400 s to 300 s) at least one old-TTL ahead of the change, switch, then raise it again. **Negative answers are cached too** (RFC 2308): if someone resolved the name before you created the record, `NXDOMAIN` can persist for the zone's negative TTL.
+**Delegation caveat (the `NS` route).** Add the records at your own DNS host, or delegate the whole zone by changing the `NS` records at the registrar to the platform's nameservers. Delegation is simpler and enables wildcard certificates, but you must recreate every other record (mail `MX`, `TXT` for SPF and DKIM) at the new host first, and an `NS` change can take 24–48 hours because the parent zone's `NS` answers are cached for that long.
 
 ```mermaid
 flowchart TB
@@ -39,9 +39,9 @@ Compare the authoritative answer with a public resolver: a difference means cach
 你改了自定义域名的 DNS 记录，几小时后仍有用户到达旧目标。为什么？怎么检查？
 
 ## A zh
-**两种接法。** 在你自己的 DNS 主机上加记录；或在注册商处把 `NS` 改成平台的名称服务器，整个 zone 交给平台。委托更简单，也能支持通配符证书，但要先在新主机上重建所有其他记录（邮件的 `MX`、SPF 和 DKIM 的 `TXT`），而且 `NS` 变更可能要 24–48 小时，因为父 zone 的 `NS` 应答会被缓存那么久。
+**解析器缓存着旧答案。** 解析器会按记录的 TTL 保存应答。把 TTL 调低，对已经按**旧 TTL** 缓存了旧答案的解析器没有帮助。所以：在变更前至少提前一个旧 TTL 的时间把 TTL 调低（例如从 86,400 秒调到 300 秒），切换，再调回去。**否定应答也会被缓存**（RFC 2308）：如果有人在你建记录之前解析过这个名字，`NXDOMAIN` 会按 zone 的否定 TTL 持续存在。
 
-**为什么要时间：缓存。** 解析器会按记录的 TTL 保存应答。把 TTL 调低，对已经按**旧 TTL** 缓存了旧答案的解析器没有帮助。所以：在变更前至少提前一个旧 TTL 的时间把 TTL 调低（例如从 86,400 秒调到 300 秒），切换，再调回去。**否定应答也会被缓存**（RFC 2308）：如果有人在你建记录之前解析过这个名字，`NXDOMAIN` 会按 zone 的否定 TTL 持续存在。
+**委托的注意点（改 `NS`）。** 在你自己的 DNS 主机上加记录；或在注册商处把 `NS` 改成平台的名称服务器，整个 zone 交给平台。委托更简单，也能支持通配符证书，但要先在新主机上重建所有其他记录（邮件的 `MX`、SPF 和 DKIM 的 `TXT`），而且 `NS` 变更可能要 24–48 小时，因为父 zone 的 `NS` 应答会被缓存那么久。
 
 ```mermaid
 flowchart TB

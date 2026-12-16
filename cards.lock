@@ -16089,6 +16089,12 @@ vcl-comp-coderabbit-greptile	vercel	live
 vcl-comp-datadog-resolve	vercel	live	
 vcl-comp-say	vercel	live	
 vcl-comp-vercel-differs	vercel	live	
+vcl-core-code-review	vercel	live	
+vcl-core-constraints	vercel	live	
+vcl-core-investigation	vercel	live	
+vcl-core-one-line	vercel	live	
+vcl-core-rounds	vercel	live	
+vcl-core-tradeoffs	vercel	live	
 vcl-cr-context-guidelines	vercel	live	
 vcl-cr-mechanism	vercel	live	
 vcl-cr-say-context	vercel	live	

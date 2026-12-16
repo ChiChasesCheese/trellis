@@ -77,6 +77,8 @@ uv run python scripts/check_mermaid.py $(cat sources/local/audit/trim/<batch>.tx
 uv run trellis --domain sysdesign validate                                                  # 0 errors
 ```
 
+The orchestrator then runs `uv run python scripts/trim_audit.py --length @<batch>` (did the batch get shorter, is any card longer than before) and `--lines @<batch>` (numbers that vanished, with the lines that held them): every lost number is either still on the card in other words or a fact to restore.
+
 No Anki, no git, no agents, no web. Final message: cards trimmed, median characters before → after (card_len total
 on the backup copy vs now), cards left above 700 and why, facts you folded in from deleted sections (5 examples),
 and anything you were unsure about.

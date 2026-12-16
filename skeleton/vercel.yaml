@@ -15,6 +15,11 @@ study:
   new_per_day: 30
   reviews_per_day: 200
 nodes:
+- id: core
+  order: 0
+  core: true
+  title: 岗位核心：从第一性原理看这份工作
+  summary: 一句话说清这份工作；这类 agent 的五个硬约束和它们逼出来的设计；一次调查、一次代码审查怎么走完；面试四类题各考什么；最常被追问的五个取舍。
 - id: company
   order: 1
   core: true

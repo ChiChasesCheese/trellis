@@ -11,7 +11,9 @@ tags: [实践]
 团队写了一个"发布检查"的 skill，但 agent 从来不用。另一个同事想从网上装一个现成的 skill，说"只是几个 markdown 文件，有什么风险"。怎么回答？
 
 ## A
-**1. 为什么不被使用：description 就是路由信号。** 启动时 agent 只看到每个 skill 的 `name` 和 `description`；是否启用，由模型拿**当前任务**去匹配这段话来决定。description 没写清"什么时候用"，就不会被选中。
+**结论。** skill 不被用，几乎总是 description 没写清何时用；"只是 markdown"的第三方 skill 有风险，因为正文是指令、`scripts/` 是代码。
+
+**1. description 就是路由信号。** 启动时 agent 只看到每个 skill 的 `name` 和 `description`；是否启用，由模型拿**当前任务**去匹配这段话来决定。description 没写清"什么时候用"，就不会被选中。
 
 | 差的 description | 好的 description |
 |---|---|
@@ -28,7 +30,7 @@ tags: [实践]
 | **工具（tool）** | agent 能**做**什么：读文件、跑命令 | 工具定义常驻；调用时执行 |
 | **MCP**（让 agent 连接外部服务的协议） | 怎样把外部服务的工具和数据**标准化地接进来** | 工具说明常驻，调用时执行 |
 
-简记：context file 管"规矩"，skill 管"怎么做"，tool 管"能做什么"，MCP 管"从哪接来"。skill 里可以教 agent 怎么用某个 MCP 工具，二者互补。
+简记：context file 管规矩，skill 管怎么做，tool 管能做什么，MCP 管从哪接来；skill 可以教 agent 用某个 MCP 工具。
 
 **3. "只是几个 markdown 文件"为什么不对：**
 - **正文是指令：** 启用后正文进入上下文，agent 会照着做。恶意正文能让它读密钥、往外发数据。
@@ -43,7 +45,6 @@ grep -rn -E "curl|wget|nc |base64|eval|exec|os\.environ|process\.env|\.ssh|\.aws
 再看 `allowed-tools` 和所有脚本；只用可信来源；锁定版本，更新时重读 diff；在没有凭据的环境里先试。
 
 **常见错法：**
-- **把 description 当摘要写：** 路由靠它，不是给人看的简介。
 - **把"永远要遵守"的规则写进 skill：** skill 可能不被启用，规则就没生效；这类规则放 context file。
 - **信任下载量：** 星标和安装数不是安全审查。
 

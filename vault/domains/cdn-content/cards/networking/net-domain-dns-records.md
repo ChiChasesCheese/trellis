@@ -7,7 +7,7 @@ type: qa
 You point a custom domain at a hosted deployment. Which DNS records are involved?
 
 ## A
-**Records.**
+**Apex: `A` (or provider `ALIAS`); subdomain: `CNAME`; add `TXT` for ownership and watch `CAA`.**
 
 | Record | Use | Rule |
 |---|---|---|
@@ -23,7 +23,7 @@ You point a custom domain at a hosted deployment. Which DNS records are involved
 你把自定义域名指向一个托管的部署。涉及哪些 DNS 记录？
 
 ## A zh
-**记录。**
+**apex 用 `A`（或服务商的 `ALIAS`），子域名用 `CNAME`；`TXT` 做所有权验证，留意 `CAA`。**
 
 | 记录 | 用途 | 规则 |
 |---|---|---|

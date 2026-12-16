@@ -29,8 +29,6 @@ reviewer 不但指出问题，还附一个修复补丁。你怎么不靠人看�
 - 只让 judge 判"这条评论说的问题是否真的存在于这段代码"，给它代码和评论，不让它"找出问题"；
 - 要求"找问题"的评审总能找出点什么，所以评测集里必须有干净的 PR，这类 PR 上任何评论都是误报。
 
-**落地顺序：** 机械验证 → 噪音指标（评论数、重复率、被忽略率）→ 用校准后的 judge 判评论质量。
-
 <details class="pt" markdown="1"><summary>出处</summary>
 
 沙箱里运行测试与类型检查、对每次 push 触发审查、跳过 Dependabot 与 Renovate 的 PR，依据 vercel.com/docs/agent/pr-review.md（2026-12-15 读）；校准 judge 的做法依据 Huyen《AI Engineering》ch3 §AI as a Judge；其余为评测设计，无单一出处

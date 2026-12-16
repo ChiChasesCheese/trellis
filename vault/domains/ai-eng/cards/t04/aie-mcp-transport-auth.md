@@ -11,7 +11,7 @@ tags: [实践]
 写好的 MCP server 要给本机的 Claude Code 用，也要给团队里别的人远程用。两种用法分别选什么传输方式？远程那种要多做什么？
 
 ## A
-**先定义：** transport（传输层）是客户端和 server 交换 JSON-RPC 消息的通道。官方 SDK 支持的两种常用选择：
+**一个人用、访问本机资源选 stdio（没有网络暴露面）；多人共享或托管选 streamable HTTP，并把认证、限流、审计一起上，不要先开放再补。** transport（传输层）是客户端和 server 交换 JSON-RPC 消息的通道：
 
 | | stdio | streamable HTTP |
 |---|---|---|
@@ -36,5 +36,3 @@ flowchart TD
   G --> S
   S --> D["下游系统：按调用者身份访问"]
 ```
-
-**选择规则：** 只有你一个人用、要访问本机资源，选 stdio，没有网络暴露面；需要多人共享或托管，选 streamable HTTP，并且把认证、限流、审计一起上，不要先开放再补。

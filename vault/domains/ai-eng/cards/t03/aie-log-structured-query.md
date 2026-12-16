@@ -43,8 +43,6 @@ vercel logs runtime --environment production --query 'level:error' --since 90m -
 
 **先聚合，再读原文：** 先问"这 30 分钟里 5xx 按路由、按部署各多少条"，只有一个路由、一个部署异常时，再读那个切片的原文。直接读原文，几万条会塞满 context。
 
-**流程：** 告警 → 取时间窗 → 按路由和部署计数 → 缩到异常切片 → 看错误消息的汇总 → 取少数几条原文做核对。
-
 <details class="pt" markdown="1"><summary>出处</summary>
 
 Vercel 文档《Debugging production 500 errors》（vercel.com/docs/observability/debug-production-errors.md，2026-12-15 读：用 `vercel logs requests` 过滤状态码，请求记录不含日志消息、需用 requestId 查运行时日志）、《vercel logs》（vercel.com/docs/cli/logs.md，2026-12-15 读：`--query` 的 KQL 子集、`--since`、`--until`、`--json`；`--json` 每行是 `{type, data}`，所以先 `select(.type == "request")` 再取 `.data`）；embedding 不适合日志的理由为推理

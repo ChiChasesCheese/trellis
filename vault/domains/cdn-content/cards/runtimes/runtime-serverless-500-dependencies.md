@@ -7,8 +7,6 @@ type: qa
 A serverless route returns 5xx but the function code looks fine. How do upstream failures, connection exhaustion, a bad deployment and platform throttling show up?
 
 ## A
-A serverless route fails although the function code looks fine. Check these four:
-
 | Cause | Signature | Separating evidence |
 |---|---|---|
 | Failing upstream or external API | `ETIMEDOUT`, `ECONNRESET`, upstream 5xx or 429 naming a host | Failure rate per external host; durations cluster near that host's timeout |
@@ -22,8 +20,6 @@ Example platform codes (Vercel): `FUNCTION_INVOCATION_FAILED` 500 (runtime crash
 serverless 路由报 5xx，但函数代码看起来没问题。上游失败、连接耗尽、坏部署和平台限流各是什么样？
 
 ## A zh
-检查这四类：
-
 | 原因 | 指纹 | 区分的证据 |
 |---|---|---|
 | 上游或外部 API 失败 | `ETIMEDOUT`、`ECONNRESET`、点名某个主机的上游 5xx 或 429 | 按外部主机的失败率；耗时集中在该主机的超时值附近 |
