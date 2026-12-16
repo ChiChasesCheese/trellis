@@ -9,3 +9,10 @@ For `vercel:stack.sandbox` (vcl-sbx-limits-pricing and neighbours), from the ai-
   creating a sandbox fails with 400 if `ai-gateway.vercel.sh` is not allowed by the network policy.
 - OIDC claims on forwarded requests; `defineSandboxProxy` defaults to same-project only.
 - The fixes for the $1M-challenge findings (snapshot swap, device-mapper block leak).
+
+For `vercel:platform.deployments` and `vercel:agent.*`, from the ops fixes (2026-12-15):
+- Build container: Hobby 2 CPU / Pro 4 CPU, 8 GB memory; build cache kept about one month, up to 5 GB;
+  `VERCEL_BUILD_SYSTEM_REPORT` for a build resource report (verify each on the builds docs).
+- Vercel Agent GitHub operations: error codes `empty_diff`, `branch_exists`, `pull_request_exists`,
+  `non_fast_forward`, `change_too_large`; a PR is opened from a local committed branch to a new branch (verify on the
+  Vercel Agent / Chat PR docs).
