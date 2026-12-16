@@ -66,16 +66,14 @@
 
 ## 例子
 
-```text
-run("r1", checkout, order)        # checkout = reserve → charge → sleep(3600) → 审批 → ship
-  日志：[step reserve][step charge][sleep 到 t+3600]
-  → suspended, wake_at = t+3600
-时钟推进到 t+3600，再 run("r1", ...)
-  reserve、charge 直接取日志（不执行），sleep 通过，审批挂起
-  → suspended, token = "r1:3"
-deliver("r1", "r1:3", {"approver": "alice", "approved": True, "request_hash": ...})
-再 run → ship 以键 "r1:4" 执行 → completed
-```
+工作流 `checkout`：reserve、charge、`sleep(3600)`、审批、ship。
+
+| 步骤 | 做了什么 | 结果 |
+|---|---|---|
+| 第一次 `run("r1", ...)` | 执行 reserve、charge；写入休眠记录，唤醒时间 `t+3600` | `suspended`，`wake_at = t+3600` |
+| 时钟推进到 `t+3600`，再 `run` | reserve、charge 直接取日志，不执行；休眠到点通过；审批挂起 | `suspended`，`token = "r1:3"` |
+| `deliver("r1", "r1:3", payload)` | `payload` 是 `{"approver": "alice", "approved": True, "request_hash": ...}` | 返回 `True` |
+| 再 `run` | ship 以幂等键 `"r1:4"` 执行 | `completed` |
 
 ## 边界情况
 

@@ -66,19 +66,20 @@
 
 ## 例子
 
+1. 用户要求把这次故障整理成 JSON。
+2. 模型回答 `{"service": "api", "severity": "urgent", "affected_users": -1}`。
+3. 校验失败，三个错误：severity 不在 low/medium/high 里，affected_users 小于 0，service 缺失。
+4. 追加两条消息：assistant（它自己的回答）和 user（下面的反馈）。
+
 ```text
-用户：把这次故障整理成 JSON
-模型：{"service": "api", "severity": "urgent", "affected_users": -1}
-  → ValidationError：severity 必须是 low/medium/high；affected_users 必须 >= 0；service 缺失
-追加 assistant（它的回答）和 user：
-  Your JSON did not validate:
-  - severity: must be one of ['low', 'medium', 'high']
-  - affected_users: must be >= 0
-  - service: required field is missing
-  Reply with the corrected JSON only.
-模型：{"service": "api", "severity": "high", "affected_users": 12}
-  → Result(value=Incident(...), attempts=2)
+Your JSON did not validate:
+- severity: must be one of ['low', 'medium', 'high']
+- affected_users: must be >= 0
+- service: required field is missing
+Reply with the corrected JSON only.
 ```
+
+5. 模型回答 `{"service": "api", "severity": "high", "affected_users": 12}`，得到 `Result(value=Incident(...), attempts=2)`。
 
 ## 边界情况
 
