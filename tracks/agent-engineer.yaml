@@ -1,0 +1,347 @@
+# Role track: agent engineer (agents that act in production: investigate incidents, review code, run code in
+# sandboxes, wait for approvals, run for hours). Built from the verified skill map of the Vercel Agent prep
+# (research/companies/vercel/SKILL_MAP.md, 143 points weighted by how likely and how central) by
+# research/companies/vercel/tools/make_track.py; general knowledge only. Reuse it for any agent role with an
+# overlay (scripts/track_plan.py).
+track: agent-engineer
+title: Agent 工程师：生产里替用户干活的 agent
+fits:
+- agent engineer
+- AI agent platform engineer
+- applied AI engineer (agents)
+sections:
+- title: 大模型调用的基础
+  parts:
+  - label: 生成循环：一次一个 token，自回归
+    cards:
+    - li-basics-generation-loop-autoregressive-loop
+    - li-basics-generation-loop-stop-conditions
+    - ail-use-context-window-no-memory-resend
+    - aie-context-what-fills-window
+    - aie-cost-model-formula
+  - node: ai-eng:t06.structured-outputs-constrained-decoding-guardrai
+  - label: 同一个问题问两次，答案不一样
+    cards:
+    - ail-quirks-nondeterminism-sampling
+    - aie-sampling-temperature
+    - aie-sampling-pin-down-output
+    - aid-non-determinism
+    - aie-silent-model-change-response
+  - node: ai-eng:t01.embedding
+  - node: ml-system-design:agents.investigation
+  - label: Reasoning budget 与 thinking mode 的取舍
+    cards:
+    - aie-reasoning-budget-tradeoff
+    - ail-models-reasoning-overthink-unfaithful
+    - ail-models-reasoning-challenge
+- title: Agent 循环、工具与上下文
+  parts:
+  - label: Context engineering：窗口里放什么、怎么裁剪
+    cards:
+    - aie-context-engineering-budget
+    - ail-use-context-engineering-four-techniques
+    - ail-agents-context-memory-compaction
+    - aie-memory-compaction-loss
+    - ail-use-context-engineering-agent-gets-dumber
+    - bagu-context-compression-1-budget-compact-isolate
+  - node: ai-eng:t04.context-engineering
+  - node: ai-dev:t03.skills-slash-commands
+  - node: ai-eng:t04.workflow-patterns-prompt-chaining-routing-parall
+  - label: 工具调用（function calling）：模型怎么「动手」
+    cards:
+    - ail-use-tool-calling-round-trip
+    - ail-use-tool-calling-client-server-tool-choice
+    - aie-tool-function-calling
+    - bagu-tool-calling-mcp-1-fc-chain
+  - node: low-level-design:ai.agent-loop
+  - node: ai-eng:t04.tool-design-agent-computer-interface
+  - node: ai-eng:t04.tool-idempotency-permissions-side-effect
+  - label: Prompt caching：stable prefix 放前面
+    cards:
+    - aie-prompt-caching-prefix
+    - aie-prompt-caching-ordering
+    - ail-use-prompt-caching-kv-prefix
+    - ail-use-prompt-caching-vs-batch
+  - label: 模型上下文协议（MCP）与智能体协议
+    cards:
+    - ail-agents-mcp-what-and-why
+    - ail-agents-mcp-vs-neighbours
+    - aid-mcp-cli
+    - bagu-tool-calling-mcp-4-mcp-fc-skills
+  - node: ai-eng:t04.mcp
+  - label: Subagents 与 context isolation
+    cards:
+    - aie-subagent-context-isolation
+    - aie-multi-agent-when-split
+    - ail-agents-multi-agent-orchestrator-workers
+    - ail-agents-multi-agent-handoff-loss
+    - aid-subagents-cost
+    - bagu-multi-agent-workflow-1-patterns-recovery
+  - node: ai-eng:t04.agent-loop-stop-condition-max-steps-budget
+  - label: Error handling 与 retry：把错误当 observation 返回给模型
+    cards:
+    - aie-error-as-observation
+    - aie-error-retry-circuit
+    - aie-rate-limit-429-retry-fallback
+    - bagu-retry-1-what-to-retry
+    - bagu-tool-calling-mcp-2-errors-timeout-retry
+    - ai-agent-loop-tool-failures
+  - label: Agent loop 的工程化：stop condition、max steps、budget
+    cards:
+    - aie-agent-loop-stop-budget
+    - aie-agent-compounding-errors
+    - ail-agents-reliability-challenge
+    - aie-quota-budget-exercise
+    - bagu-loop-react-planning-4-exit-conditions
+  - node: ai-dev:t03.context-file
+  - label: Agent state 与 memory：session state、external store、compaction
+    cards:
+    - aie-memory-three-kinds
+    - aid-long-task-files
+  - node: ai-eng:t04.human-in-the-loop-approval-escalation
+  - node: ai-eng:t04.agent-planning-planning-execution-reflection-too
+- title: Python 现场编码
+  parts:
+  - node: python:asyncio.gather-wait-timeout
+  - label: 限流器（Rate Limiter）
+    cards:
+    - problems-rate-limiter-token-bucket-lazy-refill
+    - amz-rate-limiter-token-bucket-code
+    - problems-rate-limiter-fixed-window-boundary-burst
+    - problems-rate-limiter-used-is-the-seam
+    - cc-chrono-windows-denied-not-recorded
+    - lcp-rate-limiter-state-and-invariant
+    - cc-round-comm-questions-that-pay
+    - craft-seams-for-testing-4-inject-not-patch
+  - label: 重试与退避（Retry & Backoff）
+    cards:
+    - errors-retry-backoff-jitter
+    - craft-retry-backoff-dead-letter-3-clock-not-sleep
+    - craft-retry-backoff-dead-letter-5-across-problems-and-scales
+    - api-error-contract-retryable
+    - bagu-retry-1-what-to-retry
+  - node: code-core:input.structured
+  - node: python:craft.patterns.append-only-log-derived-state
+  - label: 每个只增不减的容器都要有出口：purge / sweep / compact / maxlen
+    cards:
+    - craft-bounded-containers-every-dict-has-an-exit-5-across-problems-and-scales
+    - craft-single-flight-coalescing-5-across-problems-and-scales
+    - problems-thread-pool-backpressure-semaphore-not-queue-maxsize
+    - paginated-fetch-semaphore-plus-retry-pattern
+  - node: python:asyncio.streams-protocols
+  - label: 失败签名与自动归类
+    cards:
+    - tr-triage-signatures-compute
+    - cc-input-lp-optional-trailing-field
+    - bank-log-processing-stream-pipeline
+    - cc-toolbox-heap-topk
+    - hi-sdx-et-04-grouping
+  - node: python:craft.idioms.validated-construction
+  - node: python:craft.architecture.seams-for-testing
+  - node: python:craft.patterns.bounded-containers-every-dict-has-an-exit
+  - label: 摘要 · 设计模式
+    cards:
+    - hi-c-lld-patterns-n10-state-machine
+    - craft-transition-table-state-machine-3-three-encodings
+    - craft-generation-token-stale-detection-5-scales-fencing
+  - node: python:craft.patterns.dependency-graph-cycle-detection
+- title: 持久执行与工作流
+  parts:
+  - label: Durable execution：长任务的 checkpoint 与恢复
+    cards:
+    - aie-durable-execution-basics
+    - aie-durable-execution-checkpoint-design
+    - aie-async-long-calls
+  - node: ai-eng:t04.durable-execution-checkpoint
+  - node: ai-eng:t04.human-in-the-loop-approval-escalation
+  - label: 重试的原则与为什么不能无限重试（Backoff, Budget）
+    cards:
+    - bagu-retry-1-what-to-retry
+    - errors-retry-backoff-jitter
+    - craft-retry-backoff-dead-letter-3-clock-not-sleep
+    - api-error-contract-retryable
+    - aie-error-retry-circuit
+    - aie-error-as-observation
+  - node: ai-eng:t11.orchestration-pipelines-queue-workflow-engine-as
+- title: 沙箱与隔离
+  parts:
+  - node: ai-eng:t04.agent-sandbox-execution-environment.threat-model
+  - node: ai-eng:t04.agent-sandbox-execution-environment.isolation
+  - node: ai-eng:t04.agent-sandbox-execution-environment.egress
+  - node: ai-eng:t04.agent-sandbox-execution-environment.credentials
+  - node: ai-eng:t04.agent-sandbox-execution-environment.limits
+  - node: ai-eng:t04.agent-sandbox-execution-environment.state
+  - node: ai-eng:t11.multi-tenant-quota-budget-cost-attribution
+  - node: ai-eng:t04.agent-sandbox-execution-environment.code-vs-tools
+- title: 生产事故排查
+  parts:
+  - node: sr-craft:t05.effective-troubleshooting
+  - node: sr-craft:t05.tie-regression-to-change
+  - node: cdn-content:runtimes
+  - node: test-release:triage.build-failures
+  - node: sr-craft:t05.alert-quality
+  - label: Incident command
+    cards:
+    - src-incident-command
+    - src-change-risk
+    - delivery-rollback-state
+    - k8s-rollout-strategies-exam
+    - aie-hitl-approval-fatigue
+    - ail-agents-coding-agents-permission-modes
+  - node: sr-craft:t05.investigation-report
+  - node: cdn-content:security-cost.abuse
+  - label: Trace 与 span：一次请求里的每次模型与工具调用
+    cards:
+    - aie-trace-span-anatomy
+    - aie-latency-percentiles
+    - hi-c-sd-time-series-databases-n13-cardinality
+    - reliability-alerting-hit-ratio-page
+    - hi-sdx-ob-red-use
+- title: 构建、部署与 Web 运行时
+  parts:
+  - label: 服务架构：微服务、服务发现、Serverless
+    cards:
+    - hi-sdx-arch-cold-start
+    - hi-sdx-arch-faas-db-pressure
+    - hi-sdx-arch-faas-cost-crossover
+  - label: 平台基础设施：容器、服务网格、发布
+    cards:
+    - hi-sdx-infra-flag-deploy-release
+    - hi-qb-feature-flags-service
+    - src-migrations
+    - delivery-canary-cohort
+  - label: 校验器与重新验证（Validators & Revalidation）
+    cards:
+    - cache-validator-stale
+    - reliability-alerting-hit-ratio-page
+    - hi-sdx-cdn-cache-key
+    - cache-freshness-s-maxage
+    - cache-invalidation-purge-scope
+    - cache-invalidation-versioned
+    - content-isr-on-demand-invalidation
+  - node: cdn-content:networking.dns-tcp-tls
+  - node: cdn-content:runtimes
+  - label: 摘要 · 网络基础
+    cards:
+    - hi-c-sd-networking-essentials-n09-http-methods
+    - bagu-retry-1-what-to-retry
+    - hi-sdx-rel-server-backoff
+    - fnd-request-latency-budget
+- title: 代码审查 Agent
+  parts:
+  - node: ai-dev:t04.reviewer-session
+  - node: ai-dev:t04.small-diff-review
+  - node: ml-system-design:agents.code-review
+  - node: ai-dev:t04.end-to-end-verification
+  - node: ai-dev:t02.small-commits
+  - label: AI 代码的典型缺陷：几乎对但不对、hallucinated API、吞掉错误、over-engineering、悄悄改测试
+    cards:
+    - aid-defects-catalog
+    - aid-defects-swallow
+    - aid-supply-chain
+    - ai-failure-modes-invented-api
+- title: 评测、护栏、检索与可观测性
+  parts:
+  - node: ai-eng:t05.evals-evaluate-debug-change
+  - node: ai-eng:t05.agent-evals-trajectory-tool-calls-end-state-chec
+  - node: ai-eng:t05.eval-statistical-power-sample-size-confidence-in
+  - node: ai-eng:t05.eval-code-review-agent
+  - node: ai-eng:t05.eval-investigation-agent
+  - label: 提示注入与权限：智能体的安全边界
+    cards:
+    - ail-agents-security-injection-trifecta
+    - aie-injection-direct-indirect
+    - aie-lethal-trifecta-what
+    - aie-lethal-trifecta-break
+    - aie-guardrail-detector-limits
+    - bagu-safety-sandbox-1-injection-permission-sandbox
+  - node: ai-eng:t06.direct-indirect-prompt-injection
+  - node: ai-eng:t04.human-in-the-loop-approval-escalation
+  - node: ai-eng:t03.agentic-retrieval-graphrag
+  - node: ai-eng:t03.retrieval-logs-metrics
+  - label: LLM-as-judge 与它的坑
+    cards:
+    - aie-judge-biases-exam
+    - aie-judge-prompt-and-scoring
+    - aie-judge-reliable-practice
+    - aie-llm-as-judge-notes
+  - label: 从 production traces 到 eval set：把失败变成测试
+    cards:
+    - aie-traces-to-eval-set
+    - aie-traces-sampling-for-review
+    - aie-regression-ci-gate
+    - aie-regression-noise
+    - bagu-eval-1-golden-judge-rollout
+  - node: ai-eng:t06.excessive-agency-least-privilege
+  - node: ai-eng:t06.system-prompt-leakage-data-exfiltration
+  - node: ai-eng:t08.trace-span
+  - node: ai-eng:t07.cost-model-input-output-cache-read-write
+  - node: ai-eng:t07.latency-ttft-tpot-end-to-end
+  - node: ai-eng:t11.llm-gateway-api-routing-key-rate-limit-audit
+  - node: ml-system-design:agents.support
+  - node: ai-eng:t05.regression-tests-ci-gate
+  - label: Rate limit、retry 与 fallback 策略
+    cards:
+    - aie-rate-limit-429-retry-fallback
+    - aie-silent-model-change-response
+    - aie-canary-shadow-traffic
+  - label: RAG failure modes：该检的没检到、检到了没用、过期数据、冲突文档
+    cards:
+    - aie-rag-failure-seven-points
+    - ail-use-rag-where-it-breaks
+    - aie-retrieval-eval-metrics
+    - bagu-rag-pipeline-5-right-retrieval-wrong-answer
+    - bagu-rag-eval-update-1-metrics-update-rebuild
+  - label: Hybrid search：BM25 加 vector，再做 fusion
+    cards:
+    - aie-hybrid-search-why
+    - aie-reranking-two-stage
+    - ail-use-rag-hybrid-rerank-numbers
+    - bagu-rag-pipeline-3-recall-hybrid-rewrite
+    - bagu-rag-pipeline-4-rerank
+    - msd-genai-rag-hybrid-rerank
+- title: AI 交互界面与产品感
+  parts:
+  - node: ai-eng:t12.good-ai-interaction
+  - label: Human-in-the-loop：approval 点与 escalation
+    cards:
+    - aie-hitl-approval-points
+    - aie-hitl-approval-fatigue
+    - aie-tool-side-effect-tiers
+  - node: ai-eng:t08.quality-metrics-business-metrics
+  - node: ai-eng:t12.streaming
+  - node: ai-eng:t12.slack
+  - node: ai-eng:t12.one-agent-many-surfaces
+  - label: Defensive UX
+    cards:
+    - aie-defensive-ux-redesign
+    - aie-defensive-ux-principles
+    - aie-quality-vs-business-metrics
+  - node: sr-craft:t03.prioritization-frameworks
+  - node: ai-eng:t12.progress-and-approvals
+  - node: ai-eng:t12.generative-ui
+  - node: ai-eng:t12.cli
+- title: Agent 系统设计题
+  parts:
+  - node: ml-system-design:agents.investigation
+  - node: ml-system-design:agents.platform-toolset
+  - node: ml-system-design:agents.code-review
+  - node: ml-system-design:agents.sandbox-service
+  - node: ml-system-design:agents.multi-surface
+  - node: ml-system-design:agents.skill-runtime
+  - node: ml-system-design:agents.background-coding
+  - node: system-design:qb.sd.github-cicd-workflow
+  - node: ml-system-design:agents.durable-workflow
+  - node: ml-system-design:llm-platform.eval-platform
+  - node: ml-system-design:agents.support
+  - label: 多模型、多租户网关：路由、配额与限流
+    cards:
+    - msd-llm-platform-gateway-routing-overview
+    - msd-llm-platform-gateway-routing-endpoint-picker
+    - aie-gateway-fallback-design
+    - aie-gateway-responsibilities
+    - lcp-rate-limiter-contract-rules
+    - lcp-rate-limiter-reflection-multi-instance
+    - aie-quota-budget-exercise
+    - msd-llm-platform-inference-service-streaming
+    - aie-trace-span-anatomy
