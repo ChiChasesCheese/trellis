@@ -39,7 +39,7 @@ sequenceDiagram
   participant L as 事件日志
   participant H as 审批人
   W->>L: 创建 hook 和 24h 定时器
-  W-->>W: 挂起，不占计算
+  W-->>W: 挂起，<br/>不占计算
   alt 24h 内审批
     H->>L: resume(token, 批准)
     L->>W: 重放到此处并继续

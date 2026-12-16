@@ -18,6 +18,8 @@ may shrink to. Measure before you change a card, and after.
 - `flowchart TB` / `TD` only, never `LR`; at most 12 nodes; at most 4 nodes side by side.
 - Labels at most 16 characters; `<br/>` splits a label into lines (the 16 counts the label without it).
 - `sequenceDiagram`: at most 5 participants; every message at most 24 display units (a CJK character counts 2).
+- **Two different systems stay two boxes.** Merge a store into the service that owns it, never two services (a sandbox
+  service and a model gateway are two systems, and the card's text treats them so).
 - **Same facts.** Every node and edge label keeps its information, on the diagram or in the card text it already sits in.
   A new grouping node is fine when the card supports it. Never change the question, the frontmatter or the 出处 fold.
 
@@ -31,6 +33,7 @@ may shrink to. Measure before you change a card, and after.
 | more than 4 children of one node | two named groups of at most 4, the second group below the first (`C ~~~ Y`) | 1246 → 567 px |
 | edge labels side by side | shorter, or `<br/>` in the edge label | |
 | sequence diagram | fewer participants (a store goes into the service that owns it), short aliases | 5 actors ≈ 560 px, 4 ≈ 440 px |
+| sequence label wrapped badly (the check says `label: …`) | a message to the same participant wraps at about 6 CJK characters: put `<br/>` at a word boundary, `重放<br/>并继续执行` | |
 
 ## Process
 

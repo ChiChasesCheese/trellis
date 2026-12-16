@@ -25,12 +25,12 @@ tags: [考点]
 ```mermaid
 flowchart TD
   subgraph H["同一台物理主机"]
-    A["租户 A 的 microVM"]
-    B["租户 B 的 microVM"]
+    A["租户 A<br/>的 microVM"]
+    B["租户 B<br/>的 microVM"]
   end
-  A -- "出口策略：名单" --> N["私有网络（静态出口 IP）"]
-  N --> C["客户服务 加白名单"]
-  A -. "共享 CPU 缓存：侧信道，只能传预先约定的信号" .-> B
+  A -- "出口策略：名单" --> N["私有网络<br/>（静态出口 IP）"]
+  N --> C["客户服务<br/>加白名单"]
+  A -. "共享 CPU 缓存：<br/>侧信道，只能传<br/>预先约定的信号" .-> B
 ```
 
 <details class="pt" markdown="1"><summary>出处</summary>

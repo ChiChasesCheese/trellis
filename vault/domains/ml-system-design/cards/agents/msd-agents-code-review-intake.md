@@ -17,12 +17,11 @@ sequenceDiagram
   autonumber
   participant G as GitHub
   participant R as 接收器
-  participant D as 去重表
-  participant Q as 队列
+  participant Q as 运行表<br/>去重兼队列
   participant W as 评审运行
   G->>R: 推送新提交事件
   R->>R: 验 X-Hub-Signature-256
-  R->>D: 记 X-GitHub-Delivery
+  R->>Q: 记 X-GitHub-Delivery
   R->>Q: 入队 repo pr head_sha
   R-->>G: 202 在 10 秒内
   Q->>W: 取消旧运行 启动新运行

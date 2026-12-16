@@ -91,6 +91,8 @@ async function engine(theme: string): Promise<Mermaid> {
       // spacing tighter than mermaid's defaults, for a phone column (flowchart node/rank spacing and padding 50/50/15;
       // sequence actorMargin 50, width 150, messageMargin 35, diagramMarginX 50): narrower actors, and a long message wraps
       // instead of pushing its two actors apart. scripts/diagram_width.cjs measures cards with the same file.
+      // boxMargin stays at its default (10): it is the gap between a label and its arrow, and less puts a two-line label
+      // on the step number.
       flowchart: layout.flowchart,
       sequence: layout.sequence,
     });

@@ -126,7 +126,8 @@ def main():
         "deck": "0 Vercel",
         "track": "tracks/agent-engineer.yaml",
         "before": [
-            {"title": "Vercel：公司、产品与岗位", "parts": vercel(
+            # first: 0 — the core part came after the deck was dealt; numbered 00, it leaves every sub-deck name as it was
+            {"title": "Vercel：公司、产品与岗位", "first": 0, "parts": vercel(
                 "core", "role.jd", "company.business", "company.positioning", "agent.product", "agent.access",
                 "agent.code-review", "agent.investigations", "agent.lessons", "role.loop", "role.questions",
                 "company.competitors", "company.news")},

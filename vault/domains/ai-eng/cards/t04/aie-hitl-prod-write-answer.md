@@ -22,17 +22,16 @@ tags: [面试]
 sequenceDiagram
   participant U as 用户
   participant A as agent
-  participant P as 审批服务
+  participant P as 审批服务<br/>兼审计日志
   participant R as 生产资源
-  participant L as 审计日志
   U->>A: 把 API_URL 改成新值
   A->>P: 提交 plan
-  P->>L: 系统事件：请求提权
+  P->>P: 记系统事件：请求提权
   P->>U: 展示 diff
   U->>P: 批准
-  P->>L: 用户事件：批准 plan
+  P->>P: 记用户事件：批准 plan
   A->>R: 按 plan 执行
-  R-->>L: 变更记录，归属用户
+  R-->>P: 变更记录，归属用户
 ```
 
 **取舍：创建 GitHub PR 要不要 plan 审批。** Vercel Agent 的两份公开材料不一致，要分开说：

@@ -41,11 +41,14 @@ Vercel 公开了内部 text-to-SQL agent（d0）的重构：删掉 80% 的工具
 ```mermaid
 flowchart TD
   subgraph v1["v1：17 个工具"]
+    direction TB
     A1["schema 搜索"] --> A2["join 路径"] --> A3["计划生成"] --> A4["语法校验"] --> A5["执行 SQL"]
   end
   subgraph v2["v2：2 个工具"]
+    direction TB
     B1["沙箱里 bash"] --> B2["ExecuteSQL"]
   end
+  A5 ~~~ B1
 ```
 
 <details class="pt" markdown="1"><summary>出处</summary>

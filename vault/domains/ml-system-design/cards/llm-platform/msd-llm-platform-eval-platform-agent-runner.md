@@ -15,18 +15,18 @@ step: 8
 ```mermaid
 sequenceDiagram
   autonumber
-  participant Q as 试验队列
   participant X as 执行器
   participant S as 沙箱服务
   participant A as 被测 agent
   participant G as 模型网关
-  Q->>X: 领取试验 租约
+  X->>X: 从试验队列<br/>领取 租约
   X->>S: 以任务环境快照新建沙箱
   X->>A: 启动 agent 带预算令牌
   A->>G: 模型调用 计入预算
   A-->>X: 结束 或 超时 超预算
   X->>X: 运行验证器 写奖励
-  X->>Q: 上传轨迹 销毁沙箱
+  X->>X: 上传轨迹<br/>和产物
+  X->>S: 销毁沙箱
 ```
 
 **并发。** 总工作量 = 4,500 × 4 分钟 = 18,000 沙箱分钟；45 分钟跑完需 18,000 ÷ 45 = **400 个并发沙箱**（只有 100 个要 3 小时）。能不能到 400 取决于沙箱服务的并发上限和按斜率放开的创建速率，评测平台要预约容量或分批。

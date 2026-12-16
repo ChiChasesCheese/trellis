@@ -49,12 +49,12 @@ print(round(4 * 2 * 0.5 * MEM_GB_H / cost(4, 0.5, 0.10), 2))   # 0.77 内存占 
 
 ```mermaid
 flowchart TD
-  A["创建"] --> B["运行：忙才计 CPU"]
-  B --> C["等模型 / 网络：只计内存"]
+  A["创建"] --> B["运行：<br/>忙才计 CPU"]
+  B --> C["等模型 / 网络：<br/>只计内存"]
   C --> B
-  B --> D["任务完成：立即 stop"]
+  B --> D["任务完成：<br/>立即 stop"]
   B --> E["超时兜底"]
-  D --> F["自动快照，下次恢复"]
+  D --> F["自动快照，<br/>下次恢复"]
 ```
 
 <details class="pt" markdown="1"><summary>出处</summary>

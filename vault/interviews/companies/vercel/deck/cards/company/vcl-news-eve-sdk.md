@@ -20,9 +20,9 @@ eve、Agent Stack、AI SDK 7 和 Workflow SDK 5 各是什么时候发布的、�
 
 ```mermaid
 flowchart TB
-  A["AI SDK 7 模型循环"] --> B["eve 框架"]
-  C["Workflow SDK 持久"] --> B
-  D["Sandbox 代码执行"] --> B
+  A["AI SDK 7<br/>模型循环"] --> B["eve 框架"]
+  C["Workflow SDK<br/>持久"] --> B
+  D["Sandbox<br/>代码执行"] --> B
   B --> E["部署到 Vercel"]
 ```
 

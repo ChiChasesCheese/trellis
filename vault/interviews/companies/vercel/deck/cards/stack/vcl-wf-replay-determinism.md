@@ -20,7 +20,7 @@ sequenceDiagram
   W->>S: 第1次：调 A
   S->>L: 记录 A 的结果
   Note over W: 挂起，不占算力
-  W->>W: 恢复：从头重放
+  W->>W: 恢复：<br/>从头重放
   W->>L: A 已记录，直接取
   W->>S: 调 B，真正执行
   S->>L: 记录 B 的结果

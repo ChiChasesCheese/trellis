@@ -19,15 +19,16 @@ step: 1
 **架构。**
 ```mermaid
 flowchart TB
-  U["用户问题"] --> AG["agent"]
-  AG --> IDX["技能索引 名称 描述"]
-  AG --> RT["读工具 部署 日志 指标"]
-  AG --> CLI["命令行入口 JSON 输出"]
-  AG --> DOC["文档与知识库检索"]
-  AG --> PL["计划 写操作清单"]
+  AG["agent<br/>收用户问题"] --> RD["读与检索"]
+  AG --> PL["计划<br/>写操作清单"]
+  RD --> IDX["技能索引<br/>名称 描述"]
+  RD --> RT["读工具<br/>部署 日志<br/>指标"]
+  RD --> CLI["命令行入口<br/>JSON 输出"]
+  RD --> DOC["文档与<br/>知识库检索"]
+  DOC ~~~ PL
   PL --> APR["用户批准"]
-  APR --> EX["执行 用户权限的短期令牌"]
-  RT --> PAPI["平台 API 校验权限"]
+  APR --> EX["执行：用户权限<br/>的短期令牌"]
+  RT --> PAPI["平台 API<br/>校验权限"]
   EX --> PAPI
 ```
 

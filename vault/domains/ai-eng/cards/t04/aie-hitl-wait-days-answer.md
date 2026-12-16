@@ -25,9 +25,9 @@ sequenceDiagram
   participant G as 恢复入口
   W->>W: 创建 hook，挂起
   H->>G: 带 token 批准
-  G->>G: 验身份、权限、hash
+  G->>G: 验身份、权限<br/>和 hash
   G->>W: resume，仅一次
-  W->>W: 重放并继续执行
+  W->>W: 重放<br/>并继续执行
 ```
 
 **面试官可能追问：**

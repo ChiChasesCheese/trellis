@@ -26,6 +26,8 @@ A sibling track can reuse one: `base: tracks/ai-infra-sdet.yaml` plus `order: [s
 An overlay file (private, next to the company's research) adds `track: <path>`, `deck: "6 <Company>"`, its own
 `before:` / `after:` sections in the same format, and `extend: {<section title>: [parts]}` for parts appended to a
 track section (cards from private domains go here, never into a public track). Numbers come from the order.
+A section may say `first: 0`: its first part is numbered 00, so a part put in front of a deck that is already dealt
+leaves every other part's number, and so its sub-deck, as it was (renumbering would move cards to new sub-decks).
 """
 from __future__ import annotations
 
@@ -105,7 +107,7 @@ def expand(sections: list[dict], sk: dict, by_node: dict) -> list[dict]:
             else:
                 ids = [c for ref in p.get("nodes", []) for c in by_node.get(tuple(ref.split(":", 1)), [])]
                 parts.append({"name": p["label"], "ids": ids + list(p.get("cards", []))})
-        out.append({"title": sec["title"], "parts": parts})
+        out.append({"title": sec["title"], "parts": parts, "first": sec.get("first", 1)})
     return out
 
 
@@ -129,7 +131,7 @@ def plan(spec: Path) -> tuple[list[dict], dict]:
     sk = skeletons()
     used, out = set(), []
     for s, sec in enumerate(expand(sections, sk, card_index(sk)), 1):
-        n = 0
+        n = sec["first"] - 1
         for p in sec["parts"]:
             fresh = [c for c in dict.fromkeys(p["ids"]) if c not in used]
             used.update(fresh)
