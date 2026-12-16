@@ -14,12 +14,12 @@ step: 10
 
 ```mermaid
 flowchart TD
-  A["TaskGroup 每条一个任务"] --> B["Semaphore 拿名额"]
+  A["TaskGroup<br/>每条一个任务"] --> B["Semaphore 拿名额"]
   B --> C["timeout 只量调用"]
   C --> D{"结果"}
   D -->|"返回"| E["ok=True，带值"]
-  D -->|"Exception"| F["ok=False，带类名"]
-  D -->|"CancelledError"| G["不拦截，继续抛"]
+  D -->|"Exception"| F["ok=False，<br/>带类名"]
+  D -->|"CancelledError"| G["不拦截，<br/>继续抛"]
 ```
 
 ```python

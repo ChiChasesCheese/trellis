@@ -14,15 +14,15 @@ AI SDK 的 agent 循环（loop）在什么情况下停？`ToolLoopAgent`、`gene
 
 ```mermaid
 flowchart TD
-  A["一次模型调用"] --> B{"返回 tool call？"}
-  B -- "否" --> S1["停：模型答完"]
-  B -- "是" --> C{"工具有 execute？"}
-  C -- "否" --> S2["停：无 execute"]
+  A["一次模型调用"] --> B{"返回<br/>tool call？"}
+  B -- "否" --> S1["停：<br/>模型答完"]
+  B -- "是" --> C{"工具有<br/>execute？"}
+  C -- "否" --> S2["停：<br/>无 execute"]
   C -- "是" --> D{"需要审批？"}
-  D -- "是" --> S3["停：等审批"]
+  D -- "是" --> S3["停：<br/>等审批"]
   D -- "否" --> E["执行工具"]
-  E --> F{"stopWhen 命中？"}
-  F -- "是" --> S4["停：条件命中"]
+  E --> F{"stopWhen<br/>命中？"}
+  F -- "是" --> S4["停：<br/>条件命中"]
   F -- "否" --> A
 ```
 

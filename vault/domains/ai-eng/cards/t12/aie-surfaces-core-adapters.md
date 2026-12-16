@@ -26,12 +26,12 @@ tags: [摘要]
 
 ```mermaid
 flowchart TD
-  D["控制台适配器"] --> C["核心"]
-  S["Slack 适配器"] --> C
-  L["CLI 适配器"] --> C
+  D["控制台<br/>适配器"] --> C["核心"]
+  S["Slack<br/>适配器"] --> C
+  L["CLI<br/>适配器"] --> C
   C --> R["持久运行"]
-  C --> P["权限与审批"]
-  C --> E["事件流 + trace"]
+  C --> P["权限<br/>与审批"]
+  C --> E["事件流<br/>+ trace"]
   E --> D
   E --> S
   E --> L

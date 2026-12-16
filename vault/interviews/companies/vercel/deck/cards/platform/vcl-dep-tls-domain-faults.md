@@ -15,10 +15,10 @@ step: 8
 
 ```mermaid
 flowchart TD
-  B{"域名打不开：<br/>哪种失败？"} -- "全网<br/>NXDOMAIN" --> C["域名被 Hold<br/>或记录错"]
-  B -- "只某些<br/>网络" --> D["ISP 或<br/>公司过滤"]
+  B{"域名打不开：<br/>哪种失败？"} -- "全网<br/>NXDOMAIN" --> C["域名被<br/>Hold 或<br/>记录错"]
+  B -- "只某些<br/>网络" --> D["ISP 或<br/>公司<br/>过滤"]
   B -- "403" --> E["Firewall<br/>拒绝"]
-  B -- "证书<br/>错误" --> F["CAA、代理<br/>挑战路径"]
+  B -- "证书<br/>错误" --> F["CAA、<br/>代理挑战<br/>路径"]
 ```
 
 **故障与信号：**

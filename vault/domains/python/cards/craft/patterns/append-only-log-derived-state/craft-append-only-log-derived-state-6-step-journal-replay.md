@@ -14,11 +14,11 @@ step: 6
 
 ```mermaid
 flowchart TD
-  A["workflow 调 step"] --> B{"日志有第 i 条？"}
-  B -->|"有"| C{"名字与摘要一致？"}
-  C -->|"一致"| D["返回存好的结果"]
-  C -->|"不一致"| E["抛 NonDeterminism"]
-  B -->|"没有"| F["带幂等键执行"]
+  A["workflow 调 step"] --> B{"日志有<br/>第 i 条？"}
+  B -->|"有"| C{"名字与<br/>摘要一致？"}
+  C -->|"一致"| D["返回<br/>存好的结果"]
+  C -->|"不一致"| E["抛<br/>NonDeterminism"]
+  B -->|"没有"| F["带幂等键<br/>执行"]
   F --> G["追加记录"]
 ```
 

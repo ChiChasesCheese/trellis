@@ -43,7 +43,26 @@ SSE 解析器缓冲块并在空行处切帧。服务器发 CRLF 行结束符、�
 ## A zh
 **CRLF：规范化。在字符中间结束：替换，不崩溃。没有空行的最后一帧：冲出来，这是对规范的有意偏离。**
 
-（代码与英文版相同。）
+```mermaid
+flowchart TD
+  A["流结束"] --> B{"缓冲区有内容？"}
+  B -->|"没有"| C["结束"]
+  B -->|"有"| D["解码残余，坏字节替换"]
+  D --> E["当作最后一帧解析"]
+```
+
+```python
+raw = b'data: {"t":"\xe4\xbd\xa0"}\r\n\r\ndata: tail'            # CRLF, and no blank line at the end
+want = ['{"t":"你"}', 'tail']
+
+def test_crlf_every_cut():
+    for i in range(len(raw) + 1):
+        assert parse([raw[:i], raw[i:]]) == want, i
+
+def test_ends_mid_character():
+    out = parse([b'data: ok\n\ndata: \xe4\xbd'])                # stream stops inside 你
+    assert out == ['ok', '�']                              # no UnicodeDecodeError
+```
 
 两个测试通过的前提：增量解码器用 `errors="replace"`、留住结尾的 `\r`、`close()` 冲出缓冲区。
 

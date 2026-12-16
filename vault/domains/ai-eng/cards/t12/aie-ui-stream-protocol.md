@@ -33,17 +33,21 @@ tags: [摘要]
 | `error`、`abort` | 出错、被中止 |
 
 ```mermaid
-%%{init: {'sequence': {'actorMargin': 16, 'width': 104, 'messageMargin': 28}}}%%
+%%{init: {'sequence': {'actorMargin': 16, 'width': 104, 'messageMargin': 28, 'wrap': false}}}%%
 sequenceDiagram
   autonumber
   participant B as Browser
   participant S as Server
   B->>S: POST messages
   S-->>B: start, start-step
-  S-->>B: text-delta xN
+  S-->>B: tool-input-start, -delta
   S-->>B: tool-input-available
   S-->>B: tool-output-available
-  S-->>B: finish, [DONE]
+  S-->>B: finish-step
+  S-->>B: start-step
+  S-->>B: text-start, -delta, -end
+  S-->>B: finish-step, finish
+  S-->>B: [DONE]
 ```
 
 **没有 `[DONE]` 就结束的流是连接断开**，按断线处理（见重连）。

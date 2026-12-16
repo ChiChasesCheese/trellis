@@ -1,4 +1,4 @@
 {
   "flowchart": { "htmlLabels": false, "nodeSpacing": 32, "rankSpacing": 34, "padding": 10 },
-  "sequence": { "actorMargin": 12, "width": 96, "messageMargin": 28, "boxMargin": 10, "noteMargin": 6, "wrap": true, "diagramMarginX": 8 }
+  "sequence": { "actorMargin": 12, "width": 96, "messageMargin": 28, "boxMargin": 22, "noteMargin": 6, "wrap": true, "diagramMarginX": 8 }
 }

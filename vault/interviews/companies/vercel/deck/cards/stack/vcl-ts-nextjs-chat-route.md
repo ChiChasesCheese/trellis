@@ -44,16 +44,14 @@ export async function POST(req: Request) {
 
 ```mermaid
 sequenceDiagram
-  participant U as 用户
   participant C as useChat
   participant R as route handler
   participant M as 模型
-  U->>C: sendMessage
   C->>R: POST /api/chat
   R->>M: streamText
   M-->>R: 生成片段
   R-->>C: SSE 帧
-  C-->>U: 按 part 渲染
+  C->>C: 按 part 渲染
 ```
 
 **可迁移：** 后端换 FastAPI 也行，按协议发 SSE 帧并设响应头 `x-vercel-ai-ui-message-stream: v1`。白板上先画这条链路，再补错误、停止、恢复。

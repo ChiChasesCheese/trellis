@@ -11,6 +11,7 @@ Claude's streaming API sends a tool call as events: `content_block_start` (a `to
 **Same assembler, different adapter: key by the content block `index`, take `id` and `name` from `content_block_start`, concatenate `partial_json`, parse at `content_block_stop`.**
 
 ```mermaid
+%%{init: {'sequence': {'wrap': false}}}%%
 sequenceDiagram
   autonumber
   participant S as 流
@@ -53,7 +54,30 @@ Claude 的流式接口把工具调用发成事件：`content_block_start`（`too
 ## A zh
 **同一个组装器，换一个适配器：按内容块的 `index` 做键，`id` 和 `name` 取自 `content_block_start`，拼接 `partial_json`，在 `content_block_stop` 时解析。**
 
-（代码与英文版相同。）
+```mermaid
+%%{init: {'sequence': {'wrap': false}}}%%
+sequenceDiagram
+  autonumber
+  participant S as 流
+  participant A as 组装器
+  S->>A: block_start：id、name
+  S->>A: delta：partial_json 空串
+  S->>A: delta：partial_json 片段
+  S->>A: block_stop
+  A->>A: 此刻才 json.loads
+```
+
+```python
+def anthropic_to_deltas(event):
+    """Map one streaming event to the delta shape ToolCalls.add() takes (or None)."""
+    t = event["type"]
+    if t == "content_block_start" and event["content_block"]["type"] == "tool_use":
+        b = event["content_block"]
+        return {"index": event["index"], "id": b["id"], "function": {"name": b["name"]}}
+    if t == "content_block_delta" and event["delta"]["type"] == "input_json_delta":
+        return {"index": event["index"], "function": {"arguments": event["delta"]["partial_json"]}}
+    return None                                  # text deltas, message_delta, ping: not tool input
+```
 
 按文档里的天气示例（块 `index` 为 1，片段依次是 `""`、`{"location":`、` "San`、` Francisc`、`o,`、` CA"}`）经这个适配器和 `ToolCalls` 组装，得到 `{'location': 'San Francisco, CA'}`。
 

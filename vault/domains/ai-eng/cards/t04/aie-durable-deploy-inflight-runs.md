@@ -23,9 +23,9 @@ tags: [面试]
 ```mermaid
 flowchart TD
   A["部署 v1，run A 启动"] --> B["部署 v2"]
-  B --> C["run A 仍在 v1 上"]
-  B --> D["新 run B 在 v2 上"]
-  B --> E["v2 有 bug：回滚"]
+  B --> C["run A<br/>仍在 v1 上"]
+  B --> D["新 run B<br/>在 v2 上"]
+  B --> E["v2 有 bug：<br/>回滚"]
   E --> F["在途 run 仍在 v2 重试"]
   F --> G["显式取消这些 run"]
   G --> H["再删除 v2 部署"]

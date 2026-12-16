@@ -14,19 +14,20 @@ step: 1
 
 ```mermaid
 flowchart TB
-  DB["控制台<br/>适配器"] --> CORE["核心 agent 服务"]
-  SL["Slack<br/>适配器"] --> CORE
-  CL["CLI<br/>适配器"] --> CORE
+  subgraph AD["入口适配器"]
+    DB["控制台"]
+    SL["Slack"]
+    CL["CLI"]
+  end
+  AD --> CORE["核心 agent<br/>服务"]
   CORE --> SES[("会话与<br/>消息库")]
   CORE --> RUN["持久运行<br/>工作流"]
   RUN --> TOOLS["工具"]
   RUN --> PERM["权限与<br/>批准服务"]
   PERM --> TOOLS
   RUN --> TR[("追踪库")]
-  CORE --> BUS["事件流<br/>按会话序号"]
-  BUS --> DB
-  BUS --> SL
-  BUS --> CL
+  CORE --> BUS["事件流<br/>按会话<br/>序号"]
+  BUS --> AD
 ```
 
 - **需求。** 三个入口都能提问、看流式回答、批准或拒绝；在一个入口开始的会话能在另一个入口继续；保留入口特性（控制台出图表，CLI 出 JSON，Slack 线程讨论）；Slack 3 秒内应答；CLI 能在无浏览器的机器上登录；改一次 agent 行为三个入口同时生效。

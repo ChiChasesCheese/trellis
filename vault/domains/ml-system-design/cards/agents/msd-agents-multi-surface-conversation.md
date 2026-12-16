@@ -19,9 +19,9 @@ flowchart TB
     RN["运行"]
     AP["批准请求"]
   end
-  SL["Slack 线程 s_123"] --> SESS
-  DBD["控制台 会话页 s_123"] --> SESS
-  CLI2["CLI 指定 s_123"] --> SESS
+  SL["Slack<br/>线程 s_123"] --> SESS
+  DBD["控制台<br/>会话页 s_123"] --> SESS
+  CLI2["CLI<br/>指定 s_123"] --> SESS
   AP -->|"任一入口批准"| RN
 ```
 

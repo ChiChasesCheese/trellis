@@ -12,11 +12,12 @@ You wrote a stream parser (incremental UTF-8 decoder, buffer cut at the frame de
 
 ```mermaid
 flowchart TD
-  A["同一段字节"] --> B["不切：基准结果"]
-  A --> C["每个位置切一刀"]
-  A --> D["逐字节喂入"]
-  A --> E["随机多刀，固定种子"]
-  C --> F{"结果等于基准？"}
+  A["同一段字节"] --> B["不切：<br/>基准结果"]
+  B --> G["再用三种切法"]
+  G --> C["每个位置<br/>切一刀"]
+  G --> D["逐字节<br/>喂入"]
+  G --> E["随机多刀<br/>固定种子"]
+  C --> F{"结果等于<br/>基准？"}
   D --> F
   E --> F
 ```
@@ -52,7 +53,36 @@ Both pass: 74 cut positions plus the byte-by-byte case, and `want` is `['{"t":"�
 ## A zh
 **测试这条性质："同一段字节，每一种切法的事件都相同"：每个位置切一刀、逐字节喂入、固定种子的随机多刀。**
 
-（代码与英文版相同。）
+```mermaid
+flowchart TD
+  A["同一段字节"] --> B["不切：<br/>基准结果"]
+  B --> G["再用三种切法"]
+  G --> C["每个位置<br/>切一刀"]
+  G --> D["逐字节<br/>喂入"]
+  G --> E["随机多刀<br/>固定种子"]
+  C --> F{"结果等于<br/>基准？"}
+  D --> F
+  E --> F
+```
+
+```python
+import random
+
+STREAM = ': ping\n\ndata: {"t":"你"}\n\ndata: {oops\n\ndata: {"t":"好"}\n\ndata: [DONE]\n\n'.encode()
+want = parse([STREAM])
+
+def test_every_split():
+    for i in range(len(STREAM) + 1):
+        assert parse([STREAM[:i], STREAM[i:]]) == want, i      # i names the failing cut
+    assert parse([bytes([b]) for b in STREAM]) == want
+
+def test_random_chunks():
+    rng = random.Random(7)                                     # fixed seed: replayable
+    for _ in range(200):
+        cuts = sorted(rng.sample(range(1, len(STREAM)), rng.randint(1, 8)))
+        parts = [STREAM[a:b] for a, b in zip([0] + cuts, cuts + [len(STREAM)])]
+        assert parse(parts) == want
+```
 
 两个测试都通过：74 个切点加逐字节，`want` 是 `['{"t":"你"}', '{oops', '{"t":"好"}', '[DONE]']`。
 

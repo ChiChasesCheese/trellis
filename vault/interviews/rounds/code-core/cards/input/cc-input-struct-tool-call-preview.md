@@ -55,7 +55,38 @@ Actual output: `[{'path': ''}, {'path': '/src/a.py'}, {'path': '/src/a.py', 'lin
 ## A zh
 **用栈补上未闭合的字符串和括号，再 `json.loads`；还失败就返回 `None`。结果只给人看，绝不执行。**
 
-（代码与英文版相同。）
+```mermaid
+flowchart TD
+  A["半截 JSON 文本"] --> B["扫描：记字符串与括号"]
+  B --> C["补上引号和闭括号"]
+  C --> D{"json.loads 成功？"}
+  D -->|"是"| E["给界面显示"]
+  D -->|"否"| F["返回 None"]
+```
+
+```python
+import json
+
+def preview(partial):
+    stack, in_str, esc = [], False, False
+    for ch in partial:
+        if in_str:
+            if esc: esc = False
+            elif ch == "\\": esc = True
+            elif ch == '"': in_str = False
+        elif ch == '"': in_str = True
+        elif ch in "{[": stack.append("}" if ch == "{" else "]")
+        elif ch in "}]" and stack: stack.pop()
+    if not in_str: partial = partial.rstrip().rstrip(",")      # dangling comma
+    tail = '"' if in_str else ""
+    for fix in (tail, tail + "null", ""):              # may stop after `"key":`
+        try: return json.loads(partial + fix + "".join(reversed(stack)))
+        except json.JSONDecodeError: pass
+    return None
+
+s = '{"path": "/src/a.py", "lines": [1, 2'
+print([preview(s[:i]) for i in (10, 20, 40)], preview('[1,2,'), preview('{"a": tr'))
+```
 
 - **转义标志是陷阱。** 字符串里的 `\"` 不能结束字符串，而 `\\` 后面的 `"` 要结束；`preview('{"q": "a\\"b')` 得到 `{'q': 'a"b'}`。
 - **绝不执行。** `{"path": "/tmp/a` 的预览显示 `/tmp/a`，不是最终会到达的真实路径；拿它跑工具就是拿猜测跑工具。要等流的结束信号，并对完整文本做严格的 `json.loads` 之后才执行。

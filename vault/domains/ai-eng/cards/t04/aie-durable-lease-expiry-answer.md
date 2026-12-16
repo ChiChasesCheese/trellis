@@ -24,7 +24,7 @@ sequenceDiagram
   participant B as worker B
   A->>D: 领取，fence=7，租约 30s
   Note over A: 长时间暂停
-  B->>D: 租约过期，领取，fence=8
+  B->>D: 租约过期 领取 fence=8
   A->>D: 醒来，写结果 (fence=7)
   D-->>A: 拒绝：7 < 8
   B->>D: 写结果 (fence=8)

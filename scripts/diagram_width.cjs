@@ -4,12 +4,13 @@
 //     node scripts/diagram_width.cjs <card.md | dir> ...     # exit 1 if a diagram scrolls sideways, wraps a label badly or does not draw
 //
 // On a 390-px phone the Atlas gives a diagram 322 px, and a wide one may shrink to 70% (atlas/app/src/diagrams.ts), so a
-// diagram fits at 460 px or less; a wider one scrolls sideways, and the ratio printed is how far. Anki on a phone has
-// about the same column. Fixes, in order: shorter labels and `<br/>` inside a long one; at most 4 nodes side by side;
+// diagram fits at 460 px or less; a wider one scrolls sideways, and the ratio printed is how far. Anki shrinks a wide
+// diagram to the card instead (trellis/build.py draws sequence diagrams with the same layout file), so there a wide
+// one means small text. Fixes, in order: shorter labels and `<br/>` inside a long one; at most 4 nodes side by side;
 // fewer participants in a sequence diagram (each takes about 110 px). Needs atlas/app's node_modules (`pnpm install`).
-// The browser has no IBM Plex Sans, so widths can be a few percent off the Atlas's.
 // Sequence diagrams are also checked for labels mermaid wraps badly (a line that starts with "、" or "，", one character
-// alone on a line) and for a label drawn over a step number; a <br/> at a word boundary fixes both.
+// alone on a line, an English word broken in two) and for a label drawn over a step number; a <br/> at a word
+// boundary, or a shorter label, fixes them.
 const { createRequire } = require("node:module");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -18,6 +19,9 @@ const ROOT = path.resolve(__dirname, "..");
 const req = createRequire(path.join(ROOT, "atlas/app/package.json"));
 const { chromium } = req("@playwright/test");
 const MERMAID = req.resolve("mermaid/dist/mermaid.min.js");
+// the Atlas's own text face (atlas/app/src/styles/base.css), so widths match what a phone shows
+const PLEX = [400, 500, 600].map((w) => [w, req.resolve(`@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-${w}-normal.woff2`)]);
+const SANS = '"IBM Plex Sans", -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif'; // --sans in tokens.css
 const layout = JSON.parse(fs.readFileSync(path.join(ROOT, "atlas/app/src/diagram-layout.json"), "utf8"));
 const COLUMN = 322;
 const FIT = Math.floor(COLUMN / 0.7);
@@ -45,12 +49,16 @@ function files(args) {
   if (!blocks.length) { console.log("no mermaid blocks"); return; }
   const browser = await chromium.launch();
   const page = await browser.newPage();
-  await page.setContent("<!doctype html><html><body></body></html>");
+  const faces = PLEX.map(([w, f]) => `@font-face{font-family:"IBM Plex Sans";font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString("base64")}) format("woff2")}`);
+  // lang as on the Atlas page (App.tsx): the library measures text in the generic sans-serif, which a Chinese page
+  // resolves to a Chinese face with wider Latin letters and taller lines
+  await page.setContent(`<!doctype html><html lang="zh-CN"><head><style>${faces.join("")}</style></head><body></body></html>`);
+  await page.evaluate(() => Promise.all([400, 500, 600].map((w) => document.fonts.load(`${w} 13px "IBM Plex Sans"`))));
   await page.addScriptTag({ path: MERMAID });
-  const sizes = await page.evaluate(async ({ srcs, layout }) => {
+  const sizes = await page.evaluate(async ({ srcs, layout, SANS }) => {
     // same settings as engine() in atlas/app/src/diagrams.ts, minus the theme colours (they do not change sizes)
     mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "base",
-      themeVariables: { fontSize: "13px", fontFamily: "sans-serif" }, flowchart: layout.flowchart, sequence: layout.sequence });
+      themeVariables: { fontSize: "13px", fontFamily: SANS }, flowchart: layout.flowchart, sequence: layout.sequence });
     // A sequence diagram's message label is wrapped by mermaid, one <text> per line, at about 6 CJK characters for a
     // message to the same participant: a line that starts with closing punctuation or ends as one lone character reads
     // badly, and a label must not sit on a step number (autonumber). Fix with <br/> at a word boundary.
@@ -63,13 +71,16 @@ function files(args) {
         const line = (b.textContent || "").trim();
         if (/^[、，。：；！？）」』】]/.test(line)) faults.push(`a line starts with "${line}"`);
         if (/^[㐀-鿿]$/.test(line)) faults.push(`"${line}" alone on a line`);
+        // the library breaks a word too long for the line with a hyphen of its own (an identifier, a header name)
+        const prev = (a.textContent || "").trim();
+        if (/[A-Za-z0-9]-$/.test(prev) && /^[A-Za-z0-9]/.test(line)) faults.push(`"${prev}" / "${line}": a word broken in two`);
       }
       const box = (e) => e.getBBox();
       for (const n of host.querySelectorAll("text.sequenceNumber")) {
-        const cx = +n.getAttribute("x"), cy = +n.getAttribute("y") - 4; // the number's circle, radius about 7
+        const cx = +n.getAttribute("x"), cy = +n.getAttribute("y") - 4; // the number's circle, radius about 12
         for (const t of texts) {
           const b = box(t);
-          if (Math.min(b.x + b.width, cx + 7) - Math.max(b.x, cx - 7) >= 3 && Math.min(b.y + b.height, cy + 7) - Math.max(b.y, cy - 7) >= 3)
+          if (Math.min(b.x + b.width, cx + 12) - Math.max(b.x, cx - 12) >= 2 && Math.min(b.y + b.height, cy + 12) - Math.max(b.y, cy - 12) >= 2)
             faults.push(`"${t.textContent}" covers step ${n.textContent}`);
         }
       }
@@ -90,7 +101,7 @@ function files(args) {
       }
     }
     return out;
-  }, { srcs: blocks.map((b) => b.src), layout });
+  }, { srcs: blocks.map((b) => b.src), layout, SANS });
   await browser.close();
   let bad = 0;
   blocks.forEach((b, i) => {

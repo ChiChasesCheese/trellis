@@ -44,7 +44,29 @@ def decode_events(payloads):                  # JSON layer on top of parse()
 ## A zh
 **故意弄坏解析器，看测试是否变红；坏帧是结果里的一项，不是异常。**
 
-（代码与英文版相同。）
+```mermaid
+flowchart TD
+  A["测试全绿"] --> B["故意弄坏解析器"]
+  B --> C["换成每块单独 decode"]
+  C --> D{"测试变红？"}
+  D -->|"是"| E["测试有效"]
+  D -->|"否"| F["测试证明不了什么"]
+```
+
+```python
+import json
+
+def decode_events(payloads):                  # JSON layer on top of parse()
+    out = []
+    for p in payloads:
+        if p == "[DONE]": break
+        try: out.append(("ok", json.loads(p)))
+        except json.JSONDecodeError: out.append(("error", p))
+    return out
+
+# decode_events(parse([STREAM])) ->
+# [('ok', {'t': '你'}), ('error', '{oops'), ('ok', {'t': '好'})]
+```
 
 - **变异。** 把增量解码器换成 `chunk.decode(errors="replace")`：每个切点的测试恰好在 74 个位置里的 4 个失败，"你"里 2 个、"好"里 2 个。没见它红过的性质测试什么也证明不了。
 - **坏帧策略。** 流继续，坏帧作为 `("error", "{oops")` 交出来：五分钟的流里一个坏事件，不该让已经到达的答案作废。

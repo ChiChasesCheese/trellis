@@ -64,7 +64,41 @@ WHATWG HTML Standard 9.2 Server-sent events: https://html.spec.whatwg.org/multip
 ## A zh
 **维护一个缓冲区。只在帧分隔符处切，把不完整的尾巴留给下一块；流关闭时，把没有结尾空行的最后一帧也冲出来。**
 
-（代码与英文版相同。）
+```mermaid
+flowchart TD
+  A["chunk 到达"] --> B["增量解码"]
+  B --> C["追加到 buf"]
+  C --> D{"有空行？"}
+  D -->|"有"| E["切出一帧解析"]
+  E --> D
+  D -->|"没有"| F["尾巴留给下一块"]
+  G["流关闭"] --> H["冲出最后一帧"]
+```
+
+```python
+import codecs
+
+class SSE:
+    def __init__(self):
+        self.dec = codecs.getincrementaldecoder("utf-8")(errors="replace")   # bad byte -> U+FFFD
+        self.buf = ""
+    def feed(self, chunk: bytes):
+        t = self.buf + self.dec.decode(chunk)
+        hold = t.endswith("\r")                              # may be half of a split \r\n
+        t = (t[:-1] if hold else t).replace("\r\n", "\n").replace("\r", "\n")
+        self.buf, out = t + ("\r" if hold else ""), []
+        while "\n\n" in self.buf:                            # cut at a frame boundary
+            frame, self.buf = self.buf.split("\n\n", 1)
+            out += self._frame(frame)
+        return out
+    def close(self):
+        t = (self.buf + self.dec.decode(b"", final=True)).replace("\r", "\n")
+        self.buf = ""
+        return self._frame(t) if t.strip() else []           # last frame, no blank line
+    def _frame(self, frame):
+        data = [l[5:].removeprefix(" ") for l in frame.split("\n") if l.startswith("data:")]
+        return ["\n".join(data)] if data else []             # comments, other fields: ignored
+```
 
 - **增量解码器。** 字节在"你"字中间被切开时直接解码会抛 `UnicodeDecodeError`，增量解码器会等后半。
 - **行结束符**可能是 `\r\n`、`\r` 或 `\n`；先留住结尾的 `\r` 再规范化。

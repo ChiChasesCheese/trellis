@@ -90,9 +90,10 @@ async function engine(theme: string): Promise<Mermaid> {
       themeVariables: themeVariables(),
       // spacing tighter than mermaid's defaults, for a phone column (flowchart node/rank spacing and padding 50/50/15;
       // sequence actorMargin 50, width 150, messageMargin 35, diagramMarginX 50): narrower actors, and a long message wraps
-      // instead of pushing its two actors apart. scripts/diagram_width.cjs measures cards with the same file.
-      // boxMargin stays at its default (10): it is the gap between a label and its arrow, and less puts a two-line label
-      // on the step number.
+      // instead of pushing its two actors apart. The Anki build (trellis/build.py) draws sequence diagrams with the same
+      // file, and scripts/diagram_width.cjs measures cards with it. boxMargin, the gap between a label and its arrow, is
+      // above mermaid's 10: with less a two-line label sits on its step number (here at 6; Anki's mermaid, with 16-px
+      // text, needs 22).
       flowchart: layout.flowchart,
       sequence: layout.sequence,
     });

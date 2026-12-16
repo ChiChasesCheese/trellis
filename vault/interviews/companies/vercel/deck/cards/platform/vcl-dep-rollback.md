@@ -12,11 +12,11 @@ Vercel 上回滚（Instant Rollback）和提升（promote）各是怎么做的�
 
 ```mermaid
 flowchart TB
-  A["要改生产指向"] --> B{"目标部署"}
-  B -- "服务过生产，不重建" --> C["Instant Rollback"]
-  B -- "未上线的生产部署，不重建" --> D["暂存后 Promote"]
-  B -- "预览部署，完整重建" --> E["预览 Promote"]
-  C --> F["自动分配生产域名被关闭"]
+  A["要改生产<br/>指向"] --> B{"目标部署"}
+  B -- "服务过生产，<br/>不重建" --> C["Instant<br/>Rollback"]
+  B -- "未上线的生产部署，<br/>不重建" --> D["暂存后<br/>Promote"]
+  B -- "预览部署，<br/>完整重建" --> E["预览<br/>Promote"]
+  C --> F["自动分配生产域名<br/>被关闭"]
 ```
 
 - **Instant Rollback：** 目标必须曾被分配过生产域名。Hobby 只能回上一个，Pro 和 Enterprise 可选任何符合条件的。

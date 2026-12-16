@@ -16,16 +16,22 @@ AI SDK 把模型输出流式推给浏览器时用什么协议？一个带工具�
 - **内容块：** `text-start` / `text-delta` / `text-end`，reasoning 同样三段，用 `id` 区分块；工具有 `tool-input-start`、`tool-input-delta`（参数 JSON 片段边生成边推）、`tool-input-available`（参数完整，可执行）、`tool-output-available`、`tool-approval-request` / `tool-approval-response`、`tool-output-denied`。另有 `data-*`（自定义结构化数据）、`source-url`、`file`、`message-metadata`、`error`、`abort`、`reset-step`、`steering-message`。
 
 ```mermaid
+%%{init: {'sequence': {'wrap': false}}}%%
 sequenceDiagram
   participant S as 服务端
   participant C as 浏览器
   S->>C: start
   S->>C: start-step
   S->>C: tool-input-start
+  S->>C: tool-input-delta ×N
   S->>C: tool-input-available
   S->>C: tool-output-available
   S->>C: finish-step
-  S->>C: text-delta
+  S->>C: start-step
+  S->>C: text-start
+  S->>C: text-delta ×N
+  S->>C: text-end
+  S->>C: finish-step
   S->>C: finish
   S->>C: [DONE]
 ```
