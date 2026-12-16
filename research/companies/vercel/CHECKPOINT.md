@@ -14,26 +14,21 @@
   through an overlay (the Cerebras pattern: `overlay.yaml` → `scripts/track_plan.py` → `scripts/company_deck.py deal`).
 - Cards are written in bulk and imported straight into Anki (no sample round). No portfolio project.
 
-## State
+## State (2026-12-15, evening)
 
-- 2026-12-15: JD saved; GitHub sweep (no Vercel-specific repo). Phase 1 research accepted after review and spot checks:
-  `COMPANY_BRIEF.md` + `catalog/raw/company.md` (company, products, platform lifecycle), `catalog/CATALOG.md` (22 question
-  families; the Agent team's loop is not public), `SKILL_MAP.md` (143 leaves).
-- Coverage verified card by card (`VERIFY_TASK.md`, `verify/group1.json`, `verify/group2.json`): 34 covered, 84 thin,
-  25 missing. Homes in `tools/data7.py`; new nodes added by `tools/add_nodes.py` (ai-eng sandbox children, t03, t05, t12;
-  ml-system-design `agents`; sr-craft t05; test-release; new `skeleton/vercel.yaml`).
-- Card writing (`CARDS_TASK.md`, lists `cards/<unit>.md`), each unit = writer → independent review (`CARDS_VERIFY.md`,
-  reports in `review/`) → orchestrator spot checks → commit with `trellis ids --update`:
-  - committed: ai-eng-agent (29), design (58), vercel stack (45), ai-eng-sandbox (25), vercel agent + role (49).
-  - written, under review: ai-eng-rest (60, review `review/ai-eng-rest.md` in progress).
-  - being written: ops (incident method, builds, DNS, code-review practice).
-  - not started: coding (python / code-core / low-level-design cards), vercel-platform, narrative (private).
-- Practice (`PRACTICE_TASK.md`): 01–08 committed and accepted by verify_suites; independent review `review/practice.md`
-  (7 wrong, 30 unclear): 01–04 being fixed by their writer; 05–08 fixes not started.
-- Vercel facts moved out of general cards: `cards/routed.md` (sandbox ones already added to vercel stack.sandbox).
+- Research accepted: COMPANY_BRIEF, catalog/CATALOG.md, SKILL_MAP.md (143 leaves; verified card by card in verify/).
+- Cards, each unit writer → independent review (review/) → orchestrator checks → commit: 401 public cards in ai-eng (114),
+  ml-system-design (58), vercel (140), sr-craft (18), test-release (7), cdn-content (13), ai-dev (16), system-design (2),
+  python (21), code-core (8), low-level-design (4); 6 private narrative cards (local only, 6 `[Chi: …]` placeholders).
+- Practice: 8 problems in the kit, two review rounds, verify_suites ALL ACCEPTED. Kit pages: README, 01–04.
+- Anki: the new cards were added per domain with `anki_refresh.py --add @<ids>` (lists in sources/local/plan/vercel/add/);
+  role track tracks/agent-engineer.yaml + private overlay sources/local/plan/vercel/overlay.yaml → plan.json (672 ids);
+  plan config `company` gained {"deck": "0 Vercel", new_per_day 9999} last in the list (so the 19 cards it shares with
+  Millennium and LC Project stay there); `company_deck.py --deck "0 Vercel" deal` moved 647 cards; synced.
 
-## Next
+## Open
 
-Each unit: review the cards (re-derive facts, check every listed point is taught), a verifier pass, commit. Then the
-runnable Python practice set in `vault/interviews/companies/vercel/practice/`, the kit pages (README, loop guide,
-technical rounds), the overlay and sprint deck (ask Chi before creating the Anki deck), import.
+- The 2 system-design cards (hi-pt-github-cicd-workflow-12/13) are not in Anki: adding them through `sysdesign` would
+  also rewrite 228 existing sysdesign notes that changed elsewhere. Chi decides.
+- The narrative domain has no Anki deck, so the 6 behavioural cards are read in the vault.
+- After the interview: `company_deck.py --deck "0 Vercel" release`.
