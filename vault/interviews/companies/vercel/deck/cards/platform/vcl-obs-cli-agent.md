@@ -8,6 +8,8 @@ step: 2
 一个 agent 怎么通过 Vercel CLI 读日志、指标、告警和做请求追踪？输出为什么要机器可读？CLI 和 MCP 各是什么？
 
 ## A
+**CLI 的 `--json` 命令读日志、指标、告警和请求追踪，调用方是 agent 或脚本，要稳定字段和退出码。**
+
 **为 agent 准备的命令（多数支持 JSON）：**
 
 | 要做的事 | 命令 |
@@ -22,19 +24,19 @@ step: 2
 | 对比部署、二分 | `vercel list`、`vercel inspect <部署> --logs`、`vercel bisect --good ... --bad ... --path ...` |
 | 查文档与知识库 | `npx vercel@latest docs search "<词>"`、`kb search`（不需要登录） |
 
-**查询语言：** `--query` 是 KQL 的子集：`field:value`、`field:(a OR b)`、`field:*`、`!=`、对请求记录上的数值字段 `>`、`>=`，以及 `AND`、`OR`、`NOT`。运行时日志里不带字段的词是对消息的不区分大小写搜索。整条查询要用单引号包起来，含空格或冒号的值用双引号。
+**查询语言：** `--query` 是 KQL 子集：`field:value`、`field:(a OR b)`、`field:*`、`!=`、请求记录数值字段的 `>`、`>=`，以及 `AND`、`OR`、`NOT`。运行时日志里不带字段的词是对消息的不区分大小写搜索。整条查询用单引号包起来，含空格或冒号的值用双引号。
 
-**两个容易踩的边界：**
-- 在 CLI 里，`vercel logs requests` 的请求记录有状态码但没有日志消息；`vercel logs` 的运行时日志条目有消息但不带请求的状态码和时长（控制台的运行时日志页则把 `status` 作为可搜字段，别据此认为运行时日志永远没有状态）。要把一个失败请求的消息查出来，先从请求记录取 `requestId`，再按 `requestId` 查运行时日志。
-- `vercel logs` 默认只给最近 100 条、最近 30 分钟，是有界集合，不流式；要实时跟随用控制台的 Live 模式。`requestId` 查询用的也是查询时间窗口，请求比 30 分钟更早就要加 `--since`。
+**两个边界：**
+- `vercel logs requests` 的请求记录有状态码、没日志消息；`vercel logs` 的运行时日志有消息、不带状态码和时长（控制台运行时日志页则把 `status` 作可搜字段）。查失败请求的消息：先从请求记录取 `requestId`，再按它查运行时日志。
+- `vercel logs` 默认最近 100 条、最近 30 分钟，有界、不流式；实时跟随用控制台 Live 模式。`requestId` 查询也受窗口限制，早于 30 分钟要加 `--since`。
 
-**为什么机器可读：** CLI 的调用方常常是另一个 agent 或脚本，需要稳定字段（`--json`）和退出码，而不是给人看的表格和彩色输出；交互式 TTY 会有进度提示、确认提问，非交互环境里这些要换成参数和明确错误。Vercel 官方文档也把"当脚本或 coding agent 需要结构化数据时用 JSON 输出"写进了 Observability 页。
+**为什么机器可读：** 不给人看表格和彩色输出；交互式 TTY 的进度提示和确认提问，非交互环境要换成参数和明确错误。
 
 **两种 MCP 别混：**
-- **Vercel MCP（`https://mcp.vercel.com`）：** Vercel 官方远程 MCP 服务器，OAuth 登录，所有计划可用，能搜文档、管项目和部署、分析部署日志、查访客数据。
-- **MCP Observability：** 监控你自己部署在 Vercel 上的 MCP 服务器（工具调用量、失败原因、延迟），要靠 OpenTelemetry 的 MCP `SERVER` 跨度。它是项目级功能，不是"让 agent 读 Vercel 日志的 MCP"。
+- **Vercel MCP（`https://mcp.vercel.com`）：** 官方远程 MCP 服务器，OAuth 登录，所有计划可用，能搜文档、管项目和部署、分析部署日志、查访客数据。
+- **MCP Observability：** 监控你部署在 Vercel 上的 MCP 服务器（工具调用量、失败原因、延迟），靠 OpenTelemetry 的 MCP `SERVER` 跨度；项目级功能，不是"让 agent 读 Vercel 日志的 MCP"。
 
-**权限：** Vercel Agent 读项目、部署、日志、指标、流量数据自动批准，改资源要先批准计划；你自己搭 agent 时同样建议只给只读令牌。
+**权限：** Vercel Agent 读数据自动批准，改资源要先批准计划；自己搭 agent 也只给只读令牌。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

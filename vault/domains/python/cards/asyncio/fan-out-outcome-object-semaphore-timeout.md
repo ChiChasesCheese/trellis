@@ -10,7 +10,7 @@ step: 10
 要对 50 个条目各调一次远程接口：同时最多 5 个在途，每个调用 2 秒超时，个别失败不能拖垮其余，调用方最后要知道每个条目是成功还是失败、为什么失败。直接 `gather(*coros)` 再 `try/except` 会丢掉什么？怎样写才既保序又能干净取消？
 
 ## A
-**要点。** 把"成功还是失败"变成数据：每个调用产出一个 `Outcome(ok, value, error)`，包装函数自己吞掉**业务异常**，所以组里没有任何任务会抛，`TaskGroup` 不会因为一个失败去取消兄弟。上限、超时、取消各用一个原语，层层嵌套。
+**要点。** 把"成功还是失败"变成数据：每个调用产出 `Outcome(ok, value, error)`，包装函数自己吞掉**业务异常**，组里没有任务会抛，`TaskGroup` 不会因一个失败取消兄弟。上限、超时、取消各一个原语，层层嵌套。
 
 ```mermaid
 flowchart TD
@@ -70,10 +70,10 @@ print([(o.ok, o.value, o.error) for o in r])
 
 **为什么这样分层。**
 
-- **`Semaphore` 在 `timeout` 外面**：超时只量调用本身；把 `timeout` 套在 `Semaphore` 外面，排队等名额的时间也被算进去，高峰期会出现一批"超时"其实是在排队。
-- **`except Exception` 而不是裸 `except` 或 `except BaseException`**：`CancelledError` 从 3.8 起是 `BaseException` 的子类。实测同一个协程在 `t.cancel()` 之后，裸 `except` 的版本"返回 swallowed，`t.cancelled()` 是 False"，`except Exception` 的版本抛出 `CancelledError`、`t.cancelled()` 是 True。吞掉取消，外层的超时和 `TaskGroup` 都失灵。
-- **为什么不用 `gather(return_exceptions=True)`**：它也能收集异常，但返回的是混着异常对象和值的列表，调用方要靠 `isinstance` 区分。`Outcome` 让后续逻辑（重试失败的、统计失败率）只看一个字段。
-- **要"一个失败就全停"时反过来**：不吞异常，让 `TaskGroup` 取消兄弟，退出时得到 `ExceptionGroup`。这是有意的选择，不是默认。
+- **`Semaphore` 在 `timeout` 外面**：超时只量调用本身；反过来套，排队等名额也被算进去，高峰期一批"超时"其实是在排队。
+- **`except Exception`，不是裸 `except` 或 `BaseException`**：`CancelledError` 从 3.8 起是 `BaseException` 子类。实测 `t.cancel()` 之后，裸 `except` 的版本"返回 swallowed，`t.cancelled()` 是 False"，`except Exception` 的版本抛出 `CancelledError`、`t.cancelled()` 是 True。吞掉取消，外层超时和 `TaskGroup` 都失灵。
+- **不用 `gather(return_exceptions=True)`**：它返回异常对象和值混在一起的列表，要靠 `isinstance` 区分；`Outcome` 让重试、统计失败率只看一个字段。
+- **要"一个失败就全停"时反过来**：不吞异常，让 `TaskGroup` 取消兄弟，退出时得到 `ExceptionGroup`；这是有意选择，不是默认。
 
 **测试要点。** 记录同时在途数验证上限（10 个条目、`limit=3`，实测峰值 3）；对外层任务 `cancel()`，断言抛出 `CancelledError` 且没有任务继续跑；用很小的 `timeout` 配合会 `sleep(10)` 的替身，测试秒级跑完。
 

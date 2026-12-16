@@ -10,7 +10,7 @@ step: 10
 用 `httpx.AsyncClient`（Python 的异步 HTTP 库，`aiohttp` 同类）调一个 JSON API。每个请求里写 `async with httpx.AsyncClient() as c: await c.get(...)`，超时只写一个 `timeout=5`，拿到响应直接 `.json()`。这三处各会出什么事？该怎么配？
 
 ## A
-**要点。** client 持有**连接池**（connection pool，复用已建立的 TCP/TLS 连接）：每次请求新建 client，等于每次都重做 DNS、TCP 握手和 TLS 握手，且连接数不受控。所以进程里建一个 client，用 `async with` 或 `aclose()` 收尾，请求都走它。超时按阶段分开，状态码在边界处映射成你自己的异常，上层逻辑不认识 `httpx`。
+**要点。** client 持有**连接池**（复用已建立的 TCP/TLS 连接）：每次请求新建 client，就每次重做 DNS、TCP 和 TLS 握手，连接数还不受控。所以进程里建一个 client，用 `async with` 或 `aclose()` 收尾。超时按阶段分开，状态码在边界映射成自己的异常，上层不认识 `httpx`。
 
 ```mermaid
 flowchart TD
@@ -65,10 +65,10 @@ class Api:
 
 **为什么这样配。**
 
-- **四个超时各管一段**：`connect` 等 TCP 连上，`read` 等**下一块数据**到达，`write` 等发出一块数据，`pool` 等连接池空出一个连接。`read=10` 的意思是"两次收到数据之间最多隔 10 秒"，不是整个响应 10 秒：一个每 9 秒滴一个字节的服务器永远不会触发它，所以要总期限就在外面套 `asyncio.timeout`。
-- **`pool` 超时是并发过载的信号**：`max_connections=20` 时第 21 个并发请求在池里排队，等不到就抛 `PoolTimeout`。它和服务端慢是两回事，处理方式也不同（降并发，而不是重试）。
-- **状态码映射的价值**：429 带 `Retry-After`，重试逻辑需要这个数；404 不该重试；5xx 可以重试。放在一个函数里，调用方只写 `except RateLimited`。
-- **网络层异常也要映射**：`TimeoutException`（四种超时的父类）是 `TransportError` 的子类，必须先捕获；连接被拒、DNS 失败、断连落到 `TransportError`；200 但不是 JSON 的体，`.json()` 抛 `ValueError`。`follow_redirects` 默认关闭，3xx 会变成 `ApiError(302)`，要跟随就显式打开。
+- **四个超时各管一段**：`connect` 等 TCP 连上，`read` 等**下一块数据**，`write` 等发出一块数据，`pool` 等连接池空出连接。`read=10` 是"两次收到数据之间最多隔 10 秒"，不是整个响应 10 秒：每 9 秒滴一个字节的服务器永远不触发它，要总期限就在外面套 `asyncio.timeout`。
+- **`pool` 超时是并发过载的信号**：`max_connections=20` 时第 21 个并发请求在池里排队，等不到抛 `PoolTimeout`；和服务端慢是两回事，该降并发，不是重试。
+- **状态码映射**：429 带 `Retry-After`，重试逻辑要这个数；404 不重试；5xx 可重试。集中在一个函数里，调用方只写 `except RateLimited`。
+- **网络层异常也映射**：`TimeoutException`（四种超时的父类）是 `TransportError` 的子类，必须先捕获；连接被拒、DNS 失败、断连落到 `TransportError`；200 但不是 JSON，`.json()` 抛 `ValueError`。`follow_redirects` 默认关闭，3xx 会变成 `ApiError(302)`，要跟随就显式打开。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

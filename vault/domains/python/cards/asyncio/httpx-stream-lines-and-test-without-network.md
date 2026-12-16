@@ -10,7 +10,7 @@ step: 11
 调用一个会持续输出几分钟的接口（日志流、模型的流式回复），`resp = await c.get(url)` 然后 `resp.text` 会怎样？该怎么读？又怎样测"服务端把一帧切成两段发过来"这种情况？
 
 ## A
-**要点。** `c.get()` 会把整个响应体读完才返回：流不结束它就不返回，几分钟里拿不到任何数据，响应也全部堆在内存里。流式读用 `client.stream()`（上下文管理器，进入时只收响应头），再迭代 `aiter_lines()` 或 `aiter_bytes()`，每到一块处理一块，退出时连接归还连接池。
+**要点。** `c.get()` 读完整个响应体才返回：流不结束它就不返回，几分钟拿不到数据，响应还全堆在内存里。流式读用 `client.stream()`（进入时只收响应头），迭代 `aiter_lines()` 或 `aiter_bytes()`，来一块处理一块，退出时连接归还连接池。
 
 ```mermaid
 sequenceDiagram
@@ -59,10 +59,10 @@ asyncio.run(main())
 
 **为什么这样写。**
 
-- **块边界和行边界无关**：上例里服务端把 `data: a\n\n` 切成 `data: a` 和 `\n\ndata: b\n`、`\n` 三块，`aiter_lines()` 在内部缓冲，保证你拿到的是完整行；`aiter_bytes()` 则原样给块，要自己缓冲：把块追加到缓冲区，只在帧分隔符处切，尾巴留给下一块。测试里手写 `Chunks` 把边界放在最难受的位置，就是在测这一层。
-- **`raise_for_status()` 放在读体之前**：错误响应的体常是一段 JSON 错误信息，不是你期望的流，先检查才不会把它当数据解析；要读错误体就在流式响应上先 `await resp.aread()`。
-- **读超时在这里变得有用**：流式时 `read` 超时是"两块数据之间最长静默"，正好可以检测流卡死；服务端发心跳（SSE 注释行）就是为了让它不误触发。总时长上限仍要自己套 `asyncio.timeout`。
-- **提前退出也要收尾**：`async with client.stream(...)` 退出时关闭响应，循环里 `break` 不会泄漏；手动 `client.send(request, stream=True)` 则必须自己 `await resp.aclose()`。
+- **块边界和行边界无关**：上例把 `data: a\n\n` 切成 `data: a`、`\n\ndata: b\n`、`\n` 三块，`aiter_lines()` 内部缓冲，保证拿到完整行；`aiter_bytes()` 原样给块，要自己缓冲：追加到缓冲区，只在帧分隔符处切，尾巴留给下一块。手写 `Chunks` 把边界放在最难受的位置，就是在测这一层。
+- **`raise_for_status()` 在读体之前**：错误响应的体常是 JSON 错误信息，不是期望的流，先检查才不会当数据解析；要读错误体就先 `await resp.aread()`。
+- **读超时在这里有用**：流式时 `read` 超时是"两块数据之间最长静默"，正好检测流卡死；服务端发心跳（SSE 注释行）防它误触发。总时长上限仍要套 `asyncio.timeout`。
+- **提前退出也要收尾**：`async with client.stream(...)` 退出时关闭响应，循环里 `break` 不泄漏；手动 `client.send(request, stream=True)` 必须自己 `await resp.aclose()`。
 
 **测试清单。** 分块边界在行中间；服务端先发完整行再断开（连接被对端关闭）；非 2xx 的流式响应；让 handler 在第二块之前 `raise httpx.ReadError("x", request=req)`，断言你的循环抛出自己的异常且连接被关闭。
 

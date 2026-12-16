@@ -56,10 +56,10 @@ asyncio.run(main())
 /limited ValueError 429
 ```
 
-- **`MockTransport` 不模拟时间**：给它 `timeout=0.05` 和一个睡 0.2 秒的 handler，请求照样成功（实测返回 200）。要测超时分支，handler 直接抛 `httpx.ReadTimeout("x", request=request)`。
-- **`except` 顺序有讲究**：`TimeoutException` 是 `TransportError` 的子类（`HTTPError` > `RequestError` > `TransportError` > `TimeoutException`），所以代码里它排在前面；调换顺序，每个超时都会被当成 `Unreachable`。`HTTPStatusError` 在另一支上，只在拿到响应后由 `raise_for_status()` 产生。
-- **断言发出去的请求**：handler 里把 `req.headers`、`req.url` 存进列表，测试结束断言路径、认证头、重试次数；这是"没有真网络也能测请求"的办法。
-- **不要在 handler 里写逻辑**：几行按路径返回即可；handler 越聪明，测的越是 handler。
+- **`MockTransport` 不模拟时间**：`timeout=0.05` 配睡 0.2 秒的 handler，请求照样成功（实测 200）；要测超时分支，handler 直接抛 `httpx.ReadTimeout("x", request=request)`。
+- **`except` 顺序**：`TimeoutException` 是 `TransportError` 的子类（`HTTPError` > `RequestError` > `TransportError` > `TimeoutException`），必须排前面，否则每个超时都被当成 `Unreachable`。`HTTPStatusError` 在另一支，只在拿到响应后由 `raise_for_status()` 产生。
+- **断言发出的请求**：handler 里把 `req.headers`、`req.url` 存进列表，测试末尾断言路径、认证头、重试次数。
+- **handler 别写逻辑**：几行按路径返回即可，越聪明测的越是 handler。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

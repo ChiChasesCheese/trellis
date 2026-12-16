@@ -10,7 +10,7 @@ step: 6
 要求大模型只返回 JSON：`{"title": 字符串, "priority": 1 到 4 的整数, "labels": 字符串列表}`。它有时多加一个字段、`priority` 写成 9 或 `true`、或在 JSON 前加一句话。怎样把回复变成一个合法对象？为什么要一次列出所有问题，而不是遇到第一个就抛？
 
 ## A
-**要点。** 在边界写一个解析函数：`json.loads` → 逐字段检查 → 构造冻结的 dataclass。不合法就抛一个带**全部问题清单**的异常，每条写明字段和规则。业务逻辑只接收 `Ticket`，不接收裸 `dict`。
+**要点。** 边界上一个解析函数：`json.loads` → 逐字段检查 → 构造冻结的 dataclass；不合法就抛带**全部问题清单**的异常，每条写明字段和规则。业务逻辑只接收 `Ticket`，不接收裸 `dict`。
 
 ```mermaid
 flowchart TD
@@ -57,7 +57,7 @@ def parse_ticket(text: str) -> Ticket:
 
 实测：`{"title":"x","priority":9,"extra":1}` 抛出的清单同时有两条：`unknown field 'extra'; priority: integer 1..4 required, got 9`；`{"title":"a","priority":true}` 被拒绝，错误是 `priority: integer 1..4 required, got True`。
 
-- **为什么一次报全**：错误清单之后要发给模型让它改。每轮只报一条，模型改一个字段就要多花一次调用；报全则一轮改完。
-- **`bool` 是 `int` 的子类**：`isinstance(True, int)` 为真，不显式排除，`true` 会被当成优先级 1。
-- **多余字段和重复的键都拒绝**：模型改了字段名，静默忽略会让你永远看不到；`{"title":"a","title":"b"}` 默认会悄悄变成 `b`。
-- **值回显要截断**：`got {p!r}` 把模型给的值放进错误信息，值很长时先截断。
+- **为什么一次报全**：清单要发给模型去改；每轮报一条，改一个字段就多一次调用，报全一轮改完。
+- **`bool` 是 `int` 的子类**：`isinstance(True, int)` 为真，不排除的话 `true` 被当成优先级 1。
+- **多余字段和重复的键都拒绝**：静默忽略会让你永远看不到模型改了字段名；`{"title":"a","title":"b"}` 默认悄悄变成 `b`。
+- **值回显要截断**：`got {p!r}` 把模型给的值放进错误信息，长值先截断。

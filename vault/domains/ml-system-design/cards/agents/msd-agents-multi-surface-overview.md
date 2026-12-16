@@ -14,16 +14,16 @@ step: 1
 
 ```mermaid
 flowchart TB
-  DB["控制台适配器"] --> CORE["核心 agent 服务"]
-  SL["Slack 适配器"] --> CORE
-  CL["CLI 适配器"] --> CORE
-  CORE --> SES[("会话与消息库")]
-  CORE --> RUN["持久运行 工作流"]
+  DB["控制台<br/>适配器"] --> CORE["核心 agent 服务"]
+  SL["Slack<br/>适配器"] --> CORE
+  CL["CLI<br/>适配器"] --> CORE
+  CORE --> SES[("会话与<br/>消息库")]
+  CORE --> RUN["持久运行<br/>工作流"]
   RUN --> TOOLS["工具"]
-  RUN --> PERM["权限与批准服务"]
+  RUN --> PERM["权限与<br/>批准服务"]
   PERM --> TOOLS
   RUN --> TR[("追踪库")]
-  CORE --> BUS["事件流 按会话序号"]
+  CORE --> BUS["事件流<br/>按会话序号"]
   BUS --> DB
   BUS --> SL
   BUS --> CL

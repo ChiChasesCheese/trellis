@@ -11,9 +11,7 @@ tags: [实践]
 用户在 Slack 里 @agent，agent 要查两分钟。Slack 把事件 POST 到你的服务。你的服务要先做什么？为什么不能在请求里直接把事全做完？
 
 ## A
-**Slack 的约束：** 对每个事件，你的服务必须在 **3 秒内**回 HTTP 2xx；否则 Slack 判这次投递失败，**重试三次**：几乎立刻、1 分钟后、5 分钟后，重试请求带头 `x-slack-retry-num`（1、2、3）和 `x-slack-retry-reason`（超时是 `http_timeout`）。官方建议：尽快回 200，不要在同一个进程里处理，用队列。
-
-**所以流程是：验签 → 去重 → 入队 → 回 200 → 异步干活。**
+**验签 → 去重 → 入队 → 回 200 → 异步干活。** 根因：Slack 要求 **3 秒内**回 HTTP 2xx，否则判投递失败并**重试三次**（几乎立刻、1 分钟后、5 分钟后，带头 `x-slack-retry-num` 1、2、3 和 `x-slack-retry-reason`，超时是 `http_timeout`）；官方建议尽快回 200，不在同一进程里处理，用队列。
 
 ```mermaid
 %%{init: {'sequence': {'actorMargin': 16, 'width': 104, 'messageMargin': 28}}}%%
@@ -30,9 +28,9 @@ sequenceDiagram
   W-->>S: stream answer
 ```
 
-1. Slack 投递事件；2. 验签并按 `event_id` 去重；3. 把"处理这个事件"启动成一个**持久的工作流**（崩溃或发布后能继续）；4. 立刻回 200；5. 工作流先在线程里发一条"工作中"的状态；6. 再流式发回答。
+"入队"就是把处理启动成**持久工作流**（崩溃或发布后能继续），先在线程里发"工作中"状态，再流式发回答。
 
-**1. 验签（Signing Secret）：** 每个请求都带 `X-Slack-Signature` 和 `X-Slack-Request-Timestamp`。把 `v0:` + 时间戳 + `:` + **原始请求体**拼成一个字符串，用 Signing Secret 做 HMAC-SHA256，得到十六进制摘要，加前缀 `v0=` 与请求头比较：
+**1. 验签（Signing Secret）：** 请求带 `X-Slack-Signature` 和 `X-Slack-Request-Timestamp`。把 `v0:` + 时间戳 + `:` + **原始请求体**拼成字符串，用 Signing Secret 做 HMAC-SHA256，十六进制摘要加前缀 `v0=` 与请求头比较：
 
 ```python
 import hashlib, hmac, time
@@ -47,13 +45,13 @@ def verify_slack(signing_secret: str, headers: dict, raw_body: bytes, now=None) 
     return hmac.compare_digest(mine, sig)               # 常量时间比较
 ```
 
-要点：用**原始**请求体（解析成 JSON 之后再序列化会改变字节）；检查时间戳在 5 分钟内，防止重放；用常量时间比较。这段算法对 Slack 文档给出的示例密钥、时间戳和请求体，算出的摘要与文档给出的示例摘要一致。
+要点：用**原始**请求体（解析成 JSON 再序列化会改变字节）；时间戳 5 分钟内防重放；常量时间比较。算法对 Slack 文档示例算出的摘要与文档一致。
 
-**2. 去重：** 重试和偶发的重复投递会让同一个事件到达多次；用 `event_id` 做幂等键，已处理过就直接回 200，别再启动第二个运行，否则用户会收到两份回答。
+**2. 去重：** 重试和偶发重复投递会让同一事件到达多次；用 `event_id` 做幂等键，已处理就回 200，别启动第二个运行，否则用户收到两份回答。
 
-**3. 按钮点击（交互）也一样：** 用户点审批按钮，Slack 把 `block_actions` 载荷 POST 到交互的 Request URL，同样要在 **3 秒内**回 200，否则用户看到错误。确认之后的结果用载荷里的 `response_url`（可在 30 分钟内用最多 5 次）或 `chat.update` 更新消息。
+**3. 按钮点击也一样：** 审批按钮的 `block_actions` 载荷 POST 到交互的 Request URL，同样 **3 秒内**回 200，否则用户看到错误；确认后的结果用 `response_url`（30 分钟内最多 5 次）或 `chat.update` 更新消息。
 
-**4. 别忘了：** 每个 workspace 每个应用每小时最多收到 3 万条事件，超出会收到 `app_rate_limited` 事件；如果你要返回非 200（例如验签失败）又不希望 Slack 重试，在响应里加头 `x-slack-no-retry: 1`。
+**4. 别忘了：** 每个 workspace 每个应用每小时最多收到 3 万条事件，超出收到 `app_rate_limited`；要返回非 200（如验签失败）又不想 Slack 重试，响应里加头 `x-slack-no-retry: 1`。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

@@ -14,12 +14,11 @@ step: 8
 - DNS-01：要用 Vercel 的 nameserver，或把 `_acme-challenge` 子域委派给 Vercel；删掉那条委派 NS 会让通配符证书续期失败。
 
 ```mermaid
-flowchart TB
-  A["域名打不开"] --> B{"所有网络都失败？"}
-  B -- "是，NXDOMAIN" --> C["域名被 Hold 或记录错"]
-  B -- "只有某些网络" --> D["ISP 或公司过滤"]
-  B -- "返回 403" --> E["Firewall 规则拒绝"]
-  B -- "证书错误" --> F["CAA、代理、挑战路径"]
+flowchart TD
+  B{"域名打不开：<br/>哪种失败？"} -- "全网<br/>NXDOMAIN" --> C["域名被 Hold<br/>或记录错"]
+  B -- "只某些<br/>网络" --> D["ISP 或<br/>公司过滤"]
+  B -- "403" --> E["Firewall<br/>拒绝"]
+  B -- "证书<br/>错误" --> F["CAA、代理<br/>挑战路径"]
 ```
 
 **故障与信号：**

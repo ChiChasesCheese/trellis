@@ -8,14 +8,14 @@ step: 14
 **HTTP 客户端 · 面试里被问"用 httpx 或 aiohttp 调一个 HTTP API，你配置什么、测试什么"，怎么答**｜面试
 
 ## A
-**先讲生命周期，再讲超时，再讲错误，最后讲测试：**
+**一个复用的 client（连接池）、分阶段超时、边界处映射状态码、用 `MockTransport` 测而不碰真网络。**
 
-1. **一个长生命周期的 client**（`httpx.AsyncClient` / `aiohttp.ClientSession`），用 `async with` 收尾。它持有连接池，复用 TCP/TLS 连接；每个请求新建一个会重复握手并且不限连接数。
-2. **超时分阶段**：connect、read、write、pool 各设一个；read 是"两次收到数据之间的间隔"，不是总时长，所以总期限另套 `asyncio.timeout`。限制连接数（`Limits(max_connections=…)`），否则 1 万个并发会开出 1 万条连接。
-3. **状态码在边界处映射**：`raise_for_status()` 之后转成自己的异常类（404 不重试、429 带 `Retry-After`、5xx 可重试），上层不依赖具体库。网络层异常（超时、连接被拒）也各映射一类。
-4. **大响应或长响应用流**：`client.stream()` + `aiter_lines()`，每块处理一块，不把整个体读进内存，也不等流结束才看到第一条数据。
-5. **认证从凭据提供者取**：用 `httpx.Auth` 子类在每个请求前取令牌，401 时刷新重发一次；密钥不写进代码，也不进日志。
-6. **测试不碰真网络**：`httpx.MockTransport` 给一个 `request -> Response` 的函数；超时和断连通过 handler 抛 `httpx.ReadTimeout`、`ConnectError` 来模拟；断言发出的请求（路径、头、重试次数）和映射出的异常。
+1. **一个长生命周期的 client**（`httpx.AsyncClient` / `aiohttp.ClientSession`），`async with` 收尾；连接池复用 TCP/TLS 连接，每请求新建则重复握手、不限连接数。
+2. **超时分阶段**：connect、read、write、pool 各设一个；read 是"两次收到数据之间的间隔"，不是总时长，总期限另套 `asyncio.timeout`。限制连接数（`Limits(max_connections=…)`），否则 1 万个并发开出 1 万条连接。
+3. **状态码在边界映射**：`raise_for_status()` 后转成自己的异常类（404 不重试、429 带 `Retry-After`、5xx 可重试）；超时、连接被拒也各映射一类。
+4. **大响应或长响应用流**：`client.stream()` + `aiter_lines()`，来一块处理一块，不整体读进内存。
+5. **认证从凭据提供者取**：`httpx.Auth` 子类在每个请求前取令牌，401 刷新重发一次；密钥不进代码和日志。
+6. **测试不碰真网络**：`httpx.MockTransport` 给一个 `request -> Response` 的函数；超时和断连由 handler 抛 `httpx.ReadTimeout`、`ConnectError` 模拟；断言发出的请求（路径、头、重试次数）和映射出的异常。
 
 ```mermaid
 flowchart TD
@@ -28,10 +28,10 @@ flowchart TD
 
 **面试官可能追问：**
 
-- **"`aiohttp` 和 `httpx` 有什么不同？"** 两者都是连接池加异步。aiohttp 的 `ClientTimeout` 有 `total`、`connect`、`sock_connect`、`sock_read`，所以总期限不用另套；httpx 同时提供同步和异步接口，API 与 `requests` 接近，`MockTransport` 内置。
-- **"重试放在哪一层？"** 放在状态码映射之后：只对可重试的异常（5xx、429、超时）重试，带指数退避和抖动，有最大次数；写请求必须带幂等键，否则重试会重复执行。
-- **"429 怎么处理？"** 优先用服务端给的 `Retry-After`，没有再用退避；同时降低并发上限，只重试不降并发会继续被限流。
-- **"为什么不在测试里开一个本地假服务器？"** 可以，但慢、占端口、有竞态；`MockTransport` 在进程内直接返回响应，能精确构造"第二块数据之前断开"这类时序。
+- **"`aiohttp` 和 `httpx` 有什么不同？"** 都是连接池加异步。aiohttp 的 `ClientTimeout` 有 `total`、`connect`、`sock_connect`、`sock_read`，总期限不用另套；httpx 同时有同步和异步接口，API 近 `requests`，`MockTransport` 内置。
+- **"重试放哪一层？"** 状态码映射之后：只对可重试异常（5xx、429、超时）重试，指数退避加抖动，有最大次数；写请求必须带幂等键。
+- **"429 怎么处理？"** 优先用服务端的 `Retry-After`，没有再退避；同时降并发上限，只重试不降并发会继续被限流。
+- **"为什么测试不开本地假服务器？"** 可以，但慢、占端口、有竞态；`MockTransport` 在进程内返回响应，能精确构造"第二块数据之前断开"这类时序。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

@@ -54,6 +54,19 @@ describe("renderCard", () => {
     expect(h).toContain("<table>");
     expect(h).toContain("Map&lt;K, V&gt;");
   });
+
+  it("bolds next to CJK punctuation the way the Anki build does, where CommonMark leaves the ** as text", () => {
+    expect(renderCard("**以 `[DONE]` 结束。**自己写后端")).toContain("<strong>以 <code>[DONE]</code> 结束。</strong>自己写后端");
+    expect(renderCard("是**“快”**吗")).toContain("是<strong>“快”</strong>吗");
+    expect(renderCard("**A。**中文 **B** 后")).toContain("<strong>A。</strong>中文 <strong>B</strong> 后");
+  });
+
+  it("leaves ** alone where neither rule bolds: spaced, unclosed, inside code or a link, *** runs", () => {
+    for (const s of ["a ** b ** c", "无闭合 **开头。", "f(**kwargs) 和 **kwargs 两处", "***三星。***中文"])
+      expect(renderCard(s)).not.toContain("<strong>");
+    expect(renderCard("**结束。**中 `x**y` 后")).toContain("<strong>结束。</strong>中 <code>x**y</code> 后");
+    expect(renderCard("**链接 [a**b](https://x.y) 后。**继续")).toContain("后。</strong>继续");
+  });
   it("links open safely", () => {
     expect(renderCard("[a](https://example.com)")).toContain('rel="noopener noreferrer"');
   });

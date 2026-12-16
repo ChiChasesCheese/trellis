@@ -1,6 +1,7 @@
 import type { Strings } from "./strings";
 import { gloss } from "./gloss";
 import { onProxy } from "./translate";
+import layout from "./diagram-layout.json";
 
 // Mermaid fences arrive as `<pre><code class="language-mermaid">` (see sanitize.ts). They become diagrams in the browser:
 // the library is its own lazy chunk, loaded the first time a card that has such a block is shown, never before.
@@ -87,8 +88,11 @@ async function engine(theme: string): Promise<Mermaid> {
       securityLevel: "strict",
       theme: "base",
       themeVariables: themeVariables(),
-      flowchart: { htmlLabels: false, nodeSpacing: 32, rankSpacing: 34, padding: 10 }, // tighter than the defaults (50, 50, 15): a phone column is narrow and tall diagrams are common
-      sequence: {},
+      // spacing tighter than mermaid's defaults, for a phone column (flowchart node/rank spacing and padding 50/50/15;
+      // sequence actorMargin 50, width 150, messageMargin 35, diagramMarginX 50): narrower actors, and a long message wraps
+      // instead of pushing its two actors apart. scripts/diagram_width.cjs measures cards with the same file.
+      flowchart: layout.flowchart,
+      sequence: layout.sequence,
     });
     configured = theme;
   }
@@ -96,12 +100,20 @@ async function engine(theme: string): Promise<Mermaid> {
 }
 
 /** Diagram output is drawn by the library from card text; links in it are never followed, and nothing can run. */
+// Parsed as HTML, the way the library's output is meant to be inserted: its node labels are HTML inside <foreignObject>
+// (`<br>` for a line break, `&nbsp;`), which an XML parse rejects, so every label with a line break used to fail.
 function harden(svg: string): SVGElement | null {
-  const doc = new DOMParser().parseFromString(svg, "image/svg+xml");
-  const root = doc.documentElement;
-  if (!root || root.nodeName.toLowerCase() !== "svg" || doc.querySelector("parsererror")) return null;
-  root.querySelectorAll("script, iframe, object, embed, image, use").forEach((n) => n.remove());
+  const doc = new DOMParser().parseFromString(svg, "text/html");
+  const root = doc.body.querySelector("svg");
+  if (!root) return null;
+  root.querySelectorAll("script, iframe, object, embed, image, img, use").forEach((n) => n.remove());
   root.querySelectorAll("a").forEach((a) => a.replaceWith(...Array.from(a.childNodes)));
+  // A wrapped sequence label is broken inside a "word" with a hyphen; Chinese has no words, so a hyphen right after a
+  // Chinese character or mark is the library's, never the card's (each wrapped line is its own <text>)
+  root.querySelectorAll("text, tspan").forEach((t) => {
+    const s = t.textContent ?? "";
+    if (!t.children.length && /[\u3000-\u9fff\uff00-\uffef]-$/.test(s)) t.textContent = s.slice(0, -1);
+  });
   for (const el of [root, ...Array.from(root.querySelectorAll("*"))])
     for (const name of el.getAttributeNames()) if (/^on/i.test(name) || /(^|:)href$/i.test(name)) el.removeAttribute(name);
   return document.importNode(root, true) as unknown as SVGElement;

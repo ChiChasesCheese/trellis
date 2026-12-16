@@ -1,10 +1,29 @@
 import DOMPurify from "dompurify";
-import { Marked } from "marked";
+import { Marked, Tokenizer, type Tokens } from "marked";
 
 // a private instance: the hooks below must not touch anything else that uses DOMPurify (the diagram library does)
 const purify = DOMPurify(window);
 
 const md = new Marked({ async: false, gfm: true, breaks: false });
+
+// CommonMark will not open or close `**` against CJK punctuation: in `结束。**自己` the closing run sits between a
+// punctuation mark and a letter, so marked leaves both runs as text. Python-Markdown, which builds the Anki cards, bolds
+// it, and a card should read the same in both. So where marked's own rule finds nothing, a `**` run that is not followed
+// by whitespace is closed by the next `**` run that is not preceded by whitespace (Python-Markdown's rule). The search
+// runs on marked's masked source, so a `**` inside a code span or a link never closes it; `***` runs are left alone.
+function strongCjk(this: Tokenizer, src: string, maskedSrc: string, prevChar = ""): Tokens.Strong | Tokens.Em | undefined {
+  const own = Tokenizer.prototype.emStrong.call(this, src, maskedSrc, prevChar);
+  if (own) return own;
+  if (prevChar === "*" || !/^\*\*[^\s*]/.test(src)) return undefined;
+  const masked = maskedSrc.slice(maskedSrc.length - src.length);
+  for (let j = masked.indexOf("**", 3); j !== -1; j = masked.indexOf("**", j + 1)) {
+    if (/\s|\*/.test(masked.charAt(j - 1)) || masked.charAt(j + 2) === "*") continue;
+    const text = src.slice(2, j);
+    return { type: "strong", raw: src.slice(0, j + 2), text, tokens: this.lexer.inlineTokens(text) };
+  }
+  return undefined;
+}
+md.use({ tokenizer: { emStrong: strongCjk } });
 
 // Card text is markdown that may carry inline SVG. It goes through marked, then through DOMPurify with an allowlist of
 // tags and attributes (not a profile): whatever the export (nh3) let through, the page does not trust it.

@@ -11,7 +11,9 @@ tags: [实践]
 网络把流切成任意长度的块，帧可能被切在中间；同时开着几个文字块；模型调用失败后重试，前面已经显示出去的文字要收回。客户端怎么处理？
 
 ## A
-**1. 半个帧：先缓冲，凑到空行再解析。** 网络块和 SSE 帧没有对应关系，一个块里可能有半帧，也可能有三帧。
+**按字节缓冲到空行再解析，文字块按 id 追加，`reset-step` 删掉本步已发的 part。** 根因：网络块和 SSE 帧没有对应关系，一个块里可能有半帧，也可能有三帧。
+
+**1. 半个帧：缓冲，凑到空行再解析。** 按**字节**缓冲再解码：一个汉字的 UTF-8 编码可能被切在两个块之间。
 
 ```python
 import json
@@ -29,11 +31,9 @@ class SSEBuffer:
                 yield data
 ```
 
-按**字节**缓冲再解码：一个汉字的 UTF-8 编码可能被切在两个块之间。
+**2. 用 id 找文字块，不假设"最后一个"：** `text-delta` 带 `id`，找到对应块再追加；文字块和推理块可能同时开着。
 
-**2. 用 id 找文字块，不要假设"最后一个"。** `text-delta` 带 `id`，找到对应的块再追加；同一时间可能有文字块和推理块都开着。
-
-**3. 重试后撤销：`reset-step`。** 某一步的模型调用失败、重试时，这一步已发出的片段要作废。`reset-step` 的语义是**删除自最近一个 `start-step` 以来收到的所有 part**，随后到来的是替换内容；没有步骤边界时删除整条消息的 part。
+**3. 重试后撤销：`reset-step`。** 某步模型调用失败重试时，这一步已发出的片段作废：`reset-step` **删除自最近一个 `start-step` 以来收到的所有 part**，随后到来的是替换内容；没有步骤边界时删除整条消息的 part。
 
 ```python
 class Message:
@@ -53,7 +53,7 @@ class Message:
             self.by_id[ev["id"]]["text"] += ev["delta"]
 ```
 
-把"start-step、text-start、text-delta 'Hel'、心跳、reset-step、text-start、text-delta 'Hello'"这串字节在任意位置切成四块喂进去，得到的结果始终是 `[{"type": "text", "text": "Hello"}]`，和一次喂完相同。**这条性质就是测试：切法不同，结果必须相同。**
+把"start-step、text-start、text-delta 'Hel'、心跳、reset-step、text-start、text-delta 'Hello'"在任意位置切成四块喂进去，结果始终是 `[{"type": "text", "text": "Hello"}]`：**切法不同结果必须相同，这就是测试。**
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

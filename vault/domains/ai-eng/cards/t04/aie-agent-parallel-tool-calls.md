@@ -55,9 +55,9 @@ async def run_turn(calls, max_concurrency=4, timeout_s=10):
 ```mermaid
 flowchart TD
   A["一轮 3 个 tool call"] --> B["Semaphore 限并发"]
-  B --> C["调用 1：读，timeout"]
-  B --> D["调用 2：读，timeout"]
-  B --> E["调用 3：写，加锁"]
+  B --> C["读 1<br/>timeout"]
+  B --> D["读 2<br/>timeout"]
+  B --> E["写 3<br/>加锁"]
   C --> F["各成一条 result"]
   D --> F
   E --> F

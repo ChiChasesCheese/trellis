@@ -14,14 +14,17 @@ eve 是什么？一个 eve agent 的目录里有哪些部分，各自对应 agen
 
 ```mermaid
 flowchart TD
-  A["agent 目录"] --> B["agent.ts：模型"]
-  A --> C["instructions.md"]
-  A --> D["tools：一个文件一个工具"]
-  A --> E["skills：按需加载的 md"]
-  A --> F["subagents"]
-  A --> G["channels"]
-  A --> H["schedules"]
-  A --> I["connections"]
+  A["agent 目录"] --> X["模型、指令、工具、skills"]
+  X --> B["agent.ts<br/>模型"]
+  X --> C["instructions<br/>.md"]
+  X --> D["tools/<br/>一文件<br/>一工具"]
+  X --> E["skills/<br/>按需加载"]
+  C ~~~ Y
+  A --> Y["子 agent、入口、定时、连接"]
+  Y --> F["sub-<br/>agents/"]
+  Y --> G["channels/"]
+  Y --> H["schedules/"]
+  Y --> I["connec-<br/>tions/"]
 ```
 
 - **`agent.ts`：** `defineAgent({ model })`，模型走 AI Gateway，可配回退（fallback）和压缩（compaction）。

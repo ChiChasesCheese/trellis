@@ -8,7 +8,9 @@ step: 2
 岗位职责第一条"investigate, diagnose, and fix production issues on their own"，具体指哪几类问题？分别对应哪些已公开的能力，需要准备什么？
 
 ## A
-**原文：** "Design and build agentic systems that investigate, diagnose, and fix production issues on their own, including 500 errors, build failures, performance regressions, and security anomalies"
+**四类问题：500 错误、构建失败、性能回归、安全异常，Vercel 都已有对应产品；"on their own"只到调查和提出修复，生产写操作经人批准。**
+
+原文："Design and build agentic systems that investigate, diagnose, and fix production issues on their own, including 500 errors, build failures, performance regressions, and security anomalies"
 
 | 问题类别 | Vercel 已公开的对应能力 | 要准备的知识 |
 |---|---|---|
@@ -17,11 +19,9 @@ step: 2
 | 性能回归 | Chat（含 Slack）：用函数时长、外部 API 延迟、Core Web Vitals 诊断慢路由，再开一个经过测试的 PR | 函数区域和数据库区域、冷启动、缓存命中；怎么验证修复真的变快 |
 | 安全异常 | Security Review（每次 push 审 diff 找漏洞）；另外文档里有防火墙异常和用量异常两类告警，但公开资料没说 Investigations 会不会对防火墙异常告警自动调查 | 注入与授权缺失的典型形态；告警阈值的含义（用量高于 24 小时和 7 天均值 4 个标准差） |
 
-**"on their own"的边界：** Vercel 的设计是调查自动、处置经批准：读自动通过；改 Vercel 资源要先出计划；PR 不需要计划批准，但只在用户要求时才开。所以岗位里的"fix"是"产出经过验证的修复，由人放行"，不是无人值守地改生产。
+**边界：** 读自动通过；改 Vercel 资源要先出计划；PR 不需计划批准，但只在用户要求时才开。"fix"是产出验证过的修复、由人放行。
 
-**公开资料没有的：** 调查循环的工具、怎么给根因排序、准确率、成本上限。准备时自己设计一个循环（假设、验证、再假设），并说明失败时怎么表述"不确定"。
-
-**面试里的用法：** 选一类问题（比如构建失败），讲清楚"信号 → 假设 → 用只读工具验证 → 在沙箱里复现 → 提出修复 → 验证 → 要写的动作走审批"这一整条链，每一步说明数据从哪来、什么会出错。
+**公开资料没有的：** 调查循环的工具、根因排序、准确率、成本上限。自己设计循环（假设、验证、再假设），并说明失败时怎么表述"不确定"。**面试里：** 选一类问题（如构建失败），按下图讲整条链，每步说清数据从哪来、什么会出错。
 
 ```mermaid
 flowchart TD

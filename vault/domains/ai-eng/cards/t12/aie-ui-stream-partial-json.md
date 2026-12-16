@@ -11,7 +11,7 @@ tags: [实践]
 模型在生成工具参数 `{"city":"San Fr`，或者让它直接返回一个结构化的 JSON 对象。流还没结束，`json.loads` 会报错。怎么做到边生成边显示，又不会把半截参数拿去执行？
 
 ## A
-**做法：补全成可解析的最长前缀。** 工具参数 `{"city":"San Fr` 还不能 `json.loads`。补全方法：扫描一遍，记下没闭合的字符串和括号，补上引号和闭括号；还不行就回退到上一个逗号：
+**把半截 JSON 补全成可解析的最长前缀只用于显示，执行等 `tool-input-available`。** 根因：半截值（`"San Fr"`）可能是最终值的前缀，也可能最后被改写。补全：扫一遍记下没闭合的字符串和括号，补上引号和闭括号；还不行就回退到上一个逗号：
 
 ```python
 import json
@@ -34,7 +34,7 @@ def parse_partial_json(s: str):
             continue
 ```
 
-`{"city":"San Fr` 得到 `{'city': 'San Fr'}`；`{"city":"SF","temp":` 得到 `{'city': 'SF'}`（值还没来，先不显示）。**半截值只用于显示，不能用于执行**；执行等 `tool-input-available`，那时参数是完整并校验过的。结构化输出（让模型直接返回一个 JSON 对象）边生成边渲染也是同一个做法。
+`{"city":"San Fr` 得到 `{'city': 'San Fr'}`；`{"city":"SF","temp":` 得到 `{'city': 'SF'}`（值还没来，先不显示）。执行等 `tool-input-available`，那时参数完整并通过 schema 校验。结构化输出边生成边渲染同理。
 
 ```mermaid
 flowchart TD
@@ -45,9 +45,7 @@ flowchart TD
   E --> F["执行工具"]
 ```
 
-**为什么只能显示：** 半截值（`"San Fr"`）可能是最终值的前缀，也可能最后被改写；工具执行必须等 `tool-input-available`，那时参数完整、通过了 schema 校验。
-
-**和帧缓冲的分工：** 帧缓冲保证每个事件完整；半截 JSON 补全处理的是**一个事件的内容本身**还没写完（参数分成很多个 `tool-input-delta`，要把增量文字累积起来再补全）。
+**和帧缓冲的分工：** 帧缓冲保证每个事件完整；半截 JSON 补全处理**一个事件的内容本身**没写完（参数分成许多 `tool-input-delta`，增量文字累积后再补全）。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

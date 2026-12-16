@@ -29,6 +29,8 @@ scripts) lives outside the vault, in `research/companies/<co>/` or `proposals/`.
      `autonumber`, ≤ 5 participants, every message ≤ 24 display units (a CJK character counts 2); explain each numbered
      step in a list under the diagram.
    - `classDiagram` ≤ 8 classes, one member per line, ≤ 3 classes hanging off one class.
+   - On a phone a diagram fits at ≤ 460 px wide: `node scripts/diagram_width.cjs <card.md>` measures it; the moves that
+     narrow one are in `research/agents/phone-diagrams.md`.
 10. **LP / behavioural pages are outlines only.** Bullet lists, no paragraphs. For each story: one-line headline, then
     S / T / A / R / L bullets with **bold keywords** to say aloud, numbers inline. For each question: the answer framework
     (which story, the 3–4 beats to hit), 2–4 follow-up questions an interviewer asks next, each with a one-line answer

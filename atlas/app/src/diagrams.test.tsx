@@ -59,6 +59,7 @@ describe("renderDiagrams", () => {
     await renderDiagrams(d, "c1:q", "light", t);
     const cfg = mm.initialize.mock.calls[0]![0];
     expect(cfg).toMatchObject({ startOnLoad: false, securityLevel: "strict", theme: "base" });
+    expect(cfg.sequence).toMatchObject({ wrap: true, actorMargin: 12, diagramMarginX: 8 }); // a phone column: messages wrap, actors sit close
     expect(cfg.themeVariables.mainBkg).toBe("#ffffff");
     expect(cfg.themeVariables.primaryBorderColor).toMatch(/^#[0-9a-f]{6}$/);
     await renderDiagrams(d, "c1:q", "dark", t); // redraws from the source kept on the figure
@@ -101,6 +102,25 @@ describe("renderDiagrams", () => {
     const fig = d.querySelector("figure.diagram")!;
     expect(fig.querySelector("a, script")).toBeNull();
     expect(fig.innerHTML).not.toMatch(/evil\.example|onclick|onload/);
+  });
+
+  it("draws a label with a line break: the library writes it as HTML (<br>, &nbsp;) inside foreignObject", async () => {
+    mm.render.mockResolvedValue({ svg: SVG(`<foreignObject width="90" height="40"><div xmlns="http://www.w3.org/1999/xhtml"><span class="nodeLabel"><p>加共同作者<br>成功&nbsp;</p></span></div></foreignObject>`) });
+    const d = box(BLOCK);
+    await renderDiagrams(d, "c5:q", "light", t);
+    const fig = d.querySelector("figure.diagram")!;
+    expect(fig).not.toBeNull();
+    expect(d.querySelector(".diagram-note")).toBeNull();
+    expect(fig.querySelector("svg")!.getAttribute("viewBox")).toBe("0 0 400 100");
+    expect(fig.querySelector(".nodeLabel p")!.innerHTML).toBe("加共同作者<br>成功&nbsp;");
+  });
+
+  it("drops the hyphen the library puts where it breaks a Chinese label, and keeps a real one", async () => {
+    mm.render.mockResolvedValue({ svg: SVG(`<text>验身份、权限-</text><text>、hash</text><text>pre-</text>`) });
+    const d = box(BLOCK);
+    await renderDiagrams(d, "c6:q", "light", t);
+    const texts = Array.from(d.querySelectorAll("figure.diagram text")).map((n) => n.textContent);
+    expect(texts).toEqual(["ok", "验身份、权限", "、hash", "pre-"]);
   });
 
   it("does not load the library for a card without a mermaid block", async () => {

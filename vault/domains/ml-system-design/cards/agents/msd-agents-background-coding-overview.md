@@ -16,14 +16,14 @@ step: 1
 flowchart TB
   IN["Slack 网页 CLI"] --> API["任务 API"]
   API --> RUN["持久运行 工作流"]
-  RUN --> SBX["沙箱 仓库快照 加 依赖"]
-  SBX --> HAR["harness agent 循环"]
-  HAR --> TOOLS["shell 文件 测试 搜索"]
-  HAR --> CK["检查点 git 提交 进度文件"]
-  HAR --> LLM["模型网关 预算"]
-  RUN --> PRC["PR 通道 窄权限"]
+  RUN --> SBX["沙箱<br/>仓库快照加依赖"]
+  RUN --> PRC["PR 通道<br/>窄权限"]
   PRC --> GH["GitHub PR"]
-  HAR --> TR[("追踪 评测 成本")]
+  SBX --> HAR["harness<br/>agent 循环"]
+  HAR --> TOOLS["shell 文件<br/>测试 搜索"]
+  HAR --> CK["检查点<br/>git 提交<br/>进度文件"]
+  HAR --> LLM["模型网关<br/>预算"]
+  HAR --> TR[("追踪<br/>评测 成本")]
 ```
 
 - **需求。** 多入口提交；可查进度、追加指示、取消；产出带说明和测试结果的 PR；失败时交还人并附已完成部分；成本有步数、时间、美元上限；代码和凭据不外泄。

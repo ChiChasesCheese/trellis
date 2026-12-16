@@ -8,8 +8,7 @@ step: 2
 用 Python 的眼睛读 AI SDK 的 TypeScript：zod、async、类型标注和常见语法各对应 Python 的什么？
 
 ## A
-**对照表（读得懂就够）：** zod 的 schema 同时做两件事：把参数的 JSON schema 发给模型，并校验模型返回的参数，和 pydantic 模型的作用相同。
-
+**读得懂就够：zod 对 pydantic（既给模型发参数 schema，又校验模型返回的参数），`Promise.all` 对 `asyncio.gather`，类型标注运行时不存在。**
 
 | TypeScript | Python 里对应 |
 |---|---|
@@ -27,7 +26,7 @@ step: 2
 | `as T`、`satisfies T`、`z.infer<typeof s>` | 类型断言；`satisfies` 只检查不改类型；`z.infer` 从 zod schema 推出类型，对应 pydantic 的模型类型 |
 
 
-**读代码的顺序：** 先看 `import` 知道用了哪些函数，再看对象的键（工具名、选项名），最后才看类型标注；类型标注读不懂也不影响理解运行行为，因为它们在运行时不存在。
+**读代码的顺序：** 先看 `import`，再看对象的键（工具名、选项名），最后看类型标注；类型标注不影响运行行为。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 
