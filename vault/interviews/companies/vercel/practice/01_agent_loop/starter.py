@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import asyncio
 import copy
+import json
+import time
 from dataclasses import dataclass, field
 from typing import Any, Callable
 
@@ -54,12 +56,12 @@ def validate_args(schema: dict, args: Any) -> list[str]:
     raise NotImplementedError
 
 
-def render(result: Any) -> str:
-    raise NotImplementedError
+def render(result: Any) -> str:  # given
+    return result if isinstance(result, str) else json.dumps(result, sort_keys=True, default=str)
 
 
-def tool_message(call: ToolCall, content: str, is_error: bool) -> dict:
-    raise NotImplementedError
+def tool_message(call: ToolCall, content: str, is_error: bool) -> dict:  # given
+    return {"role": "tool", "tool_call_id": call.id, "name": call.name, "content": content, "is_error": is_error}
 
 
 class ToolRegistry:
@@ -105,6 +107,9 @@ async def run_agent(
     token_budget: int | None = None,
     repeat_limit: int = 3,
     default_timeout: float | None = 5.0,
+    finish_tool: str | None = None,
+    deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> RunResult:
     raise NotImplementedError
 

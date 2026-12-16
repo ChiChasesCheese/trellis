@@ -3,6 +3,10 @@ from __future__ import annotations
 
 import asyncio
 import random
+import re
+import time
+from datetime import timezone
+from email.utils import parsedate_to_datetime
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, TypeVar
 
@@ -61,22 +65,36 @@ class ConnectionFailed(ApiError):
     retryable = True
 
 
-def parse_retry_after(value: str | None) -> float | None:
-    """Seconds from a Retry-After header. Only the numeric form; anything else (dates, junk, negatives) is None."""
+_DELTA = re.compile(r"[0-9]+", re.ASCII)
+MAX_RETRY_AFTER = 10 ** 9  # seconds; anything above is junk
+
+
+def parse_retry_after(value: str | None, now: float | None = None) -> float | None:
+    """Seconds to wait from a Retry-After header, RFC 9110 forms only: delta-seconds (ASCII digits, nothing else:
+    no sign, no decimals, no underscores, no exponent) or an HTTP-date (relative to `now`, epoch seconds; a date in
+    the past gives 0.0). Anything else is None."""
     if value is None:
         return None
+    v = value.strip()
+    if _DELTA.fullmatch(v):
+        secs = int(v)
+        return float(secs) if secs <= MAX_RETRY_AFTER else None
     try:
-        secs = float(value.strip())
-    except ValueError:
+        when = parsedate_to_datetime(v)
+    except (TypeError, ValueError, IndexError):
         return None
-    return secs if secs >= 0 and secs == secs and secs != float("inf") else None
+    if when.tzinfo is None:
+        return None
+    now = time.time() if now is None else now
+    return max(0.0, when.astimezone(timezone.utc).timestamp() - now)
 
 
-def raise_for_status(resp: Response) -> Response:
+def raise_for_status(resp: Response, now: float | None = None) -> Response:
     s = resp.status
     if s < 400:
         return resp
-    ra = parse_retry_after(resp.headers.get("retry-after"))
+    headers = {k.lower(): v for k, v in resp.headers.items()}  # header names are case-insensitive
+    ra = parse_retry_after(headers.get("retry-after"), now)
     if s == 429:
         raise RateLimited("HTTP 429", s, ra)
     if s >= 500:
@@ -87,8 +105,10 @@ def raise_for_status(resp: Response) -> Response:
 class ApiClient:
     """One client for the whole run: shared transport, credential from a provider, errors mapped to classes."""
 
-    def __init__(self, transport: Any, auth: Callable[[], str], timeouts: Timeouts = Timeouts()):
+    def __init__(self, transport: Any, auth: Callable[[], str], timeouts: Timeouts = Timeouts(),
+                 clock: Callable[[], float] = time.time):
         self._transport = transport
+        self._clock = clock
         self._auth = auth
         self.timeouts = timeouts
         self.closed = False
@@ -114,7 +134,7 @@ class ApiClient:
             raise ApiTimeout(f"timeout calling {path}") from None
         except ConnectionError as e:
             raise ConnectionFailed(f"connection failed: {e}") from e
-        return raise_for_status(resp)
+        return raise_for_status(resp, self._clock())
 
 
 # ------------------------------------------------------------------ Part 2: retry
@@ -141,7 +161,7 @@ class Outcome:
     value: Any = None
     error: BaseException | None = None
     attempts: int = 0
-    outcome: str = "ok"  # "ok" | "non_retryable" | "gave_up"
+    outcome: str = "ok"  # "ok" | "non_retryable" | "gave_up" | "deadline"
     delays: list[float] = field(default_factory=list)  # the waits between attempts, for logs and tests
 
 
@@ -151,7 +171,11 @@ async def call_with_retry(
     *,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
+    deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> Outcome:
+    """`deadline` is an absolute time on `clock`. The first attempt always happens; after that no sleep and no new
+    attempt may run past it: the last error comes back with outcome "deadline"."""
     rng = rng or random.Random()
     out = Outcome(ok=False)
     while True:
@@ -167,8 +191,14 @@ async def call_with_retry(
                 out.outcome = "gave_up"
                 return out
             delay = backoff_delay(out.attempts, policy, rng, e.retry_after)
+            if deadline is not None and clock() + delay >= deadline:
+                out.outcome = "deadline"
+                return out
             out.delays.append(delay)
             await sleep(delay)
+            if deadline is not None and clock() >= deadline:  # the sleep itself ran long
+                out.outcome = "deadline"
+                return out
         except Exception as e:  # noqa: BLE001 - unknown failures are never retried, but never kill siblings either
             out.error = e
             out.outcome = "non_retryable"
@@ -200,6 +230,8 @@ async def fan_out(
     policy: RetryPolicy = RetryPolicy(),
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
+    deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> list[ItemResult]:
     """One ItemResult per path, in input order. Failures are data; only cancellation of the caller propagates."""
     if concurrency < 1:
@@ -213,7 +245,7 @@ async def fan_out(
             async with sem:  # held for the call only: backing off must not block other items
                 return await client.get(path)
 
-        out = await call_with_retry(attempt, policy, sleep=sleep, rng=rng)
+        out = await call_with_retry(attempt, policy, sleep=sleep, rng=rng, deadline=deadline, clock=clock)
         status = getattr(out.error, "status", None) if not out.ok else out.value.status
         results[i] = ItemResult(path, out.ok, out.value if out.ok else None, out.error, out.attempts, out.outcome, status)
 
@@ -223,7 +255,7 @@ async def fan_out(
     return [r for r in results if r is not None]
 
 
-# ------------------------------------------------------------------ Part 4: blocking code
+# ------------------------------------------------------------------ blocking code (Part 3)
 
 
 def to_async(fn: Callable[..., T]) -> Callable[..., Awaitable[T]]:

@@ -1,6 +1,6 @@
 # 04 · 限流器：从命中计数器到每个 key 的限流
 
-限时 55 分钟，Python（标准库）。
+限时 60 分钟，Python（标准库）。
 
 第一遍先用 30 分钟做完 Part 1–2，跑 `-m \"part1 or part2\"` 的测试；Part 3–4 对应面试官的追问，第二遍再做全套。
 
@@ -18,37 +18,47 @@
 | 令牌桶（token bucket） | 桶里最多 `capacity` 个令牌，每秒补 `rate` 个，一次请求拿走 `cost` 个。允许突发，长期速率受 `rate` 限制；补充用"惰性计算"（下次来的时候按时间差一次补上），不需要后台线程 |
 | 空闲 key（idle key） | 状态和"从没见过这个 key"完全一样的 key，可以安全地忘掉 |
 | 注入时钟（injected clock） | 构造时传入一个 `() -> float`，所有代码通过它读时间 |
+| 毫秒精度 | 时间戳一律先取整到毫秒（`round(t * 1000)`）再比较和算窗口。原因是浮点数不可靠：`0.3 / 0.1 == 2.9999999999999996`，`floor` 之后 0.3 秒会落进第 2 格而不是第 3 格；`0.3 - 0.2 == 0.09999999999999998`，一个恰好 0.2 秒前（0.1）的命中看起来还在窗口里 |
 
 ## 任务
 
-### Part 1：命中计数器（约 12 分钟）
+### Part 1：命中计数器（约 15 分钟）
 
 `HitCounter(clock, retention=300.0)`：
 
 - `hit(n=1, now=None)`：记录 `n` 次命中，时间是 `now`，缺省时读时钟。`n < 1` 抛 `ValueError`。
 - `count(window=None, now=None) -> int`：窗口内的命中数，`window` 缺省是整个 `retention`；对**任意** `0 < window <= retention` 都成立（`retention` 之外抛 `ValueError`）。按上表的约定判断边界。
 - `oldest(k=1, window=None, now=None) -> float | None`：窗口内第 `k` 老的命中的时间戳，没有就 `None`。
-- `lifetime`：历史总命中数；`len(counter)`：内存里还留着的命中数。
-- 内存只和 `retention` 内的流量有关，不和历史有关；`count` 用二分查找，不扫描全部。时间戳按时钟顺序（不减）到达。
+- `retention <= 0`、`window` 取整到毫秒后 `<= 0` 都抛 `ValueError`。
+- `lifetime`：历史总命中数；`len(counter)`：内存里还留着的命中数（远小于历史总量，大致是窗口内的命中数）。
+- 时间取整到毫秒（见上表）。时钟回拨（读到比之前见过的更早的时间）时，按见过的最晚时间处理，不要把命中存成乱序。
+- 内存只和 `retention` 内的流量有关，不和历史有关；`count` 用二分查找，不扫描全部。
 
-### Part 2：每个 key 的限流：固定窗口和滑动日志（约 15 分钟）
+### Part 2：每个 key 的限流：固定窗口和滑动日志（约 18 分钟）
 
-共同的 `Decision(allowed, remaining, retry_after)`，`bool(decision)` 就是 `allowed`。`retry_after` 是同样的请求最早什么时候能通过（秒），放行时为 0。所有限流器的 `allow(key, cost=1)`：`cost < 1` 或者大于限额抛 `ValueError`（永远放不下）；各 key 互不影响。`Limiter` 基类放共同的部分（校验、一把锁、空闲清理），子类只写 `_decide` 和 `_idle`。
+共同的 `Decision(allowed, remaining, retry_after)`，`bool(decision)` 就是 `allowed`：
 
-- `FixedWindowLimiter(limit, window, clock)`：格子按 `window` 的整数倍对齐（`floor(now / window)`）；放行不超过 `limit`；被拒的请求**不消耗**额度；`retry_after` 是到本格结束的时间。
-- `SlidingLogLimiter(limit, window, clock)`：任意 `window` 长的区间里放行数不超过 `limit`。**每个 key 持有一个 Part 1 的 `HitCounter`**，不重写计数逻辑。**被拒的请求不记录**（否则被拒本身会延长惩罚）。`retry_after`：要放下 `cost`，最老的那些命中要过期多少个，等到第一个满足条件的那条过期。
+| 字段 | 含义 |
+|---|---|
+| `remaining` | 这次调用**之后**还剩的额度；被拒绝时调用什么都没改变，就是现在还剩的。固定窗口：`limit - 本格已放行`；滑动日志：`limit - 窗口内已放行`；滑动计数器：`limit - 估计值`（浮点，不小于 0）；令牌桶：当前令牌数（浮点） |
+| `retry_after` | 秒。**同样的请求（同样的 `cost`）最早在多久之后能通过**（假设期间没有别的请求被放行）；放行时为 0。在 `now + retry_after`（毫秒精度）再试必须通过，早一毫秒必须不通过。令牌桶向上取整到毫秒 |
+
+所有限流器的 `allow(key, cost=1)`：`cost` 不是整数（`True`、浮点、字符串都不行）、`< 1` 或者大于限额，抛 `ValueError`（永远放不下）；各 key 互不影响。构造时 `limit`、`window`（取整到毫秒后）、`capacity`、`rate` 不是正数抛 `ValueError`。`Limiter` 基类放共同的部分（校验、一把锁、空闲清理、"时钟不回头"），子类把每个 key 的状态放在字典 `self._state` 里，只写 `_decide` 和 `_idle`；`len(limiter)` 是正在跟踪的 key 数。所有限流器的时钟回拨处理同 Part 1：按见过的最晚时间算，回拨既不送额度也不多罚。
+
+- `FixedWindowLimiter(limit, window, clock)`：格子按 `window` 的整数倍对齐，格子编号用**整数毫秒**做整除（不要对浮点数相除再 `floor`：`window=0.1` 时每个 0.1 秒的整数倍都必须开启新的一格）；放行不超过 `limit`；被拒的请求**不消耗**额度；`retry_after` 是到本格结束的时间。
+- `SlidingLogLimiter(limit, window, clock)`：任意 `window` 长的区间里放行数不超过 `limit`。**每个 key 持有一个 Part 1 的 `HitCounter`**，不重写计数逻辑：放行时通过 `HitCounter.hit` 记录（测试会监视这个方法），被拒时不调用。**被拒的请求不记录**（否则被拒本身会延长惩罚）。`retry_after`：要放下 `cost`，最老的那些命中要过期多少个，等到第一个满足条件的那条过期。
 - 必须能演示窗口边界的区别：限额 5、窗口 10，在 `t = 9.9` 放行 5 个、`t = 10.0` 再来 5 个：固定窗口全放行（0.1 秒内 10 个），滑动日志后 5 个全拒。
 
-### Part 3：滑动计数器和令牌桶（约 13 分钟）
+### Part 3：滑动计数器和令牌桶（约 15 分钟）
 
-- `SlidingCounterLimiter(limit, window, clock)`：每个 key 存 `[格子编号, 当前格计数, 上一格计数]`。估计值 = `上一格 * (1 - 本格已过比例) + 当前格`；估计值加 `cost` 超过限额就拒绝。隔了两格以上，历史作废。`retry_after` 不超过一个窗口。
-- `TokenBucketLimiter(capacity, rate, clock)`：新 key 的桶是满的；每次请求先按 `min(capacity, tokens + 经过的秒数 * rate)` 补充，够 `cost` 就扣，不够就拒绝，且不扣。`retry_after = (cost - tokens) / rate`；`rate <= 0` 抛 `ValueError`。时钟往回走时既不增加也不扣除令牌。
+- `SlidingCounterLimiter(limit, window, clock)`：每个 key 存 `[格子编号, 当前格计数, 上一格计数]`。估计值 = `上一格 * (1 - 本格已过比例) + 当前格`；估计值加 `cost` 超过限额就拒绝。隔了两格以上，历史作废。格子编号同样用整数毫秒。`retry_after` 是**最早能通过的时刻**：先看当前格里，上一格的权重降到多低才够；当前格里不可能时，看下一格（那时当前格的计数变成上一格）。在这个时刻重试必须通过（比较估计值时留 `1e-9` 的浮点容差）。
+- `TokenBucketLimiter(capacity, rate, clock)`：新 key 的桶是满的；每次请求先按 `min(capacity, tokens + 经过的秒数 * rate)` 补充，够 `cost` 就扣，不够就拒绝，且不扣；`rate <= 0` 抛 `ValueError`。`retry_after = (cost - tokens) / rate`，向上取整到毫秒；令牌够不够用 `1e-9` 的容差比较，免得在恰好该通过的时刻因为浮点误差被拒。
 
-### Part 4：空闲 key 清理和并发（约 15 分钟）
+### Part 4：空闲 key 清理和并发（约 12 分钟）
 
 - `sweep() -> int`：删除所有空闲 key，返回删了几个；`len(limiter)` 是当前跟踪的 key 数。"空闲"的定义：固定窗口和滑动计数器是格子已经过期；滑动日志是窗口内没有命中；令牌桶是按现在时间算已经补满。**正在被限流的 key 绝不能被清掉**（清掉等于白送一份额度）；被清掉的 key 再来，行为和没清过一样。
 - 构造参数 `sweep_every=1000`：每 `sweep_every` 次 `allow` 自动清理一次（`0` 表示不自动清理）。一条不断出现新 key 的流，内存要有上界。
-- 线程安全：多个线程同时对同一个 key 调用 `allow`，在时钟不动的情况下放行总数必须**恰好等于**限额；同时有新 key、清理和 `len` 时状态不坏。每个限流器一把锁，"检查再更新"在锁里一次完成。
+- 线程安全：多个线程同时对同一个 key 调用 `allow`，在时钟不动的情况下放行总数必须**恰好等于**限额（测试在被测文件的每一行之后让出 CPU，没有锁的实现四种限流器都会超发）；同时有新 key、清理和 `len` 时状态不坏。每个限流器一把锁，"检查再更新"在锁里一次完成。
 
 ## 例子
 
@@ -67,7 +77,9 @@
 - 恰好在窗口边界上的命中（`t = now - window`）：已过期。
 - 一个 key 被拒绝一百次再恢复：恢复的时间只由放行过的请求决定。
 - 令牌桶补充用浮点，限额大于桶容量的 `cost` 抛错而不是永远拒绝。
-- 时钟回拨、`cost` 大于 1、同一时刻大量请求。
+- 时钟回拨（所有限流器）、`cost` 大于 1、同一时刻大量请求。
+- `window = 0.1` 时在 0.3、0.6、0.7 秒；命中在 0.1 秒、窗口 0.2、现在 0.3 秒：这两个浮点陷阱都有测试。
+- 在 `now + retry_after` 恰好重试，和早一毫秒重试。
 - 滑动计数器在格子刚换的那一刻：上一格的计数还几乎全算。
 
 ## 面试官会追问

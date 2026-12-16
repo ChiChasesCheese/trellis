@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import random
+import time
 from dataclasses import dataclass, field
 from typing import Any, Awaitable, Callable, TypeVar
 
@@ -64,16 +65,18 @@ class ConnectionFailed(ApiError):
 # ------------------------------------------------------------------ Part 1
 
 
-def parse_retry_after(value: str | None) -> float | None:
+def parse_retry_after(value: str | None, now: float | None = None) -> float | None:
     raise NotImplementedError
 
 
-def raise_for_status(resp: Response) -> Response:
+def raise_for_status(resp: Response, now: float | None = None) -> Response:
     raise NotImplementedError
 
 
 class ApiClient:
-    def __init__(self, transport: Any, auth: Callable[[], str], timeouts: Timeouts = Timeouts()):
+    def __init__(self, transport: Any, auth: Callable[[], str], timeouts: Timeouts = Timeouts(),
+                 clock: Callable[[], float] = time.time):
+        self.closed = False  # public: True after aclose()
         raise NotImplementedError
 
     async def __aenter__(self) -> "ApiClient":
@@ -119,11 +122,13 @@ async def call_with_retry(
     *,
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
+    deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> Outcome:
     raise NotImplementedError
 
 
-# ------------------------------------------------------------------ Part 3 and 4
+# ------------------------------------------------------------------ Part 3 and 4 (to_async is Part 3)
 
 
 @dataclass
@@ -145,6 +150,8 @@ async def fan_out(
     policy: RetryPolicy = RetryPolicy(),
     sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     rng: random.Random | None = None,
+    deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> list[ItemResult]:
     raise NotImplementedError
 

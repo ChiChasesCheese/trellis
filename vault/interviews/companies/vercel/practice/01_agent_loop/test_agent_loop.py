@@ -64,6 +64,13 @@ def test_validate_missing_unknown_type_enum(m):
 
 
 @pytest.mark.part1
+def test_one_error_per_argument_type_before_enum(m):
+    assert m.validate_args(WEATHER, {"city": "SF", "unit": 5}) == ["unit: expected string, got integer"]
+    assert m.validate_args({"properties": {"xs": {"type": "array"}, "o": {"type": "object"}}},
+                           {"xs": [object()], "o": {"any": 1}}) == []  # contents of arrays and objects are not checked
+
+
+@pytest.mark.part1
 @pytest.mark.edge
 def test_validate_bool_is_not_a_number_and_non_object(m):
     assert m.validate_args(WEATHER, {"city": "SF", "days": True}) == ["days: expected integer, got boolean"]
@@ -128,6 +135,37 @@ def test_tool_exception_becomes_error_observation(m):
     reg = m.ToolRegistry([m.Tool("boom", "d", {"properties": {"x": {"type": "string"}}, "required": ["x"]}, boom)])
     msg = run(reg.execute(call(m, "c3", "boom", x="a")))
     assert msg["is_error"] and "ValueError" in msg["content"] and "nope" in msg["content"]
+
+
+@pytest.mark.part1
+@pytest.mark.edge
+def test_a_timeout_raised_by_the_tool_is_not_our_timeout(m):
+    async def db(x):
+        raise TimeoutError("db socket timeout")
+
+    reg = m.ToolRegistry([m.Tool("db", "d", {"properties": {"x": {"type": "string"}}, "required": ["x"]}, db)])
+    msg = run(reg.execute(call(m, "c1", "db", x="a"), default_timeout=30))
+    assert msg["is_error"] and msg["content"] == "tool db failed: TimeoutError: db socket timeout"
+
+
+@pytest.mark.part1
+def test_a_blocking_sync_tool_is_cut_by_the_timeout_and_does_not_block_siblings(m):
+    import time
+
+    def slow():
+        time.sleep(0.3)
+        return "late"
+
+    reg = m.ToolRegistry([m.Tool("slow", "d", {}, slow, timeout=0.01), m.Tool("quick", "d", {}, lambda: "q")])
+
+    async def go():
+        t0 = time.perf_counter()
+        r = await asyncio.gather(reg.execute(call(m, "a", "slow")), reg.execute(call(m, "b", "quick")))
+        return r, time.perf_counter() - t0
+
+    (a, b), took = run(go())
+    assert a["is_error"] and "timed out after 0.01s" in a["content"] and b["content"] == "q"
+    assert took < 0.25  # the event loop was never blocked waiting for the thread
 
 
 @pytest.mark.part1
@@ -222,6 +260,19 @@ def test_max_steps_stops_with_partial_work(m):
     assert len(model.seen) == 3  # the fourth call to the model never happens
     assert r.text == "try 2"  # the last thing the model said
     assert len(log) == 3 and m.check_transcript(r.messages) == []
+
+
+@pytest.mark.part2
+def test_the_model_may_be_async(m):
+    reg, log = make_registry(m)
+    script = m.ScriptedModel([resp(m, "", [call(m, "c1", "add", a=1, b=2)]), resp(m, "3")])
+
+    async def amodel(messages):
+        await asyncio.sleep(0)
+        return script(messages)
+
+    r = run(m.run_agent(amodel, reg, "go"))
+    assert r.stop_reason == "final" and r.text == "3" and log == [("add", 1, 2)]
 
 
 @pytest.mark.part2
@@ -359,6 +410,20 @@ def test_identical_call_repeated_stops_the_run(m):
 
 @pytest.mark.part3
 @pytest.mark.edge
+def test_identical_calls_inside_one_turn_and_failed_calls_count_too(m):
+    reg, log = make_registry(m)
+    r = run(m.run_agent(m.ScriptedModel([resp(m, "", [call(m, f"c{i}", "add", a=1, b=1) for i in range(3)])]), reg, "go",
+                        repeat_limit=3))
+    assert r.stop_reason == "repeated_call" and log == [] and r.steps == 1  # counted per call, not per turn
+    assert [x["is_error"] for x in r.messages if x["role"] == "tool"] == [True, True, True]
+    assert m.check_transcript(r.messages) == []
+    script = [resp(m, "", [call(m, f"c{i}", "teleport")]) for i in range(5)]
+    r = run(m.run_agent(m.ScriptedModel(script), reg, "go", repeat_limit=3))
+    assert r.stop_reason == "repeated_call" and r.steps == 3  # an unknown tool asked for again and again
+
+
+@pytest.mark.part3
+@pytest.mark.edge
 def test_repeat_detection_ignores_argument_order_but_not_values(m):
     reg, log = make_registry(m)
     script = [resp(m, "", [call(m, "c1", "add", a=1, b=2)]), resp(m, "", [call(m, "c2", "add", b=2, a=1)]),
@@ -378,6 +443,51 @@ def test_token_budget_stops_before_the_next_model_call(m):
     assert (r.stop_reason, r.steps, r.tokens) == ("token_budget", 2, 120)
     assert len(model.seen) == 2 and len(log) == 2  # the 2nd response's calls did run
     assert r.text == "s1" and m.check_transcript(r.messages) == []
+
+
+@pytest.mark.part3
+@pytest.mark.edge
+def test_step_limit_is_checked_before_the_budget_and_the_deadline(m):
+    reg, _ = make_registry(m)
+    r = run(m.run_agent(m.ScriptedModel([]), reg, "x", max_steps=0, token_budget=0, deadline=-1.0))
+    assert r.stop_reason == "max_steps"
+    r = run(m.run_agent(m.ScriptedModel([]), reg, "x", token_budget=0, deadline=-1.0))
+    assert r.stop_reason == "token_budget"
+
+
+@pytest.mark.part3
+def test_deadline_stops_before_the_next_model_call(m):
+    reg, log = make_registry(m)
+    now = [0.0]
+
+    def clock():
+        return now[0]
+
+    async def tick(n):
+        now[0] += 10
+        return n
+
+    reg.register(m.Tool("tick", "d", {"properties": {"n": {"type": "integer"}}, "required": ["n"]}, tick))
+    model = m.ScriptedModel([resp(m, f"s{i}", [call(m, f"c{i}", "tick", n=i)]) for i in range(5)])
+    r = run(m.run_agent(model, reg, "go", deadline=25.0, clock=clock))
+    assert (r.stop_reason, r.steps, r.text) == ("deadline", 3, "s2")  # 0, 10, 20 are before 25; 30 is not
+    assert m.check_transcript(r.messages) == []
+
+
+@pytest.mark.part3
+def test_a_finish_tool_ends_the_run_with_its_answer(m):
+    reg, log = make_registry(m)
+    calls = [call(m, "a", "add", a=1, b=1), call(m, "b", "finish", answer="42"), call(m, "c", "add", a=2, b=2)]
+    r = run(m.run_agent(m.ScriptedModel([resp(m, "thinking", calls), resp(m, "NEVER")]), reg, "go", finish_tool="finish"))
+    assert (r.stop_reason, r.text, r.steps) == ("final", "42", 1)
+    assert log == []  # nothing else in that turn ran
+    tools = [x for x in r.messages if x["role"] == "tool"]
+    assert [(x["tool_call_id"], x["is_error"]) for x in tools] == [("a", True), ("b", False), ("c", True)]
+    assert "not executed" in tools[0]["content"] and m.check_transcript(r.messages) == []
+    r = run(m.run_agent(m.ScriptedModel([resp(m, "fallback text", [call(m, "b", "finish")])]), reg, "go", finish_tool="finish"))
+    assert r.text == "fallback text"  # no answer argument: the model's own text
+    r = run(m.run_agent(m.ScriptedModel([resp(m, "x", [call(m, "b", "finish", answer="y")]), resp(m, "z")]), reg, "go"))
+    assert r.stop_reason == "final" and r.steps == 2  # without finish_tool the name means nothing here (unknown tool)
 
 
 @pytest.mark.part3

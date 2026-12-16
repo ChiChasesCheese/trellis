@@ -23,6 +23,7 @@ class SSEParser:
     def __init__(self) -> None:
         self._decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
         self._buf = ""
+        self._first = True  # a byte order mark at the very start of the stream is not part of the first field name
         self._data: list[str] = []
         self._event = ""
         self._retry: int | None = None
@@ -30,7 +31,7 @@ class SSEParser:
         self.last_event_id: str | None = None
 
     def feed(self, chunk: bytes) -> list[SSEEvent]:
-        self._buf += self._decoder.decode(chunk)
+        self._buf += self._text(self._decoder.decode(chunk))
         out: list[SSEEvent] = []
         buf = self._buf
         pos = 0
@@ -52,10 +53,17 @@ class SSEParser:
         self._buf = buf[pos:]
         return out
 
+    def _text(self, s: str) -> str:
+        if self._first and s:
+            self._first = False
+            if s.startswith("\ufeff"):
+                s = s[1:]
+        return s
+
     def close(self) -> list[SSEEvent]:
         """End of stream: a last line without newline and a last frame without blank line still count."""
         out: list[SSEEvent] = []
-        self._buf += self._decoder.decode(b"", final=True)
+        self._buf += self._text(self._decoder.decode(b"", final=True))
         if self._buf:
             line, self._buf = self._buf.rstrip("\r"), ""
             ev = self._line(line)
@@ -249,28 +257,77 @@ class ChatStreamReader:
             elif ev.data.strip() == "[DONE]":
                 r.done = self._finished = True
             else:
-                try:
-                    obj = json.loads(ev.data)
-                    choice = obj["choices"][0]
-                    delta = choice.get("delta") or {}
-                except (json.JSONDecodeError, KeyError, IndexError, TypeError, AttributeError):
+                parsed = self._parse_frame(ev.data)
+                if parsed is None:
                     r.skipped += 1
                     continue
-                if delta.get("content"):
-                    self._text.append(delta["content"])
-                for td in delta.get("tool_calls") or []:
+                content, tool_deltas, finish = parsed
+                if content:
+                    self._text.append(content)
+                for td in tool_deltas:
                     self._asm.add(td)
-                if choice.get("finish_reason"):
-                    r.finish_reason = choice["finish_reason"]
+                if finish:
+                    r.finish_reason = finish
+
+    @staticmethod
+    def _parse_frame(data: str):
+        """(content, tool deltas, finish_reason) of a well-formed chunk, [] / None parts allowed; None when the frame is
+        malformed in ANY way (then none of it is applied). A chunk with an empty `choices` list (a usage frame) is fine."""
+        try:
+            obj = json.loads(data)
+        except json.JSONDecodeError:
+            return None
+        if not isinstance(obj, dict) or not isinstance(obj.get("choices"), list):
+            return None
+        if not obj["choices"]:
+            return "", [], None
+        choice = obj["choices"][0]
+        if not isinstance(choice, dict):
+            return None
+        delta = choice.get("delta")
+        if delta is None:
+            delta = {}
+        content = delta.get("content") if isinstance(delta, dict) else 0
+        finish = choice.get("finish_reason")
+        calls = delta.get("tool_calls") if isinstance(delta, dict) else 0
+        if not isinstance(delta, dict) or content is not None and not isinstance(content, str):
+            return None
+        if finish is not None and not isinstance(finish, str):
+            return None
+        if calls is None:
+            calls = []
+        if not isinstance(calls, list):
+            return None
+        for c in calls:
+            if not isinstance(c, dict) or not isinstance(c.get("index"), int) or isinstance(c["index"], bool) or c["index"] < 0:
+                return None
+            if c.get("id") is not None and not isinstance(c["id"], str):
+                return None
+            fn = c.get("function")
+            if fn is not None:
+                if not isinstance(fn, dict):
+                    return None
+                if fn.get("name") is not None and not isinstance(fn["name"], str):
+                    return None
+                if fn.get("arguments") is not None and not isinstance(fn["arguments"], str):
+                    return None
+        return content or "", calls, finish
 
     @staticmethod
     def _error_fields(data: str) -> tuple[str, str | None]:
         try:
             obj = json.loads(data)
-            err = obj.get("error", obj) if isinstance(obj, dict) else {}
-            return str(err.get("message", data)), err.get("code")
-        except (json.JSONDecodeError, AttributeError):
+        except json.JSONDecodeError:
             return data, None
+        if not isinstance(obj, dict):
+            return data, None
+        err = obj.get("error", obj)
+        if isinstance(err, str):
+            return err, None
+        if not isinstance(err, dict):
+            return data, None
+        code = err.get("code")
+        return str(err.get("message", data)), (None if code is None else str(code))
 
 
 def parse_chat_stream(chunks: Iterable[bytes]) -> StreamResult:

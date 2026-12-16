@@ -124,6 +124,21 @@ def test_every_chunk_boundary_gives_the_same_events(impl):
 
 
 @pytest.mark.part1
+@pytest.mark.edge
+def test_byte_order_mark_retry_and_id_corner_cases(impl):
+    evs, _ = sse_all(impl, b"\xef\xbb\xbfdata: a\n\n")
+    assert [e.data for e in evs] == ["a"]  # a leading BOM is dropped, the first event is not lost
+    for chunks in ([b"\xef", b"\xbb\xbfdata: a\n\n"], [b"\xef\xbb\xbf", b"data: a\n\n"]):
+        assert [e.data for e in sse_all(impl, b"", chunks)[0]] == ["a"]
+    evs, _ = sse_all(impl, b"retry: abc\ndata: x\n\nretry: 250\ndata: y\n\n")
+    assert [e.retry for e in evs] == [None, 250]  # a non-numeric retry is ignored
+    evs, p = sse_all(impl, b"id: 1\ndata: a\n\nid: bad\x00id\ndata: b\n\n")
+    assert [e.id for e in evs] == ["1", "1"] and p.last_event_id == "1"  # an id with NUL is ignored
+    p = impl.SSEParser()
+    assert p.feed(b"id: 9\n\n") == [] and p.last_event_id == "9"  # a frame with only an id still moves the id
+
+
+@pytest.mark.part1
 def test_an_id_counts_only_once_its_frame_is_complete(impl):
     p = impl.SSEParser()
     p.feed(b"id: 1\ndata: a\n\n")
@@ -297,9 +312,75 @@ def test_unknown_event_types_are_tolerated(impl):
 @pytest.mark.edge
 def test_malformed_frames_are_counted_and_skipped(impl):
     raw = stream_bytes(frame(chunk_obj("a")), frame(raw="{not json"), frame({"choices": []}), frame([1, 2]),
-                       frame(chunk_obj("b")), frame(raw="[DONE]"))
+                       frame({"x": 1}), frame(chunk_obj("b")), frame(raw="[DONE]"))
     r = impl.parse_chat_stream([raw])
-    assert r.text == "ab" and r.skipped == 3 and r.done
+    assert r.text == "ab" and r.skipped == 3 and r.done  # an empty `choices` list (a usage frame) is fine, not skipped
+
+
+MALFORMED = [
+    {"choices": [{"delta": "oops"}]},  # delta is a string
+    {"choices": [{"delta": {"content": 5}}]},  # content is not a string
+    {"choices": [{"delta": {"content": ["a"]}}]},
+    {"choices": [{"delta": {"tool_calls": [{"id": "c", "function": {"name": "t", "arguments": "{}"}}]}}]},  # no index
+    {"choices": [{"delta": {"tool_calls": [{"index": "0", "function": {"arguments": "{}"}}]}}]},  # index not an int
+    {"choices": [{"delta": {"tool_calls": [None]}}]},  # null entry
+    {"choices": [{"delta": {"tool_calls": "x"}}]},
+    {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": "f"}]}}]},
+    {"choices": [{"delta": {"tool_calls": [{"index": 0, "function": {"arguments": 12}}]}}]},
+    {"choices": [{"delta": {"content": "BAD"}, "finish_reason": 7}]},  # a good part must not leak out of a bad frame
+    {"choices": ["x"]}, {"choices": "x"}, {"choices": None}, 42, "str", None, [],
+]
+
+
+@pytest.mark.part3
+@pytest.mark.edge
+def test_every_malformed_but_valid_json_frame_is_skipped_not_fatal(impl):
+    good = [frame(chunk_obj("a"), id=1), frame(chunk_obj(tool_calls=[delta(0, "c0", "t", '{"k":')]), id=2),
+            frame(chunk_obj("b", tool_calls=[delta(0, args=' 1}')], finish="tool_calls"), id=3)]
+    want = impl.parse_chat_stream([stream_bytes(*good, frame(raw="[DONE]"))])
+    assert want.text == "ab" and want.tool_calls[0].arguments == {"k": 1}
+    for bad in MALFORMED:
+        raw = stream_bytes(good[0], frame(bad), good[1], frame(bad), good[2], frame(bad), frame(raw="[DONE]"))
+        r = impl.parse_chat_stream([raw])
+        assert (r.text, r.tool_calls, r.finish_reason, r.done) == (want.text, want.tool_calls, "tool_calls", True), bad
+        assert r.skipped == 3 and r.error is None, bad
+
+
+@pytest.mark.part3
+@pytest.mark.edge
+def test_malformed_frames_anywhere_and_any_chunking(impl):
+    rnd = random.Random(11)
+    good = [frame(chunk_obj(f"w{i} ")) for i in range(12)]
+    for trial in range(15):
+        frames, bad_count = [], 0
+        for g in good:
+            for _ in range(rnd.randrange(0, 3)):
+                frames.append(frame(rnd.choice(MALFORMED)))
+                bad_count += 1
+            frames.append(g)
+        frames.append(frame(raw="[DONE]"))
+        raw = stream_bytes(*frames)
+        want = impl.parse_chat_stream([raw])
+        assert want.text == "".join(f"w{i} " for i in range(12)) and want.skipped == bad_count and want.done
+        for chunks in (split_at(raw, [rnd.randrange(1, len(raw)) for _ in range(rnd.randrange(1, 40))]),
+                       [raw[i:i + 1] for i in range(0, len(raw), 1)] if trial == 0 else [raw]):
+            assert impl.parse_chat_stream(chunks) == want
+
+
+@pytest.mark.part3
+def test_stream_endings_and_tool_arguments(impl):
+    full = chunk_obj(tool_calls=[delta(0, "c", "t", '{"a": 1}')])
+    half = chunk_obj(tool_calls=[delta(0, "c", "t", '{"a": ')])
+    err = frame({"error": {"message": "x"}}, event="error")
+    done = frame(raw="[DONE]")
+    # ending x arguments: done / error / connection just ended
+    assert impl.parse_chat_stream([stream_bytes(frame(full), done)]).tool_calls[0].arguments == {"a": 1}
+    assert impl.parse_chat_stream([stream_bytes(frame(full), err)]).tool_calls[0].arguments == {"a": 1}  # kept
+    assert impl.parse_chat_stream([stream_bytes(frame(full))]).tool_calls[0].arguments == {"a": 1}
+    assert impl.parse_chat_stream([stream_bytes(frame(half), err)]).tool_calls == []
+    assert impl.parse_chat_stream([stream_bytes(frame(half))]).tool_calls == []
+    with pytest.raises(impl.ArgumentsError):
+        impl.parse_chat_stream([stream_bytes(frame(half), done)])
 
 
 @pytest.mark.part3
@@ -311,6 +392,18 @@ def test_mid_stream_error_event_is_surfaced_with_the_partial_output(impl):
     assert r.text == "partial" and not r.done
     assert (r.error.message, r.error.code) == ("overloaded", "overloaded_error")
     assert r.finish_reason is None
+
+
+@pytest.mark.part3
+@pytest.mark.edge
+def test_error_event_payload_shapes(impl):
+    shapes = [({"error": {"message": "m", "code": "c"}}, "m", "c"), ({"message": "m", "code": "c"}, "m", "c"),
+              ({"error": "just text"}, "just text", None), ({"message": "m"}, "m", None)]
+    for obj, msg, code in shapes:
+        r = impl.parse_chat_stream([stream_bytes(frame(obj, event="error"))])
+        assert (r.error.message, r.error.code) == (msg, code), obj
+    r = impl.parse_chat_stream([stream_bytes(frame(raw="[1, 2]", event="error"))])
+    assert r.error.message == "[1, 2]" and r.error.code is None
 
 
 @pytest.mark.part3

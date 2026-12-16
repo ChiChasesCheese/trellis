@@ -92,7 +92,7 @@ def test_memory_is_bounded_by_the_retention_not_by_history(impl):
     for i in range(20000):
         c.t = i * 0.1  # 10 hits per second for 2000 seconds
         h.hit()
-    assert h.count() == 100 and len(h) <= 100 + 2048  # a bounded tail, not 20000
+    assert h.count() == 100 and len(h) <= 1000  # a bounded tail, not 20000
     c.t += 1000
     assert h.count() == 0
     h.hit()
@@ -234,11 +234,109 @@ def test_sliding_log_retry_after_and_remaining(impl):
 
 
 @pytest.mark.part2
-def test_the_log_limiter_shares_the_counter(impl):
+def test_the_log_limiter_is_built_on_the_counter(impl, monkeypatch):
+    hits = []
+    real = impl.HitCounter.hit
+
+    def spy(self, n=1, now=None):
+        hits.append(n)
+        return real(self, n, now)
+
+    monkeypatch.setattr(impl.HitCounter, "hit", spy)
+    lim = impl.SlidingLogLimiter(4, 10, Clock(0))
+    assert lim.allow("a", 3) and not lim.allow("a", 3) and lim.allow("a")
+    assert hits == [3, 1]  # allowed calls are recorded through HitCounter.hit, denied ones are not
+
+
+@pytest.mark.part2
+@pytest.mark.edge
+def test_float_traps_in_window_arithmetic(impl):
+    # 0.3 / 0.1 == 2.9999999999999996 and 0.7 / 0.1 == 6.999999999999999: a naive floor puts these in the previous window
     c = Clock(0)
-    lim = impl.SlidingLogLimiter(4, 10, c)
-    lim.allow("a", 3)
-    assert isinstance(lim._state["a"], impl.HitCounter) and lim._state["a"].count() == 3  # built on part 1
+    lim = impl.FixedWindowLimiter(1, 0.1, c)
+    for t in (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        c.t = t
+        assert lim.allow("k"), t  # every tenth of a second starts a fresh window
+        assert not lim.allow("k"), t
+    # 0.3 - 0.2 == 0.09999999999999998: a hit at 0.1 is exactly 0.2 old at 0.3 and has expired
+    c = Clock(0.1)
+    h = impl.HitCounter(c, retention=1)
+    h.hit()
+    c.t = 0.3
+    assert h.count(0.2) == 0 and h.count(0.3) == 1
+    c = Clock(0.1)
+    log = impl.SlidingLogLimiter(1, 0.2, c)
+    assert log.allow("k")
+    c.t = 0.3
+    assert log.allow("k")
+
+
+@pytest.mark.part2
+@pytest.mark.edge
+def test_retry_after_is_the_earliest_time_the_call_passes(impl):
+    # retrying at exactly now + retry_after must pass, and a hair earlier must not (times in ms)
+    def probe(make, prep, key_cost=1):
+        c = Clock(0)
+        lim = make(c)
+        prep(lim, c)
+        d = lim.allow("k", key_cost)
+        assert not d and d.retry_after > 0
+        t0 = c.t
+        c.t = t0 + d.retry_after - 0.001
+        assert not lim.allow("k", key_cost), "passes before retry_after"
+        c.t = t0 + d.retry_after
+        assert lim.allow("k", key_cost), "still denied at retry_after"
+
+    def fill(n, step=0.0):
+        def prep(lim, c):
+            for _ in range(n):
+                assert lim.allow("k")
+                c.t += step
+        return prep
+
+    probe(lambda c: impl.FixedWindowLimiter(3, 10, c), fill(3, 1.1))
+    probe(lambda c: impl.SlidingLogLimiter(3, 10, c), fill(3, 1.1))
+    probe(lambda c: impl.TokenBucketLimiter(4, 3, c), fill(4))  # needs 1/3 s: not a whole millisecond
+    probe(lambda c: impl.SlidingCounterLimiter(5, 10, c), lambda l, c: (setattr(c, "t", 9.0), fill(5)(l, c)))
+    probe(lambda c: impl.SlidingCounterLimiter(10, 10, c), lambda l, c: (setattr(c, "t", 9.0), fill(10)(l, c),
+                                                                       setattr(c, "t", 10.0)))
+    probe(lambda c: impl.SlidingCounterLimiter(4, 10, c), lambda l, c: (setattr(c, "t", 5.0), fill(4)(l, c),
+                                                                      setattr(c, "t", 12.0)), 3)
+
+
+@pytest.mark.part2
+def test_clock_going_backwards_changes_nothing(impl):
+    makers = [lambda c: impl.FixedWindowLimiter(2, 10, c), lambda c: impl.SlidingLogLimiter(2, 10, c),
+              lambda c: impl.SlidingCounterLimiter(2, 10, c), lambda c: impl.TokenBucketLimiter(2, 1, c)]
+    for mk in makers:
+        c = Clock(10)
+        lim = mk(c)
+        assert lim.allow("k") and lim.allow("k")
+        c.t = 9.0  # stepped back: treated as 10.0, neither a free budget nor a negative window
+        assert not lim.allow("k")
+    c = Clock(10)
+    h = impl.HitCounter(c, retention=5)
+    h.hit()
+    c.t = 8.0
+    h.hit()
+    c.t = 12.0
+    assert h.count(3) == 2  # the second hit counts as made at 10.0, not 8.0
+
+
+@pytest.mark.part2
+def test_constructor_and_cost_validation(impl):
+    for bad in (0, -1):
+        with pytest.raises(ValueError):
+            impl.FixedWindowLimiter(5, bad, Clock())
+        with pytest.raises(ValueError):
+            impl.SlidingLogLimiter(5, bad, Clock())
+        with pytest.raises(ValueError):
+            impl.SlidingCounterLimiter(5, bad, Clock())
+        with pytest.raises(ValueError):
+            impl.TokenBucketLimiter(bad, 1, Clock())
+    for cost in (2.5, True, "1"):
+        with pytest.raises(ValueError):
+            impl.TokenBucketLimiter(5, 1, Clock()).allow("k", cost)
 
 
 # ---------------------------------------------------------------- Part 3: sliding counter, token bucket
@@ -268,12 +366,12 @@ def test_sliding_counter_forgets_after_a_quiet_window(impl):
 
 
 @pytest.mark.part3
-def test_sliding_counter_denial_reports_a_bounded_retry_after(impl):
+def test_sliding_counter_denial_reports_the_earliest_time(impl):
     c = Clock(3)
     lim = impl.SlidingCounterLimiter(2, 10, c)
     lim.allow("k"), lim.allow("k")
     d = lim.allow("k")
-    assert not d and 0 < d.retry_after <= 10
+    assert not d and d.retry_after == 12.0  # next window starts at 10; at t=15 half of the 2 old hits still count: 1 slot
 
 
 @pytest.mark.part3
@@ -399,15 +497,31 @@ def test_memory_stays_bounded_under_a_stream_of_new_keys(impl, name, mk):
     assert len(lim) < 400  # about 100 live keys plus up to one sweep interval of garbage, not 5000
 
 
+def _force_switches(impl_file):
+    """Trace hook: pause (and so give up the GIL) after every line executed in the module under test, so a missing lock around
+    check-then-update is hit on practically every call."""
+    import time
+
+    def local(frame, event, arg):
+        if event == "line":
+            time.sleep(0.00002)
+        return local
+
+    def tracer(frame, event, arg):
+        return local if frame.f_code.co_filename == impl_file else None
+
+    return tracer
+
+
 @pytest.mark.part4
 @pytest.mark.parametrize("name,mk", [
-    ("fixed", lambda i, c: i.FixedWindowLimiter(500, 1000, c)),
-    ("log", lambda i, c: i.SlidingLogLimiter(500, 1000, c)),
-    ("counter", lambda i, c: i.SlidingCounterLimiter(500, 1000, c)),
-    ("bucket", lambda i, c: i.TokenBucketLimiter(500, 0.001, c)),
+    ("fixed", lambda i, c: i.FixedWindowLimiter(8, 1000, c)),
+    ("log", lambda i, c: i.SlidingLogLimiter(8, 1000, c)),
+    ("counter", lambda i, c: i.SlidingCounterLimiter(8, 1000, c)),
+    ("bucket", lambda i, c: i.TokenBucketLimiter(8, 0.001, c)),
 ])
-def test_concurrent_callers_never_exceed_the_limit(impl, name, mk):
-    c = Clock(1.0)  # frozen: nothing expires or refills, so exactly 500 calls may pass
+def test_concurrent_callers_never_exceed_the_limit(impl, impl_path, name, mk):
+    c = Clock(1.0)  # frozen: nothing expires or refills, so each of the 30 keys passes exactly 8 calls of its 24
     lim = mk(impl, c)
     allowed = []
     barrier = threading.Barrier(8)
@@ -415,20 +529,20 @@ def test_concurrent_callers_never_exceed_the_limit(impl, name, mk):
     def worker():
         barrier.wait()
         n = 0
-        for _ in range(250):
-            if lim.allow("hot"):
-                n += 1
+        for _ in range(3):
+            for k in range(30):
+                if lim.allow(f"hot{k}"):
+                    n += 1
         allowed.append(n)
 
-    old = sys.getswitchinterval()
-    sys.setswitchinterval(1e-6)  # force thread switches in the middle of check-then-update
+    threading.settrace(_force_switches(str(impl_path)))
     try:
         ts = [threading.Thread(target=worker) for _ in range(8)]
         [t.start() for t in ts]
         [t.join() for t in ts]
     finally:
-        sys.setswitchinterval(old)
-    assert sum(allowed) == 500
+        threading.settrace(None)
+    assert sum(allowed) == 240  # 30 keys x limit 8
 
 
 @pytest.mark.part4

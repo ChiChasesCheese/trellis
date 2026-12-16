@@ -5,6 +5,7 @@ import asyncio
 import copy
 import inspect
 import json
+import time
 from collections import Counter
 from dataclasses import dataclass, field
 from typing import Any, Callable
@@ -138,9 +139,13 @@ class ToolRegistry:
                 coro = tool.fn(**call.arguments)
             else:
                 coro = asyncio.to_thread(tool.fn, **call.arguments)
-            result = await asyncio.wait_for(coro, timeout)
-        except asyncio.TimeoutError:
-            return tool_message(call, f"tool {call.name} timed out after {timeout}s", True)
+            limit = asyncio.timeout(timeout)  # unlike wait_for, it can tell OUR deadline from a TimeoutError the tool raised
+            async with limit:
+                result = await coro
+        except TimeoutError as e:
+            if limit.expired():
+                return tool_message(call, f"tool {call.name} timed out after {timeout}s", True)
+            return tool_message(call, f"tool {call.name} failed: {type(e).__name__}: {e}", True)
         except Exception as e:  # noqa: BLE001 - a tool bug must not kill the loop
             return tool_message(call, f"tool {call.name} failed: {type(e).__name__}: {e}", True)
         return tool_message(call, render(result), False)
@@ -151,7 +156,7 @@ class ToolRegistry:
 
 @dataclass
 class RunResult:
-    stop_reason: str  # "final" | "max_steps" | "repeated_call" | "token_budget"
+    stop_reason: str  # "final" | "max_steps" | "token_budget" | "deadline" | "repeated_call"
     text: str  # final answer, or the last non-empty assistant text when stopped early
     messages: list[dict]
     steps: int  # model calls made
@@ -197,6 +202,9 @@ async def run_agent(
     token_budget: int | None = None,
     repeat_limit: int = 3,
     default_timeout: float | None = 5.0,
+    finish_tool: str | None = None,
+    deadline: float | None = None,
+    clock: Callable[[], float] = time.monotonic,
 ) -> RunResult:
     messages: list[dict] = []
     if system:
@@ -214,7 +222,11 @@ async def run_agent(
             return stop("max_steps")
         if token_budget is not None and tokens >= token_budget:
             return stop("token_budget")
+        if deadline is not None and clock() >= deadline:
+            return stop("deadline")
         resp = model(list(messages))
+        if inspect.isawaitable(resp):  # real model clients are async
+            resp = await resp
         steps += 1
         tokens += resp.tokens
         messages.append({
@@ -226,6 +238,16 @@ async def run_agent(
             last_text = resp.text
         if not resp.tool_calls:
             return stop("final", resp.text)
+        if finish_tool is not None and any(c.name == finish_tool for c in resp.tool_calls):
+            fin = next(c for c in resp.tool_calls if c.name == finish_tool)
+            answer = fin.arguments.get("answer") if isinstance(fin.arguments, dict) else None
+            answer = answer if isinstance(answer, str) and answer else resp.text
+            for c in resp.tool_calls:
+                if c is fin:
+                    messages.append(tool_message(c, "finished", False))
+                else:
+                    messages.append(tool_message(c, "not executed: the run finished", True))
+            return stop("final", answer)
         keys = [_call_key(c) for c in resp.tool_calls]
         for k in keys:
             seen[k] += 1

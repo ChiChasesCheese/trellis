@@ -70,11 +70,25 @@ def client_for(impl, transport, token=lambda: "tok", **kw):
 
 
 @pytest.mark.part1
-def test_retry_after_parsing(impl):
+def test_retry_after_parsing_follows_the_rfc_forms_only(impl):
     p = impl.parse_retry_after
-    assert p("3") == 3.0 and p(" 2.5 ") == 2.5 and p("0") == 0.0
-    assert p(None) is None and p("soon") is None and p("-4") is None and p("nan") is None and p("inf") is None
-    assert p("Wed, 21 Oct 2026 07:28:00 GMT") is None  # the date form is out of scope: fall back to our own backoff
+    assert p("3") == 3.0 and p(" 120 ") == 120.0 and p("0") == 0.0
+    assert p(None) is None and p("soon") is None and p("-4") is None and p("") is None
+    # float() would accept every one of these; the header grammar does not
+    for junk in ("1_0", "1e3", "2.5", "nan", "inf", "+5", "٣", "0x10", "1 0", "9" * 40):
+        assert p(junk) is None, junk
+
+
+@pytest.mark.part1
+def test_retry_after_http_date_is_relative_to_now(impl):
+    import calendar
+    p = impl.parse_retry_after
+    date = "Wed, 21 Oct 2026 07:28:00 GMT"
+    at = calendar.timegm((2026, 10, 21, 7, 28, 0))
+    assert p(date, now=at - 30) == 30.0
+    assert p(date, now=at + 5) == 0.0  # already in the past: do not wait
+    assert p("Wed, 21 Oct 2026 09:28:00 +0200", now=at - 1) == 1.0  # other offsets
+    assert p("Wed, 99 Foo 2026 07:28:00 GMT", now=0) is None and p("tomorrow", now=0) is None
 
 
 @pytest.mark.part1
@@ -93,6 +107,16 @@ def test_status_maps_to_error_classes(impl):
         with pytest.raises(impl.ClientError) as e:
             impl.raise_for_status(R(s, headers={"retry-after": "9"}))
         assert not e.value.retryable and e.value.status == s
+
+
+@pytest.mark.part1
+def test_header_names_are_case_insensitive_and_dates_work(impl):
+    with pytest.raises(impl.RateLimited) as e:
+        impl.raise_for_status(impl.Response(429, headers={"Retry-After": "7"}))
+    assert e.value.retry_after == 7.0
+    with pytest.raises(impl.ServerError) as e:
+        impl.raise_for_status(impl.Response(503, headers={"RETRY-AFTER": "Wed, 21 Oct 2026 07:28:00 GMT"}), now=1792567650)
+    assert e.value.retry_after == 30.0
 
 
 @pytest.mark.part1
@@ -437,7 +461,7 @@ def test_an_unexpected_failure_in_one_item_does_not_stop_the_others(impl):
     assert [r.ok for r in res] == [False, True, True]
 
 
-@pytest.mark.part4
+@pytest.mark.part3
 def test_blocking_functions_go_through_a_worker_thread(impl):
     main = threading.get_ident()
 
@@ -458,3 +482,103 @@ def test_blocking_functions_go_through_a_worker_thread(impl):
 
     (val, tid), ticks = run(go())
     assert val == 7 and tid != main and ticks == [0, 1, 2]
+
+
+# ---------------------------------------------------------------- Part 4: overall deadline
+
+
+class Ticker:
+    """A clock that only the injected sleep moves."""
+
+    def __init__(self):
+        self.t = 0.0
+        self.slept: list[float] = []
+
+    def __call__(self):
+        return self.t
+
+    async def sleep(self, d):
+        self.slept.append(d)
+        self.t += d
+
+
+class Top(random.Random):
+    def random(self):
+        return 1.0  # full ceiling: delays are 1, 2, 4, 8 ...
+
+
+def always(impl, err):
+    async def attempt():
+        raise err
+
+    return attempt
+
+
+@pytest.mark.part4
+def test_deadline_stops_retrying_when_the_next_wait_would_pass_it(impl):
+    tk = Ticker()
+    pol = impl.RetryPolicy(max_attempts=10, base=1.0, cap=100.0)
+    out = run(impl.call_with_retry(always(impl, impl.ServerError("x", 503)), pol, sleep=tk.sleep, rng=Top(),
+                                   deadline=10.0, clock=tk))
+    # waits 1, 2, 4 (now t = 7); the next wait of 8 would end at 15 > 10: stop without sleeping
+    assert (out.ok, out.outcome, out.attempts, out.delays, tk.slept) == (False, "deadline", 4, [1.0, 2.0, 4.0], [1.0, 2.0, 4.0])
+    assert isinstance(out.error, impl.ServerError)  # the last real error, not a timeout we invented
+
+
+@pytest.mark.part4
+@pytest.mark.edge
+def test_deadline_boundary_and_first_attempt(impl):
+    pol = impl.RetryPolicy(max_attempts=10, base=1.0, cap=100.0)
+    tk = Ticker()
+    out = run(impl.call_with_retry(always(impl, impl.ServerError("x", 503)), pol, sleep=tk.sleep, rng=Top(),
+                                   deadline=7.0, clock=tk))
+    assert out.attempts == 3 and out.outcome == "deadline"  # a wait that would end exactly at the deadline is not taken
+    tk = Ticker()
+    out = run(impl.call_with_retry(always(impl, impl.ServerError("x", 503)), pol, sleep=tk.sleep, rng=Top(),
+                                   deadline=-5.0, clock=tk))
+    assert out.attempts == 1 and out.outcome == "deadline" and tk.slept == []  # the first attempt always happens
+    calls = []
+
+    async def fine():
+        calls.append(1)
+        return "ok"
+
+    out = run(impl.call_with_retry(fine, pol, sleep=tk.sleep, rng=Top(), deadline=-5.0, clock=tk))
+    assert out.ok and calls == [1]
+
+
+@pytest.mark.part4
+def test_a_retry_after_beyond_the_deadline_is_not_waited_for(impl):
+    tk = Ticker()
+    err = impl.RateLimited("slow", 429, retry_after=60.0)
+    out = run(impl.call_with_retry(always(impl, err), impl.RetryPolicy(), sleep=tk.sleep, rng=Top(),
+                                   deadline=10.0, clock=tk))
+    assert out.outcome == "deadline" and out.attempts == 1 and tk.slept == []
+
+
+@pytest.mark.part4
+def test_a_sleep_that_overshoots_the_deadline_ends_the_item(impl):
+    tk = Ticker()
+
+    async def slow_sleep(d):
+        tk.t += d + 100  # the loop was starved: it wakes up far too late
+
+    out = run(impl.call_with_retry(always(impl, impl.ServerError("x", 500)), impl.RetryPolicy(base=1.0), sleep=slow_sleep,
+                                   rng=Top(), deadline=10.0, clock=tk))
+    assert out.outcome == "deadline" and out.attempts == 1
+
+
+@pytest.mark.part4
+def test_fan_out_applies_one_deadline_to_every_item(impl):
+    R = impl.Response
+
+    async def go():
+        tk = Ticker()
+        t = FakeTransport(impl, {"/ok": [R(200)], "/bad": [R(503)] * 9}, default=R(503))
+        async with client_for(impl, t) as c:
+            return await impl.fan_out(c, ["/ok", "/bad"], concurrency=2,
+                                      policy=impl.RetryPolicy(max_attempts=9, base=1.0, cap=100.0),
+                                      sleep=tk.sleep, rng=Top(), deadline=5.0, clock=tk)
+
+    ok, bad = run(go())
+    assert ok.ok and bad.outcome == "deadline" and 1 < bad.attempts < 9 and bad.status == 503

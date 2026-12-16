@@ -27,6 +27,7 @@ class HitCounter:
 
     def __len__(self) -> int:  # hits held in memory
         raise NotImplementedError
+    # attributes: `lifetime` (hits ever recorded)
 
 
 # ------------------------------------------------------------------ Part 2 to 4
