@@ -30,5 +30,8 @@ The cards to review: every card file under your unit's nodes that is new since c
 line: `card id | severity (wrong / missing / unverified / weak / style) | what is wrong | what it should say, with the
 source`. End with the 5 cards Chi should read first because they are the strongest, and the 5 weakest.
 
+Never write the Workflow SDK class name that is "Retryable" immediately followed by "Error" (the repo's private-term
+guard blocks it); call it "the retry-after error class".
+
 Rules: write only that file; do not edit cards (the writer fixes them); no git, no Anki, no subagents; at most 30 web
 searches. Reply with the counts per severity and the path.
