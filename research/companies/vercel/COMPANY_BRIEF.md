@@ -51,7 +51,7 @@ Surfaces: dashboard chat, Slack (`@Vercel`), GitHub, CLI. Skills: Code Review, I
 1. Fewer tools can beat more: d0 went from ~17 tools to one bash tool in a sandbox: 4/5 -> 5/5 success, 3.5x faster on only five queries (small n; works because the data layer was already good documentation).
 2. Separate the agent from the code it writes: harness and generated code on different compute, secrets injected at the network layer, narrow tools, not "customer_id" parameters.
 3. Verify before reporting: Bugbot (8 parallel passes, majority vote, validator model, dedupe), CodeRabbit (sandbox verification scripts), Vercel (Sandbox test run), Security Review ("rechecks each finding").
-4. Investigation architecture evolves workflow DAG -> single agent -> hypotheses in parallel with an independent verifier (Resolve; Datadog Bits uses a hypothesis tree and states validated/invalidated/inconclusive).
+4. Investigation architecture evolves workflow DAG -> single agent -> hypotheses in parallel with an independent verifier (Resolve; Datadog Bits uses a hypothesis tree, validating or rejecting each branch).
    Failure modes they name: context saturation, one reasoning process confirming its own theory, summarising all tool output in one prompt.
 5. Measure with evals that read traces: Vercel's pyramid (0 / 1 / 2+ LLM calls), pass@k vs pass^k, a "don't act" task, verifiers protected from agent writes; Cursor's resolution rate; Datadog's labelled real incidents.
 

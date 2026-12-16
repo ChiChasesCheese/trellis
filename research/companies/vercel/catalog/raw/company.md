@@ -285,7 +285,7 @@ The best single source on the team's design thinking. Mechanisms:
 - Interview-loop material belongs to Section B (the reports agent).
 
 ## I. Competitors and context (primary where noted; read 2026-12-15)
-- Datadog Bits AI SRE (high, first-hand; https://www.datadoghq.com/blog/building-bits-ai-sre.md, 2026-01-12): hypothesis loop (form hypothesis -> validate with targeted queries -> recurse into sub-hypotheses); states validated / invalidated / inconclusive;
+- Datadog Bits AI SRE (high, first-hand; https://www.datadoghq.com/blog/building-bits-ai-sre.md, 2026-01-12): hypothesis loop (form hypothesis -> validate with targeted queries -> recurse into sub-hypotheses); validates or rejects each hypothesis (the post names no third, inconclusive state; re-checked 2026-12-15);
   early version issued 12 tool calls and summarised them in one prompt, so token count grew linearly and a misleading signal outweighed the true cause: lesson = focus on causal relationships per hypothesis, not one big summarisation.
   Benchmark: real labelled incidents, archived telemetry replayed to the agent, an LLM judge scoring conclusions against ground truth, aligned with human judgments. Claim "up to 95%" time-to-resolution (vendor).
 - Resolve AI (high, first-hand; https://resolve.ai/blog/Failures-That-Led-to-2x-Agent-Accuracy-Improvement, 2026-06-26; read in full): three architectures: scripted workflow DAG (early 2024; misses tail incidents) -> single agent + knowledge graph
