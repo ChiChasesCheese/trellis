@@ -2,7 +2,7 @@
 id: aiq-grpo-same-reward
 node: t12.grpo-advantage-group
 type: qa
-step: 3
+step: 2
 tags: [面试题, aiei::12.8]
 ---
 ## Q
