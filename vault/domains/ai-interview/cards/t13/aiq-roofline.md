@@ -2,7 +2,7 @@
 id: aiq-roofline
 node: t13.decode-memory-bound-arithmetic-intensity-rooflin
 type: qa
-step: 3
+step: 2
 tags: [面试题, aiei::13.3]
 ---
 ## Q
