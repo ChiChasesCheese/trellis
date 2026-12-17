@@ -121,3 +121,6 @@ uv run trellis --domain ai-interview validate      # 0 errors
 - **t03:** statistics were mis-framed (sample size off by 100 per arm; "59 runs detect a 5% failure rate" instead of
   "95% confidence the rate is below 5%") → state exactly what a statistic guarantees and recompute it.
 - **t03:** a method's steps were embellished from memory (Auto-CoT) → describe a named method only as far as you are sure.
+- **t04:** a paper's own names were paraphrased into wrong names (Self-RAG tokens are `[Retrieve]`, `[IsRel]`, `[IsSup]`,
+  `[IsUse]`), and a protocol detail was stale (MCP remote transport is Streamable HTTP) → exact names and protocol
+  details only when checked; an invented share ("一半以上的…") is never stated as data.
