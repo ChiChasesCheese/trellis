@@ -54,17 +54,17 @@ def exist(board, word):
         word = word[::-1]        # 从稀有的一端起手
 
     def dfs(i, j, k):            # 站在 (i, j)，要匹配 word[k]
-        if board[i][j] != word[k]:
+        if board[i][j] != word[k]:   # 【剪枝】这格字母不对
             return False
-        if k == len(word) - 1:
+        if k == len(word) - 1:   # 【核心】收答案：最后一个字母也对上了
             return True
-        ch, board[i][j] = board[i][j], "#"   # 标记本路径已用
+        ch, board[i][j] = board[i][j], "#"   # 【核心】选：标记本路径已用
         found = False
         for x, y in (i+1, j), (i-1, j), (i, j+1), (i, j-1):
-            if 0 <= x < m and 0 <= y < n and dfs(x, y, k+1):
+            if 0 <= x < m and 0 <= y < n and dfs(x, y, k+1):   # 【核心】往下走
                 found = True
                 break            # 存在型：成功就不再试别的
-        board[i][j] = ch         # 还原：别的路径还能用这格
+        board[i][j] = ch         # 【核心】撤销：别的路径还能用这格
         return found
 
     return any(dfs(i, j, 0)
@@ -76,7 +76,7 @@ def exist(board, word):
 **易错点。**
 - 不标记已用的格：`[["a","b"]]` 找 `"aba"` 得 `True`，应为 `False`。
 - 失败后不还原 `"#"`：残留的 `"#"` 会堵死后面的起点，`[["a","a"],["c","b"]]` 找 `"abca"` 得 `False`，应为 `True`。
-- 先递归后判越界：负下标不报错却读到另一侧的格子，要显式检查 `0 <= x`。
+- 只判上界、漏了 `0 <= x`：负下标不报错却读到另一侧的格子，`[["a"],["b"],["c"]]` 找 `"ac"` 得 `True`，应为 `False`。
 
 **追问。**
 - 为什么先数字母、反转单词？：`6x6` 全 `a` 的棋盘找 `14` 个 `a` 加一个 `b`，不剪枝要试遍指数条路径才失败。

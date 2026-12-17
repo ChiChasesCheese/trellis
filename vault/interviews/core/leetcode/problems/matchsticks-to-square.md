@@ -18,19 +18,21 @@ def makesquare(matchsticks):
     a = sorted(matchsticks, reverse=True)   # 长的先放
     if a[0] > side:
         return False
-    sides = [0] * 4
-    def dfs(i):
-        if i == len(a):
+    sides = [0] * 4              # 四条边当前的长度
+    def dfs(i):                  # 第 i 根火柴放进哪条边
+        if i == len(a):          # 【核心】收答案：全放完，四条边必然都等于 side
             return True
         tried = set()
         for j in range(4):
-            if sides[j] + a[i] > side or sides[j] in tried:
-                continue                    # 放不下 / 对称已试过
+            if sides[j] + a[i] > side:
+                continue         # 【剪枝】这条边放不下
+            if sides[j] in tried:
+                continue         # 【剪枝】当前长度相同的边等价，只试第一条
             tried.add(sides[j])
-            sides[j] += a[i]
-            if dfs(i + 1):
+            sides[j] += a[i]     # 【核心】选
+            if dfs(i + 1):       # 【核心】往下走：存在型，成功就一路返回
                 return True
-            sides[j] -= a[i]
+            sides[j] -= a[i]     # 【核心】撤销
         return False
     return dfs(0)
 ```

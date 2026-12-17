@@ -29,14 +29,14 @@ def subsets_with_dup(nums):
     nums.sort()                  # 相同的数相邻，才能同层去重
     ans, path = [], []
 
-    def dfs(i):
-        ans.append(path[:])      # 每个节点就是一个子集
+    def dfs(i):                  # 从 nums[i:] 里选下一个
+        ans.append(path.copy())  # 【核心】收答案：每个节点就是一个子集
         for j in range(i, len(nums)):
             if j > i and nums[j] == nums[j - 1]:
-                continue         # 同层重复，跳过
-            path.append(nums[j])
-            dfs(j + 1)
-            path.pop()           # 恢复现场
+                continue         # 【剪枝】同层重复，跳过
+            path.append(nums[j])     # 【核心】选
+            dfs(j + 1)               # 【核心】往下走：下一层可接着选相同的数
+            path.pop()               # 【核心】撤销
 
     dfs(0)
     return ans

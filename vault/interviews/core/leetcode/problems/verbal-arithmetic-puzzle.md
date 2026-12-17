@@ -21,18 +21,20 @@ def is_solvable(words, result):
         return False
     letters = list(weight)
     lead = {w[0] for w in words + [result] if len(w) > 1}
-    used = [False] * 10
-    def dfs(i, total):
-        if i == len(letters):
+    used = [False] * 10          # 数字 d 是否已分给某个字母
+    def dfs(i, total):           # 给 letters[i] 分一个数字，total 是已分配的加权和
+        if i == len(letters):    # 【核心】收答案：字母分完，加权和为 0 才算解
             return total == 0
         c = letters[i]
         for d in range(10):
-            if used[d] or (d == 0 and c in lead):
-                continue                    # 数字已用 / 前导零
-            used[d] = True
-            if dfs(i + 1, total + weight[c] * d):
+            if used[d]:
+                continue         # 一个数字只能给一个字母
+            if d == 0 and c in lead:
+                continue         # 【剪枝】多位数不能以 0 开头
+            used[d] = True       # 【核心】选
+            if dfs(i + 1, total + weight[c] * d):   # 【核心】往下走：成功就一路返回
                 return True
-            used[d] = False
+            used[d] = False      # 【核心】撤销
         return False
     return dfs(0, 0)
 ```
@@ -40,11 +42,11 @@ def is_solvable(words, result):
 **复杂度。** 时间 最坏 `O(10!)`，空间 `O(10)`。
 
 **易错点。**
-- 逐列带进位搜索：可以，但实现麻烦；权重法把所有列合成一个等式，更好写。
-- 单个字母的单词当成前导零：一位数 `0` 是合法的，只有长度大于 1 的才禁止首位为 `0`。
-- 字母超过 10 个没有直接返回：数字只有 10 个，必然无解。
+- 单个字母的单词也禁止取 `0`：`["A","B"]`、`"A"` 应得 `True`（`B = 0`），会得 `False`；只有长度大于 1 的才禁止首位为 `0`。
+- 字母超过 10 个没有直接返回：数字只有 10 个，必然无解；`"ABCDEF"` + `"GHIJK"` = `"L"`（11 个字母）要白搜约 `888` 万次调用。
 
 **追问。**
+- 逐列带进位搜索行不行？：可以，从个位起每列判一次进位，剪枝更早，但实现麻烦；权重法把所有列合成一个等式，更好写。
 - 如何剪枝？：每层记录剩余字母权重的上下界，若 `total` 已不可能回到 `0` 就提前返回。
 - 为什么权重法正确？：十进制按位展开后，等式两边相减恰是每个字母的数字乘以它在所有位置上的 `10^位` 之和。
 

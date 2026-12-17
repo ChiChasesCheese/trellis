@@ -18,14 +18,14 @@ def letter_combinations(digits):
         return []                  # 不是 [""]
     ans, path = [], []
 
-    def dfs(i):
-        if i == len(digits):
+    def dfs(i):                    # 处理第 i 位数字
+        if i == len(digits):       # 【核心】收答案：每位都选好了
             ans.append("".join(path))
             return
         for ch in PHONE[digits[i]]:
-            path.append(ch)
-            dfs(i + 1)
-            path.pop()
+            path.append(ch)        # 【核心】选
+            dfs(i + 1)             # 【核心】往下走
+            path.pop()             # 【核心】撤销
 
     dfs(0)
     return ans

@@ -32,16 +32,16 @@ def find_ladders(begin, end, word_list):
         layer = set(nxt)
     if end not in layer:
         return []
-    res, path = [], [end]
+    res, path = [], [end]       # path：从 end 倒着往回走的词
 
     def dfs(w):                 # 沿父亲链倒走回 begin
-        if w == begin:
+        if w == begin:          # 【核心】收答案：走回起点，path 是倒序，反过来存
             res.append(path[::-1])
             return
         for p in parents[w]:
-            path.append(p)
-            dfs(p)
-            path.pop()
+            path.append(p)      # 【核心】选
+            dfs(p)              # 【核心】往下走
+            path.pop()          # 【核心】撤销
 
     dfs(end)
     return res
@@ -50,7 +50,7 @@ def find_ladders(begin, end, word_list):
 **复杂度。** 时间 `O(N·L)` 建桶与 BFS，加输出规模的回溯；空间 `O(N·L)`。
 
 **易错点。**
-- 发现邻居就立刻进 `seen`：同层第二个父亲被挡掉，`cog` 的父亲 `dog`、`log` 只剩一个，少一条路径。
+- 发现邻居就立刻进 `seen`：同层第二个父亲被挡掉，`cog` 的父亲 `dog`、`log` 只剩一个，LC 示例得 `1` 条路径，应为 `2` 条。
 - `end` 不在字典：必须先返回 `[]`，否则 BFS 到不了终点。
 - 到终点层后继续扩展：白做功，循环条件里加 `end not in layer`。
 

@@ -11,22 +11,23 @@ slug: n-queens
 
 ```python
 def solve_n_queens(n):
-    ans, path = [], [0] * n      # path[i]：第 i 行皇后的列
+    ans, path = [], []           # path[i]：第 i 行皇后的列
     on_col = [False] * n         # 列 j 是否已有皇后
     diag1 = [False] * (2 * n - 1)  # 副对角线 i + j
     diag2 = [False] * (2 * n - 1)  # 主对角线 i - j + n - 1（防负下标）
     def dfs(i):                  # 第 i 行放皇后
-        if i == n:
+        if i == n:               # 【核心】收答案：n 行都放好了
             ans.append(["." * j + "Q" + "." * (n - j - 1)
                         for j in path])
             return
         for j in range(n):
             a, b = i + j, i - j + n - 1   # 两条对角线的下标
             if on_col[j] or diag1[a] or diag2[b]:
-                continue
-            path[i] = j          # 覆盖，不用 pop
+                continue         # 【剪枝】列或对角线冲突，这格不能放
+            path.append(j)       # 【核心】选
             on_col[j] = diag1[a] = diag2[b] = True
-            dfs(i + 1)
+            dfs(i + 1)           # 【核心】往下走：下一行
+            path.pop()           # 【核心】撤销
             on_col[j] = diag1[a] = diag2[b] = False
     dfs(0)
     return ans

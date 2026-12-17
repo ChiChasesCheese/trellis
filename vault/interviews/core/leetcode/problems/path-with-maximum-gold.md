@@ -12,16 +12,16 @@ slug: path-with-maximum-gold
 ```python
 def get_maximum_gold(grid):
     m, n = len(grid), len(grid[0])
-    def dfs(i, j):
+    def dfs(i, j):               # 站在 (i, j)，返回从这里出发还能采到的最多黄金
         if not (0 <= i < m and 0 <= j < n):
-            return 0
+            return 0             # 【剪枝】出界
         if grid[i][j] == 0:
-            return 0
-        gold, grid[i][j] = grid[i][j], 0      # 采走，当作已访问
+            return 0             # 【剪枝】空格，或这条路上已采过
+        gold, grid[i][j] = grid[i][j], 0      # 【核心】选：采走，当作已访问
         best = max(dfs(i + 1, j), dfs(i - 1, j),
-                   dfs(i, j + 1), dfs(i, j - 1))
-        grid[i][j] = gold                     # 回溯：还原
-        return gold + best
+                   dfs(i, j + 1), dfs(i, j - 1))   # 【核心】往下走：四个方向取最大
+        grid[i][j] = gold                     # 【核心】撤销：还原
+        return gold + best       # 【核心】收答案：这格加上之后最好的一段
     return max(dfs(i, j)
                for i in range(m) for j in range(n))
 ```
@@ -29,8 +29,8 @@ def get_maximum_gold(grid):
 **复杂度。** 时间 `O(mn · 3^k)`（`k` 为非空格数，最多 25），空间 `O(k)`。
 
 **易错点。**
-- 回溯后忘了还原：格子被永久置 `0`，其他起点看到的地图是错的。
-- 起点只选一个：起点要尝试每个非空格，答案取最大。
+- 回溯后忘了还原：格子被永久置 `0`，其他起点看到的地图是错的，`[[0,6,0],[5,8,7],[0,9,0]]` 得 `23`，应为 `24`。
+- 起点只选一个：起点要尝试每个非空格，答案取最大；只从 `(0,0)` 起步，上例得 `0`。
 - 把 `visited` 另开数组：可以，但直接把格子置 `0` 更省，且天然排除了空格。
 
 **追问。**

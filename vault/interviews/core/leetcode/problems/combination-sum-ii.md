@@ -14,19 +14,19 @@ def combination_sum2(candidates, target):
     candidates.sort()            # 相同数相邻，才能去重剪枝
     ans, path = [], []
 
-    def dfs(i, left):
-        if left == 0:
-            ans.append(path[:])  # 存副本
+    def dfs(i, left):            # 从 candidates[i:] 里选，还差 left
+        if left == 0:            # 【核心】收答案
+            ans.append(path.copy())
             return
         for j in range(i, len(candidates)):
             x = candidates[j]
-            if x > left:         # 后面更大，整层结束
+            if x > left:         # 【剪枝】后面更大，整层结束
                 break
             if j > i and x == candidates[j - 1]:
-                continue         # 同层不重复选相同的数
-            path.append(x)
-            dfs(j + 1, left - x)   # 每个数只用一次
-            path.pop()           # 恢复现场
+                continue         # 【剪枝】同层不重复选相同的数
+            path.append(x)       # 【核心】选
+            dfs(j + 1, left - x) # 【核心】往下走：每个数只用一次
+            path.pop()           # 【核心】撤销
 
     dfs(0, target)
     return ans
@@ -36,8 +36,8 @@ def combination_sum2(candidates, target):
 
 **易错点。**
 - 去重条件写成 `j > 0`：下一层也会跳过合法的第二个 `1`，`[1,1,6]`、`target=8` 得 `[]`。
-- 忘了去重：`[1,2,5]` 和 `[1,7]` 各出现两次。
-- 忘了排序：相同的数不相邻，去重和 `break` 都失效。
+- 忘了去重：`[10,1,2,7,6,1,5]`、`target=8` 里 `[1,2,5]` 和 `[1,7]` 各出现两次。
+- 忘了排序：相同的数不相邻，去重和 `break` 都失效，`[1,2,1]`、`target=3` 得 `[[1,2],[2,1]]`，应为 `[[1,2]]`。
 
 **追问。**
 - 元素可重复使用（LC 39）？：下一层从 `j` 开始，不需要同层去重。
