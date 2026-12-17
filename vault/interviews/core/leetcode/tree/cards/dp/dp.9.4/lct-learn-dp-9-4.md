@@ -49,7 +49,7 @@ step: 1
 <text x="170" y="140" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">所有 S 的子集合计 3^n 个</text>
 </svg>
 
-**预处理（三种写法共用）。**
+**共用预处理。**
 
 ```python
 def prepare(transactions):

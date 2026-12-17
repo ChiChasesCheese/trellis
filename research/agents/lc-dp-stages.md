@@ -33,6 +33,13 @@ In `## A`, the code becomes labelled stages, each label a bold paragraph, exactl
   (`dfs(i, j)` = `a[:i]`, `b[:j]`; base case at `0`), so that ② uses **the same indices**: `f[i][j]` is `dfs(i, j)`,
   the base case becomes row/column `0`. Use `x = nums[i - 1]` inside. Interval DP keeps closed intervals `dfs(i, j)`
   (then ② fills `i` downward, `j` upward). Comment the meaning of `dfs` on its `def` line, each base case, each choice.
+- **Keep the problem's approach.** Restructure into stages; do not change the state definition or the recurrence to
+  fit a prefix style (a body that runs "from here to the end" keeps its suffix `dfs` and ② fills downward). Change the
+  approach only when the card's template demands it, and say so in the report.
+- **Base cases read naturally** (`if i == 0 or j == 0: return 0`). No sentinel tricks such as
+  `int((i, j) == (0, 1))`. **Grids**: `dfs(i, j)` is the cell `(i, j)` (0-based): `if i < 0 or j < 0: return 0`
+  (or `inf`), `if i == j == 0: return grid[0][0]`; ② shifts by one, `f[i + 1][j + 1]` = `dfs(i, j)`, with the comment
+  `# f 整体右下移一格：第 0 行、第 0 列是出界`, and the start cell set explicitly. Say "下标整体加一" in ②'s label line.
 - **② 递推**: the literal translation of ①. Full table, `f[i][j]` written out — **no row aliases** (`pre, cur = f[i],
   f[i + 1]` is banned). Iterate with `enumerate(xs, 1)` when the item is needed: `for i, x in enumerate(nums, 1):`.
   Comment `# 出口 dfs(0, j) = …` where the initial values are set.

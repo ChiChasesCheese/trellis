@@ -9,7 +9,7 @@ slug: optimal-account-balancing
 ## A
 **一句话。** 子集状压 DP：先算每人净余额并丢掉 `0`；`s[S]` 是集合 `S` 的余额和，`dfs(S)` 是 `S` 里最多能拆出几个零和组，枚举子集 `sub` 当一组、`S ^ sub` 递归，转账数是 `n - 组数`。
 
-**预处理（三种写法共用）。**
+**共用预处理。**
 
 ```python
 def prepare(transactions):

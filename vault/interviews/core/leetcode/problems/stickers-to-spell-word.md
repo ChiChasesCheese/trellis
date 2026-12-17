@@ -9,7 +9,7 @@ slug: stickers-to-spell-word
 ## A
 **一句话。** 状态压缩 DP：`dfs(mask)` 是 `target` 里 `mask` 位置已盖住时还要的最少贴纸数，每次只处理最低的未覆盖位置：枚举含这个字母的贴纸，能盖多少盖多少，转到 `new`。
 
-**预处理（两种写法共用）。**
+**共用预处理。**
 
 ```python
 def prepare(stickers, target):

@@ -9,7 +9,7 @@ slug: find-the-shortest-superstring
 ## A
 **一句话。** 先算出任意两词的重叠长度，问题变成最短哈密顿路径：状态压缩 DP，`dfs(mask, j)` 是覆盖 `mask`、以 `j` 结尾时能省下的最大重叠，`j` 前面那个词 `i` 在 `mask ^ 1 << j` 里，再倒推顺序拼接。
 
-**共用。** 两个版本都要的预处理：重叠表，以及由 `val(mask, j)` 倒推顺序、拼出字符串。
+**共用预处理。** 两个版本都要的预处理：重叠表，以及由 `val(mask, j)` 倒推顺序、拼出字符串。
 
 ```python
 def overlaps(words):

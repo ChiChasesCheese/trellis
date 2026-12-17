@@ -97,7 +97,7 @@ def min_cost_good_caption(caption):
     return "".join(out)
 ```
 
-**③ 最小次小优化。** 换字母要对 26 个 `d ≠ c` 取最小：先把 `abs(cap[i + 1] - d) + f[i + 1][d][0]` 排好，最优是 `d = c` 就取次优，否则取最优，每个状态 `O(1)`。
+**③ 最小、次小值优化。** 换字母要对 26 个 `d ≠ c` 取最小：先把 `abs(cap[i + 1] - d) + f[i + 1][d][0]` 排好，最优是 `d = c` 就取次优，否则取最优，每个状态 `O(1)`。
 
 ```python
 def min_cost_good_caption(caption):

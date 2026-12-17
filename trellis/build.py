@@ -187,7 +187,8 @@ def load_related(folder: Path) -> dict[int, tuple[str, str]]:
         code = re.search(r"```python\n.*?```", main, re.S)
         # DP bodies teach in stages, memoised search → table → compressed, and all of them fold out
         # (Chi, 2026-12-16: 「朴素写法先行 dfscache 然后二维 最后再降维」).
-        staged = re.search(r"\*\*① .*?```python\n.*?```(?:\s*\*\*[②③] .*?```python\n.*?```)*", main, re.S)
+        staged = re.search(r"(?:\*\*共用预处理。\*\*.*?```python\n.*?```\s*)?"
+                           r"\*\*① .*?```python\n.*?```(?:\s*\*\*[②③] .*?```python\n.*?```)*", main, re.S)
         if staged:
             code = staged
         if not head or not code or int(head.group(2)) in out:

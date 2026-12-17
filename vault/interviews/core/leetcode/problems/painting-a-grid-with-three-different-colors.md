@@ -20,7 +20,7 @@ flowchart TB
     class c1,c2 hot
 ```
 
-**预处理（三种写法共用）。**
+**共用预处理。**
 
 ```python
 def prepare(m):

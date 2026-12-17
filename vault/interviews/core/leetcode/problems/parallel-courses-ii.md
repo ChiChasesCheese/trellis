@@ -9,7 +9,7 @@ slug: parallel-courses-ii
 ## A
 **一句话。** 状态压缩 DP：`dfs(mask)` 是已修集合 `mask` 时，修完剩下的课还要几学期；每学期从「先修都满足的课」里选一个不超过 `k` 门的子集，转到 `mask | sub`。
 
-**预处理（两种写法共用）。**
+**共用预处理。**
 
 ```python
 def prepare(n, relations):
