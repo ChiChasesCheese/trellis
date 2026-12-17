@@ -18,7 +18,7 @@ def split_array_same_average(nums):
         for k in range(n // 2, 0, -1):   # 倒序：每个数只用一次
             dp[k] |= dp[k - 1] << x
     for k in range(1, n // 2 + 1):
-        if total * k % n == 0:           # 目标和必须是整数
+        if total * k % n == 0:           # 【剪枝】目标和必须是整数
             if dp[k] >> (total * k // n) & 1:
                 return True
     return False
