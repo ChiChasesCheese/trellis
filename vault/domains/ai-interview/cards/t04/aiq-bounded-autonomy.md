@@ -2,7 +2,7 @@
 id: aiq-bounded-autonomy
 node: t04.bounded-autonomy-human-in-the-loop
 type: qa
-step: 2
+step: 1
 tags: [面试题, aiei::4.23]
 ---
 ## Q
