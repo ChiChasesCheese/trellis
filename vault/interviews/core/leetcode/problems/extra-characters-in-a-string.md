@@ -7,7 +7,7 @@ slug: extra-characters-in-a-string
 把字符串 `s` 切出若干互不重叠、都在字典里的子串，剩下的字符是额外字符。求额外字符的最少个数。
 
 ## A
-**一句话。** 划分型 DP：`f[i]` 是前缀 `s[:i]` 的最少额外字符；要么 `s[i-1]` 当额外字符（`f[i-1] + 1`），要么某个字典词正好以 `i` 结尾（`f[j]`）。
+**一句话。** 划分型 DP：`dfs(i)` 是前缀 `s[:i]` 的最少额外字符；要么 `s[i-1]` 当额外字符（`dfs(i-1) + 1`），要么某个字典词 `s[j:i]` 正好以 `i` 结尾（`dfs(j)`）。
 
 **图解。** `"leetscode"` 的 `f`：`leet` 让 `f[4] = 0`，`code` 让 `f[9] = f[5] = 1`，多出来的是 `s`。
 
@@ -48,6 +48,27 @@ slug: extra-characters-in-a-string
 <text x="16" y="126" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">f[9] = f[5] = 1：code 是词</text>
 </svg>
 
+**① 记忆化搜索。**
+
+```python
+def min_extra_char(s, dictionary):
+    words = set(dictionary)
+
+    @cache
+    def dfs(i):                  # s[:i] 最少剩几个字符
+        if i == 0:
+            return 0             # 空串：没有额外字符
+        res = dfs(i - 1) + 1     # s[i-1] 当额外字符
+        for j in range(i):
+            if s[j:i] in words:
+                res = min(res, dfs(j))   # s[j:i] 是一个词
+        return res
+
+    return dfs(len(s))
+```
+
+**② 递推。** `dfs(i)` 换成 `f[i]`，出口变成 `f[0] = 0`，`i` 从小到大填。
+
 ```python
 def min_extra_char(s, dictionary):
     words = set(dictionary)
@@ -61,11 +82,12 @@ def min_extra_char(s, dictionary):
     return f[n]
 ```
 
-**复杂度。** 时间 `O(n³)`（切片和哈希），空间 `O(n + 字典大小)`。
+**复杂度。** 时间 `O(n³)`（切片和哈希）；空间 ① ② `O(n + 字典大小)`。
 
 **易错点。**
 - 只考虑「贪心匹配最长词」：`leetcode` 和 `leet + code` 都行，但别的串里贪心会错，必须 DP。
 - 忘了 `f[i-1] + 1` 这条转移：字符不在任何词里时 `f[i]` 停在 0。
+- ① 漏了 `@cache`：同一个 `dfs(i)` 被反复算，`"a" * 18`、字典 `["a", "aa"]` 要调用 `11309768` 次。
 
 **追问。**
 - 去掉切片开销？：把字典词倒序插进字典树，从 `i-1` 往左走，路过的词尾都是转移点。

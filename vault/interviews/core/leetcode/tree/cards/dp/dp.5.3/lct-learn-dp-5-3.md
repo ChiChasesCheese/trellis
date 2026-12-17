@@ -53,6 +53,8 @@ step: 1
 <text x="170" y="150" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">倒着枚举 L，段内最大值边走边维护</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
 def min_difficulty(a, d):            # 分成 d 天，每天难度取最大值
     n = len(a)
@@ -62,7 +64,7 @@ def min_difficulty(a, d):            # 分成 d 天，每天难度取最大值
     @cache
     def dfs(i, j):                   # 前 j 项分成 i 段的最小总难度
         if i == 1:
-            return max(a[:j])
+            return max(a[:j])        # 只有一段：整个前缀
         res, mx = inf, 0
         for L in range(j - 1, i - 2, -1):  # 最后一段是 a[L:j]
             mx = max(mx, a[L])       # 倒着枚举，边走边维护段内最大
@@ -70,6 +72,43 @@ def min_difficulty(a, d):            # 分成 d 天，每天难度取最大值
         return res
 
     return dfs(d, n)
+```
+
+**② 递推。** `dfs(i, j)` 换成 `f[i][j]`，出口变成第 1 行，`i` 从小到大填。
+
+```python
+def min_difficulty(a, d):
+    n = len(a)
+    if n < d:
+        return -1
+    f = [[inf] * (n + 1) for _ in range(d + 1)]
+    for j in range(1, n + 1):
+        f[1][j] = max(a[:j])         # 出口 dfs(1, j)：只有一段
+    for i in range(2, d + 1):
+        for j in range(i, n + 1):    # 前 j 项至少要有 i 项
+            mx = 0
+            for L in range(j - 1, i - 2, -1):  # 最后一段是 a[L:j]
+                mx = max(mx, a[L])
+                f[i][j] = min(f[i][j], f[i - 1][L] + mx)
+    return f[d][n]
+```
+
+**③ 空间优化。** `f[i][j]` 只读上一行 `f[i - 1][L]`，`L < j`：压成一行，`j` 倒序，读到的 `f[L]` 还没被本行改过。
+
+```python
+def min_difficulty(a, d):
+    n = len(a)
+    if n < d:
+        return -1
+    f = [inf] + [max(a[:j]) for j in range(1, n + 1)]   # 第 1 行
+    for i in range(2, d + 1):
+        for j in range(n, i - 1, -1):    # 倒序：f[L] 仍是上一行
+            f[j] = inf
+            mx = 0
+            for L in range(j - 1, i - 2, -1):
+                mx = max(mx, a[L])
+                f[j] = min(f[j], f[L] + mx)
+    return f[n]
 ```
 
 **要点。**
@@ -81,5 +120,7 @@ def min_difficulty(a, d):            # 分成 d 天，每天难度取最大值
 - 天数多于项数：`len(a) < d` 时无解，要返回 `-1`，否则 `range` 为空，结果是 `inf`。
 - 每次重算 `max(a[L:j])`：多出一个 `n` 的因子，应倒序枚举 `L` 并增量维护段内最大值。
 - `i == 1` 的边界漏判：第一段必须从下标 `0` 开始，不能再枚举 `L`。
+- ① 漏了 `@cache`：同一个 `dfs(i, j)` 被反复算，`30` 项分 `10` 段要调用 `14307150` 次。
+- ③ 里 `j` 正序：`f[L]` 已是本行的新值，`[6,5,4,3,2,1]`、`d = 3` 得 `15`，应为 `9`。
 
 **对应题目。** LC 1335 工作计划的最低难度

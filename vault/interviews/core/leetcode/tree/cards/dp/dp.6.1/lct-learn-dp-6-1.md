@@ -51,29 +51,68 @@ step: 1
 <text x="170" y="158" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">答案 sell[n][k]：最后必须空仓</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
 def max_profit(k, prices):       # 最多 k 笔
+    @cache
+    def buy(i, j):               # 前 i 天、手里有货、已买 j 笔的最大现金
+        if i == 0 or j == 0:
+            return -inf          # 第 0 天不可能有货；有货至少买过一笔
+        p = prices[i - 1]
+        return max(buy(i - 1, j),             # 继续持有
+                   sell(i - 1, j - 1) - p)    # 今天买第 j 笔，要空仓且已买 j-1 笔
+
+    @cache
+    def sell(i, j):              # 前 i 天、空仓、至多买 j 笔的最大现金
+        if i == 0 or j == 0:
+            return 0             # 没有交易：现金不变
+        p = prices[i - 1]
+        return max(sell(i - 1, j),            # 继续空仓
+                   buy(i - 1, j) + p)         # 今天卖掉
+
+    return sell(len(prices), k)
+```
+
+**② 递推。** `buy(i, j)`、`sell(i, j)` 换成 `buy[i][j]`、`sell[i][j]`，出口变成第 0 行、第 0 列，`i` 从小到大填。
+
+```python
+def max_profit(k, prices):
     n = len(prices)
     # buy[i][j]：前 i 天、手里有货、已买 j 笔的最大现金
-    buy = [[-inf] * (k + 1) for _ in range(n + 1)]
+    buy = [[-inf] * (k + 1) for _ in range(n + 1)]   # 出口：第 0 行、第 0 列
     # sell[i][j]：前 i 天、空仓、至多买 j 笔的最大现金
     sell = [[0] * (k + 1) for _ in range(n + 1)]
-    for i, p in enumerate(prices):
+    for i, p in enumerate(prices, 1):
         for j in range(1, k + 1):
-            buy[i+1][j] = max(buy[i][j], sell[i][j-1] - p)    # 今天买第 j 笔，要空仓且已买 j-1 笔
-            sell[i+1][j] = max(sell[i][j], buy[i][j] + p)     # 今天卖掉
+            buy[i][j] = max(buy[i - 1][j], sell[i - 1][j - 1] - p)   # 今天买第 j 笔
+            sell[i][j] = max(sell[i - 1][j], buy[i - 1][j] + p)      # 今天卖掉
     return sell[n][k]
 ```
 
+**③ 空间优化。** 每天只读前一天：压成一维，`j` 倒序，保证读到的 `sell[j-1]`、`buy[j]` 还是昨天的值。
+
+```python
+def max_profit(k, prices):
+    buy = [-inf] * (k + 1)       # buy[j]：手里有货、已买 j 笔
+    sell = [0] * (k + 1)         # sell[j]：空仓、至多买 j 笔
+    for p in prices:
+        for j in range(k, 0, -1):            # 倒序：sell[j-1] 仍是昨天的
+            sell[j] = max(sell[j], buy[j] + p)       # 今天卖掉
+            buy[j] = max(buy[j], sell[j - 1] - p)    # 今天买第 j 笔
+    return sell[k]
+```
+
 **要点。**
-- 为什么对？：买入从「少一笔的空仓」转来，笔数加一；卖出回到空仓，笔数不变。第 `0` 天不可能有货，所以 `buy` 初值是 `-inf`。
+- 为什么对？：买入从「少一笔的空仓」转来，笔数加一；卖出回到空仓，笔数不变。第 `0` 天不可能有货，所以 `buy` 的出口是 `-inf`。
 - LC 122（不限次）怎么改？：贪心：所有相邻正差价之和；`k >= n // 2` 时 LC 188 也退化成它。
 - LC 123 怎么改？：`k = 2` 直接套用。
 - LC 309、714 怎么改？：不限次，去掉笔数维：309 买入只能从两天前的空仓转来（卖出后冷冻一天）；714 卖出时多减 `fee`。
 
 **易错点。**
-- `buy` 初值写 `0`：等于免费拿到股票，`(2, [3,2,6,5,0,3])` 得 `9`，应为 `7`。
-- 买入从 `sell[i][j]` 转移：不占新笔数，`k` 的限制失效，必须读 `sell[i][j-1]`。
-- 答案取 `buy[n][k]`：未卖出的持仓不是已实现利润，取 `sell[n][k]`。
+- `buy` 的出口写 `0`：等于免费拿到股票，`(2, [3,2,6,5,0,3])` 得 `9`，应为 `7`。
+- 买入从 `sell[i-1][j]` 转移：不占新笔数，`k` 的限制失效，`(1, [1,5,2,10])` 得 `12`，应为 `9`；必须读 `sell[i-1][j-1]`。
+- 答案取 `buy[n][k]`：未卖出的持仓不是已实现利润，`(2, [3,2,6,5,0,3])` 得 `4`，应为 `7`，取 `sell[n][k]`。
+- ① 递归深度是 `n`：`n = 1000` 时报 `RecursionError`，提交时用 ② 或 ③。
 
 **对应题目。** LC 122 买卖股票的最佳时机 II、LC 123 买卖股票的最佳时机 III、LC 188 买卖股票的最佳时机 IV、LC 309 买卖股票的最佳时机含冷冻期、LC 714 买卖股票的最佳时机含手续费
