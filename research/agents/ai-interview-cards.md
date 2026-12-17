@@ -124,3 +124,7 @@ uv run trellis --domain ai-interview validate      # 0 errors
 - **t04:** a paper's own names were paraphrased into wrong names (Self-RAG tokens are `[Retrieve]`, `[IsRel]`, `[IsSup]`,
   `[IsUse]`), and a protocol detail was stale (MCP remote transport is Streamable HTTP) → exact names and protocol
   details only when checked; an invented share ("一半以上的…") is never stated as data.
+- **t13:** derived numbers (a W4A16/W8A8 crossover batch, a chunk-size budget) were given without their assumptions →
+  every live calculation states its hardware, precision and utilisation, and says what it ignores; a contested
+  finding (min-p vs top-p) is written as contested. Terms like tensor parallelism and all-reduce were used before any
+  definition → one clause at first use.
