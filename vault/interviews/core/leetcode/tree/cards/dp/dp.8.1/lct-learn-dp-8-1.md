@@ -61,29 +61,66 @@ step: 1
 <text x="220" y="128" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">i 从大到小算</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
 def longest_palindrome_subseq(s):
     @cache
-    def dfs(i, j):                   # s[i..j] 的最长回文子序列长度
+    def dfs(i, j):               # s[i..j] 的最长回文子序列长度
         if i > j:
-            return 0                 # 空串
+            return 0             # 空串
         if i == j:
-            return 1                 # 单个字符
-        if s[i] == s[j]:             # 两端相同：包住内层
+            return 1             # 单个字符
+        if s[i] == s[j]:         # 两端相同：包住内层
             return dfs(i + 1, j - 1) + 2
         return max(dfs(i + 1, j), dfs(i, j - 1))   # 丢一端
-
     return dfs(0, len(s) - 1)
+```
+
+**② 递推。** `dfs(i, j)` 换成 `f[i][j]`，`i > j` 的格子保持 `0`，对角线 `f[i][i] = 1`；`(i, j)` 读 `(i+1, j-1)`、`(i+1, j)`、`(i, j-1)`，所以 `i` 从大到小、`j` 从小到大填。
+
+```python
+def longest_palindrome_subseq(s):
+    n = len(s)
+    f = [[0] * n for _ in range(n)]      # 出口 dfs(i, j) = 0（i > j）
+    for i in range(n - 1, -1, -1):
+        f[i][i] = 1                      # 出口 dfs(i, i) = 1
+        for j in range(i + 1, n):
+            if s[i] == s[j]:
+                f[i][j] = f[i + 1][j - 1] + 2
+            else:
+                f[i][j] = max(f[i + 1][j], f[i][j - 1])
+    return f[0][n - 1]
+```
+
+**③ 空间优化。** 只读上一行（`i + 1`）和本行左边，压成一行；左上角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
+
+```python
+def longest_palindrome_subseq(s):
+    n = len(s)
+    f = [0] * n                          # f[j]：当前行的 f[i][j]
+    for i in range(n - 1, -1, -1):
+        f[i] = 1
+        pre = 0                          # f[i+1][j-1]；j = i + 1 时是 f[i+1][i] = 0
+        for j in range(i + 1, n):
+            tmp = f[j]                   # f[i+1][j]，下一格的左上角
+            if s[i] == s[j]:
+                f[j] = pre + 2
+            else:
+                f[j] = max(f[j], f[j - 1])
+            pre = tmp
+    return f[n - 1]
 ```
 
 **要点。**
 - 为什么对？：回文子序列的最外层若是 `s[i]` 与 `s[j]` 配对，则里面是 `s[i+1..j-1]` 的回文子序列；否则 `s[i]` 或 `s[j]` 至少有一个没被选，丢掉它不损失；状态数 `O(n^2)`，每个 `O(1)`。
 - LC 1216 怎么改？：问最少删几个变回文，等于 `n - 最长回文子序列`，所以删 `k` 次可行等价于 `n - LPS <= k`。
-- 写成递推怎么改？：`i` 倒序、`j` 正序（`j > i`），因为 `dp[i][j]` 依赖 `dp[i+1][*]` 与 `dp[i][j-1]`。
+- 为什么 `i` 倒序、`j` 正序？：`f[i][j]` 依赖 `f[i+1][j-1]`、`f[i+1][j]`、`f[i][j-1]`，都在下一行或本行左边。
 
 **易错点。**
 - 子序列与子串混淆：两端不等时子串是 `0`，子序列要继续取较大者。
-- 递推时循环顺序错：`i` 正序会读到还没算的 `dp[i+1][j-1]`，必须 `i` 从大到小。
-- 边界漏掉 `i > j`：`"aa"` 中 `dfs(1, 0)` 要返回 `0`，`dfs(i+1, j-1) + 2` 才得 `2`。
+- ② 循环顺序错：`i` 正序会读到还没算的 `f[i+1][j-1]`，必须 `i` 从大到小。
+- ① 边界漏掉 `i > j`：`"aa"` 中 `dfs(1, 0)` 要返回 `0`，`dfs(i+1, j-1) + 2` 才得 `2`。
+- ③ 用 `f[j - 1]` 代替 `pre` 当左上角：它已经是本行的 `f[i][j-1]`，`"cbbd"` 得 `3`，应为 `2`。
 
 **对应题目。** LC 516 最长回文子序列、LC 1216 验证回文串 III

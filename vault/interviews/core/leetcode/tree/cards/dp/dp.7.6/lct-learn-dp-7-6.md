@@ -10,7 +10,7 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** 多维 DP：把题目里的「条件」当作状态的一维（余数、上一跳步长、蛋数），转移就只是在状态之间走一步。
+**一句话。** 多维 DP：把题目里的「条件」当作 `dfs` 的一个参数（余数、上一跳步长、蛋数），`dfs(…)` 的递归就只是在状态之间走一步。
 
 下图：LC 1262，「和能被 3 整除」这个条件变成第二维余数 `r`。
 
@@ -39,26 +39,53 @@ step: 1
 <text x="170" y="128" text-anchor="middle" font-size="11" font-family="sans-serif" fill="currentColor">条件变成状态的一维：f[i][r] = 前 i 个、和模 3 为 r 的最大和</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
-def max_sum_div_three(nums):     # 状态：(前 i 个, 和模 3)
+def max_sum_div_three(nums):
+    @cache
+    def dfs(i, r):               # nums[:i] 里和模 3 为 r 的最大和
+        if i == 0:
+            return 0 if r == 0 else -inf   # 空集和为 0；其余余数凑不出
+        x = nums[i - 1]
+        return max(dfs(i - 1, r),                 # 不选 x
+                   dfs(i - 1, (r - x) % 3) + x)   # 选 x：之前的余数是 (r - x) % 3
+    return dfs(len(nums), 0)
+```
+
+**② 递推。** `dfs(i, r)` 换成 `f[i][r]`，出口变成第 0 行，`i` 从小到大填。
+
+```python
+def max_sum_div_three(nums):
     n = len(nums)
-    f = [[-inf] * 3 for _ in range(n + 1)]   # -inf：凑不出
-    f[0][0] = 0                  # 空集的和是 0，余 0
-    for i, x in enumerate(nums):
+    f = [[-inf] * 3 for _ in range(n + 1)]
+    f[0][0] = 0                  # 出口 dfs(0, 0) = 0，其余余数是 -inf
+    for i, x in enumerate(nums, 1):
         for r in range(3):
-            f[i+1][r] = max(f[i][r],              # 不选 x
-                            f[i][(r - x) % 3] + x)  # 选 x
+            f[i][r] = max(f[i - 1][r],                  # 不选 x
+                          f[i - 1][(r - x) % 3] + x)    # 选 x
     return f[n][0]
+```
+
+**③ 空间优化。** 第 `i` 行只读第 `i - 1` 行，每行只有 3 格，每个数算出一个新的三元组。
+
+```python
+def max_sum_div_three(nums):
+    f = [0, -inf, -inf]          # 前 0 个数：只有余 0 可达
+    for x in nums:
+        f = [max(f[r], f[(r - x) % 3] + x) for r in range(3)]
+    return f[0]
 ```
 
 **要点。**
 - 为什么对？：余数 `r` 的和要么不含 `x`，要么含 `x` 且之前的余数是 `(r - x) % 3`，所以三个余数状态足够；不可达用 `-inf`。
-- LC 403 怎么改？：状态是（石子位置，上一步步长）；用「位置 → 步长集合」的字典从左到右推，每个步长试 `k-1, k, k+1` 且必须 `> 0`。
-- LC 887 怎么改？：倒过来问：`m` 次操作、`j` 枚蛋最多能确定几层，`f[m][j] = f[m-1][j-1] + f[m-1][j] + 1`（碎了、没碎、扔的这一层），逐行填到 `>= n`，行数即答案。
+- LC 403 怎么改？：`dfs(i, k)` 是能否以最后一跳 `k` 落在第 `i` 块石子上；上一块石子在 `stones[i] - k`，它的最后一跳是 `k-1, k, k+1`，且每一跳必须 `> 0`。
+- LC 887 怎么改？：倒过来问：`dfs(m, j)` 是 `m` 次操作、`j` 枚蛋最多能确定几层，`dfs(m, j) = dfs(m-1, j-1) + dfs(m-1, j) + 1`（碎了、没碎、扔的这一层），`m` 从 0 起加到 `>= n`，`m` 即答案。
 
 **易错点。**
 - 初值全写 `0`：等于承认空集余 `1`、`2` 也可达，`[4]` 得 `4`，应为 `0`。
-- LC 403 漏掉 `step > 0`：`step = 0` 时目标是自己，往正在遍历的集合里加元素，`RuntimeError`。
-- LC 887 转移读本行 `f[m][j-1]`：同一次操作用了两次，应读 `f[m-1]`。
+- ③ 在原列表上逐格改：`f[r]` 读到本轮刚改的值，`[1,1,2]` 得 `6`，应为 `3`。
+- LC 403 漏掉 `k <= 0`：`dfs(i, 0)` 的上一块石子就是自己，一直递归下去，`RecursionError`。
+- LC 887 转移读本行 `f[m][j-1]`：同一次操作用了两次，应读 `f[m-1]`；`k=3`、`n=14` 得 `3`，应为 `4`。
 
 **对应题目。** LC 1262 可被三整除的最大和、LC 403 青蛙过河、LC 887 鸡蛋掉落
