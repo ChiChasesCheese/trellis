@@ -18,7 +18,7 @@ step: 1
 - LC 740：选了数值 `x` 就不能选 `x±1`，把数值当位置排成一行，就回到 LC 198
 
 **一句话。** 相邻互斥的选取：
-- 每个位置偷或不偷，只依赖前两个状态，用两个变量滚动
+- `dfs(i)` 是前 `i` 间的最优：不偷第 `i` 间是 `dfs(i-1)`，偷它是 `dfs(i-2)` 加上它，取大
 - 环和值域类问题都先转成一条直线
 
 **一眼认出。**
@@ -50,32 +50,51 @@ step: 1
 <text x="170" y="158" text-anchor="middle" font-size="11" font-family="sans-serif" fill="currentColor">值域（LC 740）：把数值当房子，先聚合 gain</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
-def rob(nums):                   # 相邻两间不能同偷
-    skip = take = 0              # 不偷 / 偷到当前这间的最优
+def rob(nums):
+    @cache
+    def dfs(i):                  # 前 i 间最多能偷多少
+        if i == 0:
+            return 0             # 没有房子
+        if i == 1:
+            return nums[0]       # 只有一间：偷它
+        # 不偷第 i 间 / 偷第 i 间（前一间不能偷，接 dfs(i-2)）
+        return max(dfs(i - 1), dfs(i - 2) + nums[i - 1])
+    return dfs(len(nums))
+```
+
+**② 递推。** `dfs(i)` 换成 `f[i]`，出口变成 `f[0]`、`f[1]`，`i` 从小到大填。
+
+```python
+def rob(nums):
+    n = len(nums)
+    f = [0] * (n + 1)
+    f[1] = nums[0]               # 出口 dfs(0) = 0，dfs(1) = nums[0]
+    for i, x in enumerate(nums[1:], 2):
+        f[i] = max(f[i - 1], f[i - 2] + x)
+    return f[n]
+```
+
+**③ 空间优化。** 下一间只用到这一间的两个状态，留两个变量：`skip` 没偷这间，`take` 偷了这间。
+
+```python
+def rob(nums):
+    skip = take = 0             # 不偷 / 偷到当前这间的最优
     for x in nums:
         skip, take = max(skip, take), skip + x   # 偷 x 就要求前一间没偷：接 skip
     return max(skip, take)
-
-def rob_circle(nums):            # 首尾相邻：拆成两条直线
-    if len(nums) == 1:
-        return nums[0]
-    return max(rob(nums[:-1]), rob(nums[1:]))   # 不偷最后一间 / 不偷第一间
-
-def delete_and_earn(nums):       # 数值当房子，x 与 x±1 互斥
-    gain = [0] * (max(nums) + 1)
-    for x in nums:
-        gain[x] += x             # 选了 x 就拿走所有 x
-    return rob(gain)
 ```
 
 **要点。**
-- 为什么对？：偷第 `i` 间就不能偷第 `i-1` 间，所以 `take` 只能从上一轮的 `skip` 转来；两个状态必须同时更新。
+- 为什么对？：偷第 `i` 间就不能偷第 `i-1` 间，所以只能接在前 `i-2` 间的最优后面；不偷就是前 `i-1` 间的最优，两者取大。
 - LC 213 怎么改？：首尾相邻、不会同时偷：「不偷最后一间」和「不偷第一间」各做一遍直线取大；只有一间要特判。
 - LC 740 怎么改？：选了数值 `x` 就删掉 `x±1`，把数值当房子排成一行，房子 `x` 的钱是 `x` 乘出现次数，转成直线打家劫舍。
 
 **易错点。**
-- 两个状态分两句更新：`take` 用到了新的 `skip`，等于允许连续偷，`[1,2,3,1]` 得 `7`，应为 `4`。
+- ③ 把 `skip`、`take` 拆成两句更新：`take` 用到了新的 `skip`，等于允许连续偷，`[1,2,3,1]` 得 `7`，应为 `4`。
+- ① 漏了 `@cache`：同一个 `dfs(i)` 被反复算，`n=40` 要调用 `331160281` 次。
 - LC 213 漏掉单间：`[5]` 两条直线都为空，得 `0`，应为 `5`。
 - LC 740 收益只算 `x`：`[2,2,3,3,3,4]` 得 `6`，应为 `9`，要乘出现次数。
 

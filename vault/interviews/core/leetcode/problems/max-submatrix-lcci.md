@@ -16,8 +16,7 @@ def get_max_matrix(matrix):
     for top in range(rows):
         col = [0] * cols       # top..bottom 行的列和
         for bottom in range(top, rows):
-            row = matrix[bottom]
-            col = [a + b for a, b in zip(col, row)]
+            col = [a + b for a, b in zip(col, matrix[bottom])]
             cur = start = 0
             for c, v in enumerate(col):
                 if cur > 0:

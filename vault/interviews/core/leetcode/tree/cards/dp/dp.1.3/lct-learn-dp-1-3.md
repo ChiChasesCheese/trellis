@@ -18,7 +18,7 @@ step: 1
 - LC 1186：删除一次，多记一个「至多删过一个」的状态。
 
 **一句话。** Kadane：
-- 以 `i` 结尾的最优子段只有「接在前一段后面」或「自己重开」两种，一遍扫描滚动
+- `dfs(i)` 是以 `nums[i-1]` 结尾的最大和，只有「接在 `dfs(i-1)` 后面」或「自己重开」两种，答案是所有结尾位置里的最大值
 - 乘积要同时维护最大和最小
 
 **一眼认出。**
@@ -74,6 +74,30 @@ step: 1
 <text x="170" y="138" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">cur = max(cur, 0) + x</text>
 </svg>
 
+**① 记忆化搜索。**
+
+```python
+def max_subarray(nums):
+    @cache
+    def dfs(i):                  # 以 nums[i-1] 结尾的最大和
+        if i == 0:
+            return 0             # 空前缀：没有可接的段
+        return max(dfs(i - 1), 0) + nums[i - 1]   # 前面为负就丢掉，自己重开
+    return max(dfs(i) for i in range(1, len(nums) + 1))   # 枚举结尾位置
+```
+
+**② 递推。** `dfs(i)` 换成 `f[i]`，出口变成 `f[0]`，`i` 从小到大填；答案是所有结尾位置里的最大值。
+
+```python
+def max_subarray(nums):
+    f = [0] * (len(nums) + 1)    # 出口 dfs(0) = 0
+    for i, x in enumerate(nums, 1):
+        f[i] = max(f[i - 1], 0) + x
+    return max(f[1:])
+```
+
+**③ 空间优化。** `f[i]` 只读 `f[i-1]`，留一个变量 `cur`，再用 `best` 记下最大值。
+
 ```python
 def max_subarray(nums):
     best = cur = nums[0]         # cur：以当前位置结尾的最大和
@@ -81,24 +105,17 @@ def max_subarray(nums):
         cur = max(cur, 0) + x    # 前面为负就丢掉，自己重开
         best = max(best, cur)
     return best
-
-def max_product(nums):
-    best = hi = lo = nums[0]     # 以当前位置结尾的最大/最小积
-    for x in nums[1:]:
-        c = (x, hi * x, lo * x)  # 重开 / 接最大 / 接最小
-        hi, lo = max(c), min(c)
-        best = max(best, hi)
-    return best
 ```
 
 **要点。**
 - 为什么对？：以 `i` 结尾的最优只取决于以 `i-1` 结尾的最优：前面的和为负就是拖累，丢掉重开；答案是所有结尾位置里的最大值。
-- LC 152 怎么改？：负数会让最小积翻成最大积，所以同时记 `hi`、`lo`，每步从「重开 / 接最大 / 接最小」三选。
+- LC 152 怎么改？：负数会让最小积翻成最大积，所以同时记以 `i` 结尾的最大积 `hi`、最小积 `lo`，每步从「重开 / 接最大 / 接最小」三选。
 - LC 918 怎么改？：不跨首尾就是普通 Kadane，跨首尾等于总和减去中间最小子段，两者取大；全为负时最小子段就是全数组，要直接返回 Kadane 的结果。
 - LC 1186 怎么改？：多一维状态：`keep` 没删过的最大和，`skip` 至多删一个：`skip = max(skip + x, 旧 keep)`（删掉 `x`），`keep = max(keep, 0) + x`。
 
 **易错点。**
-- `best` 初值写 `0`：`[-2]` 应得 `-2`，子段不能为空。
+- 答案取 `f[n]`（最后一个结尾位置）：`[5,-1,-3]` 得 `1`，应为 `5`，子段可以在任意位置结束。
+- `best` 初值写 `0`、或 ② 里 `max` 带上 `f[0]`：`[-2]` 应得 `-2`，子段不能为空。
 - LC 918 全负不特判：`[-3,-2,-3]` 的 `总和 - 最小段` 是空段，得 `0`，应为 `-2`。
 - LC 1186 先更新 `keep` 再算 `skip`：「删 `x`」用到了含 `x` 的 `keep`，`[1,-5,1]` 得 `1`，应为 `2`。
 
