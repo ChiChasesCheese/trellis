@@ -22,13 +22,13 @@ one style, Sr/Staff depth, difficulty rising, no pointers on cards.
 | 2026-12-17 | t07 (30), t02 (16), t06 (23; 2 cards removed as repeats of t07/t09) | 47913d702, c383a7f2d, 82141b959 |
 | 2026-12-17 | t08 (34), t09 (35), t10 (34), t11 (28), t12 (29) | 5985520f7, 676c7513a, 8ea314c7f, b1fb5d5c6, 414d4f598 |
 | 2026-12-17 | 4 primer 讲解 cards opening t01; study order `skeleton` (chapters in order, not core-first); terms.yaml (gen_terms.py) | 00b9c7185 |
-| 2026-12-17 | term_order fixes (63 uses before taught) | running |
+| 2026-12-17 | term_order fixes (63 uses before taught → 0) | 1030fcb5e |
+| 2026-12-17 | Anki: 408 cards added to 「AI 工程面试」 (14 chapter sub-decks), preset 20 new/day; positions rewritten to skeleton order with `scripts/reposition_new.py` (Anki closed, backup in ~/.local/state/anki-backup-20261217-0030) | done |
 
 All 354 questions covered: 408 cards, diagrams 54%. `check_cards.py` also checks ids across the deck (two collisions
 were caught late, t05/t06 and t08/t14).
 
 ## Next
 
-term_order to 0 → full validate + pytest → Anki `scripts/anki_refresh.py --dry-run --add aiq- ai-interview`, real run,
-`uv run trellis --domain ai-interview anki-align` (sync before and after) → rebuild the 0 Vercel plan
-(`sources/local/plan/vercel/PAUSED.md`) → later: overlap with the older ai-eng / llm-inference cards.
+Rebuild the 0 Vercel plan from these cards when Vercel moves past the recruiter stage
+(`sources/local/plan/vercel/PAUSED.md`). Later: overlap with the older ai-eng / llm-inference cards.

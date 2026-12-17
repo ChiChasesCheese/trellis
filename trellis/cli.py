@@ -182,6 +182,7 @@ def cmd_build(args, project: Project) -> int:
         clippings=project.clippings,
         cases=project.cases,
         lang=args.lang or project.skeleton.show,
+        order=project.skeleton.study.order,
     )
     print(f"wrote {result['path']}: {result['notes']} notes in {result['decks']} decks")
     return 0
