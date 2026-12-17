@@ -17,29 +17,43 @@ flowchart TB
     a --> c["右段 f[k][j]"]
 ```
 
+**① 记忆化搜索。**
+
+```python
+def min_cost(n, cuts):
+    a = [0] + sorted(cuts) + [n]     # 两端加上棍子的头和尾
+    @cache
+    def dfs(i, j):                   # 切开 a[i]..a[j] 内所有切点的最小成本
+        if i + 1 == j:
+            return 0                 # 中间没有切点
+        # 最先切 k：付当前长度，左右两段各自独立
+        return a[j] - a[i] + min(dfs(i, k) + dfs(k, j)
+                                 for k in range(i + 1, j))
+    return dfs(0, len(a) - 1)
+```
+
+**② 递推。** `dfs(i, j)` 换成 `f[i][j]`，出口是初值 `0`；`i` 从大到小、`j` 从小到大填。
+
 ```python
 def min_cost(n, cuts):
     a = [0] + sorted(cuts) + [n]
     m = len(a)
-    # f[i][j]：切开 a[i]..a[j] 之间所有切点的最小成本
-    f = [[0] * m for _ in range(m)]
+    f = [[0] * m for _ in range(m)]  # 出口 dfs(i, i + 1) = 0
     for i in range(m - 3, -1, -1):
         for j in range(i + 2, m):
-            best = min(f[i][k] + f[k][j]
-                       for k in range(i + 1, j))
-            f[i][j] = best + a[j] - a[i]
+            f[i][j] = a[j] - a[i] + min(f[i][k] + f[k][j]
+                                        for k in range(i + 1, j))
     return f[0][m - 1]
 ```
 
-**复杂度。** 时间 `O(c³)`，空间 `O(c²)`（`c` 为切点数）。
+**复杂度。** 时间 `O(c³)`；空间 ① ② `O(c²)`，没有 ③（`c` 为切点数）。
 
 **易错点。**
-- 忘了加两端 `0` 和 `n`：区间长度 `a[j] - a[i]` 需要端点，且要排序。
+- 忘了排序：`cuts = [5,3,1,4]`、`n = 7` 得 `4`，应为 `16`；区间长度 `a[j] - a[i]` 还要有两端 `0` 和 `n`。
 - 枚举「最后切的点」：这样子区间不独立；枚举最先切的点，左右两段才互不影响。
-- 填表顺序错：`f[i][j]` 依赖 `f[i][k]`、`f[k][j]`（`k` 在中间），`i` 从大到小、`j` 从小到大才满足。
+- ② 填表顺序错：`f[i][j]` 依赖 `f[i][k]`、`f[k][j]`（`k` 在中间），`i` 写成从小到大时 `n = 7, cuts = [1,3,4,5]` 得 `7`，应为 `16`。
 
 **追问。**
 - 和戳气球（LC 312）有什么相似？：都是「区间里选一个最先或最后操作的点，把区间拆成独立两半」。
-- 相邻切点间无需切割时？：`j = i + 1` 时区间里没有切点，`f` 为 `0`。
 
 **同模式。** LC 312 戳气球、LC 1000 合并石头的最低成本、LC 1039 多边形三角剖分的最低得分

@@ -10,7 +10,7 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** 排列型状压 DP：用二进制集合 `S` 记录「已经填过的元素」，已填个数就是当前位置；枚举这一位填哪个没用过的元素，从 `f[S]` 转移到 `f[S | 1 << j]`，把 `O(n!)` 降到 `O(n * 2^n)`。
+**一句话。** 排列型状压 DP：用二进制集合 `S` 记录「已经填过的元素」，已填个数就是当前位置；`dfs(S)` 是「集合 `S` 里的数填满前 `popcount(S)` 个位置」的方案数，枚举最后一位填的是 `S` 里哪个元素，从 `dfs(S ^ 1 << j)` 转来，把 `O(n!)` 降到 `O(n * 2^n)`。
 
 下图：集合 `S` 记录用过哪些数，个数就是当前位置；每次往 `S` 里加一个没用过的数。
 
@@ -47,31 +47,37 @@ step: 1
 <polygon points="214.0,110.0 207.1,111.1 208.8,105.3" style="fill:var(--accent,#3b6fd4);stroke:var(--accent,#3b6fd4)" stroke-width="0.5"/>
 <text x="150" y="40" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">放 2</text>
 <text x="150" y="112" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">放 4</text>
-<text x="170" y="144" text-anchor="middle" font-size="11" font-family="sans-serif" fill="currentColor">f[S | 1 &lt;&lt; j] += f[S]：n! 个排列压成 2^n 个集合</text>
+<text x="170" y="144" text-anchor="middle" font-size="11" font-family="sans-serif" fill="currentColor">f[S] += f[S ^ 1 &lt;&lt; j]：n! 个排列压成 2^n 个集合</text>
 </svg>
+
+**① 记忆化搜索。**
 
 ```python
 def count_arrangement(n):            # LC 526 优美的排列
-    f = [0] * (1 << n)               # f[S]：已用数集合为 S 的方案数
-    f[0] = 1
-    for S in range(1 << n):
-        i = S.bit_count() + 1        # 现在要填第 i 个位置
-        for j in range(n):           # 试着放数 j + 1
-            if S >> j & 1:
-                continue             # 已用过
-            if (j + 1) % i == 0 or i % (j + 1) == 0:
-                f[S | 1 << j] += f[S]
-    return f[-1]
+    @cache
+    def dfs(S):                      # 已用数集合为 S 的方案数
+        if S == 0:
+            return 1                 # 什么都没填：一种
+        i = S.bit_count()            # S 里的数填满了前 i 个位置
+        # 第 i 位放的是 j + 1：它在 S 里，且和位置 i 整除
+        return sum(dfs(S ^ 1 << j) for j in range(n)
+                   if S >> j & 1
+                   and ((j + 1) % i == 0 or i % (j + 1) == 0))
+    return dfs((1 << n) - 1)
 ```
 
-**要点。**
-- 为什么对？：位置按顺序填，只关心「哪些数已用」，而不是它们的顺序；不同顺序到达同一集合 `S` 的后续可能完全一样，所以合并成一个状态。
-- 定义成「还能选的集合」怎么改？：从全集往下走，`f[S]` 表示剩下集合 `S` 时的最优值，位置序号由 `n - popcount(S)` 得出。
-- 求最优值怎么改？：`f[S | 1 << j] = min(f[S | 1 << j], f[S] + cost)`，初值 `inf`，起点 `f[0]` 为 `0`。
+**② 递推。** `dfs(S)` 换成 `f[S]`，出口 `f[0] = 1`；`S ^ 1 << j` 比 `S` 小，所以 `S` 从小到大填。
 
-**易错点。**
-- 位置漏了加一：`i = S.bit_count()` 在 `S = 0` 时为 `0`，`% i` 会除零；题目位置从 `1` 起算。
-- 忘了判断 `S >> j & 1`：同一个数会被填多次。
-- 遍历顺序：`S | 1 << j` 总比 `S` 大，所以 `S` 升序遍历就是合法的转移顺序，不用倒序。
+```python
+def count_arrangement(n):
+    f = [0] * (1 << n)
+    f[0] = 1                         # 出口 dfs(0) = 1
+    for S in range(1, 1 << n):
+        i = S.bit_count()            # S 里的数填满前 i 个位置
+        for j in range(n):
+            if S >> j & 1 and ((j + 1) % i == 0 or i % (j + 1) == 0):
+                f[S] += f[S ^ 1 << j]
+    return f[-1]
+```
 
 **对应题目。** LC 526 优美的排列

@@ -19,6 +19,8 @@ flowchart TB
     d --> f["右 [m+1,j] p-1 堆"]
 ```
 
+**① 记忆化搜索。**
+
 ```python
 def merge_stones(stones, k):
     n = len(stones)
@@ -29,18 +31,38 @@ def merge_stones(stones, k):
     def dfs(i, j, p):             # [i, j] 合成 p 堆的最小代价
         if p == 1:
             if i == j:
-                return 0
-            return dfs(i, j, k) + s[j + 1] - s[i]
+                return 0          # 本来就是一堆
+            return dfs(i, j, k) + s[j + 1] - s[i]   # 先合成 k 堆，再合并
+        # 枚举左边合成 1 堆的右端 m，剩下合成 p - 1 堆
         return min(dfs(i, m, 1) + dfs(m + 1, j, p - 1)
                    for m in range(i, j, k - 1))
     return dfs(0, n - 1, 1)
 ```
 
-**复杂度。** 时间 `O(n³)`，空间 `O(n²k)`。
+**② 递推。** `dfs(i, j, p)` 换成 `f[i][j][p]`，出口 `f[i][i][1] = 0`；`i` 从大到小、`j` 从小到大，同一格里先填 `p = 2..k`，再用 `f[i][j][k]` 填 `p = 1`。
+
+```python
+def merge_stones(stones, k):
+    n = len(stones)
+    if (n - 1) % (k - 1):
+        return -1
+    s = list(accumulate(stones, initial=0))
+    f = [[[inf] * (k + 1) for _ in range(n)] for _ in range(n)]
+    for i in range(n - 1, -1, -1):
+        f[i][i][1] = 0                 # 出口：本来就是一堆
+        for j in range(i + 1, n):
+            for p in range(2, k + 1):
+                f[i][j][p] = min(f[i][m][1] + f[m + 1][j][p - 1]
+                                 for m in range(i, j, k - 1))
+            f[i][j][1] = f[i][j][k] + s[j + 1] - s[i]
+    return f[0][n - 1][1]
+```
+
+**复杂度。** 时间 `O(n³)`；空间 ① ② `O(n²k)`，没有 ③（要读整张表）。
 
 **易错点。**
 - 漏判可行性：每次合并总堆数减 `k-1`，`(n-1) % (k-1) != 0` 时无解，直接返回 `-1`。
-- 枚举分割点步长写成 `1`：左边合成 1 堆的长度必须是 `1 mod (k-1)`，步长是 `k-1`，否则递归会进入无解区间。
+- 枚举分割点步长写成 `1`：左边合成 1 堆的长度必须是 `1 mod (k-1)`，步长是 `k-1`，否则会枚举到无解的区间：`[3,5,1,2,6]`、`k = 3` 在 ① 里报 `ValueError: min() iterable argument is empty`。
 - `p == 1` 时区间和重复加：只有把 `k` 堆再合成 `1` 堆这一步付区间和，合成多堆时不付。
 
 **追问。**
