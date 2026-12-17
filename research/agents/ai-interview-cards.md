@@ -139,3 +139,7 @@ uv run trellis --domain ai-interview validate      # 0 errors
   was stated from memory with a wrong requirement → for "why do A and B disagree" and for formal definitions, state
   only what the source says. **t06:** a card id collided with another chapter's → `check_cards.py` now checks ids
   across the whole deck.
+- **t06:** a 讲解 card re-taught a topic the outline gives to another chapter (normalization belongs to t07) → before
+  a 讲解 card, check the merge table at the end of `research/domains/ai-interview/outline.md` and the finished
+  chapters' cards (`grep -l "<term>" vault/domains/ai-interview/cards/*/*.md`); if another chapter owns it, define it
+  in one clause instead.
