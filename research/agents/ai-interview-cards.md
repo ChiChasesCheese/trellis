@@ -111,3 +111,13 @@ uv run trellis --domain ai-interview validate      # 0 errors
   or outline edits (report a misplaced question instead), no Anki, no git, no subagents.
 - Final message (short): cards written (面试题 / 讲解), diagram share, gates status, the 5 claims you are least sure
   of, questions you think sit in the wrong leaf, and any place the book was wrong that you corrected.
+
+## Lessons from verified chapters (read before writing)
+
+- **t03:** a benchmark figure copied from the chapter could not be traced to any paper → a figure goes on a card only
+  when you can name the study and the number is in it; otherwise state the finding without figures.
+- **t03:** worked examples were internally inconsistent (a decomposition chain whose steps did not add up) → recompute
+  every worked example end to end, not just the final number.
+- **t03:** statistics were mis-framed (sample size off by 100 per arm; "59 runs detect a 5% failure rate" instead of
+  "95% confidence the rate is below 5%") → state exactly what a statistic guarantees and recompute it.
+- **t03:** a method's steps were embellished from memory (Auto-CoT) → describe a named method only as far as you are sure.
