@@ -135,3 +135,7 @@ uv run trellis --domain ai-interview validate      # 0 errors
 - **t01:** a single-model confidence interval was used to judge the gap between two models (the difference needs
   √2 more) → say which quantity an interval is for. Diagrams that only restate a table were removed → draw a diagram
   only for a loop, a branch or a flow; otherwise a table.
+- **t02:** a reconciliation of two papers was attributed to the wrong cause, and a definition (OSI open-source AI)
+  was stated from memory with a wrong requirement → for "why do A and B disagree" and for formal definitions, state
+  only what the source says. **t06:** a card id collided with another chapter's → `check_cards.py` now checks ids
+  across the whole deck.

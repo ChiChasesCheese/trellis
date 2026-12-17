@@ -88,6 +88,15 @@ def main() -> int:
                 errors.append(f"{name}: {why}: {m.group(0)!r}")
         if "```mermaid" in c["body"] or "<svg" in c["body"]:
             diagrams += 1
+    seen: dict[str, list[str]] = defaultdict(list)
+    for f in CARDS.glob("*/*.md"):
+        m = re.search(r"^id: (\S+)$", f.read_text(), re.M)
+        if m:
+            seen[m.group(1)].append(f"{f.parent.name}/{f.name}")
+    for c in cards:
+        where = seen.get(c["fm"].get("id"), [])
+        if len(where) > 1:
+            errors.append(f"{c['file'].name}: id used by {len(where)} cards: {where}")
     for lid, qs in want.items():
         for q in qs:
             names = tagged.get(q["q"], [])
