@@ -128,3 +128,7 @@ uv run trellis --domain ai-interview validate      # 0 errors
   every live calculation states its hardware, precision and utilisation, and says what it ignores; a contested
   finding (min-p vs top-p) is written as contested. Terms like tensor parallelism and all-reduce were used before any
   definition → one clause at first use.
+- **t05:** the field moved since the book (mid-2025): benchmarks it calls discriminating are saturated (GPQA, MATH,
+  SWE-bench Verified at the top) and the Open LLM Leaderboard was retired in March 2025 → anything about "current"
+  benchmarks, leaderboards, models or tools is checked for 2026 before it goes on a card; a paper's headline figure
+  keeps its condition (MT-Bench judge agreement >80% only without ties).
