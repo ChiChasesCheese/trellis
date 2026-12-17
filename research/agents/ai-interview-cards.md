@@ -132,3 +132,6 @@ uv run trellis --domain ai-interview validate      # 0 errors
   SWE-bench Verified at the top) and the Open LLM Leaderboard was retired in March 2025 → anything about "current"
   benchmarks, leaderboards, models or tools is checked for 2026 before it goes on a card; a paper's headline figure
   keeps its condition (MT-Bench judge agreement >80% only without ties).
+- **t01:** a single-model confidence interval was used to judge the gap between two models (the difference needs
+  √2 more) → say which quantity an interval is for. Diagrams that only restate a table were removed → draw a diagram
+  only for a loop, a branch or a flow; otherwise a table.
