@@ -185,6 +185,11 @@ def load_related(folder: Path) -> dict[int, tuple[str, str]]:
         # the main solution: the first block after the 「最优解：」 lead when a card opens with a 简单解法
         main = a.split("最优解：", 1)[1] if "最优解：" in a else a
         code = re.search(r"```python\n.*?```", main, re.S)
+        # DP bodies teach in stages, memoised search → table → compressed, and all of them fold out
+        # (Chi, 2026-12-16: 「朴素写法先行 dfscache 然后二维 最后再降维」).
+        staged = re.search(r"\*\*① .*?```python\n.*?```(?:\s*\*\*[②③] .*?```python\n.*?```)*", main, re.S)
+        if staged:
+            code = staged
         if not head or not code or int(head.group(2)) in out:
             continue
         body = q[head.end():].split("\n\n")

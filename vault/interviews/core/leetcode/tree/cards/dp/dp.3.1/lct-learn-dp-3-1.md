@@ -64,18 +64,46 @@ step: 1
 <text x="260" y="70" text-anchor="start" font-size="10" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">不选</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
 def knapsack(nums, target):      # 和恰为 target 的方案数
+    @cache
+    def dfs(i, j):               # 前 i 个数里选若干个、和恰为 j 的方案数
+        if i == 0:
+            return 1 if j == 0 else 0      # 一个都不选：只凑得出 0
+        x = nums[i - 1]
+        res = dfs(i - 1, j)                # 不选 x
+        if j >= x:
+            res += dfs(i - 1, j - x)       # 选 x：前面的数里不会再有它
+        return res
+    return dfs(len(nums), target)
+```
+
+**② 递推。** `dfs(i, j)` 换成 `f[i][j]`，出口变成第 0 行：只有 `f[0][0] = 1`。
+
+```python
+def knapsack(nums, target):
     n = len(nums)
-    # f[i][j]：前 i 个数里选若干个、和恰为 j 的方案数
     f = [[0] * (target + 1) for _ in range(n + 1)]
-    f[0][0] = 1                  # 一个都不选，和为 0
-    for i, x in enumerate(nums):
+    f[0][0] = 1                  # 出口 dfs(0, 0) = 1
+    for i, x in enumerate(nums, 1):
         for j in range(target + 1):
-            f[i + 1][j] = f[i][j]            # 不选 x
+            f[i][j] = f[i - 1][j]              # 不选 x
             if j >= x:
-                f[i + 1][j] += f[i][j - x]   # 选 x，只读上一行
+                f[i][j] += f[i - 1][j - x]     # 选 x，只读上一行
     return f[n][target]
+```
+
+**③ 空间优化。** 压成一行，`j` 倒序：算 `f[j]` 时 `f[j - x]` 还没被本行改过，仍是上一行的值。
+
+```python
+def knapsack(nums, target):
+    f = [1] + [0] * target
+    for x in nums:
+        for j in range(target, x - 1, -1):     # 倒序：每个数只用一次
+            f[j] += f[j - x]
+    return f[target]
 ```
 
 **要点。**
@@ -85,7 +113,7 @@ def knapsack(nums, target):      # 和恰为 target 的方案数
 - LC 1049 怎么改？：分成两堆使差最小：`target = 总和 // 2`，取不超过它的最大可达和 `s`，答案 `总和 - 2s`。
 
 **易错点。**
-- 转移读本行 `f[i + 1][j - x]`：同一个数被重复用，`[1,1,1,1,1]`、`target = 3` 得 `70`，应为 `5`。
+- 转移读本行 `f[i][j - x]`，或 ③ 里 `j` 正序：同一个数被重复用，`[1,1,1,1,1]`、`target = 3` 得 `70`，应为 `5`。
 - LC 494 不判奇偶和 `P < 0`：`[1,1]`、`target = -3` 时 `P = -1`，建表后 `IndexError`。
 - LC 494 过滤掉 `0`：每个 `0` 前 `+` 和 `-` 是两种表达式，方案数翻倍。
 

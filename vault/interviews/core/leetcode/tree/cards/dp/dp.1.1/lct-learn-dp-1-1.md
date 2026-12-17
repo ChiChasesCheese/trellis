@@ -59,22 +59,41 @@ step: 1
 <text x="170" y="144" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">f[i] = f[i-1] + f[i-2]；求最小花费换成 min(…) + 代价</text>
 </svg>
 
+**① 记忆化搜索。**
+
+```python
+def count_ways(n, steps=(1, 2)):
+    @cache
+    def dfs(i):                  # 走到第 i 阶的走法数
+        if i == 0:
+            return 1             # 站在起点：一种（什么都不做）
+        return sum(dfs(i - s) for s in steps if s <= i)   # 最后一步迈了 s 阶
+    return dfs(n)
+```
+
+**② 递推。** `dfs(i)` 换成 `f[i]`，出口变成 `f[0]`，`i` 从小到大填。
+
 ```python
 def count_ways(n, steps=(1, 2)):
     f = [0] * (n + 1)
-    f[0] = 1                     # 站在起点：一种（什么都不做）
-    for i in range(1, n + 1):    # 最后一步迈了 s 阶
+    f[0] = 1                     # 出口 dfs(0) = 1
+    for i in range(1, n + 1):
         f[i] = sum(f[i - s] for s in steps if s <= i)
     return f[n]
+```
 
-def min_cost(cost):              # 离开第 i 阶要付 cost[i]
-    a = b = 0                    # f[i-2], f[i-1]；起点免费
-    for i in range(2, len(cost) + 1):
-        a, b = b, min(b + cost[i - 1], a + cost[i - 2])   # 从 i-1 / i-2 阶上来，各付它离开的钱
-    return b                     # 顶部是下标 n
+**③ 空间优化。** 步长只有 `1`、`2` 时，`f[i]` 只用到前两项（LC 70）。
+
+```python
+def climb_stairs(n):
+    a, b = 0, 1                  # f[i-1]、f[i]，从 i = 0 起（f[-1] 记 0）
+    for _ in range(n):
+        a, b = b, a + b          # 往上一阶
+    return b
 ```
 
 **要点。**
+- 记忆化搜索怎么翻成递推？：`dfs` 的参数变成表的下标，递归出口变成表的初值，`dfs` 只调用更小的参数，所以下标从小到大填；最后只用到前几项时再压成几个变量。
 - 为什么对？：走到 `i` 的最后一步只有几种可能，之前的走法互不重叠，所以相加就是方案数；求最值同理，从各来源里挑最优。
 - LC 746 怎么改？：`sum` 换成 `min`，每个来源再加离开那一阶的费用；终点是下标 `n`，不是 `n - 1`。
 - LC 377 怎么改？：`steps` 就是 `nums`，`n` 就是 `target`，外层枚举和、内层枚举数，算的是有序序列；内外对调就成了不计顺序的组合数。
@@ -82,6 +101,7 @@ def min_cost(cost):              # 离开第 i 阶要付 cost[i]
 **易错点。**
 - `f[0]` 写成 `0`：整张表全是 `0`。
 - 终点写成 `n - 1`：`[10,15,20]` 得 `10`，应为 `15`。
+- ① 漏了 `@cache`：同一个 `dfs(i)` 被反复算，`n=40` 要调用上亿次。
 - 漏掉 `s <= i`：负下标读到数组尾部，不报错但结果错。
 
 **对应题目。** LC 70 爬楼梯、LC 746 使用最小花费爬楼梯、LC 377 组合总和 Ⅳ

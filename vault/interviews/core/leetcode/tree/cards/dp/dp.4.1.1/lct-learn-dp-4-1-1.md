@@ -63,20 +63,47 @@ step: 1
 <text x="215" y="140" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">第 0 行 / 列：空串 = 0</text>
 </svg>
 
+**① 记忆化搜索。**
+
+```python
+def lcs(a, b):
+    @cache
+    def dfs(i, j):               # a[:i] 与 b[:j] 的最长公共子序列长度
+        if i == 0 or j == 0:
+            return 0             # 有一个是空串
+        if a[i - 1] == b[j - 1]:
+            return dfs(i - 1, j - 1) + 1            # 末尾配上
+        return max(dfs(i - 1, j), dfs(i, j - 1))    # 丢 a 末尾或丢 b 末尾
+    return dfs(len(a), len(b))
+```
+
+**② 递推。** `dfs(i, j)` 换成 `f[i][j]`，出口变成第 0 行、第 0 列，`i`、`j` 从小到大填。
+
 ```python
 def lcs(a, b):
     m, n = len(a), len(b)
-    # f[i][j]：a[:i] 与 b[:j] 的最长公共子序列长度
-    f = [[0] * (n + 1) for _ in range(m + 1)]   # 空串行列为 0
-    for i, x in enumerate(a):
-        pre, cur = f[i], f[i + 1]
-        for j, y in enumerate(b):
+    f = [[0] * (n + 1) for _ in range(m + 1)]      # 出口：第 0 行、第 0 列为 0
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
             if x == y:
-                cur[j + 1] = pre[j] + 1          # 末尾配上
-            else:                                # 丢 x（上）或丢 y（左）
-
-                cur[j + 1] = max(pre[j + 1], cur[j])
+                f[i][j] = f[i - 1][j - 1] + 1
+            else:
+                f[i][j] = max(f[i - 1][j], f[i][j - 1])
     return f[m][n]
+```
+
+**③ 空间优化。** 每格只用到上一行和本行左边，压成一行；左上角在覆盖前用 `pre` 记住。
+
+```python
+def lcs(a, b):
+    f = [0] * (len(b) + 1)       # f[j]：还没覆盖时是上一行的值
+    for x in a:
+        pre = 0                  # 左上角 f[i-1][j-1]
+        for j, y in enumerate(b, 1):
+            tmp = f[j]           # 覆盖前存下：它是下一格的左上角
+            f[j] = pre + 1 if x == y else max(f[j], f[j - 1])
+            pre = tmp
+    return f[-1]
 ```
 
 **要点。**
@@ -88,6 +115,8 @@ def lcs(a, b):
 - LCS 不等时归零（按子串处理）：`"abcde"` 与 `"ace"` 得 `1`，应为 `3`。
 - LC 718 答案取 `f[m][n]`：子数组可在任意位置结束，要取全表最大值。
 - LC 72 边界没初始化：`("", "a")` 得 `0`，应为 `1`。
+- ③ 漏了 `pre`、直接读 `f[j - 1]` 当左上角：它已经是本行的新值，`("a","aa")` 得 `2`，应为 `1`，同一个字符配了两次。
+- ① 递归深度可到 `m + n`：两串各 `1000` 时超过 Python 默认上限 `1000`，提交时用 ②。
 
 **它在哪儿。**
 - **`diff` 与 `git diff`：** 两个文件的差异就是在行序列上找最长公共子序列，不在公共子序列里的行就是删掉或新增的行。经典 Unix `diff` 出自 Hunt 和 McIlroy 1976 年的论文，也是基于 LCS，Git 默认用 Myers 的 `O(ND)` 算法求最短编辑脚本（只允许增删时，它和 LCS 互相等价）。

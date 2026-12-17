@@ -29,7 +29,7 @@ step: 1
 - 每个元素只有选或不选
 - 看着像但不是：顺序有区别、每个位置要从剩下的里挑，是排列型回溯
 
-下图：答案视角（`dfs_b`）的搜索树，nums = [1,2,3]；每个节点都记一次答案，只往后选所以不重复。
+下图：答案视角的搜索树，nums = [1,2,3]；每个节点都记一次答案，只往后选所以不重复。
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 182">
 <line x1="157.8" y1="28.8" x2="92.2" y2="65.2" stroke-width="1.2" stroke="currentColor"/>
@@ -61,28 +61,38 @@ step: 1
 </svg>
 
 ```python
-def subsets(nums):                   # LC 78
+def subsets(nums):                   # LC 78：答案视角
     ans, path = [], []
-    def dfs_a(i):                    # 写法一：选或不选
-        if i == len(nums):
-            ans.append(path[:])      # 叶子是一个子集；要拷贝
-            return
-        dfs_a(i + 1)                 # 不选
-        path.append(nums[i])         # 选
-        dfs_a(i + 1)
-        path.pop()                   # 恢复现场
-    def dfs_b(i):                    # 写法二：枚举选哪个
-        ans.append(path[:])          # 每个节点都是一个子集
+    def dfs(i):                      # 从 nums[i:] 里选下一个
+        ans.append(path.copy())      # 【核心】收答案：每个节点都是一个子集
         for j in range(i, len(nums)):
-            path.append(nums[j])
-            dfs_b(j + 1)             # 只往后选：不重复
-            path.pop()
-    dfs_b(0)                         # 换成 dfs_a(0) 结果相同
+            path.append(nums[j])     # 【核心】选
+            dfs(j + 1)               # 【核心】往下走：只往后选，不重复
+            path.pop()               # 【核心】撤销
+    dfs(0)
+    return ans
+```
+
+**另一种视角：选或不选。** 同一个 `path`，只是每层只决定 `nums[i]` 要不要。
+
+```python
+def subsets(nums):                   # LC 78：输入视角
+    ans, path = [], []
+    def dfs(i):                      # 决定 nums[i] 选不选
+        if i == len(nums):           # 【核心】收答案：叶子是一个子集
+            ans.append(path.copy())
+            return
+        dfs(i + 1)                   # 不选
+        path.append(nums[i])         # 【核心】选
+        dfs(i + 1)                   # 【核心】往下走
+        path.pop()                   # 【核心】撤销
+    dfs(0)
     return ans
 ```
 
 **要点。**
-- 为什么对？：写法一的搜索树深度 `n`，根到叶子的路径唯一对应一个子集；写法二把写法一里「连续若干个不选」折叠成 `for` 循环，下标递增的挑选顺序固定，所以不重不漏；`path` 是共享对象，所以收集要拷贝、离开要恢复。
+- 统一模板是什么？：`【核心】收答案` → 枚举这一步的候选 → `【剪枝】` 不可能出答案的就跳过或 `break` → `【核心】选`、`往下走`、`撤销`。子集、组合、排列只差枚举范围和剪枝条件。
+- 为什么对？：输入视角的搜索树深度 `n`，根到叶子的路径唯一对应一个子集；答案视角把输入视角里「连续若干个不选」折叠成 `for` 循环，下标递增的挑选顺序固定，所以不重不漏；`path` 是共享对象，所以收集要拷贝、离开要恢复。
 - LC 39 怎么改？：答案视角，递归传 `j` 而不是 `j + 1`（同一个数可再选），循环从 `i` 起（不出现顺序不同的重复），先排序，`candidates[j] > left` 就 `break`，`left == 0` 时收集。
 - LC 784 怎么改？：输入视角，每个字母「原样 / `swapcase`」二选一，数字只有一种，翻转后要翻回来。
 - LC 1239 怎么改？：状态是字母掩码，选串前检查 `used & m == 0`，每个节点更新最大长度；自身有重复字母的串要先剔除。

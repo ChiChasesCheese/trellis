@@ -58,6 +58,9 @@ step: 1
   the verify step: `research/agents/lc-card-hooks.md`, `lc-card-hooks-verify.md`.
 - A leaf of mixed problems ("其他") still gets one card: name the shared idea if there is one, else give each problem's
   key move as its own bullet under one 一句话 that says what ties them.
+- **DP and backtracking code** (Chi, 2026-12-16): DP in labelled stages ① 记忆化搜索 → ② 递推 (full table, no row
+  aliases) → ③ 空间优化 or the leaf's technique; backtracking in one template with 【核心】/【剪枝】 comments.
+  Rules: `research/agents/lc-dp-stages.md`.
 
 ## Gate and report
 

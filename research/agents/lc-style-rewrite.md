@@ -26,7 +26,7 @@ id and file, `kind` (approach / shape / names), the card's template, what the pr
 2. Rewrite the body's **main solution** (the first ```python block of `## A`, or the block after 「最优解：」 when the body
    opens with a 简单解法). Keep the function name and signature the body already has. Do not touch `## Q`.
 3. Code rules: no imports, no type hints, at most 60 characters per line, comments explain the code (Chinese), recursive
-   DFS where the card recurses, **full DP tables, no rolling arrays** (compression only on its own technique leaf).
+   DFS where the card recurses; DP in stages ① 记忆化搜索 → ② 递推 → ③ 空间优化 (superseded 2026-12-16 by `lc-dp-stages.md`).
    Imports are left out by convention: names from `math`, `functools`, `collections`, `heapq`, `bisect`, `itertools`
    (and `SortedList`) are used as if imported; your test file imports them. Use what the card uses, not more.
 4. Update the prose that the new code made wrong: **一句话** (names the card's move for this problem), **易错点** (each a
