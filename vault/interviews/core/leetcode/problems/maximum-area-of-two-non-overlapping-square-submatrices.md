@@ -46,6 +46,7 @@ def max_area(mat):
     m, n = len(mat), len(mat[0])
     K = min(m, n)
     # f[i+1][j+1]：以 (i, j) 为右下角的最大全 1 边长
+    # f 整体右下移一格：第 0 行、第 0 列是出界
     f = [[0] * (n + 1) for _ in range(m + 1)]
     box = [[inf, -inf, inf, -inf] for _ in range(K + 2)]
     for i in range(m):
