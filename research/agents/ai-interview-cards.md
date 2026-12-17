@@ -143,3 +143,6 @@ uv run trellis --domain ai-interview validate      # 0 errors
   a 讲解 card, check the merge table at the end of `research/domains/ai-interview/outline.md` and the finished
   chapters' cards (`grep -l "<term>" vault/domains/ai-interview/cards/*/*.md`); if another chapter owns it, define it
   in one clause instead.
+- **t08:** two experiments from one paper were merged into one false claim (Llama 3 annealing), and filter thresholds
+  were misremembered (C4: ≥5 sentences, lines ≥3 words) → when a card combines facts from one paper, check they come
+  from the same experiment; thresholds and recipe numbers only when checked.
