@@ -23,11 +23,10 @@ def num_ways(words, target):
     for i in range(k + 1):
         f[i][0] = 1              # 空串：恰一种取法
     for i in range(k):
-        pre, cur = f[i], f[i + 1]    # pre：前 i 列那一行，cur：前 i+1 列那一行
         for j, y in enumerate(target):
-            cur[j + 1] = pre[j + 1]               # 不用第 i 列
-            cur[j + 1] += pre[j] * cnt[i][y]      # 用它配 target[j]：该列有 cnt[i][y] 个单词可选
-            cur[j + 1] %= MOD
+            f[i + 1][j + 1] = (f[i][j + 1]                # 不用第 i 列
+                               + f[i][j] * cnt[i][y]      # 用它配 target[j]：该列有 cnt[i][y] 个单词可选
+                               ) % MOD
     return f[k][m]
 ```
 
