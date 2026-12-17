@@ -92,7 +92,12 @@ def main() -> int:
             for m in pattern(str(term)).finditer(body):
                 after = body[m.end():m.end() + 4]
                 if re.match(r"\**\s*[（(：:]", after):
-                    break  # defined in place
+                    break  # defined in place: term（…） or **term：**
+                if body[max(0, m.start() - 1):m.start()] in "（(" and re.match(r"\s*[，,：:]", after):
+                    break  # defined in place: 中文（term，…）
+                line_start = body.rfind("\n", 0, m.start()) + 1
+                if re.fullmatch(r"\|[^|\n]*", body[line_start:m.start()]):
+                    break  # defined in place: first column of a table row (| term | what it is |)
             else:
                 if pattern(str(term)).search(body):
                     problems.append(f"{f.relative_to(ROOT)}: uses {term!r} (taught later, by {leaf})")

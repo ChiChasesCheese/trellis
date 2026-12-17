@@ -7,7 +7,7 @@ lang: zh
 vault: domains/ai-interview
 deck_depth: 1
 study:
-  order: core-first
+  order: skeleton
   mix: reviews-first
   new_per_day: 20
   reviews_per_day: 200

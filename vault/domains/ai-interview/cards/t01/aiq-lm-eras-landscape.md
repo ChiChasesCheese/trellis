@@ -2,7 +2,7 @@
 id: aiq-lm-eras-landscape
 node: t01.genai-genai-landscape
 type: qa
-step: 2
+step: 6
 tags: [讲解]
 ---
 ## Q

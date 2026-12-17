@@ -11,7 +11,7 @@ tags: [讲解]
 用最直白的话说：LLM 是什么？encoder-only、decoder-only、encoder-decoder 三种架构各适合做什么？
 
 ## A
-**一句话：** LLM 是一个很大的神经网络，核心能力是**给定前面的 token，预测下一个 token 的概率分布**；其他能力（问答、写代码、总结）都是在这个能力上长出来的。今天说「LLM」，几乎都指 decoder-only 的 transformer。
+**一句话：** LLM 是一个很大的神经网络，核心能力是**给定前面的 token（模型读写文字的最小单位：常见英文单词多是 1 个 token，长词、罕见词会切成几个），预测下一个 token 的概率分布**；其他能力（问答、写代码、总结）都是在这个能力上长出来的。今天说「LLM」，几乎都指 decoder-only（只有解码部分）的 transformer（几十层相同的块堆起来的网络；每块的核心是 attention：让每个位置按相关程度去读取其他位置的信息）。
 
 **怎么生成文本：** 模型每次只输出「下一个 token 的概率」，从中取一个，接到输入后面，再预测下一个。这叫 autoregressive generation，一次一个 token，所以输出越长越慢。
 
@@ -25,9 +25,9 @@ flowchart TD
 
 | 架构 | 一句话 | 典型用途 |
 |---|---|---|
-| Encoder | 一次读完整段文字，给每个 token 一个向量，不生成 | 分类、实体识别、embedding 检索 |
-| Decoder | 从左到右，只看前文，逐 token 生成 | 对话、写作、代码、通用 LLM |
-| 两者都有 | encoder 读完输入，decoder 据此生成输出 | 翻译、摘要（T5、BART） |
+| encoder（编码器） | 一次读完整段文字，给每个 token 一个向量，不生成 | 分类、实体识别、embedding 检索 |
+| decoder（解码器） | 从左到右，只看前文，逐 token 生成 | 对话、写作、代码、通用 LLM |
+| encoder-decoder（两者都有） | encoder 读完输入，decoder 据此生成输出 | 翻译、摘要（T5、BART） |
 
 **能力从哪来：** 参数（模型里要学出来的数字，决定它的行为）的规模和训练数据都够大之后，模型会出现没有专门训练过的能力。例如 in-context learning：在 prompt 里放几个例子，模型就能照着做，不需要改权重。
 
