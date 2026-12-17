@@ -11,19 +11,18 @@ slug: letter-case-permutation
 
 ```python
 def letter_case_permutation(s):
-    ans = []
-    path = list(s)                # 原地改，回溯时还原
-
-    def dfs(i):
-        if i == len(path):
+    n, ans, path = len(s), [], []
+    def dfs(i):                  # 输入视角：决定 s[i] 的写法
+        if i == n:               # 【核心】收答案：叶子是一个字符串
             ans.append("".join(path))
             return
-        dfs(i + 1)                # 保持原样
-        if path[i].isalpha():     # 字母才有第二个分支
-            path[i] = path[i].swapcase()
-            dfs(i + 1)
-            path[i] = path[i].swapcase()   # 翻回来：恢复现场
-
+        path.append(s[i])        # 【核心】选：保持原样
+        dfs(i + 1)               # 【核心】往下走
+        path.pop()               # 【核心】撤销
+        if s[i].isalpha():       # 【剪枝】数字没有第二个分支
+            path.append(s[i].swapcase())   # 【核心】选：翻转大小写
+            dfs(i + 1)           # 【核心】往下走
+            path.pop()           # 【核心】撤销
     dfs(0)
     return ans
 ```
@@ -32,7 +31,7 @@ def letter_case_permutation(s):
 
 **易错点。**
 - 数字也分两支：`"3z4"` 会得 8 个字符串（重复），应为 `2` 个。
-- 叶子处 `ans.append(path)` 不 `join`：存的是同一个列表引用，最后全变成一样。
+- 叶子处 `ans.append(path)` 不 `join`：存的是同一个列表引用，`"a1"` 得 `[[], []]`，应为 `["a1","A1"]`。
 
 **追问。**
 - 不用递归？：`product(*[(c.lower(), c.upper()) if c.isalpha() else (c,) for c in s])`。

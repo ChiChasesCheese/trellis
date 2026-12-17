@@ -20,14 +20,14 @@ def max_length(arr):
             ms.append(m)
     ans = 0
 
-    def dfs(i, mask):            # mask：已选串的字母掩码
+    def dfs(i, mask):            # 输入视角：决定 ms[i] 选不选；mask 已选字母
         nonlocal ans
-        if i == len(ms):
+        if i == len(ms):         # 【核心】收答案：叶子取最大长度
             ans = max(ans, mask.bit_count())
             return
         dfs(i + 1, mask)         # 不选
-        if mask & ms[i] == 0:    # 字母不重叠才能选
-            dfs(i + 1, mask | ms[i])
+        if mask & ms[i] == 0:    # 【剪枝】字母重叠的串不能选
+            dfs(i + 1, mask | ms[i])   # 【核心】选 + 往下走：mask 按值传，不用撤销
 
     dfs(0, 0)
     return ans

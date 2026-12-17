@@ -13,23 +13,23 @@ slug: restore-ip-addresses
 def restore_ip_addresses(s):
     n = len(s)
     ans, path = [], []
-    def dfs(i):
+    def dfs(i):                  # 还要切 s[i:]
         left = 4 - len(path)     # 还要切几段
-        if left == 0:
+        if left == 0:            # 【核心】收答案：四段切完
             if i == n:           # 必须恰好用完
                 ans.append(".".join(path))
             return
-        if not left <= n - i <= 3 * left:   # 剩下的字符每段要 1~3 个：不够或太多都剪
-            return
+        if not left <= n - i <= 3 * left:
+            return               # 【剪枝】每段 1~3 个字符：不够或太多
         for j in range(i + 1, min(i + 3, n) + 1):   # 这一段长 1~3
-            t = s[i:j]           # 这一段 s[i:j]
+            t = s[i:j]
             if len(t) > 1 and t[0] == "0":
-                break            # 前导零，更长也不行
+                break            # 【剪枝】前导零，更长也不行
             if int(t) > 255:
-                break            # 更长只会更大
-            path.append(t)
-            dfs(j)
-            path.pop()           # 恢复现场
+                break            # 【剪枝】更长只会更大
+            path.append(t)       # 【核心】选
+            dfs(j)               # 【核心】往下走：切剩下的后缀
+            path.pop()           # 【核心】撤销
     dfs(0)
     return ans
 ```

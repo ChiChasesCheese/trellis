@@ -7,21 +7,22 @@ slug: palindrome-partitioning
 把字符串 `s` 分割成若干子串，使每段都是回文，返回所有分割方案。
 
 ## A
-**一句话。** `dfs(i)` 表示 `s[i:]` 还没切，枚举这一段的结束位置 `j`，这一段是回文就记入 `path` 并递归 `dfs(j + 1)`。
+**一句话。** `dfs(i)` 表示 `s[i:]` 还没切，枚举这一段的结束位置 `j`，这一段是回文（否则剪掉）就记入 `path` 并递归 `dfs(j + 1)`。
 
 ```python
-def partition(s):
+def partition(s):                    # LC 131：每段是回文
     n, ans, path = len(s), [], []
-    def dfs(i):                  # 还要切 s[i:]
-        if i == n:               # 字符用完：一种划分
-            ans.append(path[:])  # 必须拷贝
+    def dfs(i):                      # 还要切 s[i:]
+        if i == n:                   # 【核心】收答案：字符用完，一种划分
+            ans.append(path.copy())
             return
-        for j in range(i, n):    # 枚举这一段的结束位置
+        for j in range(i, n):        # 枚举这一段的结束位置
             t = s[i:j + 1]
-            if t == t[::-1]:     # 回文才能当一段
-                path.append(t)
-                dfs(j + 1)
-                path.pop()       # 恢复现场
+            if t != t[::-1]:         # 【剪枝】不是回文，这一段不能切
+                continue
+            path.append(t)           # 【核心】选
+            dfs(j + 1)               # 【核心】往下走：切剩下的后缀
+            path.pop()               # 【核心】撤销
     dfs(0)
     return ans
 ```

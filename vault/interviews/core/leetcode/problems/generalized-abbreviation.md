@@ -7,7 +7,7 @@ slug: generalized-abbreviation
 单词的缩写把任意多段不相邻的子串各自替换成它们的长度，如 `word` 可缩成 `w1rd`、`2r1`、`4`。给单词，返回所有可能的缩写（任意顺序）。
 
 ## A
-**一句话。** 每个字母二选一：缩写掉（累计连续被缩写的个数）或保留（先把累计的数字写出来再放字母），回溯穷举 `2^n` 种。
+**一句话。** 输入视角：`dfs(i, cnt)` 对每个字母二选一，缩写掉（累计连续被缩写的个数）或保留（先把累计的数字写出来再放字母），回溯穷举 `2^n` 种。
 
 **图解。** 对 `ab` 的决策树：每一层选「缩」或「留」，叶子就是一个缩写。
 
@@ -25,16 +25,18 @@ flowchart TB
 
 ```python
 def generate_abbreviations(word):
-    n, res = len(word), []
-    def dfs(i, cur, cnt):        # cnt：连续被缩写的字母数
-        tail = str(cnt) if cnt else ""
-        if i == n:
-            res.append(cur + tail)
+    n, ans, path = len(word), [], []
+    def dfs(i, cnt):             # 输入视角：决定 word[i] 缩不缩；cnt 连续缩写数
+        if i == n:               # 【核心】收答案：叶子是一个缩写
+            ans.append("".join(path) + (str(cnt) if cnt else ""))
             return
-        dfs(i + 1, cur, cnt + 1)               # 缩写第 i 个
-        dfs(i + 1, cur + tail + word[i], 0)    # 保留第 i 个
-    dfs(0, "", 0)
-    return res
+        dfs(i + 1, cnt + 1)      # 缩写 word[i]：不进 path，只累计
+        # 保留 word[i]：先把累计的数字写出来
+        path.append((str(cnt) if cnt else "") + word[i])   # 【核心】选
+        dfs(i + 1, 0)            # 【核心】往下走：连续缩写中断，清零
+        path.pop()               # 【核心】撤销
+    dfs(0, 0)
+    return ans
 ```
 
 **复杂度。** 时间 `O(n · 2^n)`，空间 `O(n)`（递归栈，不计结果）。

@@ -13,17 +13,17 @@ slug: generate-parentheses
 def generate_parenthesis(n):
     ans, path = [], []
     def dfs(left, right):        # 已放的左、右括号数
-        if left == right == n:
+        if left == right == n:   # 【核心】收答案：放满 2n 位
             ans.append("".join(path))
             return
-        if left < n:             # 左括号还有余量
-            path.append("(")
-            dfs(left + 1, right)
-            path.pop()           # 恢复现场
-        if right < left:         # 右括号只能闭合已有的左括号
-            path.append(")")
-            dfs(left, right + 1)
-            path.pop()
+        if left < n:             # 【剪枝】左括号不超过 n
+            path.append("(")     # 【核心】选
+            dfs(left + 1, right) # 【核心】往下走
+            path.pop()           # 【核心】撤销
+        if right < left:         # 【剪枝】右括号只能闭合已有的左括号
+            path.append(")")     # 【核心】选
+            dfs(left, right + 1) # 【核心】往下走
+            path.pop()           # 【核心】撤销
     dfs(0, 0)
     return ans
 ```

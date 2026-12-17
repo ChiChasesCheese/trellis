@@ -11,19 +11,19 @@ slug: maximum-score-words-formed-by-letters
 
 ```python
 def max_score_words(words, letters, score):
-    cnt = Counter(letters)
-    def dfs(i):
-        if i == len(words):
+    cnt = Counter(letters)       # 剩余字母库存
+    def dfs(i):                  # 输入视角：从 words[i:] 里能得的最大分
+        if i == len(words):      # 【核心】收答案：没有词了
             return 0
-        best = dfs(i + 1)                  # 不选 words[i]
+        best = dfs(i + 1)        # 不选 words[i]
         need = Counter(words[i])
-        if all(cnt[c] >= k for c, k in need.items()):
+        if all(cnt[c] >= k for c, k in need.items()):   # 【剪枝】字母不够不能选
             for c, k in need.items():
-                cnt[c] -= k                # 选：扣掉字母
+                cnt[c] -= k      # 【核心】选：扣掉字母
             gain = sum(score[ord(c) - ord('a')] for c in words[i])
-            best = max(best, gain + dfs(i + 1))
+            best = max(best, gain + dfs(i + 1))   # 【核心】往下走
             for c, k in need.items():
-                cnt[c] += k                # 回溯：还原
+                cnt[c] += k      # 【核心】撤销：还原
         return best
     return dfs(0)
 ```
@@ -31,7 +31,7 @@ def max_score_words(words, letters, score):
 **复杂度。** 时间 `O(2^n · L)`，空间 `O(n)`。
 
 **易错点。**
-- 回溯后忘了还原字母计数：之后的分支看到的库存是错的。
+- 回溯后忘了还原字母计数：之后的分支看到的库存是错的，`words = ["a","b"]`、`letters = "ab"`、`score[a] = 1, score[b] = 2` 得 `2`，应为 `3`。
 - 同一个单词选多次：每个单词至多选一次，选或不选就推进到下一个下标。
 - 先用单词里字母的分数排序贪心：局部高分的词可能挤占字母，要枚举子集。
 

@@ -7,19 +7,17 @@ slug: subsets
 给元素互不相同的整数数组 `nums`，返回它的所有子集（幂集），顺序任意。
 
 ## A
-**一句话。** 回溯：递归树每个节点都是一个子集，进入时记录快照，答案视角：`dfs(i)` 枚举下一个选 `j`，只从 `i` 往后选，选完再撤销。
+**一句话。** 回溯，答案视角：递归树每个节点都是一个子集，进入时记录快照；`dfs(i)` 枚举下一个选 `j`，只从 `i` 往后选，选完再撤销。
 
 ```python
 def subsets(nums):
     ans, path = [], []
-
-    def dfs(i):
-        ans.append(path[:])       # 每个节点都是一个子集
+    def dfs(i):                  # 从 nums[i:] 里选下一个
+        ans.append(path.copy())  # 【核心】收答案：每个节点都是一个子集
         for j in range(i, len(nums)):
-            path.append(nums[j])
-            dfs(j + 1)            # 只往后选，不会重复
-            path.pop()            # 恢复现场
-
+            path.append(nums[j])     # 【核心】选
+            dfs(j + 1)               # 【核心】往下走：只往后选，不会重复
+            path.pop()               # 【核心】撤销
     dfs(0)
     return ans
 ```
