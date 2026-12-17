@@ -10,7 +10,7 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** Word Break 的 `f[i]` 转移要枚举所有 `j`，把词典建成前缀树后，从每个可行的 `j` 沿树往下走，失配立刻停，词尾处标记 `f[i+1]`。
+**一句话。** 字典树优化 DP：Word Break 的 `dfs(i)`（`w[:i]` 能否拆成若干词）要枚举所有 `j` 再切片查词典；把词典建成前缀树后，从每个可达的 `j` 沿树往下走，失配立刻停，词尾处标记 `f[i+1]`。
 
 下图：`f` 写在切点上；从可达的切点出发沿字典树走一遍，就枚举完所有以它开头的词。
 
@@ -73,9 +73,44 @@ step: 1
 <text x="170" y="147" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">从每个为真的 j 沿树走，遇词尾标 f[i+1]，失配即停</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
 def find_all_concatenated_words(words):
-    trie = {}                        # 嵌套字典，"#" 标词尾
+    seen = set(words)            # 词典
+    def ok(w):
+        n = len(w)
+        @cache
+        def dfs(i):              # w[:i] 能否拆成若干词
+            if i == 0:
+                return True      # 空串：零个词
+            # 最后一块 w[j:i] 是词；整词本身不算一块
+            return any(dfs(j) and w[j:i] in seen
+                       for j in range(i) if j or i < n)
+        return dfs(n)
+    return [w for w in words if ok(w)]
+```
+
+**② 递推。** `dfs(i)` 换成 `f[i]`，出口 `f[0] = True`，`i` 从小到大填；每个 `i` 枚举所有 `j` 并切片，`O(L²)` 次切片比较。
+
+```python
+def find_all_concatenated_words(words):
+    seen = set(words)
+    def ok(w):
+        n = len(w)
+        f = [True] + [False] * n     # 出口 dfs(0) = True
+        for i in range(1, n + 1):
+            f[i] = any(f[j] and w[j:i] in seen
+                       for j in range(i) if j or i < n)
+        return f[n]
+    return [w for w in words if ok(w)]
+```
+
+**③ 字典树优化。** 词典建成前缀树；不再枚举 `j` 再切片，而是从每个可达的 `j`（`f[j]` 为真）沿树往下走，失配立刻停，遇到词尾就置 `f[i + 1]`。
+
+```python
+def find_all_concatenated_words(words):
+    trie = {}                    # 嵌套字典，"#" 标词尾
     for w in words:
         node = trie
         for c in w:
@@ -98,10 +133,11 @@ def find_all_concatenated_words(words):
 
 **要点。**
 - 为什么对？：只有 `f[j]` 为真才需要往后找词，沿树走的步数不超过最长词长，省掉了大量切片和哈希。
+- 字典树优化了什么？：① ② 对每个 `i` 枚举所有 `j` 并切片 `w[j:i]` 查集合；③ 只从可达的 `j` 出发，沿树一步一个字符，失配立刻停。
 - LC 139 怎么改？：词典换成给定词典，去掉「整词不算一块」的条件，返回 `f[n]`。
 
 **易错点。**
-- 忘了排除整词：每个词都能拆成它自己，结果变成全部 `words`。
+- 忘了排除整词：每个词都能拆成它自己，结果变成全部 `words`，`["a","aa"]` 得 `["a","aa"]`，应为 `["aa"]`。
 - 把「至少两个词」当成「两个不同的词」：`["a","aa"]` 里 `"aa" = "a" + "a"` 也是连接词。
 
 **对应题目。** LC 472 连接词、LC 139 单词拆分

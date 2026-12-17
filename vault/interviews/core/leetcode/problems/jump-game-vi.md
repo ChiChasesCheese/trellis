@@ -7,7 +7,7 @@ slug: jump-game-vi
 从下标 0 出发，每步最多向前跳 `k` 格，到达最后一格；得分为经过的数之和，求最大得分。
 
 ## A
-**一句话。** `f[i] = nums[i] + max(f[i-k .. i-1])`，窗口最大值用单调递减队列维护，整体 `O(n)`。
+**一句话。** 单调队列优化 DP：`dfs(i)` 是到达 `i` 的最大得分 `= nums[i] + max(dfs(i-k .. i-1))`，窗口最大值用单调递减队列维护，整体 `O(n)`。
 
 **图解。** 到 `i = 5` 时窗口是下标 3、4，队列 `[3, 4]` 的 `f` 值递减，队首 `f[3] = 4`，得 `f[5] = 4 + 3 = 7`。
 
@@ -49,27 +49,55 @@ slug: jump-game-vi
 <text x="16" y="142" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">队首 f[3] = 4 最大：f[5] = 4 + 3 = 7</text>
 </svg>
 
+**① 记忆化搜索。**
+
+```python
+def max_result(nums, k):
+    @cache
+    def dfs(i):                  # 到达下标 i 的最大得分
+        if i == 0:
+            return nums[0]
+        # 上一步来自 i-k .. i-1 中得分最大的一格
+        return nums[i] + max(dfs(j) for j in range(max(0, i - k), i))
+    return dfs(len(nums) - 1)
+```
+
+**② 递推。** `dfs(i)` 换成 `f[i]`，出口 `f[0] = nums[0]`，`i` 从小到大填；窗口最大值每次现求，`O(k)`。
+
 ```python
 def max_result(nums, k):
     n = len(nums)
     f = [0] * n
-    f[0] = nums[0]
-    q = deque([0])             # 下标，f 值从队首到队尾递减
+    f[0] = nums[0]               # 出口 dfs(0) = nums[0]
+    for i in range(1, n):
+        f[i] = nums[i] + max(f[max(0, i - k):i])
+    return f[-1]
+```
+
+**③ 单调队列优化。** 窗口最大值换成队列：队首是窗口里 `f` 最大的下标，过期就弹出；新的 `f[i]` 不小于队尾时，队尾又旧又小，永远用不上。
+
+```python
+def max_result(nums, k):
+    n = len(nums)
+    f = [0] * n
+    f[0] = nums[0]               # 出口 dfs(0) = nums[0]
+    q = deque([0])               # 下标，f 值从队首到队尾递减
     for i in range(1, n):
         if q[0] < i - k:
-            q.popleft()        # 队首跳不到 i 了
+            q.popleft()          # 队首跳不到 i 了
         f[i] = f[q[0]] + nums[i]
         while q and f[q[-1]] <= f[i]:
-            q.pop()            # 又旧又小，再也用不上
+            q.pop()              # 又旧又小，再也用不上
         q.append(i)
     return f[-1]
 ```
 
-**复杂度。** 时间 `O(n)`，空间 `O(n)`。
+**复杂度。** 时间 ① ② `O(nk)`，③ `O(n)`；空间 `O(n)`。
 
 **易错点。**
-- 当成跳跃游戏贪心「跳到最大的数」：负数也可能必须踩，局部最优不对。
-- 先入队再算 `f[i]`：会用 `f[i]` 自己去更新自己。
+- 当成跳跃游戏贪心「跳到最大的数」：只看下一步的数大不大，会漏掉先踩中间一格再接更大的路径，`[0,1,1]`、`k=2` 贪心得 `1`，应为 `2`。
+- 先入队再算 `f[i]`：会用 `f[i]` 自己去更新自己，`[-1,0,0]`、`k=2` 得 `0`，应为 `-1`。
+- ① 递归深度能到 `n`：`k=1`、`n=1000` 超过 Python 默认的递归上限，实测 `RecursionError`，提交时用 ② 或 ③。
 
 **追问。**
 - 用堆可以吗？：最大堆存 `(f, 下标)`，堆顶过期就弹，`O(n log n)`。

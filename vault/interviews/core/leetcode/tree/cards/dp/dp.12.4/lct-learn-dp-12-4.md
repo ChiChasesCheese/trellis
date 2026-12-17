@@ -10,7 +10,7 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** 换根 DP：先以 `0` 为根算出 `ans[0]`，再从根往下推，相邻两点的答案只差那一条边的朝向，`ans[v] = ans[u] ± 1`。
+**一句话。** 换根 DP：`count(u, p)` 先以 `0` 为根算出 `ans[0]`，再用 `reroot(u, p)` 从根往下推，相邻两点的答案只差那一条边的朝向，`ans[v] = ans[u] ± 1`。
 
 下图：LC 2858，先算出一个根的答案，再沿边往下推，相邻两点只差一条边。
 
@@ -53,7 +53,7 @@ def min_edge_reversals(n, edges):
         return sum(w + count(v, u)
                    for v, w in g[u] if v != p)
 
-    def reroot(u, p):
+    def reroot(u, p):            # 已知 ans[u]，推出各孩子的答案
         for v, w in g[u]:
             if v != p:
                 ans[v] = ans[u] + (1 if w == 0 else -1)

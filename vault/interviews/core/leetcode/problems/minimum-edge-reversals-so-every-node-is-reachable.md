@@ -7,7 +7,7 @@ slug: minimum-edge-reversals-so-every-node-is-reachable
 有向图去掉方向是一棵树。对每个节点 `i`，求从 `i` 出发能到达所有节点最少要反转几条边。
 
 ## A
-**一句话。** 换根 DP：以 `0` 为根数出要反转的边数，换根时只有被换的那条边的朝向变，`ans[v] = ans[u] ± 1`。
+**一句话。** 换根 DP：`count(u, p)` 以 `0` 为根数出要反转的边数，`reroot(u, p)` 换根时只有被换的那条边的朝向变，`ans[v] = ans[u] ± 1`。
 
 ```python
 def min_edge_reversals(n, edges):
@@ -21,7 +21,7 @@ def min_edge_reversals(n, edges):
         return sum(w + count(v, u)
                    for v, w in g[u] if v != p)
 
-    def reroot(u, p):
+    def reroot(u, p):            # 已知 ans[u]，推出各孩子的答案
         for v, w in g[u]:
             if v != p:
                 # w=0 的边换根后要反转 +1；w=1 的不用了 -1
