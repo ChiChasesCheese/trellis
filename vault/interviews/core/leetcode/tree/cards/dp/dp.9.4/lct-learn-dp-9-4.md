@@ -10,7 +10,7 @@ step: 1
 套路是什么？
 
 ## A
-**一句话。** 子集状压 DP：`f[S]` 表示集合 `S` 的最优值，通过枚举 `S` 的子集 `sub`（`sub = (sub - 1) & S`）拆成 `sub` 与 `S ^ sub` 两部分转移，总共 `O(3^n)`。
+**一句话。** 子集状压 DP：`dfs(S)` 表示集合 `S` 的最优值，枚举 `S` 的子集 `sub`（`sub = (sub - 1) & S`），把 `sub` 当一部分、`S ^ sub` 递归求另一部分，总共 `O(3^n)`。
 
 下图：把集合 `S` 拆成子集 `sub` 和剩下的 `S ^ sub` 两部分转移。
 
@@ -49,8 +49,10 @@ step: 1
 <text x="170" y="140" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">所有 S 的子集合计 3^n 个</text>
 </svg>
 
+**预处理（三种写法共用）。**
+
 ```python
-def min_transfers(transactions):     # LC 465 最优账单平衡
+def prepare(transactions):
     bal = defaultdict(int)
     for x, y, m in transactions:
         bal[x] -= m
@@ -60,10 +62,37 @@ def min_transfers(transactions):     # LC 465 最优账单平衡
     s = [0] * (1 << n)               # s[S]：集合 S 的余额和
     for S in range(1, 1 << n):
         s[S] = s[S & (S - 1)] + a[(S & -S).bit_length() - 1]
-    f = [0] * (1 << n)               # f[S]：S 里最多几个零和组
-    for S in range(1, 1 << n):
+    return n, s
+```
+
+**① 记忆化搜索。**
+
+```python
+def min_transfers(transactions):
+    n, s = prepare(transactions)
+    @cache
+    def dfs(S):                      # S 里最多能拆出几个零和组
+        if S == 0:
+            return 0                 # 空集没有组
+        res = 0
         sub = S
         while sub:                   # 枚举 S 的非空子集
+            if s[sub] == 0:          # sub 自己是一个零和组
+                res = max(res, dfs(S ^ sub) + 1)
+            sub = (sub - 1) & S
+        return res
+    return n - dfs((1 << n) - 1)
+```
+
+**② 递推。** `dfs(S)` 换成 `f[S]`，出口 `f[0] = 0`；`S ^ sub < S`，`S` 从小到大填。
+
+```python
+def min_transfers(transactions):
+    n, s = prepare(transactions)
+    f = [0] * (1 << n)               # 出口 dfs(0) = 0
+    for S in range(1, 1 << n):
+        sub = S
+        while sub:
             if s[sub] == 0:
                 f[S] = max(f[S], f[S ^ sub] + 1)
             sub = (sub - 1) & S
@@ -76,8 +105,9 @@ def min_transfers(transactions):     # LC 465 最优账单平衡
 - 更快的写法怎么改？：`f[S] = max(f[S ^ (1 << i)] for i in S) + (s[S] == 0)`，只拿掉一个元素，`O(n * 2^n)`。
 
 **易错点。**
-- 没丢掉余额为 `0` 的人：他们本就结清，留着会让 `n` 变大、答案偏大。
-- 枚举子集写成 `range(S)`：会枚举到不是 `S` 子集的数，要用 `(sub - 1) & S`。
-- 把空子集算进去：`sub = 0` 的 `s` 也为 `0`，会无限转移自己，`while sub` 要排除。
+- 余额为 `0` 的人不丢：答案不变，但 `n` 变大，`3^n` 白白变大：`[[0,1,10],[1,2,10]]` 的中间一人余额为 `0`，`n` 是 `3` 而不是 `2`。
+- 子集枚举写成 `range(1, S + 1)`：枚举到不是 `S` 子集的数，`[[5,2,5],[4,1,5],[4,3,1]]` 得 `1`，应为 `3`。
+- 枚举把空子集 `sub = 0` 也算进去：`s[0]` 也是 `0`，`f[S]` 白白加 `1`，`[[0,1,10]]` 得 `0`，应为 `1`。
+- ① 漏了 `@cache`：`8` 个人（`4` 对互相抵消）`dfs` 调用 `2154` 次，加了只要 `70` 次。
 
 **对应题目。** LC 465 最优账单平衡

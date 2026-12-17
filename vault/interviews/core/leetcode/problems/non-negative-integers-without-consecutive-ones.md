@@ -7,7 +7,7 @@ slug: non-negative-integers-without-consecutive-ones
 给正整数 `n`，统计 `[0, n]` 中二进制表示里没有连续两个 1 的非负整数个数。
 
 ## A
-**一句话。** 数位 DP（二进制）：从高位到低位逐位填 0/1，记「上一位是不是 1」和「是否仍被 `n` 的前缀限制」；上一位是 1 时这一位只能填 0。
+**一句话。** 数位 DP（二进制）：`dfs(i, prev, limit)` 是从第 `i` 位起往后填的方案数，从高位到低位逐位填 0/1，记「上一位是不是 1」和「是否仍被 `n` 的前缀限制」；上一位是 1 时这一位只能填 0。
 
 **图解。** 状态只有「上一位」和「是否限制」；相邻两个 1 的转移被直接剪掉。
 
@@ -26,23 +26,24 @@ def find_integers(n):
     bits = bin(n)[2:]
     L = len(bits)
     @cache
-    def f(i, prev, limit):       # prev：上一位是否为 1
+    def dfs(i, prev, limit):     # 从第 i 位起往后填；prev：上一位是否为 1
         if i == L:
-            return 1
+            return 1             # 填满一个合法的数
         up = int(bits[i]) if limit else 1
         res = 0
         for d in range(up + 1):
             if prev and d:
                 continue         # 不允许连续两个 1
-            res += f(i + 1, d, limit and d == up)
+            res += dfs(i + 1, d, limit and d == up)
         return res
-    return f(0, 0, True)
+    return dfs(0, 0, True)
 ```
 
-**复杂度。** 状态 `O(log n)`，时间 `O(log n)`，空间 `O(log n)`。
+**复杂度。** 状态 `O(log n)`：时间 `O(log n)`，空间 `O(log n)`。
 
 **易错点。**
-- 没有区分「是否受限」：不受限时每位都可以填 0 或 1，但超过 `n` 的数不能算进去。
+- 没有区分「是否受限」：不受限时每位都可以填 0 或 1，但超过 `n` 的数不能算进去，`n = 8` 得 `8`，应为 `6`。
+- 忘了「上一位是 1 就不能再填 1」：`n = 5` 得 `6`，应为 `5`。
 - 把 0 漏掉：`0` 的各位都是 0，没有连续 1，是合法的，递归到末尾返回 1 就已经包含它。
 - 前导零的处理：二进制里前导零不影响「是否连续 1」，不需要 `started` 标志。
 

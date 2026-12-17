@@ -20,11 +20,11 @@ def count_balls(low_limit, high_limit):
     return max(cnt.values())
 ```
 
-**复杂度。** 时间 `O(H)`，空间 `O(H)`（`H = highLimit`）。
+**复杂度。** 时间 `O(H)`；空间 `O(H)`（`H = highLimit`）。
 
 **易错点。**
-- 递推从 `low_limit` 开始算：`s[i // 10]` 可能小于 `low_limit` 还没算，要从 1 开始填表。
-- 盒子数组开得太小：`10^5` 以内数位和最大是 `9·5 = 45`，用 `Counter` 或开 46 格都行。
+- 递推从 `low_limit` 开始算：`s[i // 10]` 可能小于 `low_limit` 还没算，要从 1 开始填表，`low_limit = 10`、`high_limit = 100` 从 `low_limit` 填得 `10`，应为 `9`。
+- 盒子数组开得太小：`10^5` 以内数位和最大是 `45`，用 `Counter` 或开 46 格都行。
 
 **追问。**
 - 范围到 `10^18`？：数位 DP，对每个可能的数位和 `t` 数 `[low, high]` 里数位和为 `t` 的数，取最大。

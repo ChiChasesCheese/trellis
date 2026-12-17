@@ -7,7 +7,7 @@ slug: maximum-students-taking-exam
 `m × n`（都 `<= 8`）座位表，`'#'` 坏座、`'.'` 好座。学生能看到左、右、左前、右前紧邻同学的答卷（正前方看不到）。求最多坐多少人且无人能作弊。
 
 ## A
-**一句话。** 按行状压 DP：`f[i][mask]` 是前 `i` 行、第 `i` 行坐法为 `mask` 的最多人数；行内不能相邻，与上一行 `pre` 不能错开一位，即 `mask & (pre<<1)` 与 `mask & (pre>>1)` 都为 0。
+**一句话。** 按行状压 DP：`dfs(i, mask)` 是前 `i` 行、第 `i` 行坐法为 `mask` 的最多人数，从上一行的坐法 `pre` 转来；行内不能相邻，与上一行不能错开一位，即 `mask & (pre<<1)` 与 `mask & (pre>>1)` 都为 0。
 
 **图解。** 前排第 2 列坐了人，本排第 1、3 列就看得到他，正后方第 2 列可以坐。
 
@@ -32,31 +32,54 @@ slug: maximum-students-taking-exam
 <text x="16" y="108" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">mask & (pre<<1) 与 mask & (pre>>1) 都要为 0</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
 def max_students(seats):
     m, n = len(seats), len(seats[0])
     good = [sum(1 << j for j, c in enumerate(row)
                 if c == ".") for row in seats]
-    # f[i][mask]：前 i 行，第 i 行坐法为 mask 的最多人数
+    @cache
+    def dfs(i, mask):            # 前 i 行、第 i 行坐法为 mask 的最多人数
+        if i == 0:
+            return 0 if mask == 0 else -inf   # 没有行，只能没人坐
+        if mask & ~good[i - 1] or mask & (mask >> 1):
+            return -inf          # 坐坏座位或左右相邻
+        best = -inf
+        for pre in range(1 << n):             # 上一行的坐法
+            if mask & (pre << 1) or mask & (pre >> 1):
+                continue         # 看得到前排斜方
+            best = max(best, dfs(i - 1, pre))
+        return best + mask.bit_count()
+    return max(dfs(m, mask) for mask in range(1 << n))
+```
+
+**② 递推。** `dfs(i, mask)` 换成 `f[i][mask]`，出口是第 0 行，`i` 从小到大填。
+
+```python
+def max_students(seats):
+    m, n = len(seats), len(seats[0])
+    good = [sum(1 << j for j, c in enumerate(row)
+                if c == ".") for row in seats]
     f = [[-inf] * (1 << n) for _ in range(m + 1)]
-    f[0][0] = 0
-    for i in range(m):
+    f[0][0] = 0                  # 出口 dfs(0, 0) = 0，其余是 -inf
+    for i in range(1, m + 1):
         for mask in range(1 << n):
-            if mask & ~good[i] or mask & (mask >> 1):
-                continue        # 坐坏座位或左右相邻
+            if mask & ~good[i - 1] or mask & (mask >> 1):
+                continue         # 坐坏座位或左右相邻
             for pre in range(1 << n):
                 if mask & (pre << 1) or mask & (pre >> 1):
-                    continue    # 看得到前排斜方
-                cand = f[i][pre] + mask.bit_count()
-                f[i + 1][mask] = max(f[i + 1][mask], cand)
+                    continue     # 看得到前排斜方
+                cand = f[i - 1][pre] + mask.bit_count()
+                f[i][mask] = max(f[i][mask], cand)
     return max(f[m])
 ```
 
-**复杂度。** 时间 `O(m·4^n)`，空间 `O(m·2^n)`。
+**复杂度。** 时间 `O(m·4^n)`；空间 ① ② `O(m·2^n)`。
 
 **易错点。**
-- 把正前方也算冲突：题目说看不到前后，只限制左前、右前。
-- 行内只检查坏座：同一行左右相邻也能看到，要 `mask & (mask >> 1) == 0`。
+- 把正前方也算冲突（多加 `mask & pre`）：题目说看不到前后，只限制左前、右前，`5×5` 的示例 3 得 `6`，应为 `10`。
+- 行内只检查坏座：同一行左右相邻也能看到，要 `mask & (mask >> 1) == 0`，`[[".","."]]` 得 `2`，应为 `1`。
 
 **追问。**
 - 怎么加速？：先列出每行的合法 `mask`（行内不相邻的只有约 `55` 个），只在合法集合之间转移。
