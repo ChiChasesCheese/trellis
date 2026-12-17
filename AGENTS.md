@@ -10,7 +10,7 @@ agent instructions: `CLAUDE.md` just imports it (`@AGENTS.md`). Contributor docs
 | Path | What |
 |---|---|
 | `vault/` | the Obsidian vault, **learning area only**: what Chi studies or practises with, nothing about how it was made (ADR 0011) |
-| `vault/domains/<subject>/` | subject domains: system-design (Hello Interview material, ex-`hello-interview`; its LLD part is in low-level-design), low-level-design, kafka, snowflake, cdn-content, quant-infra, markets, hft, pl, payments, ai-literacy, psych |
+| `vault/domains/<subject>/` | subject domains: system-design (Hello Interview material, ex-`hello-interview`; its LLD part is in low-level-design), low-level-design, kafka, snowflake, cdn-content, quant-infra, markets, hft, pl, payments, ai-literacy, psych, industries (行业速览: one branch per industry, companies under `<industry>.players`) |
 | `vault/interviews/core/` | company-agnostic interview material: resume, stories, answers, playbooks, `leetcode/` company tag lists |
 | `vault/interviews/rounds/<round>/` | round-skill domains: `code-core` (coding round, `transfer.<co>` leaves), `narrative` |
 | `vault/interviews/companies/<co>/` | one self-contained kit per company; entry is `README.md`; `stripe/` mirrors `stripeoa` (the reference methodology) with its trellis deck in `deck/` |
@@ -178,6 +178,9 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
   run warns if reviewed cards vanish.
 - **Nothing in Anki is deleted by a script.** Retire cards with `scripts/anki_archive.py` (suspend + move, restorable);
   clear a backlog with `scripts/anki_spread_due.py` (snapshot + restore).
+- **Interview prep is cards first** (Chi, 2026-12-16): screening scripts, evidence by skill and JD match cards in the private
+  domain `private-job-search`, industry knowledge in `industries`; the sprint deck `6 面试冲刺` borrows them per interview.
+  Method: `research/agents/job-search-cards.md`.
 - **Samples before bulk.** Show 10–20 cards with `scripts/card_gallery.py` and wait for Chi's word. Tell card agents
   "card by card": given a section rule alone they script the whole batch.
 - **Check the current version before writing version claims** (Kubernetes 1.37 was missed for a day: kubernetes.io/releases).

@@ -1,0 +1,83 @@
+# 行业速览：一个行业怎么赚钱、钱和货从谁流向谁、软件在哪里起作用、有哪些玩家。
+# 调研某家公司时学到的通用知识写进它所在行业的分支，公司本身放在 <行业>.players 下面当例子，
+# 所以面完一家公司，知识留在行业里，下一家同行业的公司直接复用。公司的事实写明出处和读取日期。
+# 求职相关的个人内容（答法、经历对照）不放这里，放在私有的 private-job-search。
+domain: industries
+title: 行业速览
+deck: "📦 其他::行业速览"
+lang: zh
+vault: domains/industries
+study:
+  order: core-first
+  mix: new-first
+  new_per_day: 20
+  reviews_per_day: 200
+nodes:
+- id: freight
+  order: 1
+  core: true
+  title: 货运与物流
+  summary: 国际货运链上的角色、海运运价的构成、从报价到交付的流程、软件和 AI 在哪里起作用。
+  children:
+  - id: freight.chain
+    title: 链上的角色：谁出货、谁运、谁赚差价
+    summary: 货主（shipper / BCO）、货代（freight forwarder / NVOCC）、船公司（carrier）、报关行、港口短驳；货代不拥有船，卖的是舱位、协议价和流程。
+  - id: freight.rates
+    title: 海运运价怎么构成
+    summary: 基础运费加附加费（BAF、GRI、PSS）加码头费（THC）；协议价对即期价；有效期；整柜对拼箱；TEU 与 FEU。
+    requires: [freight.chain]
+  - id: freight.flow
+    title: 从报价到交付
+    summary: 报价、订舱、出运、清关、派送；每一步的单据和最容易出错的地方；Incoterms 决定谁付哪段钱；滞箱费和滞期费。
+    requires: [freight.rates]
+  - id: freight.software
+    title: 软件和 AI 在哪里起作用
+    summary: 运价平台、自助订舱、在途可视、报关自动化、仓储管理（WMS）；AI agent 读邮件、报价、订舱，经 MCP 让客户自己的 agent 下单。
+    requires: [freight.flow]
+  - id: freight.players
+    title: 玩家
+    summary: 各家公司的业务、产品和近况。
+    children:
+    - id: freight.players.flexport
+      title: Flexport
+      summary: 数字化货代；自称全球贸易的自主运营平台；AI 订舱、MCP Server、报关审计。
+- id: security
+  order: 2
+  core: true
+  title: 网络安全
+  summary: 安全产品的几大类、安全运营本质上是数据问题、AI 带来的新攻击面和新产品。
+  children:
+  - id: security.map
+    title: 产品大类地图
+    summary: 网络（NGFW、SASE / ZTNA）、云（CNAPP）、安全运营（SIEM、SOAR、XDR）、身份（IAM、PAM）、攻击面管理（ASM）；platformization 是把它们合到一家。
+  - id: security.soc-data
+    title: 安全运营是数据问题
+    summary: 遥测数据的摄入、归一化、去重、关联、检测、响应；漏一条事件就是漏一次入侵，所以数据管线要求和支付对账一样严。
+    requires: [security.map]
+  - id: security.ai
+    title: AI 安全
+    summary: 保护模型和 agent：AI 网关、提示注入、数据外泄、AI 红队测试、模型供应链；编码 agent 也是需要管住的对象。
+    requires: [security.map]
+  - id: security.players
+    title: 玩家
+    summary: 各家公司的业务、产品和近况。
+    children:
+    - id: security.players.panw
+      title: Palo Alto Networks
+      summary: 三大平台 Strata、Prisma Cloud / Cortex Cloud、Cortex；platformization 战略；Prisma AIRS；FY2026 收购 CyberArk、Chronosphere。
+- id: enterprise-ai
+  order: 3
+  core: true
+  title: 企业 AI 平台
+  summary: 把 AI 卖给大企业时卡在哪：数据接入、治理、准确率；自然语言生成应用这一类产品怎么做。
+  children:
+  - id: enterprise-ai.app-builders
+    title: 自然语言生成企业应用
+    summary: 用户描述需求，agent 设计、生成、测试、部署；难点是准确率、权限与治理、企业数据接入，不是演示效果。
+  - id: enterprise-ai.players
+    title: 玩家
+    summary: 各家公司的业务、产品和近况。
+    children:
+    - id: enterprise-ai.players.c3
+      title: C3 AI
+      summary: 企业 AI 应用公司；C3 Type System；C3 Code 是它的 AI 应用生成器；2026 年裁员与创始人回任 CEO。
