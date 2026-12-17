@@ -7,21 +7,21 @@ slug: longest-increasing-path-in-a-matrix
 在整数矩阵中，每步走到上下左右的邻格且值严格递增，求最长路径的格子数。
 
 ## A
-**一句话。** 「相邻且更大」构成 DAG，`@cache` 的 `go(i, j)` 求从每格出发的最长路径，答案取所有格子的最大值。
+**一句话。** 「相邻且更大」构成 DAG，`@cache` 的 `dfs(i, j)` 求从每格出发的最长路径，答案取所有格子的最大值。
 
 ```python
 def longest_increasing_path(g):
     m, n = len(g), len(g[0])
 
     @cache
-    def go(i, j):                 # 从 (i, j) 出发的最长递增路
+    def dfs(i, j):                 # 从 (i, j) 出发的最长递增路
         v, best = g[i][j], 1
         for x, y in (i+1, j), (i-1, j), (i, j+1), (i, j-1):
             if 0 <= x < m and 0 <= y < n and g[x][y] > v:
-                best = max(best, go(x, y) + 1)
+                best = max(best, dfs(x, y) + 1)
         return best
 
-    return max(go(i, j) for i in range(m) for j in range(n))
+    return max(dfs(i, j) for i in range(m) for j in range(n))
 ```
 
 **复杂度。** 时间 `O(mn)`，空间 `O(mn)`。

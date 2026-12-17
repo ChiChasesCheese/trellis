@@ -13,19 +13,13 @@ slug: number-of-increasing-paths-in-a-grid
 def count_paths(grid):
     M = 10 ** 9 + 7
     m, n = len(grid), len(grid[0])
-    memo = {}
-
-    def dfs(i, j):
-        if (i, j) in memo:
-            return memo[i, j]
-        res = 1                                # 自己单独一条
+    @cache
+    def dfs(i, j):                # 以 (i, j) 为起点的路径条数
+        res = 1                   # 自己单独一条
         for x, y in (i+1, j), (i-1, j), (i, j+1), (i, j-1):
-            if (0 <= x < m and 0 <= y < n
-                    and grid[x][y] > grid[i][j]):
-                res += dfs(x, y)
-        memo[i, j] = res % M
-        return memo[i, j]
-
+            if 0 <= x < m and 0 <= y < n and grid[x][y] > grid[i][j]:
+                res += dfs(x, y)  # 只走向更大的邻格：不会回头
+        return res % M
     return sum(dfs(i, j) for i in range(m)
                for j in range(n)) % M
 ```

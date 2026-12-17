@@ -53,27 +53,63 @@ step: 1
 <text x="170" y="178" text-anchor="middle" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">终点右、下的哨兵设 1，其余 inf</text>
 </svg>
 
+**① 记忆化搜索。**
+
 ```python
-def min_hp(d):                   # 倒推：f[i][j] = 进入前至少的血量
+def min_hp(d):
     m, n = len(d), len(d[0])
-    f = [[inf] * (n + 1) for _ in range(m + 1)]
+    @cache
+    def dfs(i, j):               # 进入 (i, j) 前至少要有的血量
+        if i == m or j == n:
+            return inf           # 出界：此路不通
+        if i == m - 1 and j == n - 1:
+            need = 1             # 终点：离开时只要 >= 1
+        else:
+            need = min(dfs(i + 1, j), dfs(i, j + 1))   # 往下 / 往右，取要求低的
+        return max(1, need - d[i][j])    # 进来时扣掉这格加的血；血量任何时刻 >= 1
+    return dfs(0, 0)
+```
+
+**② 递推。** `dfs(i, j)` 换成 `f[i][j]`，出界变成多一圈 `inf` 哨兵，终点的 `need = 1` 变成终点右、下两格填 `1`；`i`、`j` 从大到小填。
+
+```python
+def min_hp(d):
+    m, n = len(d), len(d[0])
+    f = [[inf] * (n + 1) for _ in range(m + 1)]   # 出口：出界为 inf
     f[m][n - 1] = f[m - 1][n] = 1    # 仅终点的右、下是 1
     for i in range(m - 1, -1, -1):
         for j in range(n - 1, -1, -1):
-            need = min(f[i + 1][j], f[i][j + 1]) - d[i][j]   # 离开时要有下一格的需求；进来时扣掉这格加的血
-            f[i][j] = max(1, need)   # 血量任何时刻 >= 1
+            need = min(f[i + 1][j], f[i][j + 1])  # 下一格的需求
+            f[i][j] = max(1, need - d[i][j])
     return f[0][0]
+```
 
-def longest_path(g):             # 无环图上的记忆化 DFS
+**③ 空间优化。** `f[i][j]` 只读下一行同列和本行右边一格，压成一行，`j` 倒序：写 `f[j]` 前它是下一行的值，`f[j + 1]` 已是本行的值。
+
+```python
+def min_hp(d):
+    m, n = len(d), len(d[0])
+    f = [inf] * (n + 1)          # f[j]：还没覆盖时是下一行的值
+    f[n - 1] = 1                 # 终点下面那格是 1
+    for i in range(m - 1, -1, -1):
+        for j in range(n - 1, -1, -1):
+            f[j] = max(1, min(f[j], f[j + 1]) - d[i][j])
+    return f[0]
+```
+
+**无环图上的记忆化 DFS（LC 329）。**
+
+```python
+def longest_path(g):
     m, n = len(g), len(g[0])
     @cache
-    def go(i, j):                # 从 (i, j) 出发的最长递增路
+    def dfs(i, j):               # 从 (i, j) 出发的最长递增路
         v, best = g[i][j], 1
         for x, y in (i+1, j), (i-1, j), (i, j+1), (i, j-1):
             if 0 <= x < m and 0 <= y < n and g[x][y] > v:
-                best = max(best, go(x, y) + 1)
+                best = max(best, dfs(x, y) + 1)
         return best
-    return max(go(i, j) for i in range(m) for j in range(n))
+    return max(dfs(i, j) for i in range(m) for j in range(n))
 ```
 
 **要点。**
@@ -84,6 +120,7 @@ def longest_path(g):             # 无环图上的记忆化 DFS
 
 **易错点。**
 - LC 174 漏掉 `max(1, ...)`：`[[5]]` 应得 `1`，会得 `-4`。
+- LC 174 ③ 漏设 `f[n - 1] = 1`：整行都是 `inf`，`[[5]]` 得 `inf`，应为 `1`。
 - LC 741 `r1 == r2` 时樱桃加两次：`[[1,1],[1,1]]` 得 `5`，应为 `4`。
 - LC 329 严格大于写成大于等于：相等邻格成环，`[[5,5],[5,5]]` 递归爆栈，应为 `1`。
 
