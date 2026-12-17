@@ -2,7 +2,7 @@
 id: aiq-effective-context
 node: t14.maximum-effective-context-length
 type: qa
-step: 2
+step: 1
 tags: [面试题, aiei::14.28]
 ---
 ## Q
