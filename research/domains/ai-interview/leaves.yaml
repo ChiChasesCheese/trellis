@@ -1,0 +1,416 @@
+t01.genai-genai-landscape:
+  cite: aiei ch1 §Language Modeling; Industry Landscape
+t01.llm-llm-lifecycle:
+  cite: aiei ch1 §Building Large Language Models
+t01.ml-engineer-ai-engineer:
+  cite: aiei ch1 §Career Paths in Generative AI
+t01.leaderboard-performance-landscape:
+  cite: aiei ch1 §Current State of Performance
+t01.alignment-vs-task-fine-tuning:
+  cite: aiei ch1 §Building Large Language Models (Stage 2-3)
+t01.evaluation-lifecycle-evaluation:
+  cite: aiei ch1 §Evaluation as a Continuous Process
+t01.ai-interview-types:
+  cite: aiei ch1 §Interview Types and Preparation
+t01.motivation-and-ai-outlook:
+  cite: aiei ch1 §Interview Questions Thread 1 (Why AI?)
+t01.star-project-story:
+  cite: aiei ch1 §Interview Questions Thread 2
+t01.genai-genai-product-decisions:
+  cite: aiei ch1 §Interview Questions Thread 4
+t02.pretraining-foundation-model:
+  cite: aiei ch2 §Why Pretraining Matters
+t02.base-model-instruction-tuned-model:
+  cite: aiei ch2 §Evolution of Pretrained Model Families
+t02.scaling-laws-kaplan-chinchilla:
+  cite: aiei ch2 §Scaling Laws and Compute
+t02.nd-training-flops-estimate:
+  cite: aiei ch2 §Scaling Laws and Compute
+t02.compute-optimal-overtraining:
+  cite: aiei ch2 §Scaling Laws and Compute
+t02.alignment-bias-and-fairness:
+  cite: aiei ch2 §Interview Questions Thread 4
+t02.model-families-and-frontier:
+  cite: aiei ch2 §Evolution of Pretrained Model Families
+t02.open-weight-open-source-closed-api:
+  cite: aiei ch2 §Licensing and Openness; A Practical Decision Framework
+t02.model-selection:
+  cite: aiei ch2 §Choosing the Right Pretrained Model
+t03.prompt-engineering-context-engineering:
+  cite: aiei ch3 §What Is Prompt Engineering?; From Prompt Engineering to Context Engineering
+t03.context-window:
+  cite: aiei ch3 §Anatomy of the Context Window
+t03.prompt-edge-cases-prompt-elements:
+  cite: aiei ch3 §Fundamentals of Effective Prompting
+t03.zero-shot-few-shot-example-in-context-learning:
+  cite: aiei ch3 §In-Context Learning; Few-shot prompting
+t03.role-prompting-rephrase:
+  cite: aiei ch3 §Role, style, and emotion prompting
+t03.structured-output-prompt-json-mode-constrained-d:
+  cite: 'aiei ch3 §Anatomy: Output schema'
+t03.production-system-prompt:
+  cite: 'aiei ch3 §Anatomy: System prompt'
+t03.chain-of-thought-prompting-auto-cot:
+  cite: aiei ch3 §Chain-of-thought prompting; Automatic Chain-of-Thought
+t03.step-back-program-of-thoughts-cot-alternatives:
+  cite: aiei ch3 §Step-Back prompting; Program-of-Thoughts
+t03.decomposition-prompt-chaining:
+  cite: aiei ch3 §Decomposition; Least-to-Most; Prompt chaining
+t03.self-consistency-tree-of-thought-multi-path-reas:
+  cite: aiei ch3 §Self-consistency; Tree-of-thought
+t03.generated-knowledge-rag:
+  cite: aiei ch3 §Generated knowledge
+t03.self-refinement-cove-self-calibration-self-criti:
+  cite: aiei ch3 §Self-Criticism and Verification
+t03.multimodal-prompting:
+  cite: aiei ch3 §Interview Questions Thread 5
+t03.prompt-injection-jailbreaking:
+  cite: aiei ch3 §Prompt injection and jailbreaking
+t03.prompt-prompt-testing-and-dspy:
+  cite: aiei ch3 §Testing and iteration; Automated prompt optimization
+t03.escalation-ladder-technique-escalation:
+  cite: aiei ch3 §Challenges and Best Practices
+t04.rag-why-use-rag:
+  cite: aiei ch4 §Retrieval-Augmented Generation (RAG)
+t04.rag-pipeline:
+  cite: aiei ch4 §RAG pipeline
+t04.chunking-chunk:
+  cite: 'aiei ch4 §RAG: chunking'
+t04.embedding-bm25-hybrid-re-ranking-hybrid-retrieva:
+  cite: 'aiei ch4 §RAG: retrieval'
+t04.rag-evaluation-triad:
+  cite: aiei ch4 §RAG Evaluation Triad
+t04.rag-rag-data-freshness:
+  cite: 'aiei ch4 §RAG: operations'
+t04.agent-loop-cot-react-plan-and-execute:
+  cite: aiei ch4 §Agents and Tool Use; Agent Loop
+t04.tool-use-mcp:
+  cite: aiei ch4 §Tools; Model Context Protocol (MCP)
+t04.agentic-rag-static-rag:
+  cite: aiei ch4 §Agentic RAG
+t04.agent-memory-tiers:
+  cite: aiei ch4 §Core Design Choices
+t04.self-rag-crag-query-reformulation-hyde:
+  cite: aiei ch4 §Adaptive RAG Patterns
+t04.graphrag:
+  cite: aiei ch4 §Retrieval-Augmented Generation
+t04.multi-agent:
+  cite: aiei ch4 §Core Design Choices; Structured Workflow Patterns
+t04.bounded-autonomy-human-in-the-loop:
+  cite: aiei ch4 §Production Reality Check
+t04.agent-security-guardrails-sandboxing:
+  cite: aiei ch4 §Production Reality Check
+t04.agent-observability-evaluation:
+  cite: 'aiei ch4 §Evaluation: Agent Evaluation'
+t04.agent-finops:
+  cite: aiei ch4 §Production Reality Check
+t05.evaluation-axes:
+  cite: aiei ch5 §Evaluation Axes
+t05.intrinsic-extrinsic-reference-based-metrics-text:
+  cite: aiei ch5 §Automated Metrics
+t05.calibration-ece:
+  cite: aiei ch5 §Evaluation Axes
+t05.capability-benchmarks:
+  cite: aiei ch5 §Standard Capability Benchmarks
+t05.code-evaluation-pass-k-swe-bench:
+  cite: aiei ch5 §Code Generation Benchmarks
+t05.hallucination:
+  cite: aiei ch5 §Hallucination Evaluation
+t05.llm-as-judge-bias:
+  cite: aiei ch5 §LLM-as-Judge Evaluation
+t05.human-evaluation-chatbot-arena:
+  cite: aiei ch5 §Human Evaluation
+t05.benchmark-contamination-dynamic-benchmarks:
+  cite: aiei ch5 §Benchmark Contamination
+t05.red-teaming-adversarial-evaluation:
+  cite: aiei ch5 §Red-Teaming and Adversarial Evaluation
+t05.golden-test-set-ci-cd-shadow-deployment:
+  cite: aiei ch5 §Evaluation in Practice
+t05.production-monitoring:
+  cite: aiei ch5 §Production Monitoring
+t05.evaluation-open-evaluation-challenges:
+  cite: aiei ch5 §Interview Questions Thread 6
+t06.activation-functions-llm:
+  cite: aiei ch6 §From Neurons to Deep Networks; Activation Functions
+t06.universal-approximation-deep-networks:
+  cite: aiei ch6 §Universal Approximation
+t06.transformer-transformer-layer-types:
+  cite: aiei ch6 §Layer Types in Transformers
+t06.learning-paradigms-rl:
+  cite: aiei ch6 §Learning Paradigms
+t06.clm-mlm:
+  cite: aiei ch6 §Learning Paradigms
+t06.cross-entropy-perplexity:
+  cite: aiei ch6 §Loss Functions
+t06.loss-contrastive-kl-divergence-other-loss-functi:
+  cite: aiei ch6 §Loss Functions
+t06.gradient-descent-sgd-momentum:
+  cite: aiei ch6 §Optimization and Training Stability
+t06.adam-adamw:
+  cite: aiei ch6 §Optimization and Training Stability
+t06.learning-rate-schedule-warmup-cosine-decay-lr-sc:
+  cite: aiei ch6 §Optimization and Training Stability
+t06.weight-initialization:
+  cite: aiei ch6 §Optimization and Training Stability
+t06.gradient-clipping:
+  cite: aiei ch6 §Optimization and Training Stability
+t06.overfitting-regularization:
+  cite: aiei ch6 §Regularization and Generalization
+t06.rl-llm-pipeline:
+  cite: aiei ch6 §Learning Paradigms
+t06.llm-training-loop:
+  cite: aiei ch6 §Interview Questions Thread 4
+t07.transformer-rnn-cnn-transformer-advantages:
+  cite: aiei ch7 §Why Transformers
+t07.self-attention-q-k-v-scaling:
+  cite: aiei ch7 §Self-Attention
+t07.multi-head-attention:
+  cite: aiei ch7 §Multi-Head Attention
+t07.masked-self-attention-cross-attention-attention:
+  cite: aiei ch7 §Masked Self-Attention; Cross Attention
+t07.transformer-block:
+  cite: aiei ch7 §Transformer Block
+t07.ffn-swiglu-feed-forward-network:
+  cite: aiei ch7 §Feed-Forward Network (FFN)
+t07.residual-connection-pre-norm:
+  cite: aiei ch7 §Residual Connection and Layer Normalization
+t07.layernorm-rmsnorm-batchnorm-normalization:
+  cite: aiei ch7 §Residual Connection and Layer Normalization
+t07.positional-encoding:
+  cite: aiei ch7 §Positional Encoding
+t07.rope:
+  cite: aiei ch7 §Rotary Positional Embeddings (RoPE)
+t07.alibi:
+  cite: aiei ch7 §Attention with Linear Biases (ALiBi)
+t07.weight-tying-parameter-counting:
+  cite: aiei ch7 §Interview Questions Thread 4
+t07.decoder-only-architecture-types:
+  cite: aiei ch7 §Transformer Architecture Types
+t07.llama-rmsnorm-swiglu-rope-gqa-llama-architecture:
+  cite: aiei ch7 §The LLaMA Recipe
+t07.multi-token-prediction:
+  cite: aiei ch7 §Emerging Architectures
+t07.scaling-laws-architecture-sizing:
+  cite: aiei ch7 §The LLaMA Recipe
+t08.pretraining-data-sources:
+  cite: aiei ch8 §Data Collection
+t08.tokenization-tokenization-levels:
+  cite: aiei ch8 §Tokenization
+t08.bpe:
+  cite: aiei ch8 §Tokenization
+t08.wordpiece-unigram:
+  cite: aiei ch8 §Tokenization
+t08.byte-level-bpe-sentencepiece:
+  cite: aiei ch8 §Tokenization
+t08.special-tokens:
+  cite: aiei ch8 §Tokenization
+t08.vocabulary-size-tokenizer:
+  cite: aiei ch8 §Tokenization
+t08.tokenizer-fertility-effective-context:
+  cite: aiei ch8 §Tokenization
+t08.web-cleaning-pipeline:
+  cite: aiei ch8 §Data Cleaning
+t08.deduplication-minhash:
+  cite: aiei ch8 §Data Cleaning
+t08.quality-classifier-perplexity-filtering:
+  cite: aiei ch8 §Data Cleaning
+t08.pii-removal:
+  cite: aiei ch8 §Data Cleaning
+t08.toxicity-over-filtering:
+  cite: aiei ch8 §Data Cleaning
+t08.data-mixture-temperature-sampling:
+  cite: aiei ch8 §Corpus Sampling
+t08.data-scheduling-curriculum-annealing:
+  cite: aiei ch8 §Data Scheduling
+t08.synthetic-data-model-collapse:
+  cite: aiei ch8 §Synthetic Data Generation
+t09.training-data-pipeline:
+  cite: aiei ch9 §Dataset and DataLoader
+t09.batching-loss-mask:
+  cite: aiei ch9 §Tokenizer and Data Collator
+t09.gpu-gpu-memory:
+  cite: aiei ch9 §Forward Pass, Loss, and Backpropagation
+t09.mixed-precision-fp16-bf16-loss-scaling:
+  cite: aiei ch9 §Mixed Precision Training
+t09.activation-checkpointing-gradient-accumulation:
+  cite: aiei ch9 §Activation Checkpointing; Gradient Accumulation
+t09.mfu-checkpoint-resume-training-monitoring:
+  cite: aiei ch9 §Training Optimization
+t09.parallelism-overview:
+  cite: aiei ch9 §Parallelism in Training
+t09.ddp-fsdp-zero:
+  cite: aiei ch9 §Parallelism in Training
+t09.tensor-parallelism:
+  cite: aiei ch9 §Parallelism in Training
+t09.pipeline-parallelism-bubble:
+  cite: aiei ch9 §Parallelism in Training
+t09.hybrid-parallelism:
+  cite: aiei ch9 §Parallelism in Training
+t09.moe-routing:
+  cite: 'aiei ch9 §Mixture of Experts (MoE): Architecture and Routing'
+t09.moe-load-balancing-expert-collapse:
+  cite: aiei ch9 §Training Challenges
+t09.expert-parallelism:
+  cite: aiei ch9 §Scaling and Systems Considerations
+t09.moe-vs-dense:
+  cite: aiei ch9 §Design Trade-offs
+t09.knowledge-distillation:
+  cite: aiei ch9 §Knowledge Distillation
+t10.sft-continual-pretraining-what-sft-changes:
+  cite: aiei ch10 §Types of Fine-Tuning
+t10.prompting-rag-fine-tuning:
+  cite: aiei ch10 §When to Fine-Tune vs Not?
+t10.sft-objective-loss-masking:
+  cite: aiei ch10 §SFT Training Basics
+t10.sft-sft-data:
+  cite: aiei ch10 §Where the Data Comes From
+t10.chat-template-example-packing:
+  cite: aiei ch10 §SFT Training Basics
+t10.full-fine-tuning-vs-peft:
+  cite: aiei ch10 §Parameter-Efficient Fine-Tuning (PEFT)
+t10.lora:
+  cite: aiei ch10 §LoRA (Low-Rank Adaptation)
+t10.lora-rank-lora-hyperparameters:
+  cite: aiei ch10 §LoRA (Low-Rank Adaptation)
+t10.qlora:
+  cite: aiei ch10 §QLoRA (Quantized LoRA)
+t10.prompt-tuning-prefix-tuning:
+  cite: aiei ch10 §Prompt Tuning; Prefix Tuning
+t10.adapters:
+  cite: aiei ch10 §Adapters
+t10.lora-merge:
+  cite: aiei ch10 §LoRA (Low-Rank Adaptation)
+t10.catastrophic-forgetting:
+  cite: aiei ch10 §Failure Modes
+t10.sft-evaluation-gate:
+  cite: aiei ch10 §Evaluation of SFT
+t10.neftune:
+  cite: aiei ch10 §Fine-Tuning Knobs That Actually Change Outcomes
+t10.peft-failure-modes-capacity-ladder:
+  cite: aiei ch10 §Failure Modes
+t10.multi-adapter-serving:
+  cite: aiei ch10 §Failure Modes
+t11.alignment-rlhf-pipeline:
+  cite: aiei ch11 §Reinforcement Learning from Human Feedback (RLHF)
+t11.reward-model-bradley-terry:
+  cite: 'aiei ch11 §Stage 2: Reward Model Training'
+t11.kl-penalty:
+  cite: 'aiei ch11 §Stage 3: Optimize Policy Against the Reward Model'
+t11.ppo:
+  cite: 'aiei ch11 §Stage 3: Optimize Policy Against the Reward Model'
+t11.dpo:
+  cite: aiei ch11 §Direct Preference Optimization
+t11.dpo-rlhf-vs-dpo:
+  cite: aiei ch11 §DPO Variants
+t11.constitutional-ai-rlaif:
+  cite: aiei ch11 §Constitutional AI and RLAIF
+t11.reward-hacking:
+  cite: aiei ch11 §Reward Hacking and Specification Gaming
+t11.sycophancy:
+  cite: aiei ch11 §Reward Hacking and Specification Gaming
+t11.alignment-tax:
+  cite: aiei ch11 §The Alignment Tax
+t11.inner-vs-outer-alignment:
+  cite: aiei ch11 §Inner vs. Outer Alignment
+t11.jailbreak-attacks:
+  cite: aiei ch11 §Jailbreak Attacks
+t11.safety-defenses:
+  cite: aiei ch11 §Defense Strategies
+t11.scalable-oversight-weak-to-strong:
+  cite: aiei ch11 §Scalable Oversight
+t11.alignment-evaluation-open-problems:
+  cite: aiei ch11 §Evaluation
+t12.reasoning-model-llm:
+  cite: aiei ch12 §Types of Reasoning; Thinking Tokens
+t12.cot-emergence-thinking-length:
+  cite: aiei ch12 §Thinking Tokens
+t12.rlvr-rlhf:
+  cite: aiei ch12 §Reinforcement Learning with Verifiable Rewards (RLVR)
+t12.format-rewards:
+  cite: aiei ch12 §Training Reasoning Models
+t12.prm-orm:
+  cite: aiei ch12 §Process Reward Models vs. Outcome Reward Models
+t12.grpo:
+  cite: aiei ch12 §Group Relative Policy Optimization (GRPO)
+t12.grpo-advantage-group:
+  cite: aiei ch12 §Group Relative Policy Optimization (GRPO)
+t12.inference-time-compute-scaling:
+  cite: aiei ch12 §Inference-Time Compute Scaling
+t12.reasoning-distillation:
+  cite: aiei ch12 §Reasoning Distillation
+t12.rejection-sampling-star:
+  cite: aiei ch12 §Reasoning Distillation
+t12.reasoning-effort:
+  cite: aiei ch12 §Inference-Time Compute Scaling
+t12.mcts-llm:
+  cite: aiei ch12 §Inference-Time Compute Scaling
+t12.deepseek-r1-pipeline:
+  cite: aiei ch12 §Multi-Stage Training Pipeline
+t12.reasoning-benchmarks:
+  cite: aiei ch12 §Evaluation and Benchmarks
+t12.unfaithful-cot:
+  cite: aiei ch12 §Challenges and Limitations
+t12.reasoning-or-pattern-matching:
+  cite: aiei ch12 §Reasoning or Pattern Matching?
+t13.prefill-decode:
+  cite: aiei ch13 §Prefill and Decode
+t13.decoding-strategies-decode-time:
+  cite: aiei ch13 §Decoding Strategies
+t13.decode-memory-bound-arithmetic-intensity-rooflin:
+  cite: aiei ch13 §Prefill and Decode
+t13.inference-metrics-ttft-and-tpot:
+  cite: aiei ch13 §Key Metrics
+t13.kv-cache:
+  cite: aiei ch13 §Attention and Memory Optimization
+t13.mqa-gqa-mla:
+  cite: aiei ch13 §Architecture-Level KV Cache Reduction
+t13.kv-cache-pagedattention-and-prefix-caching:
+  cite: aiei ch13 §Runtime KV Cache Optimization
+t13.quantization-ptq-qat:
+  cite: aiei ch13 §Quantization
+t13.gptq-awq-activation-quantization:
+  cite: aiei ch13 §Quantization
+t13.pruning:
+  cite: aiei ch13 §Pruning
+t13.continuous-batching:
+  cite: aiei ch13 §Continuous Batching
+t13.speculative-decoding:
+  cite: aiei ch13 §Speculative Decoding
+t13.prefill-decode-disaggregation-chunked-prefill:
+  cite: aiei ch13 §Prefill/Decode Disaggregation
+t13.serving-frameworks:
+  cite: aiei ch13 §Inference Frameworks
+t13.on-device-deployment:
+  cite: aiei ch13 §Interview Questions Thread 6
+t13.model-routing-cascading:
+  cite: aiei ch13 §Model Routing and Cascading
+t14.context-length-long-context-challenges:
+  cite: aiei ch14 §Why Long Sequences Are Hard
+t14.lost-in-the-middle:
+  cite: aiei ch14 §Why Long Sequences Are Hard
+t14.context-extension:
+  cite: aiei ch14 §Context Extension Techniques
+t14.position-interpolation-ntk-aware-yarn:
+  cite: aiei ch14 §Positional interpolation; Positional scaling
+t14.exact-approximate-attention:
+  cite: aiei ch14 §Efficient Long-Context Transformers
+t14.flashattention:
+  cite: aiei ch14 §Exact Attention With Efficient Computation
+t14.sparse-attention:
+  cite: aiei ch14 §Approximate Attention
+t14.linearized-low-rank-attention:
+  cite: aiei ch14 §Approximate Attention
+t14.ssm-mamba:
+  cite: aiei ch14 §State Space Models (SSMs)
+t14.hybrid-ssm-attention-hybrid-architectures:
+  cite: aiei ch14 §State Space Models (SSMs)
+t14.ring-attention-sequence-parallelism:
+  cite: aiei ch14 §Engineering Long Context in Practice
+t14.maximum-effective-context-length:
+  cite: aiei ch14 §Inference and Evaluation of Long Context
+t14.long-context-evaluation:
+  cite: aiei ch14 §Evaluating Long Context Reliability
+t14.rag-vs-long-context:
+  cite: aiei ch14 §Retrieval-based extension
+t14.long-context-engineering:
+  cite: aiei ch14 §Engineering Long Context in Practice

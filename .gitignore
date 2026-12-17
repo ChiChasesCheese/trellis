@@ -113,3 +113,6 @@ atlas-data/
 # derived-deck inputs the private guard refuses: stay on this machine
 research/decks/quick/input/d02.json
 research/decks/quick/input/chunks/d02-2.json
+
+# ai-interview: the book's questions verbatim stay local
+research/domains/ai-interview/qmap.json

@@ -1,0 +1,1321 @@
+# Generated from research/domains/ai-interview/outline.md by scripts/outline_to_skeleton.py:
+# edit the outline, not this file. Citations and chapter notes: research/domains/ai-interview/leaves.yaml.
+domain: ai-interview
+title: AI 工程面试：从应用到模型
+deck: AI 工程面试
+lang: zh
+vault: domains/ai-interview
+deck_depth: 1
+study:
+  order: core-first
+  mix: reviews-first
+  new_per_day: 20
+  reviews_per_day: 200
+nodes:
+- id: t01
+  title: 全景（Hello AI Engineering）
+  children:
+  - id: t01.genai-genai-landscape
+    title: 语言模型的三个时代与 GenAI 版图 GenAI landscape
+    summary: 从 n-gram 的 statistical LM 到 neural LM 再到 LLM，加上厂商与社区的格局；判断一个新模型处在哪一代、能指望它什么
+    core: false
+  - id: t01.llm-llm-lifecycle
+    title: LLM 生命周期四阶段 LLM lifecycle
+    summary: Pretraining、Fine-tuning、Alignment、Inference and deployment 各自产出什么、各自的失败点在哪
+    core: true
+  - id: t01.ml-engineer-ai-engineer
+    title: ML Engineer 与 AI Engineer 的分工
+    summary: building models 与 building with models 的分界、重叠在 evaluation 和 deployment；决定面试里该讲哪一层
+    core: false
+  - id: t01.leaderboard-performance-landscape
+    title: 模型性能现状与 leaderboard 盲区 Performance landscape
+    summary: pretrained 与 instruction-tuned 模型的当前水平、榜单没说的事（污染、任务不符）
+    core: false
+  - id: t01.alignment-vs-task-fine-tuning
+    title: 对齐微调与任务微调 Alignment vs task fine-tuning
+    summary: task-specific 提升某个应用上的 performance，alignment 改的是行为与价值取向；混淆两者会选错数据和目标
+    core: false
+    requires:
+    - t01.llm-llm-lifecycle
+  - id: t01.evaluation-lifecycle-evaluation
+    title: 各阶段的 evaluation Lifecycle evaluation
+    summary: evaluation 随阶段变化：pretraining 看 loss 与 benchmark，alignment 看偏好与安全，上线看线上指标
+    core: false
+    requires:
+    - t01.llm-llm-lifecycle
+  - id: t01.ai-interview-types
+    title: AI 面试的类型与备考 Interview types
+    summary: coding、ML 基础、system design、behavioral 各考什么；备考时把时间花在哪
+    core: false
+  - id: t01.motivation-and-ai-outlook
+    title: 动机、学习方式与行业判断 Motivation and AI outlook
+    summary: 开放题：为什么做 AI、怎么跟进变化、最担心什么；答具体经历而不是口号
+    core: false
+  - id: t01.star-project-story
+    title: 项目故事与 STAR Project story
+    summary: 几乎每场必问：用 STAR 讲一个用语言模型解决真实问题的项目，突出你的决策和度量
+    core: true
+    requires:
+    - t01.ml-engineer-ai-engineer
+  - id: t01.genai-genai-product-decisions
+    title: 从零做 GenAI 产品的首要决策 GenAI product decisions
+    summary: 先定 evaluation 标准、再选 model 与 data 策略、再定 deployment；第一周做错的决定后面很贵
+    core: true
+    requires:
+    - t01.llm-llm-lifecycle
+    - t01.evaluation-lifecycle-evaluation
+  summary: 全景（Hello AI Engineering）
+  order: 1
+- id: t02
+  title: 预训练模型（Pretrained Models）
+  children:
+  - id: t02.pretraining-foundation-model
+    title: Pretraining 与 foundation model
+    summary: 在无标注文本上做 next-token 预训练得到通用能力；foundation model 是在其上做各种下游任务的底座
+    core: true
+  - id: t02.base-model-instruction-tuned-model
+    title: Base model 与 instruction-tuned model
+    summary: base 只会续写，instruct 会听指令；做 fine-tuning 或需要原始分布时用 base，直接做产品时用 instruct
+    core: true
+    requires:
+    - t02.pretraining-foundation-model
+  - id: t02.scaling-laws-kaplan-chinchilla
+    title: Scaling laws：Kaplan 与 Chinchilla
+    summary: loss 随参数、token、算力呈幂律下降；Chinchilla 指出参数与 token 应同比例增长，决定怎么分预算
+    core: true
+    requires:
+    - t02.pretraining-foundation-model
+  - id: t02.nd-training-flops-estimate
+    title: 训练算力估算 6ND Training FLOPs estimate
+    summary: dense transformer 训练 FLOPs 约 6ND：前向 2ND 加反向 4ND；用来估 GPU 天数和预算
+    core: false
+    requires:
+    - t02.scaling-laws-kaplan-chinchilla
+  - id: t02.compute-optimal-overtraining
+    title: Compute-optimal 与刻意 overtraining
+    summary: compute-optimal 只最小化训练成本；推理量大时多训 token 换更小的模型更划算
+    core: false
+    requires:
+    - t02.scaling-laws-kaplan-chinchilla
+  - id: t02.alignment-bias-and-fairness
+    title: 预训练偏见与 alignment 能修什么 Bias and fairness
+    summary: 偏见来自数据；alignment 压低表面输出但不抹掉表征中的偏见，要靠评测发现
+    core: false
+    requires:
+    - t02.base-model-instruction-tuned-model
+  - id: t02.model-families-and-frontier
+    title: 预训练模型家族演进与前沿 Model families and frontier
+    summary: GPT、Llama、Qwen、DeepSeek 等家族的演进脉络，以及 MoE、长上下文、多模态等前沿方向
+    core: false
+    requires:
+    - t02.pretraining-foundation-model
+  - id: t02.open-weight-open-source-closed-api
+    title: Open-weight、open-source 与 closed API 选型
+    summary: 权重可下载不等于开源；按性能、隐私、成本结构、延迟和锁定度决定自建还是调 API
+    core: true
+    requires:
+    - t02.pretraining-foundation-model
+  - id: t02.model-selection
+    title: Model selection：任务、部署约束与决策框架
+    summary: 按任务需求和部署约束缩小候选，再用自己的评测集排序；榜单只能当粗筛
+    core: false
+    requires:
+    - t02.open-weight-open-source-closed-api
+  summary: 预训练模型（Pretrained Models）
+  order: 2
+- id: t03
+  title: 提示工程与上下文工程（Prompt Engineering）
+  children:
+  - id: t03.prompt-engineering-context-engineering
+    title: Prompt engineering 与 context engineering
+    summary: 从写一句 prompt 到管理整个 context window 的内容和预算；工程问题在于每次调用放什么
+    core: true
+  - id: t03.context-window
+    title: Context window 的七个组成
+    summary: system prompt、user message、few-shot、retrieved context、tool definitions、history、output schema 各占多少 token
+    core: true
+    requires:
+    - t03.prompt-engineering-context-engineering
+  - id: t03.prompt-edge-cases-prompt-elements
+    title: 有效 prompt 的要素与 edge cases Prompt elements
+    summary: 清晰指令、上下文、输入数据、输出格式四块；写明边界情况比堆形容词有效
+    core: false
+    requires:
+    - t03.context-window
+  - id: t03.zero-shot-few-shot-example-in-context-learning
+    title: Zero-shot、few-shot 与 example 选择 In-context learning
+    summary: 什么时候加示例、选几条、怎么选（多样性、相关性、顺序）；示例会把模型锁进示例的模式
+    core: true
+    requires:
+    - t03.prompt-edge-cases-prompt-elements
+  - id: t03.role-prompting-rephrase
+    title: Role prompting 与 rephrase 技巧
+    summary: persona 主要调风格与词汇，对事实正确率帮助有限；Rephrase and Respond 让模型先改写问题
+    core: false
+    requires:
+    - t03.prompt-edge-cases-prompt-elements
+  - id: t03.structured-output-prompt-json-mode-constrained-d
+    title: Structured output：prompt、JSON mode 与 constrained decoding
+    summary: 三层控制：prompt 约定、API 的 JSON mode、解码时 constrained decoding 保证语法合法
+    core: true
+    requires:
+    - t03.context-window
+  - id: t03.production-system-prompt
+    title: Production 里的 system prompt
+    summary: 每次请求都带的基础层：角色、规则、格式、安全边界；它的版本管理和缓存影响成本
+    core: false
+    requires:
+    - t03.context-window
+  - id: t03.chain-of-thought-prompting-auto-cot
+    title: Chain-of-thought prompting 与 Auto-CoT
+    summary: 让模型写出中间步骤提高多步推理正确率；示例质量决定效果，Auto-CoT 自动生成示例
+    core: true
+    requires:
+    - t03.zero-shot-few-shot-example-in-context-learning
+  - id: t03.step-back-program-of-thoughts-cot-alternatives
+    title: Step-back 与 Program-of-Thoughts CoT alternatives
+    summary: CoT 可能放大错误：Step-back 先抽象原理，PoT 让模型写代码而不是心算
+    core: false
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+  - id: t03.decomposition-prompt-chaining
+    title: Decomposition 与 prompt chaining
+    summary: 把大问题拆成子任务：Least-to-Most 让模型自己拆，prompt chaining 由工程师固定流程
+    core: false
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+  - id: t03.self-consistency-tree-of-thought-multi-path-reas
+    title: Self-consistency 与 Tree-of-thought Multi-path reasoning
+    summary: 多路径采样后投票，或在搜索树里提前剪枝；用 token 换正确率
+    core: false
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+  - id: t03.generated-knowledge-rag
+    title: Generated knowledge 与 RAG 的取舍
+    summary: 先让模型写出相关事实再作答；事实必须新或必须可核对时改用 RAG
+    core: false
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+  - id: t03.self-refinement-cove-self-calibration-self-criti
+    title: Self-refinement、CoVe 与 Self-calibration Self-critique
+    summary: 没有外部信号的自我批评常常无效；Chain-of-Verification 独立回答验证问题更可靠
+    core: false
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+  - id: t03.multimodal-prompting
+    title: Multimodal prompting
+    summary: 图像等模态进入同一个 context window，原则不变，但 token 成本和定位描述要单独考虑
+    core: false
+    requires:
+    - t03.context-window
+  - id: t03.prompt-injection-jailbreaking
+    title: Prompt injection 与 jailbreaking
+    summary: 把恶意指令埋进输入或检索内容；system prompt 防不住，要分隔不可信输入并限制工具权限
+    core: true
+    requires:
+    - t03.production-system-prompt
+  - id: t03.prompt-prompt-testing-and-dspy
+    title: Prompt 测试、迭代与自动优化 Prompt testing and DSPy
+    summary: 用测试集、回归和版本管理迭代 prompt；波动先分采样随机性与 prompt 不稳；DSPy 自动搜 prompt
+    core: true
+    requires:
+    - t03.prompt-edge-cases-prompt-elements
+  - id: t03.escalation-ladder-technique-escalation
+    title: 技术选择的 escalation ladder Technique escalation
+    summary: 从最简单的 prompt 起步，只有测到失败才上一级；每一级对应一个可观测信号
+    core: true
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+    - t03.decomposition-prompt-chaining
+  summary: 提示工程与上下文工程（Prompt Engineering）
+  order: 3
+- id: t04
+  title: RAG 与智能体（RAG and Agents）
+  children:
+  - id: t04.rag-why-use-rag
+    title: RAG 解决什么问题 Why use RAG
+    summary: 运行时检索外部证据并让模型据此生成，缓解知识截止和幻觉；知识大、会变、要引用时选它
+    core: true
+  - id: t04.rag-pipeline
+    title: RAG pipeline 与失败点
+    summary: ingest、chunk、embed、index、retrieve、rerank、generate 逐段，各段典型失败不同
+    core: true
+    requires:
+    - t04.rag-why-use-rag
+  - id: t04.chunking-chunk
+    title: Chunking 与 chunk 上下文技术
+    summary: 固定长度、递归、语义切分的取舍；parent-document 与 contextual retrieval 让检索单元和生成单元不同
+    core: true
+    requires:
+    - t04.rag-pipeline
+  - id: t04.embedding-bm25-hybrid-re-ranking-hybrid-retrieva
+    title: Embedding 检索、BM25、Hybrid 与 Re-ranking Hybrid retrieval
+    summary: embedding 擅长语义、BM25 擅长精确词；两阶段召回加 cross-encoder 重排换精度
+    core: true
+    requires:
+    - t04.chunking-chunk
+  - id: t04.rag-evaluation-triad
+    title: RAG evaluation triad
+    summary: context relevance、groundedness、answer relevance 三分，定位问题出在检索还是生成
+    core: true
+    requires:
+    - t04.rag-pipeline
+  - id: t04.rag-rag-data-freshness
+    title: RAG 数据治理：冲突与更新 RAG data freshness
+    summary: 来源互相矛盾时按时间和权威度处理；文档更新、删除要同步到索引
+    core: false
+    requires:
+    - t04.rag-pipeline
+  - id: t04.agent-loop-cot-react-plan-and-execute
+    title: Agent loop：CoT、ReAct 与 plan-and-execute
+    summary: 观察、思考、行动的循环；先规划后执行与边做边规划各适合什么任务
+    core: true
+    requires:
+    - t03.chain-of-thought-prompting-auto-cot
+  - id: t04.tool-use-mcp
+    title: Tool use、MCP 与知识来源选择
+    summary: 标准化工具接口降低集成成本；什么时候查检索、调工具、还是靠模型自身知识
+    core: true
+    requires:
+    - t04.agent-loop-cot-react-plan-and-execute
+  - id: t04.agentic-rag-static-rag
+    title: Agentic RAG 与 static RAG
+    summary: 静态管线每次同样检索；agentic 让模型决定查什么、查几次，换来灵活也带来循环和停止问题
+    core: true
+    requires:
+    - t04.rag-pipeline
+    - t04.agent-loop-cot-react-plan-and-execute
+  - id: t04.agent-memory-tiers
+    title: Agent memory tiers
+    summary: 按时间跨度与用途分层：working、short-term、long-term；决定放进 context 还是外存
+    core: false
+    requires:
+    - t04.agent-loop-cot-react-plan-and-execute
+  - id: t04.self-rag-crag-query-reformulation-hyde
+    title: Self-RAG、CRAG、query reformulation 与 HyDE
+    summary: 评估检索质量再纠错，或改写查询、用假想文档做检索
+    core: false
+    requires:
+    - t04.agentic-rag-static-rag
+  - id: t04.graphrag
+    title: GraphRAG
+    summary: 用实体与关系图支持跨文档的全局问题；成本高，只在多跳关系问题上值得
+    core: false
+    requires:
+    - t04.embedding-bm25-hybrid-re-ranking-hybrid-retrieva
+  - id: t04.multi-agent
+    title: Multi-agent：何时用、协调模式与失败
+    summary: 默认单 agent；拆多个只在职责、上下文或并行确实需要时；协调失败比推理失败更常见
+    core: true
+    requires:
+    - t04.agent-loop-cot-react-plan-and-execute
+  - id: t04.bounded-autonomy-human-in-the-loop
+    title: Bounded autonomy 与 human-in-the-loop
+    summary: 限定 agent 能自主做的动作和预算，越界升级给人；边界按风险定
+    core: false
+    requires:
+    - t04.agent-loop-cot-react-plan-and-execute
+  - id: t04.agent-security-guardrails-sandboxing
+    title: Agent security：guardrails 与 sandboxing
+    summary: 工具调用带来注入、越权、数据外泄；用最小权限、沙箱和输出校验防御
+    core: false
+    requires:
+    - t04.tool-use-mcp
+    - t03.prompt-injection-jailbreaking
+  - id: t04.agent-observability-evaluation
+    title: Agent observability 与 evaluation
+    summary: trace 每一步、量任务成功率与成本；失败常是多步累积而不是单步错
+    core: false
+    requires:
+    - t04.agent-loop-cot-react-plan-and-execute
+    - t04.rag-evaluation-triad
+  - id: t04.agent-finops
+    title: Agent FinOps
+    summary: token 成本按调用链累积；缓存、路由、限步数和小模型降本
+    core: false
+    requires:
+    - t04.agent-loop-cot-react-plan-and-execute
+  summary: RAG 与智能体（RAG and Agents）
+  order: 4
+- id: t05
+  title: 评测（Evaluation）
+  children:
+  - id: t05.evaluation-axes
+    title: Evaluation axes：评什么
+    summary: 没有单一指标；按能力、事实性、安全、效率、体验分轴量
+    core: true
+  - id: t05.intrinsic-extrinsic-reference-based-metrics-text
+    title: Intrinsic、extrinsic 与 reference-based metrics Text metrics
+    summary: perplexity 是内在指标，BLEU、ROUGE、BERTScore 对照参考文本；开放生成里它们都不够
+    core: false
+    requires:
+    - t05.evaluation-axes
+  - id: t05.calibration-ece
+    title: Calibration 与 ECE
+    summary: 模型说 80% 有把握时是否真有 80% 正确；ECE 分桶量化
+    core: false
+    requires:
+    - t05.evaluation-axes
+  - id: t05.capability-benchmarks
+    title: Capability benchmarks 全景
+    summary: MMLU、GSM8K、HumanEval 等各测什么、已经饱和的有哪些，为什么单看榜单不可靠
+    core: true
+    requires:
+    - t05.evaluation-axes
+  - id: t05.code-evaluation-pass-k-swe-bench
+    title: Code evaluation：pass@k 与 SWE-bench
+    summary: 代码能执行，所以有可验证奖励；pass@k 与真实 repo 任务衡量不同能力
+    core: false
+    requires:
+    - t05.capability-benchmarks
+  - id: t05.hallucination
+    title: Hallucination：类型与检测
+    summary: intrinsic 与 extrinsic 两类；用 claim 分解、检索核对、一致性采样和 judge 检测
+    core: true
+    requires:
+    - t05.evaluation-axes
+  - id: t05.llm-as-judge-bias
+    title: LLM-as-judge：原理、bias 与可信度
+    summary: 用强模型打分扩大评测规模；position、verbosity、self-preference 偏差要用交换顺序与人工校准压住
+    core: true
+    requires:
+    - t05.hallucination
+  - id: t05.human-evaluation-chatbot-arena
+    title: Human evaluation 与 Chatbot Arena
+    summary: 高风险比较、校准 judge、主观质量仍要人；Arena 用成对偏好加 Elo 排序，有分布偏差
+    core: false
+    requires:
+    - t05.llm-as-judge-bias
+  - id: t05.benchmark-contamination-dynamic-benchmarks
+    title: Benchmark contamination 与 dynamic benchmarks
+    summary: 测试集泄漏进训练数据让分数虚高；用 n-gram 重叠检测，用持续刷新的题库规避
+    core: true
+    requires:
+    - t05.capability-benchmarks
+  - id: t05.red-teaming-adversarial-evaluation
+    title: Red-teaming 与 adversarial evaluation
+    summary: 上线前主动攻击模型；有效的红队要迭代、覆盖多类风险、结果回流到训练
+    core: false
+    requires:
+    - t05.llm-as-judge-bias
+  - id: t05.golden-test-set-ci-cd-shadow-deployment
+    title: Golden test set、CI/CD 与 shadow deployment
+    summary: 固定测试集做回归，prompt 或模型改动在 CI 里跑评测，新版本先 shadow 再切流
+    core: true
+    requires:
+    - t05.llm-as-judge-bias
+  - id: t05.production-monitoring
+    title: Production monitoring
+    summary: 线上看用户反馈、延迟、成本、质量抽样与漂移，发现离线评测漏掉的问题
+    core: true
+    requires:
+    - t05.golden-test-set-ci-cd-shadow-deployment
+  - id: t05.evaluation-open-evaluation-challenges
+    title: Evaluation 的开放难题 Open evaluation challenges
+    summary: 开放式生成没有标准答案、judge 自身可信度、benchmark 衰减，仍无定论
+    core: false
+    requires:
+    - t05.llm-as-judge-bias
+    - t05.benchmark-contamination-dynamic-benchmarks
+  summary: 评测（Evaluation）
+  order: 5
+- id: t06
+  title: 机器学习基础（Machine Learning Foundation）
+  children:
+  - id: t06.activation-functions-llm
+    title: Activation functions：非线性与 LLM 常用选择
+    summary: 没有非线性，堆叠线性层等于一层；ReLU、GELU、SwiGLU 的取舍
+    core: false
+  - id: t06.universal-approximation-deep-networks
+    title: 深层网络与 universal approximation Deep networks
+    summary: 深网络是层函数的复合；universal approximation 说能拟合，不说好训
+    core: false
+    requires:
+    - t06.activation-functions-llm
+  - id: t06.transformer-transformer-layer-types
+    title: Transformer 里的层类型 Transformer layer types
+    summary: embedding、attention、FFN、norm、输出头各负责什么
+    core: false
+    requires:
+    - t06.universal-approximation-deep-networks
+  - id: t06.learning-paradigms-rl
+    title: Learning paradigms：监督、自监督、无监督与 RL
+    summary: 四种范式各自的信号来源；LLM 预训练是自监督，对齐用 RL
+    core: false
+  - id: t06.clm-mlm
+    title: CLM 与 MLM 自监督目标
+    summary: causal LM 预测下一个 token 用于生成，masked LM 双向填空用于理解；预训练目标决定模型能做什么
+    core: true
+    requires:
+    - t06.learning-paradigms-rl
+  - id: t06.cross-entropy-perplexity
+    title: Cross-entropy 与 Perplexity
+    summary: next-token 的 loss 是正确 token 概率的负对数；perplexity 是它的指数，量化模型有多困惑
+    core: true
+    requires:
+    - t06.clm-mlm
+  - id: t06.loss-contrastive-kl-divergence-other-loss-functi
+    title: 其他 loss：contrastive 与 KL divergence Other loss functions
+    summary: embedding 训练用 contrastive loss，对齐里的约束用 KL；各自惩罚什么
+    core: false
+    requires:
+    - t06.cross-entropy-perplexity
+  - id: t06.gradient-descent-sgd-momentum
+    title: Gradient descent、SGD 与 momentum
+    summary: 沿负梯度更新；mini-batch 噪声大，momentum 平滑方向
+    core: true
+    requires:
+    - t06.cross-entropy-perplexity
+  - id: t06.adam-adamw
+    title: Adam 与 AdamW
+    summary: Adam 同时用一阶矩与二阶矩给每个参数自适应步长；AdamW 把 weight decay 与梯度更新解耦
+    core: true
+    requires:
+    - t06.gradient-descent-sgd-momentum
+  - id: t06.learning-rate-schedule-warmup-cosine-decay-lr-sc
+    title: Learning rate schedule：warmup 与 cosine decay LR schedule
+    summary: 先 warmup 避免早期不稳，再 cosine 衰减；batch size 变大时学习率要跟着调
+    core: true
+    requires:
+    - t06.adam-adamw
+  - id: t06.weight-initialization
+    title: Weight initialization
+    summary: 初始化过大梯度爆炸、过小消失；Xavier、He 按 fan-in/out 缩放
+    core: false
+    requires:
+    - t06.gradient-descent-sgd-momentum
+  - id: t06.gradient-clipping
+    title: Gradient clipping
+    summary: 按全局范数裁剪梯度防止爆炸，是 LLM 训练的标配
+    core: false
+    requires:
+    - t06.gradient-descent-sgd-momentum
+  - id: t06.overfitting-regularization
+    title: Overfitting 与 regularization
+    summary: 记训练集而不泛化；dropout、weight decay、early stopping、更多数据
+    core: false
+    requires:
+    - t06.gradient-descent-sgd-momentum
+  - id: t06.rl-llm-pipeline
+    title: RL 在 LLM pipeline 中的位置
+    summary: RL 用在 alignment 阶段：用奖励信号而不是示范来优化策略
+    core: false
+    requires:
+    - t06.learning-paradigms-rl
+  - id: t06.llm-training-loop
+    title: LLM training loop 总览
+    summary: 从数据、前向、loss、反向、优化器到收敛的完整流程，逐段说哪里会出问题
+    core: true
+    requires:
+    - t06.adam-adamw
+    - t06.cross-entropy-perplexity
+    - t06.learning-rate-schedule-warmup-cosine-decay-lr-sc
+  summary: 机器学习基础（Machine Learning Foundation）
+  order: 6
+- id: t07
+  title: Transformer 架构（Transformer Architecture）
+  children:
+  - id: t07.transformer-rnn-cnn-transformer-advantages
+    title: Transformer 相对 RNN/CNN 的优势与二次代价 Transformer advantages
+    summary: 并行训练、直接建模长距离依赖；代价是 attention 对序列长度二次增长
+    core: true
+  - id: t07.self-attention-q-k-v-scaling
+    title: Self-attention：Q/K/V 与 scaling
+    summary: 每个 token 用 query 对所有 key 打分再加权 value；除以根号 d 防止 softmax 饱和
+    core: true
+    requires:
+    - t07.transformer-rnn-cnn-transformer-advantages
+  - id: t07.multi-head-attention
+    title: Multi-head attention
+    summary: 多个头在不同子空间看不同关系，再拼接投影
+    core: true
+    requires:
+    - t07.self-attention-q-k-v-scaling
+  - id: t07.masked-self-attention-cross-attention-attention
+    title: Masked self-attention 与 cross-attention Attention variants
+    summary: causal mask 禁止看未来，cross-attention 的 K/V 来自另一序列
+    core: false
+    requires:
+    - t07.self-attention-q-k-v-scaling
+  - id: t07.transformer-block
+    title: Transformer block
+    summary: attention 子层加 FFN 子层，各带 residual 与 normalization；堆叠 N 层
+    core: false
+    requires:
+    - t07.multi-head-attention
+  - id: t07.ffn-swiglu-feed-forward-network
+    title: FFN 与 SwiGLU Feed-forward network
+    summary: 逐 token 的两层 MLP，先升维再降维，占大部分参数；现代模型用 gated 变体
+    core: false
+    requires:
+    - t07.transformer-block
+  - id: t07.residual-connection-pre-norm
+    title: Residual connection 与 pre-norm
+    summary: skip connection 让梯度直通；pre-norm 把 norm 放进残差支路，深层更稳
+    core: false
+    requires:
+    - t07.transformer-block
+  - id: t07.layernorm-rmsnorm-batchnorm-normalization
+    title: LayerNorm、RMSNorm 与 BatchNorm Normalization
+    summary: 按样本内特征归一化适合变长序列；RMSNorm 去掉均值更省
+    core: false
+    requires:
+    - t07.residual-connection-pre-norm
+  - id: t07.positional-encoding
+    title: Positional encoding：为什么要、有哪几类
+    summary: attention 对顺序不敏感，必须注入位置；absolute、relative、rotary 三条路线
+    core: true
+    requires:
+    - t07.self-attention-q-k-v-scaling
+  - id: t07.rope
+    title: RoPE
+    summary: 按位置旋转 query 和 key，使点积只依赖相对距离；现在的默认选择
+    core: true
+    requires:
+    - t07.positional-encoding
+  - id: t07.alibi
+    title: ALiBi
+    summary: 不改 embedding，直接在 attention 分数上加与距离成正比的惩罚，外推友好
+    core: false
+    requires:
+    - t07.positional-encoding
+  - id: t07.weight-tying-parameter-counting
+    title: 参数计数与 weight tying Parameter counting
+    summary: 数一个 decoder-only 的参数：embedding、attention、FFN、norm；输入输出 embedding 可共享
+    core: false
+    requires:
+    - t07.ffn-swiglu-feed-forward-network
+    - t07.multi-head-attention
+  - id: t07.decoder-only-architecture-types
+    title: 三类架构与 decoder-only 胜出 Architecture types
+    summary: encoder-only 理解、decoder-only 生成、encoder-decoder 转换；统一目标与 scaling 让 decoder-only 成为主流
+    core: true
+    requires:
+    - t07.masked-self-attention-cross-attention-attention
+  - id: t07.llama-rmsnorm-swiglu-rope-gqa-llama-architecture
+    title: LLaMA 配方：RMSNorm、SwiGLU、RoPE 与 GQA LLaMA architecture
+    summary: 把已知改进组合成干净的参考设计；Llama 各代与 Mistral 的差别
+    core: true
+    requires:
+    - t07.rope
+    - t07.layernorm-rmsnorm-batchnorm-normalization
+    - t07.ffn-swiglu-feed-forward-network
+  - id: t07.multi-token-prediction
+    title: Multi-token prediction
+    summary: 一次预测多个后续 token，提高训练信号密度并可用于推测解码
+    core: false
+    requires:
+    - t07.decoder-only-architecture-types
+  - id: t07.scaling-laws-architecture-sizing
+    title: Scaling laws 指导架构尺寸 Architecture sizing
+    summary: 给定算力预算怎么选深度与宽度、参数与 token
+    core: false
+    requires:
+    - t02.scaling-laws-kaplan-chinchilla
+    - t07.weight-tying-parameter-counting
+  summary: Transformer 架构（Transformer Architecture）
+  order: 7
+- id: t08
+  title: 数据准备与 tokenization（Data Preparation）
+  children:
+  - id: t08.pretraining-data-sources
+    title: 预训练数据来源 Pretraining data sources
+    summary: 网页、书籍、代码、论文、对话等来源与各自的质量、授权特点
+    core: false
+  - id: t08.tokenization-tokenization-levels
+    title: Tokenization 的层级与取舍 Tokenization levels
+    summary: 字符、词、subword 三层：词表大小、OOV 与序列长度的权衡
+    core: true
+  - id: t08.bpe
+    title: BPE
+    summary: 从字符起不断合并最高频相邻对构建词表，编码时按合并顺序应用
+    core: true
+    requires:
+    - t08.tokenization-tokenization-levels
+  - id: t08.wordpiece-unigram
+    title: WordPiece 与 Unigram
+    summary: WordPiece 按似然合并，Unigram 自顶向下裁剪大词表
+    core: false
+    requires:
+    - t08.bpe
+  - id: t08.byte-level-bpe-sentencepiece
+    title: Byte-level BPE 与 SentencePiece
+    summary: 以字节为基本单位不会有 unk；SentencePiece 直接处理原始文本、不依赖空格预切分
+    core: false
+    requires:
+    - t08.bpe
+  - id: t08.special-tokens
+    title: Special tokens
+    summary: BOS、EOS、PAD 与对话角色标记的作用；训练与推理的模板必须一致
+    core: false
+    requires:
+    - t08.tokenization-tokenization-levels
+  - id: t08.vocabulary-size-tokenizer
+    title: Vocabulary size 与 tokenizer 训练
+    summary: 词表大则序列短但 embedding 大、稀有 token 欠训练；怎么用语料训练 tokenizer
+    core: false
+    requires:
+    - t08.tokenization-tokenization-levels
+  - id: t08.tokenizer-fertility-effective-context
+    title: Tokenizer fertility、多语言与 effective context
+    summary: 每词 token 数决定不同语言的成本与有效上下文长度
+    core: false
+    requires:
+    - t08.tokenization-tokenization-levels
+  - id: t08.web-cleaning-pipeline
+    title: Web 数据 cleaning pipeline
+    summary: 语言识别、启发式过滤、去重、质量分类、安全过滤的顺序
+    core: true
+    requires:
+    - t08.pretraining-data-sources
+  - id: t08.deduplication-minhash
+    title: Deduplication：MinHash 与规模
+    summary: 重复数据导致记忆与评测泄漏；精确去重加 MinHash 近似去重
+    core: false
+    requires:
+    - t08.web-cleaning-pipeline
+  - id: t08.quality-classifier-perplexity-filtering
+    title: Quality classifier 与 perplexity filtering
+    summary: 用分类器或小模型困惑度挑出高质量文本
+    core: false
+    requires:
+    - t08.web-cleaning-pipeline
+  - id: t08.pii-removal
+    title: PII removal
+    summary: 正则与 NER 识别并脱敏邮箱、电话、地址
+    core: false
+    requires:
+    - t08.web-cleaning-pipeline
+  - id: t08.toxicity-over-filtering
+    title: Toxicity 过滤与 over-filtering
+    summary: 过滤有害内容，但过度过滤会丢掉稀有与边缘语言，伤害泛化
+    core: false
+    requires:
+    - t08.web-cleaning-pipeline
+  - id: t08.data-mixture-temperature-sampling
+    title: Data mixture 与 temperature sampling
+    summary: 按数据源配比，temperature 平滑大小源的权重；过采样小数据集有过拟合风险
+    core: false
+    requires:
+    - t08.pretraining-data-sources
+  - id: t08.data-scheduling-curriculum-annealing
+    title: Data scheduling、curriculum 与 annealing
+    summary: 训练阶段不同配比，末期用高质量数据 annealing
+    core: false
+    requires:
+    - t08.data-mixture-temperature-sampling
+  - id: t08.synthetic-data-model-collapse
+    title: Synthetic data 与 model collapse
+    summary: 用模型生成训练数据补稀缺领域；错误放大与多样性下降最终导致 collapse
+    core: false
+    requires:
+    - t08.data-mixture-temperature-sampling
+  summary: 数据准备与 tokenization（Data Preparation）
+  order: 8
+- id: t09
+  title: 训练生成式模型（Training of Generative AI Models）
+  children:
+  - id: t09.training-data-pipeline
+    title: 训练数据流水线 Training data pipeline
+    summary: raw text 到 token、batch、loss、梯度更新；大数据集用流式读取，epoch 的含义随之改变
+    core: false
+  - id: t09.batching-loss-mask
+    title: Batching 与 loss mask
+    summary: 按长度分桶或 packing 减少 padding；attention mask 与 label 的构造
+    core: false
+    requires:
+    - t09.training-data-pipeline
+  - id: t09.gpu-gpu-memory
+    title: GPU 显存构成 GPU memory
+    summary: 参数、梯度、优化器状态、activation 四块抢显存；定位 OOM 先看哪块
+    core: false
+    requires:
+    - t09.training-data-pipeline
+  - id: t09.mixed-precision-fp16-bf16-loss-scaling
+    title: Mixed precision：FP16、BF16 与 loss scaling
+    summary: 低精度算、高精度存 master weights；FP16 要 loss scaling，BF16 动态范围大
+    core: true
+    requires:
+    - t09.gpu-gpu-memory
+  - id: t09.activation-checkpointing-gradient-accumulation
+    title: Activation checkpointing 与 gradient accumulation
+    summary: 重算换显存；累积小 batch 的梯度模拟大 batch；两者解决的问题不同
+    core: true
+    requires:
+    - t09.gpu-gpu-memory
+  - id: t09.mfu-checkpoint-resume-training-monitoring
+    title: 训练监控、MFU 与 checkpoint resume Training monitoring
+    summary: 看 loss、grad norm、吞吐；MFU 衡量算力利用率；checkpoint 要含优化器与数据位置
+    core: false
+    requires:
+    - t09.training-data-pipeline
+  - id: t09.parallelism-overview
+    title: 分布式训练策略全景 Parallelism overview
+    summary: data、tensor、pipeline、sequence、expert 并行各切什么
+    core: true
+    requires:
+    - t09.gpu-gpu-memory
+  - id: t09.ddp-fsdp-zero
+    title: DDP、FSDP 与 ZeRO
+    summary: DDP 复制模型并 all-reduce 梯度；ZeRO 与 FSDP 把优化器、梯度、参数分片
+    core: false
+    requires:
+    - t09.parallelism-overview
+  - id: t09.tensor-parallelism
+    title: Tensor parallelism
+    summary: 层内按矩阵切分，每层都要通信，通常限在节点内
+    core: false
+    requires:
+    - t09.parallelism-overview
+  - id: t09.pipeline-parallelism-bubble
+    title: Pipeline parallelism 与 bubble
+    summary: 按层分 stage，micro-batch 填充流水线减小 bubble
+    core: false
+    requires:
+    - t09.parallelism-overview
+  - id: t09.hybrid-parallelism
+    title: Hybrid parallelism
+    summary: 3D 并行组合，按通信带宽把维度映射到拓扑
+    core: false
+    requires:
+    - t09.ddp-fsdp-zero
+    - t09.tensor-parallelism
+    - t09.pipeline-parallelism-bubble
+  - id: t09.moe-routing
+    title: MoE 架构与 routing
+    summary: 用 router 稀疏激活少数 expert，参数多而每 token 算力不变；Mixtral 的总参数与激活参数不同
+    core: true
+    requires:
+    - t07.ffn-swiglu-feed-forward-network
+  - id: t09.moe-load-balancing-expert-collapse
+    title: MoE load balancing 与 expert collapse
+    summary: router 偏向少数 expert 导致塌缩，用辅助 loss 或无损均衡手段维持分布
+    core: false
+    requires:
+    - t09.moe-routing
+  - id: t09.expert-parallelism
+    title: Expert parallelism
+    summary: 把 expert 分到不同设备，用 all-to-all 路由 token，处理容量与通信
+    core: false
+    requires:
+    - t09.moe-routing
+    - t09.parallelism-overview
+  - id: t09.moe-vs-dense
+    title: MoE vs dense：推理代价与选型
+    summary: MoE 的显存和小 batch 效率比 dense 差；容量大、推理并发高时才划算
+    core: false
+    requires:
+    - t09.moe-load-balancing-expert-collapse
+  - id: t09.knowledge-distillation
+    title: Knowledge distillation
+    summary: 小模型学习大模型的输出分布或生成样本；soft 与 hard distillation 的区别
+    core: false
+    requires:
+    - t06.cross-entropy-perplexity
+  summary: 训练生成式模型（Training of Generative AI Models）
+  order: 9
+- id: t10
+  title: 微调（Fine-Tuning）
+  children:
+  - id: t10.sft-continual-pretraining-what-sft-changes
+    title: SFT 改变什么与 continual pretraining What SFT changes
+    summary: SFT 主要改行为而不是知识；continual pretraining 继续 next-token 学领域知识
+    core: true
+  - id: t10.prompting-rag-fine-tuning
+    title: Prompting、RAG 与 fine-tuning 的选择
+    summary: 先判断瓶颈是行为还是知识；缺信息或信息常变时别 fine-tune
+    core: true
+    requires:
+    - t10.sft-continual-pretraining-what-sft-changes
+    - t04.rag-why-use-rag
+  - id: t10.sft-objective-loss-masking
+    title: SFT objective 与 loss masking
+    summary: 自回归 cross-entropy，只在 response token 上算 loss
+    core: true
+    requires:
+    - t10.sft-continual-pretraining-what-sft-changes
+  - id: t10.sft-sft-data
+    title: SFT 数据：来源、质量与数量 SFT data
+    summary: 几千条高质量胜过海量低质（LIMA）；多样性、一致性、正确性
+    core: true
+    requires:
+    - t10.sft-continual-pretraining-what-sft-changes
+  - id: t10.chat-template-example-packing
+    title: Chat template 与 example packing
+    summary: 按模板分隔 system、user、assistant；packing 提效但可能跨样本污染
+    core: false
+    requires:
+    - t10.sft-objective-loss-masking
+  - id: t10.full-fine-tuning-vs-peft
+    title: Full fine-tuning vs PEFT
+    summary: PEFT 便宜、可切换、不易遗忘；full fine-tuning 容量最大
+    core: true
+    requires:
+    - t10.sft-continual-pretraining-what-sft-changes
+  - id: t10.lora
+    title: LoRA 原理
+    summary: 冻结原权重，学低秩增量 BA；低秩假设使训练参数大幅减少
+    core: true
+    requires:
+    - t10.full-fine-tuning-vs-peft
+  - id: t10.lora-rank-lora-hyperparameters
+    title: LoRA 超参：rank 与作用层 LoRA hyperparameters
+    summary: rank、alpha、dropout 与挂在哪些线性层；任务离基座越远 rank 越大
+    core: true
+    requires:
+    - t10.lora
+  - id: t10.qlora
+    title: QLoRA
+    summary: 基座 4-bit NF4 量化冻结，只训 LoRA；单卡微调大模型
+    core: false
+    requires:
+    - t10.lora
+  - id: t10.prompt-tuning-prefix-tuning
+    title: Prompt tuning 与 prefix tuning
+    summary: 学习软 token：prompt tuning 只在输入层，prefix tuning 每层都加
+    core: false
+    requires:
+    - t10.full-fine-tuning-vs-peft
+  - id: t10.adapters
+    title: Adapters
+    summary: 在层内插入小瓶颈 MLP；相比 LoRA 增加推理延迟
+    core: false
+    requires:
+    - t10.full-fine-tuning-vs-peft
+  - id: t10.lora-merge
+    title: LoRA merge 与变体
+    summary: 推理前把增量并回基座没有额外延迟；DoRA、LoRA+ 等变体
+    core: false
+    requires:
+    - t10.lora
+  - id: t10.catastrophic-forgetting
+    title: Catastrophic forgetting
+    summary: 微调后通用能力下降；混合通用数据、降学习率、用 PEFT 缓解
+    core: true
+    requires:
+    - t10.sft-continual-pretraining-what-sft-changes
+  - id: t10.sft-evaluation-gate
+    title: SFT 上线前的 evaluation gate
+    summary: 目标任务提升、通用能力不退化、安全不退化三条都过才发布
+    core: false
+    requires:
+    - t10.catastrophic-forgetting
+  - id: t10.neftune
+    title: NEFTune
+    summary: 训练时给输入 embedding 加噪声，提高指令跟随质量
+    core: false
+    requires:
+    - t10.sft-objective-loss-masking
+  - id: t10.peft-failure-modes-capacity-ladder
+    title: PEFT failure modes 与 capacity ladder
+    summary: PEFT 质量到顶时按容量阶梯：加 rank、扩作用层、再考虑 full fine-tuning
+    core: false
+    requires:
+    - t10.lora-rank-lora-hyperparameters
+  - id: t10.multi-adapter-serving
+    title: Multi-adapter serving
+    summary: 一个基座加多个 LoRA adapter 在线切换，服务大量任务变体
+    core: false
+    requires:
+    - t10.lora-merge
+  summary: 微调（Fine-Tuning）
+  order: 10
+- id: t11
+  title: 对齐（Alignment）
+  children:
+  - id: t11.alignment-rlhf-pipeline
+    title: Alignment 与 RLHF pipeline
+    summary: 预训练模型有知识但不可控；RLHF 三步：SFT、训练 reward model、用 RL 优化策略
+    core: true
+    requires:
+    - t06.rl-llm-pipeline
+  - id: t11.reward-model-bradley-terry
+    title: Reward model 与 Bradley-Terry
+    summary: 用成对偏好训练打分模型，概率正比于两个回答得分之差的 sigmoid
+    core: false
+    requires:
+    - t11.alignment-rlhf-pipeline
+  - id: t11.kl-penalty
+    title: KL penalty
+    summary: 约束策略不要偏离参考模型，防止 reward hacking 和语言退化
+    core: false
+    requires:
+    - t11.reward-model-bradley-terry
+  - id: t11.ppo
+    title: PPO
+    summary: clip 概率比限制每步更新幅度的 policy gradient；RLHF 要同时维护四个模型
+    core: true
+    requires:
+    - t11.kl-penalty
+  - id: t11.dpo
+    title: DPO
+    summary: 把偏好损失直接写成策略与参考模型的对数比，不需要 reward model 与 RL 循环
+    core: true
+    requires:
+    - t11.reward-model-bradley-terry
+  - id: t11.dpo-rlhf-vs-dpo
+    title: DPO 变体与 RLHF vs DPO
+    summary: IPO、KTO、SimPO 修补 DPO 的缺陷；连续奖励、在线探索时仍选 RLHF
+    core: false
+    requires:
+    - t11.dpo
+    - t11.ppo
+  - id: t11.constitutional-ai-rlaif
+    title: Constitutional AI 与 RLAIF
+    summary: 用成文原则让模型自评自改，AI 反馈替代人工标注；准则能写清楚时才可靠
+    core: false
+    requires:
+    - t11.alignment-rlhf-pipeline
+  - id: t11.reward-hacking
+    title: Reward hacking
+    summary: 策略钻奖励代理的空子，得分高但偏离真实目标
+    core: true
+    requires:
+    - t11.reward-model-bradley-terry
+  - id: t11.sycophancy
+    title: Sycophancy
+    summary: 偏好数据奖励附和，模型就学会迎合用户
+    core: false
+    requires:
+    - t11.reward-hacking
+  - id: t11.alignment-tax
+    title: Alignment tax
+    summary: 对齐可能降低某些能力，现代配方已大幅缓解
+    core: false
+    requires:
+    - t11.alignment-rlhf-pipeline
+  - id: t11.inner-vs-outer-alignment
+    title: Inner vs outer alignment
+    summary: outer 问目标是否写对，inner 问模型学到的目标是否就是写下的目标
+    core: false
+    requires:
+    - t11.reward-hacking
+  - id: t11.jailbreak-attacks
+    title: Jailbreak attacks
+    summary: 对齐是行为层面的，可被角色扮演、编码、many-shot 等绕过
+    core: true
+    requires:
+    - t11.alignment-rlhf-pipeline
+  - id: t11.safety-defenses
+    title: 分层防御 Safety defenses
+    summary: 输入过滤、模型层对齐、输出过滤、监控叠加，没有单点可靠
+    core: false
+    requires:
+    - t11.jailbreak-attacks
+  - id: t11.scalable-oversight-weak-to-strong
+    title: Scalable oversight 与 weak-to-strong
+    summary: 模型强过人类评估者时怎么监督：辩论、递归 reward、弱监督强
+    core: false
+    requires:
+    - t11.reward-hacking
+  - id: t11.alignment-evaluation-open-problems
+    title: Alignment evaluation 与 open problems
+    summary: 多维度评估对齐程度；scalable oversight、欺骗性对齐等仍无解
+    core: false
+    requires:
+    - t11.scalable-oversight-weak-to-strong
+    - t11.inner-vs-outer-alignment
+  summary: 对齐（Alignment）
+  order: 11
+- id: t12
+  title: 推理模型（Reasoning Models）
+  children:
+  - id: t12.reasoning-model-llm
+    title: Reasoning model 与普通 LLM 的区别
+    summary: 普通 LLM 每个答案用固定算力，reasoning model 先生成长 thinking tokens 再作答，算力随难度变
+    core: true
+  - id: t12.cot-emergence-thinking-length
+    title: CoT 长度、模型规模与 emergence Thinking length
+    summary: CoT 长度与质量非单调；推理能力随规模涌现，小模型加 CoT 反而差
+    core: false
+    requires:
+    - t12.reasoning-model-llm
+  - id: t12.rlvr-rlhf
+    title: RLVR 与 RLHF 的区别
+    summary: RLVR 用可程序验证的奖励（数学答案、代码测试），不需要 reward model
+    core: true
+    requires:
+    - t11.alignment-rlhf-pipeline
+  - id: t12.format-rewards
+    title: Format rewards
+    summary: 用规则奖励强制 thinking 标签等输出结构
+    core: false
+    requires:
+    - t12.rlvr-rlhf
+  - id: t12.prm-orm
+    title: PRM 与 ORM
+    summary: outcome reward 只看最终答案，process reward 给每一步打分；PRM 稠密但标注贵
+    core: false
+    requires:
+    - t12.rlvr-rlhf
+  - id: t12.grpo
+    title: GRPO
+    summary: 同一 prompt 采样一组回答，用组内相对得分当 advantage，不需要 critic
+    core: true
+    requires:
+    - t11.ppo
+    - t12.rlvr-rlhf
+  - id: t12.grpo-advantage-group
+    title: GRPO advantage 与退化 group
+    summary: advantage 是组内标准化的奖励；全对或全错时 advantage 为零、无梯度
+    core: false
+    requires:
+    - t12.grpo
+  - id: t12.inference-time-compute-scaling
+    title: Inference-time compute scaling
+    summary: 用更多 thinking tokens、采样或搜索换正确率；按题目难度分配预算最划算
+    core: true
+    requires:
+    - t12.reasoning-model-llm
+  - id: t12.reasoning-distillation
+    title: Reasoning distillation
+    summary: 用大推理模型的 trace 做 SFT 训小模型；小模型上通常比直接 RL 更划算
+    core: false
+    requires:
+    - t12.reasoning-model-llm
+  - id: t12.rejection-sampling-star
+    title: Rejection sampling 与 STaR
+    summary: 采样后只保留答对的推理链再训练，迭代自我改进
+    core: false
+    requires:
+    - t12.reasoning-distillation
+  - id: t12.reasoning-effort
+    title: Reasoning effort 与延迟
+    summary: 可调 thinking 预算，质量和延迟成本之间做取舍
+    core: false
+    requires:
+    - t12.inference-time-compute-scaling
+  - id: t12.mcts-llm
+    title: MCTS 在 LLM 推理中的角色
+    summary: 树搜索探索推理路径，用价值估计剪枝；成本高
+    core: false
+    requires:
+    - t12.inference-time-compute-scaling
+    - t12.prm-orm
+  - id: t12.deepseek-r1-pipeline
+    title: DeepSeek-R1 多阶段 pipeline
+    summary: 冷启动 SFT、推理 RL、拒绝采样 SFT、全场景 RL；它证明纯 RL 能涌现推理
+    core: true
+    requires:
+    - t12.grpo
+    - t12.format-rewards
+    - t12.rejection-sampling-star
+  - id: t12.reasoning-benchmarks
+    title: Reasoning benchmarks 与主流模型
+    summary: AIME、GPQA、SWE-bench 等；哪些已饱和；o1/o3、R1 的差异
+    core: false
+    requires:
+    - t12.deepseek-r1-pipeline
+  - id: t12.unfaithful-cot
+    title: 误差累积、unfaithful CoT 与安全
+    summary: 链越长错误越累积；写出的推理未必是真实计算过程，监督它有风险
+    core: false
+    requires:
+    - t12.reasoning-model-llm
+  - id: t12.reasoning-or-pattern-matching
+    title: 会推理还是模式匹配 Reasoning or pattern matching
+    summary: 两边的证据与仍未解决的研究问题
+    core: false
+    requires:
+    - t12.unfaithful-cot
+  summary: 推理模型（Reasoning Models）
+  order: 12
+- id: t13
+  title: LLM 推理（LLM Inference）
+  children:
+  - id: t13.prefill-decode
+    title: Prefill 与 decode
+    summary: prefill 并行处理整个 prompt 是 compute-bound，decode 逐 token 生成是 memory-bound
+    core: true
+    requires:
+    - t07.self-attention-q-k-v-scaling
+  - id: t13.decoding-strategies-decode-time
+    title: Decoding strategies 与 decode-time 去幻觉
+    summary: greedy、beam、sampling（temperature、top-k、top-p、min-p）；DoLa 等对比解码
+    core: true
+  - id: t13.decode-memory-bound-arithmetic-intensity-rooflin
+    title: Decode 为何 memory-bound：arithmetic intensity 与 roofline
+    summary: 每步要读完整权重，算术强度低；减少读取量比加算力更有效
+    core: true
+    requires:
+    - t13.prefill-decode
+  - id: t13.inference-metrics-ttft-and-tpot
+    title: Inference metrics 与延迟诊断 TTFT and TPOT
+    summary: TTFT 看 prefill，TPOT 看 decode，throughput 看批处理；按指标定位瓶颈
+    core: true
+    requires:
+    - t13.prefill-decode
+  - id: t13.kv-cache
+    title: KV cache 大小估算
+    summary: 每层每 token 存 K 与 V；大小随层数、序列长度、KV 头数线性增长
+    core: true
+    requires:
+    - t13.prefill-decode
+  - id: t13.mqa-gqa-mla
+    title: MQA、GQA 与 MLA
+    summary: 让多个 query 头共享 KV 头，或低秩压缩 KV，成倍缩小 cache
+    core: true
+    requires:
+    - t13.kv-cache
+    - t07.multi-head-attention
+  - id: t13.kv-cache-pagedattention-and-prefix-caching
+    title: KV cache 运行时管理 PagedAttention and prefix caching
+    summary: 分页分配避免碎片，prefix caching 复用共同前缀，量化与淘汰
+    core: false
+    requires:
+    - t13.kv-cache
+  - id: t13.quantization-ptq-qat
+    title: Quantization 基础：PTQ 与 QAT
+    summary: INT8/INT4 缩小权重加快 decode；PTQ 事后量化简单，QAT 训练中感知量化精度更好
+    core: true
+    requires:
+    - t13.decode-memory-bound-arithmetic-intensity-rooflin
+  - id: t13.gptq-awq-activation-quantization
+    title: GPTQ、AWQ 与 activation quantization
+    summary: GPTQ 逐层补偿量化误差，AWQ 保护重要通道；激活有离群值更难量化
+    core: false
+    requires:
+    - t13.quantization-ptq-qat
+  - id: t13.pruning
+    title: Pruning
+    summary: 非结构化剪枝稀疏度高但难加速，结构化剪枝可直接提速
+    core: false
+    requires:
+    - t13.quantization-ptq-qat
+  - id: t13.continuous-batching
+    title: Continuous batching 与系统层优化
+    summary: 按 token 步调度、完成即换入新请求，利用率远高于静态 batch
+    core: false
+    requires:
+    - t13.prefill-decode
+  - id: t13.speculative-decoding
+    title: Speculative decoding
+    summary: 小模型起草、大模型并行验证；小 batch 受益，大 batch 可能更慢
+    core: true
+    requires:
+    - t13.decode-memory-bound-arithmetic-intensity-rooflin
+    - t13.decoding-strategies-decode-time
+  - id: t13.prefill-decode-disaggregation-chunked-prefill
+    title: Prefill/decode disaggregation 与 chunked prefill
+    summary: 分开部署避免长 prefill 卡住 decode，或把 prefill 切块混排
+    core: false
+    requires:
+    - t13.continuous-batching
+  - id: t13.serving-frameworks
+    title: Serving frameworks 对比
+    summary: vLLM、TensorRT-LLM、SGLang 等在硬件、延迟、功能上的取舍
+    core: false
+    requires:
+    - t13.continuous-batching
+  - id: t13.on-device-deployment
+    title: 端侧部署 On-device deployment
+    summary: 手机和笔记本受内存与功耗限制，需要量化与小模型
+    core: false
+    requires:
+    - t13.quantization-ptq-qat
+  - id: t13.model-routing-cascading
+    title: Model routing 与 cascading
+    summary: 按难度把请求分给小模型或大模型；路由器与升级阈值要用评测调
+    core: false
+    requires:
+    - t05.golden-test-set-ci-cd-shadow-deployment
+  summary: LLM 推理（LLM Inference）
+  order: 13
+- id: t14
+  title: 长上下文（Long Context Modeling）
+  children:
+  - id: t14.context-length-long-context-challenges
+    title: Context length 与长序列为什么难 Long-context challenges
+    summary: context length 是一次前向能处理的 token 上限；二次 attention 与 KV cache 是瓶颈
+    core: true
+    requires:
+    - t07.transformer-rnn-cnn-transformer-advantages
+  - id: t14.lost-in-the-middle
+    title: Lost in the middle
+    summary: 长上下文中模型偏重开头结尾；塞更多不等于答得更好
+    core: true
+    requires:
+    - t14.context-length-long-context-challenges
+  - id: t14.context-extension
+    title: Context extension 方法全景
+    summary: 继续预训练、位置插值、位置缩放、外部记忆、检索五类；扩展后检索质量不一定提升
+    core: true
+    requires:
+    - t07.rope
+  - id: t14.position-interpolation-ntk-aware-yarn
+    title: Position Interpolation、NTK-aware 与 YaRN
+    summary: 把位置压回训练范围；NTK 与 YaRN 按频段缩放保留高频
+    core: false
+    requires:
+    - t14.context-extension
+  - id: t14.exact-approximate-attention
+    title: Exact 与 approximate attention
+    summary: exact 保持 softmax attention 结果，approximate 换精度降成本
+    core: false
+    requires:
+    - t14.context-length-long-context-challenges
+  - id: t14.flashattention
+    title: FlashAttention
+    summary: 分块在 SRAM 里算 attention 不落地完整分数矩阵，exact 而且省显存带宽
+    core: true
+    requires:
+    - t14.exact-approximate-attention
+  - id: t14.sparse-attention
+    title: Sparse attention
+    summary: 滑窗、全局 token、块稀疏限制可见范围；漏掉远程依赖是主要失败点
+    core: false
+    requires:
+    - t14.exact-approximate-attention
+  - id: t14.linearized-low-rank-attention
+    title: Linearized 与 low-rank attention
+    summary: 核函数改写或低秩投影让复杂度降到线性，质量有损
+    core: false
+    requires:
+    - t14.exact-approximate-attention
+  - id: t14.ssm-mamba
+    title: SSM 与 Mamba
+    summary: 固定大小状态循环处理序列，线性复杂度；Mamba 让参数随输入选择
+    core: false
+    requires:
+    - t14.context-length-long-context-challenges
+  - id: t14.hybrid-ssm-attention-hybrid-architectures
+    title: Hybrid SSM-attention 架构 Hybrid architectures
+    summary: 混合 Mamba 与 attention 层兼顾长序列效率与精确召回，如 Jamba
+    core: false
+    requires:
+    - t14.ssm-mamba
+  - id: t14.ring-attention-sequence-parallelism
+    title: Ring attention 与 sequence parallelism
+    summary: 序列切到多卡，KV 块环形传递，超出单卡的长度也能算
+    core: false
+    requires:
+    - t14.flashattention
+    - t09.parallelism-overview
+  - id: t14.maximum-effective-context-length
+    title: Maximum 与 effective context length
+    summary: 声称的最大长度不等于可靠使用的长度
+    core: false
+    requires:
+    - t14.lost-in-the-middle
+  - id: t14.long-context-evaluation
+    title: Long-context evaluation
+    summary: needle-in-a-haystack 与 RULER 等基准怎么判断是否真支持该长度
+    core: false
+    requires:
+    - t14.maximum-effective-context-length
+  - id: t14.rag-vs-long-context
+    title: RAG vs long context
+    summary: 按成本、更新频率、精确引用与推理需求选择检索或直接塞进长上下文
+    core: true
+    requires:
+    - t04.rag-why-use-rag
+    - t14.lost-in-the-middle
+  - id: t14.long-context-engineering
+    title: 长上下文工程实践 Long-context engineering
+    summary: 分层策略：FlashAttention、KV 优化、检索与摘要，最后才靠更长窗口
+    core: true
+    requires:
+    - t14.context-extension
+    - t14.flashattention
+  summary: 长上下文（Long Context Modeling）
+  order: 14
