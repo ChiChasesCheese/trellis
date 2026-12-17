@@ -5,30 +5,27 @@ type: qa
 step: 1
 ---
 ## Q
-AI 应用和 agent 带来了哪些新的安全问题？厂商卖什么来管？
+AI 应用和 agent 带来哪些新风险？厂商卖什么？
 
 ## A
-**新攻击面是提示、数据和 agent 的工具权限；对应的产品是 AI 网关、AI 红队测试、运行时防护和模型供应链扫描。**
+**新攻击面是提示、数据、agent 的工具权限。**
 
-**风险：**
-- **提示注入（prompt injection）：**
-  - 直接注入：用户在输入里下指令；
-  - 间接注入：藏在 agent 读到的网页或文档里。
-- **数据外泄：** 敏感数据进了提示或输出。
-- **agent 权限过大：** 能调用的工具超过任务需要，被注入后就能乱删乱发。
-- **模型供应链：** 下载的模型文件或依赖里带恶意代码。
-- **越狱（jailbreak）：** 绕过模型自身的安全限制。
+| 风险 | 说明 |
+|---|---|
+| prompt injection | 直接写在输入里，或藏在 agent 读到的网页、文档里 |
+| 数据外泄 | 敏感数据进提示或输出 |
+| agent 权限过大 | 被注入后能乱删乱发 |
+| 模型供应链 | 模型文件或依赖带恶意代码 |
+| jailbreak | 绕过模型安全限制 |
 
-**产品：**
-- **AI 网关（AI gateway）：** 所有模型流量都经过它，在中间检查、执行策略、记录；
-- **AI 红队测试（AI red teaming）：** 自动对你的 AI 应用发起攻击；
-- **运行时防护：** 拦截恶意提示和越权的工具调用；
-- **AI 资产清点：** 公司里有哪些模型、agent，谁在用。
+| 产品 | 做什么 |
+|---|---|
+| AI gateway | 所有模型流量过它：检查、策略、记录 |
+| AI red teaming | 自动攻击你的 AI 应用 |
+| runtime protection | 拦恶意提示和越权调用 |
+| AI 资产清点 | 有哪些模型、agent、谁在用 |
 
-**例子：Palo Alto Networks 的 Prisma AIRS**
-- 网关 2026-07-16 正式发布；
-- 有红队测试和 AI 供应链安全；
-- 和 Cortex 集成，用来管 Claude Code、Cursor 这类编码 agent。
+**例：** Prisma AIRS，网关 2026-07-16 GA；与 Cortex 集成管 Claude Code、Cursor。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

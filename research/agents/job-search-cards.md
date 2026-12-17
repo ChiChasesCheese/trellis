@@ -15,7 +15,8 @@ When a loop ends, `release` sends the cards home and the knowledge stays.
 
 1. Read the JD and the invite. Find the industry: add the company under `<industry>.players` (a new
    industry branch if none fits). Put general facts you learned into the industry leaves, not into the company card.
-2. Map each JD requirement to `skill::` tags. If a requirement has no evidence card, that is a gap: write the
+2. Run `uv run python scripts/jd_match.py <JD url | file>`: each JD line → `skill::` tags (patterns in
+   `research/agents/jd_skills.yaml`) → evidence cards, plus the gaps. Map each JD requirement to `skill::` tags. If a requirement has no evidence card, that is a gap: write the
    evidence card if Chi has the experience, otherwise put the honest gap line on the match card.
 3. Write the `match.<co-role>` leaf: one match card, one keyword card.
 4. Add a part to `plan.json`, ordered by interview time, then run `company_deck.py --deck "6 面试冲刺" deal`.
@@ -28,3 +29,9 @@ When a loop ends, `release` sends the cards home and the knowledge stays.
 - Public cards (`industries`) never say Chi is interviewing anywhere and never carry his answers.
 - Spoken lines are English, explanations are Chinese, keywords are bold (cards-show-content style).
 - `screen.*` and `evidence.*` are shared by every company: change them in place and do not fork them per company.
+
+## Which skills to grow
+
+`uv run python scripts/jd_match.py --corpus ~/Code/JobApply/data/cache/realtime-jd` ranks skills by the share of JDs
+that ask for them and shows how many evidence cards back each. A frequent skill with no card is the next thing to
+build or learn, and a frequent skill with only one card needs a second story.
