@@ -29,7 +29,7 @@ RoPE（Rotary Position Embedding）怎么编码位置？为什么 2023 年以后
 | 改频率就能扩上下文 | PI、NTK-aware、YaRN 都是改 θ，再做少量 continued pretraining |
 
 **Staff 层：** 直接用超过训练长度的位置会崩：低频维度会转到训练时没见过的角度。扩上下文的三种做法：
-- **PI（position interpolation）：** 把位置整体压缩，相邻 token 也一起被压，近处的分辨率会下降。
+- **position interpolation（PI，把位置整体压缩进训练时的范围）：** 把位置整体压缩，相邻 token 也一起被压，近处的分辨率会下降。
 - **NTK-aware：** 改 base，高频的维度几乎不动。
 - **YaRN：** 按频率分段处理，再给 attention 加一个温度修正。
 

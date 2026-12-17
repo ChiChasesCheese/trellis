@@ -17,7 +17,7 @@ tags: [面试题, aiei::1.5]
 |---|---|---|
 | Pretraining | ML | 提需求：语言、领域 |
 | Fine-tuning | 合作 | ML 跑训练；AI 定评测标准、整理数据 |
-| Evaluation | 都是 | ML 看 loss 与 benchmark；AI 看端到端行为 |
+| Evaluation | 都是 | ML 看 loss 与 benchmark（固定题库上的标准测试）；AI 看端到端行为 |
 | Deployment | 都是 | ML 管服务效率；AI 管应用怎么用 |
 | Prompt 与检索 | AI | ML 提供模型行为反馈 |
 

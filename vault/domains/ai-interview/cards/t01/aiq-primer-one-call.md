@@ -30,7 +30,7 @@ tags: [讲解]
 
 **再记三个词：**
 - context window：一次调用能放进的 token 总数上限（输入加输出），常见 128K。
-- prefill 与 decode：输入的 token 可以一次并行算完（prefill）；输出只能一个接一个生成（decode）。所以输出 token 比输入 token 贵，也慢。
+- prefill（处理输入）与 decode（逐个生成输出）：输入的 token 可以一次并行算完（prefill）；输出只能一个接一个生成（decode）。所以输出 token 比输入 token 贵，也慢。
 - KV cache：生成每个新 token 都要回看前文；把前文在每层算出的中间向量（key、value）存下来，就不用重算。代价是显存，随上下文长度线性增长。
 
 **Staff 层：**

@@ -11,7 +11,7 @@ tags: [面试题, aiei::5.5]
 说一下主流 benchmark 的版图。今天哪些还能区分前沿模型，哪些已经饱和？
 
 ## A
-**一句话：** 按能力分四簇：知识与推理、数学、代码、聚合榜单。旧的一批（MMLU、HellaSwag、ARC、GSM8K）前沿模型已接近满分，区分度不断转移到更难的新题：MMLU-Pro、竞赛级数学、agentic 的 SWE-bench 类，以及人类偏好榜。每一代 benchmark 都在被追平。
+**一句话：** 按能力分四簇：知识与推理、数学、代码、聚合榜单。旧的一批（MMLU、HellaSwag、ARC、GSM8K（小学应用题））前沿模型已接近满分，区分度不断转移到更难的新题：MMLU-Pro、竞赛级数学、agentic 的 SWE-bench（修真实代码库 issue）类，以及人类偏好榜。每一代 benchmark 都在被追平。
 
 ```mermaid
 flowchart TD

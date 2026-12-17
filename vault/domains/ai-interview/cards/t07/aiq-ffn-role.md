@@ -35,7 +35,7 @@ FFN(x) = W2 · σ(W1·x + b1) + b2       W1: d -> 4d    W2: 4d -> d
 **Staff 层：**
 - 把 FFN 看成 key-value 存储：W1 的每一行是一个「模式探测器」，命中后激活，W2 对应的列写入相关内容。实验里能找到专管某些事实的神经元，这是模型知识大多存在 FFN 的证据之一。
 - 保持总参数不变时，FFN 与 d 的比例在相当宽的范围内对 loss 影响很小，所以 4 倍是「不出错的默认」；真正需要权衡的是 FFN 和层数、宽度怎么分。
-- 想要更大容量又不增加每 token 的计算，用 MoE：把一个 FFN 换成几十个小 FFN（expert），每个 token 只走其中的 top-k 个。attention 不做 MoE。
+- 想要更大容量又不增加每 token 的计算，用 MoE：把一个 FFN 换成几十个小 FFN，每个叫 expert（专家），每个 token 只走其中的 top-k 个。attention 不做 MoE。
 
 <details class="pt" markdown="1"><summary>追问</summary>
 

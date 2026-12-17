@@ -38,7 +38,7 @@ flowchart TD
 
 <details class="pt" markdown="1"><summary>追问</summary>
 
-- **为什么 decoder 只能看前文？** 训练时每个位置都要预测下一个 token，如果能看到后文就等于看到答案。实现上用 causal mask 把后文的 attention 分数屏蔽掉。
+- **为什么 decoder 只能看前文？** 训练时每个位置都要预测下一个 token，如果能看到后文就等于看到答案。实现上用 causal mask（只许看前文的遮罩）把后文的 attention 分数屏蔽掉。
 - **encoder 能用来生成吗？** 原生不行，它没有「下一个」的训练目标；硬做需要额外设计，效果和成本都不如直接用 decoder。
 
 </details>

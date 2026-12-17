@@ -33,6 +33,6 @@ flowchart TD
 
 **Staff 层：**
 - 分数只通过乘积 Wq·Wkᵀ 出现，输出只通过 Wv·Wo 出现。可以把一个 head 看成两条独立的回路：**QK 回路**决定「看哪里」，**OV 回路**决定「搬什么过来」。
-- 三者的地位不对等：GQA / MQA 让多个 query head 共用同一组 K、V，质量几乎不掉，KV cache 却省了好几倍；说明 K、V 可以共享，而 Q 要保持多样。
+- 三者的地位不对等：GQA / MQA（multi-query attention，所有 head 共用一组）让多个 query head 共用同一组 K、V，质量几乎不掉，KV cache 却省了好几倍；说明 K、V 可以共享，而 Q 要保持多样。
 - MLA（DeepSeek 的做法）更进一步，把 K、V 压成一个低秩的潜向量，缓存的只有它。
-- 共用 Q 与 K 并非完全不可行：Reformer 为了用 LSH 分桶近似 attention，就用了共享 QK，是拿表达力换复杂度的取舍。
+- 共用 Q 与 K 并非完全不可行：Reformer 为了用 LSH（局部敏感哈希，相近向量落进同一桶）分桶近似 attention，就用了共享 QK，是拿表达力换复杂度的取舍。

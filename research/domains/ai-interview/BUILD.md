@@ -17,11 +17,18 @@ one style, Sr/Staff depth, difficulty rising, no pointers on cards.
 | 2026-12-16 | outline, skeleton, 13 samples (t02, t04, t07, t11–t14) | committed edac78962 |
 | 2026-12-16 | t03 written + verified (32) | 6d9d9acf5 |
 | 2026-12-16 | t04 written + verified (37) | ddf24abbf |
-| 2026-12-16 | t13 written (37; FlashAttention 讲解 moved to t14) | verifying |
-| 2026-12-16 | t05, t07 writers | running |
+| 2026-12-16 | t13 written + verified (37) | 1c2877d62 |
+| 2026-12-16 | t05 (29), t14 (24), t01 (16) written + verified | 8123a76d6, facfd0f67, d0dc87c23 |
+| 2026-12-17 | t07 (30), t02 (16), t06 (23; 2 cards removed as repeats of t07/t09) | 47913d702, c383a7f2d, 82141b959 |
+| 2026-12-17 | t08 (34), t09 (35), t10 (34), t11 (28), t12 (29) | 5985520f7, 676c7513a, 8ea314c7f, b1fb5d5c6, 414d4f598 |
+| 2026-12-17 | 4 primer 讲解 cards opening t01; study order `skeleton` (chapters in order, not core-first); terms.yaml (gen_terms.py) | 00b9c7185 |
+| 2026-12-17 | term_order fixes (63 uses before taught) | running |
+
+All 354 questions covered: 408 cards, diagrams 54%. `check_cards.py` also checks ids across the deck (two collisions
+were caught late, t05/t06 and t08/t14).
 
 ## Next
 
-Writers for the remaining chapters (t05, t07, t14 → t01, t02, t06 → t08–t12), each followed by a verifier. Then
-`terms`/`term_order.py`, diagram share, Anki `--add aiq- ai-interview` + `anki-align`, and rebuild the 0 Vercel plan
-(`sources/local/plan/vercel/PAUSED.md`).
+term_order to 0 → full validate + pytest → Anki `scripts/anki_refresh.py --dry-run --add aiq- ai-interview`, real run,
+`uv run trellis --domain ai-interview anki-align` (sync before and after) → rebuild the 0 Vercel plan
+(`sources/local/plan/vercel/PAUSED.md`) → later: overlap with the older ai-eng / llm-inference cards.

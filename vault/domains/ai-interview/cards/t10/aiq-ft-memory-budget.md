@@ -26,6 +26,6 @@ LoRA（给冻结权重旁加一对小矩阵 B·A 的 PEFT 方法，rank 是这�
 **Full 怎么装下：** 把参数、梯度、优化器状态切到多卡（ZeRO 或 FSDP，把参数、梯度、优化器状态按卡分片的方案）。108 GB 切到 8 张卡，每张约 13.5 GB，再加 activation。
 
 **Staff 层：**
-- 7B LoRA 的 14 GB 里 13.5 GB 是冻结底座，adapter 的 0.64 GB 才是新增。底座本身再被量化成 4 bit，就是 QLoRA 的思路。
+- 7B LoRA 的 14 GB 里 13.5 GB 是冻结底座，adapter 的 0.64 GB 才是新增。底座本身再被量化成 4 bit，就是 QLoRA（4 bit 底座加 LoRA adapter）的思路。
 - Activation 往往是 LoRA 训练的真正瓶颈：LoRA 不减少反向传播要保存的中间结果。长序列时要用 gradient checkpointing（反向时重算，省显存、多约三分之一计算）。
 - 把这些数当作下限：实际要留 10% 到 20% 余量给碎片、通信缓冲和 CUDA context。

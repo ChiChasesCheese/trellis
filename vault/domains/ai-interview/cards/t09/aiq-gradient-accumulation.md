@@ -33,7 +33,7 @@ flowchart TD
 
 **必须做对的三件事：**
 - **loss 要除 K：** 每个 micro-batch 的 loss 乘 1/K，累加起来才等于大 batch 的平均。有 padding 时更严格：按「整个有效 batch 的 token 总数」归一，而不是每个 micro-batch 各自求平均。
-- **只在最后一个 micro-batch 同步：** DDP（每卡一份完整模型的数据并行）里前 K−1 次用 `no_sync()`，否则每个 micro-batch 都做一次 all-reduce，通信量乘 K。FSDP 同理，有对应的开关。
+- **只在最后一个 micro-batch 同步：** DDP（每卡一份完整模型的数据并行）里前 K−1 次用 `no_sync()`，否则每个 micro-batch 都做一次 all-reduce，通信量乘 K。FSDP（把权重和状态分片到各卡的数据并行）同理，有对应的开关。
 - **LR schedule 按 optimizer step 数：** warmup 步数和总步数都以更新次数计；把 micro-batch 数当成 step 数，warmup 会被拉长 K 倍。
 
 **Staff 层：**

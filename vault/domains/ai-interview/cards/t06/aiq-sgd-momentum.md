@@ -30,4 +30,4 @@ tags: [面试题, aiei::6.13]
 **Staff 层：**
 - 高维 loss 曲面上，大量局部极小点并不是主要障碍，鞍点和病态条件（各方向曲率相差很大）才是；momentum 的价值主要是后者和降低 mini-batch 噪声，“冲出局部极小”的说法偏口语。
 - Nesterov momentum：先按速度走一步，在**走完之后的位置**算 gradient，对曲率变化更敏感，是常见的小改进。
-- LLM 预训练基本不用纯 SGD + momentum，因为不同参数组（embedding、attention、FFN）的 gradient 尺度差别大，需要自适应步长，这正是 Adam 解决的。
+- LLM 预训练基本不用纯 SGD + momentum，因为不同参数组（embedding、attention、FFN）的 gradient 尺度差别大，需要自适应步长，这正是 Adam（给每个参数自适应步长）解决的。

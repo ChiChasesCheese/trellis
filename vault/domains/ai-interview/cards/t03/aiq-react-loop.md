@@ -11,7 +11,7 @@ tags: [讲解]
 模型自己决定要检索什么、调用什么工具时，prompt engineering 变成了什么？ReAct 循环是怎么工作的？
 
 ## A
-**一句话：** ReAct 把推理（Thought）和行动（Action）交替放进同一个 prompt：模型想一步，调用一个工具，读结果（Observation），再想下一步，直到能回答。每一轮的三元组都**追加进不断变长的上下文**。
+**一句话：** ReAct（Reason + Act）把推理（Thought）和行动（Action）交替放进同一个 prompt：模型想一步，调用一个工具，读结果（Observation），再想下一步，直到能回答。每一轮的三元组都**追加进不断变长的上下文**。
 
 ```mermaid
 flowchart TD

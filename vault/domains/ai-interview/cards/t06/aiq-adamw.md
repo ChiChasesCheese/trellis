@@ -8,10 +8,10 @@ tags: [面试题, aiei::6.15, aiei::9.12]
 ## Q
 **AdamW · 为什么不用 Adam**｜面试题 · 必会
 
-现代 LLM 为什么用 AdamW 而不是 Adam？“decoupled weight decay” 具体解耦了什么？
+现代 LLM 为什么用 AdamW 而不是 Adam？“decoupled weight decay（解耦的权重衰减）” 具体解耦了什么？
 
 ## A
-**一句话：** Weight decay 是让权重每步缩小一点，防止权重过大。Adam 里的 L2 正则把 `λθ` 加进 gradient，这一项也被除以 √v 缩放，**每个参数实际的衰减强度不同**。AdamW 把衰减**直接作用在权重上**，不经过自适应缩放，所有参数衰减一致。
+**一句话：** Weight decay（权重衰减）是让权重每步缩小一点，防止权重过大。Adam 里的 L2 正则把 `λθ` 加进 gradient，这一项也被除以 √v 缩放，**每个参数实际的衰减强度不同**。AdamW 把衰减**直接作用在权重上**，不经过自适应缩放，所有参数衰减一致。
 
 ```
 Adam+L2: g' = g + λθ

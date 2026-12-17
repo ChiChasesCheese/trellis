@@ -11,7 +11,7 @@ tags: [面试题, aiei::6.1]
 Activation function 的作用是什么？ReLU、GELU、SiLU 各自的特点是什么？现代 LLM 用哪些？
 
 ## A
-**一句话：** 没有 activation，叠多少层都等于一层：两层线性 `W₂(W₁x) = (W₂W₁)x`，标量例子就是先乘 2 再乘 3 等于乘 6。Activation 提供**非线性**，网络才能拟合弯曲的函数。LLM 的 FFN 里主流是 SiLU 或 GELU，且多数配成 gated 形式（SwiGLU、GeGLU）。
+**一句话：** 没有 activation，叠多少层都等于一层：两层线性 `W₂(W₁x) = (W₂W₁)x`，标量例子就是先乘 2 再乘 3 等于乘 6。Activation 提供**非线性**，网络才能拟合弯曲的函数。LLM 的 FFN 里主流是 SiLU 或 GELU，且多数配成 gated 形式（SwiGLU（SiLU 加门控乘积）、GeGLU）。
 
 **先补两个词：** loss 是衡量模型预测错得多严重的一个数，训练就是把它变小。gradient 是 loss 对某个参数的偏导数，即这个参数增大一点点，loss 变多少；训练按它更新参数。
 

@@ -19,7 +19,7 @@ proxy 分：  一直上升
 gold 分：   先升，到达峰值后下降
 ```
 
-这个现象来自对 best-of-N 采样和 RL 两种优化方式的受控实验：用 gold RM 的标签训练 proxy，再用 proxy 优化 policy，同时记录 gold 分。结论：
+这个现象来自对 best-of-N（生成 N 个回答，用打分器挑最好的一个）采样和 RL 两种优化方式的受控实验：用 gold RM 的标签训练 proxy，再用 proxy 优化 policy，同时记录 gold 分。结论：
 - 过度优化是 RM 的问题：RM 越大、偏好数据越多，gold 的峰值越高、出现得越晚。
 - 峰值之后继续优化，等于在拟合 proxy RM 的误差，而不是人的偏好。
 

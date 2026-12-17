@@ -20,7 +20,7 @@ process reward model（PRM）和 outcome reward model（ORM）有什么区别？
 | 强项 | 便宜，好扩展 | 定位错误，引导搜索 |
 | 弱项 | 十步里错一步，全部一起受罚 | 步骤边界模糊，易被 hack |
 
-**经典结果：** Lightman 等人（"Let's Verify Step by Step"）在 MATH 的一个测试子集上，从同一个生成器采样很多条解答（N 到上千），用 PRM 选最好的一条，正确率 78.2%，用 ORM 选是 72.4%。这是重排序（best-of-N reranking），不是 RL 训练。配套数据集 PRM800K 有约 80 万条人工步骤标注。
+**经典结果：** Lightman 等人（"Let's Verify Step by Step"）在 MATH 的一个测试子集上，从同一个生成器采样很多条解答（N 到上千），用 PRM 选最好的一条，正确率 78.2%，用 ORM 选是 72.4%。这是 best-of-N（生成 N 个回答，挑最好的一个）重排序，不是 RL 训练。配套数据集 PRM800K 有约 80 万条人工步骤标注。
 
 **自动化标步骤：** 用蒙特卡洛：从第 k 步之后各 rollout 若干次，看有多少条最后答对，用这个比例当该步骤的分数（Math-Shepherd 一类做法），不用人工。
 

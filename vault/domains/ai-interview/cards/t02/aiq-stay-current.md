@@ -19,7 +19,7 @@ tags: [面试题, aiei::2.16]
 | 同一模型不同 host 的速度和价格 | Artificial Analysis 的供应商对比 |
 | 生产延迟稳定性 | 自己压测 P50 与 P95，供应商状态页 |
 | 本地硬件速度与量化显存 | 社区的本地推理基准 |
-| 本地服务引擎 | 单用户用 Ollama、llama.cpp；多并发用 vLLM（PagedAttention 加 continuous batching） |
+| 本地服务引擎 | 单用户用 Ollama、llama.cpp；多并发用 vLLM：靠 PagedAttention（把 KV cache 分页存放）和 continuous batching（请求随到随插入批次） |
 
 ```mermaid
 flowchart TD

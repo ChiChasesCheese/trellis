@@ -28,7 +28,7 @@ tags: [面试题, aiei::9.9]
 **Staff 层：**
 - selective recomputation 的思路是：activation 里占显存最多的往往是 attention 分数这类「存起来大、重算起来便宜」的量，只重算它们；Megatron 的论文报告显存降到约 1/5，重算开销比全量重算少 90% 以上。用 FlashAttention 后这部分本来就不存，所以全量 checkpoint 的收益也比旧文章小。
 - 随机性要保存：dropout 的 mask 在重算时必须和第一次相同，框架会存/恢复 RNG 状态；自己写自定义算子时漏掉这一点会让梯度静默出错。
-- 和其他手段的搭配顺序：先 FlashAttention，再 ZeRO/FSDP 分状态，再 selective checkpoint，最后才是全量 checkpoint。
+- 和其他手段的搭配顺序：先 FlashAttention，再 ZeRO/FSDP（把优化器状态、梯度、权重分摊到各卡）分状态，再 selective checkpoint，最后才是全量 checkpoint。
 
 <details class="pt" markdown="1"><summary>追问</summary>
 

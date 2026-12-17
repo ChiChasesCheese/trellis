@@ -24,7 +24,7 @@ flowchart TD
   G --> A
 ```
 
-**开始前：** 数据清洗（去重、过滤低质量、去隐私信息），BPE tokenizer 切成 token，拼成定长序列；初始化权重；配置 AdamW（β₁ 0.9，β₂ 0.95，weight decay 0.1）和 warmup 加 cosine 的 schedule。
+**开始前：** 数据清洗（去重、过滤低质量、去隐私信息），BPE（反复合并高频字符对）tokenizer 切成 token，拼成定长序列；初始化权重；配置 AdamW（β₁ 0.9，β₂ 0.95，weight decay 0.1）和 warmup 加 cosine 的 schedule。
 
 **每段的典型故障：**
 
@@ -40,7 +40,7 @@ flowchart TD
 **算一下规模（假设）：** 8B 参数、15T token，训练算力约 6ND = 6 × 8e9 × 15e12 = 7.2e23 FLOPs。按 H100 的 BF16 稠密峰值约 989 TFLOPs、实际利用率（MFU，实际算力占峰值的比例）40% 算，每卡约 4e14 FLOPs/s，需要约 50 万 GPU 小时。忽略了 attention 的额外计算、重算、故障和重启，实际更高。Batch 4M token 时共约 375 万步。
 
 **Staff 层：**
-- 一张卡放不下时的并行：data parallel 每卡一份完整模型、处理不同 batch，gradient 用 all-reduce（所有卡求平均并同步）；tensor parallel 把单层的矩阵切到多卡；pipeline parallel 把不同层放到不同卡；ZeRO 把优化器状态等分片。
+- 一张卡放不下时的并行：data parallel 每卡一份完整模型、处理不同 batch，gradient 用 all-reduce（所有卡求平均并同步）；tensor parallel 把单层的矩阵切到多卡；pipeline parallel 把不同层放到不同卡；ZeRO（零冗余优化）把优化器状态等分片。
 - Checkpoint 要存权重、优化器状态、schedule 步数和 **dataloader 位置**，否则恢复后会重复或漏掉数据；每参数约 12 字节（FP32 主权重加 m、v），8B 约 96 GB。
 - 循环里每个监控量都对应一类故障：loss 尖峰看数据和 lr，gradient 范数看 clipping，吞吐（tokens/s）看硬件和通信，lr 曲线看 schedule。
 - 后训练（SFT、对齐）用小得多的学习率和 1–3 个 epoch，目标是改变行为，不是继续学知识，过度训练会遗忘预训练知识。

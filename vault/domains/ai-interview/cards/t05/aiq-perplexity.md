@@ -27,7 +27,7 @@ PPL = exp( −(1/N) · Σᵢ log P(xᵢ | x₍<ᵢ₎) )
 
 **Staff 层：**
 - **不同 tokenizer 之间不能比 PPL**：词表更大的模型每个 token 承载更多信息，PPL 天然偏高。跨 tokenizer 比较用 bits-per-byte（每字节的 NLL）。
-- 低 PPL 也可能是**记住了**：测试集泄漏进训练集时 PPL 异常低，这正是 contamination 检测的一个信号。
+- 低 PPL 也可能是**记住了**：测试集泄漏进训练集时 PPL 异常低，这正是 contamination（测试题混进了训练数据）检测的一个信号。
 - PPL 只看下一个 token 的概率，测不到事实正确、推理链、指令遵循，也测不到长度控制。
 
 <details class="pt" markdown="1"><summary>追问</summary>
