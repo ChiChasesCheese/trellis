@@ -29,3 +29,11 @@
 - One deck: extend `tracks/agent-engineer.yaml` (new sections for scheduler / fleet / task building / backend / ops, plus
   the ai-interview agent chapters), write one overlay with HM/HR, Mercor and Vercel sections, rebuild plan.json,
   rename the empty `0 Vercel` shell and deal.
+
+## 2026-12-19: all 29 parts written and verified (run wf_dcecbea1-ff5, 58 agents, 0 errors)
+
+Orchestrator review NOT done yet (session hit the usage limit right after the run): per unit read the verifier's
+`still_open` and the writer's `problems_in_existing_cards` in the run's journal.jsonl, re-derive numbers, run the gates,
+then Anki import and the one-deck integration (see Next above). Known open item for Chi: the submitted résumé
+(`~/Code/JobApply/cv.md`) and `resume.tex` disagree on several numbers, and the digest restricts some résumé lines;
+the HM cards use the digest wording.

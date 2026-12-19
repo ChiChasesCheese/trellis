@@ -1,0 +1,36 @@
+# x-backend-1 claims (system-design cards, general knowledge)
+card id | claim | basis
+hi-sdx-pg-claim-two-workers-answer | UPDATE ... WHERE id=(SELECT ... FOR UPDATE SKIP LOCKED) RETURNING claim form; SKIP LOCKED gives "inconsistent view", fine for queue-like tables | https://www.postgresql.org/docs/current/sql-select.html Locking Clause (fetched 2026-12-18); SQL not executed (no Postgres on host). LEAST SURE: not run
+hi-sdx-pg-claim-two-workers-answer | lease_until / attempt as fencing token, lock ordering | existing cards hi-c-sd-long-running-tasks-y04, hi-c-sd-gopuff-x11
+hi-sdx-pg-second-writer-by-level | RC: second updater waits, then applies to updated row, ignores row if deleted; RR: "could not serialize access due to concurrent update", retry whole transaction; Serializable: unique violations even after explicit check, must be prepared to retry, 40001 | https://www.postgresql.org/docs/current/transaction-iso.html (fetched 2026-12-18)
+hi-sdx-pg-second-writer-by-level | RR 40001 SQLSTATE on the RR error | page names 40001 only for serialization failures; existing card hi-sdx-cont-rr-dialects says RR error is 40001 (the card text avoids stating the code for RR)
+hi-sdx-pg-claim-query-scale | partial index on queued rows; NOWAIT errors instead of waiting; SKIP LOCKED skips; both only row-level locks, ROW SHARE table lock still taken | sql-select.html Locking Clause (fetched); partial index sizing is own reasoning
+hi-sdx-pg-claim-query-scale | LIMIT 50 batch claim, queue vs Kafka boundary | own suggestion; existing card hi-c-sd-postgres-b04-locks-queues
+hi-sdx-pg-slow-query-answer | triage method, index rules, causes at 10x | agent_questions.md X16; existing cards x01-index-design, b05-keyset; own synthesis
+hi-sdx-pg-read-explain-buffers | cost/rows/width/actual time/loops meaning; node types; buffers hit/read include children; sample plan numbers (hit=36 read=6, loops=10, 0.003 ms) | https://www.postgresql.org/docs/current/using-explain.html (fetched). hit/read definitions from general usage (page does not define them)
+hi-sdx-pg-read-explain-buffers | Sort node shows Memory vs disk method | page shows quicksort Memory 74kB only; external merge text left vague on purpose
+hi-sdx-pg-fine-at-1x-falls-at-10x | 20/0.3=67; 20/0.0001=200,000; ratio 3,000; 50 MB vs 4 MB = 12.5x | python3 recomputed; scenario is a made-up example, inputs are stated assumptions; independence assumption of planner is own knowledge. LEAST SURE
+hi-sdx-pg-fine-at-1x-falls-at-10x | work_mem default 4MB, spills to temp files, per operation | https://www.postgresql.org/docs/current/runtime-config-resource.html (fetched)
+hi-sdx-pg-fine-at-1x-falls-at-10x | lock_timeout / idle_in_transaction_session_timeout semantics | runtime-config-client.html (fetched)
+hi-sdx-pg-orm-n-plus-one | 51 queries lazy vs 2 selectinload, 50 orders x 4 lines; 1+50+200=251, 3 queries | scratchpad n1.py SQLAlchemy+SQLite run 2026-12-18, assertions pass; arithmetic python3
+hi-sdx-pg-pool-exhausted-answer | mechanism, fixes, 503 + Retry-After, deadline propagation, idle_in_transaction_session_timeout and transaction_timeout exist | agent_questions.md X16 point list; runtime-config-client.html (fetched); existing pooling card b02
+hi-sdx-pg-pool-wait-arithmetic | 100/20=5 waves, last done 500 s; 20/100=0.2/s; 1x100=100 conns; queue grows 0.8/s | python3 recomputed; Little's law = general result
+hi-sdx-nosql-mongodb-when-and-verify | distributed transaction cost quote, snapshot + majority, no per-operation write concern in a transaction, w:majority default, arbiter edge, w:1 rollback, j:true not failover-safe | https://www.mongodb.com/docs/manual/core/transactions/ and /reference/write-concern/ (fetched 2026-12-18)
+hi-sdx-nosql-mongodb-when-and-verify | maxPoolSize default 100 | https://www.mongodb.com/docs/manual/reference/connection-string-options/ (fetched)
+hi-sdx-nosql-mongodb-when-and-verify | schema validation rejects invalid inserts/updates by default or can warn; does not re-check existing docs | schema-validation page gave first part; second part is general MongoDB knowledge the page did not state. LEAST SURE
+hi-sdx-mig-rename-column-answer | type change rewrites table and indexes, up to double disk | sql-altertable.html (fetched); 2 TB -> ~2 TB extra is arithmetic
+hi-sdx-mig-rename-column-answer | ignore column then drop in later migration; ORM caches columns | https://github.com/ankane/strong_migrations (fetched; ActiveRecord caches columns until reboot)
+hi-sdx-mig-rename-column-answer | expand-contract order, backfill rules, gh-ost | agent_questions.md X14; existing cards b02-schema-migration, resumable-job-03
+hi-sdx-mig-pg-lock-queue | ACCESS EXCLUSIVE conflicts with all modes incl. ACCESS SHARE (SELECT); many ALTER TABLE forms take it; held to end of transaction | https://www.postgresql.org/docs/current/explicit-locking.html (fetched)
+hi-sdx-mig-pg-lock-queue | later requests queue behind a waiting ALTER | agent_questions.md X14 ("mechanism statement is mine"); standard lock-manager behaviour, not quoted from the manual. LEAST SURE
+hi-sdx-mig-pg-lock-queue | lock_timeout 10 s recommended; PgBouncer transaction mode needs timeouts on the user | strong_migrations (fetched); 200 x 30 = 6,000 python3
+hi-sdx-mig-pg-add-not-null-column | constant default no rewrite since PG 11; volatile default, stored generated, identity rewrite; SET NOT NULL skips scan with valid CHECK; NOT VALID / VALIDATE locks | release-11 notes, sql-altertable.html, strong_migrations (fetched). PG 12 note: release-12 says "avoid unnecessary table scans" without naming CHECK; the CHECK condition is from altertable page
+hi-sdx-mig-pg-indexes-constraints | CONCURRENTLY: no write-blocking locks, two scans, waits for old transactions, not in a transaction block, one concurrent build per table, INVALID index on failure, DROP or REINDEX CONCURRENTLY | https://www.postgresql.org/docs/current/sql-createindex.html (fetched)
+hi-sdx-mig-pg-indexes-constraints | FK needs SHARE ROW EXCLUSIVE; VALIDATE takes SHARE UPDATE EXCLUSIVE; UNIQUE USING INDEX | sql-altertable.html (fetched); strong_migrations
+hi-sdx-mig-pg-indexes-constraints | DROP INDEX CONCURRENTLY cannot run in a transaction; plain DROP takes a strong lock | own knowledge of the manual; page not fetched (strong_migrations only says it is an opt-in check). LEAST SURE
+hi-sdx-mig-rewrite-playbook | analysis first, map endpoints and dependencies, freeze contract and schema, flag-routed per tenant, fallback to old on exception with log, remove later | agent_questions.md X14 (named example not on card; its numbers belong to unit industry)
+hi-sdx-mig-rewrite-playbook | fallback to a hot, tested old path is acceptable; double side effect risk | own reasoning vs hi-sdx-rel-avoid-fallback; stated as design reasoning
+hi-sdx-mig-parity-replay | three levels (responses, database state, vendor calls), no-op dry run, old path authoritative, classify nondeterminism | agent_questions.md X14; existing shadow cards
+hi-sdx-mig-exit-criteria | metrics mismatch rate, fallback rate, p99, error budget; define exit first | agent_questions.md X14
+hi-sdx-mig-exit-criteria | 3/0.001 = 3,000 requests for 0.1% at 95% (rule of three) | python3; rule of three is a standard statistical result
+DONE 17 cards
