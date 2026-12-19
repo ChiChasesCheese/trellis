@@ -143,3 +143,16 @@ uv run python scripts/term_order.py <domain>         # 0, for domains with resea
 
 - From the ai-interview build: a figure goes on a card only when you can name the study and the number is in the file
   you read; recompute every worked example end to end; facts combined on one card must come from the same experiment.
+
+## Who may edit which existing private card (parts run in parallel)
+
+- `js-screen-*`: only unit `hr-match`. It also applies the `js-screen-*` fixes that `hm-open.md` lists (unsafe numbers
+  in the pitch, the missing company rows in the why card).
+- `js-ev-*`: only unit `hm-deep`. It also applies the `js-ev-*` fixes the other private unit files list.
+- `js-match-*` of other companies, `mlp-*`, `nr-*`, stories, résumé: nobody edits them; report problems.
+- Everyone else lists a needed edit in the reply instead of making it.
+
+## Finishing marker
+
+When your part is complete and the gate passes, end your claims file with a line `DONE <n> cards`. On a restart, a
+claims file that ends with that line means the part is finished: reply from it and write nothing.

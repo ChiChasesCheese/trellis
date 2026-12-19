@@ -39,3 +39,8 @@ a coverage table (point → card id), then one line per finding:
 
 No git, no Anki, no subagents, no skeleton edits. Public units: at most 15 web fetches of primary sources; private
 units: no web. Reply through the structured output.
+
+## Finishing marker
+
+End your review file with a line `DONE`. On a restart, a review file that ends with `DONE` means this part is already
+verified: reply from it and change nothing.
