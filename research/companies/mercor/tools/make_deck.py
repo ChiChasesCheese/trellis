@@ -167,6 +167,7 @@ def main() -> None:
             p["cards"] = [c for c in p["cards"] if c in new_ids or c not in in_track]
         before.append({"title": title, "parts": [p for p in parts if p["cards"]]})
     before.append({"title": "Mercor 与人类数据行业", "parts": [{"node": "private-job-search:match.mercor-systems"}, {"node": "industries:human-data"}]})
+    before.append({"title": "C3 AI：C3 Code", "parts": [{"node": "private-job-search:match.c3-code"}]})  # loop still open after the 2026-12-17 call
     old = yaml.safe_load((ROOT / "sources/local/plan/vercel/overlay.yaml").read_text(encoding="utf-8"))
     vercel = [{k: v for k, v in s.items() if k != "first"} for s in old["before"]]
     vercel[0]["parts"].insert(0, {"node": "private-job-search:match.vercel-agent"})
