@@ -37,3 +37,18 @@ Orchestrator review NOT done yet (session hit the usage limit right after the ru
 then Anki import and the one-deck integration (see Next above). Known open item for Chi: the submitted résumé
 (`~/Code/JobApply/cv.md`) and `resume.tex` disagree on several numbers, and the digest restricts some résumé lines;
 the HM cards use the digest wording.
+
+## 2026-12-19 (later): reviewed, imported, one deck dealt
+
+- Review: every simple arithmetic expression on the new cards recomputed (184 expressions, none wrong); pointer scan
+  clean; `trellis --all validate` 0 errors after `research/sysdesign/gen.py` learnt the three new `more.*` nodes.
+- Anki: all new cards added with `scripts/anki_refresh.py --add @ids <domain>` (system-design and bagu through
+  `sysdesign`), then `anki-align` and `scripts/daily_cap.py --apply` (align resets presets). `industries anki-align`
+  fails with `KeyError: 'cardId'` (an old card id that no longer exists); positions there are not aligned.
+- One deck: `tools/make_deck.py --apply` writes the public sections into `tracks/agent-engineer.yaml` (after the
+  marker line) and the local overlay `sources/local/plan/agent-interview/overlay.yaml`;
+  `scripts/track_plan.py <overlay> -o sources/local/plan/agent-interview/plan.json`; config `company` entry
+  `0 Agent 面试` (last, so the other sprint decks keep the cards they already hold); `company_deck.py --deck
+  "0 Agent 面试" deal`. 411 parts, 1,969 ids, 1,816 dealt.
+- Open: system-design cards without exam points (`scripts/plan_maintain.py`); the empty `0 Vercel` deck shells in
+  Anki; cards the plan names that sit in `6 面试冲刺`, `6 Millennium` and `8 LC Project`.
