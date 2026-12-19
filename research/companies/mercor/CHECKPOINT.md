@@ -50,5 +50,5 @@ the HM cards use the digest wording.
   `scripts/track_plan.py <overlay> -o sources/local/plan/agent-interview/plan.json`; config `company` entry
   `0 Agent 面试` (last, so the other sprint decks keep the cards they already hold); `company_deck.py --deck
   "0 Agent 面试" deal`. 411 parts, 1,969 ids, 1,816 dealt.
-- Open: system-design cards without exam points (`scripts/plan_maintain.py`); the empty `0 Vercel` deck shells in
+- Open: system-design cards without exam points (`scripts/plan_maintain.py`); (done later: `0 Vercel` shells deleted, `6 面试冲刺` released)
   Anki; cards the plan names that sit in `6 面试冲刺`, `6 Millennium` and `8 LC Project`.
