@@ -303,6 +303,16 @@ nodes:
     title: Release engineering
     summary: 与变更管理互补，偏流程与工具
     core: false
+  - id: t05.on-call-automation
+    core: false
+    title: 值班自动化：从告警去重到自动处置的阶梯
+    summary: 去重分组、补上下文、只读诊断、提出修复、批准后执行、窄范围自动执行；每一级的护栏与度量；严重度决定谁被通知、哪些告警值得自动调查。
+    requires: [t05.on-call-practice, t05.eliminating-toil, t05.alert-quality]
+  - id: t05.incident-pattern-casebook
+    core: false
+    title: 事故类型案例集：症状、第一步检查、原因类别与预防
+    summary: 共享存储写满、开关对整个组织生效、已接受但从未启动、迁移后缺少基础记录、单个租户积压被当成平台故障；每个案例给出第一步检查和消除这一类事故的做法。
+    requires: [t05.effective-troubleshooting]
   summary: Reliability & incidents
   order: 5
 - id: t06

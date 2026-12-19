@@ -242,6 +242,9 @@ nodes:
       - id: algorithms.settlement
         title: 匹配、分配与清算（Matching, Assignment & Settlement）
         summary: Netting balances before transferring, minimum transfers to settle debts, FIFO consumption of a queue of lots, and stable assignment under capacity.
+      - id: algorithms.sorting-and-noisy-comparison
+        title: 排序理论、计数与带噪比较
+        summary: 插入排序为什么是平方、归并的递推、快排最坏情况、比较排序的 n log n 下界、数子序列与排列；每次比较只有 p 的正确率时多数表决、成本与准确率、只在边界附近重复。
 
   - id: performance
     order: 9

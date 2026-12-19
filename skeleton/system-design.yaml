@@ -2418,6 +2418,13 @@ nodes:
   - id: more.online-migration-ladder
     title: 零停机在线迁移与单库扩展梯子（Online Migration, Scaling Ladder）
     summary: 补充：零停机在线迁移与单库扩展梯子（Online Migration, Scaling Ladder）。
+  - id: more.fu-async-handler-framework
+    title: 异步事件处理框架与外部依赖可靠性（Idempotent Handler Framework, Vendor Reliability Wrappers）
+    summary: 把同步长链路改成异步：处理器契约（先判断是否已执行、再返回带类型的结果）、逐条报告的批量接口、对不可靠供应商的适配与限流熔断、默认可观测，以及 10 分钟完整答法。
+  - id: more.dataset-versioning-copy-api
+    title: 评测数据集的版本、血缘与复制接口（Dataset Versioning, Lineage, Copy API）
+    summary: 数据集、任务、模型回答与评分的版本化模型；评分器出错后怎么查出失效的分数；把一个数据集连同任务、回答和评分复制出来的异步接口与可恢复的复制任务。
+    requires: [more.online-migration-ladder]
   - id: more.doc-vs-kv
     title: 文档与键值的取舍、状态词汇冲突（Locality Cost, Vocabulary Collision）
     summary: 补充：文档与键值的取舍、状态词汇冲突（Locality Cost, Vocabulary Collision）。
@@ -2451,6 +2458,9 @@ nodes:
   - id: more.fu-job-scheduler
     title: 分布式任务调度：规模演进与取舍追问（Scale & Trade-off Follow-ups）
     summary: 补充：分布式任务调度：规模演进与取舍追问（Scale & Trade-off Follow-ups）。
+  - id: more.fu-workflow-scheduler
+    title: 工作流调度器（DAG）：依赖、重叠、回填与监控（Workflow Scheduler with DAGs）
+    summary: 在任务调度器之上加依赖图：运行固定定义版本、剩余依赖计数、失败策略、取消、回填，以及 45 分钟的完整答法。
   - id: more.fu-news-feed
     title: 信息流：规模演进与取舍追问（Scale & Trade-off Follow-ups）
     summary: 补充：信息流：规模演进与取舍追问（Scale & Trade-off Follow-ups）。

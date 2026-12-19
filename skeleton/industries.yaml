@@ -81,3 +81,213 @@ nodes:
     - id: enterprise-ai.players.c3
       title: C3 AI
       summary: 企业 AI 应用公司；C3 Type System；C3 Code 是它的 AI 应用生成器；2026 年裁员与创始人回任 CEO。
+- id: human-data
+  order: 4
+  core: true
+  title: 人类数据与评测
+  summary: 实验室向谁买什么训练和评测数据、钱怎么算、软件在哪里起作用、有哪些玩家；以 Mercor 为例的公开事实。
+  children:
+  - id: human-data.ladder
+    title: 买方买什么：从标注到评测环境的产品阶梯
+    summary: 通用标注、SFT 示范、RLHF 偏好、专家标注、rubric、评测基准、RL 环境、企业评测八层；每层的判分者从「人一致」变成「程序判定」。
+  - id: human-data.demand
+    title: 需求为什么从通用标注移向专家，再移向环境
+    summary: 通用排序会饱和；模型要的是带检查器的任务而不是更多标签；agent 要看最终状态；有来源的事实与推断分开写。
+    requires: [human-data.ladder]
+  - id: human-data.pricing
+    title: 怎么定价：时薪、按任务、按环境、按项目
+    summary: 六种定价和各自的证据；专家时薪档位与出处；任务 200 到 2,000 美元、环境 20 万到 50 万美元；独占溢价。
+    requires: [human-data.ladder]
+  - id: human-data.money
+    title: 钱怎么流：毛收入、净收入、run rate
+    summary: 客户付的是毛收入，合同工拿走 60% 到 70%；run rate 是预测，期内收入是实数；不要用不同日期的数相除。
+    requires: [human-data.pricing]
+  - id: human-data.numbers
+    title: 市场与厂商数字对照表：谁说的、多可信
+    summary: 市场规模、各家营收、互相冲突的数字和不该引用的数字；每个数带口径、日期和可信度。
+    requires: [human-data.money]
+  - id: human-data.terms
+    title: 核心术语：行业里每个词的实际用法
+    summary: 环境、判分器、rollout、reward hacking、后训练、基准失效、一致性、难度校准；每个词只写行业的用法，机制见各自的卡。
+    requires: [human-data.ladder]
+    children:
+    - id: human-data.terms.env
+      title: RL 环境、任务、基准：同一个容器的三种叫法
+      summary: 环境由动作和上下文定义，任务是目标加判分器；基准和训练环境常是同一个容器的两种用法。
+    - id: human-data.terms.grader
+      title: 判分器：verifier、grader、rubric、oracle
+      summary: 执行判分与 rubric 判分；oracle 证明任务可解；judge 要先用人工标注验证。
+      requires: [human-data.terms.env]
+    - id: human-data.terms.rollout
+      title: trajectory、rollout、pass@k 在行业里怎么说
+      summary: 一次尝试的完整记录与一次采样；pass@k 与 pass^k 的区别；每题 64 次 rollout 的含义。
+      requires: [human-data.terms.env]
+    - id: human-data.terms.hacking
+      title: reward hacking 的实例
+      summary: 改测试、提前退出、读答案；系统层面的防法；一项公开研究的现象。
+      requires: [human-data.terms.grader]
+    - id: human-data.terms.post-training
+      title: 后训练的几个词：SFT 数据、RLHF、RLVR
+      summary: 预训练之后的全部步骤，算力占比小但人类数据集中在这里。
+      requires: [human-data.ladder]
+    - id: human-data.terms.bench-health
+      title: 基准失效的几种方式与 2026 年的两次审计
+      summary: 饱和、污染、held-out、canary；SWE-bench Verified 的退役与 Pro 的审计。
+      requires: [human-data.terms.grader]
+    - id: human-data.terms.agreement
+      title: 标注一致性与 golden task 的两种意思
+      summary: kappa 校正偶然一致；golden task 在众包质检和基准里意思不同。
+      requires: [human-data.terms.grader]
+    - id: human-data.terms.calibration
+      title: 难度校准与任务有效性
+      summary: 0% 与 100% 通过率都没有训练信号；有效性比难度重要。
+      requires: [human-data.terms.rollout]
+    - id: human-data.terms.misuse
+      title: 容易说错的三句话
+      summary: 基准与环境、Verified 的含义、ARR 在劳务平台上的含义。
+      requires: [human-data.terms.env, human-data.terms.bench-health, human-data.money]
+  - id: human-data.software
+    title: 软件在哪里起作用
+    summary: 撮合与审核、欺诈、质量控制、任务生产、沙箱机队、付款、安全。
+    requires: [human-data.terms]
+    children:
+    - id: human-data.software.matching
+      title: 撮合与审核专家
+      summary: AI 面试官、规模与活跃度、供给来源。
+    - id: human-data.software.fraud
+      title: 身份与作弊：工人账号的黑市
+      summary: 账号买卖、VPN、重复账号、文件污染。
+      requires: [human-data.software.matching]
+    - id: human-data.software.qc
+      title: 质量控制：真实流水线的数字
+      summary: SWE-bench Verified、GDPval、APEX-Agents、Pro 审计、众包平台的质检。
+    - id: human-data.software.task-pipelines
+      title: 任务怎么批量生产：四条路线
+      summary: 挖真实 PR、注入 bug、agent 造环境、专家造世界；每条路线的产量和单价。
+    - id: human-data.software.fleets
+      title: 沙箱机队与评测 harness
+      summary: 万级并发沙箱、公开 harness 的流程与数字、隔离技术与遥测。
+    - id: human-data.software.payouts
+      title: 给多国合同工付款
+      summary: 通道、冻结和风控、停项目即停收入。
+    - id: human-data.software.security
+      title: 安全与供应链：这个行业为什么把它当销售功能
+      summary: 一个代理所有模型调用的 harness 持有全部 key；安全证明成为卖点。
+  - id: human-data.outlook
+    title: 走向与风险
+    summary: 实验室自建、合成数据、客户集中、合同工认定、薪资波动、基准可信度、治理、地缘政治、产品方向。
+    requires: [human-data.software]
+    children:
+    - id: human-data.outlook.insourcing
+      title: 实验室自建团队，压缩供应商
+      summary: 支持与反对的证据；只卖工时的厂商更脆弱。
+    - id: human-data.outlook.synthetic
+      title: 合成数据与 agent 造环境
+      summary: 能检查的领域先被合成取代；通用标注先减。
+    - id: human-data.outlook.concentration
+      title: 客户集中与供应商中立
+      summary: 三到六个买家；中立性是资产。
+    - id: human-data.outlook.labor-law
+      title: 合同工认定
+      summary: Scale 的和解、Surge 与 Mercor 的诉讼；认定改变利润结构。
+    - id: human-data.outlook.volatility
+      title: 项目取消与薪资波动
+      summary: 高平均数与低个案可以同时为真。
+    - id: human-data.outlook.benchmark-credibility
+      title: 基准可信度也是需求
+      summary: 基准失效使私有、有效的任务成为商品。
+    - id: human-data.outlook.governance
+      title: 利益冲突与治理
+      summary: 创始人先天使投资、后公司收购。
+    - id: human-data.outlook.geopolitics
+      title: 地缘政治与出口
+      summary: 对中国客户的销售与国会来信；国防客户增长。
+    - id: human-data.outlook.direction
+      title: 产品往哪里走
+      summary: 更长的任务、企业评测、机器人数据、以及对 RL 持续有效的依赖。
+  - id: human-data.players
+    title: 玩家
+    summary: 各家公司的业务、产品和近况。
+    requires: [human-data.outlook]
+    children:
+    - id: human-data.players.compare
+      title: 几家怎么比：工人从哪来、口径、中立性、客户集中
+      summary: 按四条轴比较各家；每格带可信度；押注看谁有软件、评测品牌或供给漏斗。
+      requires: [human-data.software.matching]
+    - id: human-data.players.surge
+      title: Surge AI
+      summary: 自筹资金、2024 年收入约 12 亿美元；主打 RL 环境。
+    - id: human-data.players.scale
+      title: Scale AI
+      summary: Meta 入股后失去中立；加州和解；国防合同。
+    - id: human-data.players.turing
+      title: Turing
+      summary: 编程与 STEM 数据；2025 年 E 轮；国会来信对象之一。
+    - id: human-data.players.handshake
+      title: Handshake AI
+      summary: 学生网络是供给；毛年化近 10 亿美元。
+    - id: human-data.players.micro1
+      title: micro1
+      summary: AI 面试的专家网络；机器人演示数据。
+    - id: human-data.players.invisible
+      title: Invisible Technologies
+      summary: AI 训练加企业 AI 运营。
+    - id: human-data.players.snorkel
+      title: Snorkel AI
+      summary: 卖结果不卖人时；专家薪酬计入成本，口径不同。
+    - id: human-data.players.legacy-small
+      title: 老牌与小厂：Labelbox、Toloka、Appen
+      summary: 多数没有读到一手来源，全部低可信度。
+    - id: human-data.players.prime-intellect
+      title: Prime Intellect
+      summary: 开放的环境中心与训练。
+    - id: human-data.players.mechanize
+      title: Mechanize
+      summary: 少量高保真编程环境；据报道与 Google 的交易。
+    - id: human-data.players.deeptune
+      title: Deeptune
+      summary: 模拟企业软件的训练环境；2026 年被 Mercor 收购。
+    - id: human-data.players.mercor
+      title: Mercor
+      summary: 专家市场起家，现在卖环境、评测和企业方案。
+      children:
+      - id: human-data.players.mercor.business
+        title: 卖什么、卖给谁、怎么算钱
+        summary: 专家市场、环境、基准、企业平台；客户与集中度。
+      - id: human-data.players.mercor.money
+        title: 收入、利润和估值倍数
+        summary: 每个数字带来源与口径；毛收入与净收入。
+        requires: [human-data.players.mercor.business]
+      - id: human-data.players.mercor.funding
+        title: 融资轮次
+        summary: A 到 D 轮的金额、估值、领投与不确定项。
+        requires: [human-data.players.mercor.money]
+      - id: human-data.players.mercor.history
+        title: 来历与转向
+        summary: 从招聘撮合到专家数据再到环境和企业评测，及其原因。
+        requires: [human-data.players.mercor.business]
+      - id: human-data.players.mercor.leaders
+        title: 创始人与管理层
+        summary: 联合 CEO、董事长、总裁；工程负责人公开信息里没有。
+      - id: human-data.players.mercor.products
+        title: 产品：Studio、APEX 评测、AI 面试官、企业平台
+        summary: 公开的基准、数据集与开源仓库；招聘页推断的组织。
+        requires: [human-data.players.mercor.business]
+      - id: human-data.players.mercor.engineering
+        title: 公开的四篇工程文章
+        summary: 调度器、合同服务重写、SRE agent 的离线评测、整产品任务；各篇自己报告的数字。
+        requires: [human-data.players.mercor.products]
+      - id: human-data.players.mercor.security-2026
+        title: 2026 年 3 月的供应链事故
+        summary: 依赖包被投毒、数据泄露、客户暂停、公司后来的说法。
+      - id: human-data.players.mercor.dec-2026
+        title: 2026 年 12 月的事件
+        summary: Google 暂停、第二次入侵、中国争议、国会来信；已确认与匿名消息分开。
+        requires: [human-data.players.mercor.security-2026]
+      - id: human-data.players.mercor.litigation
+        title: 诉讼清单
+        summary: Scale 的商业秘密案、数据泄露集体诉讼、合同工认定案。
+        requires: [human-data.players.mercor.security-2026]
+      - id: human-data.players.mercor.workforce
+        title: 人：规模、裁员与外界报道
+        summary: 官方说法与匿名报道分开写。

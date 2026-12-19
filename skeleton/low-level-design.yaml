@@ -456,6 +456,9 @@ nodes:
             title: "任务调度器（Task Scheduler）"
             summary: "延时与周期任务：堆加条件变量的调度线程、取消与工作线程池。"
             requires: [concurrency.patterns]
+          - id: problems.components.workflow-task-scheduler
+            title: 带依赖的任务调度器：优先级、依赖、级联取消与重试（Dependency-Aware Task Scheduler）
+            summary: 60 分钟独立实现一个内存调度器：就绪堆、依赖计数、worker 分配、取消与失败跳过、注入时钟，以及评审时的四个追问。
           - id: problems.components.text-editor
             title: "文本编辑器与撤销重做（Text Editor）"
             summary: "插入/删除/光标操作，命令模式实现的撤销重做。"
@@ -476,6 +479,52 @@ nodes:
             title: "有界阻塞队列（Bounded Blocking Queue）"
             summary: "用 Condition 实现的生产者-消费者：满则阻塞、空则等待、超时与关闭。"
             requires: [concurrency.primitives]
+      - id: problems.backend-drills
+        title: 后端可靠性实战题（Backend Reliability Drills）
+        summary: 每题一句规格、钉死行为的测试、常见陷阱和一份可运行解答：幂等、租约、回填、对账、投递。
+        children:
+          - id: problems.backend-drills.idempotency-lease
+            title: 幂等键存储与租约队列（Idempotency Store and Lease Queue）
+            summary: 单飞缓存、幂等键存首次结果、先落库再调用的扣款、带围栏令牌的租约队列（含 SQLite 变体）。
+          - id: problems.backend-drills.concurrency-controller
+            title: 自适应并发控制器（Adaptive Concurrency Controller）
+            summary: 按积压和等待情况抬高或降低并发上限，带阻尼，用模拟的限流下游验证收敛。
+          - id: problems.backend-drills.cron-fire-once
+            title: cron 触发一次（Cron Trigger Fires Once）
+            summary: 多个调度实例轮询 next_fire_at，靠 (workflow, scheduled_for) 唯一键只产生一个运行，含错过策略。
+          - id: problems.backend-drills.rollout-harness
+            title: 评测 rollout 外壳（Rollout Harness）
+            summary: 带超时地跑 agent 命令和测试脚本，按退出码给奖励，写 JSONL，区分基础设施失败与 agent 失败。
+          - id: problems.backend-drills.task-validator
+            title: 任务静态校验器（Task Validator）
+            summary: 参考解通过、空操作失败、Dockerfile 不泄漏测试和答案、测试用到的文件在说明里都有。
+          - id: problems.backend-drills.fail-to-pass
+            title: 失败转通过集合与抖动测试（Fail-to-Pass and Flaky Tests）
+            summary: 由修复前后的逐测试结果算出两个集合，重复运行识别抖动，拒绝破坏原有通过的补丁。
+          - id: problems.backend-drills.bug-injector
+            title: AST 缺陷注入（Bug Injector）
+            summary: 对函数做比较符替换、删除分支等变换，只保留让原本通过的测试失败的变体。
+          - id: problems.backend-drills.safe-backfill
+            title: 安全回填（Safe Backfill）
+            summary: 按主键范围分批、限速、可从检查点恢复、幂等；回填期间的并发写入。
+          - id: problems.backend-drills.chunked-dataset-copy
+            title: 数据集分块复制（Chunked Dataset Copy）
+            summary: 键集分页的分块、每块幂等、进度可见、复制完成前对外视为未完成。
+          - id: problems.backend-drills.usage-rollup
+            title: 用量汇总（Usage Rollup）
+            summary: 按调用 ID 去重、迟到事件、带生效日期的价格表、缓存读取计价、整数金额。
+          - id: problems.backend-drills.outbox-relay
+            title: 发件箱中继与幂等消费者（Outbox Relay and Idempotent Consumer）
+            summary: 中继发布后崩溃的重发、消费者按消息号去重。
+          - id: problems.backend-drills.webhook-delivery
+            title: Webhook 投递（Webhook Delivery）
+            summary: 端点登记、签名、带抖动的退避重试、死信、状态接口；慢端点不阻塞别人，过期签名拒绝。
+          - id: problems.backend-drills.web-crawler
+            title: 爬虫（Web Crawler）
+            summary: 广度优先带深度、规范化 URL 去重、按主机限速、robots.txt、有界并发。
+          - id: problems.backend-drills.token-batcher
+            title: 写一个按 token 预算的连续批处理调度器
+            summary: 按提示长度加最大新增长度预留；每步生成一个 token，完成即释放；优先级加老化防饿死；分块预填充受每步 token 预算限制；用假模型和注入时钟测试。
   - id: amazon
     order: 10
     core: true

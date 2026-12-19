@@ -336,6 +336,16 @@ nodes:
     summary: 根因是否命中、证据能否点开核对、用了多久花了多少钱；没有标准答案时怎么让 judge 对齐值班工程师
     core: false
     requires: [t05.agent-evals-trajectory-tool-calls-end-state-chec]
+  - id: t05.task-validity-oracle-anti-cheat
+    core: false
+    title: Benchmark 与 RL 任务的构成与有效性：anatomy、oracle、hidden tests、anti-cheat
+    summary: 一个任务由指令、环境、测试、参考解和时限组成；评审看 specificity、solvability、integrity；参考解必须通过、空操作 agent 必须失败；通过率为 0 先怀疑任务；验证器必须在 agent 够不到的地方。
+    requires: [t05.agent-evals-trajectory-tool-calls-end-state-chec]
+  - id: t05.eval-run-failure-classification
+    core: false
+    title: Eval 试验失败归类：基础设施失败、agent 失败、超时与作弊
+    summary: 基础设施失败重跑不计分、agent 失败计零分；超时由哪个计时器触发要记退出原因；rollout 审计四步（防作弊、超时与基础设施失败、token 下限、评分器有效性）；每次试验从干净环境开始。
+    requires: [t05.agent-evals-trajectory-tool-calls-end-state-chec]
   - id: t05.online-evals-production-monitoring-sampled-scori
     title: Online evals 与 production monitoring：sampled scoring、guardrail metrics、user signals
     summary: 离线好不等于线上好；漂移时报警
@@ -413,6 +423,10 @@ nodes:
     title: Structured outputs 与 constrained decoding 作为 guardrail
     summary: 语法约束保证可解析，不保证内容正确
     core: false
+  - id: t06.customer-data-isolation-leak-response
+    core: false
+    title: 客户数据与评测机密：隔离、最小权限与泄露响应
+    summary: 数据、密钥、队列、缓存按客户隔离；接触任务内容的人用最小权限并记录读取；疑似泄露后的六步响应；评测集私有保留与 canary。
   summary: Guardrails 与 prompt-injection defence
   order: 6
 - id: t07
@@ -564,6 +578,11 @@ nodes:
     title: Orchestration 与 pipelines：queue、workflow engine、async tasks
     summary: 长耗时调用不放在请求线程里
     core: true
+  - id: t11.take-home-pipelines
+    core: false
+    title: AI 工程 take-home 题型：路由与多级缓存、限速的供应商调用、去重与聚类、带审批的助手
+    summary: 路由加精确与语义两级缓存加供应商回退加追踪，并算吞吐；多供应商数据清洗与去重的三层做法；ARI 与 NMI；带审批门的 bash 助手；每个题先有评测脚本。
+    requires: [t11.orchestration-pipelines-queue-workflow-engine-as]
   - id: t11.prompt-canary-shadow-traffic
     title: 发布与灰度：模型与 prompt 的 canary 与 shadow traffic
     summary: 双跑对比、自动回滚条件

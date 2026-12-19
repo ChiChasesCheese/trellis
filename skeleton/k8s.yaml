@@ -545,6 +545,11 @@ nodes:
       title: Multi-tenancy、multi-cluster 与 blast radius
       summary: 命名空间、配额、策略；一个大集群是单点。
       core: false
+    - id: p8.t02.large-cluster-limits
+      core: false
+      title: 大集群的上限：节点数、Pod 数与先出问题的是什么
+      summary: 文档给出的上限（节点、每节点 Pod、总 Pod、总容器）；五万个容器远在上限之内，先出问题的是创建速率、调度吞吐和 API server 写入；什么时候该加集群。
+      requires: [p8.t02.multi-tenancy-multi-cluster-blast-radius]
     - id: p8.t02.cluster-upgrade-strategy
       title: Cluster upgrade strategy
       summary: 小版本逐级、弃用 API 检查、版本偏差、PDB 卡升级。

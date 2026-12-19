@@ -409,6 +409,10 @@ nodes:
     requires:
     - distributed.regional-cache
     - distributed.object-storage
+  - id: delivery.vpc-network
+    title: VPC 网络基础（VPC, Subnets, NAT, Security Groups, Endpoints）
+    summary: 地址段与子网、路由决定公有还是私有、NAT 网关、安全组与网络 ACL 的区别、VPC 终端节点、对等连接与地址重叠；沙箱为什么放在私有子网并控制出口。
+    requires: [delivery.aws]
   - id: delivery.terraform-kubernetes
     title: Terraform 与 Kubernetes 基础（Terraform & Kubernetes Basics）
     summary: Declarative state, plans, drift, modules, pods, services, probes, resources, rolling updates, autoscaling,

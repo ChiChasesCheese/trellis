@@ -232,6 +232,10 @@ nodes:
     title: 设计个性化信息流与「你可能认识的人」
     summary: 信息流排序的多目标、图特征与好友推荐、去重与多样性。
     requires: [classic.two-stage]
+  - id: classic.expert-matching
+    title: 设计人才市场的项目与专家匹配：召回、排序、评测与公平
+    summary: 硬约束做预过滤、混合召回、只对前 k 个重排；用历史成功配对做离线评测再做交错与 A/B；新专家与新项目冷启动；分组差距审计与匹配理由；反馈回路的选择偏差与虚假资料。
+    requires: [classic.two-stage]
 - id: agents
   order: 9
   core: true
@@ -265,3 +269,31 @@ nodes:
   - id: agents.background-coding
     title: 设计一个后台编码 agent：接下任务，在云上跑几小时，最后开 PR
     summary: 沙箱里的仓库与依赖、长任务的检查点、测试验证、PR 的拆分与说明、失败后怎么交还给人。
+  - id: agents.eval-fleet-scheduler
+    title: 设计评测机队的调度器：批量作业不能挡住交付作业
+    summary: 作业级排队放在容器之前、按优先级档位和项目轮转的准入、每个模型的并发上限跟着网关队列深度走的反馈回路，以及为什么固定车道会越加越窄。
+  - id: agents.rollout-sandbox-fleet
+    title: 设计 RL rollout 的沙箱机队：一步训练同时起上万个沙箱
+    summary: 同步一步由最慢的沙箱决定；镜像种类多、控制面被突发创建压垮；预热池、懒加载镜像、原地回收与补池限速；失败的沙箱要记账不能丢，否则奖励有偏。
+    requires: [agents.sandbox-service]
+  - id: agents.task-synthesis-pipeline
+    title: 设计一条合成任务流水线：把真实仓库变成成千上万个经过验证的编码任务
+    summary: 每个仓库一个环境、五种造 bug 的办法、靠执行测试验证、生成 issue 文本、难度校准与近重复去重、按"每个合格任务的成本"核算。
+  - id: agents.task-review-qc
+    title: 设计专家出题的审核与质检系统：状态机、自动关卡、返工与抽检
+    summary: 任务状态与可版本化的审核、先跑自动关卡再给人看、把失败原因和轨迹退回作者、评审人数与一致性、抽检与按作者按评审人统计缺陷率。
+    requires: [agents.task-synthesis-pipeline]
+  - id: agents.human-task-platform
+    title: 设计一个让人来打标签、打分的任务平台：任务、分配、答案与 schema 版本
+    summary: 任务、分配、答案、schema 版本四类记录；租约与幂等提交；分类体系变更时在途任务怎么办；独立判断不被他人答案影响；一致性与可审计的汇总。
+  - id: agents.worker-quality-fraud
+    title: 设计一个抓作弊的系统：专家众包工人与 AI 评分
+    summary: 金标准任务、冗余与一致性、时间与模式特征、多账号关联；AI 评分器本身会被攻击；会衰减的信任分、分级处置、申诉与审计。
+    requires: [agents.human-task-platform]
+  - id: agents.ai-interview-scoring
+    title: 设计一条自动面试与评分流水线：简历、AI 面试官、可信分数
+    summary: 专家写的分领域评分标准、有时间与成本预算的面试 agent、多次独立评分加版本记录、每个领域对照金标准校准、分组公平审计、防作弊、人工复核与申诉、转录的保留。
+    requires: [agents.worker-quality-fraud, classic.expert-matching]
+  - id: agents.enterprise-deployment-scoping
+    title: 企业部署场景：先做客户发现，再给方案与第一周计划
+    summary: 问数据、约束、成功指标；先说出故障模式；受监管客户的数据与租户隔离；API 的批处理与排队；上线前的评测；第一周砍什么。
