@@ -1,7 +1,7 @@
 # Docs
 
 Contributor and agent documentation, in four kinds (Diataxis). Study material for Chi is in `vault/`, not here. Product
-overview: [../README.md](../README.md). Agent rules and repository map: [../AGENTS.md](../AGENTS.md). Vocabulary:
+overview: [../README.md](../README.md); the full user guide: [guide.md](guide.md). Agent rules and repository map: [../AGENTS.md](../AGENTS.md). Vocabulary:
 [../CONTEXT.md](../CONTEXT.md).
 
 ## How-to (a task to get done)
