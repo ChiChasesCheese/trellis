@@ -15,6 +15,7 @@ Surveyed 2026-11-20. GitHub search hit the API rate limit partway.
 | 7 | OWASP Top 10 for LLM Applications 2025 | https://genai.owasp.org/llm-top-10/ | free-online | supply chain, excessive agency, injection |
 | 8 | hesreallyhim/awesome-claude-code; ai-boost and walkinglabs awesome-harness-engineering (CC0) | https://github.com/hesreallyhim/awesome-claude-code | various | workflow, skills, subagents, hooks, spec-driven development, orchestration, observability categories |
 | 9 | Not fetched (named in the brief; cite from the originals when writing cards): OpenAI Codex docs, Cursor docs, Addy Osmani, Kent Beck, GitHub Copilot research | | | tool docs and practitioner essays |
+| 10 | 黄佳《SDD 实战：规范驱动开发之道》companion repository (core source for branch t09, added 2026-12-22, commit 7ccc24b) | https://github.com/huangjia2019/sdd-in-action | MIT (bundled tools: OpenSpec Apache 2.0, BMAD, Superpowers and mattpocock/skills MIT) | SDD: proposal / design + ADR / tasks, OpenSpec change lifecycle and delta specs, toolchain comparison, brownfield, SDD with agent patterns |
 
 Authoritative outline: source 1 (official docs ToC) with source 2 to 4 for evidence. Three independent outlines: met (1, 6/8, and the evidence trio).
 
@@ -34,3 +35,4 @@ Authoritative outline: source 1 (official docs ToC) with source 2 to 4 for evide
 Chi reviews outline.md; then skeleton/ai-dev.yaml.
 
 | 2026-11-21 | cards, all leaves (wave 1 core + wave 2 rest) | 107 cards; validate 0 errors; term_order 0 used before taught; plain_style / phone_diagrams / check_mermaid ok; Anki deck live |
+| 2026-12-22 | branch t09 Spec-driven development（SDD）实战, 8 leaves from sdd-in-action (80/20); brief SDD_CARDS_TASK.md, review sdd-review.md | cards: writer then verifier |

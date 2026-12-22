@@ -91,6 +91,16 @@
 - Staying sharp：持续学习、保持手感 — 定期手写、读生成代码、跟踪模型能力变化；每个新模型都重估「它能做什么」
 - Hiring & interviews：面试与招聘中的变化 — 允许使用 AI 的考题、评估重点转向验证与设计（只讲趋势，不押具体公司）
 
+## 9. Spec-driven development（SDD）实战
+- * Vibe coding 的陷阱与 SDD 的核心主张 — 规范是一手工件、代码是它的衍生物；五条原则；六阶段工作流
+- * proposal.md：需求规范 — why、what、不做什么；场景与验收标准；用 grill-me 式追问把需求问清
+- * design.md、contracts 与 ADR — 架构设计、接口契约、一个决策一份 ADR
+- * tasks.md：任务拆解与执行编排 — 可验证的小任务、依赖顺序、每个任务带验收
+- * OpenSpec change 生命周期与 delta spec — propose → apply → archive；老项目只给改动写规范
+- SDD toolchain 对比：OpenSpec、Spec-Kit、BMAD、Kiro、Superpowers — 各自的重心和成本，怎么选
+- SDD × agent design patterns — 多角色分工、计划评审、多 agent 协作的规范；hooks 与 CI 守住规范
+- SDD 的边界，与 TDD、敏捷的融合 — 什么时候不值得写规范；规范和代码漂移
+
 ## 不收（out of scope）
 - 各 IDE 的快捷键与界面逐项教程 — 变化快，官方文档即可
 - 提示词技巧大全与角色扮演 — ai-literacy:use.prompting 覆盖

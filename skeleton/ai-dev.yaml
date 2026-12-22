@@ -332,3 +332,40 @@ nodes:
     core: false
   summary: 资深工程师的角色转变
   order: 8
+- id: t09
+  title: Spec-driven development（SDD）实战
+  children:
+  - id: t09.vibe-coding-sdd
+    title: Vibe coding 的陷阱与 SDD 的核心主张
+    summary: 规范是一手工件、代码是它的衍生物；五条原则；六阶段工作流
+    core: true
+  - id: t09.proposal-md
+    title: proposal.md：需求规范
+    summary: why、what、不做什么；场景与验收标准；用 grill-me 式追问把需求问清
+    core: true
+  - id: t09.design-md-contracts-adr
+    title: design.md、contracts 与 ADR
+    summary: 架构设计、接口契约、一个决策一份 ADR
+    core: true
+  - id: t09.tasks-md
+    title: tasks.md：任务拆解与执行编排
+    summary: 可验证的小任务、依赖顺序、每个任务带验收
+    core: true
+  - id: t09.openspec-change-delta-spec
+    title: OpenSpec change 生命周期与 delta spec
+    summary: propose → apply → archive；老项目只给改动写规范
+    core: true
+  - id: t09.sdd-toolchain-openspec-spec-kit-bmad-kiro-superp
+    title: SDD toolchain 对比：OpenSpec、Spec-Kit、BMAD、Kiro、Superpowers
+    summary: 各自的重心和成本，怎么选
+    core: false
+  - id: t09.sdd-agent-design-patterns
+    title: SDD × agent design patterns
+    summary: 多角色分工、计划评审、多 agent 协作的规范；hooks 与 CI 守住规范
+    core: false
+  - id: t09.sdd-tdd
+    title: SDD 的边界，与 TDD、敏捷的融合
+    summary: 什么时候不值得写规范；规范和代码漂移
+    core: false
+  summary: Spec-driven development（SDD）实战
+  order: 9
