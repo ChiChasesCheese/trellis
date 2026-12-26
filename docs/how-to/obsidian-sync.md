@@ -1,15 +1,34 @@
 # Obsidian setup (chi-mini as the always-on sync hub)
 
 Flow: Claude sessions push to GitHub `main` → Obsidian on chi-mini runs the Git plugin on `~/Code/trellis/vault`, pulling
-every 5 min → Obsidian Sync carries the vault to the phone and laptop → edits made on the phone come back through Sync and
-are committed and pushed by the Git plugin every 10 min (vault folder only).
+every 5 min → Obsidian Sync carries the vault to the phone and laptop.
+
+**The way back is manual (found 2026-12-26).** The plugin's live settings on chi-mini are pull only: `autoSaveInterval` 0 and
+`disablePush` true, in a file last changed on 2026-12-09, the day the history was squashed. Edits made on the phone reach
+chi-mini through Sync and stay uncommitted until someone commits them there. Do not turn auto commit back on as it is: the
+vault on chi-mini holds untracked work notes that would go to a public repo.
+
+| What | Source of truth | Travels by |
+|---|---|---|
+| Cards, readings, skeletons, docs | GitHub `main` | push, then chi-mini pulls |
+| `vault/**/clippings/` (gitignored) | the Sync vault | Obsidian Sync only |
+| Phone edits | the Sync vault, until committed on chi-mini | Obsidian Sync |
+
+**When a pull is refused.** A new note written on a Sync-connected laptop reaches chi-mini by Sync before git does; `git pull`
+(and the plugin) then stops with "untracked working tree files would be overwritten". After pushing from such a laptop:
+
+```bash
+ssh chi-mini 'cd ~/Code/trellis && python3 scripts/vault_pull.py'
+```
+
+It fast-forwards when those files are byte-identical to `origin/main`, and otherwise lists the differences and changes nothing.
 
 ## Already done on chi-mini
 
 - `brew install --cask obsidian` (Obsidian 1.14.5; listed in chifig `Brewfile.gui`).
 - `~/Code/trellis` cloned (ssh remote, push works).
 - `scripts/obsidian_setup.sh` run: Git plugin 2.42.0 installed with `obsidian/obsidian-git.data.json`
-  (pull on start and every 5 min, commit+push every 10 min, rebase, vault folder only), the `no-wrap-code` CSS snippet
+  (pull on start and every 5 min, commit+push every 10 min at the time, since turned off, rebase, vault folder only), the `no-wrap-code` CSS snippet
   enabled (code blocks scroll sideways instead of wrapping), the vault registered with the app, Obsidian started.
 
 ## State (2026-10-23)

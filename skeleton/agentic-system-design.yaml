@@ -1,0 +1,92 @@
+# Agentic system design: designing products around an LLM that chooses its own next action. Separate from
+# ml-system-design on purpose (data, features, training). Plan and state: research/domains/agentic-system-design/ROADMAP.md.
+# A card on a node with children is that branch's overview (ADR 0013).
+domain: agentic-system-design
+title: Agentic 系统设计
+lang: zh
+vault: domains/agentic-system-design
+study:
+  order: core-first
+  mix: new-first
+  new_per_day: 20
+  reviews_per_day: 200
+nodes:
+- id: round
+  title: 面试怎么考、怎么答
+  children:
+  - id: round.scope
+    title: 考什么：五个考点
+    summary: 与普通系统设计、ML 系统设计的分界；循环、上下文、权限与恢复、成本与延迟、评测。
+    core: true
+  - id: round.delivery
+    title: 答题框架：六步与时间
+    summary: 需求、实体、接口、高层设计、深挖、评测；每步的 agent 专属产出。
+    core: true
+- id: concepts
+  title: 核心概念
+  children:
+  - id: concepts.llm
+    title: 大模型调用：延迟、费用与四个兜底
+    children:
+    - {id: concepts.llm.latency-cost, title: 延迟与费用从哪来, summary: prefill、decode、隐藏推理各决定什么。, core: true}
+    - {id: concepts.llm.guards, title: 程序必须兜住的四件事, summary: 格式、事实、记忆、分组准确率。, core: true}
+  - id: concepts.context
+    title: 上下文工程
+    children:
+    - {id: concepts.context.load, title: 预先放还是现查, summary: 按可能性、大小、新鲜度、耗时决定；宽工具与依赖一次查完。, core: true}
+    - {id: concepts.context.cache, title: 保住缓存前缀, summary: 稳定内容在前，变化用追加；删短反而更贵。, core: true}
+    - {id: concepts.context.shrink, title: 压缩与隔离, summary: 裁剪、遮蔽、交接摘要、服务商压缩、子 agent。, core: true}
+    - {id: concepts.context.debug, title: 证据在却答错, summary: 漏证据、旧结论、指令打架的定位与修法。}
+  - id: concepts.harness
+    title: Agent 循环与 harness
+    children:
+    - {id: concepts.harness.loop, title: 循环与停止, summary: 工具请求、执行、回填；完成信号与硬上限。, core: true}
+    - {id: concepts.harness.boundary, title: 三道权限边界, summary: 工具检查、沙箱、人工批准各挡什么。, core: true}
+    - {id: concepts.harness.recovery, title: 崩溃恢复, summary: 每步落库、接手机制、结果未知的动作。, core: true}
+    - {id: concepts.harness.scale, title: 提速与分工, summary: 并行工具、子 agent、按已验证结果计成本。}
+  - id: concepts.rag
+    title: 检索增强（RAG）
+    children:
+    - {id: concepts.rag.prepare, title: 切块与补上下文, summary: 按结构切、补文档信息、子块检索父段落返回。, core: true}
+    - {id: concepts.rag.search, title: 混合检索与重排, summary: 关键词加向量、RRF 合并、cross-encoder 精排。, core: true}
+    - {id: concepts.rag.beyond, title: 关系检索与 agentic RAG, summary: 何时沿关系查，何时让模型决定下一次检索。}
+    - {id: concepts.rag.production, title: 新鲜度、删除与权限, summary: 内容哈希增量更新、父段落同步、查询时按当前组过滤。, core: true}
+  - id: concepts.evals
+    title: 评测（Evals）
+    children:
+    - {id: concepts.evals.bar, title: 定标准与一票否决, summary: 质量、安全、延迟、成本的目标和绝不允许的失败。, core: true}
+    - {id: concepts.evals.cases, title: 用例集与留出集, summary: 常见、澄清、该拒绝的用例；防止调过头。, core: true}
+    - {id: concepts.evals.grading, title: 三种评分, summary: 代码、LLM 评委、人工校准。, core: true}
+    - {id: concepts.evals.compare, title: 重复运行与上线回流, summary: 至少一次成功与每次都成功；影子、灰度、失败回流。, core: true}
+- id: problems
+  title: 设计题
+  children:
+  - id: problems.support
+    title: 客服 agent
+    children:
+    - {id: problems.support.policy, title: 政策越来越多, summary: 全量放入、语义检索、混合检索加适用条件。, core: true}
+    - {id: problems.support.refund-guard, title: 退款不越权, summary: 两段式工具、风险分级、独立评委。, core: true}
+    - {id: problems.support.recovery, title: 退款发出后崩溃, summary: 幂等键、查操作结果、查不清转人工。, core: true}
+    - {id: problems.support.long-case, title: 长对话的费用, summary: 滑动窗口、分块推进、先压缩再丢。}
+    - {id: problems.support.handoff, title: 转人工与控制权, summary: 同一工单换负责人，agent 停止自动动作。}
+  - id: problems.code-review
+    title: 代码审查 agent
+    children:
+    - {id: problems.code-review.find-code, title: 找到相关代码, summary: 文本搜索、语言服务器、可复用代码图。, core: true}
+    - {id: problems.code-review.false-alarms, title: 压低误报, summary: 独立反证、前后版本跑同一测试。, core: true}
+    - {id: problems.code-review.budget, title: 时间与费用, summary: 估算、缓存、选模型、硬上限、并行验证。}
+  - id: problems.incident
+    title: 事故排查 agent
+    children:
+    - {id: problems.incident.sources, title: 知道去哪查, summary: 服务映射、依赖图、历史排查笔记。, core: true}
+    - {id: problems.incident.leads, title: 多条线索, summary: 压缩状态加证据编号；独立线索交给子 agent。, core: true}
+    - {id: problems.incident.verify, title: 不报错根因, summary: 反证、三种判定、沙箱复现。, core: true}
+    - {id: problems.incident.budget, title: 五分钟内给结论, summary: 日志聚合、软硬上限、进度播报。}
+    - {id: problems.incident.replay, title: 用历史事故评测, summary: 只给当时看得到的证据，防止事后泄漏。}
+  - id: problems.assistant
+    title: 个人助理 agent
+    children:
+    - {id: problems.assistant.isolation, title: 用户隔离与批准, summary: 每人独立环境；凭证与批准在 agent 之外。, core: true}
+    - {id: problems.assistant.routing, title: 一段对话多个任务, summary: 路由到任务、新建或追问；改动让旧批准失效。, core: true}
+    - {id: problems.assistant.recovery, title: 外部动作结果未知, summary: 复用幂等键、查证、停下问用户。, core: true}
+    - {id: problems.assistant.memory, title: 长期记忆, summary: 小画像常驻，细节笔记按需检索。, core: true}

@@ -43,11 +43,11 @@ Company kits are plain notes, not trellis domains; their general topics are doma
 1. Agents push to GitHub `main`.
 2. The Git plugin in chi-mini's Obsidian pulls into `~/Code/trellis/vault` every 5 minutes.
 3. Obsidian Sync carries the vault from chi-mini to the phone and laptop.
-4. Edits made on the phone or laptop come back through Sync; the Git plugin on chi-mini commits and pushes them every
-   10 minutes (vault folder only).
+4. Edits made on the phone or laptop come back to chi-mini through Sync and wait there uncommitted; auto commit is off
+   (state and reason: `docs/how-to/obsidian-sync.md`).
 
 - Agents work in the repo and merge to `main`; they never write into another vault.
-- chi-mini is the always-on hub: its Obsidian runs the Git plugin on `vault/` only (pull 5 min, commit + push 10 min,
+- chi-mini is the always-on hub: its Obsidian runs the Git plugin on `vault/` only (pull 5 min, no auto commit,
   rebase), and Obsidian Sync carries the vault to the phone and laptop.
 - Only one machine runs the Git plugin's auto commit against a Sync-connected vault; elsewhere set the interval to 0 or use
   Sync alone. Card links name the vault and address notes by name, so they work wherever the vault root is (ADR 0001;
