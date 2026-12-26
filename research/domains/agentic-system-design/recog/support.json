@@ -1,0 +1,130 @@
+[
+ {
+  "id": "asd-q-support-01",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "退款工具的参数",
+  "statement": "客服 agent 先调用 check_refund 查资格，再调用 issue_refund 退款。",
+  "question": "issue_refund 该接收什么参数？",
+  "point": "金额由服务端决定",
+  "options": [
+   "只收检查编号，金额由服务端取",
+   "订单号和模型算出的退款金额",
+   "订单号、金额，加上退款的理由"
+  ],
+  "correct": 0,
+  "why": "模型能填金额就可能填错或被诱导；编号绑定用户和商品，执行前服务端再查一次。"
+ },
+ {
+  "id": "asd-q-support-02",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "检索到了错误的政策",
+  "statement": "用户按旧促销买的商品坏了。语义检索返回了措辞最像的条款，却是今年的新促销。",
+  "question": "检索里缺了哪一步？",
+  "point": "先按适用条件过滤",
+  "options": [
+   "按购买日期、地区、品类过滤",
+   "换更大的向量模型，提高相似度",
+   "多返回几条，让模型自己挑选"
+  ],
+  "correct": 0,
+  "why": "相似只说明说法接近；哪一版政策适用，由订单的客观信息决定。"
+ },
+ {
+  "id": "asd-q-support-03",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "独立评委看什么",
+  "statement": "条款写「与描述明显不符可退」，要判断证据够不够。这一步交给单独的评委模型。",
+  "question": "给评委看哪些内容？",
+  "point": "评委只看条款和证据",
+  "options": [
+   "条款原文、订单状态和客观证据",
+   "完整对话，加上 agent 的处理建议",
+   "用户的诉求，加上 agent 的承诺"
+  ],
+  "correct": 0,
+  "why": "对话里的施压和 agent 自己的承诺会带偏判断，所以都不给评委看。"
+ },
+ {
+  "id": "asd-q-support-04",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "退款发出后崩溃",
+  "statement": "退款请求已发出，结果还没保存，进程就崩溃了。退款接口支持幂等键。",
+  "question": "恢复后怎么做？",
+  "point": "复用同一个幂等键",
+  "options": [
+   "用原来保存的幂等键重试",
+   "生成新的幂等键，再重试一次",
+   "直接告诉用户退款没有成功"
+  ],
+  "correct": 0,
+  "why": "同一个键能让对方认出是同一次操作；换新键就可能退两次。"
+ },
+ {
+  "id": "asd-q-support-05",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "结果查不清",
+  "statement": "退款请求结果未知。对方不支持幂等键，也没有接口能查这笔操作。",
+  "question": "下一步怎么做？",
+  "point": "查不清就停",
+  "options": [
+   "转人工核实，先不要重发",
+   "等一分钟，然后自动重发一次",
+   "让模型根据对话判断是否成功"
+  ],
+  "correct": 0,
+  "why": "没有去重也无法查证，重发可能退两次；模型同样看不到真实结果。"
+ },
+ {
+  "id": "asd-q-support-06",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "小额多单骗退",
+  "statement": "系统检查每件商品的退款不超过售价。有人在 30 个订单上各退一小笔。",
+  "question": "补哪种限制才拦得住？",
+  "point": "限制要跨订单、跨会话",
+  "options": [
+   "按账户累计退款的金额和次数",
+   "每次对话最多只允许退款一笔",
+   "把单件商品的退款上限再调低"
+  ],
+  "correct": 0,
+  "why": "新开对话就能绕过会话级限制；每单都是小额，单件上限也拦不住。"
+ },
+ {
+  "id": "asd-q-support-07",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "人工接手之后",
+  "statement": "工单分配给了人工客服，agent 之前启动的循环还在运行。",
+  "question": "怎样避免两边各退一次款？",
+  "point": "控制权由服务端检查",
+  "options": [
+   "每次动作前，服务端核对工单归属",
+   "在提示词里告诉 agent 已有人接手",
+   "把人工客服也加进对话的参与者"
+  ],
+  "correct": 0,
+  "why": "提示词和参与者名单都拦不住已经在跑的动作；必须由程序在执行前检查。"
+ },
+ {
+  "id": "asd-q-support-08",
+  "source": "asd-ov-support",
+  "topic": "agentic-system-design",
+  "title": "长对话怎么裁剪",
+  "statement": "对话越来越长。用户很早说过「只退咖啡机」。既要省钱，又不能丢掉这句话。",
+  "question": "哪种做法合适？",
+  "point": "先摘要，再成块裁掉",
+  "options": [
+   "攒到阈值，先摘要旧内容再裁掉",
+   "每轮都丢掉最旧的一条消息",
+   "攒到阈值，直接裁掉旧的一半"
+  ],
+  "correct": 0,
+  "why": "每轮都丢会让缓存次次失效；直接裁掉一半，会丢失早先的约束。"
+ }
+]

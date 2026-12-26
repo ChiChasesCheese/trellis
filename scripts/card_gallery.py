@@ -6,13 +6,16 @@
     ... --shot /tmp/gallery.png     # also screenshot it at 430 px with the installed Google Chrome (playwright)
 
 Cards are vault-style markdown (frontmatter `node:`, then `## Q` / `## A`). Each card shows its question with the
-answer folded behind 「看答案」; a group's cards scroll sideways. Mermaid blocks become SVG through the same
+answer folded behind 「看答案」; a .json file is a list of choice questions, answered by tapping. A group's cards scroll sideways. Mermaid blocks become SVG through the same
 cached renderer the deck uses. Pages written under sources/local/plan/ are served on the tailnet by the study map
 (http://100.107.177.18:8798/<name>.html). Built 2026-11-21 for Chi's sample reviews; reuse it for any new deck.
 """
 from __future__ import annotations
 
 import argparse
+import html
+import json
+import random
 import re
 import sys
 from pathlib import Path
@@ -27,7 +30,11 @@ body.page{background:#e2e8f0;margin:0;padding:12px;font-family:-apple-system,'Pi
 .row{display:flex;gap:14px;overflow-x:auto;align-items:flex-start;padding-bottom:8px}
 .phone{flex:0 0 390px;max-width:92vw;background:#fff;border-radius:18px;box-shadow:0 2px 8px #0002;padding:4px 0}
 .phone .card{margin:0}.phone details>summary{cursor:pointer;color:#2563eb;padding:6px 12px;font-weight:600}
+.op{display:block;width:100%;text-align:left;font:inherit;font-size:16px;color:inherit;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;margin:8px 0}
+.op.ok{background:#dcfce7;border-color:#16a34a}.op.no{background:#fee2e2;border-color:#dc2626}
 """
+PICK_JS = """function pick(b){var c=b.closest('.card');c.querySelectorAll('.op').forEach(function(x){x.disabled=true;if(x.dataset.ok==='1')x.classList.add('ok')});
+if(b.dataset.ok!=='1')b.classList.add('no');c.querySelector('.back').hidden=false}"""
 
 
 def card_html(path: Path) -> str:
@@ -40,6 +47,22 @@ def card_html(path: Path) -> str:
     return (f'<div class="phone"><div class="card"><div class="crumb">{node}</div>{build._html(q.group(1))}'
             f'<details><summary>看答案</summary><hr id="answer">{build._html(a, fold=False, links={}, node=node)}'
             f'</details></div></div>')
+
+
+def quiz_html(path: Path) -> str:
+    """Choice questions (a JSON list, the right option first): tap an option, see why, unfold the framework card."""
+    out = []
+    for q in json.loads(path.read_text(encoding="utf-8")):
+        order = list(range(len(q["options"])))
+        random.Random(q["id"]).shuffle(order)
+        opts = "".join(f'<button class="op" data-ok="{int(i == q["correct"])}" onclick="pick(this)">{html.escape(q["options"][i])}</button>' for i in order)
+        source = next((ROOT / "vault/domains").glob(f"*/cards/**/{q['source']}.md"))
+        answer = source.read_text(encoding="utf-8").partition("\n## A\n")[2]
+        stmt = f'<p>{html.escape(q["statement"])}</p>' if q.get("statement") else ""
+        out.append(f'<div class="phone"><div class="card"><p class="title">{html.escape(q["title"])}</p>{stmt}<p><b>{html.escape(q["question"])}</b></p>{opts}'
+                   f'<div class="back" hidden><p><span class="label">{html.escape(q["point"])}</span>{html.escape(q["why"])}</p>'
+                   f'<details class="inline-example"><summary>所属框架卡</summary>{build._html(answer)}</details></div></div></div>')
+    return "".join(out)
 
 
 def parse_groups(argv: list[str]) -> list[tuple[str, str, list[Path]]]:
@@ -81,15 +104,15 @@ def main() -> int:
         raise SystemExit("give at least one --group 'Title|subtitle' card.md ...")
     sections, total = [], 0
     for title, sub, files in groups:
-        total += len(files)
+        total += sum(len(json.loads(f.read_text(encoding="utf-8"))) if f.suffix == ".json" else 1 for f in files)
         sections.append(f'<h2>{title}</h2><p class="sub">{sub}</p>'
-                        f'<div class="row">{"".join(card_html(f) for f in files)}</div>')
+                        f'<div class="row">{"".join(quiz_html(f) if f.suffix == ".json" else card_html(f) for f in files)}</div>')
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(
         f'<!doctype html><html lang="zh"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{args.title}</title>'
         f'<style>{build.CSS}{PAGE_CSS}</style></head><body class="page"><h1>{args.title} · {total} 张</h1>'
-        f'<p class="sub">{args.intro}</p>{"".join(sections)}</body></html>', encoding="utf-8")
+        f'<p class="sub">{args.intro}</p>{"".join(sections)}<script>{PICK_JS}</script></body></html>', encoding="utf-8")
     print(args.out, total, "cards")
     if args.shot:
         screenshot(args.out, args.shot)

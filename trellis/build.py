@@ -776,6 +776,7 @@ def _html(text: str, related: dict | None = None, own: set[int] | None = None, f
     text = _fit_code(text)
     if links is not None:  # answers only: a title in a question's header is already named
         text = _name_problems(text)
+    text, deep = _take_deep_dive(text)
     parts = _CODE_SPANS.split(text)
     parts = [p if i % 2 else _EMBED.sub(lambda m: "\n\n" + _embed(m) + "\n\n", p) for i, p in enumerate(parts)]
     used: dict[str, tuple[str, str]] = {}
@@ -820,7 +821,38 @@ def _html(text: str, related: dict | None = None, own: set[int] | None = None, f
         html = _fold_long_code(html, fold_code)
     if related:
         html = _expand_related(html, related, own or set())
-    return _break_semicolons(html) + _related_notes(used, links or {})
+    html = _break_semicolons(html)
+    if deep:
+        html = html.replace("<p>TRELLISDEEP</p>", _deep_dive(deep))
+    return html + _related_notes(used, links or {})
+
+
+# **深挖。** [[card id|label]] · [[card id|label]]: jumping between cards is clumsy in Anki, so each named card, of any
+# domain, folds out in place; a 深挖 paragraph with prose in it is left alone. One level only: an embedded card leaves its own 深挖 line out.
+_DEEP_LINE = re.compile(r"^\*\*深挖。\*\*[ \t]*((?:\[\[[^\]\n]+\]\](?:[ \t]*·[ \t]*)?)+)$", re.M)  # a line of links only
+_CARD_FILES: dict[str, Path] = {}
+
+
+def _take_deep_dive(text: str) -> tuple[str, list[tuple[str, str]]]:
+    m = _DEEP_LINE.search(text)
+    if not m:
+        return text, []
+    found = [(x.group(1).rstrip("\\"), x.group(2) or x.group(1)) for x in _WIKILINK_RE.finditer(m.group(1))]
+    return text[:m.start()] + "\n\nTRELLISDEEP\n\n" + text[m.end():], found
+
+
+def _deep_dive(cards: list[tuple[str, str]]) -> str:
+    if not _CARD_FILES:
+        root = Path(__file__).resolve().parents[1] / "vault/domains"
+        _CARD_FILES.update({f.stem: f for f in root.glob("*/cards/**/*.md")})
+    rows = []
+    for name, label in cards:
+        source = _CARD_FILES.get(name)
+        answer = source.read_text(encoding="utf-8").partition("\n## A\n")[2] if source else ""
+        if not answer:
+            raise ValueError(f"深挖 names a card that does not exist or has no answer: {name}")
+        rows.append(f'<details class="inline-example"><summary>{label}</summary>{_html(_DEEP_LINE.sub("", answer))}</details>')
+    return f'<div class="deep"><p><span class="label">深挖</span></p>{"".join(rows)}</div>'
 
 
 def _related_notes(used: dict[str, tuple[str, str]], links: dict) -> str:

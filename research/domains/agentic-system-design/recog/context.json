@@ -1,0 +1,130 @@
+[
+ {
+  "id": "asd-q-context-01",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "预先放还是用工具查",
+  "statement": "客服 agent 要处理退货。近期订单只有两条，几乎每次对话都会用到。",
+  "question": "近期订单怎么给模型？",
+  "point": "小而常用，预先放",
+  "options": [
+   "直接放进首次调用的输入",
+   "做成工具，需要时再让模型查",
+   "存进向量库，按语义检索出来"
+  ],
+  "correct": 0,
+  "why": "小而常用的资料预先放；做成工具每次都要多一轮模型往返。"
+ },
+ {
+  "id": "asd-q-context-02",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "连锁查询",
+  "statement": "退货要先查订单得到商品，再查商品得到卖家，再查卖家的退货政策，每次都是这个顺序。",
+  "question": "工具怎么设计，等待最短？",
+  "point": "可预见的连锁查询一次做完",
+  "options": [
+   "一个工具里依次查完，一起返回",
+   "三个工具，由模型逐个调用",
+   "三个工具，让模型同时并行调用"
+  ],
+  "correct": 0,
+  "why": "后一步依赖前一步的 ID，不能并行；放进一个工具，就省掉中间几轮模型调用。"
+ },
+ {
+  "id": "asd-q-context-03",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "删短历史",
+  "statement": "服务商会复用与上次完全相同的开头，复用部分便宜得多。历史已缓存 20,000 token。",
+  "question": "删掉最前面 100 token 再调用，这次的输入费会怎样？",
+  "point": "改开头会让缓存失效",
+  "options": [
+   "明显变贵，后面都要重新计算",
+   "略微变便宜，少付 100 token",
+   "基本不变，缓存仍能命中大半"
+  ],
+  "correct": 0,
+  "why": "开头一变，其后的缓存全部对不上；省下 100，却要按全价重算 19,900。"
+ },
+ {
+  "id": "asd-q-context-04",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "状态变了怎么写",
+  "statement": "输入靠前处写着「退货：未创建」，已被缓存。现在退货创建成功了。",
+  "question": "怎样告诉模型，又保住缓存？",
+  "point": "变化用追加，不改前文",
+  "options": [
+   "在末尾追加新状态，注明以它为准",
+   "把前面那行直接改成「已创建」",
+   "删掉前面那行，在末尾写新状态"
+  ],
+  "correct": 0,
+  "why": "改动或删除前文，都会让那一处之后的缓存失效；追加不影响已有开头。"
+ },
+ {
+  "id": "asd-q-context-05",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "什么时候压缩",
+  "statement": "历史已经很长但还没到上限，开头也已缓存。agent 预计再调用一次就能完成。",
+  "question": "现在要不要把旧历史压缩成摘要？",
+  "point": "快结束就别压缩",
+  "options": [
+   "不压缩，直接完成剩下的一次",
+   "先压缩，让这次输入更短更便宜",
+   "先清空历史，只留最后一条消息"
+  ],
+  "correct": 0,
+  "why": "压缩要多一次调用，还会让缓存失效；剩余轮次多，才赚得回来。"
+ },
+ {
+  "id": "asd-q-context-06",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "摘要里的尝试与结果",
+  "statement": "用户试过在线创建退货，因为地址无法核实而失败。旧对话要压缩成摘要。",
+  "question": "哪种写法最安全？",
+  "point": "尝试不等于成功",
+  "options": [
+   "试过创建，地址未核实，退货未创建",
+   "用户已通过退货入口办理退货",
+   "用户想退货，正在处理退货流程"
+  ],
+  "correct": 0,
+  "why": "第二种把尝试写成了成功；第三种丢掉失败原因，后续会重走一遍。"
+ },
+ {
+  "id": "asd-q-context-07",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "退货资格判断错了",
+  "statement": "日志显示，发给模型的输入里有「破损可 60 天内退」，它仍按 30 天拒绝了。",
+  "question": "先试哪种修法？",
+  "point": "先分清漏证据还是没用上",
+  "options": [
+   "精简输入，或由程序判断日期资格",
+   "扩大检索范围，多取几条退货政策",
+   "换更长的上下文窗口，放更多历史"
+  ],
+  "correct": 0,
+  "why": "证据已经在场，问题是没用上；再加内容只会增加干扰。"
+ },
+ {
+  "id": "asd-q-context-08",
+  "source": "asd-ov-context",
+  "topic": "agentic-system-design",
+  "title": "子 agent 解决什么",
+  "statement": "主 agent 的历史已经很长。有人提议：再开一个子 agent，历史就变短了。",
+  "question": "这个说法对吗？",
+  "point": "子 agent 只防增长",
+  "options": [
+   "不对，它只避免新的调查内容进来",
+   "对，主 agent 的历史会移交过去",
+   "对，它返回结论时会替换旧历史"
+  ],
+  "correct": 0,
+  "why": "子 agent 用自己的上下文干活，只带回结论；已有历史要靠裁剪或压缩。"
+ }
+]

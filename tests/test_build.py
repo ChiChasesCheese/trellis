@@ -278,3 +278,18 @@ def test_a_branchs_own_cards_can_file_into_a_deck_of_their_own(tmp_path):
     else:
         raise AssertionError("an unknown node in own_decks must be refused")
 
+
+
+def test_a_deep_dive_line_folds_the_named_cards_out_in_place(tmp_path, monkeypatch):
+    import pytest
+    from trellis import build
+    target = tmp_path / "other.md"
+    target.write_text("---\nid: other\n---\n## Q\nq\n\n## A\n**要点。** 正文甲；正文乙\n\n**深挖。** [[third|再下一层]]\n", encoding="utf-8")
+    monkeypatch.setattr(build, "_CARD_FILES", {"other": target})
+    out = build._html("答案\n\n**深挖。** [[other|另一张卡]]", links={})
+    assert '<summary>另一张卡</summary>' in out and "正文甲；<br>正文乙" in out   # broken into lines once, not twice
+    assert "再下一层" not in out and "anki://" not in out
+    prose = build._html("**深挖。** 这一段是正文，见 [[other|另一张卡]]", links={})
+    assert "<details" not in prose and "这一段是正文" in prose
+    with pytest.raises(ValueError, match="nope"):
+        build._html("**深挖。** [[nope|没有]]", links={})
