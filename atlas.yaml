@@ -46,6 +46,7 @@ domains:            # Chi's whitelist of 2026-11-28; nothing else is published
   - ai-literacy
   - ai-eng
   - ml-system-design
+  - agentic-system-design   # 11 framework cards and the agents problems that came from ml-system-design (Chi, 2026-12-26)
   - test-release
   - sr-craft
   - under-the-hood
