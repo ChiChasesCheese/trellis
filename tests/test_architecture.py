@@ -191,7 +191,6 @@ OVER_LONGEST = {
     "trellis/kit/build_report_html.py:run": 126,
     "scripts/plan_evidence.py:main": 125,
     "scripts/check_card_format.py:main": 103,
-    "trellis/build.py:build_package": 88,
     "scripts/check_lld_problems.py:check": 87,
     "trellis/cli/loop.py:cmd_grow": 87,
     "scripts/deck_audit.py:main": 86,
