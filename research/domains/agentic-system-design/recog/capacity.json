@@ -1,0 +1,130 @@
+[
+ {
+  "id": "asd-q-capacity-01",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "估算在跑的任务",
+  "statement": "高峰每秒来 4 个任务，每个任务要跑 5 分钟。",
+  "question": "高峰时大约有多少任务同时在跑？",
+  "point": "在跑数＝到达率×时长",
+  "options": [
+   "1,200 个",
+   "240 个",
+   "72,000 个"
+  ],
+  "correct": 0,
+  "why": "4 × 300 秒 = 1,200；240 是一分钟来的数量，72,000 是又多乘了一次 60。"
+ },
+ {
+  "id": "asd-q-capacity-02",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "任务越积越多",
+  "statement": "任务积压。机器 CPU 只用了 10%，模型供应商频繁返回 429，提示超出每分钟 token 限额。",
+  "question": "哪种做法能让积压消化得更快？",
+  "point": "卡在限额，加机器没用",
+  "options": [
+   "减少每个任务用掉的 token",
+   "再加一倍的 worker 机器",
+   "把每台机器的并发数调高一倍"
+  ],
+  "correct": 0,
+  "why": "卡在供应商限额；加机器或加并发，只会更快地收到 429。"
+ },
+ {
+  "id": "asd-q-capacity-03",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "命中缓存的输入",
+  "statement": "每分钟输入 1 亿 token，80% 命中提示缓存（开头与之前相同，可复用）。这家供应商不把命中的部分计入限额。",
+  "question": "实际占用多少输入限额？",
+  "point": "缓存可省限额，看合同",
+  "options": [
+   "2,000 万",
+   "8,000 万",
+   "1 亿"
+  ],
+  "correct": 0,
+  "why": "只有未命中的 20% 计入，1 亿 × 20% = 2,000 万；别家可能全算，要先查清。"
+ },
+ {
+  "id": "asd-q-capacity-04",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "扩容后超限",
+  "statement": "供应商限额是每分钟 1,000 万 token。10 个进程各自限 100 万，刚好。现在要自动扩到 20 个。",
+  "question": "怎样保证总量不超？",
+  "point": "限额是共享的",
+  "options": [
+   "所有进程共用一个限流器",
+   "各进程仍限 100 万，超了靠重试",
+   "新进程错开启动，避免同时发请求"
+  ],
+  "correct": 0,
+  "why": "限额属于供应商和模型，不属于进程；各限各的，20 个进程就能发到 2,000 万。"
+ },
+ {
+  "id": "asd-q-capacity-05",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "大客户一次提交五万个",
+  "statement": "多个客户共用一个平台。一个大客户一次提交 5 万个任务，其他客户的任务都排在后面。",
+  "question": "调度怎么改，才对所有客户公平？",
+  "point": "在租户之间轮流取",
+  "options": [
+   "每次在客户之间轮流取任务",
+   "大客户的任务一律排到最后",
+   "给整个队列设一个总长度上限"
+  ],
+  "correct": 0,
+  "why": "一律靠后，大客户可能永远轮不到；总长度上限会把小客户的任务一起挡掉。"
+ },
+ {
+  "id": "asd-q-capacity-06",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "报表挤掉了聊天",
+  "statement": "聊天和批量报表共用一份模型限额，也共用一个队列。报表一跑，限额用满，聊天用户要等很久。",
+  "question": "怎么改？",
+  "point": "给交互任务留额度",
+  "options": [
+   "给聊天单独的队列和一份限额",
+   "把报表拆成小任务，再放回队列",
+   "调大总并发数，让聊天不用等"
+  ],
+  "correct": 0,
+  "why": "限额已满，加并发没用；报表拆小了，还是和聊天抢同一份限额。"
+ },
+ {
+  "id": "asd-q-capacity-07",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "三个限额一起看",
+  "statement": "模型限额是每分钟 4,000 次请求、200 万输入 token、40 万输出 token。每次调用平均输入 2,000、输出 500。",
+  "question": "每分钟最多能调用多少次？",
+  "point": "几个限额取最紧的",
+  "options": [
+   "800 次",
+   "1,000 次",
+   "4,000 次"
+  ],
+  "correct": 0,
+  "why": "输出 40 万 ÷ 500 = 800，最先用完；只看输入会得出 1,000，只看请求数会得出 4,000。"
+ },
+ {
+  "id": "asd-q-capacity-08",
+  "source": "asd-ov-capacity",
+  "topic": "agentic-system-design",
+  "title": "只查本公司的文档",
+  "statement": "多个企业客户共用一个检索服务。agent 调用检索工具时，只能查到本公司的文档。",
+  "question": "公司编号从哪里来？",
+  "point": "租户条件由程序加",
+  "options": [
+   "程序从登录身份取出，加进查询",
+   "模型从对话里判断，填进工具参数",
+   "提示词里写明，由模型筛掉别家的"
+  ],
+  "correct": 0,
+  "why": "模型可能填错或被诱导；隔离条件要由程序加上，模型碰不到。"
+ }
+]

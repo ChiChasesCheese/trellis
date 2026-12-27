@@ -49,6 +49,9 @@ Articles: `vault/domains/agentic-system-design/clippings/hi-agentic-NN-*.md`.
 - [x] 3. Chi approved the samples (2026-12-26): framework cards stay whole, recognition questions at the level of `context` and `support`.
 - [x] 4. Recognition questions for the other nine articles. Each batch had a writer, then a fresh verifier, then the
       orchestrator read every question (brief: `RECOG_AGENT.md`). A detail card only where a "New here" point does not fit its framework card.
+- [x] 4b. Four framework cards for what the course leaves thin (`safety`, `tools`, `capacity`, `operate`; Chi, 2026-12-27) and
+      their 32 recognition questions, written, then checked by a fresh verifier. Their sub-decks are numbered 12–15, after
+      the articles, so that no deck in Anki is renamed. **Not in Anki yet**: run step 7 after the merge.
 - [ ] 5. Only if Chi misses it: a study route in `tracks/`. The 深挖 line already opens the existing cards in place, and
       `tracks/agent-engineer.yaml` (deck `0 Agent 面试`) deals them.
 - [x] 6. The `agents.*` branch (17 problems, 97 cards) moved here from `ml-system-design`; node names and card ids unchanged.
@@ -94,7 +97,7 @@ On top of `proposals/WRITING_RULES.md` and the deck rules in `AGENTS.md`:
 
 The overview is one card per article (map, options and when-to-use together), not the three used in system-design; it runs
 over that deck's 350-character limit. It stays whole: the small points go to recognition cards.
-`plain_style.py` fails these cards only for `flowchart LR` and node count, as it does every overview map.
+`plain_style.py` lets a card tagged 通览 draw its tree as `flowchart LR` with up to 16 nodes; every other rule holds.
 
 ## Where things live and how they sync
 

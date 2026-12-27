@@ -28,6 +28,9 @@ FENCE = re.compile(r"^```.*?^```", re.S | re.M)
 MERMAID = re.compile(r"^```mermaid\n(.*?)^```", re.S | re.M)
 NODE = re.compile(r"\b([A-Za-z_][\w]*)\s*(?:\[\[|\[\(|\(\(|\[|\(|\{\{|\{|>)(\"?)([^\]\)\}\n]*?)\2\s*(?:\]\]|\)\]|\)\)|\]|\)|\}\}|\})")
 MAX_NODES, MAX_LABEL, MAX_PARTICIPANTS, MAX_CLASSES, MAX_MESSAGE = 12, 16, 5, 8, 24
+# An overview card is one tree of a whole topic, two drawn levels from left to right: short labels, one under another.
+OVERVIEW = re.compile(r"\A---\n(?:(?!---\n).*\n)*?tags: \[[^\]\n]*通览")
+MAX_TREE_NODES = 16
 
 
 def display_width(s: str) -> int:
@@ -35,11 +38,11 @@ def display_width(s: str) -> int:
     return sum(2 if ord(ch) > 0x2E80 else 1 for ch in s)
 
 
-def mermaid_problems(block: str) -> list[str]:
+def mermaid_problems(block: str, overview: bool = False) -> list[str]:
     lines = [ln.strip() for ln in block.splitlines() if ln.strip() and not ln.strip().startswith("%%")]
     head = lines[0] if lines else ""
     out: list[str] = []
-    if re.match(r"(flowchart|graph)\s+(LR|RL)\b", head):
+    if re.match(r"(flowchart|graph)\s+(LR|RL)\b", head) and not overview:
         out.append(f"mermaid `{head}`: use TB/TD so it fits the page")
     if head.startswith(("flowchart", "graph")):
         nodes = {}
@@ -47,8 +50,9 @@ def mermaid_problems(block: str) -> list[str]:
             if m.group(1) in ("subgraph", "end", "style", "classDef", "class", "click", "direction"):
                 continue
             nodes[m.group(1)] = m.group(3)
-        if len(nodes) > MAX_NODES:
-            out.append(f"flowchart has {len(nodes)} nodes > {MAX_NODES}: split it")
+        most = MAX_TREE_NODES if overview else MAX_NODES
+        if len(nodes) > most:
+            out.append(f"flowchart has {len(nodes)} nodes > {most}: split it")
         long = [lab for lab in nodes.values() if len(re.sub(r"<br\s*/?>", "", lab)) > MAX_LABEL]
         if long:
             out.append(f"flowchart labels longer than {MAX_LABEL} chars: {long[:3]}")
@@ -83,7 +87,7 @@ def problems(text: str, source_heading: str | None = None) -> list[str]:
         if hit:
             out.append(f"third-person narration: {hit.group(0)}")
     for block in MERMAID.findall(text):
-        out += mermaid_problems(block)
+        out += mermaid_problems(block, bool(OVERVIEW.match(text)))
     return out
 
 

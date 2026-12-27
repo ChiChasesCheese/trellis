@@ -19,6 +19,10 @@ Work in `/Users/chizhang/Code/trellis`. Do not run git, Anki or a web search, an
 | `code-review` | `problems/asd-ov-code-review` | 08 code-review-bot |
 | `incident` | `problems/asd-ov-incident` | 11 incident-investigation-agent |
 | `assistant` | `problems/asd-ov-assistant` | 10 personal-assistant |
+| `safety` | `concepts/asd-ov-safety` | none: the card itself, and the cards its 深挖 line names |
+| `tools` | `concepts/asd-ov-tools` | none: the card itself, and the cards its 深挖 line names |
+| `capacity` | `concepts/asd-ov-capacity` | none: the card itself, and the cards its 深挖 line names |
+| `operate` | `concepts/asd-ov-operate` | none: the card itself, and the cards its 深挖 line names |
 
 Cards: `vault/domains/agentic-system-design/cards/<path>.md`. Articles: `vault/domains/agentic-system-design/clippings/hi-agentic-NN-*.md`.
 Output: `research/domains/agentic-system-design/recog/<name>.json`. **Approved samples to match in level, tone and format:**

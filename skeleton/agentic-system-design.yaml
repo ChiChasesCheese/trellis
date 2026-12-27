@@ -68,6 +68,10 @@ nodes:
     - {id: concepts.evals.cases, title: 用例集与留出集, summary: 常见、澄清、该拒绝的用例；防止调过头。, core: true}
     - {id: concepts.evals.grading, title: 三种评分, summary: 代码、LLM 评委、人工校准。, core: true}
     - {id: concepts.evals.compare, title: 重复运行与上线回流, summary: 至少一次成功与每次都成功；影子、灰度、失败回流。, core: true}
+  - {id: concepts.safety, title: 提示注入与权限隔离, summary: 危险三件套、三种拆法、程序兜底。, core: true}
+  - {id: concepts.tools, title: 工具设计与编排模式, summary: 固定流程还是循环、五种编排、工具界面四要素。, core: true}
+  - {id: concepts.capacity, title: 容量、限额与多租户, summary: 高峰估算、供应商限额、租户公平与隔离。, core: true}
+  - {id: concepts.operate, title: 故障降级与线上监控, summary: 供应商故障、无报错变差、trace 与安全发版。, core: true}
 - id: problems
   title: 设计题
   children:

@@ -1,0 +1,130 @@
+[
+ {
+  "id": "asd-q-tools-01",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "处理发票",
+  "statement": "每张发票都是同样三步：提取字段、核对订单、记账。顺序从不改变。",
+  "question": "用什么结构？",
+  "point": "步骤已知就写成代码",
+  "options": [
+   "代码依次调用，每步之间做检查",
+   "一个 agent 带三个工具，自己决定",
+   "三个 agent 各管一步，互相交接"
+  ],
+  "correct": 0,
+  "why": "步骤事先画得出来，写成代码更便宜、可测；让模型选路只多出错机会。"
+ },
+ {
+  "id": "asd-q-tools-02",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "不知道要改哪些文件",
+  "statement": "收到一个需求后，要改哪些文件、改几处，得读完需求和代码才知道。各处改动互不影响。",
+  "question": "选哪种编排？",
+  "point": "看输入才能拆就让模型拆",
+  "options": [
+   "模型先拆出子任务，分头做完再汇总",
+   "代码写好三个子任务，同时执行",
+   "代码写好三个步骤，依次执行"
+  ],
+  "correct": 0,
+  "why": "子任务看了输入才知道，写死在代码里的并行或串行都对不上。"
+ },
+ {
+  "id": "asd-q-tools-03",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "合同的三项检查",
+  "statement": "每份合同都查隐私、付款、期限三项，各查各的，互不依赖。用户在等结果。",
+  "question": "怎么安排最合适？",
+  "point": "固定且独立就并行",
+  "options": [
+   "代码同时发出三个调用，再合并",
+   "模型先决定要查哪几项，再分派",
+   "逐项检查，把前一项结论传给后一项"
+  ],
+  "correct": 0,
+  "why": "三项固定又独立，并行最快；让模型再拆一次，只多一轮调用。"
+ },
+ {
+  "id": "asd-q-tools-04",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "反复改稿",
+  "statement": "一个模型写稿，另一个按明确标准评审，不合格就重写。偶尔有稿子一直不通过。",
+  "question": "循环里必须加什么？",
+  "point": "评审循环要有上限",
+  "options": [
+   "最大轮数，到了就停",
+   "每多一轮，评审标准就放宽一点",
+   "每多一轮，就换更强的模型来写"
+  ],
+  "correct": 0,
+  "why": "不设上限，费用和时间都没有底；放宽标准只是把不合格说成合格。"
+ },
+ {
+  "id": "asd-q-tools-05",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "查部署记录",
+  "statement": "agent 只需要查某个服务在某段时间内的部署记录。",
+  "question": "给它哪种工具？",
+  "point": "参数要窄",
+  "options": [
+   "list_deploys(服务, 开始, 结束)",
+   "run_sql(文本)，描述写明只许查询",
+   "run_sql(文本)，附上完整表结构"
+  ],
+  "correct": 0,
+  "why": "窄参数让它写不出越界的查询；任意 SQL 靠描述约束，拦不住写错和误删。"
+ },
+ {
+  "id": "asd-q-tools-06",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "模型编造编号",
+  "statement": "搜索客户的工具只返回姓名和城市。下一步查订单要用 customer_id，模型常常自己编一个。",
+  "question": "先改哪里？",
+  "point": "返回值要带下一步的 id",
+  "options": [
+   "搜索结果带上 customer_id",
+   "提示词里写明不许自己编造编号",
+   "查订单前，让模型再复核一遍编号"
+  ],
+  "correct": 0,
+  "why": "它手里没有编号，才会去编；提醒和复核都给不出它缺的那个值。"
+ },
+ {
+  "id": "asd-q-tools-07",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "同一个错重试五次",
+  "statement": "模型传了不存在的 project_id，工具只返回「500 错误」。它用同样的参数又试了五次。",
+  "question": "工具怎么改？",
+  "point": "报错要教它怎么改",
+  "options": [
+   "说明编号不存在，提示先查项目列表",
+   "工具内部先自动重试三次，还不行再返回 500",
+   "返回 500 时，附上完整的错误堆栈和请求参数"
+  ],
+  "correct": 0,
+  "why": "参数错了，重试多少次都一样；报错要说清错在哪、下一步调用什么。"
+ },
+ {
+  "id": "asd-q-tools-08",
+  "source": "asd-ov-tools",
+  "topic": "agentic-system-design",
+  "title": "三个查文档的工具",
+  "statement": "agent 有三个查内部文档的工具，功能几乎一样，模型在它们之间来回选，常常选错。",
+  "question": "先做什么？",
+  "point": "工具重叠先合并",
+  "options": [
+   "合并成一个查文档的工具",
+   "给三个工具都写更长的描述",
+   "再加一个 agent 专门负责选工具"
+  ],
+  "correct": 0,
+  "why": "问题是职责重叠，不是描述太短；合并后就不用选了。"
+ }
+]
