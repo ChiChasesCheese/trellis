@@ -14,6 +14,7 @@ def test_faults_finds_what_a_machine_can():
         assert word in said
     assert tr.faults({"t": "题"}, {}, "en") == ["t: missing"]
     assert tr.faults({"a": "依次 `2x、3x`"}, {"a": "In turn `2x, 3x`"}, "en") == []
+    assert tr.faults({"a": "约 100–200 万，重试 30 次"}, {"a": "1 to 2 million, 30 retries"}, "en") == []
     path = "`week1/02-四层金字塔.md`"                              # a file's name is not a leftover
     assert tr.faults({"a": f"见 {path}"}, {"a": f"See {path}"}, "en") == []
     assert tr.faults({"a": "见 `别的/文件.md`"}, {"a": f"See {path}"}, "en") != []
@@ -60,7 +61,7 @@ def test_code_and_drawings_are_marks_and_come_back_whole():
     assert bad == [] and text == (src.replace("看代码：", "Look at the code:").replace("次数", "count")
                                   .replace("写入", "write").replace("读取", "read"))
     assert tr.unmasked(src, "all written out") == ("all written out", [])
-    _, bad = tr.unmasked(src, "⟦1⟧\n⟦3⟧\n1> much too long for so small a box\n2> r\n⟦/3⟧")
+    _, bad = tr.unmasked(src, "⟦1⟧\n⟦3⟧\n1> really much too long for so small a box\n2> r\n⟦/3⟧")
     said = " ".join(bad)
     assert "⟦1⟧ lines missing: [2]" in said and "too long" in said and "expected once each, found [1, 3]" in said
 

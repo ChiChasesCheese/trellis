@@ -83,7 +83,7 @@ _PATH = re.compile(r"`[^`\n]*[/.][^`\n]*`|[^\s`，、]*/[^\s`，、]*\.\w+")    
 _CODE = re.compile(r"`([^`\n]+)`")
 _TAG = re.compile(r"</?(?:details|summary|svg|rect|line|polygon|polyline|circle|path|g|text|br|table|tr|td|th|ul|ol|li|b|i|sup|sub)\b", re.I)
 # 3 万, 1.2 亿 and 15 秒 are written another way in English; a bare number is not
-_NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\d.]*\s*[万亿千百])")
+_NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\d.]*(?:\s*[–—~～到-]\s*\d[\d.]*)?\s*[万亿千百])")
 
 
 def _plain(text: str) -> str:
@@ -192,7 +192,7 @@ def unmasked(source: str, done: str) -> tuple[str, list[str]]:
         out, at = [], 0
         for i, w in enumerate(words, 1):
             text = re.sub(r"&(?![a-zA-Z]+;|#\d+;)", "&amp;", given.get(i, w[0])).replace("<", "&lt;").replace(">", "&gt;")
-            room = 2.2 * len(CJK.findall(w[0])) + len(CJK.sub("", w[0])) + 4
+            room = 2.6 * len(CJK.findall(w[0])) + len(CJK.sub("", w[0])) + 6
             if len(html.unescape(text)) > room:
                 bad.append(f"⟦{n}⟧ line {i} is too long for its drawing: {len(html.unescape(text))} letters, room for {room:.0f}")
             out += [part[at:w.start()], text]

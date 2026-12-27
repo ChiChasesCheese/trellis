@@ -23,7 +23,7 @@ empty.
   Lines marked `|` are there to read; leave them out (write `7> …` only if a border has to move with its words). Keep the
   code and the indentation of a line exactly; only comments and strings meant for the reader change. In a drawing the lines
   are its labels, each with room for about twice as many Latin letters as it has Chinese characters: use the shortest
-  wording.
+  wording that is still words ("may be wrong", not "false +"); a label a little too long is better than a riddle.
 
 After each file run
 

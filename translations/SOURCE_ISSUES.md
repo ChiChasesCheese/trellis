@@ -31,6 +31,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-learn-data-structures-6-2` | LC 440 pitfall says cut off with min(n, hi); lct-k-th-smallest-in-lexicographical-order calls that the bug and uses min(n + 1, hi) | 2026-12-27 |
 | `lct-range-sum-query-mutable` | picture says 改下标 3（树状数组里是 3）; with the 0-based update index 3 is tree position 4, the path 3→4→8 belongs to index 2 | 2026-12-27 |
 | `lct-redundant-connection-ii` | last follow-up says O(n) 次检查 with two candidates; it is at most two checks of O(n) each | 2026-12-27 |
+| `hi-sd-sharding-6-cross-shard-ops` | says calls and latency are both 64 times; the queries fan out in parallel, latency is that of the slowest shard (hi-c-sd-sharding-x04-cross-shard-decide) | 2026-12-27 |
+| `hi-sdx-repl-siblings` | merging sibling counters by maximum loses concurrent increments; maximum is per replica, then summed (G-counter) | 2026-12-27 |
+| `hi-sdx-sec-passkeys-phishing` | "the private key never leaves the device" is not so for synced passkeys, which hi-sdx-sec-webauthn mentions | 2026-12-27 |
+| `hi-c-sd-cap-theorem-x03-ap-conflict` | 版本向量 and vector clock are treated as one thing (minor) | 2026-12-27 |
 
 ## Settled
 
