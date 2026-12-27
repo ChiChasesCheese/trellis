@@ -42,7 +42,8 @@ export function zoomAt(v: View, k: number, px: number, py: number): View {
 export function hold(v: View, sheet: Size, s: Size, pad: Inset): View {
   const axis = (at: number, size: number, stage: number, a: number, b: number) => {
     const free = stage - a - b - size * v.k;
-    if (free >= 0) return -(a + free / 2) / v.k;
+    // a sheet that fits exactly has nowhere to go either
+    if (free > -1) return -(a + free / 2) / v.k;
     const slack = stage * 0.35;
     return Math.min(Math.max(at, -(a + slack) / v.k), size - (stage - b - slack) / v.k);
   };

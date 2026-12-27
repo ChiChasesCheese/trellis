@@ -6,7 +6,6 @@ const MARK = 16;
 /** The rule a title stands on: a leaf's is made of its cards, everything above it shows its studied share. */
 export function Rule({ p, x, y }: { p: Placed; x: number; y: number }) {
   const { t } = p;
-  if (t.kind === "card") return null;
   if (t.kind !== "leaf" || !t.cards)
     return (
       <>

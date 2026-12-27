@@ -4,10 +4,10 @@
 
 import { fitName } from "../../ui/names";
 
-/** Something with a name on the map: a subject, a node or a card. */
+/** Something with a name on the map: a subject or a node. */
 export interface Twig {
   key: string;
-  kind: "root" | "subject" | "branch" | "leaf" | "card";
+  kind: "root" | "subject" | "branch" | "leaf";
   title: string;
   /** what unfolds from it; called only when it is open */
   kids: () => Twig[];
@@ -59,7 +59,7 @@ export interface Picture {
 }
 
 /** height a title takes, its line included */
-export const TALL: Record<Twig["kind"], number> = { root: 48, subject: 34, branch: 34, leaf: 32, card: 28 };
+export const TALL: Record<Twig["kind"], number> = { root: 48, subject: 34, branch: 34, leaf: 32 };
 /** between the last child of one parent and the first of the next */
 const BREAK = 10;
 /** no row is lower than this: a line of text and the line it stands on */

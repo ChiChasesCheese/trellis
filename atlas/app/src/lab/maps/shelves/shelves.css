@@ -60,7 +60,7 @@
 .shelves-next span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .shelves-next:hover { background: var(--well); }
 .shelves-next:focus-visible { outline-offset: -2px; }
-.shelves-fold { width: 400px; margin-left: -4px; padding-inline: 3px; }
+.shelves-fold { margin-left: -4px; padding-inline: 3px; }
 .shelves-fold > * { margin-inline: var(--s3); }
 @keyframes shelves-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 .shelves-fold p, .shelves-body p { margin-block: 0 var(--s3); font-size: 13.5px; line-height: 1.65; color: var(--pencil); text-wrap: pretty; }
@@ -78,6 +78,13 @@
 .shelves-tick { display: block; width: 9px; height: 6px; box-shadow: inset 0 0 0 1px var(--faint); }
 .shelves-tick.is-on { background: var(--leaf-5); box-shadow: none; }
 .shelves-dim { color: var(--faint); }
+
+/* its name stands above it on the sheet; from far away nothing can be read there */
+.shelves-name { display: none; margin-block: 0 var(--s1); font: 600 15px/21px var(--sans); }
+.shelves-fold.is-far .shelves-name { display: block; }
+.shelves-read { margin-block: 0 var(--s3); background: var(--graphite); border-color: var(--graphite); color: var(--stock); }
+.shelves-read:hover { color: var(--stock); border-color: var(--ink); background: var(--ink); }
+.shelves-read kbd { color: inherit; border-color: currentColor; }
 
 /* the legend strip under the plate */
 .shelves-foot { display: flex; align-items: center; gap: var(--s6); min-height: 48px; padding: var(--s1) var(--s6); border-top: 1px solid var(--rule); }
@@ -136,6 +143,7 @@ h3.shelves-row button { font-size: 15px; font-weight: 500; color: var(--pencil);
 .shelves-spine b { position: absolute; right: 44px; top: -18px; max-width: 70vw; width: max-content; padding: 8px 12px; font: 600 14px/20px var(--sans); background: var(--card); border: 1px solid var(--ink); border-radius: 3px; }
 
 @media (pointer: coarse) {
+  .shelves-read { height: 44px; }
   .shelves-cards button { padding-block: 12px; }
   .shelves-ties button { padding-block: 12px; }
   .shelves-ties dt { padding-block: 12px; }

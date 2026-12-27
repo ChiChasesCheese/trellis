@@ -2,18 +2,19 @@ import { describe, expect, it } from "vitest";
 import { resized } from "./useFolds";
 import { joint, layMind, parting, TALL, type Metrics, type Twig } from "./layout";
 import { firstOpen, fits, rowsIn, widest } from "./firstOpen";
-import { relevel, stepFrom, unfoldUnder } from "./nav";
+import { stepFrom } from "./nav";
+import { anchored, giveWay } from "./useAnchor";
+import { centred, LEGIBLE, marginOf, mix, reveal, whole, zoomAt } from "./view";
 
 const twig = (key: string, kids: Twig[] = [], kind: Twig["kind"] = kids.length ? "branch" : "leaf"): Twig => ({ key, kind, title: key, kids: () => kids, count: kids.length, cards: 0, seen: 0, weight: kids.reduce((n, k) => n + 1 + k.weight, 0) });
-const card = (k: string) => twig(k, [], "card");
-const leafA = twig("a1", [card("c1"), card("c2")], "leaf");
+const leafA = twig("a1");
 const root = twig("root", [twig("a", [leafA, twig("a2")]), twig("b", [twig("b1"), twig("b2"), twig("b3")])], "root");
-const m: Metrics = { width: (t) => t.title.length * 10, max: { root: 300, subject: 300, branch: 200, leaf: 200, card: 300 }, gutter: 40 };
+const m: Metrics = { width: (t) => t.title.length * 10, max: { root: 300, subject: 300, branch: 200, leaf: 200 }, gutter: 40 };
 const draw = (...open: string[]) => layMind(root, (k) => open.includes(k), m);
 
 describe("mind map layout", () => {
   it("never lets two titles of a column touch", () => {
-    const pic = draw("root", "a", "b", "a1");
+    const pic = draw("root", "a", "b");
     for (const p of pic.items)
       for (const q of pic.items) if (p !== q && p.depth === q.depth) expect(Math.abs(p.y - q.y)).toBeGreaterThanOrEqual(Math.min(TALL[p.t.kind], TALL[q.t.kind]) - 0.01);
   });
@@ -87,22 +88,6 @@ describe("mind map keys", () => {
     expect(stepFrom(pic, "b1", "up")).toEqual({ to: "a2" });
     expect(stepFrom(pic, "a1", "up")).toBeNull();
   });
-  it("one level more, one level less", () => {
-    const one = relevel(root, new Set(["root"]), 1);
-    expect(one).toEqual(new Set(["root", "a", "b"]));
-    // everywhere stops at the leaves; a leaf itself unfolds its cards
-    expect(relevel(root, one, 1)).toEqual(one);
-    expect(relevel(leafA, one, 1).has("a1")).toBe(true);
-    expect(relevel(leafA, new Set([...one, "a1"]), -1)).toEqual(one);
-    expect(relevel(root, one, -1)).toEqual(new Set(["root"]));
-    expect(relevel(root, new Set(["root"]), -1)).toEqual(new Set(["root"]));
-  });
-  it("unfolds everything under a node but not the cards, and folds it again", () => {
-    const all = unfoldUnder(root, new Set(["root"]));
-    expect(all).toEqual(new Set(["root", "a", "b"]));
-    expect(unfoldUnder(root, all)).toEqual(new Set(["root"]));
-    expect(unfoldUnder(leafA, new Set()).has("a1")).toBe(true);
-  });
 });
 
 describe("how a subject opens", () => {
@@ -125,5 +110,49 @@ describe("how a subject opens", () => {
     expect(ok).toBe(true);
     expect(open.has("3") && open.has("9")).toBe(true);
     expect(open.size).toBeLessThan(13);
+  });
+});
+
+describe("how the paper is seen", () => {
+  const pane = { w: 1400, h: 800 };
+  const m2 = marginOf(pane);
+  const on = (v: { z: number; l: number; t: number }, x: number, y: number) => [x * v.z + m2.x - v.l, y * v.z + m2.y - v.t];
+  it("keeps the point under the pointer through any run of steps", () => {
+    let v = { z: 1, l: 300, t: 200 };
+    const [px, py] = [(300 + 900 - m2.x) / 1, (200 + 250 - m2.y) / 1];
+    for (const f of [1.1, 1.2, 0.7, 0.9, 1.3]) v = zoomAt(v, v.z * f, 900, 250, m2);
+    const [x, y] = on(v, px, py);
+    expect(x).toBeCloseTo(900);
+    expect(y).toBeCloseTo(250);
+  });
+  it("shows all of it, or nothing smaller than can be read", () => {
+    const v = whole({ w: 1600, h: 700 }, pane, m2)!;
+    expect(on(v, 0, 0)[0]).toBeGreaterThan(0);
+    expect(on(v, 1600, 700)[0]).toBeLessThan(1400);
+    expect(whole({ w: 1000, h: 800 / LEGIBLE + 100 }, pane, m2)).toBeNull();
+  });
+  it("moves no further than it must, and not at all for what is in view", () => {
+    const v = centred(500, 400, 1, pane, m2);
+    const r = { x: 500 + m2.x, y: 400 + m2.y, w: 100, h: 100 };
+    expect(reveal(v, r, pane, 20)).toBe(v);
+    expect(reveal(v, { ...r, y: r.y + 400 }, pane, 20).t).toBeCloseTo(v.t + 120);
+  });
+  it("flies in one movement: one point stays still", () => {
+    const [a, b] = [{ z: 0.5, l: 100, t: 50 }, { z: 1.5, l: 900, t: 400 }];
+    const x = ((m2.x - a.l) - (m2.x - b.l)) / (b.z - a.z);
+    const start = on(a, x, 0)[0]!;
+    for (const t of [0.3, 0.7]) expect(on(mix(a, b, t, m2), x, 0)[0]).toBeCloseTo(start);
+    expect(mix(a, b, 1, m2)).toBe(b);
+  });
+  it("a fold leaves the title where it is; new children make it give way only as far as they need", () => {
+    const [was, is] = [draw("root"), draw("root", "a")];
+    const v = centred(was.byKey.get("a")!.x, was.byKey.get("a")!.y, 0.8, pane, m2);
+    const w = anchored(was, is, "a", v, pane, m2);
+    const [p, q] = [was.byKey.get("a")!, is.byKey.get("a")!];
+    expect(on(w, q.x, q.y)[0]).toBeCloseTo(on(v, p.x, p.y)[0]!);
+    expect(on(w, q.x, q.y)[1]).toBeCloseTo(on(v, p.x, p.y)[1]!);
+    expect(giveWay(700, 900, 600, 690, 800)).toBe(140);
+    expect(giveWay(700, 900, 100, 190, 800)).toBe(60);
+    expect(giveWay(-100, 1500, 600, 690, 800)).toBe(0);
   });
 });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { between, fitBox, hold, reveal, toScreen, toSheet, zoomAt, type View } from "./camera";
 import { headTop, markHeight, placeLabels } from "./labels";
-import { LEAF, nearestStop, nextStop, stopsFor, TITLES, viewSubject } from "./levels";
+import { LEAF, nextStop, stopsFor, TITLES, viewSubject } from "./levels";
 import { HEAD, layPlate } from "./plate";
 import { besides, walk } from "./useNav";
 import { setSheet } from "./flow";
@@ -62,9 +62,7 @@ describe("levels", () => {
     expect(stops.at(-1)).toEqual({ level: "leaf", k: LEAF });
     stops.slice(1).forEach((s, i) => expect(s.k).toBeGreaterThan(stops[i]!.k));
   });
-  it("settle at the nearest and step to the next", () => {
-    expect(nearestStop(stops, stops[0]!.k * 1.1).level).toBe("all");
-    expect(nearestStop(stops, 34).level).toBe("leaf");
+  it("+ and - step to the next", () => {
     expect(nextStop(stops, stops[0]!.k, 1)).toBe(stops[1]);
     expect(nextStop(stops, stops[0]!.k, -1)).toBeNull();
     expect(nextStop(stops, LEAF, 1)).toBeNull();

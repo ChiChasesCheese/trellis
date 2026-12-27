@@ -1,5 +1,5 @@
-// The stops of the zoom. Between them the wheel moves freely; when it rests, the map comes to rest at the nearest one.
-import { fitBox, type Inset, type Size, type View } from "./camera";
+// The stops of the + and - keys. The wheel knows none: it rests wherever the hand stops.
+import { fitBox, reveal, toScreen, toSheet, zoomAt, type Inset, type Size, type View } from "./camera";
 import { extentOf, type Cell, type Sheet } from "./flow";
 import { CELL, COL, FOOT, HEAD, type Block, type Plate } from "./plate";
 
@@ -40,13 +40,42 @@ export function stopsFor(p: Plate, b: Block | null, s: Size): Stop[] {
   return out;
 }
 
-export const nearestStop = (stops: Stop[], k: number): Stop => stops.reduce((a, b) => (Math.abs(Math.log(b.k / k)) < Math.abs(Math.log(a.k / k)) ? b : a));
 /** One step in or out from a scale that may lie between two stops. */
 export const nextStop = (stops: Stop[], k: number, dir: 1 | -1): Stop | null =>
   dir === 1 ? (stops.find((s) => s.k > k * 1.05) ?? null) : (stops.filter((s) => s.k < k / 1.05).at(-1) ?? null);
 
 /** How tall the opened leaf may be: it needs the lower part of the stage, so its cell stands in the upper third. */
 export const leafTop = (s: Size): number => Math.max(PAD.t + LEAF, Math.min(s.h * 0.16, 150));
+
+/** pixels the opened leaf hangs down for: what it is about, and its cards by name, as far as half the stage */
+export const foldRoom = (cards: number, s: Size): number => Math.min(190 + cards * 30, Math.round(s.h * 0.55));
+/** The opened leaf is at least this wide, however small its column. */
+export const FOLD = 340;
+
+/** A chosen leaf, with room for what hangs from it: the picture moves no more than that takes, and grows only when the leaf's name
+ * could not be read. */
+export function showLeaf(from: View, c: Cell, s: Size, opened: boolean): View {
+  const at = toScreen(from, c.x + CELL / 2, c.y);
+  const inside = (v: number, most: number) => Math.min(most, Math.max(0, v));
+  const v = opened && from.k < TITLES ? zoomAt(from, READ, inside(at.x, s.w), inside(at.y, s.h)) : from;
+  const room = opened ? foldRoom(c.cards, s) / v.k : 0;
+  return reveal(v, { x: c.x, y: c.y, w: Math.max(CELL, opened ? (FOLD + 8) / v.k : 0), h: c.h + room }, s, opened ? PAD : { ...PAD, t: 56, b: 56 });
+}
+
+/** Which subject the path names after the hands have moved the picture: the one in the middle of the stage once it is close enough,
+ * none when nearly all of the plate is in view. The borders are wide, so it does not flicker on them. */
+export function follow(p: Plate, v: View, s: Size, now: string | null): string | null {
+  const all = viewAll(p, s).k;
+  const mid = toSheet(v, s.w / 2, s.h / 2);
+  const cur = now ? p.byId.get(now) : undefined;
+  if (cur) {
+    if (v.k < all * 1.25) return null;
+    const off = Math.max(cur.x - mid.x, mid.x - (cur.x + cur.cols * COL), cur.y - mid.y, mid.y - (cur.y + HEAD + cur.rows + FOOT)) * v.k;
+    if (off < 80) return now;
+  }
+  const b = blockAt(p, mid.x, mid.y);
+  return b && v.k > Math.max(all * 1.5, viewSubject(b, s).k * 0.7) ? b.id : now;
+}
 
 export function viewLeaf(c: Cell, s: Size, k = LEAF): View {
   return { k, x: c.x - (s.w - CELL * k) / 2 / k, y: c.y - leafTop(s) / k };
@@ -75,5 +104,14 @@ export function blockAt(p: Plate, x: number, y: number, near = false): Block | n
 export function cellAt(sheet: Sheet, x: number, y: number): Cell | null {
   return sheet.cells.find((c) => x >= c.x && x <= c.x + CELL && y >= c.y && y < c.y + c.h) ?? null;
 }
-/** Whether a subject is on the stage whole at a scale. */
-export const fits = (b: Block, k: number, s: Size): boolean => (b.cols * COL - (COL - CELL)) * k <= s.w && b.used * k <= s.h;
+
+/** Zoom towards the chosen cell when it is in view, else towards the middle. */
+export function aim(from: View, k: number, c: Cell | undefined, s: Size): View {
+  const x = c ? (c.x + CELL / 2 - from.x) * from.k : -1;
+  const y = c ? (c.y - from.y) * from.k : -1;
+  if (c && k >= TITLES && x > 0 && y > 0 && x < s.w && y < s.h) {
+    const v = zoomAt(from, k, x, y);
+    return reveal(v, { x: c.x, y: c.y, w: CELL, h: c.h }, s, { ...PAD, t: 56, b: 56 });
+  }
+  return zoomAt(from, k, s.w / 2, s.h / 2);
+}

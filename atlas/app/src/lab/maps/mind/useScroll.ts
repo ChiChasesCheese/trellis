@@ -1,5 +1,8 @@
-import { useLayoutEffect, useState } from "preact/hooks";
+import { useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { RefObject } from "preact";
+import { listenWheel } from "../../ui/pinch";
+import type { Eye } from "./useView";
+import { clampZ, zoomAt, type Margin } from "./view";
 
 export interface Pane {
   top: number;
@@ -32,14 +35,43 @@ export function usePane(box: RefObject<HTMLElement | null>): [Pane, () => void] 
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return [pane, read];
 }
-/** Drag the empty paper with a mouse; touch and wheel scroll by themselves. */
-export function useDrag(box: RefObject<HTMLElement | null>): void {
+
+/** The hands. Wheel, two fingers and a thumb scroll natively; a pinch, or the wheel with ⌘ or ctrl, zooms about its point; a mouse
+ * drags the empty paper. Whatever they do ends when they stop. */
+export function useHands(box: RefObject<HTMLElement | null>, eye: Eye, margin: Margin): void {
+  const m = useRef(margin);
+  m.current = margin;
   useLayoutEffect(() => {
     const el = box.current;
     if (!el) return;
+    const zoom = (by: number, x: number, y: number) => {
+      eye.stop();
+      const v = eye.now();
+      eye.look(zoomAt(v, clampZ(v.z * by), x, y, m.current));
+    };
+    const off = listenWheel(el, { pan: () => (eye.stop(), false), zoom });
+
+    let pair: { x: number; y: number; d: number } | null = null;
+    const fingers = (e: TouchEvent) => {
+      const [a, b] = [e.touches[0], e.touches[1]];
+      if (!a || !b) return null;
+      const r = el.getBoundingClientRect();
+      return { x: (a.clientX + b.clientX) / 2 - r.left, y: (a.clientY + b.clientY) / 2 - r.top, d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1 };
+    };
+    const touch = (e: TouchEvent) => (eye.stop(), (pair = fingers(e)));
+    const spread = (e: TouchEvent) => {
+      const is = fingers(e);
+      if (!is || !pair) return;
+      if (e.cancelable) e.preventDefault();
+      const v = eye.now();
+      eye.look(zoomAt({ ...v, l: v.l + pair.x - is.x, t: v.t + pair.y - is.y }, clampZ((v.z * is.d) / pair.d), is.x, is.y, m.current));
+      pair = is;
+    };
+
     let from: { x: number; y: number; l: number; t: number } | null = null;
     const down = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || e.button !== 0 || (e.target as Element).closest("[role=treeitem], button")) return;
+      if (e.pointerType !== "mouse" || e.button !== 0 || (e.target instanceof Element && e.target.closest("[role=treeitem], .mind-note"))) return;
+      eye.stop();
       from = { x: e.clientX, y: e.clientY, l: el.scrollLeft, t: el.scrollTop };
       el.setPointerCapture(e.pointerId);
       el.dataset.held = "";
@@ -48,15 +80,22 @@ export function useDrag(box: RefObject<HTMLElement | null>): void {
       if (from) el.scrollTo(from.l + from.x - e.clientX, from.t + from.y - e.clientY);
     };
     const up = () => ((from = null), delete el.dataset.held);
+    el.addEventListener("touchstart", touch, { passive: true });
+    el.addEventListener("touchend", touch, { passive: true });
+    el.addEventListener("touchmove", spread, { passive: false });
     el.addEventListener("pointerdown", down);
     el.addEventListener("pointermove", move);
     el.addEventListener("pointerup", up);
     el.addEventListener("pointercancel", up);
     return () => {
+      off();
+      el.removeEventListener("touchstart", touch);
+      el.removeEventListener("touchend", touch);
+      el.removeEventListener("touchmove", spread);
       el.removeEventListener("pointerdown", down);
       el.removeEventListener("pointermove", move);
       el.removeEventListener("pointerup", up);
       el.removeEventListener("pointercancel", up);
     };
-  }, [box]);
+  }, [box, eye]);
 }

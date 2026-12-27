@@ -2,14 +2,11 @@ import { ownCards } from "../../../cards";
 import type { IndexDomain } from "../../../contract";
 import type { TNode } from "../../../tree";
 import type { World } from "../../kernel/protocol";
-import { cardName } from "../../ui/names";
 import type { Twig } from "./layout";
 
 export const ROOT = "root";
-export const cardKey = (id: string) => `card/${id}`;
-export const cardOf = (key: string): string | null => (key.startsWith("card/") ? key.slice(5) : null);
 
-/** A subject as something to unfold. A node's own cards come before the nodes under it, as they are read. */
+/** A subject as something to unfold, down to its leaves. */
 export function subjectTwig(w: World): Twig {
   const under = (n: TNode): number => n.kids.reduce((s, k) => s + 1 + under(k), 0);
   const node = (n: TNode): Twig => {
@@ -22,11 +19,8 @@ export function subjectTwig(w: World): Twig {
       title: n.title,
       ...(n.kids.length ? { cards: n.cards, seen: n.studied ?? 0 } : { cards, seen: known, marks: n.seenIds && names?.length === cards ? names.map((c) => n.seenIds!.has(c.id)) : null }),
       weight: under(n),
-      count: n.kids.length + (names?.length ?? 0),
-      kids: () => [
-        ...(names ?? []).map((c): Twig => ({ key: cardKey(c.id), kind: "card", title: cardName(c.label ?? c.id, w.title), cards: 1, seen: n.seenIds?.has(c.id) ? 1 : 0, count: 0, weight: 0, kids: () => [] })),
-        ...n.kids.map(node),
-      ],
+      count: n.kids.length,
+      kids: () => n.kids.map(node),
     };
   };
   return { key: ROOT, kind: "root", title: w.title, ...sum(w.tree.roots), weight: 0, count: w.tree.roots.length, kids: () => w.tree.roots.map(node) };

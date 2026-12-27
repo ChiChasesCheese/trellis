@@ -1,27 +1,34 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
-import { useCommands, useL } from "../../kernel/hooks";
+import { ownCards } from "../../../cards";
+import { useL } from "../../kernel/hooks";
 import type { MapProps } from "../../kernel/protocol";
+import { Key } from "../../ui/Key";
 import { textRect } from "../../ui/textRect";
-import { Foot } from "./Foot";
 import { layMind, type Placed } from "./layout";
 import { measurer } from "./measure";
-import { relevel, stepFrom, unfoldUnder, type Dir } from "./nav";
-import { firstOpen, middle, rowsIn, widest } from "./firstOpen";
+import { stepFrom, type Dir } from "./nav";
+import { firstOpen, rowsIn, widest } from "./firstOpen";
+import { Note } from "./Note";
 import { Paper } from "./Paper";
-import { AIR, GUTTER, NARROW } from "./rows";
-import { allTwig, bareTwig, cardKey, cardOf, ROOT, subjectTwig } from "./twigs";
+import { GUTTER, NARROW } from "./rows";
+import { allTwig, bareTwig, ROOT, subjectTwig } from "./twigs";
 import { useAnchor } from "./useAnchor";
 import { useFolds } from "./useFolds";
-import { FRAME, useDrag, usePane, WINDOW } from "./useScroll";
+import { FRAME, useHands, usePane, WINDOW } from "./useScroll";
 import { useSettled } from "./useSettled";
 import { useStops } from "./useStops";
+import { useView } from "./useView";
+import { beginAt, clampZ, LEGIBLE, marginOf, STEP, whole, zoomAt } from "./view";
 import "./mind.css";
+
+/** two clicks this close in time are one act */
+const DOUBLE = 400;
 
 export default function Mind({ atlas, world, domainId, selected, active, onSelect, onRead, onSubject, expose }: MapProps) {
   const l = useL();
   const box = useRef<HTMLDivElement>(null);
+  const note = useRef<HTMLDivElement>(null);
   const [pane, readPane] = usePane(box);
-  useDrag(box);
   const domain = atlas.index.domains.find((d) => d.id === domainId);
   const root = useMemo(
     () => (world ? subjectTwig(world) : domain ? bareTwig(domain.title) : allTwig(l("学科", "Subjects"), atlas.index.domains)),
@@ -39,73 +46,84 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
   const slim = pane.w > 0 && pane.w < 700;
   const both = pane.w >= 1000;
   const m = useMemo(() => ({ width, max: slim ? NARROW : widest(root, pane, both, width), gutter: GUTTER }), [root, width, slim, both, pane.w]);
-  const { open, set: setOpen, reset } = useFolds(world, selected, root, pane, () => firstOpen(root, m, both, pane));
-  const pic = useMemo(() => layMind(root, (k) => open.has(k), { ...m, rows: slim ? 1 : rowsIn(root, open, m, both, pane) }, both), [root, open, m, slim, both, pane.h]);
-  const pad = { x: slim ? 20 : pic.w > pane.w - 32 ? AIR : Math.floor((pane.w - pic.w) / 2), y: Math.max(120, Math.round(pane.h / 2)) };
+  const { open, set: setOpen, first } = useFolds(world, selected, root, pane, () => firstOpen(root, m, both, pane));
+  const rows = useMemo(() => (slim ? 1 : rowsIn(root, first, m, both, pane)), [root, first, m, slim, both]);
+  const pic = useMemo(() => layMind(root, (k) => open.has(k), { ...m, rows }, both), [root, open, m, rows, both]);
 
+  const margin = marginOf(pane);
+  const still = atlas.still || !active;
+  const [z, eye] = useView(box, margin, still, readPane);
+  useHands(box, eye, margin);
   const stopOf = useStops(world);
 
-  // the place the keys are at: a node (then the URL has it), a card, a subject, or the root
-  const [card, setCard] = useState<string | null>(null);
+  // the place the keys are at: a node (then the URL has it), a subject, or the root
   const [subject, setSubject] = useState<string | null>(null);
-  const cardLeaf = card ? pic.byKey.get(cardKey(card))?.parent?.t.key : null;
-  const want = world ? (card && cardLeaf === selected ? cardKey(card) : (selected ?? ROOT)) : (subject ?? ROOT);
+  const want = (world ? selected : subject) ?? ROOT;
   const cur = pic.byKey.has(want) ? want : ROOT;
+  const now = pic.byKey.get(cur)!;
+  const node = world?.tree.byId.get(cur) ?? null;
+  const noted = node && (!node.kids.length || ownCards(node) > 0) ? node : null;
+  const [listed, setListed] = useState<string | null>(null);
 
-  const { at, hold } = useAnchor(box, pic, cur, pane, pad, atlas.still || !active, readPane);
-
-  const recentre = useSettled(box, pic, cur, pane, pad, `${domainId}/${!!world}`, active, slim, readPane);
+  const { at, hold } = useAnchor(pic, cur, pane, margin, z, eye, still);
+  const clicked = useRef(false);
+  useSettled({ pic, cur, what: `${cur}/${listed === cur}`, of: `${domainId}/${!!world}`, pane, margin, eye, active, note, clicked });
 
   const focus = useRef(false);
+  const item = () => box.current?.querySelector<HTMLElement>("[role=treeitem][tabindex='0']")?.focus({ preventScroll: true });
   useLayoutEffect(() => {
     if (!focus.current) return;
     focus.current = false;
-    box.current?.querySelector<HTMLElement>("[role=treeitem][tabindex='0']")?.focus({ preventScroll: true });
+    item();
   });
   const slept = useRef(false);
   useEffect(() => {
     if (!active) slept.current = true;
-    else if (slept.current && document.activeElement === document.body) box.current?.querySelector<HTMLElement>("[role=treeitem][tabindex='0']")?.focus({ preventScroll: true });
+    else if (slept.current && document.activeElement === document.body) item();
   }, [active]);
 
   const goTo = useCallback(
     (key: string) => {
       focus.current = true;
-      if (!world) return void setSubject(key === ROOT ? null : key);
-      const c = cardOf(key);
-      setCard(c);
-      const leaf = c ? pic.byKey.get(key)?.parent?.t.key : key;
-      onSelect(leaf === ROOT || !leaf ? null : leaf);
+      if (world) onSelect(key === ROOT ? null : key);
+      else setSubject(key === ROOT ? null : key);
     },
-    [world, pic, onSelect],
+    [world, onSelect],
   );
-  const toggle = useCallback(
-    (key: string) => {
-      const next = new Set(open);
-      if (!next.delete(key)) next.add(key);
-      hold.current = key;
-      setOpen(next);
-    },
-    [open, setOpen],
-  );
-  const read = (p: Placed) => {
-    const c = cardOf(p.t.key);
+  const toggle = (key: string) => {
+    const next = new Set(open);
+    if (!next.delete(key)) next.add(key);
+    hold.current = key;
+    setOpen(next);
+  };
+  const act = (p: Placed) => {
     if (p.t.kind === "subject") onSubject(p.t.key);
-    else if (c) onRead(p.parent!.t.key, c);
-    else if (p.t.key !== ROOT) onRead(p.t.key);
+    else if (p.t.kind === "leaf") onRead(p.t.key);
+    else if (p.t.kind === "branch") toggle(p.t.key);
   };
+  // a branch folds and unfolds; a leaf is chosen, and read when it is clicked again
+  const last = useRef({ t: -DOUBLE, p: now });
   const pick = (p: Placed) => {
-    const { key, kind, count } = p.t;
-    if (kind === "subject" || kind === "card") return read(p);
-    goTo(key);
-    if (count && key !== ROOT) toggle(key);
+    const t = performance.now();
+    const again = t - last.current.t < DOUBLE;
+    const q = last.current.p;
+    last.current = { t: again ? -DOUBLE : t, p };
+    if (again) return q.t.kind === "leaf" ? onRead(q.t.key) : undefined;
+    if (p.t.key !== cur) (clicked.current = true), goTo(p.t.key);
+    if (p.t.kind !== "leaf" || p.t.key === cur) act(p);
   };
+  const go = (id: string) => ((clicked.current = true), goTo(id));
+
   const arrow = (dir: Dir, pan: boolean): boolean => {
     const el = box.current;
     if (!el) return false;
     if (pan) return el.scrollBy(dir === "left" ? -140 : dir === "right" ? 140 : 0, dir === "up" ? -140 : dir === "down" ? 140 : 0), true;
-    const p = pic.byKey.get(cur)!;
-    if (p.t.kind === "subject" && dir === (p.side === 1 ? "right" : "left")) return onSubject(p.t.key), true;
+    const inner = [...(note.current?.querySelectorAll<HTMLElement>("button, summary") ?? [])].filter((b) => b.getClientRects().length);
+    const on = inner.findIndex((b) => b === document.activeElement);
+    if (on >= 0) return dir === "up" || dir === "down" ? inner[on + (dir === "down" ? 1 : -1)]?.focus() : item(), true;
+    const out = dir === (now.side === 1 ? "right" : "left");
+    if (now.t.kind === "subject" && out) return onSubject(now.t.key), true;
+    if (noted && !now.t.count && out) return inner[0]?.focus(), true;
     const s = stepFrom(pic, cur, dir);
     focus.current = true;
     if (s === "out") onSubject(null);
@@ -113,76 +131,56 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
     else if (s) goTo(s.to);
     return true;
   };
-  const now = pic.byKey.get(cur)!;
-  const node = world?.tree.byId.get(now.t.kind === "card" ? now.parent!.t.key : cur) ?? null;
-  // folding a card folds the leaf it is on
-  const fold = () => {
-    const p = now.t.kind === "card" ? now.parent! : now;
-    if (p.t.key === ROOT || !p.t.count) return;
-    if (p !== now) goTo(p.t.key);
-    toggle(p.t.key);
+  const zoom = (dir: 1 | -1) => {
+    const v = eye.goal();
+    const [x, y] = [now.x * v.z + margin.x - v.l, now.y * v.z + margin.y - v.t];
+    const seen = now.depth > 0 && x > 0 && y > 0 && x < pane.w && y < pane.h;
+    eye.fly(zoomAt(v, clampZ(v.z * STEP ** dir), seen ? x : pane.w / 2, seen ? y : pane.h / 2, margin));
   };
-  const foldAll = () => {
-    const p = now.t.kind === "card" ? now.parent! : now;
-    hold.current = p.t.key;
-    if (p !== now) goTo(p.t.key);
-    setOpen(unfoldUnder(p.t, open));
-  };
-  // under the chosen title, or everywhere when none is chosen; what is in the middle of the window stays there
-  const level = (d: 1 | -1) => {
-    const p = now.t.kind === "card" ? now.parent! : now;
-    if (p !== now) goTo(p.t.key);
-    hold.current = p.t.key === ROOT ? middle(pic, pad, pane) : p.t.key;
-    setOpen(relevel(p.t, open, d));
-  };
+  const fit = () => eye.fly(whole(pic, pane, margin) ?? beginAt(now, LEGIBLE, pane, margin));
 
-  const selectedNow = useRef(selected);
-  selectedNow.current = selected;
-  const live = useRef({ arrow, level, fold, foldAll });
-  live.current = { arrow, level, fold, foldAll };
+  const live = useRef({ arrow, zoom, fit });
+  live.current = { arrow, zoom, fit };
   useEffect(() => {
-    const find = (id: string) => box.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(id)}"]`) ?? null;
+    const find = (sel: string) => box.current?.querySelector<HTMLElement>(sel) ?? null;
     expose({
-      rectOf: (id, c) => {
+      rectOf: (id, card) => {
         // the name itself, not the line it stands on
-        const r = textRect(((c && find(cardKey(c))) || find(id))?.firstElementChild);
+        const row = card && find(`[data-card="${CSS.escape(card)}"]`);
+        const r = (row && row.getClientRects().length && textRect(row.lastElementChild)) || textRect(find(`[data-key="${CSS.escape(id)}"]`)?.firstElementChild);
         const b = box.current?.getBoundingClientRect();
-        return r && b && r.bottom > b.top && r.top < b.bottom && r.left < b.right ? r : null;
+        return r && b && r.bottom > b.top && r.top < b.bottom && r.left < b.right && r.right > b.left ? r : null;
       },
       arrow: (d, pan) => live.current.arrow(d, pan),
-      zoom: (d) => live.current.level(d),
-      fit: () => {
-        recentre();
-        setCard(null);
-        setSubject(null);
-        if (world && selectedNow.current) onSelect(null);
-        reset();
-      },
+      zoom: (d) => live.current.zoom(d),
+      fit: () => live.current.fit(),
     });
     return () => expose(null);
-  }, [expose, world, onSelect, reset, recentre]);
-  useCommands(
-    () => [
-      { id: "mind-fold", group: "map", name: { zh: "展开或收起这一枝", en: "Unfold or fold this branch" }, keys: ["e"], when: (q) => q.at === "map" && !!q.domain, run: () => live.current.fold() },
-      { id: "mind-all", group: "map", name: { zh: "整枝展开或收起", en: "Unfold or fold everything under it" }, keys: ["shift+e"], when: (q) => q.at === "map" && !!q.domain, run: () => live.current.foldAll() },
-    ],
-    [],
-  );
-  const onKey: (e: KeyboardEvent) => void = (e) => {
+  }, [expose]);
+  const onKey = (e: KeyboardEvent) => {
     if (e.key !== "Enter" && e.key !== " ") return;
     e.preventDefault();
-    if (e.key === "Enter") read(now);
-    else if (world) fold();
+    act(now);
   };
 
+  const win = { top: (pane.top - margin.y) / z, h: pane.h / z };
   return (
     <div class="mind">
       <div style={FRAME}>
-      <div class="mind-box" style={WINDOW} ref={box} aria-busy={!!domainId && !world}>
-        <Paper pic={pic} at={at} pane={pane} pad={pad} cur={cur} node={node} tree={world?.tree ?? null} lang={domain?.lang ?? "zh"} stopOf={stopOf} onPick={pick} onKey={onKey} />
+        <div class="mind-box" style={WINDOW} ref={box} aria-busy={!!domainId && !world}>
+          <div class="mind-size" style={{ width: `${pic.w * z + margin.x * 2}px`, height: `${pic.h * z + margin.y * 2}px` }}>
+            <Paper pic={pic} at={at} win={win} z={z} margin={margin} cur={cur} node={node} tree={world?.tree ?? null} lang={domain?.lang ?? "zh"} stopOf={stopOf} onPick={pick} onKey={onKey} />
+            {noted && world && (
+              <Note key={noted.id} box={note} world={world} node={noted} at={{ x: now.x * z + margin.x, end: (now.x + now.w) * z + margin.x, y: now.y * z + margin.y, side: now.side }} width={Math.min(320, pane.w - 24)} onList={(on) => setListed(on ? noted.id : null)} onGo={go} onRead={onRead} />
+            )}
+          </div>
+        </div>
+        <div class="mind-tools">
+          <button class="btn" onClick={() => zoom(-1)} aria-label={l("缩小", "Zoom out")}>−</button>
+          <button class="btn" onClick={() => zoom(1)} aria-label={l("放大", "Zoom in")}>+</button>
+          <button class="btn" onClick={fit}>{l("全图", "Whole map")}<Key of="0" /></button>
+        </div>
       </div>
-      </div>
-      {world && <Foot world={world} node={node} open={now.open} foldable={now.t.count > 0 && cur !== ROOT} onFold={fold} onAll={foldAll} onLevel={level} onGo={goTo} />}
     </div>
   );
 }

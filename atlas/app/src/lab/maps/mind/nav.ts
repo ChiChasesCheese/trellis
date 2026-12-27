@@ -1,6 +1,6 @@
-// Where an arrow key goes. Away from the root goes deeper, opening what is folded on the way; towards it goes back to the
+// Where an arrow key goes. Away from the root goes deeper, unfolding on the way; towards it goes back to the
 // parent. Up and down stay in the column, so a whole level reads top to bottom.
-import type { Picture, Placed, Twig } from "./layout";
+import type { Picture, Placed } from "./layout";
 
 export type Dir = "up" | "down" | "left" | "right";
 export type Step = { to: string } | { open: string } | "out" | null;
@@ -22,45 +22,3 @@ export function stepFrom(pic: Picture, key: string, dir: Dir): Step {
   return kids.length ? { to: nearest(kids, p).t.key } : null;
 }
 const nearest = (ps: Placed[], p: Placed) => ps.reduce((a, b) => (Math.abs(b.y - p.y) < Math.abs(a.y - p.y) ? b : a));
-
-/** One level more or less under a node: its shallowest folded level opens, its deepest open one closes. Leaves stay shut unless
- * the node is one itself, so a whole subject ends at its leaves and never becomes a list of thousands of cards. */
-export function relevel(top: Twig, open: ReadonlySet<string>, dir: 1 | -1): Set<string> {
-  const levels: { t: Twig; open: boolean }[][] = [];
-  const walk = (t: Twig, d: number) => {
-    if (!t.count) return;
-    const is = open.has(t.key);
-    (levels[d] ??= []).push({ t, open: is });
-    if (is) t.kids().forEach((k) => walk(k, d + 1));
-  };
-  walk(top, 0);
-  const out = new Set(open);
-  if (dir === 1) {
-    const shut = levels.map((l) => l.filter((x) => !x.open && (x.t === top || x.t.kind !== "leaf"))).find((l) => l.length);
-    shut?.forEach((x) => out.add(x.t.key));
-    return out;
-  }
-  // the root itself stays open
-  for (let d = levels.length - 1; d >= (top.kind === "root" ? 1 : 0); d--) {
-    const on = levels[d]!.filter((x) => x.open);
-    if (!on.length) continue;
-    on.forEach((x) => out.delete(x.t.key));
-    break;
-  }
-  return out;
-}
-
-/** Everything under a node, opened down to the leaves (their cards stay folded), or closed again when it is all open. */
-export function unfoldUnder(t: Twig, open: ReadonlySet<string>): Set<string> {
-  const under: string[] = [];
-  const walk = (x: Twig) => {
-    if (!x.count || (x.kind === "leaf" && x !== t)) return;
-    under.push(x.key);
-    if (x.kind !== "leaf") x.kids().forEach(walk);
-  };
-  walk(t);
-  const out = new Set(open);
-  const all = under.every((k) => open.has(k));
-  under.forEach((k) => (all && !(k === t.key && t.kind === "root") ? out.delete(k) : out.add(k)));
-  return out;
-}

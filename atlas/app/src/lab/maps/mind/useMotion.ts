@@ -6,10 +6,9 @@ const ease = (t: number) => 1 - (1 - t) ** 3;
 export type At = (p: Placed) => { x: number; y: number };
 
 /**
- * Titles travel from where they were to where they are; new ones come out of their parent. Positions are on the paper, its
- * margin `pad` included. `shift` is how far the page was scrolled to keep the folded title under the reader's eye, so that title does not seem to move at all.
+ * Titles travel from where they were to where they are; new ones come out of their parent. `shift` is how far the page was scrolled to keep the folded title under the reader's eye, so that title does not seem to move at all.
  */
-export function useMotion(pic: Picture, still: boolean, pad: { x: number; y: number }, shift: { current: { x: number; y: number } }): At {
+export function useMotion(pic: Picture, still: boolean, shift: { current: { x: number; y: number } }): At {
   const [, redraw] = useState(0);
   const last = useRef<{ pic: Picture; at: At } | null>(null);
   const run = useRef<{ from: Map<string, { x: number; y: number }>; t0: number; pic: Picture } | null>(null);
@@ -26,7 +25,7 @@ export function useMotion(pic: Picture, still: boolean, pad: { x: number; y: num
   const t = go ? Math.min(1, (now - go.t0) / MS) : 1;
   const e = ease(t);
   const at: At = (p) => {
-    const to = { x: p.x + pad.x, y: p.y + pad.y };
+    const to = { x: p.x, y: p.y };
     if (!go || t >= 1) return to;
     let o: { x: number; y: number } | undefined;
     for (let q: Placed | null = p; q && !o; q = q.parent) o = go.from.get(q.t.key);
