@@ -5,7 +5,7 @@
 - [x] T3 `trellis/render/`, the CSS file. Check: `pytest -k CO_4`, all decks compared
 - [x] T4 `trellis/frontmatter.py`, one batching helper in `trellis/anki.py`, dead names deleted. Check: `pytest -k CO_5`
 - [x] T5 Independent review (findings and outcomes below). Checks seen: pytest 609 passed, 3 red (only the planner scripts), ruff clean, same.sh one difference (dist/kafka.apkg stamp), decks 31,886 equal
-- [ ] T6 The 15 functions over 80 lines say their steps by name; branches that cannot happen and code nothing reaches go. Check: `pytest -k CO_6`, all scenarios and decks compared
+- [x] T6 The 15 functions over 80 lines say their steps by name; branches that cannot happen and code nothing reaches go. Check: `pytest -k CO_6`, all scenarios and decks compared
 - [ ] T7 Independent review of T6 and of the whole back end
 
 ### T5 findings and outcomes
@@ -43,3 +43,12 @@
    the files changed) `git status` is clean; `test_adopt_anki.py` and `test_adopt.py` write into a `tmp_path` root.
    Note for the next reviewer: a mutation that is undone within the same second and with the same file size leaves a stale `.pyc`
    (python compares time and size); `test_CO_1` was red for that reason in this worktree until the `__pycache__` folders were removed.
+
+### T6 what came out
+
+- One function over 80 lines is left, `kit/build_report_html.py:run`, a page of HTML. Shared now: the reader of an agent's fenced JSON (`trellis/answers.py`, six copies before) and
+  the flow of `triage.accept` and `accept_corpus`.
+- **Fewer lines was a goal and was not reached**: the files that were cut grew by about 190 lines, for the names and signatures of the steps.
+- 72 commands replayed on the merged branch and all decks built: 31,886 fingerprints equal; the commands differ as in run 5, and `company-deal` too. The recorded config already
+  names a company branch, which the old committed code ignored and the new code deals (the port in 002). Without that entry the three sprint deck commands are byte for byte the same.
+- Known and kept: `plan.essence_cards` breaks ties between equal weights by hash order, so a tie can pick another card on another run.
