@@ -86,6 +86,11 @@ _TAG = re.compile(r"</?(?:details|summary|svg|rect|line|polygon|polyline|circle|
 _NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\d.]*\s*[万亿千百])")
 
 
+def _plain(text: str) -> str:
+    """without the difference between Chinese and English punctuation"""
+    return re.sub(r"\s", "", text.translate(str.maketrans("，、；：（）！？“”‘’", ",,;:()!?\"\"''")))
+
+
 def _numbers(text: str) -> set[str]:
     return {n.replace(",", "").rstrip(".") for n in _NUMBER.findall(text)}
 
@@ -107,7 +112,7 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
         if a != b:
             out.append(f"{k}: tags differ: {dict((a - b) + (b - a))}")
         bare_zh, bare_en = _FENCE.sub("", zh), _FENCE.sub("", en)
-        lost = [c for c in dict.fromkeys(_CODE.findall(bare_zh)) if not CJK.search(c) and c not in en]
+        lost = [c for c in dict.fromkeys(_CODE.findall(bare_zh)) if not CJK.search(c) and c not in en and _plain(c) not in _plain(en)]
         if lost:
             out.append(f"{k}: code lost or changed: {lost[:5]}")
         # up to twelve may be spelled out

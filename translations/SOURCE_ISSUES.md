@@ -21,6 +21,8 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-sd-core-concepts-n02-networking` | gives about 80 ms as the one-way fiber lower bound New York–London; about 28 ms one way, 56 ms round trip, as hi-c-sd-networking-essentials-n21-latency says | 2026-12-27 |
 | `bagu-tcp-handshake-3-handshake-loss` | SYN retransmission "doubling each time, gives up after about two minutes": since Linux 6.5 tcp_syn_linear_timeouts (4) makes the first retries 1 s apart, about 67 s in all | 2026-12-27 |
 | `bagu-tcp-handshake-4-four-way` | the note says the passive side can still send "between ① FIN and ② ACK"; it is after ② | 2026-12-27 |
+| `lct-design-circular-deque` | pitfall: without % k, front - 1 "writes to a wrong position beyond the end"; in Python a[-1] is the right cell, the fault is an IndexError once front goes below -k | 2026-12-27 |
+| `lct-valid-number` | the state diagram has no path for `.5` (start or sign to point) or `4.e5` (point to e), though text and regex accept both | 2026-12-27 |
 
 ## Settled
 

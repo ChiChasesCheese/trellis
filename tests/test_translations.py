@@ -13,6 +13,7 @@ def test_faults_finds_what_a_machine_can():
     for word in ("code lost", "Chinese characters", "code blocks", "tags differ", "numbers lost"):
         assert word in said
     assert tr.faults({"t": "题"}, {}, "en") == ["t: missing"]
+    assert tr.faults({"a": "依次 `2x、3x`"}, {"a": "In turn `2x, 3x`"}, "en") == []
     path = "`week1/02-四层金字塔.md`"                              # a file's name is not a leftover
     assert tr.faults({"a": f"见 {path}"}, {"a": f"See {path}"}, "en") == []
     assert tr.faults({"a": "见 `别的/文件.md`"}, {"a": f"See {path}"}, "en") != []
