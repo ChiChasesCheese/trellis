@@ -201,3 +201,9 @@ def test_a_card_can_share_its_body_with_other_decks(tmp_path):
                     "meta: Easy · 全公司热度第 1 名\n---\n", encoding="utf-8")
     card = parse_card(stub)
     assert "**LC 1 两数之和**｜Easy · 全公司热度第 1 名" in card.question and card.answer.strip() == "哈希表。"
+
+
+def test_this_node_is_not_a_reference_to_a_section():
+    from trellis.cards import leans_on_source
+    assert leans_on_source("返回离本节点 d 步的叶子数") == ""
+    assert leans_on_source("见本节开头") == "本节"
