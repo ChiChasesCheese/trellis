@@ -15,6 +15,10 @@
 #   expand_depth  how many levels of a map are open when it loads
 #   sort          studied (the studied branches first) or skeleton (the author's order)
 #   show_next     show each domain's next (weak, ready, sealed) lists
+#   tagline       optional muted sentence under the title
+#   author        optional {name, url}
+#   about         optional {zh, en}: what is technically interesting here, two or three sentences
+#   links         optional [{label: {zh, en}, url, kind: source}]; the `source` one is also in the header
 
 companies_from: vault/interviews/companies
 aliases:            # words in ids that mean a company without naming its folder
@@ -168,4 +172,17 @@ site:
   expand_depth: 2
   sort: studied
   show_next: true
-  tagline: 我的学习地图：每个学科一棵知识树，叶子上挂着 Anki 卡片；进度取自我在 Anki 里的复习记录，每天自动更新四次。
+  author:
+    name: ChiChasesCheese
+    url: https://github.com/ChiChasesCheese
+  about:
+    zh: 我的学习地图：每个学科一棵知识树，叶子上挂着 Anki 卡片，进度每天四次从 Anki 同步。页面是只读版本化 JSON 数据的静态应用，卡片先读目录、用到时才读正文。卡片 HTML 在导出时和浏览器里各清洗一次，页面带 CSP；首屏 JavaScript 超过 150 kB（gzip），CI 就不放行。
+    en: "My study map: one knowledge tree per subject, Anki cards on its leaves, progress synced from Anki four times a day. The page is a static app that reads only versioned JSON, loading a list of cards first and their text when needed. Card HTML is sanitised at export and again in the browser under a CSP, and CI fails if first-load JavaScript passes 150 kB gzip."
+  links:
+    - kind: source
+      label: {zh: 源码, en: Source}
+      url: https://github.com/ChiChasesCheese/trellis
+    - label: {zh: 设计决定, en: Decisions}
+      url: https://github.com/ChiChasesCheese/trellis/tree/main/docs/adr
+    - label: {zh: 架构, en: Architecture}
+      url: https://github.com/ChiChasesCheese/trellis/blob/main/docs/explanation/atlas.md

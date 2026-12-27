@@ -628,3 +628,24 @@ def test_site_glossary_is_optional_checked_and_sorted():
     import pytest
     with pytest.raises(ValueError):
         site_block({"glossary": {"副本": ""}}, None, "")
+
+
+def test_site_profile_is_optional_and_checked(published, tmp_path):
+    pub, _ = published
+    export(pub, [], tmp_path / "none", site=None, private=None)
+    assert not {"author", "about", "links"} & set(load(tmp_path / "none" / "site.json"))
+    good = {"author": {"name": " someone ", "url": "https://example.com/a"}, "about": {"zh": " 说明 ", "en": "About"},
+            "links": [{"kind": "source", "label": {"en": "Source"}, "url": "https://example.com/src"}]}
+    export(pub, [], tmp_path / "a", site=good, private=None)
+    site = load(tmp_path / "a" / "site.json")
+    assert site["author"] == {"name": "someone", "url": "https://example.com/a"}
+    assert site["about"] == {"zh": "说明", "en": "About"} and site["links"] == good["links"]
+    jsonschema = pytest.importorskip("jsonschema")
+    jsonschema.Draft202012Validator(json.loads(schema_text("site"))).validate(site)
+    link = {"label": {"en": "x"}, "url": "https://example.com"}
+    for bad in ({"author": {"url": "https://example.com"}}, {"author": {"name": "a", "url": "javascript:alert(1)"}},
+                {"about": "plain"}, {"about": {"fr": "x"}}, {"links": [{**link, "url": "data:text/html,x"}]},
+                {"links": [{**link, "url": "//example.com"}]}, {"links": [{"url": "https://example.com"}]},
+                {"links": [{**link, "kind": "other"}]}):
+        with pytest.raises(ValueError):
+            export(pub, [], tmp_path / "bad", site=bad, private=None)

@@ -49,6 +49,14 @@ SLIPPED = Trace(card_id="", reps=6, lapses=3, interval=2, type=2)
 YOUNG = Trace(card_id="", reps=1, lapses=0, interval=1, type=2)
 
 
+PROFILE = {
+    "author": {"name": "sample-author", "url": "https://example.com/sample-author"},
+    "about": {"zh": "一份编造的样例数据，只用于测试。", "en": "Made-up sample data, used only by tests."},
+    "links": [{"kind": "source", "label": {"zh": "源码", "en": "Source"}, "url": "https://example.com/source"},
+              {"label": {"zh": "设计决定", "en": "Decisions"}, "url": "https://example.com/decisions"}],
+}
+
+
 def node(i, title, **kw):
     return {"id": i, "title": title, **kw}
 
@@ -130,7 +138,7 @@ def build(out: Path) -> None:
     domains = {"alpha": alpha(), "beta": beta(), "gamma": gamma()}
     (src / "atlas.yaml").write_text(yaml.safe_dump({
         "companies_from": "vault/interviews/companies", "domains": list(domains), "strip_tags": ["公司::"],
-        "site": {"title": "Trellis 样例", "expand_depth": 2, "sort": "studied", "show_next": True}},
+        "site": {"title": "Trellis 样例", "expand_depth": 2, "sort": "studied", "show_next": True, **PROFILE}},
         allow_unicode=True, sort_keys=False), encoding="utf-8")
     states: dict[str, dict] = {}
     for name, (sk, cards, due) in domains.items():
