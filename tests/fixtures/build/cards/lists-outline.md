@@ -13,7 +13,7 @@ type: qa
   - 嵌套一层说明
 - 集合（set）：无序，去重
 
-**易错点。** 见 [[lists-code|代码卡]] 和 [[missing-card]]。
+**易错点。** 见 [[basics.code|代码卡]] 和 [[missing-card]]。
 
 **例题：** LC 1 两数之和
 先排序；再双指针。
