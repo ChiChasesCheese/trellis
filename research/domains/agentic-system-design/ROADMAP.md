@@ -97,7 +97,7 @@ On top of `proposals/WRITING_RULES.md` and the deck rules in `AGENTS.md`:
 
 The overview is one card per article (map, options and when-to-use together), not the three used in system-design; it runs
 over that deck's 350-character limit. It stays whole: the small points go to recognition cards.
-`plain_style.py` fails these cards only for `flowchart LR` and node count, as it does every overview map.
+`plain_style.py` lets a card tagged 通览 draw its tree as `flowchart LR` with up to 16 nodes; every other rule holds.
 
 ## Where things live and how they sync
 

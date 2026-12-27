@@ -25,6 +25,7 @@ scripts) lives outside the vault, in `research/companies/<co>/` or `proposals/`.
    index row). No explanation of why — the label is enough.
 9. **Diagrams that fit a page** (Obsidian column ≈ 700 px):
    - `flowchart TB` / `graph TD` only; ≤ 12 nodes; ≤ 4 side by side; labels ≤ 16 characters; split write path / read path.
+     Exception: the one tree of an overview card (`tags: [通览]`) is `flowchart LR`, ≤ 16 nodes, two drawn levels.
    - `sequenceDiagram`: start with `%%{init: {'sequence': {'actorMargin': 16, 'width': 104, 'messageMargin': 28}}}%%`,
      `autonumber`, ≤ 5 participants, every message ≤ 24 display units (a CJK character counts 2); explain each numbered
      step in a list under the diagram.
