@@ -180,3 +180,12 @@ as at T5 and all announced in PL-5/PL-6: `cli-push.files` (apkg hash), `daily.fi
 deck's `changeDeck` calls now come after the day is decided, so the order of that one group moved), `daily.txt` (the retired decks' words gone; exit 1 instead of 0,
 because the Atlas follow-up job fails in the lab, which is the new exit code), `extra.txt`, `quick-select.*`, `quiz-score.*`, `quiz-settle.*`, `report.txt`. No
 `NotOnTape`: no question is asked that the old code did not ask.
+
+## Notes from the merge with the core (2026-12-27)
+
+- Rebased onto `refactor/backend`; imports follow `trellis/render/`. 72 scenarios replayed on the result: the same 13 differ as after T6. In `daily` 2,420 writes are
+  the same in the same order, the quick deck's group is the same and comes later, and `last_deal.txt` is the only file missing.
+- `scripts/company_branch.py` came from the author's checkout (written the same evening, never committed). Its rules are `planner/model/branch.py`, its writes
+  `planner/apply/branches.py`. No recording covers it: old and new ran `check`, `build`, `deal`, `status`, `deal`, `release`, `status` on the same data against one fake Anki, with the same
+  517 log lines and the same files.
+- **Tests written after the code**, against the rule: `tests/planner/test_questions.py` (T4b) and `tests/planner/test_branch.py`. The comparison with the old code is their proof.

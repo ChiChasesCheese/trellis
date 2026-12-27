@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ("trellis", "planner", "scripts")          # a module may import its own layer and the ones to its left
 OUTSIDE_THE_PROJECT = {"scripts/reposition_new.py", "scripts/rename_decks.py"}  # run with Anki's own library, without this one
-BIGGEST = 500
+BIGGEST, LONGEST_FUNCTION = 500, 80   # lines
 # planner/ is cut into layers; a module may import its own layer and the ones listed here (PL-1, changes/002-planner).
 # `quick` writes to Anki itself (push, the waiting deck), so it may use `apply`.
 PLANNER_MAY_IMPORT = {
@@ -22,7 +22,7 @@ PLANNER_MAY_IMPORT = {
     "quick": {"model", "inputs", "apply"},
     "questions": {"model", "inputs"},
 }
-PLANNER_MODULE_LINES, PLANNER_FUNCTION_LINES = 400, 80
+PLANNER_MODULE_LINES = 400
 
 
 def modules() -> dict[str, Path]:
@@ -186,6 +186,41 @@ def test_CO_3_no_giant_modules():
     assert shrunk == [], f"under {BIGGEST} lines: take them off OVER_BIGGEST"
 
 
+# Known long functions, each with today's length as its ceiling; the list may only shrink. `run` is one page of HTML as a template.
+OVER_LONGEST = {
+    "scripts/lc_dashboard.py:collect_anki": 195,
+    "trellis/export.py:export": 140,
+    "trellis/kit/build_report_html.py:run": 126,
+    "scripts/plan_evidence.py:main": 125,
+    "trellis/skeleton.py:load_skeleton": 117,
+    "scripts/check_card_format.py:main": 103,
+    "trellis/validate.py:validate": 98,
+    "trellis/plan.py:plan": 95,
+    "trellis/triage.py:accept_corpus": 93,
+    "trellis/build.py:build_package": 88,
+    "scripts/check_lld_problems.py:check": 87,
+    "trellis/cli/loop.py:cmd_grow": 87,
+    "trellis/triage.py:accept": 87,
+    "scripts/deck_audit.py:main": 86,
+    "scripts/study_map.py:main": 83,
+    "trellis/scaffold.py:import_cards": 82,
+}
+
+
+def test_CO_6_no_function_does_everything():
+    lengths = {}
+    for path in modules().values():
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                lengths[f"{path.relative_to(ROOT)}:{node.name}"] = node.end_lineno - node.lineno + 1
+    unlisted = {f: n for f, n in lengths.items() if n > LONGEST_FUNCTION and f not in OVER_LONGEST}
+    grown = {f: (lengths[f], ceiling) for f, ceiling in OVER_LONGEST.items() if lengths.get(f, 0) > ceiling}
+    shrunk = [f for f in OVER_LONGEST if lengths.get(f, 0) <= LONGEST_FUNCTION]
+    assert unlisted == {}, f"over {LONGEST_FUNCTION} lines: name its steps"
+    assert grown == {}, "a listed function grew past its ceiling"
+    assert shrunk == [], f"under {LONGEST_FUNCTION} lines: take them off OVER_LONGEST"
+
+
 def planner_layer(name: str) -> str:
     parts = name.split(".")
     return parts[1] if parts[0] == "planner" and len(parts) > 2 else ""
@@ -213,18 +248,9 @@ def test_PL_1_the_planner_is_not_reached_from_the_library_nor_does_it_reach_a_sc
     assert wrong == []
 
 
-def test_the_planner_stays_in_small_modules_and_small_functions():
-    big = []
-    for name, path in modules().items():
-        if not name.startswith("planner"):
-            continue
-        text = path.read_text(encoding="utf-8")
-        if len(text.splitlines()) > PLANNER_MODULE_LINES:
-            big.append(f"{name}: {len(text.splitlines())} lines")
-        for node in ast.walk(ast.parse(text)):
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno - node.lineno + 1 > PLANNER_FUNCTION_LINES:
-                big.append(f"{name}.{node.name}: {node.end_lineno - node.lineno + 1} lines")
-    assert big == []
+def test_the_planner_stays_in_small_modules():
+    sizes = {name: len(path.read_text(encoding="utf-8").splitlines()) for name, path in modules().items() if name.startswith("planner")}
+    assert {name: n for name, n in sizes.items() if n > PLANNER_MODULE_LINES} == {}
 
 
 def test_the_planner_gets_every_path_of_sources_local_from_config():

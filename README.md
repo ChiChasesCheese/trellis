@@ -66,7 +66,7 @@ Three layers and one direction, held by [a test that reads the imports](tests/te
 
 | | What | |
 |---|---|---|
-| `scripts/` | commands, a few lines each | may import both |
+| `scripts/` | commands and one-off tools | may import both |
 | `planner/` | the author's own daily planner: which decks, how many cards a day | may import the library |
 | `trellis/` | the library and the `trellis` command | imports neither |
 | `atlas/app/` | the web app, TypeScript | reads only [exported JSON with a schema](docs/adr/0015-the-atlas-is-a-static-app-over-a-versioned-contract.md) |
@@ -87,7 +87,8 @@ Every number here comes from a command that was run; [all runs are on record](do
 Agents write most of the code and the cards. What keeps that honest:
 
 - A change starts from [a spec with numbered requirements](changes/README.md). Each requirement has a test named after it, and CI fails when one is missing.
-- The test comes first and is seen to fail. A session that did not write the code reviews it, and tries to break it.
+- The rule is a failing test first; where it was not kept, the change's task list says so. A session that did not write the code reviews it, and breaks it on purpose to see
+  whether a test notices. (The first time, [28 of 29 breakages went unnoticed](docs/runs/README.md#5-the-planner-and-the-core-together); that is why the step exists.)
 - Cards are written by one agent and checked by another against the sources, then pass machine checks: links, order of terms, diagrams that fit a phone.
 - Private material cannot be committed: a hook refuses it.
 

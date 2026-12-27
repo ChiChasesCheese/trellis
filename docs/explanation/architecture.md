@@ -32,8 +32,8 @@ on a cycle, on an arrow that points up, and on a module that grows past the limi
 
 | Layer | What | Changes when |
 |---|---|---|
-| `scripts/` | commands: read the arguments, call one function, print | a command is added |
-| `planner/` | the author's daily planner | he studies differently |
+| `scripts/` | commands. The planner's hold only the command line; the tools for LeetCode data and one-off checks still hold their own logic | a command is added |
+| `planner/` | the author's daily planner | the author studies differently |
 | `trellis/` | the library and the `trellis` command | the formats or Anki change |
 
 **Inside `trellis/`**, the places people look for first:
@@ -53,7 +53,8 @@ on a cycle, on an arrow that points up, and on a module that grows past the limi
 | `inputs/` | reads the config, the vault, the history, the collection | writes |
 | `decide/` | today's plan, as a value | reads or writes anything |
 | `report/` | the page and the dashboard | changes Anki |
-| `apply/` | the only step that moves cards | decides |
+| `apply/` | moves cards, sets limits, writes the state files | picks what is studied |
+| `quick/`, `questions/` | the two kinds of test deck: their cards, checks and pages. They push their own new notes | touch the daily plan |
 
 A change to what is studied is a change in `decide/`, tested with an invented vault. How a write reaches Anki is `apply/`, checked by
 [replaying a recording](../../scripts/replay.py): every write is logged, none is made.

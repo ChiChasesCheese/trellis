@@ -9,6 +9,7 @@ Every measurement made for a change, oldest first, the failed ones too. Times ar
 | [2](#2-one-client-same-behaviour) | 2026-12-27 | change 001 | 69 commands replayed, every deck built, old code against new | the same, after two mistakes in the comparison itself |
 | [3](#3-the-new-starting-point) | 2026-12-27 | 7923d4ba | everything but the browser tests, on the new starting point | all tests pass |
 | [4](#4-the-core-split) | 2026-12-27 | da283291 | tests, 15 commands replayed, every deck built | decks the same; 3 tests fail, all waiting for the planner |
+| [5](#5-the-planner-and-the-core-together) | 2026-12-27 | 67d774dd | tests, 72 commands replayed | tests pass; 13 output files differ, each one announced in the spec |
 
 ## 1 Before
 
@@ -70,3 +71,17 @@ The command line and the card renderer in small modules, one reader for the YAML
 
 **The review broke the command line on purpose in 13 places, and the tests noticed 3.** One of the ten they missed was an option that would have been
 ignored in silence: every Anki command would have used the default address. Tests were added until each of the ten turned something red.
+
+## 5 The planner and the core together
+
+The daily planner as a package (change 002), on top of run 4. Three commands were added to the recording since run 2.
+
+| | Result |
+|---|---|
+| Python tests | 712 passed, 22.8 s |
+| Commands compared | 72: 13 output files of 8 commands differ, and every difference is in the list of [PL-5](../../changes/002-planner/specs/planner/spec.md) (retired decks and options, a deck package with a time in it) |
+| `daily`, line by line | 2,420 writes and calls the same, in the same order; the quick deck's group is the same and now comes after the day is decided |
+| Exit code of `daily` | 0 before, **1 now**: in the lab copy the last job cannot find a git branch. The old code printed that and still said all was well |
+
+**The review broke the planner on purpose in 29 places, and the tests noticed 1.** They checked that a plan had a shape, not that it was the right one. Tests with
+worked values were added; 27 breakages of the same kinds were then tried, and all 27 were noticed.
