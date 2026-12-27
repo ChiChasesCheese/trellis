@@ -33,7 +33,7 @@ DECKS = {"agentic-system-design": {
               ("rag", "RAG"), ("evals", "评测"), ("support", "客服 agent"), ("code-review", "代码审查 agent"),
               ("incident", "事故排查 agent"), ("assistant", "个人助理 agent")]}}
 
-DEEP = '<div class="deep">'   # where the 深挖 part of a built card starts (trellis/build.py)
+DEEP = '<div class="deep">'   # where the 深挖 part of a built card starts (trellis/render/links.py)
 KEYS = {"id", "source", "topic", "title", "statement", "question", "point", "options", "correct", "why"}
 
 

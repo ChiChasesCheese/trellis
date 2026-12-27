@@ -32,7 +32,7 @@ SEP = "\x1f"
 
 def match_note_fields() -> None:
     """Build note types with the Note fields only once the collection has them (the migration needs one full sync)."""
-    from trellis.build import NOTE_FIELDS
+    from trellis.render.note_types import NOTE_FIELDS
     os.environ["TRELLIS_NOTE_FIELDS"] = "1" if NOTE_FIELDS[0] in call("modelFieldNames", modelName="Trellis QA") else "0"
 
 
@@ -101,7 +101,7 @@ def keep_index(old: str, new: str) -> str:
 
 
 def refresh(domain: str, dry: bool, add: str | None = None) -> None:
-    from trellis.build import NOTE_FIELDS
+    from trellis.render.note_types import NOTE_FIELDS
     from trellis.skeleton import load_skeleton
     via = load_skeleton(ROOT / "skeleton" / f"{domain}.yaml").anki_via
     if via:
@@ -148,8 +148,8 @@ def refresh(domain: str, dry: bool, add: str | None = None) -> None:
 
 def style() -> None:
     """CSS and template text of the two note types, from the code. Editing a template's text syncs normally."""
-    from trellis.build import _cloze_model, _qa_model
-    for m in (_qa_model(), _cloze_model()):
+    from trellis.render.note_types import cloze_model, qa_model
+    for m in (qa_model(), cloze_model()):
         call("updateModelStyling", model={"name": m.name, "css": m.css})
         t = m.templates[0]
         call("updateModelTemplates", model={"name": m.name, "templates": {t["name"]: {"Front": t["qfmt"], "Back": t["afmt"]}}})

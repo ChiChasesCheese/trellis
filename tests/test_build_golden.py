@@ -45,6 +45,18 @@ def test_CO_4_the_same_notes_from_the_fixture_skeleton():
     assert built_notes() == json.loads(GOLDEN.read_text(encoding="utf-8"))
 
 
+def test_CO_3_no_render_module_over_350_lines():
+    root = Path(__file__).parent.parent / "trellis"
+    long = {str(f.relative_to(root)): n for f in [root / "build.py", *(root / "render").glob("*.py")]
+            if (n := len(f.read_text(encoding="utf-8").splitlines())) > 350}
+    assert not long
+
+
+def test_CO_4_the_stylesheet_is_package_data():
+    assert "package-data" in (Path(__file__).parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+    assert (Path(__file__).parent.parent / "trellis" / "render" / "card.css").is_file()
+
+
 if __name__ == "__main__":
     GOLDEN.write_text(json.dumps(built_notes(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     sys.exit(0)

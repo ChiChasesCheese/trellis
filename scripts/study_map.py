@@ -27,7 +27,7 @@ from trellis.anki import invoke as call  # noqa: E402
 from trellis import exam_points  # noqa: E402
 import plan_kp  # noqa: E402
 import study_plan as S  # noqa: E402
-from trellis.build import CSS  # noqa: E402
+from trellis.render.note_types import CSS  # noqa: E402
 from trellis.plan import card_mastery  # noqa: E402
 
 OUT = ROOT / "sources/local/plan/map"

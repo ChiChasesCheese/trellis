@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from trellis import build  # noqa: E402
+from trellis.render import card_html as render_card, note_types  # noqa: E402
 
 
 def main() -> int:
@@ -28,10 +28,10 @@ def main() -> int:
         q = re.search(r"^## Q\n(.*?)^## A\n", text, re.S | re.M).group(1)
         a = text.split("\n## A\n", 1)[1]
         node = (re.search(r"^node: (\S+)", text, re.M) or [None, ""])[1]
-        body = (f'<div class="crumb">{node}</div>{build._html(q)}<hr id="answer">'
-                f'{build._html(a, fold=False, links={}, node=node)}')
+        body = (f'<div class="crumb">{node}</div>{render_card(q)}<hr id="answer">'
+                f'{render_card(a, fold=False, links={}, node=node)}')
         page = (f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                f'<style>{build.CSS}</style></head><body class="card">{body}</body></html>')
+                f'<style>{note_types.CSS}</style></head><body class="card">{body}</body></html>')
         dest = out / f"{f.stem}.html"
         dest.write_text(page, encoding="utf-8")
         print(dest)

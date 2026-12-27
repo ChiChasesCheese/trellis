@@ -1,6 +1,6 @@
 """Chi's questions on his cards, answered.
 
-Every note type ends with the fields Note and NoteAnswer (trellis/build.py). On the phone Chi writes what he does not
+Every note type ends with the fields Note and NoteAnswer (trellis/render/note_types.py). On the phone Chi writes what he does not
 understand into Note, or only stars the card (Mark, tag `marked`). This script lists those cards and writes the
 explanations, which docs/card-notes.md says how to write, back into NoteAnswer.
 
@@ -32,7 +32,8 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from trellis.anki import invoke as call  # noqa: E402
-from trellis.build import NOTE_FIELDS, _html  # noqa: E402
+from trellis.render import card_html
+from trellis.render.note_types import NOTE_FIELDS  # noqa: E402
 
 NOTE, ANSWER = NOTE_FIELDS
 HOME = ROOT / "sources/local/notes"
@@ -105,7 +106,7 @@ def apply(path: Path) -> int:
         if not n or ANSWER not in n["fields"] or not a.get("answer", "").strip():
             print(f"skipped {a['nid']}")
             continue
-        call("updateNoteFields", note={"id": a["nid"], "fields": {ANSWER: _html(a["answer"].strip())}})
+        call("updateNoteFields", note={"id": a["nid"], "fields": {ANSWER: card_html(a["answer"].strip())}})
         done[str(a["nid"])] = key(plain(n["fields"][NOTE]["value"]))
         if a.get("grade"):
             card_id = next((t[4:] for t in n["tags"] if t.startswith("id::")), "")

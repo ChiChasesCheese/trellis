@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from trellis import build  # noqa: E402
+from trellis.render import card_html as render_card, note_types  # noqa: E402
 
 PAGE_CSS = """
 body.page{background:#e2e8f0;margin:0;padding:12px;font-family:-apple-system,'PingFang SC',sans-serif}
@@ -44,8 +44,8 @@ def card_html(path: Path) -> str:
         raise SystemExit(f"{path}: no '## Q' / '## A' sections")
     a = text.split("\n## A\n", 1)[1]
     node = (re.search(r"^node: (\S+)", text, re.M) or [None, ""])[1]
-    return (f'<div class="phone"><div class="card"><div class="crumb">{node}</div>{build._html(q.group(1))}'
-            f'<details><summary>看答案</summary><hr id="answer">{build._html(a, fold=False, links={}, node=node)}'
+    return (f'<div class="phone"><div class="card"><div class="crumb">{node}</div>{render_card(q.group(1))}'
+            f'<details><summary>看答案</summary><hr id="answer">{render_card(a, fold=False, links={}, node=node)}'
             f'</details></div></div>')
 
 
@@ -61,7 +61,7 @@ def quiz_html(path: Path) -> str:
         stmt = f'<p>{html.escape(q["statement"])}</p>' if q.get("statement") else ""
         out.append(f'<div class="phone"><div class="card"><p class="title">{html.escape(q["title"])}</p>{stmt}<p><b>{html.escape(q["question"])}</b></p>{opts}'
                    f'<div class="back" hidden><p><span class="label">{html.escape(q["point"])}</span>{html.escape(q["why"])}</p>'
-                   f'<details class="inline-example"><summary>所属框架卡</summary>{build._html(answer)}</details></div></div></div>')
+                   f'<details class="inline-example"><summary>所属框架卡</summary>{render_card(answer)}</details></div></div></div>')
     return "".join(out)
 
 
@@ -111,7 +111,7 @@ def main() -> int:
     args.out.write_text(
         f'<!doctype html><html lang="zh"><head><meta charset="utf-8">'
         f'<meta name="viewport" content="width=device-width,initial-scale=1"><title>{args.title}</title>'
-        f'<style>{build.CSS}{PAGE_CSS}</style></head><body class="page"><h1>{args.title} · {total} 张</h1>'
+        f'<style>{note_types.CSS}{PAGE_CSS}</style></head><body class="page"><h1>{args.title} · {total} 张</h1>'
         f'<p class="sub">{args.intro}</p>{"".join(sections)}<script>{PICK_JS}</script></body></html>', encoding="utf-8")
     print(args.out, total, "cards")
     if args.shot:

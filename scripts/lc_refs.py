@@ -4,7 +4,7 @@
     uv run python scripts/lc_refs.py --fix    # append each named problem to the card's list line (titled from its body)
 
 A learning card's 对应题目 line and a problem body's 同模式 line are expanded by the build into folded statement + code
-(trellis/build.py `_expand_related`). So a problem named anywhere else on the card (code comments, 例子, 要点, 易错点,
+(trellis/render/examples.py `expand_related`). So a problem named anywhere else on the card (code comments, 例子, 要点, 易错点,
 追问) must also be on that line, and must have a body in problems/ with code. A name with no body is reported: write the
 body (research/agents/lc-learning-cards.md) or drop the name.
 """
@@ -16,7 +16,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from trellis.build import load_related  # noqa: E402
+from trellis.render.examples import load_related  # noqa: E402
 
 LC = ROOT / "vault/interviews/core/leetcode"
 KINDS = ((LC / "tree/cards", "lct-learn-*.md", "对应题目"), (LC / "problems", "*.md", "同模式"))
