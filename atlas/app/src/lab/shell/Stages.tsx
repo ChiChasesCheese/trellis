@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "preact/compat";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import type { Remote } from "../../hooks";
 import { useKernel, useL } from "../kernel/hooks";
@@ -25,6 +26,18 @@ export function HomeStage({ atlas, place, going, recipe }: StageProps) {
   return (
     <div class="stage stage--home">
       <Part atlas={atlas} go={going.go} href={(m) => hrefOf(going.peek(m))} />
+    </div>
+  );
+}
+
+const Making = lazy(() => import("../making"));
+export function MakingStage({ atlas, place, going, recipe }: StageProps) {
+  if (place.at !== "making") return null;
+  return (
+    <div class="stage stage--making">
+      <Suspense fallback={null}>
+        <Making atlas={atlas} go={going.go} href={(m) => hrefOf(going.peek(m))} shelf={shelf} recipe={recipe} />
+      </Suspense>
     </div>
   );
 }
