@@ -38,7 +38,7 @@ that teach those points. Repo `/Users/chiserver/sessions/trellis`.
   when code is the clearest answer; Python for code (Chi codes in Python), TypeScript only on `vercel:stack.reading-typescript`.
 - **Diagrams.** At least 30% of your cards carry one: a mermaid flowchart, sequence or state diagram wherever a flow,
   architecture or state machine is the point. Quote labels with Chinese; ≤ 12 nodes. Render-check each:
-  `uv run python -c "import sys; from trellis.build import _mermaid_svg; print(bool(_mermaid_svg(open(sys.argv[1]).read())))" /tmp/x.mmd`
+  `uv run python -c "import sys; from trellis.render.diagrams import mermaid_svg; print(bool(mermaid_svg(open(sys.argv[1]).read())))" /tmp/x.mmd`
   must print True (write the block to a scratch file first).
 - **General cards carry no company talk.** In ai-eng, ml-system-design, sr-craft, test-release, cdn-content, ai-dev,
   python, code-core: no "Vercel asks …", no "for this interview". A Vercel product may appear as one named example among

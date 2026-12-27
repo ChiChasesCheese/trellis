@@ -2,7 +2,6 @@
 onto leaves as adopted cards, read for Traces, grown around — and never
 rebuilt, pushed or moved by Trellis."""
 
-import json
 
 import pytest
 import yaml
@@ -154,8 +153,8 @@ def test_adopted_cards_are_never_built_and_never_moved(root, tmp_path):
 
 
 def test_cli_adopt_anki_and_grow_see_the_domain(root, capsys, monkeypatch):
-    import trellis.cli as cli
-    monkeypatch.setattr(cli, "_anki_call", lambda url: FakeAnki())
+    from trellis.cli import common
+    monkeypatch.setattr(common, "anki_call", lambda url: FakeAnki())
     assert main(["--root", str(root), "adopt", "leetcode", "--anki", "LeetCode"]) == 0
     assert "seed" in capsys.readouterr().out
     (root / "skeleton" / "leetcode.yaml").write_text(yaml.safe_dump(SKELETON, allow_unicode=True),

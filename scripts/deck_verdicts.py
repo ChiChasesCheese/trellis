@@ -14,20 +14,15 @@ from __future__ import annotations
 import collections
 import json
 import sys
-import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner.inputs.files import read_jsonl  # noqa: E402
+from trellis.anki import invoke as anki  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "sources/local/audit"
 KINDS = ("keep", "trim", "split", "merge", "drop_trivial", "drop_filler", "drop_stale", "fix")
-
-
-def anki(action: str, **params):
-    req = urllib.request.Request("http://127.0.0.1:8765", json.dumps({"action": action, "version": 6, "params": params}).encode())
-    out = json.load(urllib.request.urlopen(req, timeout=120))
-    if out["error"]:
-        raise RuntimeError(out["error"])
-    return out["result"]
 
 
 def main() -> int:
@@ -38,8 +33,8 @@ def main() -> int:
         print("removed audit::* from", len(ids), "notes")
         return 0
     size: collections.Counter = collections.Counter()
-    for line in (AUDIT / "notes.jsonl").open(encoding="utf-8"):
-        size[json.loads(line)["domain"]] += 1
+    for note in read_jsonl(AUDIT / "notes.jsonl"):
+        size[note["domain"]] += 1
     verdicts: dict[str, dict] = {}
     for f in sorted((AUDIT / "verdicts").glob("*.json")):
         try:

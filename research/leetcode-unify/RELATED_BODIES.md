@@ -22,7 +22,7 @@ code. It only unfolds when the problem has a body. 455 named problems have none 
 4. **Diagrams.** At least 30% of your bodies get one: a mermaid flowchart, or a bare `<svg>` block (blank line before
    and after, none inside, never fenced). Draw the key move: a window sliding, a union-find merge, a DP table filling,
    a monotonic stack popping. Render-check each mermaid diagram:
-   `uv run python -c "import sys; from trellis.build import _mermaid_svg; print(bool(_mermaid_svg(open(sys.argv[1]).read())))" /tmp/x.mmd`
+   `uv run python -c "import sys; from trellis.render.diagrams import mermaid_svg; print(bool(mermaid_svg(open(sys.argv[1]).read())))" /tmp/x.mmd`
    must print True.
 5. **Correctness.** Run every solution on the problem's examples in a scratch file under `/tmp/related_<slug>/`. For
    Hard problems and any problem you are not sure of, also check it against a brute force on ≥ 200 random small

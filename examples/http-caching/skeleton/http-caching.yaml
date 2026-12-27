@@ -1,0 +1,35 @@
+domain: http-caching
+title: HTTP caching
+deck: HTTP caching
+lang: en
+vault: domains/http-caching
+nodes:
+- id: basics
+  order: 1
+  title: What a cache may keep
+  summary: Who caches a response, and who decides that it may be kept.
+  children:
+  - id: basics.who
+    title: Private and shared caches
+    summary: The browser's own cache, and the one a CDN or a proxy shares between users.
+  - id: basics.permission
+    title: Permission to store
+    summary: no-store, private, public, and what happens when the server says nothing.
+    requires: [basics.who]
+- id: reuse
+  order: 2
+  title: When it may be used again
+  summary: Fresh, stale, and asking the server without downloading again.
+  children:
+  - id: reuse.freshness
+    title: Freshness
+    summary: How long a stored response counts as fresh, and for whom.
+    requires: [basics.permission]
+  - id: reuse.revalidation
+    title: Revalidation
+    summary: ETag, If-None-Match and the 304 answer.
+    requires: [reuse.freshness]
+  - id: reuse.variants
+    title: Variants
+    summary: One URL, several responses, and the Vary header.
+    requires: [reuse.freshness]

@@ -17,9 +17,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(ROOT / "scripts"))
-import plan_kp  # noqa: E402
-import study_plan as S  # noqa: E402
+from planner.inputs import config, system_design  # noqa: E402
+from planner.model import exam  # noqa: E402
+from trellis import exam_points  # noqa: E402
 
 OUT = ROOT / "vault/domains/system-design"
 FOLD = " <!-- markmap: fold -->"
@@ -32,11 +32,10 @@ def clean(title: str) -> str:
 
 
 def main() -> int:
-    S.cfg_global.update(S.config())
-    tree = S.Tree()
-    cards, _, base, _ = S.build_inputs(tree)
-    pts, w = S.kp_state["points"], S.kp_state["weight"]
-    req = plan_kp.required_by(pts)
+    inputs = system_design.build(config.load())
+    tree, cards, base = inputs.tree, inputs.cards, inputs.base
+    pts, w = inputs.exam.points, inputs.exam.weight
+    req = exam.required_by(pts)
     topics_in_order = list(dict.fromkeys(c.topic for c in cards))
     groups = defaultdict(list)
     for t in topics_in_order:
@@ -44,11 +43,10 @@ def main() -> int:
             groups[tree.top(t)].append(t)
     by_topic = defaultdict(list)
     for k, m in pts.meta.items():
-        if k not in plan_kp.META:
+        if k not in exam_points.META:
             by_topic[m["topic"]].append(k)
 
-    dag_file = ROOT / "sources/local/plan/kp/dag.json"
-    dag = json.loads(dag_file.read_text(encoding="utf-8")).get("edges", {}) if dag_file.exists() else {}
+    dag = json.loads(config.DAG.read_text(encoding="utf-8")).get("edges", {}) if config.DAG.exists() else {}
     concepts, questions = ["# 系统设计 考点地图", ""], ["# 系统设计 题目考点", ""]
     n_points, n_questions = 0, 0
     for g in sorted(groups):
@@ -66,7 +64,7 @@ def main() -> int:
                     if before:
                         concepts.append(f"      - 先学：{'、'.join(before)}")
                     n_points += 1
-        qs = [t for t in groups[g] if t in pts.needs and t not in S.NOT_A_QUESTION]
+        qs = [t for t in groups[g] if t in pts.needs and t not in exam.NOT_A_QUESTION]
         if qs:
             questions.append(f"- {clean(tree.title(g))} · {len(qs)}{FOLD}")  # 100+ questions: open a group on tap
             for q in sorted(qs, key=lambda q: -base.get(q, 0.0)):

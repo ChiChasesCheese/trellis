@@ -31,7 +31,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .cards import Card
-from .hold import Assessment, LeafStanding
+from .hold import Assessment
 
 
 @dataclass
@@ -106,27 +106,3 @@ def plan(
         sealed=[why for _, why in sealed],
         reasons=reasons,
     )
-
-
-def interleave(cards: list[Card], key) -> list[Card]:
-    """Deal cards out one subject at a time, round-robin, so no two
-    consecutive cards share a subject while any other subject still has
-    cards left. Used for the ordering the build can control; the live
-    scheduler owns the rest.
-    """
-    buckets: dict[str, list[Card]] = {}
-    for card in cards:
-        buckets.setdefault(key(card), []).append(card)
-
-    out: list[Card] = []
-    last: str | None = None
-    while any(buckets.values()):
-        # take from the fullest bucket that is not the one we just used,
-        # which keeps the tail from degenerating into one long run
-        candidates = [k for k, v in buckets.items() if v and k != last]
-        if not candidates:
-            candidates = [k for k, v in buckets.items() if v]
-        pick = max(candidates, key=lambda k: len(buckets[k]))
-        out.append(buckets[pick].pop(0))
-        last = pick
-    return out

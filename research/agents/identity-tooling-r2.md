@@ -1,7 +1,7 @@
 # Task: identity tooling, round 2 — the review's findings
 
 Read `research/agents/identity-tooling.md` (round 1), `docs/adr/0016-*`, `trellis/ledger.py`, `trellis/restructure.py`,
-`trellis/anki.py` (`align`, `delete_notes`), `trellis/cli.py` (`ids`, `retire`, `move`), `tests/test_ids.py`,
+`trellis/anki.py` (`align`, `delete_notes`), `trellis/cli/` (`ids`, `retire`, `move`), `tests/test_ids.py`,
 `tests/fake_anki.py`, `scripts/anki_archive.py`. Each finding below was reproduced by a reviewer; fix each with a test that
 fails before the fix (the reviewer noted the current suite passes on all of them).
 

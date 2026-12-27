@@ -19,8 +19,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from lc_data import LC, OUT as LC_OUT  # noqa: E402
+from planner.inputs import config, system_design  # noqa: E402
+from planner.inputs.files import read_jsonl  # noqa: E402
 
-KP = ROOT / "sources/local/plan/kp"
+KP = config.KP
 
 
 def section(body: str, name: str) -> str:
@@ -42,20 +44,18 @@ def refresh_sections() -> list[str]:
     (LC_OUT / "same.json").write_text(json.dumps(same, ensure_ascii=False, indent=0), encoding="utf-8")
     tagged = set()
     for f in LC_OUT.glob("tags_*.jsonl"):
-        for line in f.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            if r.get("techniques"):
-                tagged.add(r["slug"])
+        tagged |= {r["slug"] for r in read_jsonl(f) if r.get("techniques")}
     return [r["slug"] for r in rows if r["slug"] not in tagged]
 
 
 def untagged_cards(export: bool) -> dict[str, list[str]]:
     """Topic -> system-design card ids with no exam-point mapping."""
-    import plan_kp
-    import study_plan as S
-    pts = plan_kp.load()
-    tree = S.Tree()
-    cards, *_ = S.build_inputs(tree)
+    from trellis import exam_points  # noqa: E402
+    pts = exam_points.load()
+    # An empty config on purpose: this script never filled the plan's config, so the cards it lists ignore `skip` and `spread`.
+    # The daily plan applies them (docs: changes/002-planner/tasks.md, "bugs found"); the output stays as it was for now.
+    inputs = system_design.build({})
+    tree, cards = inputs.tree, inputs.cards
     out: dict[str, list[str]] = {}
     for c in cards:
         if c.id not in pts.card:
@@ -66,7 +66,7 @@ def untagged_cards(export: bool) -> dict[str, list[str]]:
         folder.mkdir(parents=True, exist_ok=True)
         txt = lambda x: re.sub(r"\s+", " ", x or "").strip()
         for t, ids in out.items():
-            doc = {"topic": t, "title": tree.title(t), "question": S.question_topic(tree, t),
+            doc = {"topic": t, "title": tree.title(t), "question": tree.is_question(t),
                    "cards": [{"id": i, "q": txt(raw[i].question)[:300],
                               "a": txt((raw[i].answer or "") + " " + (getattr(raw[i], "text", "") or ""))[:600]} for i in ids]}
             (folder / f"{t}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=0), encoding="utf-8")

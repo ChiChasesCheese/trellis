@@ -1,12 +1,14 @@
-import pytest
 import sys
 from pathlib import Path
 
+import pytest
+
+from planner.model import day, exam
+from trellis.exam_points import Points
 from trellis.plan import CardInfo, Edge, PointModel, card_mastery, plan, topic_weights
 from trellis.traces import Trace
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import plan_kp  # noqa: E402
 
 DAY = 86_400_000
 
@@ -56,16 +58,16 @@ def test_a_second_card_on_one_exam_point_waits_behind_a_different_point():
 
 
 def test_exam_point_weight_follows_role_and_question_frequency():
-    pts = plan_kp.Points(
+    pts = Points(
         meta={k: {"id": k, "title": k, "topic": "t", "core": False} for k in ("must", "probe", "bonus", "never")},
         card={"c1": ["must"], "c2": ["must", "probe"], "c3": ["bonus"]},
         needs={"q": [{"kp": "must", "role": "必讲"}, {"kp": "probe", "role": "追问"}, {"kp": "bonus", "role": "加分"}]},
         own={"q": []})
-    w = plan_kp.weights(pts, {"q": 1.0}, {}, spread=0.7)
+    w = exam.weights(pts, {"q": 1.0}, {}, spread=0.7)
     assert w["must"] > w["probe"] > w["bonus"] > w["never"] > 0
-    v = plan_kp.card_values(pts, w)
+    v = exam.card_values(pts, w)
     assert v["c1"] > v["c3"]  # shared by two cards, "must" is still worth more per card than "bonus"
-    m = plan_kp.mastery(pts, {"c1": 1.0, "c2": 0.0})
+    m = exam.mastery(pts, {"c1": 1.0, "c2": 0.0})
     assert abs(m["must"] - 0.5) < 1e-9
 
 
@@ -79,28 +81,18 @@ def test_coverage_is_measured_on_points_and_a_card_adds_only_what_is_not_held():
 
 
 def test_oral_counts_add_weight_to_points_no_question_needs():
-    pts = plan_kp.Points(meta={"a": {"topic": "t"}, "b": {"topic": "t"}}, oral={"a": 3.0})
-    w = plan_kp.weights(pts, {"q": 1.0}, {}, 0.7)
+    pts = Points(meta={"a": {"topic": "t"}, "b": {"topic": "t"}}, oral={"a": 3.0})
+    w = exam.weights(pts, {"q": 1.0}, {}, 0.7)
     assert w["a"] > w["b"]
-    assert abs(w["a"] - w["b"] - plan_kp.ORAL_SHARE) < 1e-9
-
-
-def test_low_level_design_deals_foundations_before_problems():
-    import daily_extra
-    deck = "低层设计（LLD）::"
-    cards = [{"deckName": deck + "09 设计题::电梯", "due": 1}, {"deckName": deck + "11 Hello Interview 低层设计::电梯", "due": 2},
-             {"deckName": deck + "11 Hello Interview 低层设计::并发", "due": 9}, {"deckName": deck + "03 对象建模", "due": 5}]
-    order = sorted(cards, key=daily_extra.lld_rank)
-    assert [c["due"] for c in order] == [5, 9, 1, 2]
+    assert abs(w["a"] - w["b"] - exam.ORAL_SHARE) < 1e-9
 
 
 def test_a_day_is_interleaved_and_a_family_is_capped():
-    import study_plan
     topic = {"a1": "x", "a2": "x", "a3": "x", "b1": "y", "c1": "z"}
-    sessions = study_plan.into_sessions(["a1", "a2", "a3", "b1", "c1", "c2"], {**topic, "c2": "z"}, lambda t: t, str.upper, 2)
+    sessions = day.into_sessions(["a1", "a2", "a3", "b1", "c1", "c2"], {**topic, "c2": "z"}, lambda t: t, str.upper, 2)
     assert len(sessions) == 2 and sum(len(g) for _, g in sessions) == 6
     assert sessions[0][1][:3] == ["a1", "a2", "a3"]  # a topic stays together
-    assert study_plan.capped(["a1", "a2", "b1"], {"f": {"topics": ["x"], "max": 1}}, topic) == ["a1", "b1"]
+    assert day.capped(["a1", "a2", "b1"], {"f": {"topics": ["x"], "max": 1}}, topic) == ["a1", "b1"]
 
 
 def test_a_card_counts_for_less_until_it_has_been_recalled_after_a_gap():
@@ -108,3 +100,19 @@ def test_a_card_counts_for_less_until_it_has_been_recalled_after_a_gap():
     first_sitting = Trace("c", reps=2, interval=10, type=2, last_review=now - DAY)
     recalled = Trace("c", reps=3, interval=10, type=2, last_review=now - DAY, delayed=1)
     assert card_mastery(first_sitting, now) == pytest.approx(card_mastery(recalled, now) / 2)
+
+
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="sum() of floats is exact from Python 3.12")
+def test_a_card_value_is_its_exact_share_of_the_topic_weight():
+    # ten cards of weight 0.1: sum() gives exactly 1.0 for the topic, a running `+=` gives 0.9999999999999999
+    cards = [CardInfo(f"c{i}", "l", "t", i, "必会", freq=0.1) for i in range(10)]
+    p = plan(cards, {}, {"t": 1.0}, [], {}, now_ms=0, budget=1)
+    assert p.card_value["c0"] == 0.1 / cards[0].cost  # unrounded: one topic carries all the weight, nothing is held yet
+
+
+def test_the_topic_curve_ranks_topics_by_weight_per_card():
+    from trellis.plan import TopicScore, _topic_pareto
+    topics = {"big": TopicScore("big", weight=0.6, cards=6), "small": TopicScore("small", weight=0.4, cards=1)}
+    held, curve = _topic_pareto(topics)
+    # the small topic gives 0.4 per card, the big one 0.1 per card: it comes first
+    assert curve == [(pytest.approx(1 / 7), pytest.approx(0.4)), (pytest.approx(1.0), pytest.approx(1.0))]

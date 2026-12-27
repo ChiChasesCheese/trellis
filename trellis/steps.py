@@ -14,10 +14,11 @@ everything else an author wrote in the file survive it.
 
 from __future__ import annotations
 
-import json
 import re
 from pathlib import Path
 
+from . import frontmatter
+from .answers import read_json_answer
 from .cards import Card
 from .project import Project
 
@@ -130,7 +131,10 @@ _ANCHOR = re.compile(r"^(type|node):.*\n", re.MULTILINE)
 def write_step(path: Path, step: int) -> bool:
     """Set the `step:` line of one card file. Returns whether it changed."""
     raw = path.read_text(encoding="utf-8")
-    _, front, body = raw.split("---\n", 2)
+    found = frontmatter.cut(raw)
+    if found is None:
+        raise frontmatter.FrontMatterError(f"{path}: missing YAML frontmatter")
+    front, body = found
     line = f"step: {step}\n"
     if _STEP_LINE.search(front):
         new_front = _STEP_LINE.sub(line, front, count=1)
@@ -148,12 +152,9 @@ def import_steps(project: Project, json_path: str | Path, write: bool = True,
                  ) -> tuple[int, list[str]]:
     """Land an answer: all of it or none of it. Returns (files changed,
     errors) — or, with `write` off, (cards the answer orders, errors)."""
-    raw = Path(json_path).read_text(encoding="utf-8")
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw)
-    try:
-        answer = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        return 0, [f"{json_path}: invalid JSON: {exc}"]
+    answer, error = read_json_answer(json_path)
+    if error:
+        return 0, [error]
     ordered, errors = check(project, answer)
     if errors:
         return 0, errors

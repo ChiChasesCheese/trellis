@@ -1,8 +1,4 @@
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import quick_plan as qp  # noqa: E402
+from planner.model import quick as qp
 
 CFG = dict(qp.DEFAULTS, per_day=100)
 HOUR, DAY = 3600_000, 86400_000

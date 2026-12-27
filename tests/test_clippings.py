@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from trellis.clippings import (
     FetchedPage,
@@ -79,7 +78,7 @@ def test_go_deeper_targets_the_reading_note_by_name(tmp_path):
     skeleton, readings, _ = _project(tmp_path)
 
     links = go_deeper(skeleton, readings, "alpha.one", "myvault")
-    assert links[0].is_local
+    assert links[0].href.startswith("obsidian://")
     assert links[0].href == open_uri("myvault", "the-alpha-guide")
     assert links[0].web_href == "https://Example.com/Guide/"  # original kept
 
@@ -179,6 +178,7 @@ def test_a_reading_marked_no_archive_is_linked_but_never_copied_into_the_vault(t
     we may republish, and the tag lets a reading say so."""
     import yaml
     from trellis import cli
+    from trellis.cli import content
     from trellis.clippings import FetchedPage as Page
 
     (tmp_path / "skeleton").mkdir()
@@ -194,7 +194,7 @@ def test_a_reading_marked_no_archive_is_linked_but_never_copied_into_the_vault(t
         "---\nnodes: [alpha.one]\nurl: https://example.com/course\ntags: [no-archive]\n---\n# Paid course\nWhy read.\n",
         encoding="utf-8")
     fetched = []
-    monkeypatch.setattr(cli, "fetch_page", lambda url: fetched.append(url) or Page(
+    monkeypatch.setattr(content, "fetch_page", lambda url: fetched.append(url) or Page(
         title="Open post", markdown="Real prose. " * 400))
     assert cli.main(["--root", str(tmp_path), "clip"]) == 0
     assert fetched == ["https://example.org/open"]

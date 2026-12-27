@@ -1,0 +1,848 @@
+===== trellis =====
+usage: trellis [-h] [--root ROOT] [--domain DOMAIN] [--all]
+               {validate,sync,build,clip,stats,steps,path,scaffold,ingest,seed,triage,accept,digest,grow,serve,atlas-serve,import,anki-push,pull,brief,feed,adopt,anki-align,export,snapshot,ids,retire,move,kit} ...
+
+Skeleton-constrained knowledge cards: Obsidian in, Anki out.
+
+positional arguments:
+  {validate,sync,build,clip,stats,steps,path,scaffold,ingest,seed,triage,accept,digest,grow,serve,atlas-serve,import,anki-push,pull,brief,feed,adopt,anki-align,export,snapshot,ids,retire,move,kit}
+    validate            check skeleton, cards, readings, drills
+    sync                regenerate Obsidian map notes and corpus notes
+    build               compile vault into an Anki .apkg
+    clip                archive readings' pages as markdown in the vault, so cards can open them
+                        in Obsidian instead of a browser
+    stats               card counts and leaf coverage per branch
+    steps               give the cards of each leaf their order: with no option, which leaves have
+                        none; -o FILE for a prompt; --import FILE to land the answer as `step:`
+                        lines
+    path                write the linear study path into the vault
+    scaffold            emit an LLM prompt for a node
+    ingest              turn a declared corpus (corpora/<id>.yaml: epub, pdf, markdown, or chapter
+                        URLs) into archived sections and an outline
+    seed                prepare a prompt that drafts a skeleton for a corpus whose subject has
+                        none yet (ADR 0006)
+    triage              prepare a triage prompt for a declared codebase (codebases/<name>.yaml) or
+                        an ingested corpus (corpora/<id>.yaml)
+    accept              validate a proposal (seed, corpus, or codebase) and write what it accepts
+    digest              write cards from a corpus leaf by leaf: --status, --next (or --leaf ID)
+                        for a grounded prompt, --import FILE --leaf ID to land the answer
+    grow                write cards where the loop says it pays: list the weak and uncovered
+                        leaves; --next / --leaf D:ID for a prompt grounded in what slipped and
+                        what the vault holds; --import FILE --leaf D:ID to land the answer, tagged
+                        `grown`
+    serve               open the Workbench: every domain's Hold, the Brief, grow with guidance
+                        answered by Claude Code, focus in Anki — a local page
+    atlas-serve         serve the built Atlas on this machine; what is marked there can be written
+                        into the running Anki
+    import              import LLM-generated JSON as cards
+    anki-push           publish a built deck into the running Anki and out to AnkiWeb: sync,
+                        import, align to the skeleton, sync again
+    pull                read this domain's review history out of Anki into traces/ — the only
+                        command that asks Anki a question (needs desktop Anki + AnkiConnect)
+    brief               write vault/Brief.md: what to do next, ranked across every domain, from
+                        the Traces `pull` last brought back
+    feed                print the filtered-deck recipe for one interleaved stream across every
+                        domain — spare-minutes review with no deck to choose and sealed leaves
+                        held back
+    adopt               turn a vault folder of correctly-formatted content into a real domain by
+                        deriving its skeleton from the node ids its cards carry; with no name,
+                        lists what is adoptable
+    anki-align          move cards in a live Anki collection to the decks the current skeleton
+                        defines, and delete stale empty decks (run after importing the new .apkg;
+                        needs desktop Anki + AnkiConnect)
+    export              write the Atlas data contract (atlas-data/) from atlas.yaml, the tracked
+                        skeletons and cards, and snapshots/ — no Anki needed
+    snapshot            read Reach, Hold and daily review counts out of Anki into
+                        snapshots/<date>.json (the only step of the Atlas that needs Anki)
+    ids                 the card ledger cards.lock: --update records every live card id, --check
+                        (CI) fails when a card vanished without being retired or replaced, or two
+                        live cards share an id (ADR 0016)
+    retire              retire cards without losing their history: archive their Anki notes
+                        (suspend, move to 📦 其他::归档, tag trellis::retired), move the file to
+                        research/retired/<domain>/, mark the ledger
+    move                move cards (or --kind reading|drill) to another leaf or domain, ids
+                        unchanged; --anki re-tags their notes and moves them to the target's deck
+    kit                 shared interview-kit tools: trellis kit <tool> --co <name> (pareto,
+                        summary, contents, coverage, verify_suites, harvest, mirror,
+                        refresh_check, ...)
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT           project root (default: cwd)
+  --domain DOMAIN       domain slug (default: the only skeleton)
+  --all                 run over every domain in skeleton/
+
+===== trellis validate =====
+usage: trellis validate [-h] [--root ROOT] [--domain DOMAIN] [--all]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+
+===== trellis sync =====
+usage: trellis sync [-h] [--root ROOT] [--domain DOMAIN] [--all]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+
+===== trellis build =====
+usage: trellis build [-h] [--root ROOT] [--domain DOMAIN] [--all] [-o OUTPUT] [--force]
+                     [--lang LANG] [--corpus CORPUS] [--vault-name VAULT_NAME]
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  -o, --output OUTPUT
+  --force               build a language even though some translations look rewritten
+  --lang LANG           render cards in this language where a translation exists (e.g. zh); card
+                        ids are unchanged, so re-importing swaps the text in place and keeps
+                        review history
+  --corpus CORPUS       only the cards written from this corpus — the same cards with the same
+                        identities, as dist/<domain>.<corpus>.apkg
+  --vault-name VAULT_NAME
+                        Obsidian vault name used in obsidian:// links (default: the vault
+                        directory's name)
+
+===== trellis clip =====
+usage: trellis clip [-h] [--root ROOT] [--domain DOMAIN] [--all] [--node NODE]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --node NODE      only readings under this node id
+
+===== trellis stats =====
+usage: trellis stats [-h] [--root ROOT] [--domain DOMAIN] [--all]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+
+===== trellis steps =====
+usage: trellis steps [-h] [--root ROOT] [--domain DOMAIN] [--all] [-o OUTPUT] [--branch BRANCH]
+                     [--pending] [--check] [--import FILE]
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  -o, --output OUTPUT  write the ordering prompt here
+  --branch BRANCH      only leaves under this node id
+  --pending            only leaves that have no order yet
+  --check              with --import: validate the answer and write nothing
+  --import FILE        JSON {leaf id: [card ids in order]} to write into the cards
+
+===== trellis path =====
+usage: trellis path [-h] [--root ROOT] [--domain DOMAIN] [--all] [--weeks WEEKS]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --weeks WEEKS
+
+===== trellis scaffold =====
+usage: trellis scaffold [-h] [--root ROOT] [--domain DOMAIN] [--all] [-n COUNT] [-o OUTPUT] node
+
+positional arguments:
+  node
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  -n, --count COUNT
+  -o, --output OUTPUT
+
+===== trellis ingest =====
+usage: trellis ingest [-h] [--root ROOT] [--domain DOMAIN] [--all] [--retry] corpus
+
+positional arguments:
+  corpus
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --retry          re-attempt chapters that failed to fetch
+
+===== trellis seed =====
+usage: trellis seed [-h] [--root ROOT] [--domain DOMAIN] [--all] [-o OUTPUT] corpus
+
+positional arguments:
+  corpus
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  -o, --output OUTPUT
+
+===== trellis triage =====
+usage: trellis triage [-h] [--root ROOT] [--domain DOMAIN] [--all] [--kinds KINDS] [--lens LENS]
+                      [--prefix PREFIX] [-o OUTPUT]
+                      name
+
+positional arguments:
+  name
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --kinds KINDS        codebases: only these harvest kinds, comma separated
+  --lens LENS          codebases: only offer these lenses, comma separated
+  --prefix PREFIX      slug prefix for proposals
+  -o, --output OUTPUT
+
+===== trellis accept =====
+usage: trellis accept [-h] [--root ROOT] [--domain DOMAIN] [--all] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+
+===== trellis digest =====
+usage: trellis digest [-h] [--root ROOT] [--domain DOMAIN] [--all] [--status] [--next]
+                      [--leaf LEAF] [--import IMPORT_FILE] [-n COUNT] [--budget BUDGET]
+                      [-o OUTPUT]
+                      corpus
+
+positional arguments:
+  corpus
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --status              which leaves are done (default)
+  --next                prompt for the next undigested leaf
+  --leaf LEAF           the leaf to prompt for or import into
+  --import IMPORT_FILE  a JSON answer to validate and write as cards
+  -n, --count COUNT     cards to ask for
+  --budget BUDGET       max characters of source text embedded in a prompt
+  -o, --output OUTPUT
+
+===== trellis grow =====
+usage: trellis grow [-h] [--root ROOT] [--domain DOMAIN] [--all] [--next] [--leaf LEAF]
+                    [--import IMPORT_FILE] [-n COUNT] [--budget BUDGET] [-o OUTPUT]
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --next                prompt for the top target
+  --leaf LEAF           <domain>:<leaf id> to prompt for or import into
+  --import IMPORT_FILE  a JSON answer to validate and write as cards
+  -n, --count COUNT     cards to ask for
+  --budget BUDGET       max characters of source text embedded in a prompt
+  -o, --output OUTPUT
+
+===== trellis serve =====
+usage: trellis serve [-h] [--root ROOT] [--domain DOMAIN] [--all] [--port PORT] [--no-open]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --port PORT
+  --no-open        do not open the browser
+
+===== trellis atlas-serve =====
+usage: trellis atlas-serve [-h] [--root ROOT] [--domain DOMAIN] [--all] [--port PORT]
+                           [--dist DIST] [--anki-url ANKI_URL]
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --port PORT
+  --dist DIST          the built site (default: atlas/app/dist)
+  --anki-url ANKI_URL
+
+===== trellis import =====
+usage: trellis import [-h] [--root ROOT] [--domain DOMAIN] [--all] file
+
+positional arguments:
+  file
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+
+===== trellis anki-push =====
+usage: trellis anki-push [-h] [--root ROOT] [--domain DOMAIN] [--all] [--lang LANG] [--apkg APKG]
+                         [--anki-url ANKI_URL]
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --lang LANG          publish this language's build
+  --apkg APKG          override the package path
+  --anki-url ANKI_URL
+
+===== trellis pull =====
+usage: trellis pull [-h] [--root ROOT] [--domain DOMAIN] [--all] [--anki-url ANKI_URL]
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --anki-url ANKI_URL
+
+===== trellis brief =====
+usage: trellis brief [-h] [--root ROOT] [--domain DOMAIN] [--all] [--print]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --print          also print the Brief to stdout
+
+===== trellis feed =====
+usage: trellis feed [-h] [--root ROOT] [--domain DOMAIN] [--all] [-n LIMIT] [--include-sealed]
+
+options:
+  -h, --help         show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  -n, --limit LIMIT
+  --include-sealed   do not withhold leaves whose prerequisites are not holding
+
+===== trellis adopt =====
+usage: trellis adopt [-h] [--root ROOT] [--domain DOMAIN] [--all] [--title TITLE] [--force]
+                     [--anki DECK] [--prefix PREFIX] [--anki-url ANKI_URL]
+                     [name]
+
+positional arguments:
+  name                 the vault/<name> folder to adopt
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --title TITLE        display name (default: from the name)
+  --force              overwrite an existing skeleton
+  --anki DECK          adopt a deck that lives only in Anki: first a seed prompt for its skeleton,
+                       then (once the skeleton exists) its notes mirrored onto the leaves as
+                       adopted cards and tagged in Anki
+  --prefix PREFIX      card id prefix for --anki (default: the slug)
+  --anki-url ANKI_URL
+
+===== trellis anki-align =====
+usage: trellis anki-align [-h] [--root ROOT] [--domain DOMAIN] [--all] [--anki-url ANKI_URL]
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --anki-url ANKI_URL
+
+===== trellis export =====
+usage: trellis export [-h] [--root ROOT] [--domain DOMAIN] [--all] [--out OUT] [--check]
+                      [--require-scan]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --out OUT
+  --check          print every subtree and card left out, per domain, and the company words found
+                   in published titles, summaries, cards and reading titles; write nothing (exit 1
+                   when an atlas.yaml `deny_words` entry is found)
+  --require-scan   fail when there is no private term list to scan the export with
+                   (~/.config/trellis/private_terms.txt); CI and scripts/atlas_daily.py use it
+
+===== trellis snapshot =====
+usage: trellis snapshot [-h] [--root ROOT] [--domain DOMAIN] [--all] [--date DATE]
+                        [--anki-url ANKI_URL]
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --date DATE          YYYY-MM-DD (default: today)
+  --anki-url ANKI_URL
+
+===== trellis ids =====
+usage: trellis ids [-h] [--root ROOT] [--domain DOMAIN] [--all] (--update | --check)
+                   [--against REF]
+
+options:
+  -h, --help       show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --update
+  --check
+  --against REF    with --check: every id in cards.lock at this git ref must still be in the
+                   working ledger (CI passes the push's parent; all zeros skips it)
+
+===== trellis retire =====
+usage: trellis retire [-h] [--root ROOT] [--domain DOMAIN] [--all] --reason REASON [--dry-run]
+                      [--no-anki] [--anki-url ANKI_URL]
+                      ID_OR_GLOB [ID_OR_GLOB ...]
+
+positional arguments:
+  ID_OR_GLOB
+
+options:
+  -h, --help           show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --reason REASON
+  --dry-run
+  --no-anki            the cards were never pushed: skip Anki
+  --anki-url ANKI_URL
+
+===== trellis move =====
+usage: trellis move [-h] [--root ROOT] [--domain DOMAIN] [--all] --to DOMAIN[:NODE]
+                    [--kind {card,reading,drill}] [--anki] [--dry-run] [--anki-url ANKI_URL]
+                    ID_OR_GLOB [ID_OR_GLOB ...]
+
+positional arguments:
+  ID_OR_GLOB
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+  --to DOMAIN[:NODE]
+  --kind {card,reading,drill}
+  --anki
+  --dry-run
+  --anki-url ANKI_URL
+
+===== trellis kit =====
+usage: trellis kit [-h] [--root ROOT] [--domain DOMAIN] [--all] TOOL ...
+
+positional arguments:
+  TOOL
+    pareto              rank a markdown table by rounds x refs x recency and print the cut line
+    summary             table of every problem set: tests by marker, measured perf, status
+    contents            write the kit's CONTENTS.md from the interview tree and the ranking
+    coverage            how much of the reported-question sightings the built problems cover
+    verify_suites (verify-suites)
+                        accept problem sets: reference green, empty starter red (codebase sets
+                        too)
+    harvest             Reddit / Hacker News / Xiaohongshu interview-report harvester
+    mirror              list, search and scaffold problems from the 1point3acres mirror
+    refresh_check (refresh-check)
+                        maintain and re-verify the source registry (catalog/sources.json)
+    build_report_html (build-report-html)
+                        assemble the Stripe OA HTML report
+    articles_readme (articles-readme)
+                        regenerate study/30-articles/README.md
+    check_tree (check-tree)
+                        validate the interview tree (interview-loop.yaml) against the kit
+    progress            the practice progress board (progress.jsonl)
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT
+  --domain DOMAIN
+  --all
+
+===== trellis kit pareto =====
+usage: trellis kit pareto [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--table TABLE]
+                          [--refs-col REFS_COL] [--date-col DATE_COL] [--stage-col STAGE_COL]
+                          [--title-col TITLE_COL] [--focus FOCUS] [--cut CUT]
+                          [file]
+
+28 法则排序：读 CATALOG.md 里的一张 markdown 表，按 轮次权重 × #refs × 时效 打分，
+打印排序后的行、累计覆盖率，以及"覆盖 80% 出现次数"的 cut line。
+
+  trellis kit pareto --co millennium                                     # catalog/RANK.md 的「总表」，--focus 取该公司默认
+  trellis kit pareto --co stripe catalog/CATALOG.md --table "Table A" --date-col "Last asked" --stage-col Stage
+  trellis kit pareto --co x catalog/TALLY.md --refs-col "#refs" --date-col "最近" --stage-col "轮次"
+
+file 相对 --research 目录（绝对路径照用）；不给就读 catalog/RANK.md。
+
+规则（写在代码里，改了要同步改 CATALOG 的说明块）：
+  * refs   = 独立来源数（同一候选人跨站算 1；聚合站互抄算 1）
+  * 时效   = 最近一次报道距今：≤3 个月 1.0 · ≤12 个月 0.8 · ≤24 个月 0.6 · 更早 0.4 · 无日期 0.5
+  * 轮次权重 = 当前要面的轮次 1.0（--focus，默认 OA/电面）· 其它技术轮 0.8 · 非编码轮 0.6
+  * score  = refs × 时效 × 轮次权重；cut line = 累计 score 首次 ≥ 80% 的行
+表格列名不区分大小写；日期取行里第一个 YYYY-MM 或 YYYY-MM-DD。
+
+positional arguments:
+  file                  markdown file with the table, relative to --research (default
+                        catalog/RANK.md)
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --table TABLE         小节标题里的关键词，例如 'Table A'（默认：该公司的「总表」）
+  --refs-col REFS_COL
+  --date-col DATE_COL
+  --stage-col STAGE_COL
+  --title-col TITLE_COL
+                        默认取第 2 列
+  --focus FOCUS         逗号分隔；命中这些字样的轮次权重 1.0（默认：该公司的当前轮次）
+  --cut CUT
+
+===== trellis kit summary =====
+usage: trellis kit summary [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--run] [--dirs DIRS]
+
+Print a markdown table summarising every problem: tests by marker, measured perf, status.
+
+Usage: trellis kit summary --co <name> [--run]   (--run executes each suite to get pass/fail counts)
+       --dirs problems,loop/rounds/03_phone_coding   which kit directories hold problem sets (default: the company profile)
+
+options:
+  -h, --help           show this help message and exit
+  --co CO              company name: --kit defaults to vault/interviews/companies/<co>, --research
+                       to research/companies/<co>
+  --kit KIT            the kit directory in the vault (learning area)
+  --research RESEARCH  the research directory (catalog/, reports/, the interview tree)
+  --run                run every suite and report its last pytest line
+  --dirs DIRS          comma-separated kit directories holding problem sets
+
+===== trellis kit contents =====
+usage: trellis kit contents [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--focus FOCUS]
+                            [--codebase | --no-codebase] [--tree TREE] [--out OUT]
+
+全书目录：从知识树生成 CONTENTS.md（轮次 → 技能 → 题），题按 28 法则分数排序。
+
+  trellis kit contents --co millennium      # 写 kit 里的 CONTENTS.md（勿手改，重跑覆盖）
+
+单一来源：
+  * 结构（哪轮有哪些技能、每个技能挂哪些题）= 研究目录里的 interview-loop.yaml
+  * 分数（#refs × 时效 × 轮次权重）= 研究目录 catalog/RANK.md + pareto.py 的同一套函数
+  * 题集目录 / 题解文章是否存在 = kit 的文件系统
+
+选项：--focus 给哪些轮次权重 1.0（默认取该公司档案）；--codebase 练习代码库型 kit
+（标题取 RANK.md，题解列优先 walkthrough / REVIEW_KEY，页首说明改为代码库用法）。
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --focus FOCUS         逗号分隔；命中这些字样的轮次权重 1.0（默认取该公司档案）
+  --codebase, --no-codebase
+                        练习代码库型 kit（默认取该公司档案）
+  --tree TREE           interview-loop.yaml（默认在 --research 下找）
+  --out OUT             写到这里（默认 <kit>/CONTENTS.md）
+
+===== trellis kit coverage =====
+usage: trellis kit coverage [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--labels LABELS]
+                            [--label PREFIX=LABEL]
+
+覆盖率：已建题目覆盖了多少"流出题目出现次数"。
+
+  trellis kit coverage --co millennium     # 读 catalog/RANK.md（研究目录），按轮次与总体输出
+
+口径（写死，改了要同步 reports/OVERALL_REPORT.md）：
+  * 分母 = RANK.md 每行的 #refs 之和（独立来源数 = 被报道的次数）
+  * 分子 = 已有题目目录的行的 #refs 之和（kit 里的 problems/qNN_*、loop/rounds/*/<id>_*）
+  * 另给"题族覆盖"：已建行数 / 总行数
+  * 非编码轮（recruiter / expertise / HM / team）是题库而不是单题，不在 RANK.md 里，单独报告题库规模
+这个数字只衡量"公开流出的题"。没有被报道过的新题它看不到——那部分靠 study/00-essentials 的模式迁移。
+
+轮次名（ID 前缀 → 标签，也是输出顺序）是公司档案的一部分；--label "pc=第一轮 coding" 可改单个标签，
+--labels 整张替换（"cb=AI screen,sd=系统设计"）。
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --labels LABELS       ID 前缀=标签,…（整张替换，顺序即输出顺序）
+  --label PREFIX=LABEL  改单个标签，可重复
+
+===== trellis kit verify_suites =====
+usage: trellis kit verify_suites [-h] [--co CO] [--kit KIT] [--research RESEARCH]
+                                 [--clear-addopts | --no-clear-addopts]
+                                 pattern
+
+Accept a batch of problem sets.
+
+  single-file sets (solution.py/starter.py): reference green, empty starter red.
+  codebase sets (cbNN_*/acceptance/): acceptance green on solution/, every `core` test red on the untouched
+  starter/, and both starter/ and solution/ keep their own test suites green.
+
+usage: trellis kit verify_suites --co abnormal "loop/rounds/01_ai_screen/cb*"
+       (the glob is relative to the kit; pytest runs with `uv run --project <this repo> --with pytest`)
+
+positional arguments:
+  pattern               glob of problem dirs relative to the kit, e.g. "loop/rounds/04_ood/od*"
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --clear-addopts, --no-clear-addopts
+                        run pytest with -o addopts= (default: the company profile)
+
+===== trellis kit harvest =====
+usage: trellis kit harvest [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--term TERM]
+                           {reddit,reddit-post,sweep,hn,xhs} ...
+
+面经收割器：Reddit（RSS）与小红书（移动端 SSR）。纯标准库。
+
+为什么是这两个：2026-09-03 实测发现它们都**能**机器读取，而此前的 catalog 把
+reddit 记成"全站 403 不可达"、把小红书记成"必须登录"。两条都是错的，纠正的代价
+是几百条一手面经。
+
+  trellis kit harvest --co stripe reddit --sub leetcode --q "stripe interview"
+  trellis kit harvest --co stripe reddit-post 1k1d2rl --sub leetcode   # 正文 + 评论
+  trellis kit harvest --co stripe sweep [--out DIR]                    # 预置矩阵，跑一遍全的
+  trellis kit harvest --co stripe hn --q "stripe onsite" --tags comment  # Hacker News
+  trellis kit harvest --co stripe xhs "<小红书分享链接>"                # 单篇笔记正文
+
+## Reddit 的门在哪
+
+- **必须带浏览器 UA**。默认 UA 一律 403。
+- **HTML 页没用**：现在是 JS 壳，`<title>` 就是 "Reddit"，正文要 JS 才渲染。
+- **`.json` 接口 403**（未鉴权已被封）。
+- **`.rss` 可用**，而且单帖 `.rss` 连**评论全文**一起给——评论里常有比正文更具体的题面。
+- **只能按 subreddit 搜**：`r/<sub>/search.rss?restrict_sr=1` 每次返回 25 条；
+  全站 `search.rss` 返回 0 条。
+
+## 小红书的门在哪
+
+- **移动端 UA 是开关**：桌面 UA 会被 302 到 `/login`，移动 UA 直接吐 SSR。
+- 完整笔记在 `window.__INITIAL_STATE__` 里，无需登录、无需签名。
+- 分享短链里的 `xsec_token` 是访问凭证，**必须原样保留**，别清理 query。
+- 做法取自用户自己的 `quant-stroller` 仓库 `src/quant/scout/social.py`（2026-07 实测）。
+- **能取正文，不能按关键词搜**：站内搜索要登录，而搜索引擎几乎不索引小红书。
+  所以笔记 URL 得由人来提供（App 里分享→复制链接）。
+
+搜索词默认取 --co 的名字（stripe → "stripe interview"），--term 改；落盘到 <research>/catalog/discovery/harvest。
+
+positional arguments:
+  {reddit,reddit-post,sweep,hn,xhs}
+    reddit              搜一个 subreddit
+    reddit-post         取单帖正文 + 评论
+    sweep               预置矩阵跑一遍，落 JSON
+    hn                  搜 Hacker News（Algolia，开放接口）
+    xhs                 取一篇小红书笔记（需要你提供分享链接）
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --term TERM           search term for the company (default: the --co name)
+
+===== trellis kit mirror =====
+usage: trellis kit mirror [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--mirror MIRROR]
+                          {list,show,grep,gaps,scaffold} ...
+
+把 1p3a 镜像里的题目，标准化成本仓库的题目目录。
+
+镜像在研究目录的 `catalog/raw/mirror_1p3a_<co>/`（stripe：168 条转录，出处见那里的 README；--mirror 可改）。
+这个工具负责「从镜像到题目」这条流水线的前半段：查、看、比、起骨架。
+后半段（写规则、写解、写测试）仍然是人和 agent 的活——**工具不编题面**。
+
+  trellis kit mirror --co stripe list [--full] [--since 20260101] [--kind coding]
+  trellis kit mirror --co stripe show <slug 片段>
+  trellis kit mirror --co stripe grep <关键词>
+  trellis kit mirror --co stripe gaps              # 镜像里有、catalog 里搜不到的题名
+  trellis kit mirror --co stripe scaffold <slug 片段> --as ps14_my_slug --round 03_phone_screen
+
+## 三档可信度（`list` 会标出来）
+
+- `FULL` —— 带完整题面（part 划分 / 输入输出 / 样例）。**但那是转录者的重构**，
+  开头写着 "as it would be delivered by the interviewer"。题材和 part 结构可信，
+  **字段名与样例数值不可当真题格式**。
+- `SUMM` —— 有摘要与章节小标题（正文在付费墙后）。结构可信。
+- `TITLE` —— 只有题名与日期。只能证明"这题存在过"。
+
+`scaffold` 会按档位往 problem.md 里写不同强度的警示块——FULL 也一样要警示，
+因为它不是逐字原题。
+
+positional arguments:
+  {list,show,grep,gaps,scaffold}
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --mirror MIRROR       the transcript mirror, relative to --research (default
+                        catalog/raw/mirror_1p3a_<co>)
+
+===== trellis kit refresh_check =====
+usage: trellis kit refresh_check [-h] [--co CO] [--kit KIT] [--research RESEARCH]
+                                 {rebuild,stale,ping,report} ...
+
+来源登记表的维护与复验工具（研究目录 catalog/sources.json ← → catalog/SOURCES.md）。
+
+题库的每一条结论都挂在一个 URL 上。时间一长，问题不是"当初有没有来源"，而是
+**这些来源今天还在不在、有没有更新过**。这个工具把那件事变成一条命令。
+
+  trellis kit refresh_check --co <co> rebuild     # 重扫仓库 md，刷新 URL 清单（保留人工维护的 sites 段）
+  trellis kit refresh_check --co <co> stale       # 按站点复验周期，列出到期该复查的来源
+  trellis kit refresh_check --co <co> ping        # 真发 HTTP 请求探活，回写状态码（403 是正常结果，见下）
+  trellis kit refresh_check --co <co> report      # 打印中文汇总（可粘进 SOURCES.md）
+
+关于 403，有两种完全不同的成因，别混为一谈：
+  1. **站点反爬**：leetcode.com 的 discuss 页面、1point3acres、medium 对脚本一律 403。这些站在
+     sources.json 里标 `access: manual`，`ping` 会跳过它们，`stale` 单列一栏。
+     （teamblind 不在此列：它只卡机器人 UA，本工具用浏览器 UA 能拿到 200。
+       leetcode 的 discuss 正文也另有活路——GraphQL 端点可用，见 SOURCES.md。）
+  2. **你这台机器的出口被限制**：在沙箱/CI 容器里跑，连 github.com 都可能 403。这时 403
+     跟站点死活毫无关系。所以每次探活都记下 `checked_from`（机器标签），`report` 会按标签
+     分组并对沙箱来源的结果给出警告。**要拿准数，请在自己的机器上跑 ping。**
+
+positional arguments:
+  {rebuild,stale,ping,report}
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+
+===== trellis kit build_report_html =====
+usage: trellis kit build_report_html [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--out OUT]
+
+Assemble reports/stripe-oa-report.html from CATALOG.md, TEST_SUMMARY.md, REVIEW_FINDINGS*.md.
+
+  trellis kit build_report_html --co stripe [--out FILE]
+
+All inputs are in the research directory (catalog/CATALOG.md, reports/TEST_SUMMARY.md, reports/REVIEW_FINDINGS*.md).
+The page text is the Stripe OA kit's; there is no other company's version.
+
+options:
+  -h, --help           show this help message and exit
+  --co CO              company name: --kit defaults to vault/interviews/companies/<co>, --research
+                       to research/companies/<co>
+  --kit KIT            the kit directory in the vault (learning area)
+  --research RESEARCH  the research directory (catalog/, reports/, the interview tree)
+  --out OUT            output file (default <research>/reports/stripe-oa-report.html)
+
+===== trellis kit articles_readme =====
+usage: trellis kit articles_readme [-h] [--co CO] [--kit KIT] [--research RESEARCH]
+                                   [--round-dir ROUND_DIR] [--round-label ROUND_LABEL]
+
+重生成 study/30-articles/README.md（文章 → 题目目录 → 最值得带走的一个模式）。
+
+  trellis kit articles_readme --co abnormal
+  trellis kit articles_readme --co millennium      # 档案里把所有文章钉在 01_first_round（--round-dir / --round-label）
+
+默认在 loop/rounds/*/ 下按文章名找题目目录，轮次列写目录所在轮次；给 --round-dir 就不找，直接按该轮次目录写。
+
+options:
+  -h, --help            show this help message and exit
+  --co CO               company name: --kit defaults to vault/interviews/companies/<co>,
+                        --research to research/companies/<co>
+  --kit KIT             the kit directory in the vault (learning area)
+  --research RESEARCH   the research directory (catalog/, reports/, the interview tree)
+  --round-dir ROUND_DIR
+                        把所有文章钉在这个 loop/rounds/ 子目录（默认取该公司档案，空 = 自动找）
+  --round-label ROUND_LABEL
+                        钉死轮次目录时，轮次列写什么
+
+===== trellis kit check_tree =====
+usage: trellis kit check_tree [-h] [--co CO] [--kit KIT] [--research RESEARCH] [--strict]
+                              [--catalog] [--tree-md] [--tree TREE]
+
+校验 interview-loop.yaml（受限 YAML，不依赖 PyYAML）。
+
+  trellis kit check_tree --co millennium            # 缺失路径 = warning，退出 0
+  trellis kit check_tree --co millennium --strict   # 缺失路径 = error，退出 1
+  trellis kit check_tree --co millennium --catalog  # 另检查 loop/CATALOG.md 是否含全部 problem ID
+  trellis kit check_tree --co millennium --tree-md  # 另检查 loop/tree/TREE.md 是否含全部 round/skill/problem ID
+
+树文件 interview-loop.yaml 在研究目录：research/companies/<co>/tree/（或老布局 loop/tree/），--tree 可指定。
+题目与题集在 kit（vault）里：loop/rounds/<round>/<id>_*、problems/qNN_*、bank.json。
+
+检查项：
+  1. 每个 `problems: [..]` 里的 ID 能唯一解析到 loop/rounds/<round>/<id>_* 目录，
+     非编码轮 ID 解析到 loop/rounds/<round>/bank.json（ID → 轮次目录的对照表是公司档案的一部分，见 profiles）；
+     qNN 解析到 problems/qNN_*（stripe 不是这个布局，关掉）
+  2. 每个 `study: [..]` / `cards: [..]` 路径存在（相对 kit 根，stripe 相对 kit/loop）
+  3. round `id` 对应 loop/rounds/<id>/ 目录存在
+  4. 同一 round 内 skill id 不重复；problem ID 至少被一个 skill 引用一次（信息性）
+
+options:
+  -h, --help           show this help message and exit
+  --co CO              company name: --kit defaults to vault/interviews/companies/<co>, --research
+                       to research/companies/<co>
+  --kit KIT            the kit directory in the vault (learning area)
+  --research RESEARCH  the research directory (catalog/, reports/, the interview tree)
+  --strict
+  --catalog
+  --tree-md
+  --tree TREE          the interview-loop.yaml to check (default: found under --research)
+
+===== trellis kit progress =====
+usage: trellis kit progress [-h] [--co CO] [--kit KIT] [--research RESEARCH] {status} ...
+
+Cross-problem progress log shared by `drill.py` and `loop/mock.py`.
+
+One JSON object per line in `progress.jsonl` at the repo root — one line per
+`test` run, appended by the two runners.  `status` renders the whole board:
+which of the ~70 problems you have attempted, which are green, how long each
+took and whether your times are coming down.
+
+A kit's runners import this module and call `configure(ROOT)` once with the kit directory:
+
+    from trellis.kit import progress
+    progress.configure(ROOT)
+
+Standalone use:  trellis kit progress --co <name> status [--all] [--kind drill|loop]
+
+positional arguments:
+  {status}
+    status             print the progress board
+
+options:
+  -h, --help           show this help message and exit
+  --co CO              company name: --kit defaults to vault/interviews/companies/<co>, --research
+                       to research/companies/<co>
+  --kit KIT            the kit directory in the vault (learning area)
+  --research RESEARCH  the research directory (catalog/, reports/, the interview tree)
+

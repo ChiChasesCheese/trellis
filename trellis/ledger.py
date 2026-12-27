@@ -31,13 +31,13 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
 from .atlas import tracked_files
 
 LEDGER_NAME = "cards.lock"
 LIVE, RETIRED, REPLACED, LOCAL = "live", "retired", "replaced", "local"
 STATUSES = (LIVE, RETIRED, REPLACED, LOCAL)
 CARD_PATH = re.compile(r"^vault/(.+?)/cards/.+\.md$")
-_FRONT = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.S)
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 
 
@@ -146,14 +146,11 @@ def scan(root: str | Path, tracked: set[str] | None = None) -> list[CardFile]:
             head = (root / rel).read_text(encoding="utf-8")
         except (OSError, UnicodeDecodeError):
             continue
-        fm = _FRONT.match(head)
-        if not fm:
-            continue
         try:
-            meta = yaml.load(fm.group(1), Loader=_LOADER)
-        except yaml.YAMLError:
+            meta, _ = frontmatter.split(head, rel, _LOADER)
+        except frontmatter.FrontMatterError:
             continue
-        if not isinstance(meta, dict) or not isinstance(meta.get("id"), str):
+        if not meta or not isinstance(meta.get("id"), str):
             continue
         replaces = meta.get("replaces") or []
         replaces = [r for r in replaces if isinstance(r, str)] if isinstance(replaces, list) else []
@@ -218,11 +215,10 @@ def scan_retired_files(root: str | Path) -> list[CardFile]:
         if not m:
             continue
         try:
-            fm = _FRONT.match(path.read_text(encoding="utf-8"))
-            meta = yaml.load(fm.group(1), Loader=_LOADER) if fm else None
-        except (OSError, UnicodeDecodeError, yaml.YAMLError):
+            meta, _ = frontmatter.split(path.read_text(encoding="utf-8"), rel, _LOADER)
+        except (OSError, UnicodeDecodeError, frontmatter.FrontMatterError):
             continue
-        if isinstance(meta, dict) and isinstance(meta.get("id"), str):
+        if meta and isinstance(meta.get("id"), str):
             out.append(CardFile(meta["id"], rel, m.group(1), node=str(meta.get("node") or "")))
     return out
 

@@ -48,6 +48,7 @@ jobs:
             trellis ids --check --against "$ref"
           fi
       - run: python scripts/check_card_format.py
+      - run: python scripts/check_spec_ids.py   # every requirement in changes/ has its test
       - run: pytest -q
       # the build draws every mermaid diagram with headless Chrome (34 min cold); trellis caches each SVG by content
       # hash in sources/local/mermaid-cache, so restoring the last run's cache leaves only new diagrams to draw
@@ -67,6 +68,21 @@ jobs:
         with:
           name: anki-decks
           path: dist/*.apkg
+
+  # the oldest Python the package allows and the newest it is used with; `check` covers 3.12
+  pythons:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install -e .[dev]
+      - run: pytest -q
 
   # Which parts of the repo this change touches; the jobs below run only for those.
   changes:

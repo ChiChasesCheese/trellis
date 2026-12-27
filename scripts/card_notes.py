@@ -1,6 +1,6 @@
 """Chi's questions on his cards, answered.
 
-Every note type ends with the fields Note and NoteAnswer (trellis/build.py). On the phone Chi writes what he does not
+Every note type ends with the fields Note and NoteAnswer (trellis/render/note_types.py). On the phone Chi writes what he does not
 understand into Note, or only stars the card (Mark, tag `marked`). This script lists those cards and writes the
 explanations, which docs/card-notes.md says how to write, back into NoteAnswer.
 
@@ -31,8 +31,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from anki_refresh import call  # noqa: E402
-from trellis.build import NOTE_FIELDS, _html  # noqa: E402
+from trellis.anki import invoke as call, notes_info  # noqa: E402
+from trellis.traces import card_id_from_tags  # noqa: E402
+from trellis.render import card_html  # noqa: E402
+from trellis.render.note_types import NOTE_FIELDS  # noqa: E402
 
 NOTE, ANSWER = NOTE_FIELDS
 HOME = ROOT / "sources/local/notes"
@@ -60,9 +62,7 @@ def state() -> dict[str, str]:
 
 def notes() -> list[dict]:
     ids = call("findNotes", query=QUERY)
-    out = []
-    for i in range(0, len(ids), 400):
-        out += call("notesInfo", notes=ids[i:i + 400])
+    out = notes_info(ids)
     return [n for n in out if ANSWER in n["fields"]]
 
 
@@ -85,7 +85,7 @@ def pending() -> list[dict]:
             "nid": n["noteId"],
             "deck": cards[0]["deckName"] if cards else "",
             "model": n["modelName"],
-            "id": next((t[4:] for t in n["tags"] if t.startswith("id::")), ""),
+            "id": card_id_from_tags(n["tags"]) or "",
             "marked": "marked" in n["tags"],
             "attempt": "作答" in n["tags"],
             "note": plain(f[NOTE]["value"]),
@@ -105,10 +105,10 @@ def apply(path: Path) -> int:
         if not n or ANSWER not in n["fields"] or not a.get("answer", "").strip():
             print(f"skipped {a['nid']}")
             continue
-        call("updateNoteFields", note={"id": a["nid"], "fields": {ANSWER: _html(a["answer"].strip())}})
+        call("updateNoteFields", note={"id": a["nid"], "fields": {ANSWER: card_html(a["answer"].strip())}})
         done[str(a["nid"])] = key(plain(n["fields"][NOTE]["value"]))
         if a.get("grade"):
-            card_id = next((t[4:] for t in n["tags"] if t.startswith("id::")), "")
+            card_id = card_id_from_tags(n["tags"]) or ""
             ATTEMPTS.parent.mkdir(parents=True, exist_ok=True)
             with ATTEMPTS.open("a", encoding="utf-8") as f:
                 f.write(json.dumps({"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "nid": a["nid"], "id": card_id,

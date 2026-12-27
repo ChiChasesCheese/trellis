@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from pathlib import Path
 
 from .cards import Card
 from .clippings import Clipping, canonical_url
@@ -95,10 +94,6 @@ class GoDeeper:
     href: str            # obsidian:// when a clipping exists, else the web URL
     web_href: str | None  # the original URL, kept as a fallback when href is local
     is_video: bool = False
-
-    @property
-    def is_local(self) -> bool:
-        return self.href.startswith("obsidian://")
 
 
 def go_deeper(

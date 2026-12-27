@@ -1,6 +1,5 @@
 from types import SimpleNamespace
 
-import pytest
 
 from trellis.cards import load_cards
 from trellis.snapshot import card_traces, due_card_ids, FROM_SET

@@ -11,9 +11,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import lcp_quick as lq  # noqa: E402
-import quick_deck as qd  # noqa: E402
+from planner.quick import fields as quick_fields, templates as note_types  # noqa: E402
 
 
 def render(template: str, fields: dict[str, str]) -> str:
@@ -39,15 +40,15 @@ def main() -> int:
     cards, _ = lq.load(slug, verified_only=False)
     names = lq.titles()
     out.mkdir(parents=True, exist_ok=True)
-    sides = qd.templates()
+    sides = note_types.templates()
     for c in cards:
         if wanted and not any(c["kp"].endswith(w) for w in wanted):
             continue
-        key, vals = qd.fields(c, {"topic_title": names.get(slug, slug), "title": c["_point"]["title"]})
-        fields = dict(zip(qd.MODELS[key][1], vals))
+        key, vals = quick_fields.fields(c, {"topic_title": names.get(slug, slug), "title": c["_point"]["title"]})
+        fields = dict(zip(note_types.MODELS[key].fields, vals))
         body = render(sides[key][1], fields)
         page = (f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                f'<style>{qd.css()}</style></head><body class="card"><div id="qa">{body}</div></body></html>')
+                f'<style>{note_types.css()}</style></head><body class="card"><div id="qa">{body}</div></body></html>')
         (out / f"{c['kp']}.html").write_text(page, encoding="utf-8")
         print(out / f"{c['kp']}.html")
     return 0

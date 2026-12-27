@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from anki_refresh import call  # noqa: E402
+from trellis.anki import invoke as call, notes_info  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -55,9 +55,8 @@ def main() -> int:
     tag = a[0]
     nids = call("findNotes", query=f'"tag:{tag}"')
     tagged = set()
-    for i in range(0, len(nids), 500):
-        for n in call("notesInfo", notes=nids[i:i + 500]):
-            tagged |= {t[4:] for t in n["tags"] if t.startswith("id::lct-")}
+    for n in notes_info(nids):
+        tagged |= {t[4:] for t in n["tags"] if t.startswith("id::lct-")}
     parts: dict[str, list[str]] = {}
     for top, cid in tree_order():
         if cid in tagged:

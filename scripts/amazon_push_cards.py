@@ -17,7 +17,6 @@ import html
 import json
 import re
 import sys
-import urllib.request
 from pathlib import Path
 from urllib.parse import quote
 
@@ -25,6 +24,9 @@ import markdown
 from pygments import highlight
 from pygments.formatters import HtmlFormatter
 from pygments.lexers import PythonLexer
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import invoke as anki  # noqa: E402
 
 CARDS = Path(__file__).resolve().parents[1] / "research/companies/amazon/cards"
 PARENT = "Under the Hood"  # LeetCode Tops was renamed 2026-11-14; Amazon problems themselves now live on the tree
@@ -39,15 +41,6 @@ VAULT = "Trellis_"
 MODEL = "Trellis QA"
 FENCE = re.compile(r"```python\n(.*?)```", re.S)
 LABEL = re.compile(r"^(\S{1,6})｜", re.M)
-
-
-def anki(action: str, **params):
-    req = urllib.request.Request("http://localhost:8765",
-                                 json.dumps({"action": action, "version": 6, "params": params}).encode())
-    out = json.loads(urllib.request.urlopen(req).read())
-    if out.get("error"):
-        raise RuntimeError(f"{action}: {out['error']}")
-    return out["result"]
 
 
 def render(md_text: str) -> str:

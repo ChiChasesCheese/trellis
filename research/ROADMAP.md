@@ -33,7 +33,7 @@
 - **答完的题回到知识树**：移到对应主题卡组下的「考察题」子卡组，以后按 Anki 的排期回来，当快速回顾用。
 - **先做系统设计和算法**，不做 Kubernetes。
 - **每天 20 道**。算法题在题目下面带题号、题名和一两行题意（只给题号题名记不住是哪道题）。
-- 工具：`scripts/daily_quiz.py`（pick / import / settle / score）；出题规则：`research/agents/daily-quiz.md`；
+- 工具：`scripts/daily_quiz.py`（`import`、`settle`、`score`、`lint`（要带 `--set recog`）、`todo`、`full`；每日测验的 `pick` 随它一起停了）；出题规则：`research/agents/daily-quiz.md`；
   数据在 `sources/local/quiz/`（只留本机）。
 - 状态：定时任务「Daily quiz (每日测验)」每天 4:27 PT 运行（在每日计划之后），2026-11-21 建。
 
@@ -57,7 +57,7 @@ Chi 缺的是模式识别：看到题目能认出该用什么（例：LC 2124 �
 
 ## 两个测试卡组是主线（Chi 2026-11-22）
 
-- 系统设计学「4 碎片速刷」，算法学「2 算法模式识别」，低层设计学「3 低层设计测验」，AI 学「AI 测验」。同一套做法（`scripts/test_cards.py`）：正面点选、机器判；
+- 系统设计学「4 碎片速刷」，算法学「2 算法模式识别」，低层设计学「3 低层设计测验」，AI 学「AI 测验」。同一套做法（`planner/model/backs.py`）：正面点选、机器判；
   背面是答案、解释、延伸、图谱、原卡。
 - 碎片速刷：1000 张背面都带图谱（先学、接着学、用在哪些题、知识地图链接）和原卡；545 张自评卡（找错、快问）
   改写成点选题，留在原笔记上（`quick_deck.py tap-export | tap-gate | tap-accept`，说明在 `research/sysdesign/TAP_*.md`）。

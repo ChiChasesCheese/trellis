@@ -37,8 +37,8 @@ trellis snapshot [--date YYYY-MM-DD]           # Anki -> snapshots/<date>.json (
 
 A card is studied when its own Anki card(s) have `reps > 0`, or when its **test question** has. Test questions are
 notes tagged `<set>::id::<qid>` with `qid = f"{tag}-" + sha1(source_card_id).hexdigest()[:10]` for the sets in
-`scripts/card_tests.py` `SETS` (tags `tlld`, `tai`). Read that file to confirm; list in `atlas.yaml`-independent code
-the sets as data (a dict), not as a hard-coded branch. Also look at `scripts/daily_quiz.py` set `recog` (questions on
+`planner/questions/bank.py` `SETS` (tags `tlld`, `tai`). Read that file to confirm; list in `atlas.yaml`-independent code
+the sets as data (a dict), not as a hard-coded branch. Also look at the set `recog` there (questions on
 LeetCode tree problems, tag `recog`) and the quick deck (`scripts/quick_deck.py`, tap cards): if their questions map to a
 source card id by a rule you can verify in the code, include them; otherwise list them in your report as not mapped.
 A node's Reach = studied cards / cards under it (subtree included). Level for the colour: none (no cards: uncovered),
@@ -81,7 +81,7 @@ snapshot's `daily` (dates only).
   tracked-file filter. Pure functions.
 - `trellis/snapshot.py`: build a snapshot from (published skeletons, cards, anki call). Pure except the call.
 - `trellis/export.py`: write the contract from (published skeletons, cards, snapshots dir).
-- `trellis/cli.py`: the two subcommands, following the file's existing style. `docs/reference/cli.md`: two rows.
+- `trellis/cli/`: the two subcommands, following the file's existing style. `docs/reference/cli.md`: two rows.
 - `.gitignore`: `atlas-data/`.
 - `tests/test_atlas.py`: fixtures in tmp dirs (two tiny skeletons, cards, an `atlas.yaml`, a fake Anki). Cover: a
   company node and its subtree left out; `allow` keeps one; a card with `tt` in its id left out; `公司::` tags stripped;

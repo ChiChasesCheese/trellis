@@ -1,0 +1,17 @@
+domain: golden-plain
+title: Golden
+nodes:
+  - id: basics
+    title: Basics
+    children:
+      - id: basics.lists
+        title: Lists
+      - id: basics.code
+        title: Code
+  - id: advanced
+    title: Advanced
+    core: true
+    children:
+      - id: advanced.diagrams
+        title: Diagrams
+        requires: [basics.lists]

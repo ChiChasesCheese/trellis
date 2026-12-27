@@ -17,8 +17,11 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-SKIP = ROOT / "sources/local/plan/diagram_skip.txt"
+from planner.inputs import config  # noqa: E402
+
+SKIP = config.PLAN / "diagram_skip.txt"
 DIAGRAM = re.compile(r"^```(?:mermaid|svg)\b|^<svg\b|!\[\[[^\]]+\.(?:png|jpe?g|svg|gif|webp)\]\]|!\[[^\]]*\]\([^)]+\)", re.M)
 FLOOR = 0.25
 NO_DIAGRAMS: set[str] = set()  # domains whose cards carry video instead of diagrams
@@ -55,20 +58,17 @@ def index() -> tuple[dict[str, Path], dict[str, list[str]], dict[str, float]]:
 
 def studied_next() -> list[str]:
     """Card ids in the daily decks, new or learning, in dealing order."""
-    import company_deck
-    import daily_extra
-    from anki_refresh import call
-    decks = list(daily_extra.DAILY) + company_deck.decks()
-    q = "(" + " OR ".join(company_deck.in_deck(d) for d in decks) + ") (is:new OR is:learn) -is:suspended"
-    cids = call("findCards", query=q)
-    info = []
-    for i in range(0, len(cids), 500):
-        info += call("cardsInfo", cards=cids[i:i + 500])
-    nids = sorted({c["note"] for c in info})
+    from planner.apply import sprint_decks
+    from planner.inputs import collection, config
+    from planner.model.decks import DAILY
+    from trellis.anki import cards_info, invoke as call, notes_info
+    from trellis.traces import card_id_from_tags
+    decks = list(DAILY) + sprint_decks.names(config.load())
+    q = "(" + collection.in_decks(decks) + ") (is:new OR is:learn) -is:suspended"
+    info = cards_info(call("findCards", query=q))
     tag = {}
-    for i in range(0, len(nids), 500):
-        for n in call("notesInfo", notes=nids[i:i + 500]):
-            tag[n["noteId"]] = next((t[4:] for t in n["tags"] if t.startswith("id::")), "")
+    for n in notes_info(sorted({c["note"] for c in info})):
+        tag[n["noteId"]] = card_id_from_tags(n["tags"]) or ""
     info.sort(key=lambda c: (c["queue"] != 1, c["deckName"], c["due"]))  # learning first, then deck order and position
     return list(dict.fromkeys(tag[c["note"]] for c in info if tag.get(c["note"])))
 

@@ -20,14 +20,17 @@ on a file that would otherwise not exist.
 
 from __future__ import annotations
 
+import html as _html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
 
+from . import frontmatter
+from .anki import ADOPTED_TAG
+
 _HEADING_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
-_SKIP_DIRS = {"clippings", "cards", "readings", "drills", "cases", "map"}
 
 
 @dataclass
@@ -48,14 +51,11 @@ def _frontmatter_nodes(path: Path) -> list[str]:
         raw = path.read_text(encoding="utf-8")
     except OSError:
         return []
-    if not raw.startswith("---\n"):
-        return []
     try:
-        _, fm, _ = raw.split("---\n", 2)
-        meta = yaml.safe_load(fm)
-    except (ValueError, yaml.YAMLError):
+        meta, _ = frontmatter.split(raw, path)
+    except frontmatter.FrontMatterError:
         return []
-    if not isinstance(meta, dict):
+    if not meta:
         return []
     out: list[str] = []
     if isinstance(meta.get("node"), str):
@@ -179,11 +179,6 @@ def derive_skeleton(
 # write beside them — by mirroring every note as an *adopted* card: placed
 # on a leaf, tagged in Anki with the id and node Trellis knows it by, and
 # never built, pushed or moved. The other tool keeps owning the note.
-
-import html as _html  # noqa: E402
-from dataclasses import field  # noqa: E402
-
-from .anki import ADOPTED_TAG  # noqa: E402
 
 CONCEPT_PREFIX = "concept::"
 _FAMILY_RE = re.compile(r"^(endlesscheng-[a-z0-9]+)-(.+)$")

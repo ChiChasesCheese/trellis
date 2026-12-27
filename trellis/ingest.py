@@ -34,6 +34,7 @@ from xml.etree import ElementTree as ET
 
 import yaml
 
+from . import frontmatter
 from .corpus import Corpus, Outline, Section, slugify
 
 STATE_DIRNAME = "pipeline/state"
@@ -48,9 +49,6 @@ class IngestError(RuntimeError):
 # web pages full of chrome; an epub chapter is already just the content, and
 # what matters is not losing code blocks, lists and tables.
 
-_BLOCK = {"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6",
-          "ul", "ol", "li", "pre", "blockquote", "table", "tr", "figure",
-          "figcaption", "dl", "dt", "dd", "hr", "body"}
 _SKIP = {"script", "style", "head", "title", "nav", "svg"}
 
 
@@ -418,9 +416,7 @@ _HEADING_RE = re.compile(r"^(#{1,3})\s+(.+?)\s*$", re.MULTILINE)
 
 def extract_markdown(path: Path, corpus_id: str) -> tuple[Outline, list[str]]:
     raw = path.read_text(encoding="utf-8")
-    if raw.startswith("---\n"):
-        parts = raw.split("---\n", 2)
-        raw = parts[2] if len(parts) == 3 else raw
+    raw = frontmatter.body(raw)
     matches = list(_HEADING_RE.finditer(raw))
     if not matches:
         return Outline(corpus_id, path.stem, [Section(
@@ -530,14 +526,11 @@ def extract_web(corpus: Corpus, root: Path, retry: bool = False,
 
 def _read_section_file(path: Path) -> tuple[str, str]:
     raw = path.read_text(encoding="utf-8")
-    title = path.stem
-    if raw.startswith("---\n"):
-        parts = raw.split("---\n", 2)
-        if len(parts) == 3:
-            meta = yaml.safe_load(parts[1]) or {}
-            title = str(meta.get("title") or title)
-            raw = parts[2]
-    return title, raw.strip()
+    try:
+        meta, raw = frontmatter.split(raw, path)
+    except frontmatter.FrontMatterError as exc:
+        raise IngestError(str(exc)) from exc
+    return str((meta or {}).get("title") or path.stem), raw.strip()
 
 
 # --------------------------------------------------------------------------
@@ -553,14 +546,11 @@ def write_section(corpus: Corpus, root: Path, section: Section) -> Path:
     directory = corpus.text_dir(root)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{section.id}.md"
-    front = yaml.safe_dump(
-        {"title": section.title, "corpus": corpus.id, "section": section.id,
-         "level": section.level, "locator": section.locator or None,
-         "license": corpus.license,
-         "fetched": dt.date.today().isoformat()},
-        allow_unicode=True, sort_keys=False,
-    )
-    path.write_text(f"---\n{front}---\n\n{section.text.strip()}\n", encoding="utf-8")
+    meta = {"title": section.title, "corpus": corpus.id, "section": section.id,
+            "level": section.level, "locator": section.locator or None,
+            "license": corpus.license,
+            "fetched": dt.date.today().isoformat()}
+    path.write_text(frontmatter.join(meta, f"\n{section.text.strip()}\n"), encoding="utf-8")
     return path
 
 

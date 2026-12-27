@@ -47,17 +47,18 @@ Rules that came out of building it:
 
 | Deck | Built by | What |
 |---|---|---|
-| 1 今日计划 | `scripts/study_plan.py daily` (3:58) | the plan's system-design / LLD / review cards |
-| 2 算法模式识别 | `daily_quiz.py` (`--set recog`) | one recognition question per tree problem, the problem's own card on the back; replaced 今日算法 on 2026-11-21 |
-| 3 今日低层设计 | same | LLD by topic |
+| 2 算法模式识别 | `scripts/daily_quiz.py` (`--set recog`; `planner/questions/`) | one recognition question per tree problem, the problem's own card on the back; replaced 今日算法 on 2026-11-21 |
 | 4 碎片速刷 | `scripts/quick_plan.py` | ten-second cards |
-| 5 系统设计高频题 | `scripts/deep_dive.py` (inside the daily run) | one design question at a time: mock fixes, then the foundations of every exam point it needs (prerequisites first), then 完整答案 and its other parts |
-| 6+, sprint decks | `scripts/company_deck.py` | borrowed cards for an interview: a **role track** (`tracks/*.yaml`) plus a company overlay, or a LeetCode view (`scripts/lc_view.py <tag>`) |
+| 5 系统设计高频题 | `scripts/study_plan.py daily` (3:58; `planner/decide/deep_dive.py`) | one design question at a time: mock fixes, then the foundations of every exam point it needs (prerequisites first), then 完整答案 and its other parts |
+| 6+, sprint decks | `scripts/company_deck.py` (`planner/apply/sprint_decks.py`) | borrowed cards for an interview: a **role track** (`tracks/*.yaml`) plus a company overlay, or a LeetCode view (`scripts/lc_view.py <tag>`) |
 
 Cards are always borrowed, never copied. A card's home is recorded (`sources/local/plan/*homes.json`), and
 `company_deck.py release` sends a sprint deck's cards home. A card belongs to the first sprint deck whose plan names
 it, and the daily plan never deals a card a sprint deck holds. New-card order inside a sub-deck is the plan's order,
 set by `scripts/reposition_new.py` while Anki is closed (see below).
+
+A company's coding round can be a **branch** of its LeetCode sprint deck (`scripts/company_branch.py`): the pattern cards its
+questions need move into the branch, and the questions fold out on the backs of those cards, reported ones apart from guesses.
 
 ## Scheduled tasks
 

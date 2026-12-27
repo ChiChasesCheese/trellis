@@ -10,7 +10,7 @@ import pytest
 
 from trellis.build import build_package
 from trellis.cards import load_cards
-from trellis.clippings import CLIP_SUFFIX, CLIPPINGS_DIRNAME
+from trellis.clippings import CLIP_SUFFIX
 from trellis.readings import load_readings
 from trellis.scaffold import import_cards, scaffold_prompt
 from trellis.skeleton import load_skeleton
@@ -280,8 +280,6 @@ def test_every_deck_link_resolves_to_exactly_one_note(tmp_path):
     from collections import Counter
     from urllib.parse import unquote
 
-    from trellis.clippings import load_clippings
-    from trellis.drills import load_drills
     from trellis.obsidian import vault_name
 
     vault_root = REPO / "vault"

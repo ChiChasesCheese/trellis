@@ -1,40 +1,38 @@
-import sys
 from datetime import date
-from pathlib import Path
 
+from planner.model import sprint
 from trellis.plan import HELD_CARDS, CardInfo, PointModel, coverage_order
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import plan_sprint  # noqa: E402
 
 CFG = {"start": "2026-11-09", "days": 7, "new_per_day": 80, "review_budget": 120, "lc_new": 0}
 
 
 def test_day_of_marks_before_during_and_after():
-    assert plan_sprint.day_of(CFG, date(2026, 11, 8)) == 0
-    assert plan_sprint.day_of(CFG, date(2026, 11, 9)) == 1
-    assert plan_sprint.day_of(CFG, date(2026, 11, 15)) == 7
-    assert plan_sprint.day_of(CFG, date(2026, 11, 16)) == -1
-    assert plan_sprint.day_of(None, date(2026, 11, 9)) == -1
+    assert sprint.day_of(CFG, date(2026, 11, 8)) == 0
+    assert sprint.day_of(CFG, date(2026, 11, 9)) == 1
+    assert sprint.day_of(CFG, date(2026, 11, 15)) == 7
+    assert sprint.day_of(CFG, date(2026, 11, 16)) == -1
+    assert sprint.day_of(None, date(2026, 11, 9)) == -1
 
 
 def test_budgets_apply_only_while_the_sprint_runs():
-    before = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
-    assert plan_sprint.apply(before, date(2026, 11, 8)) == 0 and before["daily_new"] == 35
-    during = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
-    assert plan_sprint.apply(during, date(2026, 11, 10)) == 2
+    config = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
+    n, before = sprint.apply(config, date(2026, 11, 8))
+    assert n == 0 and before["daily_new"] == 35
+    n, during = sprint.apply(config, date(2026, 11, 10))
+    assert n == 2
     assert (during["daily_new"], during["lc_new"]) == (80, 6)  # each subject keeps its own budget during the sprint
-    after = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
-    assert plan_sprint.apply(after, date(2026, 11, 16)) == -1 and after["daily_new"] == 35
+    assert config["daily_new"] == 35  # the config that was passed in is not changed
+    n, after = sprint.apply(config, date(2026, 11, 16))
+    assert n == -1 and after["daily_new"] == 35
 
 
 def test_todays_deal_starts_with_what_is_left_of_earlier_days():
-    sprint = {"plan": [{"cards": ["a", "b"]}, {"cards": ["c", "d"]}]}
-    assert plan_sprint.deal_today(sprint, {"a", "c"}, 2) == ["b", "d"]
+    curriculum = {"plan": [{"cards": ["a", "b"]}, {"cards": ["c", "d"]}]}
+    assert sprint.deal_today(curriculum, {"a", "c"}, 2) == ["b", "d"]
 
 
 def test_age_hold_grows_with_age_and_stays_below_one():
-    holds = [plan_sprint.age_hold(a) for a in range(0, 40)]
+    holds = [sprint.age_hold(a) for a in range(0, 40)]
     assert all(x <= y for x, y in zip(holds, holds[1:]))
     assert 0 < holds[0] < holds[-1] <= 1
 
@@ -85,3 +83,23 @@ def test_essence_brings_along_an_unheld_prerequisite():
     model = PointModel({"big": 5.0, "small": 0.1}, {"a": ["big"], "b": ["small"]}, {"big": ["small"]})
     cards = [CardInfo("a", "l1", "t", 1), CardInfo("b", "l2", "t", 1)]
     assert [c.id for c in essence_cards(cards, {}, model, 1, {"big", "small"})] == ["a", "b"]  # `order_by_prereq` then puts b first
+
+
+def test_a_leaf_is_taught_in_its_own_order_whatever_order_the_cards_arrive_in():
+    model = PointModel({"p1": 1.0, "p2": 1.0}, {"first": ["p1"], "second": ["p2"]})
+    cards = [CardInfo("second", "leaf", "t", 2), CardInfo("first", "leaf", "t", 1)]
+    order, _ = coverage_order(cards, {}, model, 2)
+    assert order == ["first", "second"]
+
+
+def test_only_the_primary_point_of_a_card_makes_it_a_teacher_for_the_prerequisite_order():
+    from trellis.plan import order_by_prereq, prereq_layers
+    # "wide" teaches "base" only as a second point; "top" needs "base" first, but no card here teaches it as its main point
+    model = PointModel({"main": 1.0, "base": 1.0, "top": 1.0}, {"wide": ["main", "base"], "top-card": ["top"]},
+                       prereq={"top": ["base"]})
+    assert order_by_prereq(["top-card", "wide"], model) == ["top-card", "wide"]
+    assert prereq_layers(["top-card", "wide"], model) == {"top-card": 0, "wide": 0}
+    # with "base" as the main point of a card, it comes first and the layer counts it
+    model.cards["base-card"] = ["base"]
+    assert order_by_prereq(["top-card", "base-card"], model) == ["base-card", "top-card"]
+    assert prereq_layers(["top-card", "base-card"], model) == {"top-card": 1, "base-card": 0}

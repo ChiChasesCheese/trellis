@@ -53,7 +53,7 @@ Run what applies to your change; all must pass before you hand work back (detail
 
 ```bash
 uv run trellis --all validate                       # 0 errors
-uv run --with pytest python -m pytest -q            # trellis tests
+uv run --extra dev python -m pytest -q            # trellis tests
 python3 -B scripts/check_wikilinks.py | tail -1     # "0 dead link(s)"
 python3 scripts/plain_style.py <learning pages>     # WRITING_RULES, machine-checkable half (--outline for LP pages)
 python3 scripts/phone_diagrams.py <file.md | dir>   # text diagrams fit a phone (rule 12)
@@ -151,7 +151,7 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
   Sub-decks `1 学习卡` (a leaf's learning card, dealt by `daily_quiz.py learn` with its first problem) and `2 识别题`.
   Bulk questions: card agents on `research/agents/recog-questions.md`, each chunk checked with `scripts/recog_review.py`.
 - **The two test decks are the main path** (Chi, 2026-11-22): `4 碎片速刷` for system design and `2 算法模式识别` for
-  algorithms. They share one design (`scripts/test_cards.py`): a tap-graded front, and a back that shows the answer,
+  algorithms. They share one design (`planner/model/backs.py`): a tap-graded front, and a back that shows the answer,
   why, an optional 延伸 line, then the source cards under 原卡. Quick cards he used to grade himself (快问, 找错) are being
   rewritten as choice cards on their own notes (`quick_deck.py tap-export | tap-gate`, briefs
   `research/sysdesign/TAP_AGENT.md` and `TAP_VERIFY.md`). Every batch of test cards gets a writer and then a verifier.
@@ -252,22 +252,22 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
 - **Private material never reaches GitHub.** An employer's internals or interview notes a company must not see live only in `sources/local/private/<name>/` (or `vault/private/`, `skeleton/private-*.yaml`, all gitignored) and in Anki, which may sync them to Chi's phone. Never stage them, never quote them in a public file, never send them to another cloud service. `scripts/private_guard.py` runs as pre-commit and pre-push hooks (`scripts/install_private_guard.sh`) against the private term list in `~/.config/trellis/private_terms.txt`; a refusal is never bypassed with `--no-verify`.
 - **Before any statistic or report from Anki, sync first:** `git pull`, then AnkiConnect `sync`, waiting until it answers again, and only then read or add anything up. Chi studies on his phone, so without a sync the desktop collection misses those reviews and every number is wrong.
 - A new system-design card or LeetCode problem must be annotated, or the daily planner gives it no weight: exam points for cards, technique and pitfall tags for problems. A new exam point also needs its prerequisite edges. `scripts/plan_maintain.py` lists what is missing.
-- The quick deck (碎片速刷, ten-second cards; `scripts/quick_deck.py`, card data only in `sources/local/quick/`) is planned by
-  `scripts/quick_plan.py`, called from `study_plan.py daily`: one priority per unseen card from the answers so far, sorted and cut at
+- The quick deck (碎片速刷, ten-second cards; `scripts/quick_deck.py` over `planner/quick/`, card data only in `sources/local/quick/`) is planned by
+  `planner/decide/quick.py` (run by `scripts/quick_plan.py` and by `study_plan.py daily`): one priority per unseen card from the answers so far, sorted and cut at
   the day's number. The cut is made with decks (the day's cards in the deck, the rest in `碎片速刷::后备`, whose preset deals 0 new),
   because new-card positions cannot be written. Options on those cards carry `class="tappable"` and `onclick`: without them
   AnkiMobile reads every tap as "show answer".
-- Every note type ends with the fields `Note` and `NoteAnswer` (`trellis/build.py` `NOTE_FIELDS`). Chi writes questions
+- Every note type ends with the fields `Note` and `NoteAnswer` (`trellis/render/note_types.py` `NOTE_FIELDS`). Chi writes questions
   into `Note` on the phone; `scripts/card_notes.py` lists them and starred cards (`marked`) and writes explanations into
   `NoteAnswer` (rules in `docs/card-notes.md`). A build or refresh never writes these two fields. A new note type gets them
   too, at the end, or its notes have nowhere for Chi's questions. Adding a field to a note type that exists forces a
   one-way full sync. AnkiConnect refuses a full sync, so the upload is done once in the desktop app. Importing a whole
   package over existing notes (`anki-push`) would blank both fields.
 - Anki lists decks only alphabetically. The daily decks carry numbers so they sort first (1 每日测验, 2 算法模式识别,
-  3 低层设计测验, 4 碎片速刷; 今日计划 and 今日算法 were retired on 2026-11-21 and 今日低层设计 on 2026-11-22: `plan_deck` / `lc_deck` / `lld_deck: false`); their presets kept the old names (`PLAN_PRESET`, `quick_deck.PRESET`). Rarely used
+  3 低层设计测验, 4 碎片速刷; 今日计划 and 今日算法 were retired on 2026-11-21 and 今日低层设计 on 2026-11-22: the planner no longer has them, and the config keys `plan_deck` / `lc_deck` / `lld_deck` are ignored whatever they say, ADR 0023); the quick deck's preset kept its old name (`config.QUICK_PRESET`). Rarely used
   domains live under `📦 其他` through their skeleton's `deck:`. Rename a deck with Anki closed (`col.decks.rename`):
   AnkiConnect cannot, and a running Anki keeps the old names.
-- `5 系统设计高频题` (scripts/deep_dive.py, run inside `study_plan.py daily`): one design question a day, all its cards
+- `5 系统设计高频题` (`planner/decide/deep_dive.py`, run inside `study_plan.py daily`): one design question a day, all its cards
   in teaching order, plus due cards of questions done before. The next question is the one adding the most exam-point
   coverage; its sub-deck names the coverage once learnt. Its cards leave every other part of the plan. State:
   `sources/local/plan/deepdive.json`.
@@ -283,7 +283,7 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
 
 ```bash
 uv run trellis --all validate                  # 0 errors is the bar
-uv run --with pytest python -m pytest -q       # trellis tests (tests/ only)
+uv run --extra dev python -m pytest -q       # trellis tests (tests/ only)
 cd vault/interviews/companies/stripe && python3 -m pytest problems -q   # a kit's suite
 uv run trellis kit verify_suites --co stripe "problems/q1*"   # kit acceptance gate
 uv run trellis kit coverage --co snowflake                   # sighting-weighted coverage → research/companies/<co>/reports/
@@ -318,8 +318,8 @@ uv run python scripts/card_normalize.py <rules> <d> [--apply]      # mechanical 
 uv run python scripts/anki_field_fix.py unwrap '<query>' [--apply]   # the same for notes that live only in Anki
 uv run python scripts/card_len.py --over 700 <cards>   # answers longer than 700 CJK characters
 uv run python scripts/daily_cap.py [--apply]           # the day's new-card budget on every preset, reviews mixed with new
-uv run python scripts/daily_quiz.py pick|import|settle|score   # 每日测验; `todo|import --set recog|full` for 算法模式识别
-uv run python scripts/card_tests.py status|todo|review|import-ready|full <set>   # 低层设计测验 (lld), AI 测验 (ai): one question per source card
+uv run python scripts/daily_quiz.py todo|import|settle|score|full|learn   # 算法模式识别 (`--set recog` for import, settle, score); the logic is `planner/questions/`
+uv run python scripts/card_tests.py status|todo|review|import-ready|full <set>   # 低层设计测验 (lld), AI 测验 (ai): one question per source card (`planner/questions/`)
 uv run python scripts/anki_archive.py '<query>' '<name>' [--apply]   # suspend + move to 📦 其他::归档; --restore '<name>'
 uv run python scripts/anki_spread_due.py --days 30 [--apply]         # spread overdue cards forward; --restore <snapshot>
 ```

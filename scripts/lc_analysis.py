@@ -36,10 +36,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from planner.inputs.files import read_jsonl  # noqa: E402
 from trellis.plan import card_mastery  # noqa: E402
-from trellis.traces import Trace  # noqa: E402
+from trellis.traces import Trace, card_id_from_tags  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
-from lc_data import DECKS, GH, LC, OUT, PLAN_DECKS, call, classic_lists, github_frequency, recent_slugs  # noqa: E402
+from lc_data import DECKS, GH, LC, OUT, PLAN_DECKS, classic_lists, github_frequency, recent_slugs  # noqa: E402
+from trellis.anki import cards_info, invoke as call, notes_info  # noqa: E402
 
 DEFAULT = {"w_target": 0.0, "w_breadth": 1.0}
 
@@ -70,8 +72,7 @@ CALLS = {("heapq", None): "heapq", ("bisect", None): "bisect", ("collections", "
 
 def problems() -> dict[str, dict]:
     rows = {}
-    for line in (OUT / "sections.jsonl").read_text(encoding="utf-8").splitlines():
-        r = json.loads(line)
+    for r in read_jsonl(OUT / "sections.jsonl"):
         m = re.match(r"LC (\d+)\s*(.*)", r["title"])
         rows[r["slug"]] = {"slug": r["slug"], "title": r["title"], "num": int(m.group(1)) if m else None,
                            "patterns": [], "techniques": [], "pitfalls": [], "idioms": [], "insight": "",
@@ -102,8 +103,7 @@ def problems() -> dict[str, dict]:
                 rows[slug]["patterns"].append(pat)
     tax = json.loads((OUT / "taxonomy.json").read_text(encoding="utf-8")) if (OUT / "taxonomy.json").exists() else {}
     for f in sorted(OUT.glob("tags_*.jsonl")):
-        for line in f.read_text(encoding="utf-8").splitlines():
-            t = json.loads(line)
+        for t in read_jsonl(f):
             if t["slug"] in rows:
                 rows[t["slug"]].update({k: t.get(k, []) for k in ("techniques", "pitfalls")})
                 rows[t["slug"]]["insight"] = t.get("insight", "")
@@ -229,19 +229,13 @@ def record(slugs_of: dict[str, str], known: set[str] = frozenset()):
     now = int(time.time() * 1000)
     q = " OR ".join(f'"deck:{d}"' for d in [*DECKS, *PLAN_DECKS])  # the daily decks borrow cards from these decks
     cids = call("findCards", query=q)
-    info = []
-    for i in range(0, len(cids), 500):
-        info += call("cardsInfo", cards=cids[i:i + 500])
-    nids = sorted({c["note"] for c in info})
-    tags = {}
-    for i in range(0, len(nids), 500):
-        for n in call("notesInfo", notes=nids[i:i + 500]):
-            tags[n["noteId"]] = n["tags"]
+    info = cards_info(cids)
+    tags = {n["noteId"]: n["tags"] for n in notes_info(sorted({c["note"] for c in info}))}
     seen = [c["cardId"] for c in info if c["reps"]]
     revs = call("getReviewsOfCards", cards=seen) if seen else {}
     per = defaultdict(lambda: {"cards": 0, "seen": 0, "mastery": [], "reviews": 0, "again": 0, "hard": 0, "last": 0, "logs": []})
     for c in info:
-        ident = next((t[4:] for t in tags.get(c["note"], []) if t.startswith("id::")), None)
+        ident = card_id_from_tags(tags.get(c["note"], []))
         if c["deckName"].startswith(PLAN_DECKS) and not (ident or "").startswith(PREFIXES):
             continue  # a system-design card in the plan
         slug, idiom = resolve(ident, slugs_of, known)

@@ -209,6 +209,32 @@ def test_the_snapshot_writes_no_sealed_flag_and_the_export_ignores_one(published
     assert n["hard.sealed"]["flags"] == ["sealed"] and n["hard.sealed"]["ready"] is False
 
 
+def test_a_snapshot_that_overstates_or_names_an_unpublished_domain_is_clamped_and_ignored(published, tmp_path):
+    snaps = copy.deepcopy(load_snapshots(SRC))
+    block = snaps[-1]["domains"]["alpha"]
+    cards = len([c for c in published[0]["alpha"].cards])
+    block["studied"] = cards + 50
+    block["nodes"]["basics.one"]["studied"] = 999
+    snaps[-1]["domains"]["ghost"] = copy.deepcopy(block)           # a domain nobody publishes
+    run_export(published, tmp_path / "o", snapshots=snaps)
+    row = {r["id"]: r for r in load(tmp_path / "o/index.json")["domains"]}["alpha"]
+    assert row["studied"] == row["cards"] == cards and row["reach"] == 1.0
+    node = {n["id"]: n for n in load(tmp_path / "o/d/alpha.json")["nodes"]}["basics.one"]
+    assert node["studied"] == node["cards"] and node["reach"] == 1.0
+    history = load(tmp_path / "o/history.json")["domains"]
+    assert "ghost" not in history and not (tmp_path / "o/d/ghost.json").exists()
+
+
+def test_only_a_leaf_carries_the_sealed_flag_though_its_parent_names_the_same_prerequisite(published, tmp_path):
+    pub, config = published
+    pub = copy.deepcopy(pub)
+    pub["alpha"].skeleton.by_id["hard"].requires = ["hard.weak"]    # a branch, not a leaf
+    export(pub, load_snapshots(SRC), tmp_path / "o", generated_at=fx.GENERATED_AT, site=config.site, private=None, root=SRC)
+    n = {x["id"]: x for x in load(tmp_path / "o/d/alpha.json")["nodes"]}
+    assert n["hard"]["sealed_by"] == ["hard.weak"] and "sealed" not in n["hard"]["flags"]
+    assert "sealed" in n["hard.sealed"]["flags"]
+
+
 def test_a_domain_the_snapshot_lacks_has_no_snapshot_date():
     assert load(DATA / "d" / "beta.json")["snapshot_date"] is None
     assert load(DATA / "d" / "alpha.json")["snapshot_date"] == fx.TODAY == load(DATA / "index.json")["snapshot_date"]
@@ -270,7 +296,7 @@ def test_find_lists_every_card_with_its_node_and_the_label_its_line_carries():
 
 
 def test_card_label_is_the_opening_bold_title_else_the_first_line():
-    from trellis.export import LABEL_MAX, card_label
+    from trellis.labels import LABEL_MAX, card_label
     assert card_label("**为什么要分区**\n\n正文", "x") == "为什么要分区"
     assert card_label("\n\n  第一行 `code` 与 [链接](https://e.x)\n第二行", "x") == "第一行 code 与 链接"
     assert card_label("{{c1::Raft}} 用任期号防止脑裂", "x") == "Raft 用任期号防止脑裂"
@@ -410,8 +436,9 @@ def test_a_backtick_that_closes_nothing_is_not_code():
 
 
 def test_wikilinks_are_rewritten_outside_code_only():
-    from trellis.export import plain_markdown
+    from trellis.sanitize import plain_markdown
     assert plain_markdown("[[a|b]] and [[c]] ![[pic.png]] [d](obsidian://open?x=1)") == "b and c  d"
+    assert plain_markdown("see <obsidian://open?x=1> and obsidian://open?y=2 here") == "see  and  here"   # bare links, with or without <>
     assert plain_markdown("`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`") == "`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`"
     assert plain_markdown("```cpp\n[[nodiscard]] int f();\n```\n[[x|y]]") == "```cpp\n[[nodiscard]] int f();\n```\ny"
     assert plain_markdown("    if [[ -f x ]]; then\n\n[[link]]") == "    if [[ -f x ]]; then\n\nlink"
@@ -459,6 +486,23 @@ def test_a_private_term_in_a_written_file_fails_the_export_and_is_never_printed(
     with pytest.raises(PrivateTermError) as err:
         export(pub, [], tmp_path / "o", site=config.site)          # the default scans with the guard's pattern
     assert term not in str(err.value) and "d/alpha.json" in str(err.value)
+
+
+def test_the_default_scan_reads_the_private_terms_file(published, tmp_path, monkeypatch):
+    """No monkeypatch of the loader: the term list on disk is what the default export scans with."""
+    import trellis.private_terms as terms
+    pub, config = published
+    pub = copy.deepcopy(pub)
+    pub["alpha"].skeleton.by_id["basics.one"].title = "第一课 Zorblax"
+    listing = tmp_path / "terms.txt"
+    listing.write_text("# comment\nZorblax\n", encoding="utf-8")
+    monkeypatch.setattr(terms, "TERMS", listing)
+    with pytest.raises(PrivateTermError, match="d/alpha.json"):
+        export(pub, [], tmp_path / "o", site=config.site)
+    monkeypatch.setattr(terms, "TERMS", tmp_path / "missing.txt")
+    export(pub, [], tmp_path / "o", site=config.site)                      # no list: nothing to scan with, not an error ...
+    with pytest.raises(PrivateTermError, match="no private term list"):
+        export(pub, [], tmp_path / "o2", site=config.site, require_scan=True)   # ... unless the scan is required
 
 
 def test_the_default_scan_passes_a_clean_export(published, tmp_path, monkeypatch):

@@ -5,7 +5,7 @@ can be traced to the vault card it is built on. LC Project and all system-design
 
 Derived decks and where their data lives today (all gitignored under `sources/local/`):
 - 碎片速刷 (`scripts/quick_deck.py`, `scripts/quick_plan.py`): `sources/local/quick/` — cards carry `based_on` vault ids.
-- 2 算法模式识别 (`scripts/daily_quiz.py --set recog`): question records (find the path in `SETS["recog"]`); a note
+- 2 算法模式识别 (`scripts/daily_quiz.py --set recog`): question records (`planner/questions/bank.py`: `SETS["recog"]`, `authored`); a note
   has no source id, only the LC number in its title; the tree card is `lct-<slug>`.
 - 3 低层设计测验 / AI 测验 (`scripts/card_tests.py`): `sources/local/quiz/` — `<tag>-sha1(source id)[:10]`.
 - LC Project quick cards (`scripts/lcp_quick.py`, `scripts/lcp_plan.py`, `proposals/lld/LCP_QUICK_AGENT.md`):

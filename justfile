@@ -10,7 +10,8 @@ default:
 test:
     uv run trellis --all validate
     uv run trellis ids --check --against HEAD
-    uv run --with pytest python -m pytest -q
+    python3 scripts/check_spec_ids.py
+    uv run --extra dev python -m pytest -q
     python3 -B scripts/check_wikilinks.py
 
 # every interview kit's practice suites (about 4 minutes; `just kits stripe` for one; needs mvn, JDK 21, a C++ compiler for headlands)

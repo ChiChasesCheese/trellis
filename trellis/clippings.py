@@ -21,6 +21,8 @@ from urllib.parse import urlsplit, urlunsplit
 
 import yaml
 
+from . import frontmatter
+
 CLIPPINGS_DIRNAME = "clippings"
 # A clipping is named after its reading plus this suffix. Obsidian resolves
 # a link given as a bare name, which is what makes card links work on a
@@ -215,11 +217,8 @@ def write_clipping(
     else:
         body = page.markdown
 
-    front = yaml.safe_dump(
-        {"title": page.title, "source": url, **page.meta, "clipped": today},
-        allow_unicode=True, sort_keys=False,
-    )
-    path.write_text(f"---\n{front}---\n\n# {page.title}\n\n{body}\n", encoding="utf-8")
+    meta = {"title": page.title, "source": url, **page.meta, "clipped": today}
+    path.write_text(frontmatter.join(meta, f"\n# {page.title}\n\n{body}\n"), encoding="utf-8")
     return path
 
 
@@ -230,14 +229,11 @@ def load_clippings(clippings_dir: str | Path) -> dict[str, Clipping]:
     out: dict[str, Clipping] = {}
     for path in sorted(Path(clippings_dir).rglob("*.md")):
         raw = path.read_text(encoding="utf-8")
-        if not raw.startswith("---\n"):
-            continue
         try:
-            _, front, body = raw.split("---\n", 2)
-            meta = yaml.safe_load(front) or {}
-        except (ValueError, yaml.YAMLError):
+            meta, body = frontmatter.split(raw, path)
+        except frontmatter.FrontMatterError:
             continue
-        if not isinstance(meta, dict):
+        if meta is None:
             continue
         source = meta.get("source")
         if not isinstance(source, str) or not source.startswith("http"):

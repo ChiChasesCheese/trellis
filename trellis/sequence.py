@@ -32,7 +32,6 @@ from .hold import GROWN_TAG, bearing
 from .skeleton import Node, Skeleton
 
 CORE_FIRST, SKELETON_ORDER = "core-first", "skeleton"
-ORDERS = (CORE_FIRST, SKELETON_ORDER)
 
 # On every card of a Core leaf, so the Core is something Anki can be asked
 # for — a search, a filtered deck — and not only an order it is shown in.

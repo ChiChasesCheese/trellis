@@ -129,58 +129,49 @@ def check_code(slug: str) -> list[str]:
     return problems
 
 
-def check(project, leaf_id: str, company: bool = False) -> list[str]:
-    """`company`: a company branch leaf — its article ends in 延伸阅读 (study links only, no provenance;
-    proposals/WRITING_RULES.md) instead of 来源与延伸, and it needs no source readings."""
-    slug = leaf_id.rsplit(".", 1)[-1]
-    problems = check_code(slug)
-    card_ids = {c.id for c in project.cards}
-    cards = [c for c in project.cards if c.node == leaf_id and not c.adopted]
-    readings = [r for r in project.readings if leaf_id in r.nodes]
-    drills = [d for d in project.drills if leaf_id in d.nodes]
+def article_problems(article: Path, slug: str, company: bool) -> list[str]:
+    name = article.name
+    text = article.read_text(encoding="utf-8")
+    problems = []
+    outside_code = re.sub(r"```.*?```", "", text, flags=re.S)
+    if len(outside_code) < MIN_ARTICLE:
+        problems.append(f"{name}: {len(outside_code)} chars of prose outside code, need ≥ {MIN_ARTICLE}")
+    if len(CJK.findall(outside_code)) / max(1, len(outside_code)) < 0.35:
+        problems.append(f"{name}: the prose is not predominantly Chinese")
+    heads = re.findall(r"^## (.+)$", text, re.M)
+    wanted = SECTIONS[:-1] + ["延伸阅读"] if company else SECTIONS
+    missing = [h for h in wanted if not any(x.strip().startswith(h) for x in heads)]
+    if missing:
+        problems.append(f"{name}: missing sections {missing}")
+    decisions = text.split("## 关键设计决策", 1)[1].split("\n## ", 1)[0] if "## 关键设计决策" in text else ""
+    if len(re.findall(r"^### ", decisions, re.M)) < MIN_DECISIONS:
+        problems.append(f"{name}: fewer than {MIN_DECISIONS} decisions (### under 关键设计决策)")
+    if "classDiagram" not in text:
+        problems.append(f"{name}: no mermaid classDiagram")
+    if "%% code:begin solution.py" not in text:
+        problems.append(f"{name}: no embedded code block (%% code:begin solution.py %%)")
+    elif render(slug, text) != text:
+        problems.append(f"{name}: embedded code is stale — run scripts/lld_embed_code.py {slug}")
+    if re.search(r"```java|public class |System\.out", text):
+        problems.append(f"{name}: Java in the article; this bank is Python")
+    if any(m.lower() in text.lower() for m in MIRRORS):
+        problems.append(f"{name}: links a mirror of paid material")
+    if company:
+        tail = text.split("## 延伸阅读", 1)[1] if "## 延伸阅读" in text else ""
+        if not re.search(r"https?://|\[\[", tail):
+            problems.append(f"{name}: 延伸阅读 has no link")
+    else:
+        tail = text.split("## 来源与延伸", 1)[1] if "## 来源与延伸" in text else ""
+        if len(re.findall(r"https?://", tail)) < 3:
+            problems.append(f"{name}: fewer than 3 source links under 来源与延伸")
+    return problems
 
-    solutions = [r for r in readings if r.authored]
-    if len(solutions) != 1:
-        problems.append(f"expected exactly one authored solution reading, found {len(solutions)}")
-    for s in solutions:
-        text = s.path.read_text(encoding="utf-8")
-        outside_code = re.sub(r"```.*?```", "", text, flags=re.S)
-        if len(outside_code) < MIN_ARTICLE:
-            problems.append(f"{s.path.name}: {len(outside_code)} chars of prose outside code, need ≥ {MIN_ARTICLE}")
-        if len(CJK.findall(outside_code)) / max(1, len(outside_code)) < 0.35:
-            problems.append(f"{s.path.name}: the prose is not predominantly Chinese")
-        heads = re.findall(r"^## (.+)$", text, re.M)
-        wanted = SECTIONS[:-1] + ["延伸阅读"] if company else SECTIONS
-        missing = [h for h in wanted if not any(x.strip().startswith(h) for x in heads)]
-        if missing:
-            problems.append(f"{s.path.name}: missing sections {missing}")
-        decisions = text.split("## 关键设计决策", 1)[1].split("\n## ", 1)[0] if "## 关键设计决策" in text else ""
-        if len(re.findall(r"^### ", decisions, re.M)) < MIN_DECISIONS:
-            problems.append(f"{s.path.name}: fewer than {MIN_DECISIONS} decisions (### under 关键设计决策)")
-        if "classDiagram" not in text:
-            problems.append(f"{s.path.name}: no mermaid classDiagram")
-        if "%% code:begin solution.py" not in text:
-            problems.append(f"{s.path.name}: no embedded code block (%% code:begin solution.py %%)")
-        elif render(slug, text) != text:
-            problems.append(f"{s.path.name}: embedded code is stale — run scripts/lld_embed_code.py {slug}")
-        if re.search(r"```java|public class |System\.out", text):
-            problems.append(f"{s.path.name}: Java in the article; this bank is Python")
-        if any(m.lower() in text.lower() for m in MIRRORS):
-            problems.append(f"{s.path.name}: links a mirror of paid material")
-        if company:
-            tail = text.split("## 延伸阅读", 1)[1] if "## 延伸阅读" in text else ""
-            if not re.search(r"https?://|\[\[", tail):
-                problems.append(f"{s.path.name}: 延伸阅读 has no link")
-        else:
-            tail = text.split("## 来源与延伸", 1)[1] if "## 来源与延伸" in text else ""
-            if len(re.findall(r"https?://", tail)) < 3:
-                problems.append(f"{s.path.name}: fewer than 3 source links under 来源与延伸")
 
+def card_problems(cards: list, leaf_id: str) -> list[str]:
     # LeetCode Project leaves keep only a few long synthesis cards: their ten-second cards live in
     # sources/local/lc-project/quick/ (Chi, 2026-11-16) and are checked by scripts/lcp_quick.py
     need = 3 if leaf_id.startswith("lcproject.") else MIN_CARDS
-    if len(cards) < need:
-        problems.append(f"{len(cards)} card(s), need ≥ {need}")
+    problems = [f"{len(cards)} card(s), need ≥ {need}"] if len(cards) < need else []
     for c in cards:
         if not CJK.search(c.question or c.text):
             problems.append(f"card {c.id}: the question is not Chinese")
@@ -190,9 +181,11 @@ def check(project, leaf_id: str, company: bool = False) -> list[str]:
             problems.append(f"card {c.id}: no step")
         if re.search(r"```java", (c.answer or "") + (c.text or "")):
             problems.append(f"card {c.id}: Java code")
+    return problems
 
-    if not drills:
-        problems.append("no drill attached to this leaf")
+
+def drill_problems(drills: list, card_ids: set[str], solutions: list, slug: str) -> list[str]:
+    problems = [] if drills else ["no drill attached to this leaf"]
     for d in drills:
         text = d.path.read_text(encoding="utf-8")
         if len(re.findall(r"第\s*[1-4一二三四]\s*关", text)) < 3:
@@ -205,10 +198,11 @@ def check(project, leaf_id: str, company: bool = False) -> list[str]:
             problems.append(f"{d.path.name}: does not link its solution [[{solutions[0].path.stem}]]")
         if f"problems/{slug}" not in text:
             problems.append(f"{d.path.name}: does not say where the starter and tests are (problems/{slug}/)")
+    return problems
 
-    pointers = [r for r in readings if r.url]
-    if len(pointers) < 2 and not company:
-        problems.append(f"{len(pointers)} source reading(s) with a url, need ≥ 2")
+
+def pointer_problems(pointers: list, company: bool) -> list[str]:
+    problems = [f"{len(pointers)} source reading(s) with a url, need ≥ 2"] if len(pointers) < 2 and not company else []
     for r in pointers:
         if any(m.lower() in r.url.lower() for m in MIRRORS):
             problems.append(f"{r.path.name}: points at a mirror of paid material — cite the original instead")
@@ -216,6 +210,22 @@ def check(project, leaf_id: str, company: bool = False) -> list[str]:
         if any(host == h or host.endswith("." + h) for h in COMMERCIAL) and "no-archive" not in r.tags:
             problems.append(f"{r.path.name}: {host} is a commercial site — tag it no-archive")
     return problems
+
+
+def check(project, leaf_id: str, company: bool = False) -> list[str]:
+    """`company`: a company branch leaf — its article ends in 延伸阅读 (study links only, no provenance;
+    proposals/WRITING_RULES.md) instead of 来源与延伸, and it needs no source readings."""
+    slug = leaf_id.rsplit(".", 1)[-1]
+    readings = [r for r in project.readings if leaf_id in r.nodes]
+    solutions = [r for r in readings if r.authored]
+    problems = check_code(slug)
+    if len(solutions) != 1:
+        problems.append(f"expected exactly one authored solution reading, found {len(solutions)}")
+    for s in solutions:
+        problems += article_problems(s.path, slug, company)
+    problems += card_problems([c for c in project.cards if c.node == leaf_id and not c.adopted], leaf_id)
+    problems += drill_problems([d for d in project.drills if leaf_id in d.nodes], {c.id for c in project.cards}, solutions, slug)
+    return problems + pointer_problems([r for r in readings if r.url], company)
 
 
 def check_cards_only(project, leaf_id: str) -> list[str]:

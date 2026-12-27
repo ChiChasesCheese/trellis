@@ -1,7 +1,7 @@
 # Task: make card identity tooling, not discipline (T1, T2, T3, T5)
 
 Read: `docs/adr/0016-*.md` (the rules this enforces), `CONTEXT.md`, `research/atlas/PLAN.md` § Milestone,
-`trellis/cards.py` (`replaces:` exists), `trellis/snapshot.py`, `trellis/anki.py`, `trellis/cli.py` (house style for
+`trellis/cards.py` (`replaces:` exists), `trellis/snapshot.py`, `trellis/anki.py`, `trellis/cli/` (house style for
 subcommands), `scripts/anki_archive.py` (today's archive tool — reuse its logic), `tests/fake_anki.py`,
 `tests/conftest.py`.
 
@@ -23,7 +23,7 @@ subcommands), `scripts/anki_archive.py` (today's archive tool — reuse its logi
   to `research/retired/<domain>/` (tracked, out of the vault) and mark the ledger line `retired`. History stays.
 - `trellis.anki.delete_notes(...)`: the only function allowed to call `deleteNotes`; it refuses any note with a review
   (reps > 0 on any card) unless the caller passes `lose_history=True` and a backup path, and it exports the deck with
-  scheduling first. Route `scripts/study_plan.py drop_plan_deck` through it (its report notes have no reviews).
+  scheduling first. (The old `study_plan.py drop_plan_deck` is gone with the plan deck, ADR 0023.)
 - A test fails if any other file under `trellis/` or `scripts/` calls `deleteNotes` directly.
 
 ## T3 — moving cards

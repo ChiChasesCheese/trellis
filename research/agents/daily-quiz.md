@@ -7,16 +7,12 @@ go back to the topic's 考察题 deck and serve later as a fast recap. 「内容
 ## The run (each morning, in this order)
 
 ```
-uv run python scripts/daily_quiz.py settle          # yesterday's answered questions: results recorded, cards moved to 考察题
-uv run python scripts/daily_quiz.py score --weak    # read it: topics he got wrong come first in what you write today
-uv run python scripts/daily_quiz.py settle --set recog   # 模式识别: record what he answered there too
+uv run python scripts/daily_quiz.py settle --set recog   # 模式识别: record what he answered
 uv run python scripts/daily_quiz.py full                 # 模式识别: backs follow the tree cards (new daily problems get theirs)
-uv run python scripts/daily_quiz.py pick            # → sources/local/quiz/pick-<date>.md (20 topics + their source cards)
-# write sources/local/quiz/questions-<date>.json (rules below)
-uv run python scripts/daily_quiz.py import sources/local/quiz/questions-<date>.json
 ```
 
-`import` lints every question and imports nothing if one fails: fix and run it again. No git, no other deck is
+The daily quiz itself (`pick`, the 考察题 decks, `score --weak`) was retired on 2026-11-22 (ADR 0023); only 模式识别 below is
+still written. `import` lints every question and imports nothing if one fails: fix and run it again. No git, no other deck is
 touched; everything stays under `sources/local/quiz/` (system-design sources are private).
 
 ## One question

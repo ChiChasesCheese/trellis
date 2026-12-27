@@ -9,7 +9,7 @@ carry `id::anki-<note id>` (adopted mirrors whose files are gone); their `<domai
 Read first: `AGENTS.md`, `CONTEXT.md` (Adopted card), `trellis/adopt.py` (how a deck that lives only in Anki becomes
 a domain: `trellis adopt --anki`), `docs/translation-spec.md` (`## Q zh` / `## A zh` sections, `show: zh`), five
 `vault/interviews/rounds/code-core/cards/` files (an English domain shown in Chinese — the precedent),
-`trellis/build.py` `NOTE_FIELDS` (never write `Note` / `NoteAnswer`).
+`trellis/render/note_types.py` `NOTE_FIELDS` (never write `Note` / `NoteAnswer`).
 
 ## Do
 

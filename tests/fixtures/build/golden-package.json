@@ -1,0 +1,404 @@
+{
+ "skeleton": {
+  "notes": [
+   {
+    "id": "D3QfgOL0Qt",
+    "fields": [
+     "<p><strong>列表｜Lists</strong> 什么时候用列表？</p>",
+     "<p><span class=\"label\">思路</span>先看顺序是否重要；<br>顺序重要就用列表。</p>\n<details class=\"pt\">\n<summary>列表（list）</summary>\n<p>有序，可变，按下标取值。适合顺序重要的数据</p>\n</details>\n<details class=\"pt\">\n<summary>元组（tuple）</summary>\n<p>有序，不可变；<br>适合做字典的键</p>\n<ul>\n<li>嵌套一层说明</li>\n</ul>\n</details>\n<details class=\"pt\">\n<summary>集合（set）</summary>\n<p>无序，去重</p>\n</details>\n<p><span class=\"label\">易错点</span>见 <a class=\"ref\" href=\"anki://x-callback-url/search?query=tag%3Agolden%3A%3Abasics%3A%3Acode\">代码卡</a> 和 <span class=\"ref\">missing-card</span>。</p>\n<details class=\"example\"><summary><span class=\"label\">例题</span>LC 1 两数之和\n先排序；<br>再双指针。</summary>\n<p><span class=\"label\">同模式的题</span>LC 15 三数之和、LC 16 最接近的三数之和</p></details><details class=\"sec related-notes\"><summary><span class=\"label\">相关知识点</span></summary><p class=\"linked\">代码卡 · <a class=\"ref\" href=\"anki://x-callback-url/search?query=tag%3Agolden%3A%3Abasics%3A%3Acode\">跳转</a></p></details>",
+     "Basics › Lists"
+    ],
+    "tags": [
+     "golden::basics::lists",
+     "trellis::core",
+     "id::lists-outline"
+    ],
+    "deck": "Golden::01 Basics::Lists",
+    "position": 1
+   },
+   {
+    "id": "Zj._G^<P{",
+    "fields": [
+     "<p>先读 <span class=\"ref\">代码卡</span>，再回答：列表和元组的区别？</p>",
+     "<p><span class=\"label\">思路</span>见 <span class=\"ref\">两数之和</span>。</p>\n<details class=\"pt\">\n<summary>列表（list）</summary>\n<p>可变</p>\n<ul>\n<li>嵌套的说明，缩进两格</li>\n<li>再嵌套一层，缩进四格</li>\n</ul>\n</details>\n<details class=\"pt\">\n<summary>元组（tuple）</summary>\n<p>不可变</p>\n</details>",
+     "Basics › Lists"
+    ],
+    "tags": [
+     "golden::basics::lists",
+     "trellis::core",
+     "id::question-link"
+    ],
+    "deck": "Golden::01 Basics::Lists",
+    "position": 2
+   },
+   {
+    "id": "bvy=wXg-=z",
+    "fields": [
+     "<p>哈希表的查找是 {{c1::O(1)}} 的。</p>",
+     "Advanced › Diagrams"
+    ],
+    "tags": [
+     "golden::advanced::diagrams",
+     "trellis::core",
+     "id::cloze"
+    ],
+    "deck": "Golden::02 Advanced::Diagrams",
+    "position": 3
+   },
+   {
+    "id": "j:RsyP.B4Z",
+    "fields": [
+     "<p>画出流程。</p>",
+     "<div class=\"fig\"><svg viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#ccc\"/></svg></div>\n<p><span class=\"label\">要点</span>一个方块。</p>\n<ol>\n<li>\n<p>第一步</p>\n</li>\n<li>\n<p>第二步</p>\n</li>\n</ol>",
+     "Advanced › Diagrams"
+    ],
+    "tags": [
+     "golden::advanced::diagrams",
+     "trellis::core",
+     "id::diagram"
+    ],
+    "deck": "Golden::02 Advanced::Diagrams",
+    "position": 4
+   },
+   {
+    "id": "JJu83koagK",
+    "fields": [
+     "<p><strong>边界｜Boundaries</strong> 短语和代码行在边界上怎么处理？</p>",
+     "<details class=\"pt\">\n<summary>一二三四五六七八九十一二三四五六七八九十一二三四</summary>\n<p>说明甲</p>\n</details>\n<ul>\n<li>一二三四五六七八九十一二三四五六七八九十一二三四五，说明乙</li>\n</ul>\n<details class=\"pt\">\n<summary>一二三四五六七八九十一二三四五六七八九十一二三四五六七八，说明丙</summary>\n<details class=\"inline-example\"><summary>代码（5 行）</summary><div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">fits</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">):</span>\n    <span class=\"n\">c</span> <span class=\"o\">=</span> <span class=\"n\">compute</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">)</span>  <span class=\"c1\"># 12345678901234567</span>\n    <span class=\"c1\"># 123456789012345678901234567</span>\n    <span class=\"n\">d</span> <span class=\"o\">=</span> <span class=\"n\">compute</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">)</span>\n    <span class=\"k\">return</span> <span class=\"n\">c</span><span class=\"p\">,</span> <span class=\"n\">d</span>\n</code></pre></div></details>\n\n</details>",
+     "Basics › Code"
+    ],
+    "tags": [
+     "golden::basics::code",
+     "id::boundaries"
+    ],
+    "deck": "Golden::01 Basics::Code",
+    "position": 5
+   },
+   {
+    "id": "v/CcJ$L]>T",
+    "fields": [
+     "<p class=\"title\">LC 1 两数之和<span class=\"meta\">给定数组，返回两数下标。</span></p>",
+     "<p><span class=\"label\">基本回答</span>哈希表一遍扫过，边扫边查。</p>\n<p><span class=\"label\">思路</span>哈希表一遍扫过。</p>\n<details class=\"inline-example\"><summary>代码（7 行）</summary><div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">two_sum</span><span class=\"p\">(</span><span class=\"n\">nums</span><span class=\"p\">,</span> <span class=\"n\">target</span><span class=\"p\">):</span>\n    <span class=\"n\">seen</span> <span class=\"o\">=</span> <span class=\"p\">{}</span>  <span class=\"c1\"># value -&gt; index</span>\n    <span class=\"k\">for</span> <span class=\"n\">i</span><span class=\"p\">,</span> <span class=\"n\">x</span> <span class=\"ow\">in</span> <span class=\"nb\">enumerate</span><span class=\"p\">(</span><span class=\"n\">nums</span><span class=\"p\">):</span>\n        <span class=\"k\">if</span> <span class=\"n\">target</span> <span class=\"o\">-</span> <span class=\"n\">x</span> <span class=\"ow\">in</span> <span class=\"n\">seen</span><span class=\"p\">:</span>\n            <span class=\"k\">return</span> <span class=\"n\">seen</span><span class=\"p\">[</span><span class=\"n\">target</span> <span class=\"o\">-</span> <span class=\"n\">x</span><span class=\"p\">],</span> <span class=\"n\">i</span>\n        <span class=\"n\">seen</span><span class=\"p\">[</span><span class=\"n\">x</span><span class=\"p\">]</span> <span class=\"o\">=</span> <span class=\"n\">i</span>\n    <span class=\"k\">return</span> <span class=\"p\">[]</span>\n</code></pre></div></details>\n\n<details class=\"inline-example\"><summary>代码（6 行）</summary><div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">long_comment_example</span><span class=\"p\">(</span><span class=\"n\">values</span><span class=\"p\">):</span>\n    <span class=\"n\">total</span> <span class=\"o\">=</span> <span class=\"mi\">0</span>\n    <span class=\"k\">for</span> <span class=\"n\">v</span> <span class=\"ow\">in</span> <span class=\"n\">values</span><span class=\"p\">:</span>\n        <span class=\"c1\"># 把每个元素加到总和里，这是一条很长很长很长很长很长很长很长的行尾注释</span>\n        <span class=\"n\">total</span> <span class=\"o\">+=</span> <span class=\"n\">v</span>\n    <span class=\"k\">return</span> <span class=\"n\">total</span>\n</code></pre></div></details>\n\n<details class=\"pt\">\n<summary>时间 O(n)</summary>\n<p>空间 O(n)</p>\n</details>",
+     "Basics › Code"
+    ],
+    "tags": [
+     "golden::basics::code",
+     "extra",
+     "src::demo",
+     "id::lists-code"
+    ],
+    "deck": "Golden::01 Basics::Code",
+    "position": 6
+   }
+  ],
+  "decks": {
+   "1": "Default",
+   "1424171887": "Golden::01 Basics::Lists",
+   "181685544": "Golden::02 Advanced::Diagrams",
+   "1686848495": "Golden::01 Basics::Code"
+  },
+  "models": [
+   {
+    "id": 1280202719,
+    "name": "Trellis QA",
+    "fields": [
+     "Question",
+     "Answer",
+     "Crumb"
+    ],
+    "templates": [
+     [
+      "QA",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{Question}}",
+      "{{FrontSide}}<hr id=\"answer\">{{Answer}}<div class=\"grade\">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>"
+     ]
+    ],
+    "css_sha256": "14e724bbd4c47e67cf2e221cd8a5d473d09728c93ba3833e722a3908760df4f3"
+   },
+   {
+    "id": 2005512196,
+    "name": "Trellis Cloze",
+    "fields": [
+     "Text",
+     "Crumb"
+    ],
+    "templates": [
+     [
+      "Cloze",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{cloze:Text}}",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{cloze:Text}}<div class=\"grade\">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>"
+     ]
+    ],
+    "css_sha256": "14e724bbd4c47e67cf2e221cd8a5d473d09728c93ba3833e722a3908760df4f3"
+   }
+  ]
+ },
+ "skeleton-bullets": {
+  "notes": [
+   {
+    "id": "D3QfgOL0Qt",
+    "fields": [
+     "<p><strong>列表｜Lists</strong> 什么时候用列表？</p>",
+     "<p><span class=\"label\">思路</span>先看顺序是否重要；<br>顺序重要就用列表。</p>\n<details class=\"pt\">\n<summary>列表（list）</summary>\n<p>有序，可变，按下标取值。适合顺序重要的数据</p>\n</details>\n<details class=\"pt\">\n<summary>元组（tuple）</summary>\n<p>有序，不可变；<br>适合做字典的键</p>\n<ul>\n<li>嵌套一层说明</li>\n</ul>\n</details>\n<details class=\"pt\">\n<summary>集合（set）</summary>\n<p>无序，去重</p>\n</details>\n<p><span class=\"label\">易错点</span>见 <a class=\"ref\" href=\"anki://x-callback-url/search?query=tag%3Agolden-bullets%3A%3Abasics%3A%3Acode\">代码卡</a> 和 <span class=\"ref\">missing-card</span>。</p>\n<details class=\"example\"><summary><span class=\"label\">例题</span>LC 1 两数之和\n先排序；<br>再双指针。</summary>\n<p><span class=\"label\">同模式的题</span>LC 15 三数之和、LC 16 最接近的三数之和</p></details><details class=\"sec related-notes\"><summary><span class=\"label\">相关知识点</span></summary><p class=\"linked\">代码卡 · <a class=\"ref\" href=\"anki://x-callback-url/search?query=tag%3Agolden-bullets%3A%3Abasics%3A%3Acode\">跳转</a></p></details>",
+     "Basics › Lists"
+    ],
+    "tags": [
+     "golden-bullets::basics::lists",
+     "trellis::core",
+     "id::lists-outline"
+    ],
+    "deck": "Golden::01 Basics::Lists",
+    "position": 1
+   },
+   {
+    "id": "Zj._G^<P{",
+    "fields": [
+     "<p>先读 <span class=\"ref\">代码卡</span>，再回答：列表和元组的区别？</p>",
+     "<p><span class=\"label\">思路</span>见 <span class=\"ref\">两数之和</span>。</p>\n<details class=\"pt\">\n<summary>列表（list）</summary>\n<p>可变</p>\n<ul>\n<li>嵌套的说明，缩进两格</li>\n<li>再嵌套一层，缩进四格</li>\n</ul>\n</details>\n<details class=\"pt\">\n<summary>元组（tuple）</summary>\n<p>不可变</p>\n</details>",
+     "Basics › Lists"
+    ],
+    "tags": [
+     "golden-bullets::basics::lists",
+     "trellis::core",
+     "id::question-link"
+    ],
+    "deck": "Golden::01 Basics::Lists",
+    "position": 2
+   },
+   {
+    "id": "bvy=wXg-=z",
+    "fields": [
+     "<p>哈希表的查找是 {{c1::O(1)}} 的。</p>",
+     "Advanced › Diagrams"
+    ],
+    "tags": [
+     "golden-bullets::advanced::diagrams",
+     "trellis::core",
+     "id::cloze"
+    ],
+    "deck": "Golden::02 Advanced::Diagrams",
+    "position": 3
+   },
+   {
+    "id": "j:RsyP.B4Z",
+    "fields": [
+     "<p>画出流程。</p>",
+     "<div class=\"fig\"><svg viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#ccc\"/></svg></div>\n<p><span class=\"label\">要点</span>一个方块。</p>\n<ol>\n<li>\n<p>第一步</p>\n</li>\n<li>\n<p>第二步</p>\n</li>\n</ol>",
+     "Advanced › Diagrams"
+    ],
+    "tags": [
+     "golden-bullets::advanced::diagrams",
+     "trellis::core",
+     "id::diagram"
+    ],
+    "deck": "Golden::02 Advanced::Diagrams",
+    "position": 4
+   },
+   {
+    "id": "JJu83koagK",
+    "fields": [
+     "<p><strong>边界｜Boundaries</strong> 短语和代码行在边界上怎么处理？</p>",
+     "<details class=\"pt\">\n<summary>一二三四五六七八九十一二三四五六七八九十一二三四</summary>\n<p>说明甲</p>\n</details>\n<ul>\n<li>一二三四五六七八九十一二三四五六七八九十一二三四五，说明乙</li>\n</ul>\n<details class=\"pt\">\n<summary>一二三四五六七八九十一二三四五六七八九十一二三四五六七八，说明丙</summary>\n<details class=\"inline-example\"><summary>代码（5 行）</summary><div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">fits</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">):</span>\n    <span class=\"n\">c</span> <span class=\"o\">=</span> <span class=\"n\">compute</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">)</span>  <span class=\"c1\"># 12345678901234567</span>\n    <span class=\"c1\"># 123456789012345678901234567</span>\n    <span class=\"n\">d</span> <span class=\"o\">=</span> <span class=\"n\">compute</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">)</span>\n    <span class=\"k\">return</span> <span class=\"n\">c</span><span class=\"p\">,</span> <span class=\"n\">d</span>\n</code></pre></div></details>\n\n</details>",
+     "Basics › Code"
+    ],
+    "tags": [
+     "golden-bullets::basics::code",
+     "id::boundaries"
+    ],
+    "deck": "Golden::01 Basics::Code",
+    "position": 5
+   },
+   {
+    "id": "v/CcJ$L]>T",
+    "fields": [
+     "<p class=\"title\">LC 1 两数之和<span class=\"meta\">给定数组，返回两数下标。</span></p>",
+     "<p><span class=\"label\">基本回答</span>哈希表一遍扫过，边扫边查。</p>\n<p><span class=\"label\">思路</span>哈希表一遍扫过。</p>\n<details class=\"inline-example\"><summary>代码（7 行）</summary><div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">two_sum</span><span class=\"p\">(</span><span class=\"n\">nums</span><span class=\"p\">,</span> <span class=\"n\">target</span><span class=\"p\">):</span>\n    <span class=\"n\">seen</span> <span class=\"o\">=</span> <span class=\"p\">{}</span>  <span class=\"c1\"># value -&gt; index</span>\n    <span class=\"k\">for</span> <span class=\"n\">i</span><span class=\"p\">,</span> <span class=\"n\">x</span> <span class=\"ow\">in</span> <span class=\"nb\">enumerate</span><span class=\"p\">(</span><span class=\"n\">nums</span><span class=\"p\">):</span>\n        <span class=\"k\">if</span> <span class=\"n\">target</span> <span class=\"o\">-</span> <span class=\"n\">x</span> <span class=\"ow\">in</span> <span class=\"n\">seen</span><span class=\"p\">:</span>\n            <span class=\"k\">return</span> <span class=\"n\">seen</span><span class=\"p\">[</span><span class=\"n\">target</span> <span class=\"o\">-</span> <span class=\"n\">x</span><span class=\"p\">],</span> <span class=\"n\">i</span>\n        <span class=\"n\">seen</span><span class=\"p\">[</span><span class=\"n\">x</span><span class=\"p\">]</span> <span class=\"o\">=</span> <span class=\"n\">i</span>\n    <span class=\"k\">return</span> <span class=\"p\">[]</span>\n</code></pre></div></details>\n\n<details class=\"inline-example\"><summary>代码（6 行）</summary><div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">long_comment_example</span><span class=\"p\">(</span><span class=\"n\">values</span><span class=\"p\">):</span>\n    <span class=\"n\">total</span> <span class=\"o\">=</span> <span class=\"mi\">0</span>\n    <span class=\"k\">for</span> <span class=\"n\">v</span> <span class=\"ow\">in</span> <span class=\"n\">values</span><span class=\"p\">:</span>\n        <span class=\"c1\"># 把每个元素加到总和里，这是一条很长很长很长很长很长很长很长的行尾注释</span>\n        <span class=\"n\">total</span> <span class=\"o\">+=</span> <span class=\"n\">v</span>\n    <span class=\"k\">return</span> <span class=\"n\">total</span>\n</code></pre></div></details>\n\n<details class=\"pt\">\n<summary>时间 O(n)</summary>\n<p>空间 O(n)</p>\n</details>",
+     "Basics › Code"
+    ],
+    "tags": [
+     "golden-bullets::basics::code",
+     "extra",
+     "src::demo",
+     "id::lists-code"
+    ],
+    "deck": "Golden::01 Basics::Code",
+    "position": 6
+   }
+  ],
+  "decks": {
+   "1": "Default",
+   "1424171887": "Golden::01 Basics::Lists",
+   "181685544": "Golden::02 Advanced::Diagrams",
+   "1686848495": "Golden::01 Basics::Code"
+  },
+  "models": [
+   {
+    "id": 1280202719,
+    "name": "Trellis QA",
+    "fields": [
+     "Question",
+     "Answer",
+     "Crumb"
+    ],
+    "templates": [
+     [
+      "QA",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{Question}}",
+      "{{FrontSide}}<hr id=\"answer\">{{Answer}}<div class=\"grade\">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>"
+     ]
+    ],
+    "css_sha256": "14e724bbd4c47e67cf2e221cd8a5d473d09728c93ba3833e722a3908760df4f3"
+   },
+   {
+    "id": 2005512196,
+    "name": "Trellis Cloze",
+    "fields": [
+     "Text",
+     "Crumb"
+    ],
+    "templates": [
+     [
+      "Cloze",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{cloze:Text}}",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{cloze:Text}}<div class=\"grade\">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>"
+     ]
+    ],
+    "css_sha256": "14e724bbd4c47e67cf2e221cd8a5d473d09728c93ba3833e722a3908760df4f3"
+   }
+  ]
+ },
+ "skeleton-plain": {
+  "notes": [
+   {
+    "id": "D3QfgOL0Qt",
+    "fields": [
+     "<p><strong>列表｜Lists</strong> 什么时候用列表？</p>",
+     "<p><span class=\"label\">思路</span>先看顺序是否重要；<br>顺序重要就用列表。</p>\n<ul>\n<li>列表（list）：有序，可变，按下标取值。适合顺序重要的数据</li>\n<li>元组（tuple）：有序，不可变；<br>适合做字典的键<ul>\n<li>嵌套一层说明</li>\n</ul>\n</li>\n<li>集合（set）：无序，去重</li>\n</ul>\n<p><span class=\"label\">易错点</span>见 <span class=\"ref\">代码卡</span> 和 <span class=\"ref\">missing-card</span>。</p>\n<details class=\"example\"><summary><span class=\"label\">例题</span>LC 1 两数之和\n先排序；<br>再双指针。</summary>\n<p><span class=\"label\">同模式的题</span>LC 15 三数之和、LC 16 最接近的三数之和</p></details>",
+     "Basics › Lists"
+    ],
+    "tags": [
+     "golden-plain::basics::lists",
+     "trellis::core",
+     "id::lists-outline"
+    ],
+    "deck": "Golden::01 Basics::Lists",
+    "position": 1
+   },
+   {
+    "id": "Zj._G^<P{",
+    "fields": [
+     "<p>先读 <span class=\"ref\">代码卡</span>，再回答：列表和元组的区别？</p>",
+     "<p><span class=\"label\">思路</span>见 <span class=\"ref\">两数之和</span>。</p>\n<ul>\n<li>列表（list）：可变<ul>\n<li>嵌套的说明，缩进两格</li>\n<li>再嵌套一层，缩进四格</li>\n</ul>\n</li>\n<li>元组（tuple）：不可变</li>\n</ul>",
+     "Basics › Lists"
+    ],
+    "tags": [
+     "golden-plain::basics::lists",
+     "trellis::core",
+     "id::question-link"
+    ],
+    "deck": "Golden::01 Basics::Lists",
+    "position": 2
+   },
+   {
+    "id": "bvy=wXg-=z",
+    "fields": [
+     "<p>哈希表的查找是 {{c1::O(1)}} 的。</p>",
+     "Advanced › Diagrams"
+    ],
+    "tags": [
+     "golden-plain::advanced::diagrams",
+     "trellis::core",
+     "id::cloze"
+    ],
+    "deck": "Golden::02 Advanced::Diagrams",
+    "position": 3
+   },
+   {
+    "id": "j:RsyP.B4Z",
+    "fields": [
+     "<p>画出流程。</p>",
+     "<div class=\"fig\"><svg viewBox=\"0 0 10 10\"><rect width=\"10\" height=\"10\" fill=\"#ccc\"/></svg></div>\n<p><span class=\"label\">要点</span>一个方块。</p>\n<ol>\n<li>第一步</li>\n<li>第二步</li>\n</ol>",
+     "Advanced › Diagrams"
+    ],
+    "tags": [
+     "golden-plain::advanced::diagrams",
+     "trellis::core",
+     "id::diagram"
+    ],
+    "deck": "Golden::02 Advanced::Diagrams",
+    "position": 4
+   },
+   {
+    "id": "JJu83koagK",
+    "fields": [
+     "<p><strong>边界｜Boundaries</strong> 短语和代码行在边界上怎么处理？</p>",
+     "<ul>\n<li>一二三四五六七八九十一二三四五六七八九十一二三四，说明甲</li>\n<li>一二三四五六七八九十一二三四五六七八九十一二三四五，说明乙</li>\n<li>一二三四五六七八九十一二三四五六七八九十一二三四五六七八，说明丙</li>\n</ul>\n<div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">fits</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">):</span>\n    <span class=\"n\">c</span> <span class=\"o\">=</span> <span class=\"n\">compute</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">)</span>  <span class=\"c1\"># 12345678901234567</span>\n    <span class=\"c1\"># 123456789012345678901234567</span>\n    <span class=\"n\">d</span> <span class=\"o\">=</span> <span class=\"n\">compute</span><span class=\"p\">(</span><span class=\"n\">a</span><span class=\"p\">,</span> <span class=\"n\">b</span><span class=\"p\">)</span>\n    <span class=\"k\">return</span> <span class=\"n\">c</span><span class=\"p\">,</span> <span class=\"n\">d</span>\n</code></pre></div>",
+     "Basics › Code"
+    ],
+    "tags": [
+     "golden-plain::basics::code",
+     "id::boundaries"
+    ],
+    "deck": "Golden::01 Basics::Code",
+    "position": 5
+   },
+   {
+    "id": "v/CcJ$L]>T",
+    "fields": [
+     "<p class=\"title\">LC 1 两数之和<span class=\"meta\">给定数组，返回两数下标。</span></p>",
+     "<p><span class=\"label\">基本回答</span>哈希表一遍扫过，边扫边查。</p>\n<p><span class=\"label\">思路</span>哈希表一遍扫过。</p>\n<div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">two_sum</span><span class=\"p\">(</span><span class=\"n\">nums</span><span class=\"p\">,</span> <span class=\"n\">target</span><span class=\"p\">):</span>\n    <span class=\"n\">seen</span> <span class=\"o\">=</span> <span class=\"p\">{}</span>  <span class=\"c1\"># value -&gt; index</span>\n    <span class=\"k\">for</span> <span class=\"n\">i</span><span class=\"p\">,</span> <span class=\"n\">x</span> <span class=\"ow\">in</span> <span class=\"nb\">enumerate</span><span class=\"p\">(</span><span class=\"n\">nums</span><span class=\"p\">):</span>\n        <span class=\"k\">if</span> <span class=\"n\">target</span> <span class=\"o\">-</span> <span class=\"n\">x</span> <span class=\"ow\">in</span> <span class=\"n\">seen</span><span class=\"p\">:</span>\n            <span class=\"k\">return</span> <span class=\"n\">seen</span><span class=\"p\">[</span><span class=\"n\">target</span> <span class=\"o\">-</span> <span class=\"n\">x</span><span class=\"p\">],</span> <span class=\"n\">i</span>\n        <span class=\"n\">seen</span><span class=\"p\">[</span><span class=\"n\">x</span><span class=\"p\">]</span> <span class=\"o\">=</span> <span class=\"n\">i</span>\n    <span class=\"k\">return</span> <span class=\"p\">[]</span>\n</code></pre></div>\n\n<div class=\"hl\"><pre><span></span><code><span class=\"k\">def</span><span class=\"w\"> </span><span class=\"nf\">long_comment_example</span><span class=\"p\">(</span><span class=\"n\">values</span><span class=\"p\">):</span>\n    <span class=\"n\">total</span> <span class=\"o\">=</span> <span class=\"mi\">0</span>\n    <span class=\"k\">for</span> <span class=\"n\">v</span> <span class=\"ow\">in</span> <span class=\"n\">values</span><span class=\"p\">:</span>\n        <span class=\"c1\"># 把每个元素加到总和里，这是一条很长很长很长很长很长很长很长的行尾注释</span>\n        <span class=\"n\">total</span> <span class=\"o\">+=</span> <span class=\"n\">v</span>\n    <span class=\"k\">return</span> <span class=\"n\">total</span>\n</code></pre></div>\n\n<ul>\n<li>时间 O(n)；<br>空间 O(n)</li>\n</ul>",
+     "Basics › Code"
+    ],
+    "tags": [
+     "golden-plain::basics::code",
+     "extra",
+     "src::demo",
+     "id::lists-code"
+    ],
+    "deck": "Golden::01 Basics::Code",
+    "position": 6
+   }
+  ],
+  "decks": {
+   "1": "Default",
+   "1424171887": "Golden::01 Basics::Lists",
+   "181685544": "Golden::02 Advanced::Diagrams",
+   "1686848495": "Golden::01 Basics::Code"
+  },
+  "models": [
+   {
+    "id": 1280202719,
+    "name": "Trellis QA",
+    "fields": [
+     "Question",
+     "Answer",
+     "Crumb"
+    ],
+    "templates": [
+     [
+      "QA",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{Question}}",
+      "{{FrontSide}}<hr id=\"answer\">{{Answer}}<div class=\"grade\">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>"
+     ]
+    ],
+    "css_sha256": "14e724bbd4c47e67cf2e221cd8a5d473d09728c93ba3833e722a3908760df4f3"
+   },
+   {
+    "id": 2005512196,
+    "name": "Trellis Cloze",
+    "fields": [
+     "Text",
+     "Crumb"
+    ],
+    "templates": [
+     [
+      "Cloze",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{cloze:Text}}",
+      "<div class=\"crumb\">{{Crumb}}</div><div class=\"marks\" data-t=\"{{Tags}}\"></div><script>(function(){var d=document.querySelectorAll(\".marks\");for(var i=0;i<d.length;i++){if(d[i].getAttribute(\"data-done\"))continue;d[i].setAttribute(\"data-done\",\"1\");var t=(d[i].getAttribute(\"data-t\")||\"\").split(\" \");for(var j=0;j<t.length;j++){if(t[j].indexOf(\"标记::\")!==0)continue;var b=document.createElement(\"span\");b.className=\"mk\";b.textContent=t[j].slice(4).replace(/_/g,\" \");d[i].appendChild(b);}}})();</script>{{cloze:Text}}<div class=\"grade\">说全了 Good · 卡壳或漏要点 Hard · 想不起来 Again · 第一次学不按 Easy</div>"
+     ]
+    ],
+    "css_sha256": "14e724bbd4c47e67cf2e221cd8a5d473d09728c93ba3833e722a3908760df4f3"
+   }
+  ]
+ }
+}

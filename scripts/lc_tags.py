@@ -24,7 +24,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from lc_data import GH, call, classic_lists, recent_slugs
+from lc_data import GH, classic_lists, recent_slugs  # noqa: E402
+from trellis.anki import invoke as call, notes_info  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBLEMS = ROOT / "vault/interviews/core/leetcode/problems"
@@ -96,20 +97,16 @@ def main() -> int:
     if not apply:
         return 0
     nids = call("findNotes", query='"tag:id::lct-*" -"tag:id::lct-learn-*" -"deck:LeetCode Tops::99*"')  # not the old archive
-    notes = []
-    for i in range(0, len(nids), 500):
-        notes += call("notesInfo", notes=nids[i:i + 500])
     canonical = {}
-    for n in notes:
+    for n in notes_info(nids):
         ident = next((t[4:] for t in n["tags"] if t.startswith("id::lct-")), None)
         if ident:
             canonical[ident[4:]] = n
     stale = call("findNotes", query=" OR ".join(f'"tag:{p}*"' for p in PREFIXES))
-    for i in range(0, len(stale), 500):  # every old list / company tag goes, on any copy
-        for n in call("notesInfo", notes=stale[i:i + 500]):
-            old = [t for t in n["tags"] if t.startswith(PREFIXES)]
-            if old:
-                call("removeTags", notes=[n["noteId"]], tags=" ".join(old))
+    for n in notes_info(stale):  # every old list / company tag goes, on any copy
+        old = [t for t in n["tags"] if t.startswith(PREFIXES)]
+        if old:
+            call("removeTags", notes=[n["noteId"]], tags=" ".join(old))
     by_tags: dict[str, list[int]] = defaultdict(list)
     for slug, ts in tags.items():
         n = canonical.get(slug)

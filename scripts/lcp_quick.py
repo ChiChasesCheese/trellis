@@ -8,7 +8,7 @@
 Chi (2026-11-16): no typing; cards read like vocabulary, so he knows at a glance whether he knows the point and grades
 1-4; points as fine as possible; an extension line under the answer that does not count toward the point; most cards
 under ten seconds, a few longer synthesis cards (those stay in the vault, tag 作答). The formats, length limits and
-note types are the quick deck's (scripts/quick_deck.py), plus `multi` (pick every right option) and `bug` (tap the
+note types are the quick deck's (planner/quick/templates.py), plus `multi` (pick every right option) and `bug` (tap the
 wrong line of a short code excerpt).
 
 The authored data is in git, research/decks/lc-project/ (pushed.json stays in sources/local/lc-project/quick/). Per project:
@@ -34,7 +34,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-import quick_deck as qd  # noqa: E402
+from planner.model.quick import FORMATS  # noqa: E402
+from planner.quick import cards as quick_cards, fields as quick_fields, rules, templates as note_types  # noqa: E402
 
 HOME = ROOT / "sources/local/lc-project/quick"   # local: pushed.json
 # points/ cards/ verify/ are in git (one source of truth); env LCP_QUICK_SRC moves them.
@@ -93,7 +94,7 @@ def points(slug: str) -> list[dict]:
 
 def rows(folder: str, slug: str) -> tuple[list[dict], list[str]]:
     f = SRC / folder / f"{slug}.jsonl"
-    return qd.read_rows(f) if f.exists() else ([], [])
+    return quick_cards.read_rows(f) if f.exists() else ([], [])
 
 
 def load(slug: str, verified_only: bool) -> tuple[list[dict], list[str]]:
@@ -120,7 +121,7 @@ def load(slug: str, verified_only: bool) -> tuple[list[dict], list[str]]:
         if verified_only and v.get("verdict") not in ("ok", "fix"):
             problems.append(f"{slug} {kp}: no verdict")
             continue
-        errs = qd.check(c, known) + (qd.check_more(c["more"], c) if "more" in c else [] if c.get("fmt") == "read" else ["more is missing"])
+        errs = rules.check(c, known) + (rules.check_more(c["more"], c) if "more" in c else [] if c.get("fmt") == "read" else ["more is missing"])
         if kp in by_kp:
             errs.append("a second card for the point")
         if errs:
@@ -140,9 +141,9 @@ def gate(args: list[str]) -> int:
         pts = points(slug)
         missing = [p["kp"] for p in pts if p["kp"] not in {c["kp"] for c in cards}]
         mix = Counter(c["fmt"] for c in cards)
-        tapped = sum(mix[f] for f in qd.TAPPED)
+        tapped = sum(mix[f] for f in rules.TAPPED)
         print(f"{slug}: {len(pts)} points, {len(cards)} ok, {len(problems)} failing, {len(missing)} without a card; "
-              + " ".join(f"{f} {mix[f]}" for f in qd.FORMATS if mix[f]) + f"; tapped {tapped}/{len(cards) or 1}")
+              + " ".join(f"{f} {mix[f]}" for f in FORMATS if mix[f]) + f"; tapped {tapped}/{len(cards) or 1}")
         for p in problems:
             print("   ", p)
         failed += len(problems)
@@ -151,32 +152,30 @@ def gate(args: list[str]) -> int:
 
 def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str, dict]:
     import genanki
-    from trellis.build import _stable_id, note_fields
+    from trellis.render.note_types import note_fields, stable_id
 
-    sides = qd.templates()
-    models = {k: genanki.Model(_stable_id(f"trellis:model:{name}"), name, fields=[{"name": f} for f in (*names, *note_fields())],
-                               templates=[{"name": name.split()[-1], "qfmt": sides[k][0], "afmt": sides[k][1]}], css=qd.css(),
-                               **({"model_type": genanki.Model.CLOZE} if cloze else {}))
-              for k, (name, names, _front, _back, cloze) in qd.MODELS.items()}
+    models = note_types.genanki_models()
     decks: dict[str, object] = {}
     built = {}
     for n, c in enumerate(cards):
         slug = c["kp"].split(".", 1)[0]
         name = deck_of[slug]
-        deck = decks.setdefault(name, genanki.Deck(_stable_id(f"trellis:deck:{name}"), name))
-        key, vals = qd.fields(c, {"topic_title": name.rsplit("::", 1)[-1], "title": c["_point"]["title"]})
+        deck = decks.setdefault(name, genanki.Deck(stable_id(f"trellis:deck:{name}"), name))
+        key, vals = quick_fields.fields(c, {"topic_title": name.rsplit("::", 1)[-1], "title": c["_point"]["title"]})
         ident = f"{TAG}.{c['kp']}"
         tags = [TAG, f"{TAG}::{slug}", "lcproject", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}",
                 *from_tag(slug, c["_point"].get("kind", ""))]
         deck.add_note(genanki.Note(model=models[key], fields=vals + [""] * len(note_fields()), guid=genanki.guid_for(f"trellis:{ident}"),
                                    tags=tags, due=n + 1))
-        built[ident] = {"fields": dict(zip(qd.MODELS[key][1], vals)), "model": qd.MODELS[key][0], "tags": tags}
+        built[ident] = {"fields": dict(zip(note_types.MODELS[key].fields, vals)), "model": note_types.MODELS[key].name, "tags": tags}
     genanki.Package(list(decks.values())).write_to_file(path)
     return built
 
 
 def push(args: list[str]) -> int:
-    from anki_refresh import call, match_note_fields
+    from planner.apply.note_fields import match_note_fields  # noqa: E402
+    from trellis.anki import invoke as call, notes_info  # noqa: E402
+    from trellis.traces import card_id_from_tags
 
     dry, verified_only = "--dry-run" in args, "--unverified" not in args
     args = [a for a in args if not a.startswith("--")]
@@ -193,10 +192,7 @@ def push(args: list[str]) -> int:
     pushed_file = HOME / "pushed.json"
     pushed = set(json.loads(pushed_file.read_text(encoding="utf-8"))) if pushed_file.exists() else set()
     ids = call("findNotes", query=f"tag:{TAG}")
-    info = []
-    for i in range(0, len(ids), 400):
-        info += call("notesInfo", notes=ids[i:i + 400])
-    present = {next(t[4:] for t in n["tags"] if t.startswith("id::")): n for n in info}
+    present = {card_id_from_tags(n["tags"]): n for n in notes_info(ids)}
     folder = Path(tempfile.mkdtemp(prefix="lcpq-"))
     built = package(cards, deck_of, folder / "all.apkg")
     changes, retype = [], []
@@ -230,11 +226,12 @@ def push(args: list[str]) -> int:
         pushed_file.parent.mkdir(parents=True, exist_ok=True)
         pushed_file.write_text(json.dumps(sorted(pushed)), encoding="utf-8")
     known = set(call("modelNames"))
-    for key, (name, *_rest) in qd.MODELS.items():
+    for key, model in note_types.MODELS.items():
+        name = model.name
         if name not in known:
             continue
-        call("updateModelStyling", model={"name": name, "css": qd.css()})
-        front, back = qd.templates()[key]
+        call("updateModelStyling", model={"name": name, "css": note_types.css()})
+        front, back = note_types.templates()[key]
         for card, now in call("modelTemplates", modelName=name).items():
             if (now["Front"], now["Back"]) != (front, back):
                 call("updateModelTemplates", model={"name": name, "templates": {card: {"Front": front, "Back": back}}})
@@ -281,13 +278,13 @@ def apply_adds(slug: str) -> str:
 
 def weak(days: int = 14) -> list[str]:
     """Leaves behind the points Chi answered Again or Hard in the last `days` days, the most missed first."""
-    from anki_refresh import call
+    from trellis.anki import cards_info, invoke as call, notes_info  # noqa: E402
 
     cids = call("findCards", query=f"tag:{TAG} (rated:{days}:1 OR rated:{days}:2)")
     if not cids:
         return []
-    notes = {c["note"] for c in call("cardsInfo", cards=cids)}
-    kps = [t[4:] for n in call("notesInfo", notes=sorted(notes)) for t in n["tags"] if t.startswith("kp::")]
+    notes = {c["note"] for c in cards_info(cids)}
+    kps = [t[4:] for n in notes_info(sorted(notes)) for t in n["tags"] if t.startswith("kp::")]
     leaf_of = {p["kp"]: p["leaves"] for s in slugs([]) for p in points(s)}
     count = Counter(leaf for kp in kps for leaf in leaf_of.get(kp, []))
     return [leaf for leaf, _ in count.most_common()]

@@ -20,35 +20,16 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from planner.apply.note_fields import match_note_fields  # noqa: E402
+from trellis.anki import invoke as call, notes_info  # noqa: E402
+from trellis.traces import card_id_from_tags  # noqa: E402
 BATCH = 50
 SEP = "\x1f"
-
-
-def call(action: str, **params):
-    body = json.dumps({"action": action, "version": 6, "params": params}).encode()
-    for _ in range(60):
-        with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765", body), timeout=300) as r:
-            out = json.load(r)
-        if out["error"] and "lifecycle" in out["error"]:
-            time.sleep(4)
-            continue
-        if out["error"]:
-            raise RuntimeError(f"{action}: {out['error']}")
-        return out["result"]
-    raise RuntimeError("Anki stayed busy")
-
-
-def match_note_fields() -> None:
-    """Build note types with the Note fields only once the collection has them (the migration needs one full sync)."""
-    from trellis.build import NOTE_FIELDS
-    os.environ["TRELLIS_NOTE_FIELDS"] = "1" if NOTE_FIELDS[0] in call("modelFieldNames", modelName="Trellis QA") else "0"
 
 
 def built_notes(domain: str, folder: Path) -> dict[str, dict]:
@@ -67,7 +48,7 @@ def built_notes(domain: str, folder: Path) -> dict[str, dict]:
     due_of = dict(db.execute("select nid, min(due) from cards group by nid"))  # the deal position the package sets
     out = {}
     for nid, mid, flds, tags in db.execute("select id, mid, flds, tags from notes"):
-        ident = next((t[4:] for t in tags.split() if t.startswith("id::")), None)
+        ident = card_id_from_tags(tags.split())
         if ident:
             out[ident] = {"fields": flds.split(SEP), "tags": tags.split(), "deck": decks[deck_of[nid]], "model": models[mid],
                           "due": due_of[nid], "nid": nid}
@@ -116,7 +97,7 @@ def keep_index(old: str, new: str) -> str:
 
 
 def refresh(domain: str, dry: bool, add: str | None = None) -> None:
-    from trellis.build import NOTE_FIELDS
+    from trellis.render.note_types import NOTE_FIELDS
     from trellis.skeleton import load_skeleton
     via = load_skeleton(ROOT / "skeleton" / f"{domain}.yaml").anki_via
     if via:
@@ -127,13 +108,11 @@ def refresh(domain: str, dry: bool, add: str | None = None) -> None:
     finally:
         pass
     ids = call("findNotes", query=f"tag:{domain}::*")
-    info = []
-    for i in range(0, len(ids), 400):
-        info += call("notesInfo", notes=ids[i:i + 400])
+    info = notes_info(ids)
     changes = []
     present = set()
     for note in info:
-        ident = next((t[4:] for t in note["tags"] if t.startswith("id::")), None)
+        ident = card_id_from_tags(note["tags"])
         present.add(ident)
         new = built.get(ident, {}).get("fields")
         if not new:
@@ -163,8 +142,8 @@ def refresh(domain: str, dry: bool, add: str | None = None) -> None:
 
 def style() -> None:
     """CSS and template text of the two note types, from the code. Editing a template's text syncs normally."""
-    from trellis.build import _cloze_model, _qa_model
-    for m in (_qa_model(), _cloze_model()):
+    from trellis.render.note_types import cloze_model, qa_model
+    for m in (qa_model(), cloze_model()):
         call("updateModelStyling", model={"name": m.name, "css": m.css})
         t = m.templates[0]
         call("updateModelTemplates", model={"name": m.name, "templates": {t["name"]: {"Front": t["qfmt"], "Back": t["afmt"]}}})

@@ -74,7 +74,7 @@ step: 1
   flow, a loop, a layering or a comparison. A mermaid block (at most 12 nodes, labels ≤ 16 characters, quote every
   label, no parentheses or colons inside labels beyond `"…"`), or a bare `<svg>` block (blank line before and after,
   none inside, never fenced). Check every mermaid block renders:
-  `uv run python -c "import sys; from trellis.build import _mermaid_svg; print(bool(_mermaid_svg(open(sys.argv[1]).read())))" /tmp/ail_x.mmd`
+  `uv run python -c "import sys; from trellis.render.diagrams import mermaid_svg; print(bool(mermaid_svg(open(sys.argv[1]).read())))" /tmp/ail_x.mmd`
   must print True (write the block's body to `/tmp/ail_x.mmd` first).
 - **No provenance.** No links, no source names as citations, no 「据报道」「研究表明」「来源」. A company, product,
   person or paper name is fine when it is the content.

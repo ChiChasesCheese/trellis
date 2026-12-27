@@ -21,8 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import ledger
-from .anki import ARCHIVE_DECK, DEFAULT_URL, RETIRED_TAG, invoke
+from . import frontmatter, ledger
+from .anki import ARCHIVE_DECK, DEFAULT_URL, RETIRED_TAG, batches, cards_info, invoke, notes_info
 from .atlas import tracked_files
 from .project import via_nodes
 from .skeleton import Skeleton, SkeletonError, load_skeleton
@@ -30,7 +30,6 @@ from .skeleton import Skeleton, SkeletonError, load_skeleton
 RETIRED_DIR = "research/retired"
 RECORD = "sources/local/audit/archive/trellis-retire.json"   # anki_archive.py --restore trellis-retire
 RESERVED_TAGS = ("id", "from", "src", "trellis")
-BATCH = 200
 
 
 class RestructureError(ValueError):
@@ -65,12 +64,7 @@ def select_cards(cards: list[ledger.CardFile], patterns: list[str]) -> list[ledg
 def notes_of(card_id: str, call: Callable, url: str = DEFAULT_URL) -> list[dict]:
     """The notes carrying `id::<card id>`, with their tags and card ids."""
     ids = call("findNotes", url, query=f"tag:id::{card_id}")
-    return call("notesInfo", url, notes=ids) if ids else []
-
-
-def _chunks(items: list, size: int = BATCH):
-    for i in range(0, len(items), size):
-        yield items[i:i + size]
+    return notes_info(ids, call, url)
 
 
 # -- retire ---------------------------------------------------------------------------------------
@@ -112,9 +106,7 @@ def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str 
     notes = sorted({n for p in plans for n in p.notes})
     if not cids:
         return 0
-    info = []
-    for chunk in _chunks(cids):
-        info += call("cardsInfo", url, cards=chunk)
+    info = cards_info(cids, call, url)
     record_path = root / RECORD
     record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else \
         {"query": "trellis retire", "decks": {}, "notes": [], "was_suspended": []}
@@ -128,10 +120,10 @@ def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str 
     record_path.parent.mkdir(parents=True, exist_ok=True)
     record_path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
     call("createDeck", url, deck=ARCHIVE_DECK)
-    for chunk in _chunks(cids):
+    for chunk in batches(cids):
         call("changeDeck", url, cards=chunk, deck=ARCHIVE_DECK)
         call("suspend", url, cards=chunk)
-    for chunk in _chunks(notes):
+    for chunk in batches(notes):
         call("addTags", url, notes=chunk, tags=RETIRED_TAG)
     return len(notes)
 
@@ -176,7 +168,6 @@ def retire(root: str | Path, patterns: list[str], reason: str, call: Callable | 
 KINDS = ("card", "reading", "drill")
 _FILE_PATH = {"reading": re.compile(r"^vault/(.+?)/readings/(.+\.md)$"),
               "drill": re.compile(r"^vault/(.+?)/drills/(.+\.md)$")}
-_FRONT = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.S)
 _NODE_LINE = re.compile(r"^node:[^\n]*$", re.M)
 _NODES_KEY = re.compile(r"^nodes:[^\n]*(?:\n(?:[ \t]+[^\n]*|-[ \t][^\n]*))*", re.M)
 
@@ -188,6 +179,7 @@ class Item:
     domain: str
     nodes: list[str]
     rel: str          # the path below `<kind>s/`
+    error: frontmatter.FrontMatterError | None = None  # the file's block cannot be read: only a move that selects it fails
 
 
 @dataclass
@@ -229,11 +221,15 @@ def items_of(root: Path, kind: str, tracked: set[str] | None = None) -> list[Ite
         m = _FILE_PATH[kind].match(rel)
         if not m or not (root / rel).is_file():
             continue
-        fm = _FRONT.match((root / rel).read_text(encoding="utf-8"))
-        meta = yaml.safe_load(fm.group(1)) if fm else None
-        nodes = meta.get("nodes") if isinstance(meta, dict) else None
+        domain = ledger.domain_of(m.group(1), mapping)
+        try:
+            meta, _ = frontmatter.split((root / rel).read_text(encoding="utf-8"), rel)
+        except frontmatter.FrontMatterError as error:
+            out.append(Item(Path(rel).stem, rel, domain, [], m.group(2), error))
+            continue
+        nodes = (meta or {}).get("nodes")
         nodes = [nodes] if isinstance(nodes, str) else [n for n in nodes or [] if isinstance(n, str)]
-        out.append(Item(Path(rel).stem, rel, ledger.domain_of(m.group(1), mapping), nodes, m.group(2)))
+        out.append(Item(Path(rel).stem, rel, domain, nodes, m.group(2)))
     return out
 
 
@@ -257,6 +253,8 @@ def plan_move(root: Path, kind: str, patterns: list[str], to: str) -> tuple[list
         picked += [h for h in hits if h not in picked]
     plans = []
     for item in picked:
+        if item.error:
+            raise item.error
         if sum(1 for i in items if i.id == item.id) > 1:
             raise RestructureError(f"{item.id} is not unique; resolve it first")
         nodes = [node] if node else item.nodes
@@ -275,17 +273,18 @@ def plan_move(root: Path, kind: str, patterns: list[str], to: str) -> tuple[list
 
 def rewrite_nodes(text: str, kind: str, nodes: list[str]) -> str:
     """The file's frontmatter with its node(s) replaced; everything else byte for byte."""
-    fm = _FRONT.match(text)
-    if not fm:
+    found = frontmatter.cut(text)
+    if not found:
         raise RestructureError("no frontmatter")
-    head = fm.group(1)
+    head = found[0].removesuffix("\n")
     if kind == "card":
         new = _NODE_LINE.sub(lambda _: f"node: {nodes[0]}", head, count=1)
     else:
         new = _NODES_KEY.sub(lambda _: "nodes: [" + ", ".join(nodes) + "]", head, count=1)
     if new == head and not _same(kind, head, nodes):
         raise RestructureError("could not find the node line to rewrite")
-    return text[:fm.start(1)] + new + text[fm.end(1):]
+    start = len("---\n")
+    return text[:start] + new + text[start + len(head):]
 
 
 def _same(kind: str, head: str, nodes: list[str]) -> bool:

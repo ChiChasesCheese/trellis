@@ -13,27 +13,14 @@ from __future__ import annotations
 import collections
 import json
 import sys
-import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import cards_info, invoke as anki  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "sources/local/audit/archive"
 TAG = "archived"
-
-
-def anki(action: str, **params):
-    """One AnkiConnect call; waits while Anki is syncing ("Collection lifecycle operation is active")."""
-    import time
-    req = urllib.request.Request("http://127.0.0.1:8765", json.dumps({"action": action, "version": 6, "params": params}).encode())
-    for _ in range(60):
-        out = json.load(urllib.request.urlopen(req, timeout=300))
-        if out["error"] and "lifecycle" in str(out["error"]):
-            time.sleep(2)
-            continue
-        if out["error"]:
-            raise RuntimeError(out["error"])
-        return out["result"]
-    raise RuntimeError("Anki stayed busy for two minutes")
 
 
 def main() -> int:
@@ -58,7 +45,7 @@ def main() -> int:
         return 2
     query, name = args
     cards = anki("findCards", query=query)
-    info = anki("cardsInfo", cards=cards)
+    info = cards_info(cards)
     decks = {str(c["cardId"]): c["deckName"] for c in info}
     notes = sorted({c["note"] for c in info})
     was_suspended = [c["cardId"] for c in info if c["queue"] == -1]

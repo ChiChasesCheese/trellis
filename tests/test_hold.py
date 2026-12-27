@@ -7,7 +7,7 @@ import yaml
 
 from trellis.brief import brief_body
 from trellis.cards import Card
-from trellis.feed import interleave, plan
+from trellis.feed import plan
 from trellis.hold import (MATURE_DAYS, assess, bearing, card_hold,
                           confidence)
 from trellis.skeleton import load_skeleton
@@ -247,16 +247,6 @@ def test_including_sealed_leaves_puts_them_back(skeleton):
     traces = {"weak": trace("weak", reps=10, interval=1, lapses=6)}
     a = assess(skeleton, cards, traces)
     assert "-tag:demo::mid::a" not in plan({"demo": a}, include_sealed=True).search
-
-
-def test_interleaving_never_repeats_a_subject_while_another_has_cards():
-    cards = ([card(f"a{i}", "a") for i in range(3)]
-             + [card(f"b{i}", "b") for i in range(3)]
-             + [card("c0", "c")])
-    order = [c.node for c in interleave(cards, key=lambda c: c.node)]
-    # the tail may repeat once one bucket is empty, but the head must not
-    assert all(x != y for x, y in zip(order[:5], order[1:6]))
-    assert sorted(order) == sorted(c.node for c in cards)
 
 
 # --- a new card is not a failing card -----------------------------------------

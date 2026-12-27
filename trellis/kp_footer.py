@@ -1,6 +1,6 @@
 """The index on the back of a system-design card: what it teaches, which questions ask that, and which cards sit beside it.
 
-Built from the exam-point annotations (scripts/plan_kp.py, sources/local/plan/kp/) every time the deck is built, so it is
+Built from the exam-point annotations (trellis/exam_points.py, sources/local/plan/kp/) every time the deck is built, so it is
 never hand-written and survives regeneration. Without the annotations, or for another domain, there is no index.
 """
 from __future__ import annotations
@@ -8,15 +8,15 @@ from __future__ import annotations
 import html
 import json
 import re
-import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
+
+from . import exam_points
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "sysdesign"
 EVIDENCE = ROOT / "sources/local/plan/evidence/bank.json"
 MAX_QUESTIONS, MAX_RELATED = 3, 3
-ROLE = {"必讲": 1.0, "追问": 0.6, "加分": 0.3}
 _PARENS = re.compile(r"[（(][^（）()]*[）)]")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 
@@ -36,7 +36,7 @@ def asked_in(points: list[str], needs: dict[str, list[dict]], own: dict[str, lis
     want = set(points)
     best: dict[str, str] = {}
     def see(q: str, role: str) -> None:
-        if known(q) and (q not in best or ROLE.get(role, 0.6) > ROLE.get(best[q], 0.6)):
+        if known(q) and (q not in best or exam_points.ROLE.get(role, 0.6) > exam_points.ROLE.get(best[q], 0.6)):
             best[q] = role
     for q, ns in needs.items():
         for n in ns:
@@ -46,7 +46,7 @@ def asked_in(points: list[str], needs: dict[str, list[dict]], own: dict[str, lis
         for o in os:
             if o["id"] in want:
                 see(q, o.get("role", "追问"))
-    ranked = sorted(best.items(), key=lambda kv: (-ROLE.get(kv[1], 0.6) * freq.get(kv[0], 0.0), kv[0]))
+    ranked = sorted(best.items(), key=lambda kv: (-exam_points.ROLE.get(kv[1], 0.6) * freq.get(kv[0], 0.0), kv[0]))
     return ranked[:MAX_QUESTIONS]
 
 
@@ -74,9 +74,7 @@ def footers(skeleton, cards: list) -> dict[str, str]:
     """Card id -> its index, for the domain that has exam points."""
     if skeleton.domain != DOMAIN:
         return {}
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import plan_kp
-    pts = plan_kp.load()
+    pts = exam_points.load()
     if not pts.ready:
         return {}
     freq = {q: v["freq"] for q, v in json.loads(EVIDENCE.read_text(encoding="utf-8")).get("questions", {}).items()} if EVIDENCE.exists() else {}
@@ -91,7 +89,7 @@ def footers(skeleton, cards: list) -> dict[str, str]:
     base = json.loads(config.read_text(encoding="utf-8")).get("map_url", "") if config.exists() else ""  # kept out of the repo: a private address
     out = {}
     for c in cards:
-        ks = [k for k in pts.card.get(c.id, []) if k in pts.meta and k not in plan_kp.META]
+        ks = [k for k in pts.card.get(c.id, []) if k in pts.meta and k not in exam_points.META]
         if not ks:
             continue
         qs = [(plain(skeleton.by_id[q].title), f"t/{q}", role) for q, role in asked_in(ks, pts.needs, pts.own, freq, known)]

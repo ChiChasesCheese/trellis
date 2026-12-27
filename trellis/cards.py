@@ -37,6 +37,8 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
+
 _ID_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _CLOZE_RE = re.compile(r"\{\{c\d+::")
 CARD_TYPES = ("qa", "cloze")
@@ -84,15 +86,12 @@ class Card:
 
 
 def _split_frontmatter(raw: str, path: Path) -> tuple[dict, str]:
-    if not raw.startswith("---\n"):
-        raise CardError(f"{path}: missing YAML frontmatter")
     try:
-        _, fm, body = raw.split("---\n", 2)
-    except ValueError:
-        raise CardError(f"{path}: unterminated frontmatter") from None
-    meta = yaml.safe_load(fm)
-    if not isinstance(meta, dict):
-        raise CardError(f"{path}: frontmatter must be a mapping")
+        meta, body = frontmatter.split(raw, path)
+    except frontmatter.FrontMatterError as error:
+        raise CardError(str(error)) from None
+    if meta is None:
+        raise CardError(f"{path}: missing YAML frontmatter")
     return meta, body.strip()
 
 

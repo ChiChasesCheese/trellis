@@ -25,6 +25,42 @@ Anki is the build target for spaced repetition. Vocabulary: `CONTEXT.md`.
 - **The loop** pulls review history into `traces/` (ADR 0004), seals leaves whose prerequisites do not hold (ADR 0005) and
   waits for a verdict before acting again (ADR 0009).
 
+## The code
+
+One direction: a module may import what is below it, never what is above. [`tests/test_architecture.py`](../../tests/test_architecture.py) reads every import and fails
+on a cycle, on an arrow that points up, on a file or a clock read where the plan is decided, and on a module or function that grows past the limit ([ADR 0022](../adr/0022-commands-call-the-planner-the-planner-calls-the-library.md)).
+
+| Layer | What | Changes when |
+|---|---|---|
+| `scripts/` | commands. The planner's hold the command line and, for the morning run, the order of the steps; the tools for LeetCode data and one-off checks still hold their own logic | a command is added |
+| `planner/` | the author's daily planner | the author studies differently |
+| `trellis/` | the library and the `trellis` command | the formats or Anki change |
+
+**Inside `trellis/`**, the places people look for first:
+
+- `skeleton.py`, `cards.py`, `readings.py`, `drills.py`: read the files and say what is wrong with them. All use `frontmatter.py` for the YAML block.
+- `cli/`: one module per group of commands. A command's options stand beside its handler; nothing else lists the commands.
+- `render/`: from a card's Markdown to its HTML, one step per module (outline, code, diagrams, links, examples), and the note types. `build.py` packs the deck.
+- `anki.py`: the only place that talks to AnkiConnect. It cuts long requests into batches.
+- `traces.py`, `hold.py`, `sequence.py`: the review history, what is remembered, and the order of new cards.
+- `export.py`, `atlas.py`, `atlas_schema/`: the JSON the Atlas reads ([its own page](atlas.md)).
+
+**Inside `planner/`**, each step may use only the ones before it ([ADR 0023](../adr/0023-the-planner-decides-before-it-writes.md)):
+
+| Step | Does | Never |
+|---|---|---|
+| `model/` | days, dates, budgets: plain functions and data | reads a file |
+| `inputs/` | reads the config, the vault, the history, the collection; may build a deck in a temporary folder to read it | changes Anki or a project file |
+| `decide/` | today's plan, as a value | reads or writes anything |
+| `report/` | the page, the dashboard, and the line the day adds to the history | changes Anki |
+| `apply/` | moves cards, sets limits, writes what tomorrow's run starts from | picks what is studied |
+| `quick/`, `questions/` | the two kinds of test deck: their cards, checks and pages. They push their own new notes | touch the daily plan |
+
+`quick_day.py` stands above the layers: it runs read and decide in order for the two commands that need both.
+
+A change to what is studied is a change in `decide/`, tested with an invented vault. How a write reaches Anki is `apply/`, checked by
+[replaying a recording](../../scripts/replay.py): every write is logged, none is made.
+
 ## Vault vs research
 
 Two areas (ADR 0011):

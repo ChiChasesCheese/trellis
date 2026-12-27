@@ -1,7 +1,6 @@
 """The shared interview-kit tools (trellis/kit/): pareto, contents and the progress runtime, on small fixtures."""
 
 import json
-from pathlib import Path
 
 import pytest
 

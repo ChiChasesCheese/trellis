@@ -25,6 +25,7 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
 from .readings import Reading, ReadingError, load_readings, parse_reading
 
 CASES_DIRNAME = "cases"
@@ -72,10 +73,6 @@ def write_case(
     directory = Path(cases_dir)
     directory.mkdir(parents=True, exist_ok=True)
     path = directory / f"{slug}.md"
-    front = yaml.safe_dump(
-        {"nodes": nodes, "title": title, "codebase": codebase,
-         "ref": ref, "artefact": artefact},
-        allow_unicode=True, sort_keys=False,
-    )
-    path.write_text(f"---\n{front}---\n\n# {title}\n\n{body.strip()}\n", encoding="utf-8")
+    meta = {"nodes": nodes, "title": title, "codebase": codebase, "ref": ref, "artefact": artefact}
+    path.write_text(frontmatter.join(meta, f"\n# {title}\n\n{body.strip()}\n"), encoding="utf-8")
     return path
