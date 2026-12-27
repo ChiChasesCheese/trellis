@@ -19,7 +19,7 @@ from datetime import date as _date, datetime as _datetime
 from pathlib import Path
 from typing import Callable
 
-from .anki import DEFAULT_URL, weakest, trace_from_row
+from .anki import DEFAULT_URL, cards_info, notes_info, reviews_of, weakest, trace_from_row
 from .atlas import PublishedDomain
 from .hold import SLIPPED, TAKEN, assess, verdict
 from .traces import Trace, card_id_from_tags
@@ -39,7 +39,6 @@ FROM_TAG = "from::"
 FROM_SET = "from"
 OWN_SET = "own"
 
-BATCH = 500
 
 
 def question_id(tag: str, source_id: str) -> str:
@@ -73,26 +72,23 @@ def _traces(call: Callable, url: str, query: str, key_of: Callable[[list[str]], 
     into one, as `anki.pull` does. `due_cards` are the Anki card ids that are due today or overdue."""
     note_ids = call("findNotes", url, query=query)
     owners: dict[int, list[str]] = {}
-    for i in range(0, len(note_ids), BATCH):
-        for note in call("notesInfo", url, notes=note_ids[i:i + BATCH]):
-            key = key_of(note.get("tags") or [])
-            keys = [key] if isinstance(key, str) else list(key or [])
-            if not keys:
-                continue
-            for cid in note.get("cards") or []:
-                owners[cid] = keys
+    for note in notes_info(note_ids, call, url):
+        key = key_of(note.get("tags") or [])
+        keys = [key] if isinstance(key, str) else list(key or [])
+        if not keys:
+            continue
+        for cid in note.get("cards") or []:
+            owners[cid] = keys
     traces: dict[str, Trace] = {}
     due = {owner for cid, keys in owners.items() if due_cards and cid in due_cards for owner in keys}
     cards_of: dict[str, list[int]] = {}
     for cid, keys in owners.items():
         for owner in keys:
             cards_of.setdefault(owner, []).append(cid)
-    ids = list(owners)
-    for i in range(0, len(ids), BATCH):
-        for row in call("cardsInfo", url, cards=ids[i:i + BATCH]):
-            for owner in owners.get(row.get("cardId")) or []:
-                trace = trace_from_row(owner, row)
-                traces[owner] = trace if owner not in traces else weakest(traces[owner], trace)
+    for row in cards_info(list(owners), call, url):
+        for owner in owners.get(row.get("cardId")) or []:
+            trace = trace_from_row(owner, row)
+            traces[owner] = trace if owner not in traces else weakest(traces[owner], trace)
     return traces, due, cards_of
 
 
@@ -140,15 +136,13 @@ def review_log(call: Callable, url: str, anki_cards: Iterable[int]) -> tuple[dic
     ids = sorted(anki_cards)
     days: dict[str, int] = {}
     reviewed: set[int] = set()
-    for i in range(0, len(ids), BATCH):
-        got = call("getReviewsOfCards", url, cards=ids[i:i + BATCH]) or {}
-        for cid, entries in got.items():
-            for e in entries:
-                if e.get("type") not in REVIEW_TYPES:
-                    continue
-                day = _datetime.fromtimestamp(e["id"] / 1000 - ROLLOVER_HOURS * 3600).date().isoformat()
-                days[day] = days.get(day, 0) + 1
-                reviewed.add(int(cid))
+    for cid, entries in reviews_of(ids, call, url).items():
+        for e in entries:
+            if e.get("type") not in REVIEW_TYPES:
+                continue
+            day = _datetime.fromtimestamp(e["id"] / 1000 - ROLLOVER_HOURS * 3600).date().isoformat()
+            days[day] = days.get(day, 0) + 1
+            reviewed.add(int(cid))
     return dict(sorted(days.items())), reviewed
 
 

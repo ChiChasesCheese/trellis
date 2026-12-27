@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import frontmatter, ledger
-from .anki import ARCHIVE_DECK, DEFAULT_URL, RETIRED_TAG, invoke
+from .anki import ARCHIVE_DECK, DEFAULT_URL, RETIRED_TAG, batches, cards_info, invoke, notes_info
 from .atlas import tracked_files
 from .project import via_nodes
 from .skeleton import Skeleton, SkeletonError, load_skeleton
@@ -30,7 +30,6 @@ from .skeleton import Skeleton, SkeletonError, load_skeleton
 RETIRED_DIR = "research/retired"
 RECORD = "sources/local/audit/archive/trellis-retire.json"   # anki_archive.py --restore trellis-retire
 RESERVED_TAGS = ("id", "from", "src", "trellis")
-BATCH = 200
 
 
 class RestructureError(ValueError):
@@ -65,12 +64,7 @@ def select_cards(cards: list[ledger.CardFile], patterns: list[str]) -> list[ledg
 def notes_of(card_id: str, call: Callable, url: str = DEFAULT_URL) -> list[dict]:
     """The notes carrying `id::<card id>`, with their tags and card ids."""
     ids = call("findNotes", url, query=f"tag:id::{card_id}")
-    return call("notesInfo", url, notes=ids) if ids else []
-
-
-def _chunks(items: list, size: int = BATCH):
-    for i in range(0, len(items), size):
-        yield items[i:i + size]
+    return notes_info(ids, call, url)
 
 
 # -- retire ---------------------------------------------------------------------------------------
@@ -112,9 +106,7 @@ def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str 
     notes = sorted({n for p in plans for n in p.notes})
     if not cids:
         return 0
-    info = []
-    for chunk in _chunks(cids):
-        info += call("cardsInfo", url, cards=chunk)
+    info = cards_info(cids, call, url)
     record_path = root / RECORD
     record = json.loads(record_path.read_text(encoding="utf-8")) if record_path.exists() else \
         {"query": "trellis retire", "decks": {}, "notes": [], "was_suspended": []}
@@ -128,10 +120,10 @@ def archive_notes(root: Path, plans: list[RetirePlan], call: Callable, url: str 
     record_path.parent.mkdir(parents=True, exist_ok=True)
     record_path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
     call("createDeck", url, deck=ARCHIVE_DECK)
-    for chunk in _chunks(cids):
+    for chunk in batches(cids):
         call("changeDeck", url, cards=chunk, deck=ARCHIVE_DECK)
         call("suspend", url, cards=chunk)
-    for chunk in _chunks(notes):
+    for chunk in batches(notes):
         call("addTags", url, notes=chunk, tags=RETIRED_TAG)
     return len(notes)
 

@@ -22,6 +22,7 @@ import re
 import time
 import urllib.request
 from pathlib import Path
+from collections.abc import Iterator
 from typing import Callable
 
 from .skeleton import Skeleton, Study
@@ -56,7 +57,7 @@ BUSY = ("Collection lifecycle operation is active", "A collection operation is a
 
 
 TIMEOUT = 600   # seconds: a sync, or the fields of a few thousand cards, takes minutes on a large collection
-BATCH = 500     # cards or notes asked for in one call
+BATCH = 100     # cards or notes asked for in one call
 
 
 def invoke(action: str, url: str = DEFAULT_URL, retries: int = 60, wait: float = 3.0,
@@ -90,18 +91,32 @@ def _invoke_once(action: str, url: str = DEFAULT_URL, **params) -> object:
     return data["result"]
 
 
-def cards_info(ids: list[int], call: Callable = invoke) -> list[dict]:
-    """What Anki knows of these cards, in the order asked, however many there are."""
-    return _in_batches("cardsInfo", "cards", ids, call)
+def batches(items: list, size: int = BATCH) -> Iterator[list]:
+    """`items` in slices that AnkiConnect can answer in one call."""
+    for start in range(0, len(items), size):
+        yield items[start:start + size]
 
 
-def notes_info(ids: list[int], call: Callable = invoke) -> list[dict]:
+def cards_info(ids: list[int], call: Callable = invoke, url: str | None = None) -> list[dict]:
+    """What Anki knows of these cards, in the order asked, however many there are. `url` is passed on when given."""
+    return [row for chunk in batches(ids) for row in call("cardsInfo", *_at(url), cards=chunk)]
+
+
+def notes_info(ids: list[int], call: Callable = invoke, url: str | None = None) -> list[dict]:
     """The same for notes: tags and fields."""
-    return _in_batches("notesInfo", "notes", ids, call)
+    return [row for chunk in batches(ids) for row in call("notesInfo", *_at(url), notes=chunk)]
 
 
-def _in_batches(action: str, key: str, ids: list[int], call: Callable) -> list[dict]:
-    return [row for i in range(0, len(ids), BATCH) for row in call(action, **{key: ids[i:i + BATCH]})]
+def reviews_of(ids: list[int], call: Callable = invoke, url: str | None = None) -> dict:
+    """The review log of these cards: card id -> entries (AnkiConnect `getReviewsOfCards`; reads, writes nothing)."""
+    log: dict = {}
+    for chunk in batches(ids):
+        log.update(call("getReviewsOfCards", *_at(url), cards=chunk) or {})
+    return log
+
+
+def _at(url: str | None) -> tuple[str, ...]:
+    return (url,) if url else ()
 
 
 def _quoted(name: str) -> str:
@@ -246,7 +261,6 @@ TYPE_NEW = 0
 GATHER_LOWEST_POSITION, SORT_AS_GATHERED = 1, 1
 NEW_MIX = {"mixed": 0, "reviews-first": 1, "new-first": 2}
 PRESET_PREFIX = "Trellis · "
-BATCH = 100
 
 
 def sequence_new(skeleton: Skeleton, ordered: list[str], call: Callable = invoke,
@@ -265,24 +279,26 @@ def sequence_new(skeleton: Skeleton, ordered: list[str], call: Callable = invoke
     if not note_ids:
         return 0
     wanted: dict[int, int] = {}
-    for note in call("notesInfo", url, notes=note_ids):
+    for note in notes_info(note_ids, call, url):
         card_id = card_id_from_tags(note.get("tags") or [])
         if card_id in place and ADOPTED_TAG not in (note.get("tags") or []):
             for cid in note.get("cards") or []:
                 wanted[cid] = place[card_id]
     moves = [(row["cardId"], wanted[row["cardId"]])
-             for row in (call("cardsInfo", url, cards=list(wanted)) if wanted else [])
+             for row in cards_info(list(wanted), call, url)
              if int(row.get("type") or 0) == TYPE_NEW and row.get("due") != wanted[row["cardId"]]]
-    for start in range(0, len(moves), BATCH):
+    start = 0
+    for chunk in batches(moves):
         results = call("multi", url, actions=[
             {"action": "setSpecificValueOfCard",
              "params": {"card": cid, "keys": ["due"], "newValues": [position]}}
-            for cid, position in moves[start:start + BATCH]])
+            for cid, position in chunk])
         failed = [r for r in results if r != [True]]
         if failed and "native scheduling" in str(failed[0]):
             raise PositionsLocked(len(moves) - start)
         if failed:
             raise AnkiConnectError(f"could not reposition {len(failed)} card(s): {failed[0]}")
+        start += len(chunk)
     return len(moves)
 
 
@@ -400,17 +416,10 @@ def delete_notes(notes: list[int], call: Callable = invoke, url: str = DEFAULT_U
     {'deleted': n, 'reviewed': n, 'exported': [paths]}."""
     if not notes:
         return {"deleted": 0, "reviewed": 0, "exported": []}
-    cards: list[int] = []
-    for start in range(0, len(notes), BATCH):
-        for note in call("notesInfo", url, notes=notes[start:start + BATCH]):
-            cards += note.get("cards") or []
-    rows = []
-    for start in range(0, len(cards), BATCH):
-        rows += call("cardsInfo", url, cards=cards[start:start + BATCH])
+    cards = [cid for note in notes_info(notes, call, url) for cid in note.get("cards") or []]
+    rows = cards_info(cards, call, url)
     reviewed = {int(r["note"]) for r in rows if _has_history(r)}
-    revlog: dict = {}
-    for start in range(0, len(cards), BATCH):         # a card reset with forgetCards keeps its revlog
-        revlog.update(call("getReviewsOfCards", url, cards=cards[start:start + BATCH]) or {})
+    revlog = reviews_of(cards, call, url)         # a card reset with forgetCards keeps its revlog
     owner = {int(r["cardId"]): int(r["note"]) for r in rows}
     reviewed |= {owner[int(c)] for c, log in revlog.items() if log and int(c) in owner}
     exported: list[str] = []
