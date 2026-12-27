@@ -14,12 +14,12 @@ export function subjectTwig(w: World): Twig {
   const node = (n: TNode): Twig => {
     const cards = ownCards(n);
     const names = w.names(n.id);
+    const known = n.seen ? Math.min(cards, n.seen.length) : (n.studied ?? 0);
     return {
       key: n.id,
       kind: n.kids.length ? "branch" : "leaf",
       title: n.title,
-      cards,
-      seen: n.seen ? Math.min(cards, n.seen.length) : (n.studied ?? 0),
+      ...(n.kids.length ? { cards: n.cards, seen: n.studied ?? 0 } : { cards, seen: known, marks: n.seenIds && names?.length === cards ? names.map((c) => n.seenIds!.has(c.id)) : null }),
       weight: under(n),
       count: n.kids.length + (names?.length ?? 0),
       kids: () => [
@@ -28,15 +28,16 @@ export function subjectTwig(w: World): Twig {
       ],
     };
   };
-  return { key: ROOT, kind: "root", title: w.title, cards: 0, seen: 0, weight: 0, count: w.tree.roots.length, kids: () => w.tree.roots.map(node) };
+  return { key: ROOT, kind: "root", title: w.title, ...sum(w.tree.roots), weight: 0, count: w.tree.roots.length, kids: () => w.tree.roots.map(node) };
 }
+
+const sum = (xs: readonly { cards: number; studied?: number | null }[]) => ({ cards: xs.reduce((s, x) => s + x.cards, 0), seen: xs.reduce((s, x) => s + (x.studied ?? 0), 0) });
 
 export const allTwig = (title: string, ds: IndexDomain[]): Twig => ({
   key: ROOT,
   kind: "root",
   title,
-  cards: 0,
-  seen: 0,
+  ...sum(ds),
   weight: 0,
   count: ds.length,
   kids: () => ds.map((d) => ({ key: d.id, kind: "subject", title: d.title, cards: d.cards, seen: d.studied ?? 0, count: 0, weight: 0, kids: () => [] })),

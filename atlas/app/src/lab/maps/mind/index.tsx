@@ -5,15 +5,14 @@ import { Foot } from "./Foot";
 import { layMind, type Placed } from "./layout";
 import { measurer } from "./measure";
 import { relevel, stepFrom, unfoldUnder, type Dir } from "./nav";
-import { GUTTER, Paper } from "./Paper";
+import { firstOpen, fits, rowsIn, widest } from "./firstOpen";
+import { Paper } from "./Paper";
+import { AIR, GUTTER, NARROW } from "./rows";
 import { allTwig, bareTwig, cardKey, cardOf, ROOT, subjectTwig } from "./twigs";
 import { useAnchor } from "./useAnchor";
-import { firstOpen, useFolds } from "./useFolds";
+import { useFolds } from "./useFolds";
 import { useDrag, usePane } from "./useScroll";
 import "./mind.css";
-
-const WIDEST = { root: 340, subject: 420, branch: 300, leaf: 340, card: 460 };
-const NARROW = { root: 170, subject: 250, branch: 200, leaf: 230, card: 270 };
 
 export default function Mind({ atlas, world, domainId, selected, active, onSelect, onRead, onSubject, expose }: MapProps) {
   const l = useL();
@@ -25,7 +24,6 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
     () => (world ? subjectTwig(world) : domain ? bareTwig(domain.title) : allTwig(l("学科", "Subjects"), atlas.index.domains)),
     [world, domain, atlas.index, l],
   );
-  const [open, setOpen] = useFolds(world, selected);
 
   // the font may arrive, or change with the look, after the first drawing: widths are measured again then
   const [face, setFace] = useState("sans-serif");
@@ -37,8 +35,11 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
   const width = useMemo(() => measurer(face), [face]);
   const slim = pane.w > 0 && pane.w < 700;
   const both = pane.w >= 1000;
-  const pic = useMemo(() => layMind(root, (k) => open.has(k), { width, max: slim ? NARROW : WIDEST, gutter: GUTTER }, both), [root, open, width, slim, both]);
-  const pad = { x: slim ? 20 : Math.max(56, Math.round((pane.w - pic.w) / 2)), y: Math.max(120, Math.round(pane.h / 2)) };
+  const m = useMemo(() => ({ width, max: slim ? NARROW : widest(root, pane, both, width), gutter: GUTTER }), [root, width, slim, both, pane.w]);
+  const first = useMemo(() => (pane.h ? firstOpen(root, m, both, pane) : null), [root, m, both, pane.h]);
+  const [open, setOpen] = useFolds(world, selected, first);
+  const pic = useMemo(() => layMind(root, (k) => open.has(k), { ...m, rows: slim ? 1 : rowsIn(root, open, m, both, pane) }, both), [root, open, m, slim, both, pane.h]);
+  const pad = { x: slim ? 20 : pic.w > pane.w - 32 ? AIR : Math.round((pane.w - pic.w) / 2), y: Math.max(120, Math.round(pane.h / 2)) };
 
   // the place the keys are at: a node (then the URL has it), a card, a subject, or the root
   const [card, setCard] = useState<string | null>(null);
@@ -57,11 +58,12 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
     if (!active || !el || !p || !pane.h) return;
     const key = `${domainId}/${!!world}/${cur}/${pane.h}/${slim}`;
     if (went.current === key) return;
-    const first = !went.current.startsWith(`${domainId}/${!!world}/`);
+    const fresh = !went.current.startsWith(`${domainId}/${!!world}/`);
     went.current = key;
     const x = p.x + pad.x;
     const y = p.y + pad.y;
-    if (first) el.scrollTo(Math.max(0, x + p.w / 2 - el.clientWidth / 2), y - el.clientHeight / 2);
+    if (fresh && fits(pic, pane)) el.scrollTo(0, pad.y + pic.h / 2 - el.clientHeight / 2);
+    else if (fresh) el.scrollTo(Math.max(0, x + p.w / 2 - el.clientWidth / 2), y - el.clientHeight / 2);
     else {
       const edge = 72;
       if (y < el.scrollTop + edge) el.scrollTop = y - edge;
@@ -168,11 +170,11 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
         hold.current = ROOT;
         setCard(null);
         onSelect(null);
-        setOpen(firstOpen(world));
+        if (first) setOpen(first);
       },
     });
     return () => expose(null);
-  }, [expose, world, onSelect, setOpen]);
+  }, [expose, world, first, onSelect, setOpen]);
   useCommands(
     () => [
       { id: "mind-fold", group: "map", name: { zh: "展开或收起这一枝", en: "Unfold or fold this branch" }, keys: ["e"], when: (q) => q.at === "map" && !!q.domain, run: () => live.current.fold() },

@@ -13,17 +13,18 @@
 .mind-tie.is-after { stroke-dasharray: 5 4; }
 
 .mind-t { position: absolute; left: 0; top: 0; display: flex; align-items: flex-end; gap: 8px; white-space: nowrap; cursor: pointer; color: var(--graphite); font: 400 14px/20px var(--sans); outline: none; }
-.mind-t > span { max-width: var(--w); overflow: hidden; text-overflow: ellipsis; border-radius: 2px; background: var(--stock); }
-.mind-t.is-root { font: 600 24px/30px var(--sans); letter-spacing: -0.015em; cursor: default; }
+.mind-t > span { width: var(--w); overflow: hidden; text-overflow: ellipsis; border-radius: 2px; background: var(--stock); }
+.mind-t.is-root { font: 600 24px/30px var(--sans); letter-spacing: -0.015em; cursor: default; text-align: center; }
 .mind-t.is-subject { font-weight: 500; font-size: 15px; }
 .mind-t.is-branch { font-weight: 600; font-size: 15px; }
 .mind-t.is-card { font-size: 13.5px; color: var(--pencil); }
 .mind-t.is-card > span::before { content: ""; display: inline-block; width: 9px; height: 6px; margin-right: 8px; vertical-align: 1px; box-shadow: inset 0 0 0 1px var(--faint); }
 .mind-t.is-card.is-seen > span::before { background: var(--leaf-4); box-shadow: none; }
-.mind-t > i { font: 400 12px/18px var(--sans); color: var(--faint); background: var(--stock); padding: 0 5px; margin-bottom: -9px;  font-variant-numeric: tabular-nums; }
+.mind-t > i { position: absolute; left: 100%; bottom: -10px; margin-left: 8px; font: 400 12px/18px var(--sans); color: var(--faint); background: var(--stock); font-variant-numeric: tabular-nums; }
+.mind-t.is-left > i { left: auto; right: 100%; margin: 0 8px 0 0; }
+.mind-t.is-root > i { left: 0; right: 0; bottom: -24px; margin: 0; text-align: center; letter-spacing: 0; }
 .mind-t:hover > span { color: var(--ink); }
-.mind-t[aria-selected="true"] > span { color: var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; }
-.mind-t.is-left { flex-direction: row-reverse; }
+.mind-t[aria-selected="true"] > span { color: var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; }
 .mind-t.is-root[aria-selected="true"]:not(:focus-visible) > span { color: var(--graphite); outline: none; }
 .mind-t:focus-visible > span { outline-width: 2px; }
 

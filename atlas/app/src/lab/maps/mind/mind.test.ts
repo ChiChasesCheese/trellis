@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { layMind, parting, TALL, type Metrics, type Twig } from "./layout";
+import { firstOpen, fits, rowsIn, widest } from "./firstOpen";
 import { relevel, stepFrom, unfoldUnder } from "./nav";
 
 const twig = (key: string, kids: Twig[] = [], kind: Twig["kind"] = kids.length ? "branch" : "leaf"): Twig => ({ key, kind, title: key, kids: () => kids, count: kids.length, cards: 0, seen: 0, weight: kids.reduce((n, k) => n + 1 + k.weight, 0) });
@@ -81,5 +82,28 @@ describe("mind map keys", () => {
     expect(all).toEqual(new Set(["root", "a", "b"]));
     expect(unfoldUnder(root, all)).toEqual(new Set(["root"]));
     expect(unfoldUnder(leafA, new Set()).has("a1")).toBe(true);
+  });
+});
+
+describe("how a subject opens", () => {
+  const wide = (branches: number, leaves: number, seen: (i: number) => number = () => 0) =>
+    twig("root", Array.from({ length: branches }, (_, i) => ({ ...twig(`${i}`, Array.from({ length: leaves }, (_, j) => twig(`${i}.${j}`))), cards: 10, seen: seen(i) })), "root");
+  const stage = { w: 1440, h: 800 };
+  const first = (r: Twig, s = stage) => {
+    const width = (t: Twig) => t.title.length * 10;
+    const metrics: Metrics = { width, max: widest(r, s, true, width), gutter: 44 };
+    const open = firstOpen(r, metrics, true, s);
+    return { open, ok: fits(layMind(r, (k) => open.has(k), { ...metrics, rows: rowsIn(r, open, metrics, true, s) }, true), s) };
+  };
+  it("opens every branch when they all fit the stage", () => {
+    const { open, ok } = first(wide(12, 5));
+    expect(open.size).toBe(13);
+    expect(ok).toBe(true);
+  });
+  it("otherwise fills the stage, the branches under way first", () => {
+    const { open, ok } = first(wide(12, 12, (i) => (i === 3 || i === 9 ? 4 : 0)));
+    expect(ok).toBe(true);
+    expect(open.has("3") && open.has("9")).toBe(true);
+    expect(open.size).toBeLessThan(13);
   });
 });

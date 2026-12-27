@@ -11,9 +11,11 @@ export interface Twig {
   kids: () => Twig[];
   /** how many that would be */
   count: number;
-  /** a node's own cards and how many are studied: the line it stands on */
+  /** cards on a leaf, or in all under a branch, and how many are studied: the line it stands on */
   cards: number;
   seen: number;
+  /** which of a leaf's cards are studied, once they are known by name */
+  marks?: boolean[] | null;
   /** nodes in all under it, folded or not: what decides the side a branch grows to */
   weight: number;
 }
@@ -21,6 +23,8 @@ export interface Twig {
 export type Side = 1 | -1;
 export interface Placed {
   t: Twig;
+  /** what it says: the title, or without what stands in brackets or after a colon where the whole is too wide */
+  said: string;
   parent: Placed | null;
   depth: number;
   side: Side;
@@ -40,6 +44,8 @@ export interface Metrics {
   max: Record<Twig["kind"], number>;
   /** between a column's widest title and the next column */
   gutter: number;
+  /** how tall rows stand, 1 when left out */
+  rows?: number;
 }
 export interface Picture {
   items: Placed[];
@@ -54,6 +60,9 @@ export interface Picture {
 export const TALL: Record<Twig["kind"], number> = { root: 48, subject: 34, branch: 34, leaf: 32, card: 28 };
 /** between the last child of one parent and the first of the next */
 const BREAK = 10;
+/** no row is lower than this: a line of text and the line it stands on */
+const LEAST = 22;
+const short = (t: string) => t.replace(/[（(][^）)]*[）)]\s*$/, "").split(/[：:]/)[0]!.trim() || t;
 
 /** Where the branches part: as even as their order allows. It depends on the whole tree, not on what is open, so no branch
  * ever changes sides. */
@@ -74,8 +83,13 @@ export function layMind(root: Twig, isOpen: (key: string) => boolean, m: Metrics
   const items: Placed[] = [];
   const wide = { 1: [] as number[], [-1]: [] as number[] };
   let bottom = 0;
+  const tall = (t: Twig) => Math.max(LEAST, Math.round(TALL[t.kind] * (m.rows ?? 1)));
+  const gap = Math.round(BREAK * (m.rows ?? 1));
   const put = (t: Twig, parent: Placed | null, side: Side, depth: number, pos: number, size: number): Placed => {
-    const p: Placed = { t, parent, depth, side, open: t.count > 0 && isOpen(t.key), x: 0, y: 0, w: Math.min(m.max[t.kind], m.width(t)), pos, size };
+    // a second level has the width of the leaves' column, whether it unfolds or not
+    const max = Math.floor(t.kind === "branch" && depth > 1 ? Math.max(m.max.branch, m.max.leaf) : m.max[t.kind]);
+    const said = m.width(t) <= max ? t.title : short(t.title);
+    const p: Placed = { t, said, parent, depth, side, open: t.count > 0 && isOpen(t.key), x: 0, y: 0, w: Math.min(max, m.width(said === t.title ? t : { ...t, title: said })), pos, size };
     items.push(p);
     if (parent) wide[side][depth] = Math.max(wide[side][depth] ?? 0, p.w);
     return p;
@@ -84,30 +98,31 @@ export function layMind(root: Twig, isOpen: (key: string) => boolean, m: Metrics
     const p = put(t, parent, side, depth, pos, size);
     const kids = p.open ? t.kids() : [];
     if (!kids.length) {
-      bottom += TALL[t.kind];
+      bottom += tall(t);
       p.y = bottom - 6;
       return p;
     }
     const top = bottom;
     const placed = kids.map((k, i) => visit(k, p, side, depth + 1, i + 1, kids.length));
-    p.y = (placed[0]!.y + placed.at(-1)!.y) / 2;
+    p.y = Math.round((placed[0]!.y + placed.at(-1)!.y) / 2);
     // a parent taller than its only child still gets its height
-    bottom = Math.max(bottom, top + TALL[t.kind]) + BREAK;
+    bottom = Math.max(bottom, top + tall(t)) + gap;
     return p;
   };
   const r = put(root, null, 1, 0, 1, 1);
   const kids = r.open ? root.kids() : [];
   const cut = both && kids.length > 3 ? parting(kids) : kids.length;
-  // each side is centred on the root
+  // the root stands at half the height of each side
   const run = (from: number, to: number, side: Side) => {
     bottom = 0;
     const tops = kids.slice(from, to).map((k, i) => visit(k, r, side, 1, from + i + 1, kids.length));
+    if (tops.at(-1)?.open) bottom -= gap;
     if (!tops.length) return { mid: 0, h: 0, to: items.length };
-    return { mid: (tops[0]!.y + tops.at(-1)!.y) / 2, h: bottom, to: items.length };
+    return { mid: Math.round(bottom / 2), h: bottom, to: items.length };
   };
   const a = run(0, cut, 1);
   const b = run(cut, kids.length, -1);
-  r.y = Math.max(a.mid, b.mid, TALL.root);
+  r.y = Math.max(a.mid, b.mid, TALL.root / 2);
   items.forEach((p, i) => i > 0 && (p.y += r.y - (i < a.to ? a.mid : b.mid)));
 
   const edge = (side: Side) => {
@@ -116,9 +131,9 @@ export function layMind(root: Twig, isOpen: (key: string) => boolean, m: Metrics
     return at;
   };
   const [right, left] = [edge(1), edge(-1)];
-  const shift = cut < kids.length ? left.at(-1)! : 0;
+  const shift = cut < kids.length ? left.at(-1)! - m.gutter : 0;
   for (const p of items) p.x = shift + (p.depth === 0 ? 0 : p.side === 1 ? right[p.depth]! : -left[p.depth]! - p.w);
-  return { items, byKey: new Map(items.map((p) => [p.t.key, p])), w: shift + right.at(-1)!, h: Math.max(r.y + a.h - a.mid, r.y + b.h - b.mid), both: cut < kids.length };
+  return { items, byKey: new Map(items.map((p) => [p.t.key, p])), w: shift + right.at(-1)! - m.gutter, h: Math.max(r.y + a.h - a.mid, r.y + b.h - b.mid), both: cut < kids.length };
 }
 
 type Spot = { x: number; y: number; w: number };
