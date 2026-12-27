@@ -336,6 +336,8 @@ test("a mermaid fence becomes a diagram, drawn under the page's CSP", async ({ p
   await expect(page.locator(".ix-a figure.diagram svg")).toBeVisible({ timeout: 15_000 });
   await expect(page.locator(".ix-a pre code.language-mermaid")).toHaveCount(0);
   await expect(page.locator(".ix-a figure.diagram")).toContainText("client");
+  // a label is drawn as it was measured, on one line: a page rule for paragraphs once wrapped it and hid the rest
+  expect(await page.locator(".ix-a figure.diagram foreignObject p").first().evaluate((e) => getComputedStyle(e).whiteSpace)).toBe("nowrap");
   // light to dark: the diagram is drawn again in the other colours
   const fill = () => page.locator(".ix-a figure.diagram svg .node rect, .ix-a figure.diagram svg .node polygon, .ix-a figure.diagram svg .node path").first().evaluate((e) => getComputedStyle(e).fill);
   const light = await fill();
