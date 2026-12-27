@@ -2,8 +2,9 @@
 
     <id>\\t<domain>\\t<status>\\t<note>
 
-status is `live` (a tracked card file carries the id), `retired` (note: the reason) or `replaced` (note: the id of the
-card whose `replaces:` names it). A line is never deleted, so a card that vanishes from the vault without being
+status is `live` (a tracked card file carries the id), `retired` (note: the reason), `replaced` (note: the id of the
+card whose `replaces:` names it) or `local` (the card is still studied, but its file sits in a gitignored folder, so only
+the machine that holds it can see it; `update` sets this there, and sets it back to `live` when git tracks the file again). A line is never deleted, so a card that vanishes from the vault without being
 retired or replaced is a loss `check` can name. Only files git tracks count, like `trellis/atlas.py`.
 
 `scan` reads the frontmatter of every tracked card file; `update` and `check` are pure over its result.
@@ -33,8 +34,8 @@ import yaml
 from .atlas import tracked_files
 
 LEDGER_NAME = "cards.lock"
-LIVE, RETIRED, REPLACED = "live", "retired", "replaced"
-STATUSES = (LIVE, RETIRED, REPLACED)
+LIVE, RETIRED, REPLACED, LOCAL = "live", "retired", "replaced", "local"
+STATUSES = (LIVE, RETIRED, REPLACED, LOCAL)
 CARD_PATH = re.compile(r"^vault/(.+?)/cards/.+\.md$")
 _FRONT = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.S)
 _LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
@@ -196,6 +197,14 @@ def scan_extra(root: str | Path, tracked: set[str] | None = None) -> list[CardFi
     return out
 
 
+def scan_local(root: str | Path) -> set[str]:
+    """Ids of card files git ignores on purpose (private folders, .gitignore). A file that is merely not added yet does
+    not count: it is new work, not a card that left the public repository."""
+    out = subprocess.run(["git", "ls-files", "-z", "--others", "--ignored", "--exclude-standard", "vault"],
+                         cwd=root, capture_output=True, text=True, check=True).stdout
+    return {c.id for c in scan(root, {p for p in out.split("\0") if p})}
+
+
 def scan_retired_files(root: str | Path) -> list[CardFile]:
     """Every card file under research/retired/, read from disk (a file just moved is not tracked yet)."""
     root = Path(root)
@@ -265,10 +274,11 @@ def _replacers(cards: list[CardFile]) -> dict[str, list[str]]:
 
 # -- update ---------------------------------------------------------------------------------------
 
-def update(entries: dict[str, Entry], cards: list[CardFile], retired: dict[str, str] | None = None
-           ) -> tuple[dict[str, Entry], list[str]]:
+def update(entries: dict[str, Entry], cards: list[CardFile], retired: dict[str, str] | None = None,
+           local: set[str] | None = None) -> tuple[dict[str, Entry], list[str]]:
     """The ledger after this scan, and one line per change. Lines are added and re-marked, never removed.
-    `retired` (id -> domain, from `scan_retired`) marks a still-`live` line whose file was moved there by hand."""
+    `retired` (id -> domain, from `scan_retired`) marks a still-`live` line whose file was moved there by hand;
+    `local` (from `scan_local`) marks one whose file is now in a gitignored folder."""
     out = {i: Entry(e.id, e.domain, e.status, e.note) for i, e in entries.items()}
     changes: list[str] = []
     live = _live(cards)
@@ -277,6 +287,11 @@ def update(entries: dict[str, Entry], cards: list[CardFile], retired: dict[str, 
         if cid not in live and (old is None or old.status == LIVE):
             out[cid] = Entry(cid, old.domain if old else domain, RETIRED, "moved to research/retired")
             changes.append(f"~ {cid}  retired (file under research/retired)")
+    for cid in sorted(local or ()):
+        old = out.get(cid)
+        if old is not None and old.status == LIVE and cid not in live:
+            out[cid] = Entry(cid, old.domain, LOCAL)
+            changes.append(f"~ {cid}  local (its file is gitignored)")
     for cid, card in live.items():
         old = out.get(cid)
         if old is None:

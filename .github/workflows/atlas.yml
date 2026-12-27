@@ -1,6 +1,7 @@
 name: atlas
 # The public Atlas (ADR 0014, 0015): `trellis export` writes the contract, atlas/app is tested and built against it,
-# GitHub Pages serves both. The daily Snapshot commit (scripts/atlas_daily.py) triggers a fresh build.
+# GitHub Pages serves both. Progress comes from the data branch `atlas-progress` (scripts/atlas_daily.py pushes a Snapshot
+# there, and progress.yml on that branch then starts this workflow on main).
 on:
   push:
     branches: [main]
@@ -22,6 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
+      - name: Take the Snapshots from the data branch
+        run: |
+          git fetch -q --depth 1 origin atlas-progress
+          git checkout -q FETCH_HEAD -- snapshots
+          ls snapshots | tail -1
       - name: Export the contract
         run: uv run trellis export --out atlas/app/public/atlas-data
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1

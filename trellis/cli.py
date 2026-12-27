@@ -925,7 +925,7 @@ def cmd_ids(args) -> int:
     except (ledger.LedgerError, OSError, __import__("subprocess").CalledProcessError) as exc:
         _fail(str(exc))
     if args.update:
-        entries, changes = ledger.update(entries, cards, retired)
+        entries, changes = ledger.update(entries, cards, retired, ledger.scan_local(args.root))
         for line in changes:
             print(line)
         path = ledger.write_ledger(args.root, entries)

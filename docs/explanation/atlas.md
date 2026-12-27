@@ -19,7 +19,7 @@ history); this page says where to push.
 
 ```
 vault + skeletons + cards.lock --export--> atlas-data/ --> atlas/
-Anki --snapshot--> snapshots/<date>.json -----^
+Anki --snapshot--> snapshots/<date>.json -----^   (branch atlas-progress, four times a day, ADR 0018)
 ```
 
 ## Small changes and what each one touches

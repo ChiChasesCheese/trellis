@@ -4,13 +4,57 @@
 (../headlands/behavioral/stories/S5_cutover-with-the-production-query.md)
 (../headlands/behavioral/stories/S7_schema-pool-and-why-a-clone-is-fast.md)
 (../headlands/behavioral/stories/S8_fix-one-then-scan-the-repo.md)
+01-system-design
+02-kafka-event-streaming
+03-snowflake-warehouse
+04-terraform-iac
+05-kubernetes
+06-cicd-progressive-delivery
+07-data-pipelines-cdc
+08-observability-oncall
+09-sql-data-modeling
+10-correctness-idempotency
 R1_quant-stroller-research-platform
+R2_ai-native-migration
+S1
+S1 Amex 结算管线
+S10
 S10_retract-own-number
+S11
+S11 实习期事件流
+S1_amex-settlement-pipeline
 S1_settlement-pipeline-never-drop-bad-data
+S2
+S2 Quality-check 框架
+S3
+S3 ACH 费用 NULL 传播事故
 S3_silent-null-root-cause
+S4
+S4 AU Amex 退款费
+S5
+S5 Interchange 数据源切换
 S5_cutover-with-the-production-query
+S6
+S6 Anomaly detector go-no-go
 S6_per-row-cost-times-peak-rows
+S7
+S7_schema-pool
 S7_schema-pool-and-why-a-clone-is-fast
+S8
+S8 Terraform 7 分钟 RCA
 S8_fix-one-then-scan-the-repo
+S9
+S9 Amex 出款延迟事故
+TS01
+TS02
+TS03
+TS06
+TS08
+TS09
+TS10
+Tech Stacks
 hi-sdx-email-spf-dkim-dmarc
+interviews/companies/snowflake/debrief/2026-09-17-chakra/REVIEW
+offer.leverage
 src-abhaypaswan-chat-room-clip
+story.star-and-its-limits

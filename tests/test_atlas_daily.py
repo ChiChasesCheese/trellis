@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import subprocess
 import sys
 from pathlib import Path
 
@@ -68,3 +69,29 @@ def test_the_wal_file_is_copied_with_the_collection(tmp_path):
     assert col.with_name(col.name + "-wal").stat().st_size > 0
     assert atlas_daily.orphan_count(col) == 1
     db.close()
+
+
+def test_progress_goes_to_the_data_branch_and_touches_nothing_else(tmp_path):
+    def git(cwd, *args):
+        return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
+    remote, repo = tmp_path / "remote.git", tmp_path / "repo"
+    git(tmp_path, "init", "-q", "--bare", "-b", "main", str(remote))
+    git(tmp_path, "init", "-q", "-b", "main", str(repo))
+    git(repo, "config", "user.email", "t@example.com")
+    git(repo, "config", "user.name", "t")
+    git(repo, "remote", "add", "origin", str(remote))
+    (repo / "snapshots").mkdir()
+    (repo / "snapshots/2026-11-28.json").write_text("old\n")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-qm", "one")
+    git(repo, "push", "-q", "origin", "main", "main:atlas-progress")
+    head = git(repo, "rev-parse", "HEAD")
+    snap = tmp_path / "2026-12-27.json"
+    snap.write_text("a\n")
+    assert "pushed" in atlas_daily.push_progress(snap, repo)
+    assert atlas_daily.push_progress(snap, repo) == "atlas: no new progress"
+    snap.write_text("b\n")                                          # later the same day: the day's file is replaced
+    assert "pushed" in atlas_daily.push_progress(snap, repo)
+    assert git(remote, "show", "atlas-progress:snapshots/2026-12-27.json") == "b"
+    assert git(remote, "show", "atlas-progress:snapshots/2026-11-28.json") == "old"
+    assert git(repo, "rev-parse", "HEAD") == head and git(repo, "status", "--porcelain") == ""

@@ -1432,6 +1432,7 @@ def main() -> int:
             try:
                 import atlas_daily  # the public Atlas: today's Snapshot, committed by path (ADR 0014)
                 print(atlas_daily.continuity())  # reviewed cards must never vanish (ADR 0016)
+                print(atlas_daily.publish_projection())
                 print(atlas_daily.publish())
             except Exception as exc:
                 print(f"atlas: {exc}")

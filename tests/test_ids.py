@@ -67,6 +67,30 @@ def check(root):
     return ledger.check(ledger.read_ledger(root), ledger.scan(root))
 
 
+def test_a_card_moved_to_a_gitignored_folder_is_local_not_lost(repo):
+    update(repo)
+    (repo / ".gitignore").write_text("vault/other/\n", encoding="utf-8")
+    moved = repo / "vault/other/cards/card-b.md"
+    moved.parent.mkdir(parents=True)
+    (repo / "vault/demo/cards/card-b.md").rename(moved)
+    track(repo)
+    assert any("lost card-b" in p for p in check(repo))
+    entries, changes = ledger.update(ledger.read_ledger(repo), ledger.scan(repo), None, ledger.scan_local(repo))
+    ledger.write_ledger(repo, entries)
+    assert entries["card-b"].status == "local" and len(changes) == 1
+    assert check(repo) == []
+    (repo / ".gitignore").write_text("", encoding="utf-8")          # public again
+    track(repo)
+    update(repo)
+    assert ledger.read_ledger(repo)["card-b"].status == "live"
+
+
+def test_an_unadded_card_file_does_not_count_as_local(repo):
+    update(repo)
+    git(repo, "rm", "-q", "--cached", "vault/demo/cards/card-b.md")
+    assert ledger.scan_local(repo) == set()
+
+
 # -- T1 -----------------------------------------------------------------------------------------
 
 def test_update_lists_every_live_card_sorted(repo):
