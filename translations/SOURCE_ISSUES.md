@@ -66,6 +66,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-ordering-3-producer-retry` | idempotence on with max.in.flight above 5: with idempotence set explicitly the Java client refuses the configuration | 2026-12-27 |
 | `bagu-kafka-architecture-4-hw` | high watermark is the minimum LEO of the ISR replicas, not of "the replicas" | 2026-12-27 |
 | `bagu-kafka-architecture-3-isr, bagu-partition-count-1-how-many` | the same passage (ELR; Pulsar 5.0) appears twice in the card | 2026-12-27 |
+| `bagu-phantom-read-1-phantom-rr` | says an RR snapshot is from 事务开始时 (twice); it is created at the first snapshot read, as bagu-mvcc-4-rc-rr-view says | 2026-12-27 |
+| `bagu-replication-lag-1-lag-read-your-write` | advises binlog_transaction_dependency_tracking = WRITESET; the variable was probably removed in MySQL 8.4 (check the docs) | 2026-12-27 |
+| `hi-c-sd-elasticsearch-n10-pagination, hi-c-sd-elasticsearch-x03-deep-page` | _id as the search_after tiebreaker; the docs discourage sorting on _id, use PIT's _shard_doc or a unique keyword field (check the docs) | 2026-12-27 |
+| `bagu-bplus-tree-4-auto-inc, bagu-gap-deadlock-6-avoid, bagu-leftmost-index-failure-1-leftmost` | the same thing is said twice in the card (UUIDv7; insert directly; skip scan) | 2026-12-27 |
 
 ## Settled
 
