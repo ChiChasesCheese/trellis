@@ -35,6 +35,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-sdx-repl-siblings` | merging sibling counters by maximum loses concurrent increments; maximum is per replica, then summed (G-counter) | 2026-12-27 |
 | `hi-sdx-sec-passkeys-phishing` | "the private key never leaves the device" is not so for synced passkeys, which hi-sdx-sec-webauthn mentions | 2026-12-27 |
 | `hi-c-sd-cap-theorem-x03-ap-conflict` | 版本向量 and vector clock are treated as one thing (minor) | 2026-12-27 |
+| `lct-count-good-nodes-in-binary-tree` | with the card's code (mx = root.val) `>` on [3,3,null,4,2] gives 1, not 2; 2 only if mx starts at -inf | 2026-12-27 |
+| `lct-learn-list-tree-backtracking-1-10` | says remove(x) and push_front(x) each change four pointers; remove changes two | 2026-12-27 |
+| `lct-learn-list-tree-backtracking-1-8` | says CPython's x_add allocates an extra digit only when the highest may carry; probably always size_a + 1, then normalizes (check the source) | 2026-12-27 |
+| `lct-learn-list-tree-backtracking-1-6` | c is two things in one card: meeting point to entry in the drawing, cycle length in the key points | 2026-12-27 |
 
 ## Settled
 
