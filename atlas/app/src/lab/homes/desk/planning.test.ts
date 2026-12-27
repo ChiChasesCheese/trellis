@@ -18,7 +18,7 @@ describe("route", () => {
   const k = doc("k", [node("a", { studied: 5, hold: 0.7 }), node("b"), node("c"), node("d", { ready: true, core: true, bearing: 3 })]);
 
   it("repairs what the reader stumbled on, then goes on from the last leaf read", () => {
-    const l = log({ recent: [visit("a")], talks: [{ node: "a", domain: "k", at: 5, ms: 1, missed: ["x", "y"] }] });
+    const l = log({ recent: [visit("a")], talks: [{ node: "a", domain: "k", at: 5, ms: 1, asked: [], missed: ["x", "y"] }] });
     const legs = plan([k], l, 60);
     expect(names(legs)).toEqual(["a", "b", "c"]);
     expect(legs[0]).toMatchObject({ kind: "repair", why: { k: "stumbled", n: 2 } });
@@ -43,7 +43,7 @@ describe("route", () => {
     const d = doc("k", [node("a", { studied: 5, hold: 1, seen: ["a1"] }), node("b")]);
     const tries = { a1: { g: 1 as const, at: 3 } };
     expect(choicesFrom([d], log({ tries })).repair).toHaveLength(1);
-    expect(choicesFrom([d], log({ tries, talks: [{ node: "a", domain: "k", at: 9, ms: 1, missed: [] }] })).repair).toHaveLength(0);
+    expect(choicesFrom([d], log({ tries, talks: [{ node: "a", domain: "k", at: 9, ms: 1, asked: [], missed: [] }] })).repair).toHaveLength(0);
   });
   it("takes the snapshot's weak leaf before a thin one, skips sealed and finished leaves", () => {
     const d = doc("k", [node("a", { studied: 5, hold: 0.8 }), node("w", { studied: 5, hold: 0.4 }), node("s", { flags: ["sealed"] }), node("done", { studied: 5 }), node("n")], { next: { weak: [{ id: "w", hold: 0.4, judged: 3, bearing: 2, urgency: 1 }], ready: [], sealed: 1, uncovered: 0 } });
@@ -53,7 +53,7 @@ describe("route", () => {
   });
   it("swaps one leaf, keeps the others, and says when there is nothing left", () => {
     const c = choicesFrom([k], log({ recent: [visit("a")] }));
-    const legs = propose(c, 40).slice(0, 2);
+    const legs = propose(c, 40);
     expect(names(legs)).toEqual(["a", "b"]);
     const other = swap(c, legs, 1, 40, new Set(["k/b"]))!;
     expect(names(other)).toEqual(["a", "c"]);
@@ -64,7 +64,7 @@ describe("route", () => {
 
 describe("sitting", () => {
   it("knows which leaves were opened or explained since it began", () => {
-    const l = log({ recent: [visit("a", 50), visit("b", 5)], talks: [{ node: "a", domain: "k", at: 60, ms: 1, missed: [] }] });
+    const l = log({ recent: [visit("a", 50), visit("b", 5)], talks: [{ node: "a", domain: "k", at: 60, ms: 1, asked: [], missed: [] }] });
     const legs = ["a", "b"].map((n) => ({ domain: "k", node: n }));
     expect(legs.map((x) => doneSince(l, 10, x))).toEqual(["explained", null]);
     expect(upNext([{} as never, {} as never], ["explained", null])).toBe(1);

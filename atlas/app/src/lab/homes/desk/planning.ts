@@ -39,8 +39,8 @@ const THIN = 0.9;
 /** how many leaves after the last one read are offered before the core ones that are ready */
 const AHEAD = 2;
 
-/** Per card: about 800 characters at 350 a minute, plus an attempt; less for cards met before. Then two minutes to say it back. */
-export const minutesFor = (kind: Leg["kind"], cards: number): number => Math.round(cards * (kind === "repair" ? 2 : 2.6)) + 2;
+/** Per card: about 800 characters at 350 a minute, plus an attempt; less for cards met before. Then three to say it back and check. */
+export const minutesFor = (kind: Leg["kind"], cards: number): number => Math.round(cards * (kind === "repair" ? 2.2 : 2.8)) + 3;
 
 export const keyOf = (x: { domain: string; node: string }): string => `${x.domain}/${x.node}`;
 

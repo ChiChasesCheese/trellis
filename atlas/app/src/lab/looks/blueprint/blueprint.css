@@ -4,9 +4,12 @@
 @import "@fontsource/barlow/latin-500.css";
 @import "@fontsource/barlow/latin-600.css";
 
+/* the regular cut under the 500 that headings ask for, so Latin words weigh the same as the FangSong beside them */
+@font-face { font-family: "Barlow Drawn"; font-weight: 500; font-display: swap; src: url("@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2"); unicode-range: U+20-7E, U+A0-FF; }
+
 :root[data-look="blueprint"] {
   --sans: Barlow, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
-  --fang: Barlow, STFangsong, FangSong, "FangSong_GB2312", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --fang: "Barlow Drawn", STFangsong, FangSong, "FangSong_GB2312", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
   --read-face: var(--sans);
   --read-size: 17px;
   --read-leading: 1.85;
@@ -78,6 +81,7 @@
 :root[data-look="blueprint"] :is(h1, h2, h1 .ct, h2 .ct, .chapter-lead .ct) { font-family: var(--fang); font-weight: 500; letter-spacing: 0.015em; font-synthesis: none; -webkit-text-stroke: 0.022em; }
 :root[data-look="blueprint"] :is(h1, h2, .chapter-lead) :is(strong, code) { font-weight: 500; }
 :root[data-look="blueprint"] .chapter-card .chapter-lead .ct { font-size: 23px; font-weight: 500; }
+:root[data-look="blueprint"] .desk h2 { font-size: 26px; }
 :root[data-look="blueprint"] .bar { border-bottom: 4px double var(--rule-strong); }
 :root[data-look="blueprint"] .path-home { font-family: var(--fang); font-weight: 500; font-size: 17px; letter-spacing: 0.04em; }
 :root[data-look="blueprint"] :is(.bar-tools, .sheet) .btn { border-color: var(--rule-strong); }

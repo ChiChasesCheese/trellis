@@ -1,13 +1,16 @@
 import type { CSSProperties } from "preact";
 import { langTag } from "../../../context";
 import { useCommands, useKernel, useL } from "../../kernel/hooks";
-import type { HomeProps } from "../../kernel/protocol";
+import type { HomeProps, Place } from "../../kernel/protocol";
+import { Title } from "../../ui/Title";
 import { Key } from "../../ui/Key";
 import { BUDGETS, total } from "./planning";
 import type { Plan } from "./usePlan";
 import { reason } from "./words";
 
 type Props = Pick<HomeProps, "go" | "href"> & { plan: Plan; state: "loading" | "error" | "ok"; retry: () => void };
+
+const atHome = (p: Place) => p.at === "home";
 
 /** The time there is, drawn as a ruler: every leaf takes the length it needs. */
 export function Route({ plan, state, retry, go, href }: Props) {
@@ -22,7 +25,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
   useCommands(
     () => [
       { id: "desk-begin", group: "go", name: { zh: "开始这条路线", en: "Begin the route" }, keys: ["s"], when: (p) => p.at === "home", run: begin },
-      { id: "desk-time", group: "local", name: { zh: "换一个时长", en: "Change the time" }, keys: ["t"], when: (p) => p.at === "home", run: longer },
+      ...(done ? [] : [{ id: "desk-time", group: "local" as const, name: { zh: "换一个时长", en: "Change the time" }, keys: ["t"], when: atHome, run: longer }]),
     ],
     [plan],
   );
@@ -32,7 +35,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
     <section class="desk-route" aria-labelledby="desk-route-h">
       <header>
         <h2 id="desk-route-h">{done ? l("这次的路线", "This sitting") : l("留一段时间", "Set some time aside")}</h2>
-        <div class="desk-time" role="radiogroup" aria-label={l("多少分钟", "How many minutes")}>
+        {!done && <div class="desk-time" role="radiogroup" aria-label={l("多少分钟", "How many minutes")}>
           {BUDGETS.map((b) => (
             <label key={b}>
               <input type="radio" name="desk-time" checked={b === budget} onChange={() => plan.setBudget(b)} />
@@ -40,7 +43,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
             </label>
           ))}
           <span class="desk-unit" aria-hidden="true">{l("分钟", "min")}<Key of="t" /></span>
-        </div>
+        </div>}
       </header>
       {state === "error" && <p role="alert">{l("学科目录没有读到。", "The subject did not load.")} <button class="btn" onClick={retry}>{l("重试", "Retry")}</button></p>}
       {state === "loading" && <p class="desk-wait" style={{ "--m": budget } as CSSProperties}>{l("正在看你学到了哪里…", "Looking at where you are…")}</p>}
@@ -55,7 +58,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
                 <li key={i} class={done?.[i] ? "is-done" : undefined} style={{ "--m": leg.minutes } as CSSProperties}>
                   <span class="desk-mark" aria-hidden="true">{from}</span>
                   <div>
-                    <h3 lang={langTag(leg.lang)}><a href={href({ do: "read", domain: leg.domain, node: leg.node })}>{leg.title}</a></h3>
+                    <h3 lang={langTag(leg.lang)}><a href={href({ do: "read", domain: leg.domain, node: leg.node })}><Title of={leg.title} /></a></h3>
                     <p class="desk-reason">{leg.kind === "repair" && <b>{l("先补：", "Repair: ")}</b>}{reason(l, leg)}</p>
                     <p class="desk-size"><span lang={langTag(leg.lang)}>{leg.subject}</span>{l(`，${leg.cards} 张卡，约 ${leg.minutes} 分钟`, `, ${leg.cards} ${leg.cards === 1 ? "card" : "cards"}, about ${leg.minutes} min`)}</p>
                   </div>

@@ -4,6 +4,7 @@ import { summaryOf } from "../../../tree";
 import { useCommands, useL } from "../../kernel/hooks";
 import type { Log } from "../../kernel/journal";
 import type { HomeProps } from "../../kernel/protocol";
+import { Title } from "../../ui/Title";
 import { Key } from "../../ui/Key";
 import { ago } from "./words";
 
@@ -28,7 +29,7 @@ export function Resume({ atlas, go, href, log, docs, now }: HomeProps & { log: L
   return (
     <section class="desk-resume">
       <p class="desk-when">{l("上次停在", "You stopped at")} <a lang={lang} href={href({ do: "map", domain: last.domain, node: last.node })}>{subject?.title ?? last.domain}</a>{l("，", ", ")}{ago(l, last.at, now)}</p>
-      <h1 lang={lang}><a href={href(to)}>{last.title}</a></h1>
+      <h1 lang={lang}><a href={href(to)}><Title of={last.title} /></a></h1>
       {about && <p class="desk-about" lang={lang}>{about}</p>}
       <button class="btn desk-main" onClick={() => go(to)}>{l("接着读", "Read on")}<Key of="r" /></button>
     </section>

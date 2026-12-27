@@ -4,7 +4,7 @@
 .desk :is(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; padding: 0; }
 .desk ul, .desk ol { list-style: none; }
 .desk p { color: var(--pencil); line-height: 1.65; }
-.desk h1 { font: 600 clamp(32px, 3.6cqi + 16px, 60px) / 1.18 var(--read-face); letter-spacing: -0.02em; }
+.desk h1 { font: 600 clamp(32px, 3.6cqi + 16px, 60px) / 1.18 var(--read-face); letter-spacing: -0.02em; word-break: normal; }
 .desk h2 { font: 600 21px / 1.4 var(--read-face); }
 .desk :is(h1, h3) a, .desk li > a { color: var(--graphite); }
 .desk :is(h1, h3) a:hover, .desk li > a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
@@ -38,7 +38,7 @@
 .desk-route li::after { content: ""; position: absolute; inset: 0 0 auto 28px; border-top: 1px solid var(--rule-strong); }
 .desk-route li.is-done::before { border-left: 5px solid var(--graphite); }
 .desk-mark { position: absolute; left: 0; top: -0.7em; width: 22px; text-align: right; font-size: 14px; line-height: 1.4; color: var(--pencil); font-variant-numeric: tabular-nums; }
-.desk-route h3 { font: 600 19px / 1.45 var(--read-face); text-wrap: pretty; }
+.desk h3 { font: 600 19px / 1.45 var(--read-face); text-wrap: pretty; }
 .desk-reason { font-size: 15px; margin-top: 2px !important; color: var(--graphite) !important; }
 .desk-reason b { font-weight: 600; }
 .desk-size, .desk-did { font-size: 13.5px; color: var(--pencil); }
@@ -58,12 +58,11 @@
 .desk-lead { font: 400 clamp(20px, 1.1cqi + 14px, 28px) / 1.6 var(--read-face); color: var(--graphite) !important; max-width: 24em; margin-top: var(--s6) !important; }
 .desk-hello nav li { position: relative; padding: var(--s4) 0; border-top: 1px solid var(--rule-strong); }
 .desk-hello nav h2 { padding-bottom: var(--s3); }
-.desk-hello nav a { font: 600 19px / 1.45 var(--read-face); }
 .desk-hello nav a::after { content: ""; position: absolute; inset: 0; }
 
 .desk-all { padding: clamp(32px, 6vh, 56px) 0 clamp(48px, 9vh, 88px); border-top: 1px solid var(--rule-strong); }
 .desk-all > header { margin-bottom: var(--s4); }
-.desk-all h3 { font: 500 15px / 1.5 var(--sans); color: var(--pencil); margin: var(--s8) 0 0; }
+.desk .desk-all h3 { font: 500 15px / 1.5 var(--sans); color: var(--pencil); margin: var(--s8) 0 0; }
 .desk-all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: clamp(24px, 4cqi, 56px); }
 .desk-all li > a { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); min-height: 48px; padding: 14px 0 9px; font-size: 16px; line-height: 1.45; border-bottom: 1px solid var(--rule-strong); position: relative; }
 .desk-all .is-going::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 4px; width: max(4px, calc(var(--p) * 100%)); background: var(--leaf-4); }
