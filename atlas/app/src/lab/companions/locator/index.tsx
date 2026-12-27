@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { langTag } from "../../../context";
 import type { TNode } from "../../../tree";
-import { useL } from "../../kernel/hooks";
+import { useL, useLog } from "../../kernel/hooks";
 import type { CompanionProps } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
+import { stopKey, stopMarks } from "../../ui/stops";
 import { layMini, leavesOf, windowed } from "./layout";
 import { Picture } from "./Picture";
 import { useWalked } from "./useWalked";
@@ -19,6 +20,8 @@ export default function Locator({ world, node, cards, current, next, onRead, onM
   const l = useL();
   const tall = useHeight();
   const walked = useWalked(world.id, node.id);
+  const log = useLog();
+  const stops = useMemo(() => stopMarks(log), [log]);
   const [over, setOver] = useState<TNode | null>(null);
   const mini = useMemo(() => layMini(world.tree, node, WIDTH, Math.max(120, Math.min(520, tall - WORDS))), [world.tree, node, tall]);
   const all = useMemo(() => leavesOf(mini.of), [mini]);
@@ -31,11 +34,11 @@ export default function Locator({ world, node, cards, current, next, onRead, onM
   return (
     <aside class="locator" aria-label={l("你在哪里", "Where you are")}>
       <div class="locator-side">
-        <button class="locator-map" onClick={onMap}>
+        <p class="locator-of">
+          <small>{mini.spots.length < all.length ? l("这一支里，你附近的几组", "Around you in this branch") : l("你在这一支里", "You are in this branch")}</small>
           <span lang={lang}>{plain(mini.of)}</span>
-          <small>{l("回到地图", "Back to the map")}<Key of="m" /></small>
-        </button>
-        <Picture world={world} mini={mini} width={WIDTH + 6} node={node} at={at} next={next} walked={walked} over={over?.id ?? null} onOver={setOver} onGo={go} />
+        </p>
+        <Picture world={world} mini={mini} width={WIDTH + 6} node={node} at={at} next={next} walked={walked} over={over?.id ?? null} onOver={setOver} onGo={go} stopOf={(id) => stops.get(stopKey(world.id, id)) ?? null} />
         <p class="locator-name">{over && over !== node ? <span lang={lang}>{plain(over)}</span> : place}</p>
         {next && (
           <button class="locator-on" onClick={() => onRead(next.id)}>
@@ -43,6 +46,7 @@ export default function Locator({ world, node, cards, current, next, onRead, onM
             <span lang={lang}>{plain(next)}</span>
           </button>
         )}
+        <button class="locator-map" onClick={onMap}><small>{l("回到地图", "Back to the map")}<Key of="m" /></small></button>
       </div>
       <div class="locator-strip">
         <button onClick={onMap} aria-label={l(`${nth + 1}/${all.length}，${plain(mini.of)}，回到地图`, `${nth + 1}/${all.length}, ${plain(mini.of)}, back to the map`)}>
