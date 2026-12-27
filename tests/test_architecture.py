@@ -12,14 +12,14 @@ LAYERS = ("trellis", "planner", "scripts")          # a module may import its ow
 OUTSIDE_THE_PROJECT = {"scripts/reposition_new.py", "scripts/rename_decks.py"}  # run with Anki's own library, without this one
 BIGGEST = 500
 # planner/ is cut into layers; a module may import its own layer and the ones listed here (PL-1, changes/002-planner).
-# `quick` and `questions` are built in tasks T4 and T5: their rows are the strictest ones that can hold until then.
+# `quick` writes to Anki itself (push, the waiting deck), so it may use `apply`; `questions` is built later: its row is the strictest that can hold.
 PLANNER_MAY_IMPORT = {
     "model": set(),
     "inputs": {"model"},
     "decide": {"model", "inputs"},
     "apply": {"model", "inputs", "decide"},
     "report": {"model", "inputs", "decide"},
-    "quick": {"model", "inputs"},
+    "quick": {"model", "inputs", "apply"},
     "questions": {"model", "inputs"},
 }
 PLANNER_MODULE_LINES, PLANNER_FUNCTION_LINES = 400, 80

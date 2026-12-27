@@ -25,15 +25,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from planner.inputs.note_fields import match_note_fields  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 BATCH = 50
 SEP = "\x1f"
-
-
-def match_note_fields() -> None:
-    """Build note types with the Note fields only once the collection has them (the migration needs one full sync)."""
-    from trellis.render.note_types import NOTE_FIELDS
-    os.environ["TRELLIS_NOTE_FIELDS"] = "1" if NOTE_FIELDS[0] in call("modelFieldNames", modelName="Trellis QA") else "0"
 
 
 def built_notes(domain: str, folder: Path) -> dict[str, dict]:

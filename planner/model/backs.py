@@ -1,28 +1,14 @@
-"""What the test decks share: 碎片速刷 (system design), 算法模式识别 (LeetCode) and 每日测验.
+"""What the back of a test card shows, and the check that keeps a file of choice questions honest: pieces every test deck shares
+(碎片速刷, 算法模式识别, 低层设计测验, AI 测验).
 
-A test card is written from one or two source cards (the learning cards of an exam point, or a problem's card on the
-algorithm tree). Its front is answered by tapping, so the grade is not self-reported; its back is, in this order: the
-answer, why, an optional 延伸 line, the card's place in the knowledge graph (图谱), then the source cards under 原卡, so a miss is learnt on the spot and
-Anki's schedule brings it back. This module holds the pieces every such deck needs:
-
-    source_notes(idents)        the source cards as they stand in Anki (front and back HTML), by their `id::` tag
-    source_block(cards)         the 原卡 block for a back (one card open, a second one folded)
-    graph_block(rows, link)     the 图谱 block above it: what to learn first, what builds on it, where it is used
-    length_tell(options)        the checks that keep "pick the longest option" from passing a file of questions
-    first_answers(card ids)     each card's first real answer (the honest result of a test card)
-
-Deck builders: scripts/quick_deck.py (push), scripts/daily_quiz.py (import, full). Writers' rules:
-research/agents/recog-questions.md, research/sysdesign/QUICK_AGENT.md; the second reader: research/agents/recog-verify.md.
+A test card is written from one or two source cards. Its front is answered by tapping, so the grade is not self-reported; its back
+is, in this order: the answer, why, an optional 延伸 line, the card's place in the knowledge graph (图谱), then the source cards under
+原卡, so a miss is learnt on the spot and Anki's schedule brings it back.
 """
 from __future__ import annotations
 
 import html
 import re
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trellis.anki import invoke as anki  # noqa: E402
 
 SOURCE_CSS = """
 /* ---- test decks: the source cards under the answer (原卡) ---- */
@@ -64,21 +50,6 @@ def some(items: list[str], limit: int, unit: str) -> list[str]:
     return items[:limit] + ([f"<em>等共 {len(items)} {unit}</em>"] if len(items) > limit else [])
 
 
-def source_notes(idents: list[str]) -> dict[str, dict]:
-    """Card id -> {front, back}: the Question and Answer fields of the note tagged `id::<card id>`."""
-    out: dict[str, dict] = {}
-    wanted = sorted(set(idents))
-    for i in range(0, len(wanted), 40):
-        part = wanted[i:i + 40]
-        nids = anki("findNotes", query=" OR ".join(f'"tag:id::{x}"' for x in part))
-        for n in anki("notesInfo", notes=nids) if nids else []:
-            ident = next((t[4:] for t in n["tags"] if t.startswith("id::") and t[4:] in part), None)
-            if ident and "Question" in n["fields"] and "Answer" in n["fields"]:
-                back = re.sub(r'<details class="sec related-notes">.*\Z', "", n["fields"]["Answer"]["value"], flags=re.S)   # embedded neighbours: too long here
-                out[ident] = {"front": n["fields"]["Question"]["value"], "back": back}
-    return out
-
-
 def _label(front: str) -> str:
     text = html.unescape(re.sub(r"<[^>]+>", " ", re.sub(r'<span class="meta">.*?</span>', "", front, flags=re.S)))
     return html.escape(re.sub(r"\s+", " ", text).strip()[:36])
@@ -108,15 +79,3 @@ def length_tell(options: list[tuple[list[float], int]], ratio: float = 1.25) -> 
         longest += lens[right] > max(wrong)
         shortest += lens[right] < min(wrong)
     return far, longest, shortest
-
-
-def first_answers(card_ids: list[int]) -> dict[int, dict]:
-    """Card id -> its first real answer {ease, seconds, at}. A manual reschedule (type 4, ease 0) is not an answer."""
-    out = {}
-    for i in range(0, len(card_ids), 400):
-        revs = anki("getReviewsOfCards", cards=[str(c) for c in card_ids[i:i + 400]])
-        for cid, log in revs.items():
-            real = sorted((r for r in log if r["type"] in (0, 1, 2, 3) and r["ease"] > 0), key=lambda r: r["id"])
-            if real:
-                out[int(cid)] = {"ease": real[0]["ease"], "seconds": real[0]["time"] / 1000, "at": real[0]["id"]}
-    return out

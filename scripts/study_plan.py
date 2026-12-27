@@ -23,12 +23,13 @@ import challenge  # noqa: E402
 import company_deck  # noqa: E402
 import lc_analysis  # noqa: E402
 import lc_tree  # noqa: E402
-import quick_plan  # noqa: E402
 from planner.apply import decks, presets, saved  # noqa: E402
+from planner.apply.quick import for_the_day  # noqa: E402
 from planner.decide.today import decide  # noqa: E402
 from planner.inputs import config, files, system_design, today  # noqa: E402
 from planner.model import sprint  # noqa: E402
 from planner.report import page  # noqa: E402
+from planner.report.quick import line  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 
 
@@ -39,13 +40,13 @@ def morning(apply: bool, deep_only: bool = False) -> None:
     sprint_day, cfg = sprint.apply(config.load(), now.date())
     inputs = system_design.build(cfg)
     call("sync")  # always: reviews done on the phone are only here after a sync
-    quick = quick_plan.for_the_day(inputs.exam.model if inputs.exam else None, now, apply and not deep_only, call)
+    quick = for_the_day(inputs.exam.model if inputs.exam else None, now, apply and not deep_only, call)
     if apply and not deep_only:
         lc_analysis.main()  # today's LeetCode analysis: the reviews are picked from fresh numbers
     state = today.read(inputs, company_deck.decks(), company_deck.reserved(), None if deep_only else lc_tree.reviews_view(), not deep_only)
     day = decide(inputs, state, cfg, now, sprint_day, quick)
     saved.sprint(day.sprint_built)
-    report = page.build(day, cfg, state.logs, now, state.due_count, files.history(), quick_plan.line(quick) if quick else "",
+    report = page.build(day, cfg, state.logs, now, state.due_count, files.history(), line(quick) if quick else "",
                         challenge.line_for_report(dry=not apply))  # challenge cards wait until their leaf is learnt
     if deep_only:  # the deep dive alone: the rest of today's plan stays as dealt
         n = decks.redeal_dive(day.dive)

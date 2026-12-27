@@ -3,7 +3,7 @@
 - [x] T1 Layer tests, red first. Check: `pytest -k PL_1`
 - [x] T2 `planner/model`, `planner/inputs`. Depends on 001. Check: `pytest -k "PL_1 or PL_3"`, replay `report`
 - [x] T3 `planner/decide`, `planner/report`, `planner/apply`; `run()` goes. Check: `pytest -k PL_2`, replay `daily`, `deep`
-- [ ] T4 The quick deck: `planner/quick/`. Check: replay of the `quick-*` scenarios
+- [x] T4 The quick deck: `planner/quick/`. Check: replay of the `quick-*` scenarios
 - [x] T5 The retired decks. Check: `pytest -k PL_4`, replay `daily`
 - [ ] T6 Independent review
 
@@ -67,3 +67,29 @@ Bugs found (not fixed unless said):
 - `quick_plan.settings()` read the config file again inside the run; `decide` now takes it from the config it was given (same values: the sprint
   only changes `daily_new`).
 - Needs a change in `trellis/` (not mine): none new. Still open from T2: `trellis/exam_points.py` has its own `KP` path.
+
+## Notes from T4
+
+`scripts/quick_deck.py` (1,216 lines) and `quick_plan.py` (242) are now command lines (64 and 53 lines) over:
+
+- `planner/quick/`: `rules` (the reading budget and `check`, cut into one small function per format), `cards` (writers' rows, verdicts,
+  the self-graded rewrites, `all_cards`), `gate` (gate, show), `fields` (card to note fields, the 原卡 and 图谱 blocks), `templates` (the
+  note types, assembled from `templates/`), `push`, `tap`, `preview`, `report`.
+- `planner/quick/templates/`: `quick.css`, per format `<format>.front.html|js` and `.back.html|js`, and `shared/` (the script parts every
+  tapped format uses). A line that starts with `//` is a comment; lines are stripped and joined, so Anki gets the same bytes.
+  `tests/planner/test_quick_templates.py` holds a hash of each assembled front and back (three variants: with and without the Note
+  fields, and with auto flip off). The hashes were taken from the old Python strings: the files reproduce them exactly.
+- `planner/inputs/quick.py` (points, the cards in Anki with their answers, the saved plan), `planner/decide/quick.py` (pure: `decide`,
+  `target_day`, `prerequisites`), `planner/apply/quick.py` (the waiting deck, `deal`, `park`, the writes, `plan`, `for_the_day`),
+  `planner/report/quick.py` (`line`, `show`). `due_count` is asked only when the day is not decided yet, as before.
+- `scripts/test_cards.py` is gone: the page pieces (`SOURCE_CSS`, `GRAPH_CSS`, `graph_block`, `source_block`, `some`, `length_tell`) are
+  `planner/model/backs.py`, `source_notes` is `planner/inputs/sources.py`; `daily_quiz`, `card_tests`, `recog_bank` import from there.
+  `first_answers` had no caller and went. `match_note_fields` moved from `anki_refresh.py` to `planner/inputs/note_fields.py` (planner may
+  not import a script).
+- `quick` may import `apply` (test_architecture): `push` parks the fresh cards through `apply.quick`.
+
+Removed: `select` (and `plain`, `day_name`, `CHUNK`, which only it used), `quick_plan.deepen`, and a second `order` branch of `sides()` that
+could never run. Checked against the old code on all 3,151 cards of the repository plus 30 random mutations each: `check` gives the same
+answer (97,681 cases), `fields` the same fields.
+
+Kept as it was (noticed, not changed): the plan writes `prereq.json` (a file in the repository) even on a dry run, when a model is at hand.
