@@ -22,7 +22,10 @@
 .desk-resume .btn { margin-top: var(--s6); }
 
 .desk-route { padding-bottom: clamp(48px, 9vh, 88px); --gutter: 64px; --minute: 7px; }
-.desk-route > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--s2) var(--s6); margin-bottom: var(--s6); }
+.desk-top--lead .desk-route { padding-top: clamp(36px, 8vh, 88px); }
+.desk-route > header h1:focus { outline: none; }
+.desk-route > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); margin-bottom: var(--s6); }
+.desk-go { margin-left: auto; }
 .desk-time { display: flex; align-items: baseline; gap: var(--s1); }
 .desk-time label { cursor: pointer; position: relative; }
 .desk-time input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
@@ -44,8 +47,10 @@
 .desk-reason { font-size: 15px; margin-top: 2px !important; color: var(--graphite) !important; }
 .desk-reason b { font-weight: 600; }
 .desk-size, .desk-did { font-size: 13.5px; color: var(--pencil); }
-.desk-go { position: relative; display: flex; flex-wrap: wrap; gap: var(--s3); padding: var(--s6) 0 0 var(--gutter); }
-.desk-go::before { content: ""; position: absolute; left: 28px; top: 0; width: 20px; border-top: 1px solid var(--rule-strong); }
+/* the button stands with the time it answers to; the list below is what it starts */
+.desk-go { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.desk-total { position: relative; margin-left: 28px !important; width: 20px; border-top: 1px solid var(--rule-strong); }
+.desk-total .desk-mark { left: -28px; }
 
 .desk-kept { padding-top: clamp(36px, 8vh, 88px); font-size: 15px; }
 .desk-kept h2 { padding-bottom: var(--s2); border-bottom: 1px solid var(--rule-strong); }
@@ -55,12 +60,14 @@
 .desk-kept li p { font-size: 13.5px; }
 .desk-kept blockquote { margin-top: var(--s1); color: var(--graphite); font: 400 15px/1.65 var(--read-face, var(--sans)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
-.desk-hello { display: grid; gap: var(--s8) clamp(40px, 7cqi, 104px); padding: clamp(40px, 10vh, 112px) 0 clamp(40px, 9vh, 88px); }
-.desk-hello h1 { font-size: clamp(56px, 9cqi, 128px); line-height: 1; letter-spacing: -0.045em; }
-.desk-lead { font: 400 clamp(20px, 1.1cqi + 14px, 28px) / 1.6 var(--read-face, var(--sans)); color: var(--graphite) !important; max-width: 24em; margin-top: var(--s6) !important; }
-.desk-hello nav li { position: relative; padding: var(--s4) 0; border-top: 1px solid var(--rule-strong); }
-.desk-hello nav h2 { padding-bottom: var(--s3); }
-.desk-hello nav a::after { content: ""; position: absolute; inset: 0; }
+.desk-hello { padding: clamp(28px, 6vh, 64px) 0 clamp(28px, 5vh, 52px); }
+.desk-hello h1 { font-size: 21px; line-height: 1.4; letter-spacing: 0; }
+.desk-lead { font: 600 clamp(24px, 1.7cqi + 13px, 36px) / 1.45 var(--read-face, var(--sans)); letter-spacing: -0.01em; color: var(--graphite) !important; max-width: 22em; margin-top: var(--s2) !important; }
+.desk-try { padding-top: clamp(28px, 6vh, 64px); }
+.desk-try li { position: relative; }
+.desk-try li:hover a { text-decoration: underline; text-decoration-thickness: 1px; }
+.desk-try h3 { font-size: 16px; }
+.desk-try a::after { content: ""; position: absolute; inset: 0; }
 
 .desk-all { padding: clamp(32px, 6vh, 56px) 0 clamp(48px, 9vh, 88px); border-top: 1px solid var(--rule-strong); }
 .desk-all > header { margin-bottom: var(--s4); }
@@ -68,10 +75,11 @@
 .desk-all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: clamp(24px, 4cqi, 56px); }
 .desk-all li > a { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); min-height: 48px; padding: 14px 0 9px; font-size: 16px; line-height: 1.45; border-bottom: 1px solid var(--rule-strong); position: relative; }
 .desk-all .is-going::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 4px; width: max(4px, calc(var(--p) * 100%)); background: var(--leaf-4); }
-.desk-all li > a > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* a long name takes a second line, its gloss going down whole */
+.desk-all li > a > span { min-width: 0; }
+.desk-gloss { display: inline-block; }
 .desk-all small { flex: none; font-size: 13px; color: var(--pencil); }
 .desk-kept .desk-heat { margin-top: var(--s8); }
-.desk-hello .desk-heat { margin-top: clamp(32px, 5vh, 56px); }
 .desk-heat svg { display: block; max-width: 100%; height: auto; }
 .desk-heat text { font: 400 10.5px var(--sans); fill: var(--pencil); }
 .desk-heat rect { fill: var(--well); stroke: var(--rule); }
@@ -85,13 +93,14 @@
 
 @container desk (min-width: 940px) {
   .desk-top { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
-  .desk-hello { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); }
 }
 @container desk (max-width: 560px) {
   .desk-route { --gutter: 44px; }
   .desk-route li { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
   .desk-route li > .btn { justify-self: start; }
+  .desk-go { width: 100%; }
   .desk-main { flex: 1; }
+  .desk-time { margin-left: auto; }
 }
 @media (pointer: coarse) {
   .desk .btn, .desk-foot a, .desk-when a, .desk-kept li > a { min-height: 44px; }

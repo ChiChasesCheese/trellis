@@ -1,8 +1,9 @@
 import { useMemo, useState } from "preact/hooks";
 import { useLog } from "../../kernel/hooks";
 import type { HomeProps } from "../../kernel/protocol";
+import { Closing } from "./Closing";
 import { Colophon } from "./Colophon";
-import { Hello } from "./Hello";
+import { Hello, Try } from "./Hello";
 import { Kept } from "./Kept";
 import { Resume } from "./Resume";
 import { Route } from "./Route";
@@ -27,21 +28,35 @@ export default function Desk(props: HomeProps) {
   }, [atlas, log, under]);
   const { state, docs, retry } = useDocs(ids);
   const plan = usePlan(docs, under);
-  const route = <Route {...props} plan={plan} state={state} retry={retry} />;
+  // the route just put away at its closing: the next one opens the page, not the leaf that ended the last
+  const [turned, setTurned] = useState(false);
+  const ended = !!under && !!plan.done && plan.done.every(Boolean);
+  const lead = turned && !under;
+  const route = <Route {...props} plan={plan} state={state} retry={retry} lead={lead} />;
   const shared = { ...props, log, docs, now };
   return (
     <main class="desk">
       {fresh ? (
         <>
-          <Hello {...props} doc={docs[0]} />
+          <div class="desk-top">
+            <div>
+              <Hello {...props} />
+              {route}
+            </div>
+            <Try {...props} doc={docs[0]} />
+          </div>
           <Subjects {...props} />
-          {route}
+        </>
+      ) : ended ? (
+        <>
+          <Closing {...shared} route={under} texts={plan.texts} ready={state !== "loading"} onAway={() => (plan.drop(), setTurned(true))} />
+          <Subjects {...props} />
         </>
       ) : (
         <>
-          <div class="desk-top">
+          <div class={`desk-top${lead ? " desk-top--lead" : ""}`}>
             <div>
-              <Resume {...shared} />
+              {!lead && <Resume {...shared} />}
               {route}
             </div>
             <Kept {...shared} />

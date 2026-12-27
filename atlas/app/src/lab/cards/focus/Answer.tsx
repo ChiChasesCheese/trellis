@@ -2,7 +2,7 @@ import { useL } from "../../kernel/hooks";
 import type { Atlas } from "../../kernel/protocol";
 import { CardText } from "../../ui/CardText";
 
-/** The right page: blank and ruled while it is yours, then the answer. */
+/** Under the question: a few ruled lines while it is yours, then the answer, which takes the room it needs. */
 export function Answer({ atlas, id, text, lang, open }: { atlas: Atlas; id: string; text: string; lang: string; open: boolean }) {
   const l = useL();
   return open ? (

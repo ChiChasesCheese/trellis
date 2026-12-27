@@ -125,3 +125,15 @@ describe("what the page speaks about", () => {
     expect(ago((zh) => zh, at(26, 1), at(26, 9))).toBe("今天");
   });
 });
+
+describe("measured minutes", () => {
+  it("are the chapter's, for a repair too, and fill the time there is", () => {
+    const d = doc("k", ["a", "b", "c", "d", "e"].map((n) => node(n, n === "a" ? { studied: 5, hold: 0.5 } : { ready: true })));
+    const guessed = plan([d], EMPTY_LOG, 40);
+    expect(guessed.every((x) => !x.measured && x.minutes === 9)).toBe(true);
+    const texts = new Map(["a", "b", "c", "d", "e"].map((n) => [`k/${n}`, { minutes: 5, ids: [] }]));
+    const legs = propose(choicesFrom([d], EMPTY_LOG, texts), 40);
+    expect(legs).toHaveLength(5);
+    expect(legs.every((x) => x.measured && x.minutes === 5)).toBe(true);
+  });
+});

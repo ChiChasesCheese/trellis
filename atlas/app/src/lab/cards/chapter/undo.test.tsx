@@ -116,14 +116,15 @@ describe("a rehearsal", () => {
     expect(journal().talks[0].missed).toHaveLength(spot.size - 1);
   });
   it("counts the time spoken, however often the shell renders meanwhile", async () => {
-    await open("talk");
+    const node = spots.find((x) => x.d === spot.d && x.size > 0 && x.node !== spot.node && x.node !== spot.next)!.node; // rehearsals outlive a test
+    await open("talk", node);
     press(" ");
     await waitFor(() => expect($(".talk--say")).toBeTruthy());
     press("b"); // a bookmark: the shell renders again and hands over new functions
     await act(() => new Promise((r) => setTimeout(r, 60)));
     press(" ");
     await waitFor(() => expect($(".talk-answer")).toBeTruthy());
-    const kept = JSON.parse(sessionStorage.getItem(`trellis-lab-talk:${spot.d}/${spot.node}`)!);
+    const kept = JSON.parse(sessionStorage.getItem(`trellis-lab-talk:${spot.d}/${node}`)!);
     expect(Object.values<number>(kept.laps)[0]).toBeGreaterThanOrEqual(55);
   });
   it("is kept for a reload while it runs, and damaged data does no harm", async () => {

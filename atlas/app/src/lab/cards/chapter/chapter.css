@@ -21,6 +21,8 @@
 .chapter-toc a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .chapter-why { flex: none; font-size: 13px; color: var(--pencil); }
 .chapter-why--ask::before { content: ""; display: inline-block; width: 16px; margin-right: 8px; border-bottom: 2px solid var(--ink); vertical-align: middle; }
+/* a rail beside the text lists the same cards: the opening leaves its list out, and the first card moves up the page */
+@media (min-width: 1100px) { .stage--card:has(> .rail) .chapter-open > nav { display: none; } }
 .chapter-ways { display: flex; flex-wrap: wrap; gap: 0 var(--s6); border: 0; padding: 0; margin: var(--s4) 0 0; }
 .chapter-ways label { display: inline-flex; align-items: center; gap: var(--s2); min-height: 32px; font-size: 14px; color: var(--pencil); cursor: pointer; }
 .chapter-ways label:has(:checked) { color: var(--graphite); }

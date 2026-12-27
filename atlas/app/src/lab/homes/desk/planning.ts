@@ -5,17 +5,20 @@ import type { DomainDoc } from "../../../contract";
 import { buildTree, type Tree, type TNode } from "../../../tree";
 import type { Log } from "../../kernel/journal";
 import { trailOf } from "../../kernel/trail";
+import { named } from "./opens";
+import type { Texts } from "./useTexts";
 
 export const BUDGETS = [20, 40, 60] as const;
 export type Budget = (typeof BUDGETS)[number];
 
 export type Why =
   | { k: "stumbled"; n: number }
-  | { k: "weak"; hold: number; bearing: number }
+  | { k: "weak"; hold: number; bearing: number; opens: string | null }
   | { k: "thin"; hold: number }
   | { k: "after"; title: string }
   | { k: "half"; seen: number; of: number }
-  | { k: "ready"; core: boolean; bearing: number };
+  /** `bearing`: how many topics rest on it in all; `opens`: the name of one */
+  | { k: "ready"; core: boolean; bearing: number; opens: string | null };
 
 export interface Leg {
   domain: string;
@@ -28,28 +31,35 @@ export interface Leg {
   /** null: a stop of a route under way whose reason no longer holds */
   why: Why | null;
   minutes: number;
+  /** the minutes were read off its text, the way the chapter does it; false: guessed from the number of cards */
+  measured: boolean;
 }
 export interface Choices {
   repair: Leg[];
   forward: Leg[];
 }
 
-const MOST = 5;
+/** short leaves fill an hour with many stops; beyond this it is a list, not a route */
+const MOST = 8;
 /** below this a leaf counts as thinly kept when nothing is really weak */
 const THIN = 0.9;
 /** how many leaves after the last one read are offered before the core ones that are ready */
 const AHEAD = 2;
 
-/** From the number of cards alone; the chapter measures its own text once it is open. */
-export const minutesFor = (kind: Leg["kind"], cards: number): number => Math.max(2, Math.round(cards * (kind === "repair" ? 1.4 : 1.8))); // 1.8: the mean of `minutesOf` over all 15,186 cards; a second reading is quicker
+/** The chapter's own number once the text is in; before that a guess from the number of cards (1.8 min each, the mean of
+ * `minutesOf` over all 15,186 cards). */
+export function timeOf(texts: Texts | undefined, leaf: { domain: string; node: string }, cards: number): Pick<Leg, "minutes" | "measured"> {
+  const text = texts?.get(keyOf(leaf));
+  return text ? { minutes: text.minutes, measured: true } : { minutes: Math.max(2, Math.round(cards * 1.8)), measured: false };
+}
 
 export const keyOf = (x: { domain: string; node: string }): string => `${x.domain}/${x.node}`;
 
-export function choicesFrom(docs: DomainDoc[], log: Log): Choices {
+export function choicesFrom(docs: DomainDoc[], log: Log, texts?: Texts): Choices {
   const met = new Set([...log.recent, ...log.talks].map(keyOf));
   const lists = docs.map((doc) => {
     const tree = buildTree(doc.nodes);
-    const leg = (kind: Leg["kind"], n: TNode, why: Why): Leg => ({ domain: doc.id, subject: doc.title, lang: doc.lang, node: n.id, title: n.title, cards: ownCards(n), kind, why, minutes: minutesFor(kind, ownCards(n)) });
+    const leg = (kind: Leg["kind"], n: TNode, why: Why): Leg => ({ domain: doc.id, subject: doc.title, lang: doc.lang, node: n.id, title: n.title, cards: ownCards(n), kind, why, ...timeOf(texts, { domain: doc.id, node: n.id }, ownCards(n)) });
     return { ...repairsOf(doc, tree, log, leg), ...forwardOf(doc, tree, log, met, leg) };
   });
   const flat = (of: (l: (typeof lists)[number]) => Leg[]) => lists.flatMap(of);
@@ -70,7 +80,7 @@ function repairsOf(doc: DomainDoc, tree: Tree, log: Log, leg: Make) {
     .map(({ n, count }) => leg("repair", n, { k: "stumbled", n: count }));
   const weak = (doc.next?.weak ?? []).flatMap((w) => {
     const n = tree.byId.get(w.id);
-    return n && ownCards(n) ? [leg("repair", n, { k: "weak", hold: w.hold ?? 0, bearing: w.bearing })] : [];
+    return n && ownCards(n) ? [leg("repair", n, { k: "weak", hold: w.hold ?? 0, bearing: w.bearing, opens: named(tree, n) })] : [];
   });
   const thin = nodes
     .filter((n) => n.hold !== null && n.hold < THIN && !n.kids.length)
@@ -97,7 +107,7 @@ function forwardOf(doc: DomainDoc, tree: Tree, log: Log, met: Set<string>, leg: 
   const ready = trail
     .filter((n) => fresh(n) && !n.kids.length && (listed.has(n.id) || n.ready))
     .sort((a, b) => rank(a) - rank(b))
-    .map((n) => leg("forward", n, { k: "ready", core: n.core, bearing: n.bearing ?? n.required_by?.length ?? 0 }));
+    .map((n) => leg("forward", n, { k: "ready", core: n.core, bearing: n.bearing ?? n.required_by?.length ?? 0, opens: named(tree, n) }));
   const half = trail.filter((n) => fresh(n) && !n.kids.length && (n.studied ?? 0) > 0).map((n) => leg("forward", n, { k: "half", seen: n.studied!, of: n.cards }));
   return { after, ready, half };
 }

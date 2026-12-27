@@ -10,6 +10,9 @@ import { Key } from "../../ui/Key";
 import { branchAround } from "./where";
 import "./rail.css";
 
+/** Two lines are all a row has: without its glosses a name fits, and is not cut inside a bracket. */
+const plain = (name: string) => name.replace(/（[^（）]*）|(?<=[\s\u3400-\u9fff])\([^()]*\)/g, "").replace(/\s+/g, " ").trim() || name;
+
 /** Where am I in this leaf, in this branch, what comes next, how much is left. */
 export default function Rail({ atlas, world, node, cards, current, next, onMap }: CompanionProps) {
   const l = useL();
@@ -19,7 +22,7 @@ export default function Rail({ atlas, world, node, cards, current, next, onMap }
   const names = useMemo(() => {
     const whole = list.map(cardLabel);
     const lead = sharedLead(whole);
-    return whole.map((w) => rowLabel(w, lead));
+    return whole.map((w) => plain(rowLabel(w, lead)));
   }, [list]);
   const left = useMemo(() => (list.length ? minutesOf(list.slice(at)) : null), [list, at]);
   const branch = useMemo(() => branchAround(world.tree, node), [world.tree, node]);
