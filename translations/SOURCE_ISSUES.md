@@ -70,6 +70,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-replication-lag-1-lag-read-your-write` | advises binlog_transaction_dependency_tracking = WRITESET; the variable was probably removed in MySQL 8.4 (check the docs) | 2026-12-27 |
 | `hi-c-sd-elasticsearch-n10-pagination, hi-c-sd-elasticsearch-x03-deep-page` | _id as the search_after tiebreaker; the docs discourage sorting on _id, use PIT's _shard_doc or a unique keyword field (check the docs) | 2026-12-27 |
 | `bagu-bplus-tree-4-auto-inc, bagu-gap-deadlock-6-avoid, bagu-leftmost-index-failure-1-leftmost` | the same thing is said twice in the card (UUIDv7; insert directly; skip scan) | 2026-12-27 |
+| `lct-rotate-array` | the rotate-left follow-up says to split at k; the code already does, rotating left needs n - k | 2026-12-27 |
+| `lct-learn-dp-2-2` | says health 不能掉到 0 以下; in LC 174 it must stay at least 1, as the card's code says | 2026-12-27 |
+| `lct-count-negative-numbers-in-a-sorted-matrix` | the drawing gives j as 3, 3, 2, 0 (first negative column); the code's j is the last non-negative one: 2, 2, 1, -1 | 2026-12-27 |
+| `lct-learn-sliding-window-4-1, lct-learn-dp-1-2` | a stray 的 in "LC 1570：的稀疏向量" and "LC 213：的位置围成一圈" | 2026-12-27 |
 
 ## Settled
 
