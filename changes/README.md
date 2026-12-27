@@ -31,7 +31,7 @@ design has to be read again against [ADR 0019](../docs/adr/0019-the-page-is-asse
 |---|---|---|---|
 | `refactor/backend` | `~/Code/trellis-refactor-core` | the branch everything comes together on; change 003 is worked on here | 003 T1 next |
 | `refactor/deep-modules` | `~/Code/trellis-refactor` | change 002 (`planner/`, `scripts/`), started from `main`; to be rebased onto `refactor/backend` when done | T1–T2 in work |
-| `refactor/portfolio` | `~/Code/trellis-refactor-portfolio` | change 005; the same | T1 done, not committed yet |
+| `refactor/portfolio` | `~/Code/trellis-refactor-portfolio` | change 005, based on `refactor/backend` | on this base; T1, T2 and a first README done; numbers and T4 when 002 and 003 are in |
 | `refactor/app` | `~/Code/trellis-refactor-app` | change 004, three commits of moves on the old `main` | stopped 2026-12-27 04:03 |
 
 Behaviour is checked against a recording in a private lab folder on Chi's machine (`~/.local/state/trellis-refactor-lab`, tools in it under `tools/`):
