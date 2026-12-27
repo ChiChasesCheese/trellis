@@ -1,0 +1,14 @@
+/* Bench: the site's own colours and type, and one thing of its own: the rule that divides is a graduated one. It hangs from the
+   bar on every page and carries the main divisions; the pace of an answer and the minutes of a route are read off the same marks. */
+:root[data-look="bench"] {
+  --scale: linear-gradient(90deg, var(--map-line) 1px, transparent 1px) 0 0 / 50px 9px repeat-x, linear-gradient(90deg, var(--map-line) 1px, transparent 1px) 0 0 / 10px 5px repeat-x;
+}
+:root[data-look="bench"] .bar { border-bottom-color: var(--map-line); }
+:root[data-look="bench"] :is(.bar, .desk-all, .desk-foot, .talk-parts)::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; background: var(--scale); pointer-events: none; }
+:root[data-look="bench"] .bar { position: relative; }
+:root[data-look="bench"] .bar::after { top: 100%; }
+:root[data-look="bench"] :is(.desk-all, .desk-foot) { position: relative; border-top-color: var(--map-line); }
+:root[data-look="bench"] :is(.desk-all, .desk-foot, .talk-parts)::after { top: 0; }
+:root[data-look="bench"] .talk-parts { border-top-color: var(--map-line); }
+:root[data-look="bench"] .talk-parts > * { padding-top: 14px; }
+:root[data-look="bench"] .talk-parts i { padding: 0; }

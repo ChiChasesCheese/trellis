@@ -9,7 +9,18 @@
 .talk-at { margin: 0 0 var(--s3); font-size: 13px; color: var(--pencil); }
 .talk-about { font-size: 18px; color: var(--pencil); line-height: 1.7; }
 .talk-ready > p, .talk-sum > p { max-width: 40em; line-height: 1.75; color: var(--pencil); font-size: 15px; }
-.talk-row { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+.talk-plan { margin-top: clamp(24px, 4vh, 40px); }
+.talk-plan > p { font-size: 15px; color: var(--pencil); margin: 0 0 var(--s4); }
+.talk ol.talk-parts { list-style: none; margin: 0; padding: 0; }
+.talk-plan .talk-parts li { flex: 1 1 0; min-width: max-content; padding: var(--s2) var(--s2) 0; border-left: 2px solid var(--rule-strong); font-size: 15px; }
+.talk-plan .talk-parts li > span { all: unset; }
+.talk-plan small { display: block; font-size: 13px; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.talk-last { margin-top: clamp(24px, 4vh, 40px); }
+.talk-last h2 { font: 600 16px/1.5 var(--sans); margin: 0; }
+.talk-last ul { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.talk-last li { padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 15px; line-height: 1.55; }
+.talk-last p { margin: var(--s2) 0 0; font-size: 14px; color: var(--pencil); }
+.talk-row { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s8); }
 .talk-row .btn, .talk-foot .btn { height: auto; min-height: 44px; padding: 8px var(--s4); font-size: 14px; color: var(--graphite); border-color: var(--rule-strong); }
 .talk .talk-go { color: var(--stock); background: var(--graphite); border-color: var(--graphite); padding-inline: var(--s6); }
 .talk-go kbd { color: inherit; border-color: currentColor; }

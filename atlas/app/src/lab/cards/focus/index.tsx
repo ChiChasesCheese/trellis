@@ -10,18 +10,19 @@ import { after, again, freshPass, marksOf, nextRound, type Pass } from "./pass";
 import { Question } from "./Question";
 import { Answer } from "./Answer";
 import { Result } from "./Result";
+import { Under } from "./Under";
 import { useSwipe } from "./useSwipe";
 import "./focus.css";
 import { scrollerOf } from "../../ui/scroller";
 
 const passes = new Map<string, Pass>(); // a look at the map does not end the pass
 
-/** One card on an open spread: the question on the left page, your answer on the right one, then theirs. */
+/** One card lying on the rest of its stack: the question, a few lines for your own answer, then theirs in their place. */
 export default function Focus({ atlas, world, node, cards, current, onCurrent, onLeaf, prev, next, expose }: CardProps) {
   const { journal } = useKernel();
   const log = useLog();
   const root = useRef<HTMLElement>(null);
-  const spread = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
   const key = `${world.id}/${node.id}`;
   const [pass, setPass] = useState<Pass>(() => {
     const had = passes.get(key);
@@ -97,7 +98,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
     },
     [cards, i, onCurrent, onLeaf, next, prev],
   );
-  useSwipe(spread, { hasPrev: i > 0 || !!prev, hasNext: i < cards.length - 1 || !!next, still: atlas.still, onTurn: turn });
+  useSwipe(sheet, { hasPrev: i > 0 || !!prev, hasNext: i < cards.length - 1 || !!next, still: atlas.still, onTurn: turn });
 
   // a layout effect: a second key in the same frame must meet the new card, not the last one
   useLayoutEffect(() => {
@@ -127,9 +128,14 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
     );
   return (
     <article class="focus" ref={root} tabIndex={-1} aria-label={node.title}>
-      <div class="focus-spread" ref={spread}>
-        <Question key={card.id} atlas={atlas} card={card} face={face} name={names[i]!} lang={world.doc.lang} at={i + 1} of={cards.length} />
-        <Answer key={`${card.id}:a`} atlas={atlas} id={card.id} text={face.answer} lang={world.doc.lang} open={open} />
+      <div class="focus-table">
+        <div class="focus-stack">
+          <Under left={cards.length - 1 - i} />
+          <div class="focus-sheet" ref={sheet}>
+            <Question key={card.id} atlas={atlas} card={card} face={face} name={names[i]!} lang={world.doc.lang} at={i + 1} of={cards.length} />
+            <Answer key={`${card.id}:a`} atlas={atlas} id={card.id} text={face.answer} lang={world.doc.lang} open={open} />
+          </div>
+        </div>
       </div>
       <Foot
         open={open}

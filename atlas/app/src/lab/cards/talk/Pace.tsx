@@ -4,13 +4,18 @@ import { clock, paceAt, PARTS } from "./timing";
 import { spoken, type Session } from "./session";
 import { useNow } from "./useSession";
 
+export const usePartNames = () => {
+  const l = useL();
+  return [l("先说结论", "The point"), l("怎么做，为什么", "How and why"), l("代价和取舍", "What it costs")];
+};
+
 /** Not a countdown: a measure in three parts that says what an answer should be doing by now. Past its end it only rests. */
 export function Pace({ s, target, still, onToggle }: { s: Session; target: number; still: boolean; onToggle: () => void }) {
   const l = useL();
   const now = useNow(s.since !== null);
   const ms = spoken(s, s.since === null ? 0 : Math.max(now, s.since));
   const { share, part, over } = paceAt(ms, target);
-  const names = [l("先说结论", "The point"), l("怎么做，为什么", "How and why"), l("代价和取舍", "What it costs")];
+  const names = usePartNames();
   return (
     <div class="talk-pace">
       <div class="talk-parts" aria-hidden="true">

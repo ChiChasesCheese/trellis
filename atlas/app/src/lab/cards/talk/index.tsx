@@ -2,6 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "preact
 import { cardLabel } from "../../../cards";
 import { useCommands, useKernel, useL, useLog } from "../../kernel/hooks";
 import type { CardProps } from "../../kernel/protocol";
+import { minutesOf } from "../../kernel/trail";
 import { Ask } from "./Ask";
 import { faceOf } from "../../ui/face";
 import { targetOf } from "./timing";
@@ -93,7 +94,7 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
   return (
     <article class={`talk talk--${s.phase}`} ref={root} tabIndex={-1} aria-label={node.title}>
       {s.phase === "ready" ? (
-        <Ready node={node} lang={world.doc.lang} count={cards.length} minutes={Math.max(1, Math.round(faces.reduce((a, f) => a + targetOf(f.answer), 0) / 60_000))} last={talks.at(-1) ?? null} onStart={(short) => begin(short ? shortPlan(ids, SHORT, talks.at(-1)?.missed ?? [], (id) => (log.tries[id]?.g ?? 1) < 3) : ids)} />
+        <Ready node={node} lang={world.doc.lang} count={cards.length} each={faces.reduce((a, f) => a + targetOf(f.answer), 0) / faces.length} reading={minutesOf(cards)} last={talks.at(-1) ?? null} nameOf={(id) => names[ids.indexOf(id)] ?? null} onStart={(short) => begin(short ? shortPlan(ids, SHORT, talks.at(-1)?.missed ?? [], (id) => (log.tries[id]?.g ?? 1) < 3) : ids)} />
       ) : s.phase === "sum" ? (
         <Summary s={s} ids={ids} names={names} lang={world.doc.lang} before={talks.filter((t) => t.at !== s.saved)} next={next} onAgain={(plan) => plan ? begin(ids.filter((id) => plan.includes(id))) : update(() => ready(ids[0]!))} onLeaf={onLeaf} />
       ) : (

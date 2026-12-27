@@ -6,8 +6,7 @@ import { CardText } from "../../ui/CardText";
 import { type Face } from "../../ui/face";
 import { Title } from "../../ui/Title";
 
-
-/** The left page. It stays where it is when the answer opens, so the two can be compared. */
+/** The head of the sheet. It stays where it is when the answer opens, so the two can be compared. */
 export function Question({ atlas, card, face, name, lang, at, of }: { atlas: Atlas; card: CardLine; face: Face; name: string; lang: string; at: number; of: number }) {
   const l = useL();
   const bare = !face.title && !!face.lead;

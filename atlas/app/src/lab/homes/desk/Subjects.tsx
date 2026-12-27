@@ -5,6 +5,8 @@ import { useL } from "../../kernel/hooks";
 import type { HomeProps } from "../../kernel/protocol";
 import { shelve } from "./choose";
 
+const glossed = (title: string) => title.split(/(（[^（）]*）)/).map((x, i) => (i % 2 ? <span class="desk-gloss" key={i}>{x}</span> : x));
+
 /** Every subject. The line under a name is its progress, so the list needs no second graphic. */
 export function Subjects({ atlas, href }: HomeProps) {
   const l = useL();
@@ -17,7 +19,7 @@ export function Subjects({ atlas, href }: HomeProps) {
   const row = (d: IndexDomain) => (
     <li key={d.id}>
       <a href={href({ do: "map", domain: d.id })} style={{ "--p": d.cards ? (d.studied ?? 0) / d.cards : 0 } as CSSProperties} class={d.studied ? "is-going" : undefined}>
-        <span lang={langTag(d.lang)}>{d.title}</span>
+        <span lang={langTag(d.lang)}>{glossed(d.title)}</span>
         <small>{d.studied ? <><span class="sr">{l("学过 ", "studied ")}</span>{n(d.studied)} / {n(d.cards)}</> : l(`${n(d.cards)} 张`, `${n(d.cards)} cards`)}</small>
       </a>
     </li>

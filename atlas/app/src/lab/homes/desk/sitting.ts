@@ -5,7 +5,8 @@ import type { DomainDoc } from "../../../contract";
 import { buildTree } from "../../../tree";
 import type { Log } from "../../kernel/journal";
 import { underway, type Route, type Stop } from "../../kernel/route";
-import { BUDGETS, choicesFrom, keyOf, minutesFor, type Budget, type Leg } from "./planning";
+import { BUDGETS, choicesFrom, keyOf, timeOf, type Budget, type Leg } from "./planning";
+import type { Texts } from "./useTexts";
 
 const KEY = "trellis-lab-desk";
 const USUAL: Budget = 40;
@@ -27,21 +28,21 @@ export function routeOf(log: Log, now: number): Route | null {
 
 /** The stops as this page shows them. The reasons are the ones that held when the route was begun, so the journal is read as
  * it was then; a stop that can no longer be explained is shown without one. */
-export function legsOf(route: Route, docs: DomainDoc[], log: Log): Leg[] {
+export function legsOf(route: Route, docs: DomainDoc[], log: Log, texts?: Texts): Leg[] {
   const then = <T extends { at: number }>(xs: T[]) => xs.filter((x) => x.at < route.at);
   const tries = Object.fromEntries(Object.entries(log.tries).filter(([, t]) => t.at < route.at));
-  const { repair, forward } = choicesFrom(docs, { ...log, tries, recent: then(log.recent), talks: then(log.talks) });
+  const { repair, forward } = choicesFrom(docs, { ...log, tries, recent: then(log.recent), talks: then(log.talks) }, texts);
   return route.stops.map((s, i) => {
     const mine = (x: Leg) => keyOf(x) === keyOf(s);
     // a route begins with its repair, if it has one
-    return (i ? (forward.find(mine) ?? repair.find(mine)) : (repair.find(mine) ?? forward.find(mine))) ?? plainLeg(s, docs);
+    return (i ? (forward.find(mine) ?? repair.find(mine)) : (repair.find(mine) ?? forward.find(mine))) ?? plainLeg(s, docs, texts);
   });
 }
-function plainLeg({ domain, node, title, lang }: Stop, docs: DomainDoc[]): Leg {
+function plainLeg({ domain, node, title, lang }: Stop, docs: DomainDoc[], texts?: Texts): Leg {
   const doc = docs.find((d) => d.id === domain);
   const n = doc && buildTree(doc.nodes).byId.get(node);
   const cards = n ? ownCards(n) : 0;
-  return { domain, node, title, lang, subject: doc?.title ?? domain, cards, kind: "forward", why: null, minutes: minutesFor("forward", cards) };
+  return { domain, node, title, lang, subject: doc?.title ?? domain, cards, kind: "forward", why: null, ...timeOf(texts, { domain, node }, cards) };
 }
 
 export function readBudget(raw: string | null): Budget {

@@ -1,0 +1,43 @@
+/* The end of a route: every card of it laid out once, face up or face down. */
+.desk-end { display: grid; gap: 0 clamp(40px, 7cqi, 104px); padding: clamp(36px, 8vh, 88px) 0 clamp(48px, 9vh, 88px); }
+.desk-end--wait { min-height: 50vh; }
+.desk-end-head { padding-bottom: clamp(28px, 5vh, 52px); }
+.desk-end-head h1 { max-width: 20em; }
+/* the sentence breaks between its halves, not inside a number */
+.desk-end-head h1 span { display: inline-block; white-space: pre-wrap; }
+.desk-ends > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s6); align-items: center; padding: 14px 0; border-top: 1px solid var(--rule-strong); }
+.desk-ends > li:last-child { border-bottom: 1px solid var(--rule-strong); }
+.desk .desk-ends h2 { font-size: 18px; min-width: 0; }
+.desk-ends h2 a { color: var(--graphite); }
+.desk-ends p { grid-column: 1; font-size: 14px; }
+/* a card each: solid came back, half did so in part, struck through did not, an outline was not tried */
+.desk-sheets { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 176px; }
+.desk-sheets i { width: 17px; height: 24px; border: 1px solid var(--faint); border-radius: 1px; }
+.desk-sheets .is-had { background: var(--graphite); border-color: var(--graphite); }
+.desk-sheets .is-part { border-color: var(--graphite); background: linear-gradient(transparent 50%, var(--graphite) 50%); }
+.desk-sheets .is-miss { border-color: var(--graphite); border-width: 1.5px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--graphite) calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 1px)); }
+.desk-next { padding-top: 14px; }
+.desk-next > p { margin-top: var(--s2); font-size: 16px; }
+.desk-next .desk-main { display: block; margin-top: var(--s4); }
+.desk-quiet { margin-top: var(--s2); min-height: 36px; padding: 0; background: none; border: 0; font-size: 14px; color: var(--pencil); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; cursor: pointer; }
+.desk-quiet:hover { color: var(--graphite); }
+.desk-next h2 ~ h2 { margin-top: var(--s8); }
+.desk-next ul { margin-top: var(--s2); }
+.desk-next li { border-bottom: 1px solid var(--rule); }
+.desk-next li a { display: block; padding: 9px 0; font-size: 15px; line-height: 1.5; }
+@container desk (min-width: 940px) {
+  .desk-end { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+  .desk-end-head { grid-column: 1 / -1; }
+}
+@container desk (max-width: 939.98px) { .desk-next { padding-top: var(--s8); } }
+@container desk (max-width: 560px) {
+  .desk-ends > li { gap: var(--s1) var(--s4); }
+  .desk-ends h2 { grid-column: 1 / -1; }
+  .desk-sheets { grid-row: 2; max-width: 132px; }
+  .desk-next .desk-main { width: 100%; }
+}
+@media (pointer: coarse) {
+  .desk-quiet, .desk-next li a { min-height: 44px; }
+  /* the link takes in the air around it; the page does not move */
+  .desk-ends h2 a { display: block; padding-block: 12px; margin-block: -12px; }
+}
