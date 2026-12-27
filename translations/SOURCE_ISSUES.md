@@ -26,6 +26,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-db-consistency-4-double-delete` | the basic answer puts the first delete after the database update; diagram, 讲明白 and example put it before | 2026-12-27 |
 | `hi-sd-data-modeling-8-sharding-key` | "近期数据读多，但写入分散" as the reason time ranges suit archiving conflicts with the sentence before: all writes land in the newest range | 2026-12-27 |
 | `hi-c-sd-data-modeling-b01-mvcc-isolation` | calls it a lost update yet stock becomes -1; a lost update leaves 0 with two sold, -1 comes from two relative decrements | 2026-12-27 |
+| `lct-learn-data-structures-our-hashing` | the pitfall "字母异位词不比长度" uses s="a", t="ab", which returns false correctly; should be s="ab", t="a" | 2026-12-27 |
+| `lct-redundant-connection` | the picture shows fa[2]=3, root 3; the code attaches the smaller set to the larger: fa[3]=2, root 2 | 2026-12-27 |
+| `lct-learn-data-structures-6-2` | LC 440 pitfall says cut off with min(n, hi); lct-k-th-smallest-in-lexicographical-order calls that the bug and uses min(n + 1, hi) | 2026-12-27 |
+| `lct-range-sum-query-mutable` | picture says 改下标 3（树状数组里是 3）; with the 0-based update index 3 is tree position 4, the path 3→4→8 belongs to index 2 | 2026-12-27 |
+| `lct-redundant-connection-ii` | last follow-up says O(n) 次检查 with two candidates; it is at most two checks of O(n) each | 2026-12-27 |
 
 ## Settled
 
