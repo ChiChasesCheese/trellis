@@ -51,6 +51,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-find-bottom-left-tree-value` | pitfall 2 is headed "the deepest leaf", its reason is about left children | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-2-15` | says names may hold any character without delimiter, but the code splits on spaces and parses ints | 2026-12-27 |
 | `lct-serialize-and-deserialize-n-ary-tree` | pitfall 2 says next(tokens); the variable is `it` | 2026-12-27 |
+| `hi-c-sd-long-running-tasks-y06-process-vs-task` | the answer ends with a bare 数字 heading and nothing under it | 2026-12-27 |
+| `hi-ov-large-blobs-2-options` | 签名不能限制 HTTP 动词和头 reads as a fact; it is a precondition (the signed URL must not restrict the verbs and headers needed), as n13 and x10 say | 2026-12-27 |
+| `hi-sdx-obj-compute-storage-separation, hi-sdx-obj-vs-filesystem` | object storage's first byte as 十几毫秒; y06-throughput and hi-sdx-small-objects-cost say 100–200 ms | 2026-12-27 |
+| `hi-c-sd-long-running-tasks-x03-queue-pick` | says Kafka has no per-message retry; share groups (4.2) have it, so "ordinary consumer groups" | 2026-12-27 |
+| `hi-c-sd-scaling-reads-b03-xfetch` | "only one or two requests trigger first" does not hold for a hot key at thousands of requests a second with the card's own 14% | 2026-12-27 |
 
 ## Settled
 
