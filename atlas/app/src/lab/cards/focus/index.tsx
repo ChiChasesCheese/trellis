@@ -5,7 +5,7 @@ import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
 import { faceOf } from "../../ui/face";
 import { Foot, MARKS } from "./Foot";
-import { elsewhere, openedAt } from "./since";
+import { elsewhere, openedAt } from "../../kernel/since";
 import { after, again, freshPass, marksOf, nextRound, type Pass } from "./pass";
 import { Question } from "./Question";
 import { Answer } from "./Answer";

@@ -3,7 +3,7 @@ import type { CardLine } from "../../../contract";
 import type { TNode } from "../../../tree";
 import { useKernel } from "../../kernel/hooks";
 import type { Log } from "../../kernel/journal";
-import { elsewhere, marksSince, openedAt } from "./since";
+import { elsewhere, marksSince, openedAt } from "../../kernel/since";
 import { postures, type Asking } from "./posture";
 
 interface Memory {

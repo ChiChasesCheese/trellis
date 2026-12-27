@@ -1,6 +1,6 @@
 // One pass through a leaf: which card comes after a mark, and how the pass went. Pure.
 import type { Grade, Log } from "../../kernel/journal";
-import { marksSince } from "./since";
+import { marksSince } from "../../kernel/since";
 
 export type Marks = Readonly<Record<string, Grade>>;
 

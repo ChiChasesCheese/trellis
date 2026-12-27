@@ -1,7 +1,6 @@
 // The one rule every reader follows for what counts as "just now": the marks made since this leaf was opened. An opening
 // lasts through the map, a change of reader and a reload; it ends when another leaf is read, or after a few hours.
-// Parts may not import each other, so cards/focus and cards/chapter each hold this file; since.test.ts keeps them the same.
-import type { Grade, Log } from "../../kernel/journal";
+import type { Grade, Log } from "./journal";
 
 const SITTING = 4 * 3600_000;
 

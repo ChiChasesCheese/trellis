@@ -22,3 +22,5 @@ html, body { height: 100%; overscroll-behavior: none; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 /* Room at the foot of the reading stage: a companion that sits at the bottom sets it, a sticky bar in a card stage stands on it. */
 .stage--card { --stage-foot: 0px; }
+/* above the buttons a reader keeps at its foot */
+.stages--card ~ .toast-slot { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
