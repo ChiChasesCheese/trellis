@@ -56,6 +56,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-sdx-obj-compute-storage-separation, hi-sdx-obj-vs-filesystem` | object storage's first byte as 十几毫秒; y06-throughput and hi-sdx-small-objects-cost say 100–200 ms | 2026-12-27 |
 | `hi-c-sd-long-running-tasks-x03-queue-pick` | says Kafka has no per-message retry; share groups (4.2) have it, so "ordinary consumer groups" | 2026-12-27 |
 | `hi-c-sd-scaling-reads-b03-xfetch` | "only one or two requests trigger first" does not hold for a hot key at thousands of requests a second with the card's own 14% | 2026-12-27 |
+| `lct-longest-substring-with-at-most-two-distinct-characters` | without deleting the key "eceba" is said to give 2; the card's code raises IndexError | 2026-12-27 |
+| `lct-count-complete-subarrays-in-an-array` | without deleting the key [1,3,1,2,2] is said to give 10; the code raises IndexError | 2026-12-27 |
+| `lct-expression-add-operators` | the follow-up says drop `expr`; the variable is `path` | 2026-12-27 |
+| `lct-count-the-number-of-good-subarrays` | the second pitfall's heading (先减计数再减对数) states the correct order, not the mistake | 2026-12-27 |
 
 ## Settled
 
