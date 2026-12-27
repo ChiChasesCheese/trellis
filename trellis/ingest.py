@@ -49,9 +49,6 @@ class IngestError(RuntimeError):
 # web pages full of chrome; an epub chapter is already just the content, and
 # what matters is not losing code blocks, lists and tables.
 
-_BLOCK = {"p", "div", "section", "article", "h1", "h2", "h3", "h4", "h5", "h6",
-          "ul", "ol", "li", "pre", "blockquote", "table", "tr", "figure",
-          "figcaption", "dl", "dt", "dd", "hr", "body"}
 _SKIP = {"script", "style", "head", "title", "nav", "svg"}
 
 

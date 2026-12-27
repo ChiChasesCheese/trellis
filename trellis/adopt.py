@@ -27,7 +27,6 @@ from pathlib import Path
 import yaml
 
 _HEADING_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
-_SKIP_DIRS = {"clippings", "cards", "readings", "drills", "cases", "map"}
 
 
 @dataclass

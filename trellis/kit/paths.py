@@ -94,9 +94,6 @@ class Kit:
         """The uv project that runs the kit's pytest suites (this repository)."""
         return REPO
 
-    def with_profile(self, **changes) -> "Kit":
-        return replace(self, profile=replace(self.profile, **changes))
-
 
 def add_common_arguments(parser: argparse.ArgumentParser) -> None:
     """--co / --kit / --research. SUPPRESS keeps a value given before the tool name from being overwritten."""

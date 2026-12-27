@@ -95,10 +95,6 @@ class GoDeeper:
     web_href: str | None  # the original URL, kept as a fallback when href is local
     is_video: bool = False
 
-    @property
-    def is_local(self) -> bool:
-        return self.href.startswith("obsidian://")
-
 
 def go_deeper(
     skeleton: Skeleton,

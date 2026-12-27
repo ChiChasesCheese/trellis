@@ -155,3 +155,23 @@ def test_DP_3_one_client_for_anki():
     """The port is how a private client gives itself away."""
     have = [str(p.relative_to(ROOT)) for p in modules().values() if ":8765" in p.read_text(encoding="utf-8")]
     assert have == ["trellis/anki.py"]
+
+
+# Known big modules, each with today's size as its ceiling. The list may only shrink: take a module off it when it is under BIGGEST.
+OVER_BIGGEST = {
+    "trellis/ingest.py": 585,
+    "trellis/plan.py": 505,
+    "scripts/study_plan.py": 1429,      # being split (changes/002-planner)
+    "scripts/quick_deck.py": 1227,
+    "scripts/daily_quiz.py": 624,
+}
+
+
+def test_CO_3_no_giant_modules():
+    sizes = {str(p.relative_to(ROOT)): len(p.read_text(encoding="utf-8").splitlines()) for p in modules().values()}
+    unlisted = {f: n for f, n in sizes.items() if n > BIGGEST and f not in OVER_BIGGEST}
+    grown = {f: (sizes[f], ceiling) for f, ceiling in OVER_BIGGEST.items() if sizes.get(f, 0) > ceiling}
+    shrunk = [f for f in OVER_BIGGEST if sizes.get(f, 0) <= BIGGEST]
+    assert unlisted == {}, f"over {BIGGEST} lines: split them, or (for a known one) list them with today's size"
+    assert grown == {}, "a listed module grew past its ceiling"
+    assert shrunk == [], f"under {BIGGEST} lines: take them off OVER_BIGGEST"

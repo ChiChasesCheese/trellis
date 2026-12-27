@@ -99,7 +99,7 @@ def test_go_deeper_sends_a_video_to_the_footage_not_the_note(tmp_path):
     # The video plays on tap; the archived article opens in Obsidian.
     assert links["Drill"].href == "https://youtu.be/abc123"
     assert links["Drill"].is_video
-    assert links["Essay"].is_local
+    assert links["Essay"].href.startswith("obsidian://")
     assert not links["Essay"].is_video
 
 
@@ -137,7 +137,7 @@ def test_an_authored_reading_is_a_readable_source_and_ranks_first(tmp_path):
 
 def test_the_footer_opens_an_authored_reading_in_the_vault(tmp_path):
     [link] = go_deeper(skeleton(tmp_path), [authored(tmp_path)], "alpha.one", vault="vault")
-    assert link.is_local and "solution-demo" in link.href and link.web_href is None
+    assert link.href.startswith("obsidian://") and "solution-demo" in link.href and link.web_href is None
 
 
 def test_without_a_vault_an_authored_reading_has_nowhere_to_link(tmp_path):

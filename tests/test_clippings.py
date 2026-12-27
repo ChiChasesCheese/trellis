@@ -78,7 +78,7 @@ def test_go_deeper_targets_the_reading_note_by_name(tmp_path):
     skeleton, readings, _ = _project(tmp_path)
 
     links = go_deeper(skeleton, readings, "alpha.one", "myvault")
-    assert links[0].is_local
+    assert links[0].href.startswith("obsidian://")
     assert links[0].href == open_uri("myvault", "the-alpha-guide")
     assert links[0].web_href == "https://Example.com/Guide/"  # original kept
 
