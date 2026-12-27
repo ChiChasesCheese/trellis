@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLevel, Tree, TNode } from "../tree";
 import { cardSeen, hasCardRows } from "../tree";
 import { cardLabel, rowLabel, sharedLead } from "../cards";
-import { reachLevel, stripHtml, tickHtml } from "../strip";
+import { escapeHtml as esc, reachLevel, stripHtml, tickHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
 import { drawDuration, fitWhole, frameFor, locate, needsFrame, type MData } from "../framing";
@@ -17,8 +17,6 @@ interface MNode {
   payload: { lvl: number; fold: number; nid?: string; cid?: string };
   children: MNode[];
 }
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 export interface MapProps {
   title: string;
@@ -99,7 +97,7 @@ export function toMapData(p: DataProps, t: Strings, o: LabelOpts = {}): MNode {
     return {
       content:
         `<span class="nn${n.id === p.selected && !p.selectedCard ? " sel" : ""}${n.flags.includes("weak") ? " weak" : ""}" data-id="${esc(n.id)}">` +
-        `<span class="t">${esc(say(n.title))}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${n.studied ?? 0}/${n.cards}</span></span>`,
+        `<span class="t">${esc(say(n.title))}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${esc(n.studied ?? 0)}/${esc(n.cards)}</span></span>`,
       payload: { lvl: reachLevel(n.studied, n.cards), fold: children.length && !p.open.has(n.id) ? 1 : 0, nid: n.id },
       children,
     };

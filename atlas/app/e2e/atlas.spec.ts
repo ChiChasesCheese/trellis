@@ -763,3 +763,46 @@ test("a data folder that answers with a web page fails fast with a clear message
   expect(hits).toBe(1);
   // the console shows the failed parse of nothing: only the app's own message is expected
 });
+
+// A ?data= link is anyone's to write, and GitHub Pages serves both pages from one origin: nothing in that data may run.
+const FOREIGN = "https://evil.test/data/";
+const PAYLOAD = '<img src=x onerror="window.__pwned=1">';
+
+async function serveForeign(page: Page, patch: (domain: any) => void) {
+  const asked: string[] = [];
+  await page.route("https://evil.test/**", (route) => {
+    const path = new URL(route.request().url()).pathname.replace("/data/", "");
+    asked.push(path);
+    let body: string;
+    try {
+      body = read(path);
+    } catch {
+      return route.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" }, body: "" });
+    }
+    if (path === "d/alpha.json") {
+      const doc = JSON.parse(body);
+      patch(doc);
+      body = JSON.stringify(doc);
+    }
+    return route.fulfill({ headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body });
+  });
+  return asked;
+}
+const pwned = (page: Page) => page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned);
+
+test("foreign data with markup in a number field is refused, not drawn", async ({ page }) => {
+  await serveForeign(page, (d) => (d.nodes[0].studied = PAYLOAD));
+  await page.goto(`/?data=${FOREIGN}#/d/alpha`);
+  await expect(page.getByText("nodes[0].studied")).toBeVisible();
+  await expect(page.locator("img")).toHaveCount(0);
+  expect(await pwned(page)).toBeUndefined();
+});
+
+test("translate.html, which has no policy, does not read a foreign ?data= at all", async ({ page }) => {
+  const asked = await serveForeign(page, (d) => (d.nodes[0].studied = PAYLOAD));
+  await page.goto(`/translate.html?data=${FOREIGN}#/d/alpha`);
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await expect(page.locator(".external")).toHaveCount(0);
+  expect(asked).toEqual([]);
+  expect(await pwned(page)).toBeUndefined();
+});

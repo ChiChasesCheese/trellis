@@ -34,7 +34,8 @@ export function stripLabel(studied: number | null | undefined, cards: number, ma
   return fill(tr.stripLabel, { studied: studied ?? 0, cards }) + per;
 }
 
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+/** For the HTML strings markmap takes as labels. It accepts anything: data is checked on load, this is the second line. */
+export const escapeHtml = (v: unknown) => String(v).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** The same strip as an HTML string, for markmap node labels. */
 export function stripHtml(studied: number | null | undefined, cards: number, max: number, tr: Strings = getStrings("zh")): string {
@@ -42,13 +43,13 @@ export function stripHtml(studied: number | null | undefined, cards: number, max
   const t = ticks(studied, cards, max);
   const lvl = Math.max(1, reachLevel(studied, cards));
   const items = Array.from({ length: t.n }, (_, i) => `<i${i < t.on ? ' class="on"' : ""}></i>`).join("");
-  return `<span class="strip" style="--fill:var(--leaf-${lvl})" title="${esc(stripLabel(studied, cards, max, tr))}">${items}</span>`;
+  return `<span class="strip" style="--fill:var(--leaf-${lvl})" title="${escapeHtml(stripLabel(studied, cards, max, tr))}">${items}</span>`;
 }
 
 /** One card's tick (ADR 0017): filled when studied, empty when not, nothing when the Snapshot does not say. */
 export function tickHtml(seen: boolean | null, tr: Strings = getStrings("zh")): string {
   if (seen == null) return "";
-  const label = esc(seen ? tr.cardSeen : tr.cardUnseen);
+  const label = escapeHtml(seen ? tr.cardSeen : tr.cardUnseen);
   return `<span class="strip strip--card" style="--fill:var(--leaf-5)" title="${label}"><i${seen ? ' class="on"' : ""}></i></span>`;
 }
 

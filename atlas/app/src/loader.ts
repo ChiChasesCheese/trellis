@@ -1,6 +1,7 @@
 import { DEFAULT_SITE, type CardFind, type CardLine, type DailyDoc, type DomainDoc, type IndexDoc, type Site } from "./contract";
 import { fill, getStrings, type Strings } from "./strings";
 import { glossCard, glossDomain, glossFind } from "./gloss";
+import { SHAPES } from "./shape";
 
 /** The schema majors this build reads. A different major is refused with a message, never half-rendered. */
 export const SUPPORTED: Record<string, number> = { index: 1, domain: 1, card: 1, "card-where": 1, "card-find": 1, daily: 1, site: 1 };
@@ -13,27 +14,29 @@ export class SchemaError extends Error {
     super(schema === undefined ? fill(zh.errNotSchema, { url, kind }) : fill(zh.errMajor, { url, kind, schema, want: want ?? "" }));
   }
 }
-/** A document with the right schema id but without a field every reader needs (the rest is checked by the tests). */
+/** A document with the right schema id that lacks a field every reader needs, or has one of another type (`wrong`). */
 export class ShapeError extends Error {
-  constructor(public url: string, public field: string) {
-    super(fill(zh.errShape, { url, field }));
+  constructor(public url: string, public field: string, public wrong = false) {
+    super(fill(wrong ? zh.errType : zh.errShape, { url, field }));
   }
 }
 
 // the fields without which nothing can be drawn, per kind; everything else may be missing and is shown as unknown
-const NEEDS: Record<string, [string, "array" | "object"][]> = {
-  index: [["domains", "array"]],
-  domain: [["nodes", "array"]],
-  daily: [["daily", "object"]],
-  "card-find": [["cards", "array"]],
-  "card-where": [["cards", "object"]],
+const NEEDS: Record<string, string[]> = {
+  index: ["domains"],
+  domain: ["nodes"],
+  daily: ["daily"],
+  "card-find": ["cards"],
+  "card-where": ["cards"],
 };
 
-export function checkShape(doc: Record<string, unknown>, kind: string, url: string): void {
-  for (const [field, type] of NEEDS[kind] ?? []) {
-    const v = doc[field];
-    if (type === "array" ? !Array.isArray(v) : !v || typeof v !== "object" || Array.isArray(v)) throw new ShapeError(url, field);
+/** `at` names the document within the file (a line of a `.jsonl`). */
+export function checkShape(doc: unknown, kind: string, url: string, at = ""): void {
+  for (const field of NEEDS[kind] ?? []) {
+    if ((doc as Record<string, unknown>)[field] == null) throw new ShapeError(url, field);
   }
+  const bad = SHAPES[kind]?.(doc);
+  if (bad != null) throw new ShapeError(url, (at + bad).replace(/^\./, ""), true);
 }
 
 export class HttpError extends Error {
@@ -51,7 +54,7 @@ export class NotJsonError extends Error {
 export function describeError(e: Error, t: Strings): string {
   if (e instanceof HttpError) return fill(t.errHttp, { url: e.url, status: e.status });
   if (e instanceof NotJsonError) return fill(t.errNotJson, { url: e.url });
-  if (e instanceof ShapeError) return fill(t.errShape, { url: e.url, field: e.field });
+  if (e instanceof ShapeError) return fill(e.wrong ? t.errType : t.errShape, { url: e.url, field: e.field });
   if (e instanceof SchemaError)
     return e.schema === undefined
       ? fill(t.errNotSchema, { url: e.url, kind: e.kind })
@@ -64,8 +67,12 @@ export interface DataSource {
   external: boolean;
 }
 
-/** `?data=` is honoured; a different origin is flagged so the page can say it is showing someone else's data. */
-export function resolveSource(search: string, here: string): DataSource {
+/** A page built without the content-security policy (translate.html says so in its head) reads its own origin only. */
+const sameOriginOnly = (): boolean => typeof document !== "undefined" && !!document.querySelector('meta[name="atlas-data-origin"][content="same"]');
+
+/** `?data=` is honoured; a different origin is flagged so the page can say it is showing someone else's data, or
+ * dropped where only same-origin data is allowed. */
+export function resolveSource(search: string, here: string, ownOnly = sameOriginOnly()): DataSource {
   const raw = new URLSearchParams(search).get("data");
   const home = new URL(here);
   let url: URL;
@@ -74,7 +81,7 @@ export function resolveSource(search: string, here: string): DataSource {
   } catch {
     url = new URL("./atlas-data/", home);
   }
-  if (url.protocol !== "http:" && url.protocol !== "https:") url = new URL("./atlas-data/", home);
+  if ((url.protocol !== "http:" && url.protocol !== "https:") || (ownOnly && url.origin !== home.origin)) url = new URL("./atlas-data/", home);
   return { base: url.href, external: url.origin !== home.origin };
 }
 
@@ -143,7 +150,7 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
     })) as string;
     const doc = JSON.parse(text) as T;
     checkSchema(doc, kind, path);
-    checkShape(doc as Record<string, unknown>, kind, path);
+    checkShape(doc, kind, path);
     return doc;
   };
 
@@ -172,6 +179,7 @@ export function createLoader(source: DataSource, opts: LoaderOptions = {}): Load
         if (text.trimStart().startsWith("<")) throw new NotJsonError(path);
         const cards = text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as CardLine);
         for (const c of cards.slice(0, 1)) checkSchema(c, "card", path);
+        cards.forEach((c, i) => checkShape(c, "card", path, `[${i}]`));
         return cards.map(glossCard);
       });
       // a branch file the index promised but the host lacks: the whole domain file still answers

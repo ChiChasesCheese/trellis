@@ -14,7 +14,9 @@ pnpm dev                                                     # or: pnpm build &&
 
 The page reads `./atlas-data/` beside itself. `?data=<url>` points it elsewhere: same origin is quiet; another origin
 works but shows a red "正在显示外部数据" banner, titles stay plain text, and card images and every link in card text are dropped
-(diagrams still draw, with links stripped).
+(diagrams still draw, with links stripped). Every contract field the page reads is type-checked on load (`shape.ts`), and a
+wrong type refuses the file. `translate.html`, the one page without the content-security policy, ignores another origin's
+`?data=`.
 `VITE_BASE=/trellis/ pnpm build` builds for a sub-path.
 
 ### Bring your own data (no Trellis needed)
@@ -103,7 +105,7 @@ Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (ov
 signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default),
 MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole), NextPanel (先补 / 可以开始 / 等前置 · 待写),
 Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
-DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major),
+DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major), `shape.ts` (field types),
 `strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `catalogue.ts` (sorting), `heat.ts`,
 `sanitize.ts` (marked then DOMPurify), `cards.ts`, `cardstore.ts`, `diagrams.ts`, `strings.ts`, `router.ts` (hash routes: `#/`, `#/d/<id>`, `#/d/<id>/n/<node>`, `#/d/<id>/c/<card>`, `#/present/<id>`).
 
