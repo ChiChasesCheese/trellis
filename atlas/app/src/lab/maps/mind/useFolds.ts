@@ -14,15 +14,18 @@ export const resized = (a: Pick<Pane, "w" | "h">, b: Pick<Pane, "w" | "h">): boo
 export interface Folds {
   open: ReadonlySet<string>;
   set: (next: ReadonlySet<string>) => void;
-  /** as the subject opens on the stage of now */
-  reset: () => void;
+  /** as the subject opened: how tall rows stand follows from it, and stays while the reader folds */
+  first: ReadonlySet<string>;
 }
 /** What is open: as `first` says until the reader folds something or goes somewhere folded; the way to the chosen node always is. */
 export function useFolds(world: World | null, selected: string | null, root: Twig, pane: Pane, first: () => ReadonlySet<string>): Folds {
   const id = world?.id ?? "";
   const [, redraw] = useState(0);
-  const made = useRef<{ root: Twig; pane: Pane; open: ReadonlySet<string> } | null>(null);
-  if (pane.h && (made.current?.root !== root || resized(pane, made.current.pane))) made.current = { root, pane, open: first() };
+  const made = useRef<{ root: Twig; pane: Pane; open: ReadonlySet<string>; first: ReadonlySet<string> } | null>(null);
+  if (pane.h && (made.current?.root !== root || resized(pane, made.current.pane))) {
+    const open = first();
+    made.current = { root, pane, open, first: open };
+  }
   let open = kept.get(id) ?? made.current?.open ?? new Set([ROOT]);
   if (world && made.current && selected && world.tree.byId.has(selected)) {
     const way = ancestors(world.tree, selected).map((n) => n.id);
@@ -33,6 +36,5 @@ export function useFolds(world: World | null, selected: string | null, root: Twi
     }
   }
   const set = useCallback((next: ReadonlySet<string>) => (kept.set(id, next), redraw((n) => n + 1)), [id]);
-  const reset = useCallback(() => (kept.delete(id), (made.current = null), redraw((n) => n + 1)), [id]);
-  return { open, set, reset };
+  return { open, set, first: made.current?.first ?? open };
 }

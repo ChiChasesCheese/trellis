@@ -7,20 +7,21 @@ import { GUTTER } from "./rows";
 import { Rule } from "./Rule";
 import { StopNo } from "../../ui/StopNo";
 import { stopWords, type StopMark } from "../../ui/stops";
-import type { Pane } from "./useScroll";
+import type { Margin } from "./view";
 
 const itemId = (key: string) => `mind-${key.replace(/[^\w-]/g, "_")}`;
 /** height of the words of each kind, whatever the rows */
-const WORDS: Record<Placed["t"]["kind"], number> = { root: 34, subject: 21, branch: 21, leaf: 20, card: 21 };
+const WORDS: Record<Placed["t"]["kind"], number> = { root: 34, subject: 21, branch: 21, leaf: 20 };
 const n = (v: number) => v.toLocaleString("en-US");
 
 interface Props {
   pic: Picture;
   at: At;
-  pane: Pane;
-  pad: { x: number; y: number };
+  /** what the window shows of it, in the picture's own units */
+  win: { top: number; h: number };
+  z: number;
+  margin: Margin;
   cur: string;
-  /** the node the keys are at: a card's is its leaf */
   node: TNode | null;
   tree: Tree | null;
   lang: string;
@@ -31,16 +32,16 @@ interface Props {
 }
 
 /** What is in the window, and nothing else: titles as elements, lines as one drawing behind them. */
-export function Paper({ pic, at, pane, pad, cur, node, tree, lang, stopOf, onPick, onKey }: Props) {
+export function Paper({ pic, at, win, z, margin, cur, node, tree, lang, stopOf, onPick, onKey }: Props) {
   const l = useL();
   const MARGIN = 160;
-  const seen = (y: number) => y > pane.top - MARGIN && y < pane.top + pane.h + MARGIN;
+  const seen = (y: number) => y > win.top - MARGIN && y < win.top + win.h + MARGIN;
   const spots = pic.items.map((p) => ({ p, ...at(p) }));
   const spot = new Map(spots.map((s) => [s.p, s]));
   const shown = spots.filter((s) => seen(s.y) || s.p.t.key === cur);
   const joints = spots.filter((s) => {
     const q = s.p.parent && spot.get(s.p.parent);
-    return q && (seen(s.y) || seen(q.y) || s.y < pane.top !== q.y < pane.top);
+    return q && (seen(s.y) || seen(q.y) || s.y < win.top !== q.y < win.top);
   });
   const at0 = node && pic.byKey.get(node.id);
   const here = at0 && spot.get(at0);
@@ -58,18 +59,15 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, stopOf, onPic
       const q = near(id);
       return q && q !== here ? <path key={cls + id} class={cls} d={tie({ ...here.p, x: here.x, y: here.y }, { ...q.p, x: q.x, y: q.y })} /> : null;
     });
-  const w = pic.w + pad.x * 2;
-  const h = pic.h + pad.y * 2;
   return (
-    <div class="mind-paper" role="tree" aria-label={pic.items[0]!.t.title} style={{ width: `${w}px`, height: `${h}px` }}>
-      <svg width={w} height={h} aria-hidden="true">
+    <div class="mind-paper" role="tree" aria-label={pic.items[0]!.t.title} style={{ width: `${pic.w}px`, height: `${pic.h}px`, transform: `translate(${margin.x}px,${margin.y}px) scale(${z})` }}>
+      <svg width={pic.w} height={pic.h} aria-hidden="true">
         <g>
           {joints.map((s) => {
             const q = spot.get(s.p.parent!)!;
             const root = q.p.t.kind === "root";
-            const card = s.p.t.kind === "card";
             const from = { x: q.x - (root ? 10 : 0), y: root ? q.y - 11 : q.y, w: q.p.w + (root ? 20 : 0) };
-            return <path key={s.p.t.key} class="mind-line" d={joint(from, { x: s.x - (card ? 4 : 0), y: card ? s.y - 7 : s.y, w: s.p.w + (card ? 8 : 0) }, s.p.side, GUTTER, s.p.size > MANY)} />;
+            return <path key={s.p.t.key} class="mind-line" d={joint(from, { x: s.x, y: s.y, w: s.p.w }, s.p.side, GUTTER, s.p.size > MANY)} />;
           })}
           {shown.map((s) => (
             <Rule key={s.p.t.key} p={s.p} x={s.x} y={s.y} />
@@ -80,15 +78,15 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, stopOf, onPic
       </svg>
       {shown.map(({ p, x, y }) => {
         const { t } = p;
-        const stop = t.kind === "card" || (t.kind === "branch" && p.open) ? null : stopOf(t.key);
-        const share = t.kind !== "card" && t.cards > 0 ? l(`学过 ${n(t.seen)} / ${n(t.cards)}`, `${n(t.seen)} of ${n(t.cards)} studied`) : "";
+        const stop = t.kind === "branch" && p.open ? null : stopOf(t.key);
+        const share = t.cards > 0 ? l(`学过 ${n(t.seen)} / ${n(t.cards)}`, `${n(t.seen)} of ${n(t.cards)} studied`) : "";
         return (
           <div
             key={t.key}
             id={itemId(t.key)}
             role="treeitem"
             data-key={t.key}
-            class={`mind-t is-${t.kind}${p.side === -1 ? " is-left" : ""}${t.kind === "card" && t.seen ? " is-seen" : ""}`}
+            class={`mind-t is-${t.kind}${p.side === -1 ? " is-left" : ""}${t.count > 0 && !p.open ? " is-more" : ""}`}
             tabIndex={t.key === cur ? 0 : -1}
             aria-level={p.depth + 1}
             aria-setsize={p.size}

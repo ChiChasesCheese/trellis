@@ -18,7 +18,7 @@ export function widest(root: Twig, s: Stage, both: boolean, width: Metrics["widt
   const side = Math.max(360, (s.w - AIR.x * 2 - middle) / (both ? 2 : 1) - GUTTER * 2);
   const branch = Math.min(300, side * 0.45);
   const used = root.kids().reduce((m, k) => Math.max(m, Math.min(branch, width(k))), 0);
-  return { root: 240, subject: Math.min(420, side), branch, leaf: Math.min(340, side - used), card: 460 };
+  return { root: 240, subject: Math.min(420, side), branch, leaf: Math.min(340, side - used) };
 }
 
 /** Rows as tall as the stage allows for what is open. */
@@ -47,10 +47,4 @@ export function firstOpen(root: Twig, m: Metrics, both: boolean, s: Stage): Set<
     if (ok(next, EASY)) open = next;
   }
   return open;
-}
-
-/** The title nearest to the middle of the window: what stays in place when much folds at once. */
-export function middle(pic: Picture, pad: { x: number; y: number }, s: { top: number; left: number; w: number; h: number }): string {
-  const far = (p: Picture["items"][number]) => Math.abs(p.x + p.w / 2 + pad.x - s.left - s.w / 2) + Math.abs(p.y + pad.y - s.top - s.h / 2) * 2;
-  return pic.items.reduce((a, b) => (far(b) < far(a) ? b : a)).t.key;
 }
