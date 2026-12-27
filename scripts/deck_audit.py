@@ -184,23 +184,9 @@ def duplicates(notes: list[dict], jaccard: float) -> list[tuple[str, list[dict]]
     return clusters
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--no-sync", action="store_true")
-    ap.add_argument("--sample", type=int, default=40)
-    ap.add_argument("--jaccard", type=float, default=0.6)
-    args = ap.parse_args()
-    if not args.no_sync:
-        sync()
-    domains = {p.stem for p in (ROOT / "skeleton").glob("*.yaml")}
-    notes = load(domains)
-    OUT.mkdir(parents=True, exist_ok=True)
-    (OUT / "review").mkdir(exist_ok=True)
-    with (OUT / "notes.jsonl").open("w", encoding="utf-8") as fh:
-        for n in notes:
-            fh.write(json.dumps(n, ensure_ascii=False) + "\n")
-    clusters = duplicates(notes, args.jaccard)
-    dup_extra: collections.Counter = collections.Counter()   # redundant notes per domain (cluster size - 1)
+def write_dups(clusters: list) -> tuple[collections.Counter, int, dict[int, str]]:
+    """dups.tsv; returns redundant notes per domain (cluster size - 1), clusters across domains, and the kind each note is in."""
+    dup_extra: collections.Counter = collections.Counter()
     dup_cross = 0
     in_dup: dict[int, str] = {}
     with (OUT / "dups.tsv").open("w", encoding="utf-8") as fh:
@@ -213,41 +199,48 @@ def main() -> int:
             for g in group:
                 in_dup[g["id"]] = kind
             fh.write(f"{kind}\t{len(group)}\t{','.join(doms)}\t{','.join(str(g['id']) for g in group)}\t{group[0]['q'][:80]!r}\n")
+    return dup_extra, dup_cross, in_dup
+
+
+def write_flags(notes: list[dict]) -> dict[str, list[dict]]:
+    """Set each note's flags, write flags.tsv, and return the notes by domain."""
     by_dom: dict[str, list[dict]] = collections.defaultdict(list)
-    flag_rows = []
+    rows = []
     for n in notes:
         n["flags"] = flags(n)
         by_dom[n["domain"]].append(n)
-        for f in n["flags"]:
-            flag_rows.append(f"{n['domain']}\t{n['id']}\t{f}\t{n['q'][:70]!r}")
-    (OUT / "flags.tsv").write_text("domain\tnote\tflag\tquestion\n" + "\n".join(flag_rows) + "\n", encoding="utf-8")
-    head = ("| domain | notes | cards | seen | mature | susp | med Q | med A | short | long | english | meta | dup extra | diagram |\n"
-            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
-    rows, total = [], collections.Counter()
-    rng = random.Random(20261121)
-    used: set[str] = set()
-    for dom, ns in sorted(by_dom.items(), key=lambda kv: -len(kv[1])):
-        c = collections.Counter(f for n in ns for f in n["flags"])
-        cards = sum(n["cards"] for n in ns)
-        seen = sum(n["seen"] for n in ns)
-        row = {"notes": len(ns), "cards": cards, "seen": seen, "mature": sum(n["mature"] for n in ns),
-               "susp": sum(n["suspended"] for n in ns), "short": c["short"] + c["empty"], "long": c["long"],
-               "english": c["english"], "meta": c["meta"], "dup": dup_extra[dom]}
-        total.update(row)
-        rows.append(f"| {dom} | {len(ns)} | {cards} | {seen} ({100 * seen // max(1, cards)}%) | {row['mature']} | {row['susp']} "
-                    f"| {int(statistics.median(n['q_len'] for n in ns))} | {int(statistics.median(n['a_len'] for n in ns))} "
-                    f"| {row['short']} | {row['long']} | {row['english']} | {row['meta']} | {row['dup']} "
-                    f"| {100 * sum(n['diagram'] for n in ns) // len(ns)}% |")
-        flagged = [n for n in ns if n["flags"] or n["id"] in in_dup]
-        sample = rng.sample(ns, min(args.sample, len(ns)))
-        pack = [f"# {dom}: {len(ns)} notes — review pack ({len(sample)} random, then up to 60 flagged)\n"]
-        for label, group in (("random", sample), ("flagged", flagged[:60])):
-            for n in group:
-                marks = ",".join(n["flags"] + ([f"dup:{in_dup[n['id']]}"] if n["id"] in in_dup else []))
-                pack.append(f"\n## [{label}] note {n['id']} {n['ident']} · {n['model']} · A {n['a_len']} chars, code {n['code']}"
-                            f"{' · ' + marks if marks else ''}\n**Q:** {n['q'][:600]}\n\n**A:** {n['a'][:1800]}\n")
-        (OUT / "review" / f"{pack_name(dom, used)}.md").write_text("".join(pack), encoding="utf-8")
-    # leaves.tsv: how many notes each leaf (Crumb) holds; overlap.tsv: leaf names taught in more than one domain
+        rows.extend(f"{n['domain']}\t{n['id']}\t{f}\t{n['q'][:70]!r}" for f in n["flags"])
+    (OUT / "flags.tsv").write_text("domain\tnote\tflag\tquestion\n" + "\n".join(rows) + "\n", encoding="utf-8")
+    return by_dom
+
+
+def review_pack(dom: str, ns: list[dict], sample: list[dict], in_dup: dict[int, str]) -> str:
+    flagged = [n for n in ns if n["flags"] or n["id"] in in_dup]
+    pack = [f"# {dom}: {len(ns)} notes — review pack ({len(sample)} random, then up to 60 flagged)\n"]
+    for label, group in (("random", sample), ("flagged", flagged[:60])):
+        for n in group:
+            marks = ",".join(n["flags"] + ([f"dup:{in_dup[n['id']]}"] if n["id"] in in_dup else []))
+            pack.append(f"\n## [{label}] note {n['id']} {n['ident']} · {n['model']} · A {n['a_len']} chars, code {n['code']}"
+                        f"{' · ' + marks if marks else ''}\n**Q:** {n['q'][:600]}\n\n**A:** {n['a'][:1800]}\n")
+    return "".join(pack)
+
+
+def domain_row(ns: list[dict], dup: int) -> dict:
+    c = collections.Counter(f for n in ns for f in n["flags"])
+    return {"notes": len(ns), "cards": sum(n["cards"] for n in ns), "seen": sum(n["seen"] for n in ns),
+            "mature": sum(n["mature"] for n in ns), "susp": sum(n["suspended"] for n in ns), "short": c["short"] + c["empty"],
+            "long": c["long"], "english": c["english"], "meta": c["meta"], "dup": dup}
+
+
+def table_row(dom: str, ns: list[dict], row: dict) -> str:
+    return (f"| {dom} | {len(ns)} | {row['cards']} | {row['seen']} ({100 * row['seen'] // max(1, row['cards'])}%) | {row['mature']} | {row['susp']} "
+            f"| {int(statistics.median(n['q_len'] for n in ns))} | {int(statistics.median(n['a_len'] for n in ns))} "
+            f"| {row['short']} | {row['long']} | {row['english']} | {row['meta']} | {row['dup']} "
+            f"| {100 * sum(n['diagram'] for n in ns) // len(ns)}% |")
+
+
+def write_leaves(notes: list[dict]) -> None:
+    """leaves.tsv: how many notes each leaf (Crumb) holds; overlap.tsv: leaf names taught in more than one domain."""
     leaf_count: collections.Counter = collections.Counter((n["domain"], n["crumb"].split("›")[-1].strip()) for n in notes if n["crumb"])
     (OUT / "leaves.tsv").write_text("domain\tleaf\tnotes\n" + "\n".join(
         f"{d}\t{leaf}\t{c}" for (d, leaf), c in sorted(leaf_count.items(), key=lambda kv: (kv[0][0], -kv[1]))) + "\n", encoding="utf-8")
@@ -260,6 +253,37 @@ def main() -> int:
     (OUT / "overlap.tsv").write_text("leaf\tdomains\tnotes\n" + "\n".join(
         f"{k}\t{','.join(f'{d}:{c}' for d, c in sorted(v.items()))}\t{sum(v.values())}"
         for k, v in sorted(shared.items(), key=lambda kv: -sum(kv[1].values()))) + "\n", encoding="utf-8")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--no-sync", action="store_true")
+    ap.add_argument("--sample", type=int, default=40)
+    ap.add_argument("--jaccard", type=float, default=0.6)
+    args = ap.parse_args()
+    if not args.no_sync:
+        sync()
+    notes = load({p.stem for p in (ROOT / "skeleton").glob("*.yaml")})
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "review").mkdir(exist_ok=True)
+    with (OUT / "notes.jsonl").open("w", encoding="utf-8") as fh:
+        for n in notes:
+            fh.write(json.dumps(n, ensure_ascii=False) + "\n")
+    clusters = duplicates(notes, args.jaccard)
+    dup_extra, dup_cross, in_dup = write_dups(clusters)
+    by_dom = write_flags(notes)
+    head = ("| domain | notes | cards | seen | mature | susp | med Q | med A | short | long | english | meta | dup extra | diagram |\n"
+            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n")
+    rows, total = [], collections.Counter()
+    rng = random.Random(20261121)
+    used: set[str] = set()
+    for dom, ns in sorted(by_dom.items(), key=lambda kv: -len(kv[1])):
+        row = domain_row(ns, dup_extra[dom])
+        total.update(row)
+        rows.append(table_row(dom, ns, row))
+        pack = review_pack(dom, ns, rng.sample(ns, min(args.sample, len(ns))), in_dup)
+        (OUT / "review" / f"{pack_name(dom, used)}.md").write_text(pack, encoding="utf-8")
+    write_leaves(notes)
     tot = (f"| **total** | {total['notes']} | {total['cards']} | {total['seen']} ({100 * total['seen'] // max(1, total['cards'])}%) "
            f"| {total['mature']} | {total['susp']} | | | {total['short']} | {total['long']} | {total['english']} | {total['meta']} "
            f"| {total['dup']} | |")

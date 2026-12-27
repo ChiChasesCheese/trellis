@@ -39,17 +39,26 @@ EXTERNAL = config.EXTERNAL_REPORTS
 OUT = config.EVIDENCE
 
 
-def main() -> int:
-    cfg = config.load()
-    targets = cfg.get("targets") or {
-        "bytedance": {"weight": 0.35, "companies": ["TikTok", "ByteDance"]},
-        "bigtech": {"weight": 0.45, "companies": ["Meta", "Google", "Amazon", "Microsoft", "Apple", "Netflix", "Uber", "Airbnb",
-                                                  "LinkedIn", "Stripe", "OpenAI", "Anthropic", "Databricks", "Snowflake",
-                                                  "DoorDash", "Salesforce", "Oracle", "Pinterest", "Snapchat", "Coinbase"]},
-        "others": {"weight": 0.20, "companies": []},
-    }
-    half = float(cfg.get("half_life_months", 18))
-    tree = Tree()
+DEFAULT_TARGETS = {
+    "bytedance": {"weight": 0.35, "companies": ["TikTok", "ByteDance"]},
+    "bigtech": {"weight": 0.45, "companies": ["Meta", "Google", "Amazon", "Microsoft", "Apple", "Netflix", "Uber", "Airbnb",
+                                              "LinkedIn", "Stripe", "OpenAI", "Anthropic", "Databricks", "Snowflake",
+                                              "DoorDash", "Salesforce", "Oracle", "Pinterest", "Snapchat", "Coinbase"]},
+    "others": {"weight": 0.20, "companies": []},
+}
+SD_TYPES = {"SYSTEM_DESIGN", "OBJECT_ORIENTED_DESIGN"}
+BYTEDANCE = ("TikTok", "ByteDance")
+SENIOR = ("senior", "staff", "principal", "资深", "高级")
+CAMPUS = ("intern", "实习", "校招", "new grad")
+CONFIDENCE = {"high": 1.0, "medium": 0.7, "low": 0.4}
+
+
+def new_meta() -> dict:
+    return {"titles": set(), "reports": 0, "bytedance": 0, "last": ""}
+
+
+def question_topics(tree: Tree) -> dict[str, str]:
+    """Question slug -> the topic (or leaf) that teaches it; hand-reviewed aliases join."""
     slug_topic = {}
     for n in tree.sk.walk():
         if ".pre-" in n.id:
@@ -65,64 +74,125 @@ def main() -> int:
         for k, v in json.loads(alias_file.read_text(encoding="utf-8")).items():
             if not k.startswith("_") and v in tree.node:
                 slug_topic[k] = tree.topic(v) if tree.node[v].children == [] else v
-    bank = json.loads(BANK.read_text(encoding="utf-8"))
-    sd_types = {"SYSTEM_DESIGN", "OBJECT_ORIENTED_DESIGN"}
-    q_company = defaultdict(lambda: defaultdict(float))
-    c_company = defaultdict(lambda: defaultdict(float))
-    meta = {}
+    return slug_topic
+
+
+def tally_bank(bank: list[dict], slug_topic: dict, half: float, q_company: dict, c_company: dict, meta: dict) -> None:
+    """Add every report of the bank to the per-company weights of questions and concepts."""
     for q in bank:
-        if q["defaultInterviewType"] not in sd_types:
+        if q["defaultInterviewType"] not in SD_TYPES:
             continue
         page = (q.get("detailsLink") or "").rsplit("/", 1)[-1]
         topic = slug_topic.get(q["slug"]) or (slug_topic.get("bd:" + page) if page else None)
         key = topic or f"uncovered:{q['slug']}"
-        meta.setdefault(key, {"titles": set(), "reports": 0, "bytedance": 0, "last": ""})
+        meta.setdefault(key, new_meta())
         meta[key]["titles"].add(q["title"])
         for r in q["upvotes"]:
             w = report_weight(r, half)
             q_company[r["company"]][key] += w
             meta[key]["reports"] += 1
-            meta[key]["bytedance"] += r["company"] in ("TikTok", "ByteDance")
+            meta[key]["bytedance"] += r["company"] in BYTEDANCE
             meta[key]["last"] = max(meta[key]["last"], (r.get("approxAskedOn") or "")[:7])
             text = (r.get("description") or "").lower()
             for concept, kws in CONCEPTS.items():
                 if any(k in text for k in kws):
                     c_company[r["company"]][concept] += w
-    external = []
-    if EXTERNAL.exists():
-        for line in EXTERNAL.read_text(encoding="utf-8").splitlines():
-            try:
-                external.append(json.loads(line))
-            except json.JSONDecodeError:
-                pass
-        external = [e for e in external if e.get("primary", True)]  # cross-vendor duplicates are merged into one primary row
-        q_bank = {c: dict(v) for c, v in q_company.items()}
-        q_ext: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
-        for e in external:  # each public report counts once for its company, like a bank report
-            company = e.get("company") or "unknown"
-            level = (e.get("level") or "").lower()
-            r = {"approxAskedOn": (e.get("date") or "") + "-01" if e.get("date") else "",
-                 "level": "SENIOR" if any(k in level for k in ("senior", "staff", "principal", "资深", "高级")) else ""}
-            w = report_weight(r, half) * {"high": 1.0, "medium": 0.7, "low": 0.4}.get(e.get("confidence"), 0.5)
-            if e.get("campus") or any(k in level for k in ("intern", "实习", "校招", "new grad")):
-                w *= 0.5  # campus and intern loops ask less design
-            topics = e.get("topics_union") or e.get("topics") or []
-            q = re.sub(r"\s+", " ", (e.get("question") or "").lower()).strip()
-            if not topics and re.match(r"(system design: )?design\b", q) and not re.search(r"hidden|not given|not stated|not named", q):
-                topics = ["uncovered:ext:" + q[:80]]  # a named design prompt we have no topic for still counts
-            for t in topics:  # one report is one unit, shared by the topics it names
-                q_company[company][t] += w / len(topics)
-                q_ext[company][t] += w / len(topics)
-                meta.setdefault(t, {"titles": set(), "reports": 0, "bytedance": 0, "last": ""})
-                if t.startswith("uncovered:"):
-                    meta[t]["titles"].add(e.get("question") or "")
-                meta[t]["reports"] += 1
-                meta[t]["bytedance"] += company in ("TikTok", "ByteDance")
-                meta[t]["last"] = max(meta[t]["last"], e.get("date") or "")
-            for t in e.get("concepts_union") or e.get("concepts") or []:
-                c_company[company][t] += w
-    else:
-        q_bank, q_ext = q_company, {}
+
+
+def load_external() -> list[dict]:
+    """The public reports collected by hand; cross-vendor duplicates are merged into one primary row."""
+    if not EXTERNAL.exists():
+        return []
+    rows = []
+    for line in EXTERNAL.read_text(encoding="utf-8").splitlines():
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            pass
+    return [e for e in rows if e.get("primary", True)]
+
+
+def external_weight(e: dict, half: float) -> float:
+    level = (e.get("level") or "").lower()
+    r = {"approxAskedOn": (e.get("date") or "") + "-01" if e.get("date") else "",
+         "level": "SENIOR" if any(k in level for k in SENIOR) else ""}
+    w = report_weight(r, half) * CONFIDENCE.get(e.get("confidence"), 0.5)
+    if e.get("campus") or any(k in level for k in CAMPUS):
+        w *= 0.5  # campus and intern loops ask less design
+    return w
+
+
+def external_topics(e: dict) -> list[str]:
+    topics = e.get("topics_union") or e.get("topics") or []
+    q = re.sub(r"\s+", " ", (e.get("question") or "").lower()).strip()
+    if not topics and re.match(r"(system design: )?design\b", q) and not re.search(r"hidden|not given|not stated|not named", q):
+        topics = ["uncovered:ext:" + q[:80]]  # a named design prompt we have no topic for still counts
+    return topics
+
+
+def tally_external(external: list[dict], half: float, q_company: dict, q_ext: dict, c_company: dict, meta: dict) -> None:
+    for e in external:  # each public report counts once for its company, like a bank report
+        company = e.get("company") or "unknown"
+        w = external_weight(e, half)
+        topics = external_topics(e)
+        for t in topics:  # one report is one unit, shared by the topics it names
+            q_company[company][t] += w / len(topics)
+            q_ext[company][t] += w / len(topics)
+            meta.setdefault(t, new_meta())
+            if t.startswith("uncovered:"):
+                meta[t]["titles"].add(e.get("question") or "")
+            meta[t]["reports"] += 1
+            meta[t]["bytedance"] += company in BYTEDANCE
+            meta[t]["last"] = max(meta[t]["last"], e.get("date") or "")
+        for t in e.get("concepts_union") or e.get("concepts") or []:
+            c_company[company][t] += w
+
+
+def eighty_percent(questions: list) -> int:
+    """How many of the most-asked questions it takes to reach 80% of the asking."""
+    cum = 0.0
+    for i, (_, v) in enumerate(questions):
+        cum += v["freq"]
+        if cum >= 0.8:
+            return i + 1
+    return 0
+
+
+def evidence_markdown(out: dict, tree: Tree, targets: dict, used: dict, half: float) -> str:
+    qs, agreement = list(out["questions"].items()), out["method"]["agreement"]
+    n_external = out["method"]["external_reports"]
+    lines = ["# 系统设计考频证据", "",
+             f"题库系统设计与面向对象设计报告 {out['method']['bank_reports']} 条，外部公开报告 {n_external} 条（跨站重复已合并）。",
+             *([f"**两路数据是否一致：** 两边都出现的 {agreement['n']} 个主题，排名的 Spearman 相关 {agreement['rho']:.2f}；"
+                f"题库前 20 里有 {agreement['top20_overlap']} 个也在外部前 20。"] if agreement else []),
+             f"按公司归一化后按目标混合：" + "，".join(f"{g} {s['weight']:.0%}（{used.get(g, {}).get('companies', 0)} 家公司有数据）" for g, s in targets.items()) + "。",
+             f"时间半衰期 {half:.0f} 个月，Senior 及以上报告权重 1.2；每家公司的分布向整体分布收缩（经验贝叶斯，伪计数 {SHRINK:.0f}）。", "",
+             f"**覆盖率：** 按这个口径，deck 里已有主题的题目占全部面试考频的 {out['coverage']:.1%}。",
+             f"**二八：** 考频最高的 {eighty_percent(qs)} 道题（共 {len(qs)} 道）占 80%。", "", "## 考频前 30 的题", "",
+             "| 排名 | 主题 / 题 | 考频占比 | 报告数 | 字节/TikTok | 最近 |", "|---|---|---|---|---|---|"]
+    for i, (k, v) in enumerate(qs[:30], 1):
+        name = tree.title(k) if k in tree.node else "（未覆盖）" + v["titles"][0] if v["titles"] else k
+        lines.append(f"| {i} | {name} | {v['freq']:.2%} | {v['reports']} | {v['bytedance']} | {v['last']} |")
+    unc = [(k, v) for k, v in qs if k.startswith("uncovered:")][:15]
+    lines += ["", "## 考频高但 deck 里没有的题", ""] + [f"- {v['titles'][0] if v['titles'] else k}：{v['freq']:.2%}，{v['reports']} 条报告" for k, v in unc]
+    lines += ["", "## 报告里直接点名的概念（按同样口径）", ""] + [f"- {tree.title(k) if k in tree.node else k}：{v:.1%}" for k, v in list(out["concepts"].items())[:20]]
+    return "\n".join(lines) + "\n"
+
+
+def main() -> int:
+    cfg = config.load()
+    targets = cfg.get("targets") or DEFAULT_TARGETS
+    half = float(cfg.get("half_life_months", 18))
+    tree = Tree()
+    bank = json.loads(BANK.read_text(encoding="utf-8"))
+    q_company = defaultdict(lambda: defaultdict(float))
+    c_company = defaultdict(lambda: defaultdict(float))
+    q_ext = defaultdict(lambda: defaultdict(float))
+    meta = {}
+    tally_bank(bank, question_topics(tree), half, q_company, c_company, meta)
+    q_bank = {c: dict(v) for c, v in q_company.items()}
+    external = load_external()
+    tally_external(external, half, q_company, q_ext, c_company, meta)
     qfreq, used = mixed_index(q_company, targets)
     agreement = source_agreement(mixed_index(q_bank, targets)[0], mixed_index(q_ext, targets)[0]) if q_ext else None
     cfreq, _ = mixed_index(c_company, targets)
@@ -130,7 +200,7 @@ def main() -> int:
     covered = sum(v for k, v in qfreq.items() if not k.startswith("uncovered:"))
     out = {
         "method": {"targets": targets, "half_life_months": half, "senior_weight": 1.2, "groups_used": used,
-                   "bank_reports": sum(len(q["upvotes"]) for q in bank if q["defaultInterviewType"] in sd_types),
+                   "bank_reports": sum(len(q["upvotes"]) for q in bank if q["defaultInterviewType"] in SD_TYPES),
                    "external_reports": len(external), "agreement": agreement},
         "coverage": covered / total,
         "questions": {k: {"freq": v / total, "reports": meta[k]["reports"], "bytedance": meta[k]["bytedance"], "last": meta[k]["last"],
@@ -139,30 +209,9 @@ def main() -> int:
     }
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "bank.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    qs = list(out["questions"].items())
-    cum, n80 = 0.0, 0
-    for i, (_, v) in enumerate(qs):
-        cum += v["freq"]
-        if cum >= 0.8:
-            n80 = i + 1
-            break
-    lines = ["# 系统设计考频证据", "",
-             f"题库系统设计与面向对象设计报告 {out['method']['bank_reports']} 条，外部公开报告 {len(external)} 条（跨站重复已合并）。",
-             *([f"**两路数据是否一致：** 两边都出现的 {agreement['n']} 个主题，排名的 Spearman 相关 {agreement['rho']:.2f}；"
-                f"题库前 20 里有 {agreement['top20_overlap']} 个也在外部前 20。"] if agreement else []),
-             f"按公司归一化后按目标混合：" + "，".join(f"{g} {s['weight']:.0%}（{used.get(g, {}).get('companies', 0)} 家公司有数据）" for g, s in targets.items()) + "。",
-             f"时间半衰期 {half:.0f} 个月，Senior 及以上报告权重 1.2；每家公司的分布向整体分布收缩（经验贝叶斯，伪计数 {SHRINK:.0f}）。", "",
-             f"**覆盖率：** 按这个口径，deck 里已有主题的题目占全部面试考频的 {out['coverage']:.1%}。",
-             f"**二八：** 考频最高的 {n80} 道题（共 {len(qs)} 道）占 80%。", "", "## 考频前 30 的题", "",
-             "| 排名 | 主题 / 题 | 考频占比 | 报告数 | 字节/TikTok | 最近 |", "|---|---|---|---|---|---|"]
-    for i, (k, v) in enumerate(qs[:30], 1):
-        name = tree.title(k) if k in tree.node else "（未覆盖）" + v["titles"][0] if v["titles"] else k
-        lines.append(f"| {i} | {name} | {v['freq']:.2%} | {v['reports']} | {v['bytedance']} | {v['last']} |")
-    unc = [(k, v) for k, v in qs if k.startswith("uncovered:")][:15]
-    lines += ["", "## 考频高但 deck 里没有的题", ""] + [f"- {v['titles'][0] if v['titles'] else k}：{v['freq']:.2%}，{v['reports']} 条报告" for k, v in unc]
-    lines += ["", "## 报告里直接点名的概念（按同样口径）", ""] + [f"- {tree.title(k) if k in tree.node else k}：{v:.1%}" for k, v in list(out["concepts"].items())[:20]]
-    (OUT / "EVIDENCE.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(f"coverage {out['coverage']:.1%} · top {n80}/{len(qs)} questions = 80% · external {len(external)}")
+    (OUT / "EVIDENCE.md").write_text(evidence_markdown(out, tree, targets, used, half), encoding="utf-8")
+    n80 = eighty_percent(list(out["questions"].items()))
+    print(f"coverage {out['coverage']:.1%} · top {n80}/{len(out['questions'])} questions = 80% · external {len(external)}")
     return 0
 
 
