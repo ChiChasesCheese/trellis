@@ -14,6 +14,7 @@ from pathlib import Path
 
 FOLDER = Path("translations/en")
 FIELDS = {"#": ("t",), "@": ("t", "s"), "card": ("q", "a")}
+LABEL = 72           # about as wide as the Chinese labels
 CJK = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff]")
 
 
@@ -113,7 +114,7 @@ def overlay(files: Mapping[str, str], root: Path, clean=lambda s: s) -> dict[str
             continue
         names = {k[1:]: [r["t"], r["s"]] for k, r in good.items() if k[0] == "@"}
         cards = {k: r for k, r in good.items() if kind(k) == "card"}
-        labels = {k: card_label(r["q"], k) for k, r in cards.items()}
+        labels = {k: card_label(r["q"], k, LABEL) for k, r in cards.items()}
         where = json.loads(files[f"d/{domain}/cards/where.json"])["cards"] if cards else {}
         branches: dict[str, list[str]] = {}
         for k, r in cards.items():

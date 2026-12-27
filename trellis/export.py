@@ -437,13 +437,16 @@ def _plain_text(s: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
-def card_label(q: str, card_id: str) -> str:
-    """A card's short name: the bold title it opens with, else its first line of text, at most LABEL_MAX characters.
+def card_label(q: str, card_id: str, most: int = 0) -> str:
+    """A card's short name: the bold title it opens with, else its first line of text, at most LABEL_MAX characters (or `most`,
+    for a language that needs more of them).
     Written into the export so the app and search use one definition."""
     m = re.match(r"\s*(?:\*\*(.+?)\*\*|__(.+?)__|<(?:b|strong)>(.+?)</(?:b|strong)>)", q, re.S)
     first = next((t for t in (_plain_text(line) for line in q.split("\n")) if t), "")
     text = (_plain_text(next(g for g in m.groups() if g is not None)) if m else first) or first
-    return text[:LABEL_MAX - 1] + "…" if len(text) > LABEL_MAX else (text or card_id)
+    if most and len(text) > most:            # words with spaces between them: cut there
+        return text[:most].rsplit(" ", 1)[0].rstrip(",;:") + "…"
+    return text[:LABEL_MAX - 1] + "…" if not most and len(text) > LABEL_MAX else (text or card_id)
 
 
 def _write_cards(files: Files, domain: str, pub: PublishedDomain) -> tuple[dict[str, str], str | None, str | None]:

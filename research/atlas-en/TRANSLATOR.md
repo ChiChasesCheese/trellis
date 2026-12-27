@@ -25,6 +25,8 @@ skip it.
    limiting; 降级 graceful degradation; 削峰 absorb bursts; 对账 reconciliation; 灰度发布 canary release; 兜底 fallback;
    口述 say it aloud; 追问 follow-up; 考点 what is being tested; 一句话 in one sentence; 误区 misconception; 八股 stock
    questions; 叶子 leaf. One Chinese term, one English term within a subject.
+   Kafka: 不彻底的首领选举 unclean leader election; 压实 / 压缩日志 compacted (not compressed) log; 非同步分区 under-replicated
+   partition; 延展集群 stretch cluster; 数据池 sink; 可重试 retriable.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
    writes)".
 4. **Plain, short English.** Sentence case for titles and headings. Contractions are fine. Prefer verbs. No em dashes where
@@ -38,3 +40,7 @@ skip it.
 7. **SVG `<text>`** has room for about as many Latin letters as twice its Chinese characters: use the shortest wording.
 8. Chinese that is itself the subject (an example sentence, a pun, a name) stays, with its English beside it.
 9. 万 is ten thousand, 亿 a hundred million: 3 万 is 30,000; 1.2 亿 is 120 million. Dates: 2026-12-26 or 26 December 2026.
+10. 「」 marks emphasis more often than speech: drop it unless something is quoted or named. Split a long Chinese sentence
+    into two or three. A gloss the reader no longer needs ("broker, a Kafka server") may go.
+11. Cloze marks `{{c1::…}}` stay; only what is inside is translated. So are placeholders inside code, like `<主体类型>`.
+12. A fact you think is wrong or out of date is translated as it stands and reported: the Chinese is mended first.

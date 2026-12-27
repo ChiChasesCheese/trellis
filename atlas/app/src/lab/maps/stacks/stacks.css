@@ -91,3 +91,4 @@
   .stacks-controls { left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-right: 8px; }
   .stacks-key { font-size: 12px; gap: 0 10px; }
 }
+:is(.stacks-label, .stacks-tray li) > span:lang(en) { hyphens: auto; }

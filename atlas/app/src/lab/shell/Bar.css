@@ -5,7 +5,7 @@
 /* three things, told apart: the way home and to all subjects, the subject (which can be changed here), the way inside it */
 .path-all { flex: none; margin-left: var(--s4); padding: var(--s1) 0; }
 .path-all[aria-current] { color: var(--graphite); font-weight: 500; }
-.subject { display: flex; flex: 0 1 auto; align-items: stretch; min-width: 5em; height: 30px; margin-left: var(--s4); padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); }
+.subject { display: flex; flex: none; max-width: 15em; align-items: stretch; min-width: 0; height: 30px; margin-left: var(--s4); padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); }
 .subject a { display: block; min-width: 0; padding: 0 var(--s3); overflow: hidden; text-overflow: ellipsis; line-height: 28px; color: var(--ink); font-weight: 500; }
 .path-mid, .path-here { position: relative; padding-left: var(--s4) !important; }
 .path-mid::before, .path-here::before { content: ""; position: absolute; left: 4px; top: 50%; width: 5px; height: 5px; border: solid var(--faint); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
@@ -32,7 +32,7 @@
   .path-all { margin-left: var(--s3); }
   .path:has(.subject) :is(.path-home, .path-all) { display: none; }
   .path:has(.path-here) .subject a { display: none; }
-  .subject { margin-left: 0; height: 44px; min-width: 0; }
+  .subject { flex: 0 1 auto; margin-left: 0; height: 44px; min-width: 0; }
   .subject a { line-height: 42px; }
   .path:has(.path-here) .subject { flex: none; margin-right: var(--s2); }
   .path-here { padding-left: 0 !important; }
