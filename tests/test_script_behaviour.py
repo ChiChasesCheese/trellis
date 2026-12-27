@@ -253,3 +253,35 @@ def test_CO_6_collect_anki_gives_the_same_dashboard_data(monkeypatch, tmp_path):
     assert calls == ["findCards", "getReviewsOfCards", "getDeckStats"]
     assert {r["s"] for r in result["rows"]} == {"a", "b", "c", "d", "e"}
     assert digest(json.dumps(result, ensure_ascii=False)) == "196ea984ae074d88"
+
+
+# ---- check_lld_problems.check ----------------------------------------------------------------------------------------------------
+
+def lld_project(tmp_path):
+    article = tmp_path / "solution-demo.md"
+    article.write_text("## 题目与澄清\n短。\n\n## 关键设计决策\n### 一\n### 二\n\n## 来源与延伸\nhttps://a.example\n```java\nint x;\n```\n",
+                       encoding="utf-8")
+    drill = tmp_path / "design-demo.md"
+    drill.write_text("第 1 关 第 2 关\n评分点 [[c1]] [[c2]] [[nope]]\n", encoding="utf-8")
+
+    def card(cid, node, question="问题", tr=None, step=1, answer=""):
+        return SimpleNamespace(id=cid, node=node, adopted=False, question=question, text=question, tr=tr, step=step, answer=answer)
+
+    def reading(name, url="", tags=(), authored=False, nodes=("p.demo",)):
+        return SimpleNamespace(path=tmp_path / name, url=url, tags=list(tags), authored=authored, nodes=list(nodes))
+
+    return SimpleNamespace(
+        cards=[card("c1", "p.demo"), card("c2", "p.demo", question="english", tr={"en": "x"}, step=None, answer="```java\n"), card("z", "p.other")],
+        drills=[SimpleNamespace(path=drill, nodes=["p.demo"])],
+        readings=[reading("solution-demo.md", authored=True), reading("r1.md", url="https://www.educative.io/x"),
+                  reading("r2.md", url="https://github.com/tssovi/grokking-the-object-oriented-design-interview/x")]), article
+
+
+@pytest.mark.parametrize("company, expected", [(False, "b48a73c0b7818401"), (True, "341c7c6ccea754ab")])
+def test_CO_6_check_lld_problems_lists_the_same_problems(monkeypatch, tmp_path, company, expected):
+    import check_lld_problems as cl
+    project, _ = lld_project(tmp_path)
+    monkeypatch.setattr(cl, "check_code", lambda slug: ["code problem"])
+    monkeypatch.setattr(cl, "render", lambda slug, text: text + "stale")
+    problems = [p.replace(str(tmp_path), "TMP") for p in cl.check(project, "p.demo", company=company)]
+    assert digest("\n".join(problems)) == expected

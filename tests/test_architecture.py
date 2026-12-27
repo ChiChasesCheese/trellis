@@ -195,7 +195,6 @@ OVER_LONGEST = {
     "trellis/plan.py:plan": 95,
     "trellis/triage.py:accept_corpus": 93,
     "trellis/build.py:build_package": 88,
-    "scripts/check_lld_problems.py:check": 87,
     "trellis/cli/loop.py:cmd_grow": 87,
     "trellis/triage.py:accept": 87,
     "scripts/deck_audit.py:main": 86,
