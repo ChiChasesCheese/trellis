@@ -18,11 +18,20 @@
   .stage { flex: none; height: 64vh; }
   .rail { max-height: 64vh; }
 }
+/* an open card gets room, and its text a readable measure */
+/* the columns change at once: under reduced motion the blanket 0.01ms transition would leave the map measuring the old
+   width while it frames the selection */
+.app { transition-property: none; }
+@media (min-width: 1101px) {
+  .app.app--card { grid-template-columns: 280px minmax(0, 1fr) clamp(380px, 34vw, 600px); }
+}
+.pane--card .ix-q, .pane--card .ix-a { max-width: 36em; }
+/* stacked, the card is first in the page; the domain shelf steps aside (hidden, not moved: it keeps its scroll) */
 @media (max-width: 1100px) {
-  .app--card .pane { order: -1; }
+  .app.app--card { grid-template-columns: minmax(0, 1fr); }
+  .app--card .rail { display: none; }
 }
 @media (max-width: 700px) {
-  .app.app--card { display: flex; flex-direction: column; } /* beats the .app { display: block } below */
   .app { display: block; }
   .rail { max-height: none; }
   .bar { padding: var(--s2) var(--s3); }

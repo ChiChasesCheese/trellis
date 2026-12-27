@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLine } from "../contract";
 import { useThemeName } from "../context";
 import { renderDiagrams } from "../diagrams";
+import { domainHref } from "../router";
 import { renderCard } from "../sanitize";
 import { fill, useT } from "../strings";
 import { cardSeen, type TNode } from "../tree";
@@ -9,8 +10,6 @@ import { CardTick } from "./Strip";
 import "./CardStack.css";
 
 const PAGE = 12;
-
-export const cardHref = (domain: string, card: string) => `#/d/${encodeURIComponent(domain)}/c/${encodeURIComponent(card)}`;
 
 /** One card: the front, and the back on request. `whole` is the single-card page (bigger type, no link to itself). */
 export function Card({ card, external, whole = false, href, seen = null }: { card: CardLine; external: boolean; whole?: boolean; href?: string; seen?: boolean | null }) {
@@ -60,7 +59,7 @@ export function CardStack({ cards, external, domainId, node = null }: { cards: C
   return (
     <div>
       {cards.slice(0, shown).map((c) => (
-        <Card key={c.id} card={c} external={external} href={cardHref(domainId, c.id)} seen={cardSeen(node, c.id)} />
+        <Card key={c.id} card={c} external={external} href={domainHref(domainId, { card: c.id })} seen={cardSeen(node, c.id)} />
       ))}
       {cards.length > shown && (
         <button class="btn" onClick={() => setShown(shown + PAGE)}>

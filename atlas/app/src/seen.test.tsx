@@ -54,7 +54,7 @@ describe("a card's studied state", () => {
   it("follows a card hit in search results, read aloud after its label", () => {
     const list = searchList(alpha, "第二课问题", index);
     render(<Results domainId="alpha" query="第二课问题" list={list} waiting={false} onNode={() => {}} onCard={() => {}} onClear={() => {}} />);
-    expect(screen.getByRole("link", { name: /第二课问题 1，没学/ })).toBeTruthy();
+    expect(screen.getByRole("option", { name: /第二课问题 1，没学/ })).toBeTruthy();
     expect(document.querySelectorAll(".res-row--card .strip--card")).toHaveLength(2);
   });
 });

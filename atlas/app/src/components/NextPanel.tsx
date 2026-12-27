@@ -1,10 +1,9 @@
 import type { DomainDoc } from "../contract";
 import type { Tree } from "../tree";
 import { pct } from "../strip";
+import { domainHref } from "../router";
 import { fill, useT } from "../strings";
 import "./NextPanel.css";
-
-const href = (d: string, id: string) => `#/d/${encodeURIComponent(d)}/n/${encodeURIComponent(id)}`;
 
 /** Three short lists the backend computed at export. The page decides nothing here. */
 export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
@@ -21,7 +20,7 @@ export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
           <ol>
             {n.weak.map((w) => (
               <li key={w.id} class="weak">
-                <a href={href(domain.id, w.id)}>{title(w.id)}</a>
+                <a href={domainHref(domain.id, { node: w.id })}>{title(w.id)}</a>
                 <span class="why num">{fill(t.nextHold, { pct: pct(w.hold) })}</span>
               </li>
             ))}
@@ -34,7 +33,7 @@ export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
           <ol>
             {n.ready.map((r) => (
               <li key={r.id}>
-                <a href={href(domain.id, r.id)}>{title(r.id)}</a>
+                <a href={domainHref(domain.id, { node: r.id })}>{title(r.id)}</a>
                 {r.core && <span class="why why--tag">{t.nextCore}</span>}
               </li>
             ))}

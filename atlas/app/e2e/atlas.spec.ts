@@ -741,6 +741,11 @@ test("a card that tries to cover the page stays inside its card", async ({ page 
     const evil = JSON.stringify({ schema: "trellis.card/1", id: "alpha-cover-1", node: "basics.three", type: "qa", step: null, q: "覆盖测试", a: cover, tags: [] });
     await route.fulfill({ response: res, body: (await res.text()).trimEnd() + "\n" + evil + "\n" });
   });
+  // the card map lists it too (under no branch file, so the whole-domain file is read)
+  await page.route("**/atlas-data/d/alpha/cards/where.json", async (route) => {
+    const doc = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...doc, cards: { ...doc.cards, "alpha-cover-1": "-" } } });
+  });
   await page.goto("/#/d/alpha/c/alpha-cover-1");
   await expect(page.locator(".pane--card .ix-q")).toContainText("覆盖测试");
   await page.getByRole("button", { name: "看背面" }).click();

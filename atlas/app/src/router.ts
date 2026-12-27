@@ -28,3 +28,6 @@ export function hrefFor(r: Route): string {
   if (r.name === "present") return `#/present/${e(r.id)}`;
   return "#/";
 }
+
+/** A link into a domain: to the domain itself, to one of its nodes, or to one card. */
+export const domainHref = (id: string, at: { node?: string; card?: string } = {}): string => hrefFor({ name: "domain", id, node: at.node ?? null, card: at.card ?? null });

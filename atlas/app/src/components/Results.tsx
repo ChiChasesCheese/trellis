@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { cardLabel } from "../cards";
-import { hrefFor } from "../router";
+import { domainHref } from "../router";
 import { splitMatch, type Hit, type ResultList } from "../results";
 import { fill, rich, useT } from "../strings";
 import { cardSeen } from "../tree";
@@ -18,6 +18,9 @@ interface Props {
   onClear: () => void;
 }
 
+const LIST_ID = "res-list";
+const optionId = (i: number) => `res-opt-${i}`;
+
 const Marked = ({ text, query }: { text: string; query: string }) => (
   <>
     {splitMatch(text, query).map((p, i) => (p.m ? <mark key={i}>{p.t}</mark> : p.t))}
@@ -29,6 +32,7 @@ const Marked = ({ text, query }: { text: string; query: string }) => (
 export function Results({ domainId, query, list, waiting, onNode, onCard, onClear }: Props) {
   const t = useT();
   const [at, setAt] = useState(0);
+  const shownAt = Math.min(at, list.rows.length - 1);
   const box = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => setAt(0), [query]);
 
@@ -44,6 +48,8 @@ export function Results({ domainId, query, list, waiting, onNode, onCard, onClea
   // a layout effect: the keys work from the frame the list appears in, not one frame later
   useLayoutEffect(() => {
     const on = (e: KeyboardEvent) => {
+      // Enter, arrows and Escape belong to the input method while it composes (229: Safari's keydown after the commit)
+      if (e.isComposing || e.keyCode === 229) return;
       const { list, at, open, onClear } = latest.current;
       const target = e.target as HTMLElement | null;
       const typing = !target || target === document.body || (target.tagName === "INPUT" && (target as HTMLInputElement).type === "search");
@@ -65,28 +71,41 @@ export function Results({ domainId, query, list, waiting, onNode, onCard, onClea
     addEventListener("keydown", on);
     return () => removeEventListener("keydown", on);
   }, []);
+  // The search box lives in the header: while this list is its popup it is named a combobox over it, and points at the
+  // highlighted row (the focus never leaves the box)
+  useLayoutEffect(() => {
+    const input = document.querySelector<HTMLInputElement>('.hdr input[type="search"]');
+    if (!input) return;
+    const attrs: Record<string, string> = { role: "combobox", "aria-autocomplete": "list", "aria-controls": LIST_ID, "aria-expanded": String(shownAt >= 0) };
+    if (shownAt >= 0) attrs["aria-activedescendant"] = optionId(shownAt);
+    for (const [k, v] of Object.entries(attrs)) input.setAttribute(k, v);
+    return () => Object.keys(attrs).forEach((k) => input.removeAttribute(k));
+  }, [shownAt]);
   useEffect(() => {
     box.current?.querySelector(".res-row--on")?.scrollIntoView?.({ block: "nearest" });
   }, [at, list]);
 
   const more = list.total - list.rows.length;
   return (
-    <div class="res" ref={box} aria-label={t.resultsAria}>
+    <div class="res" ref={box}>
       {list.total > 0 && (
-        <p class="res-count" role="status">
+        <p class="res-count">
           {rich(t.resultCount, { n: <b>{list.total}</b> })}
         </p>
       )}
-      <ol class="res-list">
+      <ol class="res-list" id={LIST_ID} role="listbox" aria-label={t.resultsAria}>
         {list.rows.map((h, i) => {
           const id = h.kind === "node" ? h.n.id : h.card.id;
-          const href = hrefFor({ name: "domain", id: domainId, node: h.kind === "node" ? id : null, card: h.kind === "card" ? id : null });
+          const href = domainHref(domainId, h.kind === "node" ? { node: id } : { card: id });
           return (
-            <li key={`${h.kind}:${id}`}>
+            <li key={`${h.kind}:${id}`} role="presentation">
               <a
                 class={`res-row res-row--${h.kind}${i === at ? " res-row--on" : ""}`}
                 href={href}
-                aria-current={i === at ? "true" : undefined}
+                id={optionId(i)}
+                role="option"
+                tabIndex={-1}
+                aria-selected={i === at}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
                   e.preventDefault();

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { IndexDomain, NodeDoc } from "./contract";
-import { buildTree, ancestors, openByDepth, openSet, search, visibleRows as rowsOf, type Row } from "./tree";
+import { buildTree, ancestors, openByDepth, openSet, visibleRows as rowsOf, type Row } from "./tree";
 import { sortDomains } from "./catalogue";
 import { fixtureJson } from "./testkit";
 
@@ -26,28 +26,12 @@ describe("tree", () => {
     expect(openByDepth(0, 2)).toBe(false);
     expect(openByDepth(0, 3)).toBe(true);
     expect(openByDepth(1, 3)).toBe(false);
-    expect(visibleRows(t, openSet(t, 2, null, null)).map((r) => r.id)).toEqual(["A", "B"]);
-    expect(visibleRows(t, openSet(t, 3, null, null)).map((r) => r.id)).toEqual(["A", "q9", "B", "k1"]);
-    expect(visibleRows(t, openSet(t, 99, null, null)).length).toBe(5);
-  });
-  it("a search hit unfolds every ancestor", () => {
-    const f = search(t, "拥塞");
-    expect([...f.hits]).toEqual(["zz"]);
-    expect([...f.open].sort()).toEqual(["A", "q9"]);
-    const rows = visibleRows(t, openSet(t, 2, null, f)).map((r) => r.id);
-    expect(rows).toEqual(["A", "q9", "zz", "B"]);
-  });
-  it("search finds a card by its label in the find index, before any card file is read, and opens its path", () => {
-    const f = search(t, "滑动窗口", null, [["c-1", "zz", "滑动窗口为什么会收缩"], ["c-2", "k1", "别的"]]);
-    expect([...f.hits]).toEqual(["c-1"]);
-    expect([...f.open].sort()).toEqual(["A", "q9", "zz"]);
-  });
-  it("search is case-insensitive and an empty query finds nothing", () => {
-    expect(search(t, "tcp").hits.has("zz")).toBe(true);
-    expect(search(t, "  ").hits.size).toBe(0);
+    expect(visibleRows(t, openSet(t, 2, null)).map((r) => r.id)).toEqual(["A", "B"]);
+    expect(visibleRows(t, openSet(t, 3, null)).map((r) => r.id)).toEqual(["A", "q9", "B", "k1"]);
+    expect(visibleRows(t, openSet(t, 99, null)).length).toBe(5);
   });
   it("a selected node opens its path", () => {
-    expect(openSet(t, 2, "zz", null).has("q9")).toBe(true);
+    expect(openSet(t, 2, "zz").has("q9")).toBe(true);
   });
 });
 
