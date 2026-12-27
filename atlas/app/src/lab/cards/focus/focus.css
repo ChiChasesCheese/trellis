@@ -1,0 +1,64 @@
+/* A spread: two pages, one card. The question never moves; only the right page changes. */
+.focus { container: focus / inline-size; min-height: calc(100% - var(--stage-foot, 0px)); display: flex; flex-direction: column; outline: none; overflow-x: clip; }
+.focus h1:focus { outline: none; }
+.focus-spread { flex: 1; display: grid; grid-template-rows: auto 1fr; padding: 0 clamp(20px, 5cqi, 56px); touch-action: pan-y pinch-zoom; }
+.focus-spread :is(pre, table, .diagram) { touch-action: auto; }
+.focus-q { padding: clamp(28px, 6vh, 64px) 0 var(--s6); min-width: 0; }
+.focus h1 { font: 600 clamp(23px, 1.4cqi + 14px, 32px) / 1.35 var(--read-face, var(--sans)); letter-spacing: -0.015em; margin: 0; max-width: 24em; }
+.focus h1.focus-bare .ct { font: inherit; font-size: 22px; line-height: 1.6; letter-spacing: 0; max-width: 28em; word-break: normal; text-wrap: pretty; }
+.focus code { font-weight: inherit; }
+.focus h1 > code { font-family: var(--mono); font-size: 0.88em; }
+.focus-at { font-size: 13px; color: var(--pencil); margin: 0 0 var(--s3); }
+.focus-q > .ct { margin-top: var(--s4); font-size: 18px; }
+.focus-a, .focus-blank { min-width: 0; padding: var(--s6) 0 var(--s8); border-top: 1px solid var(--rule-strong); }
+.focus-a:focus-visible { outline: none; border-color: var(--ink); }
+.focus-blank { padding-top: 0; min-height: 200px; background: repeating-linear-gradient(transparent 0 40px, var(--rule) 40px 41px); }
+.focus-blank p { margin: 0; line-height: 40px; font-size: 14px; color: var(--pencil); }
+.focus .ct svg:not(.diagram svg) { display: block; width: 100%; max-width: 480px; }
+.focus details { font-size: 15px; }
+.focus mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -2px var(--ink); }
+.focus .focus-a .ct { max-width: none; }
+.focus .ct > :is(pre, table, .diagram) { margin-block: 1.4em; }
+.focus .ct > :is(pre, table, .diagram):last-child { margin-bottom: 0; }
+.focus .ct > :first-child { margin-top: 0; }
+.focus .focus-a .ct > :not(pre, table, .diagram, svg) { max-width: var(--measure, 36em); }
+
+.focus-foot { position: sticky; bottom: var(--stage-foot, 0px); z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s4); min-height: 64px; padding: var(--s2) clamp(12px, 5cqi, 56px); background: var(--stock); border-top: 1px solid var(--rule-strong); }
+.focus-turn { display: grid; grid-template-columns: minmax(0, auto); justify-content: start; text-align: left; gap: 1px; min-height: 44px; align-content: center; background: none; border: 0; padding: 0; cursor: pointer; color: var(--pencil); font-size: 13px; }
+.focus-turn--next { justify-content: end; text-align: right; }
+.focus-turn[aria-disabled="true"] { visibility: hidden; }
+.focus-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-turn:hover .focus-name { color: var(--graphite); }
+.focus-word { color: var(--graphite); }
+.focus-chev { display: none; }
+.focus-show { height: 40px; padding: 0 var(--s6); font-size: 14px; color: var(--stock); background: var(--graphite); border-color: var(--graphite); }
+.focus-show:hover { color: var(--stock); }
+.focus-show kbd { color: inherit; border-color: currentColor; }
+.focus-marks { display: flex; gap: var(--s2); }
+.focus-marks .btn { height: 40px; border-color: var(--rule-strong); color: var(--graphite); }
+.focus-marks [aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 -2px var(--ink); }
+
+.focus-result { padding: clamp(40px, 14vh, 140px) clamp(20px, 5cqi, 56px); width: 100%; max-width: 760px; margin: 0 auto; }
+.focus-result ul { list-style: none; padding: 0; margin: var(--s6) 0 0; border-top: 1px solid var(--rule); }
+.focus-result li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--pencil); }
+.focus-result li span { flex: none; }
+.focus-link { background: none; border: 0; padding: 10px 0; text-align: left; font-size: 16px; line-height: 1.5; cursor: pointer; color: var(--graphite); min-height: 44px; }
+.focus-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.focus-after { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+.focus-after .btn { height: auto; min-height: 40px; font-size: 14px; color: var(--graphite); border-color: var(--rule-strong); text-align: left; }
+
+@container focus (min-width: 960px) {
+  .focus-spread { grid-template: 1fr / minmax(320px, 5fr) 8fr; padding: 0; }
+  .focus-q { position: sticky; top: 0; align-self: start; max-height: calc(100dvh - var(--header-h) - 65px); overflow: auto; padding: clamp(40px, 11vh, 120px) 40px var(--s8) 56px; }
+  .focus-a, .focus-blank { border-top: 0; border-left: 1px solid var(--rule-strong); padding: clamp(40px, 11vh, 120px) 56px var(--s8) 48px; }
+  .focus-blank { background: repeating-linear-gradient(transparent 0 40px, var(--rule) 40px 41px) 48px clamp(40px, 11vh, 120px) / calc(100% - 104px) 100% no-repeat; }
+}
+@container focus (max-width: 640px) {
+  .focus-foot { gap: var(--s2); }
+  .focus-word, .focus-name { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .focus-chev { display: block; width: 44px; font-size: 26px; line-height: 40px; text-align: center; color: var(--graphite); }
+  .focus-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .focus-show, .focus-marks .btn { height: 46px; }
+  .focus-marks { gap: 6px; }
+  .focus-marks .btn { flex: 1; padding: 0 4px; }
+}
