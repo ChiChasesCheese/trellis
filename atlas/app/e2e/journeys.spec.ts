@@ -107,3 +107,51 @@ test("a card whose node is not in the tree is reported missing, not loading for 
   await page.goto("/#/d/alpha/c/alpha-mermaid-1");
   await expect(page.locator(".pane [data-heading]")).toHaveText("没有找到这张卡。");
 });
+
+test("the slides give the reader back the node they left, and Back does not reopen them", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/#/d/beta");
+  await expect(page).toHaveTitle(/乙/);
+  await page.evaluate(() => (location.hash = "#/d/alpha/n/basics.one"));
+  await expect(page).toHaveTitle(/^第一课/);
+  await page.getByRole("link", { name: "讲解", exact: true }).click();
+  await expect(page).toHaveTitle(/^讲解 · /);
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/n\/basics\.one$/);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/d\/beta$/);
+});
+
+test("a link straight to the slides leaves to the map, and never out of the site", async ({ page }) => {
+  await page.goto("/#/present/alpha");
+  await expect(page.getByRole("dialog")).toBeFocused(); // it listens from here on
+  await page.keyboard.press("Escape");
+  await expect(page).toHaveURL(/#\/d\/alpha$/);
+});
+
+test("choosing a search result moves the focus to it", async ({ page }) => {
+  await page.goto("/#/d/alpha");
+  const box = page.locator(".hdr .search");
+  await box.fill("第二课");
+  await expect(page.locator(".res-list [role=option]").first()).toBeVisible();
+  await box.press("Enter");
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("H2");
+});
+
+test("trying again puts the focus on what it brought", async ({ page, bad }) => {
+  await page.route("**/d/alpha.json", (r) => r.fulfill({ status: 503, body: "" }));
+  await page.goto("/#/d/alpha/n/basics.one");
+  const retry = page.getByRole("button", { name: "重试" });
+  await expect(retry).toBeVisible({ timeout: 15_000 });
+  await page.unroute("**/d/alpha.json");
+  await retry.click();
+  await expect(page.locator("[data-heading]")).toBeFocused();
+  bad.length = 0; // the browser logs the 503s this test asks for
+});
+
+test("in the English interface the cards and nodes are still marked as Chinese", async ({ page }) => {
+  await page.goto("/#/d/alpha/c/alpha-one-1");
+  await page.getByRole("button", { name: /^EN/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  for (const sel of [".ix-q", ".crumb ol", ".bar h1"]) await expect(page.locator(sel).first()).toHaveAttribute("lang", "zh-CN");
+});

@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { cardLabel } from "../cards";
 import { domainHref } from "../router";
@@ -31,6 +32,7 @@ const Marked = ({ text, query }: { text: string; query: string }) => (
  * around the hits; choosing a row selects it, clears the query, and the tree comes back with the choice framed. */
 export function Results({ domainId, query, list, waiting, onNode, onCard, onClear }: Props) {
   const t = useT();
+  const content = useContentLang();
   const [at, setAt] = useState(0);
   const shownAt = Math.min(at, list.rows.length - 1);
   const box = useRef<HTMLDivElement>(null);
@@ -93,7 +95,7 @@ export function Results({ domainId, query, list, waiting, onNode, onCard, onClea
           {rich(t.resultCount, { n: <b>{list.total}</b> })}
         </p>
       )}
-      <ol class="res-list" id={LIST_ID} role="listbox" aria-label={t.resultsAria}>
+      <ol class="res-list" lang={content} id={LIST_ID} role="listbox" aria-label={t.resultsAria}>
         {list.rows.map((h, i) => {
           const id = h.kind === "node" ? h.n.id : h.card.id;
           const href = domainHref(domainId, h.kind === "node" ? { node: id } : { card: id });

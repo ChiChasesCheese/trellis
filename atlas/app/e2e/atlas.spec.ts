@@ -975,3 +975,17 @@ test("the map keeps its labels inside when the stage gets narrower", async ({ pa
     return [...document.querySelectorAll(".mm .nn")].filter((e) => e.getBoundingClientRect().right > s.right).length;
   })).toBe(0);
 });
+
+test("the map is one Tab stop, and it follows the selection", async ({ page }) => {
+  await page.goto("/#/d/alpha/c/alpha-one-1");
+  // the keys, not the elements: a redraw keeps the leaving copy of a label for a moment
+  const stops = () => page.locator('.mm [tabindex="0"]').evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLElement).dataset.key))].join());
+  await expect.poll(stops).toBe("c:alpha-one-1");
+  await expect(page.locator(".mm svg[role=tree]")).toHaveJSProperty("tabIndex", -1);
+  await page.evaluate(() => (location.hash = "#/d/alpha/c/alpha-one-2"));
+  await expect.poll(stops).toBe("c:alpha-one-2");
+  await page.goBack();
+  await expect.poll(stops).toBe("c:alpha-one-1");
+  await page.evaluate(() => (location.hash = "#/d/alpha"));
+  await expect.poll(stops).toBe("root");
+});

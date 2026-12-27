@@ -31,8 +31,11 @@ export function useArrivals(site: string | null): Arrivals {
   const last = useRef<string | null>(null);
   useEffect(() => {
     const on = () => (navigated.current = true);
+    // "try again" takes itself away: what it brought is an arrival too
+    const again = (e: Event) => (e.target as Element | null)?.closest?.("[data-again]") && on();
     addEventListener("hashchange", on);
-    return () => removeEventListener("hashchange", on);
+    addEventListener("click", again, true);
+    return () => (removeEventListener("hashchange", on), removeEventListener("click", again, true));
   }, []);
   const arrive = useCallback(
     (a: Arrival) => {

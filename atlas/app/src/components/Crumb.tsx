@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import type { Tree, TNode } from "../tree";
 import { ancestors } from "../tree";
 import { shortTitle } from "../catalogue";
@@ -10,7 +11,7 @@ export function Crumb({ domainId, domainTitle, tree, node }: { domainId: string;
   const path = [...ancestors(tree, node.id).reverse(), node];
   return (
     <nav class="crumb" aria-label={shortTitle(domainTitle)}>
-      <ol>
+      <ol lang={useContentLang()}>
         <li class="crumb-first">
           <a href={domainHref(domainId)}>
             {shortTitle(domainTitle)}

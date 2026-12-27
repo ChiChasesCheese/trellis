@@ -1,3 +1,4 @@
+import { langTag } from "../context";
 import { useState } from "preact/hooks";
 import type { IndexDomain, SortKey } from "../contract";
 import { readyCount, shortTitle, sortDomains, weakCount } from "../catalogue";
@@ -38,7 +39,7 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
     return (
       <tr key={d.id}>
         <td class="name">
-          <a href={`#/d/${encodeURIComponent(d.id)}`}>{shortTitle(d.title)}</a>
+          <a lang={langTag(d.lang)} href={`#/d/${encodeURIComponent(d.id)}`}>{shortTitle(d.title)}</a>
           {rdy > 0 && <span class="rdy-s">{fill(t.readyShort, { n: rdy })}</span>}
           <span class="strip-s" aria-hidden="true">
             <Strip studied={d.studied} cards={d.cards} max={20} />

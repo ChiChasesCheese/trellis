@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { CardLevel, Row, Tree } from "../tree";
 import { cardSeen, hasCardRows, visibleRows } from "../tree";
@@ -27,6 +28,7 @@ const levelOf = (r: Row) => (r.kind === "node" ? r.n.level : r.level);
  * With the card level on, a node that has cards of its own unfolds into one row per card. */
 export function TreeTable({ tree, open, selected, selectedCard, cl, onSelect, onSelectCard, onToggle, onRetryCards }: Props) {
   const t = useT();
+  const content = useContentLang();
   const rows = visibleRows(tree, open, cl);
   // one shared lead per node ("必知数字 · " on every card of a leaf): rows drop it, the title keeps the whole label
   const leads = new Map<string, string>();
@@ -124,7 +126,7 @@ export function TreeTable({ tree, open, selected, selectedCard, cl, onSelect, on
             <div key={rowKey(row)} {...rowProps(row, at)} role="row" aria-level={row.level + 1} class="tt-row tt-row--note">
               <span role="gridcell" class="tt-name" style={`padding-left:${row.level * 14 + 28}px`}>
                 {fail ? (
-                  <button class="tt-pick tt-pick--note" tabIndex={-1} onClick={() => onRetryCards(row.n.id)}>
+                  <button lang={content} class="tt-pick tt-pick--note" tabIndex={-1} onClick={() => onRetryCards(row.n.id)}>
                     {t.cardsFail} · {t.retry}
                   </button>
                 ) : (
@@ -148,7 +150,7 @@ export function TreeTable({ tree, open, selected, selectedCard, cl, onSelect, on
               class="tt-row tt-row--card"
             >
               <span role="gridcell" class="tt-name" style={`padding-left:${row.level * 14 + 28}px`}>
-                <button class="tt-pick" tabIndex={-1} onClick={() => onSelectCard(c.id)} title={cardLabel(c)}>
+                <button lang={content} class="tt-pick" tabIndex={-1} onClick={() => onSelectCard(c.id)} title={cardLabel(c)}>
                   <CardTick seen={cardSeen(row.n, c.id)} quiet />
                   {rowLabel(cardLabel(c), leadOf(c.node))}
                   <SeenSr seen={cardSeen(row.n, c.id)} />
@@ -181,7 +183,7 @@ export function TreeTable({ tree, open, selected, selectedCard, cl, onSelect, on
               <button class={`tt-exp${branch ? "" : " tt-exp--leaf"}`} tabIndex={-1} aria-hidden={branch ? undefined : true} aria-label={fill(isOpen ? t.collapseNode : t.expandNode, { node: n.title })} onClick={() => branch && onToggle(n.id)}>
                 {isOpen ? "▾" : "▸"}
               </button>
-              <button class="tt-pick" tabIndex={-1} onClick={() => onSelect(n.id)}>
+              <button lang={content} class="tt-pick" tabIndex={-1} onClick={() => onSelect(n.id)}>
                 {n.title}
                 {weak && <span class="sr">{t.weakSr}</span>}
               </button>

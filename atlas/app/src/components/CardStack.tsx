@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLine } from "../contract";
-import { useThemeName } from "../context";
+import { useThemeName, useContentLang } from "../context";
 import { renderDiagrams } from "../diagrams";
 import { domainHref } from "../router";
 import { renderCard } from "../sanitize";
@@ -30,8 +30,8 @@ export function Card({ card, external, whole = false, href, seen = null }: { car
   const id = `ix-a-${card.id.replace(/[^\w-]/g, "_")}`;
   return (
     <article class={`ix${whole ? " ix--whole" : ""}`}>
-      <div class="ix-q" ref={qRef} dangerouslySetInnerHTML={{ __html: q }} />
-      <div class="ix-a" ref={aRef} id={id} hidden={!back} dangerouslySetInnerHTML={{ __html: a }} />
+      <div class="ix-q" lang={useContentLang()} ref={qRef} dangerouslySetInnerHTML={{ __html: q }} />
+      <div class="ix-a" lang={useContentLang()} ref={aRef} id={id} hidden={!back} dangerouslySetInnerHTML={{ __html: a }} />
       <div class="ix-foot">
         <button class="ix-flip" aria-expanded={back} aria-controls={id} onClick={() => setBack(!back)}>
           {back ? t.unflip : t.flip}

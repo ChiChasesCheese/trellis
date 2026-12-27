@@ -37,7 +37,7 @@ export function useDomainArrival({ id, failed, doc, tree, store, present, node, 
     if (failed) return arrive({ key: `d:${id}:failed`, names: [t.dataFailed] });
     if (!doc || !tree) return;
     const domain = shortTitle(doc.title);
-    if (present) return arrive({ key: `present:${id}`, names: [domain], keepFocus: true });
+    if (present) return arrive({ key: `present:${id}`, names: [t.present, domain], keepFocus: true });
     if (card) {
       if (cardObj && cardNode) {
         const siblings = store.bodies.byNode.get(cardNode) ?? [cardObj];

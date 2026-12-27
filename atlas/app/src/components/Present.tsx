@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { DomainDoc } from "../contract";
 import type { Tree } from "../tree";
@@ -36,6 +37,7 @@ function returnFocus(domainId: string): void {
  * not fit, Esc leaves. */
 export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree; exit: () => void }) {
   const t = useT();
+  const content = useContentLang();
   const cap = useMedia("(max-width: 700px)") ? SLIDE_KIDS_PHONE : SLIDE_KIDS;
   const [i, setI] = useState(0);
   // a branch with no cards has nothing to show: the walk skips it (unless no branch has cards)
@@ -115,7 +117,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
       </div>
       <div class="pres-body" ref={body}>
         <section class="pres-slide" aria-live="polite">
-          <h1>{s.title}</h1>
+          <h1 lang={content}>{s.title}</h1>
           {"summary" in s && summaryOf(s) && <p class="sum">{summaryOf(s)}</p>}
           <div class="figure">
             <b>{s.studied ?? 0}</b>
@@ -124,7 +126,7 @@ export function Present({ domain, tree, exit }: { domain: DomainDoc; tree: Tree;
           <Strip studied={s.studied} cards={s.cards} max={32} big />
           {s.kids.length > 0 && (
             <>
-              <ul class="kids">
+              <ul class="kids" lang={content}>
                 {s.kids.slice(0, cap).map((k) => (
                   <li key={k.id}>
                     <span style="font-size:13.5px">{k.title}</span>

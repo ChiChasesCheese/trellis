@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLevel, Tree, TNode } from "../tree";
 import { cardSeen, hasCardRows } from "../tree";
@@ -218,6 +219,7 @@ export default function MindMap(p: MapProps) {
   // the selection the map last drew, and the node the reader last clicked on the map: a selection that was not made by
   // that click (a link, a search result, a card's way back, previous / next) is brought into view; a click is not
   const drawn = useRef({ node: "", card: false });
+  const selection = useRef(p.selectedCard ?? p.selected ?? "");
   const clicked = useRef<{ id: string; at: number } | null>(null);
   const [failed, setFailed] = useState(false);
   // On Google's translation proxy the map's labels (HTML in SVG, which the proxy skips) are translated through a mirror:
@@ -371,6 +373,8 @@ export default function MindMap(p: MapProps) {
         const now = { node: p.selected ?? "", card: !!p.selectedCard };
         const changed = needsFrame(drawn.current, now);
         const here = p.selectedCard ?? p.selected ?? "";
+        const moved = selection.current !== here;
+        selection.current = here;
         drawn.current = now;
         const own = !!clicked.current && clicked.current.id === here && Date.now() - clicked.current.at < 2000;
         if (changed) clicked.current = null;
@@ -379,7 +383,7 @@ export default function MindMap(p: MapProps) {
         folded.current = "";
         const hadFocus = svg.current.contains(document.activeElement);
         // a selection made elsewhere takes the Tab stop with it
-        if (changed && !hadFocus && now.node) cursor.current = p.selectedCard ? `c:${p.selectedCard}` : `n:${now.node}`;
+        if (moved && !hadFocus) cursor.current = p.selectedCard ? `c:${p.selectedCard}` : now.node ? `n:${now.node}` : "root";
         // markmap measures the svg to fit it: never once the view is gone (a switch to the directory)
         const live = () => alive.current && !!svg.current?.isConnected;
         void m
@@ -454,6 +458,8 @@ export default function MindMap(p: MapProps) {
       <svg
         ref={svg}
         role="tree"
+        tabIndex={-1} // Chrome makes an svg with a focus listener a Tab stop; the labels are the stops
+        lang={useContentLang()}
         aria-label={t.mapTree}
         aria-description={t.mapKeys}
         onClick={(e) => activate(e.target as Element)}

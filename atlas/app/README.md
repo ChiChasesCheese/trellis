@@ -101,7 +101,8 @@ redraw replaces labels, so focus is put back by `data-key`, and pans are compute
 
 A route change sets the title to "<card or node> · <domain> · <site>", says it once through the page's single `role=status`
 region, and moves focus to the new heading (`arrival.ts`). Not on first load, and not while the reader is in the search box,
-a select, the rail or a card's previous / next. The rail stays mounted from one domain to the next. A skip link goes past it.
+a select, the rail or a card's previous / next; choosing a search result ends the search, so that does move it.
+Every element that shows card or node words carries their `lang` (`useContentLang`), whatever language the interface is in. The rail stays mounted from one domain to the next. A skip link goes past it.
 
 ## Language and settings
 

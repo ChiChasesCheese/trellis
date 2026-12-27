@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import { useLayoutEffect } from "preact/hooks";
 import { cardLabel } from "../cards";
 import type { CardLine } from "../contract";
@@ -46,7 +47,7 @@ export function CardView({ domainId, domainTitle, tree, node, card, siblings, ex
       <BackToMap onClick={toMap} label={t.backToMap} />
       <Crumb domainId={domainId} domainTitle={domainTitle} tree={tree} node={node} />
       {/* the card has no visible title; this is what a route change lands on and reads */}
-      <h2 class="sr" data-heading>{cardLabel(card)}</h2>
+      <h2 class="sr" lang={useContentLang()} data-heading>{cardLabel(card)}</h2>
       <Card key={card.id} card={card} external={external} whole seen={cardSeen(node, card.id)} />
       <div class="cardnav">
         {/* aria-disabled, not disabled: a button that disables itself at the end would drop the focus */}

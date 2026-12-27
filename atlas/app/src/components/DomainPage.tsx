@@ -1,8 +1,8 @@
-import { useMemo, useState } from "preact/hooks";
+import { useMemo, useRef, useState } from "preact/hooks";
 import type { Arrival } from "../arrival";
 import { useCardStore, type LinkState } from "../cardstore";
 import { shortTitle } from "../catalogue";
-import { useApp } from "../context";
+import { ContentLangCtx, langTag, useApp } from "../context";
 import { useCardRequests } from "../domain/useCardRequests";
 import { useDomainArrival } from "../domain/useDomainArrival";
 import { useMapView } from "../domain/useMapView";
@@ -39,6 +39,8 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
   const { loader, site } = useApp();
   const t = useT();
   const [dom, retry] = useAsync(() => loader.domain(id), [id]);
+  const paged = useRef(false);
+  if (!present) paged.current = true;
   const narrow = useMedia("(max-width: 700px)");
   // stacked layout: an open card goes above the map, in the document as on the screen
   const stacked = useMedia("(max-width: 1100px)");
@@ -80,7 +82,14 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
         <ErrorState error={dom.status === "error" ? dom.error : new Error(t.emptyData)} retry={retry} />
       </main>
     );
-  if (present) return <Present domain={doc} tree={tree} exit={() => (location.hash = domainHref(id))} />;
+  // back to where the slides were opened, or, from a link straight to them, on to the map in their place in the history
+  const leave = () => (paged.current ? history.back() : location.replace(domainHref(id)));
+  if (present)
+    return (
+      <ContentLangCtx.Provider value={langTag(doc.lang)}>
+        <Present domain={doc} tree={tree} exit={leave} />
+      </ContentLangCtx.Provider>
+    );
 
   const go = (nodeId: string | null) => {
     location.hash = domainHref(id, nodeId ? { node: nodeId } : {});
@@ -97,8 +106,10 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
     } else window.scrollTo?.({ top: 0 });
   };
   // choosing a result: the query clears so the tree comes back, with the choice selected (and framed)
-  const pickNode = (nodeId: string) => (onQuery(""), go(nodeId));
-  const pickCard = (cardId: string) => (onQuery(""), goCard(cardId));
+  // the search box lets go of the focus, so the arrival can put it on what was chosen
+  const endSearch = () => ((document.activeElement as HTMLElement | null)?.blur(), onQuery(""));
+  const pickNode = (nodeId: string) => (endSearch(), go(nodeId));
+  const pickCard = (cardId: string) => (endSearch(), goCard(cardId));
   // the tree as both views draw it
   const chosen = { tree, open, selected, selectedCard: cardNode ? card : null, cl, onSelect: go, onSelectCard: goCard, onToggle: toggle, onRetryCards: store.retryRows };
 
@@ -106,7 +117,7 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
   // keyed, like <main>: turning a tablet moves the pane, and an opened card must stay open
   const pane = <DomainPane key="pane" domainId={id} doc={doc} tree={tree} store={store} sel={sel} card={card} cardObj={cardObj} cardNode={cardNode} link={link} goCard={goCard} toMap={toMap} />;
   return (
-    <>
+    <ContentLangCtx.Provider value={langTag(doc.lang)}>
       {paneFirst && pane}
       <main key="main" class="main" id="main">
         <DomainToolbar
@@ -137,6 +148,6 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
         </div>
       </main>
       {!paneFirst && pane}
-    </>
+    </ContentLangCtx.Provider>
   );
 }

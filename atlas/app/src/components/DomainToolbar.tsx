@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import { hrefFor } from "../router";
 import { fill, useT } from "../strings";
 
@@ -25,7 +26,7 @@ export function DomainToolbar({ domainId, title, isHeading, view, onView, depth,
   const depths = DEPTHS.includes(defaultDepth) ? DEPTHS : [...DEPTHS, defaultDepth].sort((a, b) => a - b);
   return (
     <div class="bar">
-      <h1 data-heading={isHeading ? true : undefined}>{title}</h1>
+      <h1 lang={useContentLang()} data-heading={isHeading ? true : undefined}>{title}</h1>
       <div class="seg" role="group" aria-label={t.viewLabel}>
         <button aria-pressed={view === "map"} onClick={() => onView("map")}>{t.viewMap}</button>
         <button aria-pressed={view === "table"} onClick={() => onView("table")}>{t.viewTable}</button>

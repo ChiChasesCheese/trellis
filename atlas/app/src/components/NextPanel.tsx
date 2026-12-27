@@ -1,3 +1,4 @@
+import { useContentLang } from "../context";
 import type { DomainDoc } from "../contract";
 import type { Tree } from "../tree";
 import { pct } from "../strip";
@@ -8,6 +9,7 @@ import "./NextPanel.css";
 /** Three short lists the backend computed at export. The page decides nothing here. */
 export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
   const t = useT();
+  const content = useContentLang();
   const n = domain.next;
   if (!n) return null;
   const title = (id: string) => tree.byId.get(id)?.title ?? id;
@@ -19,7 +21,7 @@ export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
       {n.weak.length > 0 && (
         <>
           <h3>{t.nextWeak}</h3>
-          <ol>
+          <ol lang={content}>
             {n.weak.map((w) => (
               <li key={w.id} class="weak">
                 <a href={domainHref(domain.id, { node: w.id })}>{title(w.id)}</a>
@@ -32,7 +34,7 @@ export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
       {n.ready.length > 0 && (
         <>
           <h3>{t.nextReady}</h3>
-          <ol>
+          <ol lang={content}>
             {n.ready.map((r) => (
               <li key={r.id}>
                 <a href={domainHref(domain.id, { node: r.id })}>{title(r.id)}</a>
