@@ -2,7 +2,8 @@
 
 The cards stay in their own domains (the single source of truth); the deck only borrows them, in the order the prep plan ranks them
 (Chi, 2026-11-13: 80/20 by how likely and how central). Plan config `company`: one entry or a list of
-{"deck": "6 <company>", "plan": "<path to plan.json>", "new_per_day": 60}.
+{"deck": "6 <company>", "plan": "<path to plan.json>", "new_per_day": 60},
+and "branches": [<more plan files>] when a company's coding round is a branch of the deck.
 plan.json is [{"label": "01 公司与岗位::01 业务", "ids": ["<card id>", …]}, …]: one sub-deck per entry, named as given,
 so the labels' numbers set the order the preset gathers new cards in. Cards keep their
 reviews here until `release`. The plan of the day leaves these cards alone: they are read (so mastery is right) but never dealt elsewhere.
@@ -46,8 +47,11 @@ def reserved(cfg: dict, call: Callable = invoke) -> set[str]:
     return out - {""}
 
 
-def _plan(path: str) -> list[dict]:
-    return json.loads((config.ROOT / path).read_text(encoding="utf-8"))
+def load_plan(sprint: dict) -> list[dict]:
+    """The deck's parts: its branches first (apply/branches.py), then its own plan. The first part that names a card wins, so a branch
+    takes the card out of the deck's other parts."""
+    return [part for path in [*sprint.get("branches", []), sprint["plan"]]
+            for part in json.loads((config.ROOT / path).read_text(encoding="utf-8"))]
 
 
 def deal_all(cfg: dict, call: Callable = invoke) -> int:
@@ -62,12 +66,12 @@ def deal(cfg: dict, name: str | None = None, call: Callable = invoke) -> int:
     """Move the sprint deck's plan cards in and send the cards dropped from the plan home. Safe to repeat."""
     sprint = pick(cfg, name)
     d = sprint["deck"]
-    plan = _plan(sprint["plan"])
+    plan = load_plan(sprint)
     claimed = set()   # a card belongs to the first sprint deck whose plan names it
     for other in sprints(cfg):
         if other["deck"] == d:
             break
-        claimed |= {i for part in _plan(other["plan"]) for i in part["ids"]}
+        claimed |= {i for part in load_plan(other) for i in part["ids"]}
     want: dict[str, str] = {}   # ident -> sub-deck, first part wins
     for part in plan:   # labels carry their own numbers and may nest ("03 AI 从零开始::01 模型是什么")
         for i in part["ids"]:

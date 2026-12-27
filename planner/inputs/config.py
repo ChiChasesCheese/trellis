@@ -30,6 +30,7 @@ PRESETS = PLAN / "presets.json"                           # the daily decks' pre
 PRESET_BACKUP = PLAN / "preset_backup.json"               # the presets of the owned decks as they were, kept once
 CAPS_BACKUP = PLAN / "preset_backup-{day}.json"           # `caps`: the limits before a day's first change
 COMPANY_HOMES = PLAN / "company_homes.json"                # a card lent to a sprint deck -> the deck it came from
+BRANCHES = PLAN / "branches"                              # a company's coding round: <key>.json (written by hand), <key>.plan.json
 LC_ANALYSIS = LOCAL / "lc/analysis.json"
 DASHBOARD_TEMPLATE = ROOT / "planner/report/dashboard.html"
 

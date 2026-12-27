@@ -20,5 +20,5 @@ def sprint(curriculum: dict | None) -> None:
 
 
 def config_file(cfg: dict) -> None:
-    """The plan config, as it is after the sprint deck's rename."""
+    """The plan config, after a sprint deck was renamed or got or lost a branch."""
     config.CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")

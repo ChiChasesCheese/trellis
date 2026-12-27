@@ -45,6 +45,16 @@ def lc_problems() -> dict[str, dict]:
     return json.loads(config.LC_ANALYSIS.read_text(encoding="utf-8"))["problems"]
 
 
+def branch(key: str) -> dict | None:
+    """What a company asks in its coding round, as written down in <key>.json."""
+    return _json(config.BRANCHES / f"{key}.json", None)
+
+
+def extra_related(path: Path) -> dict[str, list]:
+    """Card id -> the groups [title, LeetCode numbers] folded out on its back besides its own."""
+    return _json(path, {})
+
+
 def exam_documents() -> tuple[list[dict], list[dict]]:
     """The exam-point documents of the topics, and those of the questions."""
     def read(folder: str) -> list[dict]:

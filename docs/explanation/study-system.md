@@ -57,6 +57,9 @@ Cards are always borrowed, never copied. A card's home is recorded (`sources/loc
 it, and the daily plan never deals a card a sprint deck holds. New-card order inside a sub-deck is the plan's order,
 set by `scripts/reposition_new.py` while Anki is closed (see below).
 
+A company's coding round can be a **branch** of its LeetCode sprint deck (`scripts/company_branch.py`): the pattern cards its
+questions need move into the branch, and the questions fold out on the backs of those cards, reported ones apart from guesses.
+
 ## Scheduled tasks
 
 | Time (PT) | Task | Does |
