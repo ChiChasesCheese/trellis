@@ -136,6 +136,12 @@ A second entry where the page is assembled from swappable parts; the reasons and
 `e2e/lab.spec.ts` walks each direction on the fixture; `pnpm lab:shots <base url>` redraws the picker's pictures from a
 build with real data.
 
+### Marks into Anki, and music
+
+`uv run trellis atlas-serve` serves the built page on 127.0.0.1:4300; there "同步" (`G A`) writes the marks into Anki after showing
+what it will do ([ADR 0020](../../docs/adr/0020-marks-made-on-the-page-become-reviews-in-anki.md)). `src/lab/music/` plays the
+pieces found in `public/lab-music/` (not in git while they are on trial); without files there is no button.
+
 ## Dependencies
 
 `preact`, `markmap-view` (lazy, map only), `mermaid` (lazy, only for a card that has a diagram), `marked`, `dompurify`, `@fontsource/ibm-plex-sans`,

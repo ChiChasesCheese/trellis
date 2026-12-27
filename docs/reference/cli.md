@@ -51,6 +51,7 @@ Global options (also accepted after the subcommand): `--root ROOT` project root 
 | `brief` | `--print` | write `vault/Brief.md`: what to do next, ranked across domains |
 | `feed` | `-n LIMIT`, `--include-sealed` | print the filtered-deck recipe for one interleaved stream; sealed leaves held back unless `--include-sealed` |
 | `serve` | `--port PORT`, `--no-open` | open the local Workbench page |
+| `atlas-serve` | `--port PORT`, `--dist DIR`, `--anki-url URL` | serve the built Atlas on this machine; what is marked there can be written into the running Anki ([ADR 0020](../adr/0020-marks-made-on-the-page-become-reviews-in-anki.md)) |
 
 Common recipes: `docs/how-to/build-and-push-anki-decks.md`. Design background: ADRs 0004-0010.
 

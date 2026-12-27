@@ -3,10 +3,12 @@ import { langTag } from "../../context";
 import { useKernel, useL } from "../kernel/hooks";
 import { hrefOf } from "../kernel/place";
 import { ancestors } from "../../tree";
+import { SyncButton } from "../sync/Sync";
 import { MusicButton } from "../music/Music";
 import { Key } from "../ui/Key";
 import type { Layer } from "./Overlays";
 import type { StageProps } from "./Stages";
+import { Subject } from "./Subject";
 import "./Bar.css";
 
 interface Props extends StageProps {
@@ -29,8 +31,8 @@ export function Bar({ atlas, place, world, going, onLang, onTheme, layer, setLay
     <header class="bar">
       <nav class="path" aria-label={l("位置", "Location")}>
         <a class="path-home" href="#/" aria-current={place.at === "home" ? "page" : undefined}>{atlas.site.title}</a>
-        {inside && <a class="path-all" href={hrefOf({ at: "map", domain: null, node: null })}>{l("全部学科", "All subjects")}</a>}
-        {world && <a class="path-subject" lang={content} href={hrefOf({ at: "map", domain: world.id, node: null })}>{world.title}</a>}
+        <a class="path-all" href={hrefOf({ at: "map", domain: null, node: null })} aria-current={place.at === "map" && !place.domain ? "page" : undefined}>{l("全部学科", "All subjects")}</a>
+        {inside && place.domain && <Subject atlas={atlas} id={place.domain} world={world} />}
         {up.map((n) => (
           <a key={n.id} class="path-mid" lang={content} title={n.title} href={hrefOf({ at: "map", domain: world!.id, node: n.id })}>{n.title}</a>
         ))}
@@ -45,6 +47,7 @@ export function Bar({ atlas, place, world, going, onLang, onTheme, layer, setLay
         </div>
       )}
       <div class="bar-tools">
+        <SyncButton open={layer === "sync"} onOpen={() => toggle("sync")} />
         <button class="btn btn--find" onClick={() => setLayer("palette")}>{l("搜索", "Search")}<Key of="mod+k" /></button>
         <button class="btn btn--late" aria-expanded={layer === "parts"} onClick={() => toggle("parts")}>{l("换一种", "Change")}<Key of="x" /></button>
         <MusicButton open={layer === "music"} onOpen={() => toggle("music")} />

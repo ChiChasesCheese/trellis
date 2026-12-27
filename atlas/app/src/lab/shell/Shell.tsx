@@ -10,6 +10,7 @@ import type { Place } from "../kernel/place";
 import type { Atlas, CardHandle, MapHandle, World } from "../kernel/protocol";
 import { ErrorState } from "../../components/States";
 import { StringsCtx } from "../../strings";
+import { carried, take } from "../sync/marks";
 import { shelf } from "../shelf";
 import { Bar } from "./Bar";
 import { baseCommands } from "./base-commands";
@@ -56,6 +57,8 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
   const [layer, setLayer] = useState<Layer>(null);
   const [commands] = useState(() => new Commands());
   const [journal] = useState(() => new Journal());
+  // a link from another device brings its marks along: they join the journal, the link leaves the address
+  useState(() => receive(journal, () => setLayer("sync")));
   const map = useRef<MapHandle | null>(null);
   const card = useRef<CardHandle | null>(null);
 
@@ -107,7 +110,7 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
 
   // Back means "undo that step": a panel that was open over it does not outlive it
   useEffect(() => {
-    const on = () => setLayer(null);
+    const on = () => (setLayer(null), void receive(journal, () => setLayer("sync")));
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
@@ -135,6 +138,13 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
   );
 }
 
+function receive(journal: Journal, then: () => void): void {
+  const marks = carried(location.hash);
+  if (!marks) return;
+  journal.set(take(marks));
+  history.replaceState(history.state, "", location.pathname + location.search + "#/");
+  then();
+}
 function useLogOf(journal: Journal) {
   const [log, set] = useState(journal.get);
   useEffect(() => journal.subscribe(() => set(journal.get())), [journal]);

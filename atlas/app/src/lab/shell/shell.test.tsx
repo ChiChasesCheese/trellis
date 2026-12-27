@@ -21,7 +21,7 @@ describe("shell", () => {
     await screen.findByRole("heading", { level: 1 });
     location.hash = `#/map/${id}`;
     await screen.findByRole("button", { name: trail[0]!.title });
-    press("j");
+    press("k");
     await waitFor(() => expect(location.hash).toContain(encodeURIComponent(trail[0]!.id)));
     press("m");
     await waitFor(() => expect(location.hash).toMatch(/^#\/read\//));

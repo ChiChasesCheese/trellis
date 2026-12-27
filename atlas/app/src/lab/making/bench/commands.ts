@@ -36,8 +36,8 @@ export function benchCommands({ place, world, go, map, card }: Reach): Command[]
   return [
     { id: "flip", group: "go", name: w("地图和卡片互换", "Map or card"), keys: ["m"], when: inside, run: () => go({ do: "flip" }) },
     { id: "out", group: "go", name: w("退一层", "One level out"), keys: ["escape"], when: inside, run: () => go({ do: "out" }) },
-    { id: "next", group: "read", name: w("下一个", "Next"), keys: ["j"], when: inside, run: walk(1) },
-    { id: "prev", group: "read", name: w("上一个", "Previous"), keys: ["k"], when: inside, run: walk(-1) },
+    { id: "next", group: "read", name: w("下一个", "Next"), keys: ["k"], when: inside, run: walk(1) },
+    { id: "prev", group: "read", name: w("上一个", "Previous"), keys: ["j"], when: inside, run: walk(-1) },
     { id: "next-leaf", group: "read", name: w("下一组", "Next leaf"), keys: ["]"], when: inside, run: leaf(1) },
     { id: "prev-leaf", group: "read", name: w("上一组", "Previous leaf"), keys: ["["], when: inside, run: leaf(-1) },
     { id: "open", group: "map", name: w("读这一组", "Read this leaf"), keys: ["enter"], when: (p) => onMap(p) && hasNode(p), run: () => go({ do: "flip" }) },

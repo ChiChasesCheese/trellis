@@ -24,6 +24,8 @@ export interface Prefs {
 export interface Log {
   v: 1;
   tries: Record<string, { g: Grade; at: number }>;
+  /** marks handed over to Anki: the time of the mark that was sent */
+  sent: Record<string, number>;
   read: Record<string, number>;
   marks: Record<string, { domain: string; node: string; label: string; at: number }>;
   talks: Talk[];
@@ -31,7 +33,7 @@ export interface Log {
   route: Route | null;
   prefs: Prefs;
 }
-export const EMPTY_LOG: Log = { v: 1, tries: {}, read: {}, marks: {}, talks: [], recent: [], route: null, prefs: { chars: true, open: false } };
+export const EMPTY_LOG: Log = { v: 1, tries: {}, sent: {}, read: {}, marks: {}, talks: [], recent: [], route: null, prefs: { chars: true, open: false } };
 
 const KEY = "trellis-lab-journal";
 const UNDO = 20;
@@ -144,6 +146,7 @@ const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 
 const records = <T>(x: unknown, ok: (v: Record<string, unknown>) => boolean): Record<string, T> =>
   Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([, v]) => isObj(v) && ok(v))) as Record<string, T>;
 const list = <T>(x: unknown, ok: (v: Record<string, unknown>) => boolean): T[] => (Array.isArray(x) ? x.filter((v) => isObj(v) && ok(v)) : []) as T[];
+const times = (x: unknown) => Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([, t]) => typeof t === "number")) as Record<string, number>;
 const strings = (v: Record<string, unknown>, ...ks: string[]) => ks.every((k) => typeof v[k] === "string");
 
 /** Whatever is stored, a journal comes out: a damaged entry is dropped, the rest is kept. */
@@ -161,7 +164,8 @@ export function parseLog(raw: string | null): Log {
   return {
     v: 1,
     tries: records(v.tries, (x) => at(x) && [1, 2, 3].includes(x.g as number)),
-    read: Object.fromEntries(Object.entries(isObj(v.read) ? v.read : {}).filter(([, t]) => typeof t === "number")) as Log["read"],
+    sent: times(v.sent),
+    read: times(v.read),
     marks: records(v.marks, (x) => at(x) && strings(x, "domain", "node", "label")),
     talks: list(v.talks, (x) => at(x) && typeof x.ms === "number" && strings(x, "domain", "node") && Array.isArray(x.asked) && Array.isArray(x.missed)),
     recent: list(v.recent, (x) => at(x) && strings(x, "domain", "node", "title")),

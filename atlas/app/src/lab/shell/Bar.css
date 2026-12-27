@@ -2,10 +2,20 @@
 /* the path gives way from the middle: the ends (home, here) keep their room longest */
 .path { display: flex; align-items: center; min-width: 0; white-space: nowrap; font-size: 13px; }
 .path > * { overflow: hidden; text-overflow: ellipsis; padding: var(--s1) 0; color: var(--pencil); }
-.path > * + * { padding-left: var(--s4); position: relative; }
-.path > * + *::before { content: ""; position: absolute; left: 4px; top: 50%; width: 5px; height: 5px; border: solid var(--faint); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
+/* three things, told apart: the way home and to all subjects, the subject (which can be changed here), the way inside it */
+.path-all { flex: none; margin-left: var(--s4); padding: var(--s1) 0; }
+.path-all[aria-current] { color: var(--graphite); font-weight: 500; }
+.subject { display: flex; flex: 0 1 auto; align-items: stretch; min-width: 5em; height: 30px; margin-left: var(--s4); padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); }
+.subject a { display: block; min-width: 0; padding: 0 var(--s3); overflow: hidden; text-overflow: ellipsis; line-height: 28px; color: var(--ink); font-weight: 500; }
+.subject label { position: relative; flex: none; width: 26px; border-left: 1px solid var(--rule); color: var(--pencil); }
+.subject label::after { content: ""; position: absolute; left: 9px; top: 10px; width: 5px; height: 5px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); pointer-events: none; }
+.subject label:hover { color: var(--ink); }
+.subject select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.subject label:focus-within { outline: 2px solid var(--ink); outline-offset: 1px; }
+.path-mid, .path-here { position: relative; padding-left: var(--s4) !important; }
+.path-mid::before, .path-here::before { content: ""; position: absolute; left: 4px; top: 50%; width: 5px; height: 5px; border: solid var(--faint); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
+.path-all + .path-here { margin-left: var(--s2); }
 .path-home { flex: none; font-weight: 600; font-size: 15px; color: var(--graphite) !important; }
-.path-all, .path-subject { flex: 0 0 auto; }
 .path-mid { flex: 0 20 auto; min-width: 3em; }
 .path-here { flex: 0 1 auto; min-width: 4em; color: var(--graphite) !important; font-weight: 500; }
 .path a:hover { color: var(--ink); }
@@ -20,12 +30,18 @@
 .following li { display: flex; justify-content: space-between; gap: var(--s4); min-height: 28px; align-items: center; }
 @keyframes following { from { visibility: hidden; } to { visibility: visible; } }
 .btn--more { display: none; }
-@media (max-width: 1099px) { .path-all, .path-mid { display: none; } }
+@media (max-width: 1240px) { .path-mid { display: none; } }
 @media (max-width: 700px) {
   .bar { gap: var(--s2); padding: 0 var(--s2) 0 var(--s3); }
-  .path-home + .path-subject, .path-home + .path-all { display: none; }
-  .path:has(.path-here) .path-home { display: none; }
-  .path:has(.path-here) .path-all + .path-subject { display: none; }
+  /* a phone: the subject on the map, the topic while reading; the rest is under "more" */
+  .path-all { margin-left: var(--s3); }
+  .path:has(.subject) :is(.path-home, .path-all) { display: none; }
+  .path:has(.path-here) .subject a { display: none; }
+  .subject { margin-left: 0; height: 44px; min-width: 0; }
+  .subject a { line-height: 42px; }
+  .subject label { width: 36px; border-left: 0; }
+  .subject label::after { left: 14px; top: 16px; }
+  .path:has(.path-here) .subject { flex: none; margin-right: var(--s2); }
   .path-here { padding-left: 0 !important; }
   .path-here::before { display: none; }
   .btn--late { display: none; }

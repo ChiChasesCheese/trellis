@@ -23,7 +23,7 @@ describe("the shell on the page", () => {
   it("walks by keyboard, tells the way, and never moves the real address", async () => {
     const { pane, press, address } = await open();
     pane.focus();
-    press("j");
+    press("k");
     await waitFor(() => expect(address()).toMatch(/^#\/map\/[^/]+\/.+/));
     press("m");
     await waitFor(() => expect(document.querySelector(".making-stage .single")).toBeTruthy());
@@ -38,7 +38,7 @@ describe("the shell on the page", () => {
     history.replaceState(null, "", "/lab.html?home=plain&map=outline&card=chapter&companion=none&look=bench#/making");
     const { pane, press } = await open();
     pane.focus();
-    press("j");
+    press("k");
     press("m");
     const list = await screen.findByRole("group", { name: "零件带来的操作" });
     expect(within(list).getAllByRole("button").length).toBeGreaterThan(1);

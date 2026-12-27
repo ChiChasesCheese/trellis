@@ -31,11 +31,11 @@ beforeAll(() => {
 beforeEach(() => localStorage.clear());
 
 describe("the readers", () => {
-  it("chapter: every card is on the page, E opens and closes, J moves the mark and the URL, Shift+E opens all", async () => {
+  it("chapter: every card is on the page, E opens and closes, K moves the mark and the URL, Shift+E opens all", async () => {
     await open("chapter");
     expect(all("[data-card]")).toBe(size);
-    press("j");
-    if ($(".is-here") === $("[data-card]")) press("j"); // the title is a step of its own when the shell asks the part
+    press("k");
+    if ($(".is-here") === $("[data-card]")) press("k"); // the title is a step of its own when the shell asks the part
     await waitFor(() => expect($(".is-here")).toBe(document.querySelectorAll("[data-card]")[1]));
     expect(decodeURIComponent(location.hash)).toContain($(".is-here")!.getAttribute("data-card")!);
     fireEvent.keyDown(document.body, { key: "E", shiftKey: true });
