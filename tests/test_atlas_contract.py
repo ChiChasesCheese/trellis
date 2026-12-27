@@ -438,6 +438,7 @@ def test_a_backtick_that_closes_nothing_is_not_code():
 def test_wikilinks_are_rewritten_outside_code_only():
     from trellis.sanitize import plain_markdown
     assert plain_markdown("[[a|b]] and [[c]] ![[pic.png]] [d](obsidian://open?x=1)") == "b and c  d"
+    assert plain_markdown("see <obsidian://open?x=1> and obsidian://open?y=2 here") == "see  and  here"   # bare links, with or without <>
     assert plain_markdown("`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`") == "`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`"
     assert plain_markdown("```cpp\n[[nodiscard]] int f();\n```\n[[x|y]]") == "```cpp\n[[nodiscard]] int f();\n```\ny"
     assert plain_markdown("    if [[ -f x ]]; then\n\n[[link]]") == "    if [[ -f x ]]; then\n\nlink"
