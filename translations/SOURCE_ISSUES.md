@@ -60,6 +60,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-count-complete-subarrays-in-an-array` | without deleting the key [1,3,1,2,2] is said to give 10; the code raises IndexError | 2026-12-27 |
 | `lct-expression-add-operators` | the follow-up says drop `expr`; the variable is `path` | 2026-12-27 |
 | `lct-count-the-number-of-good-subarrays` | the second pitfall's heading (先减计数再减对数) states the correct order, not the mistake | 2026-12-27 |
+| `bagu-encodings-1-object-encoding` | says List is always a quicklist; since Redis 7.2 a small list is a plain listpack (check the docs) | 2026-12-27 |
+| `bagu-expire-eviction-3-evict-policy` | says 7 policies besides noeviction; Redis 8.6 may have added allkeys-lrm and volatile-lrm (check the docs) | 2026-12-27 |
+| `bagu-ha-overview-3-sentinel, bagu-sentinel-failover-1-sentinel-split-brain` | say the leader needs a majority, "not the quorum"; it needs the larger of the two | 2026-12-27 |
+| `bagu-ordering-3-producer-retry` | idempotence on with max.in.flight above 5: with idempotence set explicitly the Java client refuses the configuration | 2026-12-27 |
+| `bagu-kafka-architecture-4-hw` | high watermark is the minimum LEO of the ISR replicas, not of "the replicas" | 2026-12-27 |
+| `bagu-kafka-architecture-3-isr, bagu-partition-count-1-how-many` | the same passage (ELR; Pulsar 5.0) appears twice in the card | 2026-12-27 |
 
 ## Settled
 
