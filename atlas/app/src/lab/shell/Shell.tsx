@@ -61,8 +61,8 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
   const apply = useCallback((from: Place, to: Place, change: () => void) => {
     const cross = from.at !== to.at && (from.at === "card" || to.at === "card") && (from.at === "map" || to.at === "map");
     if (!cross) return change();
-    const node = to.at === "card" ? to.node : from.at === "card" ? from.node : "";
-    const onMap = () => map.current?.rectOf(node) ?? null;
+    const read = to.at === "card" ? to : from.at === "card" ? from : null;
+    const onMap = () => (read && map.current?.rectOf(read.node, read.card)) || null;
     const onCard = () => card.current?.anchor() ?? null;
     if (to.at === "card") morph(onMap(), change, onCard, stillRef.current);
     else morph(onCard(), change, onMap, stillRef.current);
