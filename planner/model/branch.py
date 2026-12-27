@@ -8,6 +8,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from .backs import lc_number
+
 PARTS = {"patterns": "1 模式卡", "single": "2 单独的题"}
 KINDS = {"asked": "真题", "guess": "推测"}
 
@@ -33,6 +35,21 @@ class Known:
     leaf: dict[str, str]                              # slug -> the learning card's id of its leaf
     learning: set[str]                                # the learning cards that exist
     questions: dict[int, tuple[str, int | None]]      # number -> recognition question id, its Anki note
+
+
+def known_of(slugs: dict[int, str], in_tree: set[str], lists: list[list], learning: set[str], questions: list[dict]) -> Known:
+    """Put what the vault says together. `lists`: the knowledge tree's lists of leaves, each leaf with its learning card (`.card`) and
+    its problems' slugs (`.problems`); the first leaf to name a slug is its leaf. `questions`: the recognition bank's records, the first of
+    a number is its question."""
+    leaf: dict[str, str] = {}
+    for leaves in lists:
+        for x in leaves:
+            for slug in x.problems:
+                leaf.setdefault(slug, x.card)
+    asked: dict[int, tuple[str, int | None]] = {}
+    for q in questions:
+        asked.setdefault(int(lc_number(q.get("title", "")) or 0), (q["id"], int(q["note"]) if q.get("note") else None))
+    return Known(slugs, in_tree, leaf, learning, asked)
 
 
 def problems(spec: dict, known: Known) -> list[Problem]:

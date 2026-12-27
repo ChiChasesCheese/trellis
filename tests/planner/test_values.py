@@ -157,3 +157,11 @@ def test_PL_2_the_reviews_the_plan_takes_follow_the_value_and_the_urgency():
     assert [(s["card"], round(s["score"], 3)) for s in got.taken] == [(1, 1.3), (3, 0.9), (4, 0.48)]
     assert got.by_deck == {"系统设计": 2, "低层设计（LLD）": 1}  # system design is cut at the budget the config gives it
     assert got.backlog == 1  # card 2 stays in its deck
+
+
+def test_PL_5_the_report_shows_the_number_of_new_cards_the_plan_deals(deck):
+    from planner.report import dashboard, page
+    for cfg, shown in (({}, 100), ({"daily_new": 7}, 7)):  # the table of defaults when the config is silent, else the config
+        d = day(deck, cfg)
+        assert dashboard.coverage_metrics(d, cfg)["daily_new"] == shown
+        assert page._lead(d, cfg, {}, NOW, 0)[3]["daily_new"] == shown

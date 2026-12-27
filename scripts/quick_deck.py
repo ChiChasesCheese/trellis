@@ -32,7 +32,19 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from planner.apply import quick as dealing  # noqa: E402
+from planner.decide.quick_day import decided  # noqa: E402
+from planner.inputs import quick as read  # noqa: E402
 from planner.quick import gate, preview, push, report, tap  # noqa: E402
+
+
+def park(call) -> None:
+    """Fresh cards after a push: they wait and today's cut stays as dealt; with no day decided yet, the day is decided and dealt now."""
+    saved = read.saved_plan()
+    if saved:
+        dealing.park(call, saved)
+    else:
+        dealing.write(call, decided(call))
 
 
 def main() -> int:
@@ -45,7 +57,7 @@ def main() -> int:
     elif cmd == "pages":
         preview.pages(Path(args[1]))
     elif cmd == "push":
-        return push.push("--dry-run" in args, "--unverified" not in args)
+        return push.push("--dry-run" in args, "--unverified" not in args, park)
     elif cmd == "report":
         return report.report(int(args[1]) if len(args) > 1 else 7)
     elif cmd == "tap-export":

@@ -24,12 +24,13 @@ def steps(monkeypatch):
         return step
 
     day = SimpleNamespace(sprint_built=None, dive=SimpleNamespace(items=[{"card": 5}]))
-    quick = SimpleNamespace(result={"per_day": 3}, write=record("quick.write"))
+    quick = SimpleNamespace(result={"per_day": 3})
     inputs = SimpleNamespace(exam=SimpleNamespace(model="model"))
     sp = study_plan
     monkeypatch.setattr(sp.config, "load", lambda: {})
     monkeypatch.setattr(sp.system_design, "build", record("build", inputs))
     monkeypatch.setattr(sp, "call", record("call"))
+    monkeypatch.setattr(sp.dealing, "write_day", record("quick.write"))
     monkeypatch.setattr(sp, "for_the_day", record("for_the_day", lambda *a: quick))
     monkeypatch.setattr(sp.lc_analysis, "main", record("lc_analysis"))
     monkeypatch.setattr(sp.lc_tree, "reviews_view", record("reviews_view", "lc"))
@@ -126,3 +127,18 @@ def test_PL_5_each_follow_up_job_runs_on_its_own(monkeypatch, capsys):
     assert "daily_cap: caps broke" in out and "atlas: atlas broke" in out
     ran.clear()
     assert study_plan.after_the_plan(deep_only=True) == 1 and ran == ["caps", "algorithm"]  # `deep` re-deals one deck and no more
+
+
+def test_PL_5_a_job_that_ends_with_system_exit_does_not_stop_the_next_ones(monkeypatch, capsys):
+    ran = []
+
+    def leaves_missing():
+        ran.append("algorithm")
+        raise SystemExit("our_leaves.json: no node x")  # what lc_tree and inputs/built raise
+
+    monkeypatch.setattr(study_plan, "caps_and_learning", lambda: ran.append("caps"))
+    monkeypatch.setattr(study_plan, "algorithm_deck", leaves_missing)
+    monkeypatch.setattr(study_plan, "test_deck_backs", lambda: ran.append("backs"))
+    monkeypatch.setattr(study_plan, "atlas", lambda: ran.append("atlas"))
+    assert study_plan.after_the_plan(deep_only=False) == 1 and ran == ["caps", "algorithm", "backs", "atlas"]
+    assert "algorithm deck: our_leaves.json: no node x" in capsys.readouterr().out

@@ -189,3 +189,44 @@ because the Atlas follow-up job fails in the lab, which is the new exit code), `
   `planner/apply/branches.py`. No recording covers it: old and new ran `check`, `build`, `deal`, `status`, `deal`, `release`, `status` on the same data against one fake Anki, with the same
   517 log lines and the same files.
 - **Tests written after the code**, against the rule: `tests/planner/test_questions.py` (T4b) and `tests/planner/test_branch.py`. The comparison with the old code is their proof.
+
+## Notes from the second review
+
+Each finding of `planner` in review-backend.json, and what became of it. Tests were written first and seen to fail where the behaviour changed;
+for survivors the mutation was repeated (`__pycache__` cleared) and is now noticed.
+
+1. **PL-6 "nothing saved" was false (must): fixed.** `decide/quick_day.py` returns a `Decision` (cards, plan, the prerequisites when new);
+   `apply.quick.write` writes `prereq.json` with the rest. The test looks at `QUICK_SRC` too (it failed before). Listed in PL-5: a dry run no longer
+   rewrites `prereq.json`.
+2. **apply/quick decided (should): fixed.** `decided`, `prerequisites`, `for_the_day` are `planner/decide/quick_day.py` (decide may read inputs);
+   `apply/quick.py` has `deal`, `park`, `write`, `write_day` only. `scripts/quick_plan.py` and `scripts/study_plan.py` call decide then apply.
+   `push.push` takes `park` from `scripts/quick_deck.py` (saved plan: keep the cut; none: decide and deal), so `planner/quick` no longer imports
+   `apply` at all. `PLANNER_MAY_IMPORT` untouched (`quick` still may, nothing uses it). The questions Anki is asked, and their order, are the same.
+3. **`sprint_decks.deal` and `apply.quick.deal` untested (should): fixed.** `tests/planner/test_deals.py` (a small Anki on a dict, `Script`),
+   and a test in `test_quick_apply.py`. Mutations that survived before and are now noticed: the daily ledger write, the send-home check, the
+   claimed loop (`break`, needed a later sprint deck in the test), the 300 batch, 9999, `newGatherPriority`, `cardsToo`, `perDay`.
+4. **Failure in the middle of a deal (should): fixed.** `sprint_decks.deal`, `decks.deal_dive` and `decks.redeal_dive` write the home of a lent card
+   before the cards move (company_homes with the additions, move, both ledgers final); a test fails Anki at the second `changeDeck` and checks
+   the ledger. The final ledger files are the same as before. A card sent home is still on the ledger until it is moved.
+5. **`after_the_plan` and `SystemExit` (should): fixed.** The loop catches `(Exception, SystemExit)`; test added (failed before: SystemExit escaped).
+6. **company_branch.py untested (should): fixed.** `known` is `planner.model.branch.known_of` (pure) with a thin wrapper in the script;
+   `tests/test_company_branch.py` pins it with a fake tree and bank. The three survivors (own `guess` cards, the `id::` tag only for a recognition note
+   without a pattern card, the badge count) are in `test_branch.py`. A number listed twice and an unknown host deck end with one line (`main`
+   catches `ValueError`/`RuntimeError`; was a traceback). The final count line of `deal` said "N pattern cards with folded problems" for the whole
+   extra-related file in the old script; it counts this deal's groups (reported by the reviewer, left as it is).
+7. **EXTRA / BRANCHES (nit): fixed by a test** (`branches.EXTRA.parent == config.BRANCHES`).
+8. **`deck_of_ident` and `built_fields` (nit): fixed.** One reader in `planner/inputs/built.py` (`deck_of_ident`, `fields_of_ident`), always
+   removing its temp folder (try/finally; tested for a failed build too). `study_map.py` uses it.
+9. **dashboard `daily_new` default (nit): fixed.** `setting(cfg, "daily_new")` in `dashboard.py` and `page.py`, `||35` gone from the template.
+   PL-5 says it: only a config without `daily_new` shows a different number (100, was 35).
+10. **Thresholds of the split scripts (should): fixed** in `test_script_behaviour.py`: lc_dashboard (streak, 7-day window, recall 0.85, lapse 0.34 and
+    two misses, 高频 1.4, rank 150, five answers a group, two misses to repeat), deck_audit (short 30, long 1500, english 80 and 5%, near-duplicate
+    40 characters and the overlap), check_lld_problems (stages, four links, hosts, 0.8 Chinese, 0.2 return annotations). Skipped on purpose and named
+    in the file: display caps (15 must-read, 3 worst groups, 5/6/10 names in the feedback lists, 60 flagged, study_map 12 rows) and the near-duplicate
+    search's bucket sizes (40 ids, 6 hashes).
+11. **The layer table in the docs (nit), `trellis/` comments (nit): not mine** (docs/explanation and `trellis/` are somebody else's).
+
+Replay after the second review (`same.sh <worktree> planner`, 72 scenarios): 17 files differ: the 13 of run 5, the three of `company-deal` (the recorded
+config names a branch the old code ignored: it ends "not on the tape", as expected), and `report.files`, where only `index.html` differs.
+`prereq.json` is not in the lists of files the replay compares, so the dry-run difference is not seen there. `index.html` is most likely the
+`||35` removed from the dashboard template (the recorded config has its own `daily_new`, and `report.html` is the same); that was not diffed byte for byte.

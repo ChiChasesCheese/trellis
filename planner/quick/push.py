@@ -5,11 +5,11 @@ import json
 import shutil
 import tempfile
 from pathlib import Path
+from typing import Callable
 
 from trellis.anki import invoke as call
 from trellis.render.note_types import note_fields, stable_id
 
-from planner.apply import quick as dealing
 from planner.inputs import config
 from planner.inputs.config import QUICK_DECK as DECK, QUICK_HOME as HOME, QUICK_PRESET as PRESET, QUICK_TAG as TAG
 from planner.apply.note_fields import match_note_fields
@@ -37,7 +37,8 @@ def package(cards: list[dict], path: Path) -> dict[str, dict]:
     return built
 
 
-def push(dry: bool, verified_only: bool) -> int:
+def push(dry: bool, verified_only: bool, park: Callable) -> int:
+    """`park(call)`: what to do with the fresh cards, once they are in (the command decides, see scripts/quick_deck.py)."""
     match_note_fields()
     cards, problems = all_cards(verified_only)
     for p in problems:
@@ -89,7 +90,7 @@ def push(dry: bool, verified_only: bool) -> int:
         pushed |= {f"quick.{c['kp']}" for c in fresh}
         pushed_file.write_text(json.dumps(sorted(pushed)), encoding="utf-8")
         preset(call)
-        dealing.park(call)  # the fresh cards wait for the planner; today's cut stays as dealt
+        park(call)  # the fresh cards wait for the planner; today's cut stays as dealt
     known = set(call("modelNames"))
     for key, model in MODELS.items():
         name = model.name

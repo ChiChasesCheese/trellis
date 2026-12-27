@@ -91,21 +91,27 @@ def deal(cfg: dict, name: str | None = None, call: Callable = invoke) -> int:
     back = defaultdict(list)
     for x in inside:   # dropped from the plan: home again
         if x["cardId"] not in keep and str(x["cardId"]) in home:
-            back[home.pop(str(x["cardId"]))].append(x["cardId"])
-    for h, ids in back.items():
-        call("changeDeck", cards=ids, deck=h)
-    moves = defaultdict(list)
+            back[home[str(x["cardId"])]].append(x["cardId"])
+    moves, lent, from_daily = defaultdict(list), {}, set()
     for ident, xs in by_ident.items():
         for x in xs:
             if x["deckName"] != want[ident]:
                 if not x["deckName"].startswith(d):
                     # borrowed today by a daily deck: its home is the daily deck's record, which this deck now owns
-                    home[str(x["cardId"])] = daily_home.pop(str(x["cardId"]), x["deckName"]) if in_daily(x["deckName"]) else x["deckName"]
+                    cid = str(x["cardId"])
+                    lent[cid] = daily_home.get(cid, x["deckName"]) if in_daily(x["deckName"]) else x["deckName"]
+                    if in_daily(x["deckName"]):
+                        from_daily.add(cid)
                 moves[want[ident]].append(x["cardId"])
+    # the home of a lent card is on disk before the card moves: a failure half way never leaves a card without one
+    write_ledger(config.COMPANY_HOMES, {**home, **lent})
+    for h, ids in back.items():
+        call("changeDeck", cards=ids, deck=h)
     for sub, ids in moves.items():
         call("changeDeck", cards=ids, deck=sub)
-    write_ledger(config.COMPANY_HOMES, home)
-    write_ledger(config.HOMES, daily_home)
+    sent = {str(c) for ids in back.values() for c in ids}
+    write_ledger(config.COMPANY_HOMES, {k: v for k, v in {**home, **lent}.items() if k not in sent})
+    write_ledger(config.HOMES, {k: v for k, v in daily_home.items() if k not in from_daily})
     _preset(d, sprint.get("new_per_day", 60), call)
     empty = sorted((x for x in call("deckNames") if x.startswith(d + "::") and not call("findCards", query=collection.in_decks([x]))),
             key=len, reverse=True)

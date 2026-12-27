@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from planner.apply import sprint_decks  # noqa: E402
-from planner.inputs import collection, config, system_design  # noqa: E402
+from planner.inputs import built, collection, config, system_design  # noqa: E402
 from planner.model import exam  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 from trellis import exam_points  # noqa: E402
@@ -35,26 +35,6 @@ from trellis.plan import card_mastery  # noqa: E402
 
 OUT = config.PLAN / "map"
 SEP = "\x1f"
-
-
-def built_fields() -> dict[str, list[str]]:
-    """Card id -> its note fields, rendered as Anki shows them, from a package built the normal way and never imported."""
-    folder = Path(tempfile.mkdtemp(prefix="map-build-"))
-    apkg = folder / "s.apkg"
-    r = subprocess.run(["uv", "run", "trellis", "--domain", system_design.DOMAIN, "build", "-o", str(apkg)], cwd=ROOT, capture_output=True, text=True)
-    if r.returncode:
-        raise SystemExit(r.stderr[-400:])
-    with zipfile.ZipFile(apkg) as z:
-        z.extract("collection.anki2", folder)
-    db = sqlite3.connect(folder / "collection.anki2")
-    out = {}
-    for flds, tags in db.execute("select flds, tags from notes"):
-        ident = card_id_from_tags(tags.split())
-        if ident:
-            out[ident] = flds.split(SEP)
-    db.close()
-    shutil.rmtree(folder, ignore_errors=True)
-    return out
 
 
 def cloze(html: str) -> str:
@@ -157,7 +137,7 @@ def main() -> int:
     tree, cards, ex = inputs.tree, inputs.cards, inputs.exam
     traces, *_ = collection.read(inputs.card_ids, collection.in_decks([*collection.SYSTEM_DESIGN_DECKS, *sprint_decks.names(cfg)]))
     now = int(time.time() * 1000)
-    fields = built_fields()
+    fields = built.fields_of_ident()
     m = {c.id: card_mastery(traces.get(c.id), now) for c in cards}
     held = ex.model.mastery(m)
     facts = Facts(tree, ex.points, ex.model, traces, inputs.titles, fields, m, held, sum(ex.model.weight.values()) or 1.0,
