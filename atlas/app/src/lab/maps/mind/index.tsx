@@ -2,13 +2,13 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useCommands, useL } from "../../kernel/hooks";
 import type { MapProps } from "../../kernel/protocol";
 import { Foot } from "./Foot";
-import { layMind, type Picture, type Placed } from "./layout";
+import { layMind, type Placed } from "./layout";
 import { measurer } from "./measure";
 import { relevel, stepFrom, unfoldUnder, type Dir } from "./nav";
 import { GUTTER, Paper } from "./Paper";
 import { allTwig, bareTwig, cardKey, cardOf, ROOT, subjectTwig } from "./twigs";
+import { useAnchor } from "./useAnchor";
 import { firstOpen, useFolds } from "./useFolds";
-import { useMotion } from "./useMotion";
 import { useDrag, usePane } from "./useScroll";
 import "./mind.css";
 
@@ -47,38 +47,7 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
   const want = world ? (card && cardLeaf === selected ? cardKey(card) : (selected ?? ROOT)) : (subject ?? ROOT);
   const cur = pic.byKey.has(want) ? want : ROOT;
 
-  // folding keeps the folded title where it is on the screen: the rest moves around it
-  const hold = useRef<string | null>(null);
-  const shift = useRef({ x: 0, y: 0 });
-  const drawn = useRef<{ pic: Picture; pad: { x: number; y: number } } | null>(null);
-  if (drawn.current?.pic !== pic) {
-    const old = drawn.current;
-    const was = old?.pic.byKey.get(hold.current ?? cur);
-    const is = pic.byKey.get(hold.current ?? cur);
-    shift.current = { x: 0, y: 0 };
-    if (old && was && is) {
-      // a page can only be scrolled so far: what it cannot give, the title travels
-      const go = (from: number, by: number, all: number, view: number) => Math.min(Math.max(0, from + by), Math.max(0, all - view)) - from;
-      // what has just unfolded is brought in from the side, as far as its parent's name can give way
-      const kids = is.open && !was.open ? pic.items.filter((p) => p.parent === is) : [];
-      const from = pane.left + is.x + pad.x - was.x - old.pad.x;
-      const over = is.side === 1 ? Math.max(0, ...kids.map((p) => p.x + p.w + pad.x + 48 - from - pane.w)) : Math.min(0, ...kids.map((p) => p.x + pad.x - 48 - from));
-      const room = is.side === 1 ? Math.max(0, is.x + pad.x - 48 - from) : Math.min(0, is.x + is.w + pad.x + 48 - from - pane.w);
-      const side = is.side === 1 ? Math.min(over, room) : Math.max(over, room);
-      shift.current.x = go(pane.left, from + side - pane.left, pic.w + pad.x * 2, pane.w);
-      shift.current.y = go(pane.top, is.y + pad.y - was.y - old.pad.y, pic.h + pad.y * 2, pane.h);
-    }
-    hold.current = null;
-  }
-  const at = useMotion(pic, atlas.still || !active, pad, shift);
-  useLayoutEffect(() => {
-    if (drawn.current && box.current && (shift.current.x || shift.current.y)) {
-      box.current.scrollTop += shift.current.y;
-      box.current.scrollLeft += shift.current.x;
-      readPane();
-    }
-    drawn.current = { pic, pad };
-  }, [pic]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { at, hold } = useAnchor(box, pic, cur, pane, pad, atlas.still || !active, readPane);
 
   // the chosen title comes into view, never animated: a held key must not wait
   const went = useRef("");
@@ -186,8 +155,8 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
   useEffect(() => {
     const find = (id: string) => box.current?.querySelector<HTMLElement>(`[data-key="${CSS.escape(id)}"]`) ?? null;
     expose({
-      rectOf: (id) => {
-        const el = (id === selected ? box.current?.querySelector<HTMLElement>("[tabindex='0']") : null) ?? find(id);
+      rectOf: (id, c) => {
+        const el = (c && find(cardKey(c))) || find(id);
         const r = el?.getBoundingClientRect();
         const b = box.current?.getBoundingClientRect();
         return r && b && r.bottom > b.top && r.top < b.bottom && r.left < b.right ? r : null;
@@ -203,7 +172,7 @@ export default function Mind({ atlas, world, domainId, selected, active, onSelec
       },
     });
     return () => expose(null);
-  }, [expose, selected, world, onSelect, setOpen]);
+  }, [expose, world, onSelect, setOpen]);
   useCommands(
     () => [
       { id: "mind-fold", group: "map", name: { zh: "展开或收起这一枝", en: "Unfold or fold this branch" }, keys: ["e"], when: (q) => q.at === "map" && !!q.domain, run: () => live.current.fold() },

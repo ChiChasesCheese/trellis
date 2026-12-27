@@ -65,7 +65,8 @@ describe("a subject on the sheet", () => {
   for (const [name, tree, counts] of cases)
     it(`keeps every node inside its block, in order, without overlap: ${name}`, () => {
       for (const cols of [2, 5, 11]) {
-        const b = { id: "x", x: 24, y: 7, cols, rows: rowsFor({ id: "x", title: "x", ...counts }, cols) };
+        const rows = rowsFor({ id: "x", title: "x", ...counts }, cols);
+        const b = { id: "x", x: 24, y: 7, cols, rows, used: rows };
         const s = setSheet("x", tree, b);
         expect(s.cells).toHaveLength(counts.nodes);
         let last = { x: -1, y: 0 };
@@ -78,11 +79,11 @@ describe("a subject on the sheet", () => {
       }
     });
   it("still places every node when the counts of the index are too small", () => {
-    const s = setSheet("x", treeOf(9, 30), { id: "x", x: 0, y: 0, cols: 3, rows: 4 });
+    const s = setSheet("x", treeOf(9, 30), { id: "x", x: 0, y: 0, cols: 3, rows: 4, used: 4 });
     expect(s.cells).toHaveLength(279);
   });
   it("finds the box around a branch", () => {
-    const s = setSheet("x", treeOf(2, 3), { id: "x", x: 0, y: 0, cols: 2, rows: 8 });
+    const s = setSheet("x", treeOf(2, 3), { id: "x", x: 0, y: 0, cols: 2, rows: 8, used: 8 });
     const e = extentOf(s, "b0")!;
     for (const id of ["b0", "b0.0", "b0.2"]) expect(s.byId.get(id)!.y).toBeGreaterThanOrEqual(e.y);
     expect(extentOf(s, "nope")).toBeNull();

@@ -10,12 +10,16 @@
 .shelves-tree:focus-visible:not([aria-activedescendant]) { outline: 2px solid var(--ink); outline-offset: -3px; }
 
 /* words */
-.shelves-w { position: absolute; left: 0; top: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--graphite); will-change: transform; padding-bottom: 3px; font: 400 11px/13px var(--sans); }
+.shelves-w { position: absolute; left: 0; top: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--graphite); padding-bottom: 3px; font: 400 11px/13px var(--sans); }
 .shelves-w[hidden], .shelves-tip[hidden] { display: none; }
 .shelves-w.is-leaf.s0 { line-height: 12px; }
 .shelves-w.s1 { font-size: 12.5px; line-height: 14px; }
 .shelves-w.s2 { font-size: 14.5px; line-height: 19px; }
-.shelves-w.is-top { font-weight: 600; font-size: 11.5px; line-height: 14px; }
+.shelves-w.is-top, .shelves-w.is-goes-on { font-weight: 600; font-size: 12.5px; line-height: 14px; }
+.shelves-w.is-goes-on { color: var(--pencil); font-weight: 500; }
+.shelves-w.is-goes-on.s1 { font-size: 15px; line-height: 19px; }
+.shelves-w.is-goes-on.s2 { font-size: 17px; line-height: 22px; }
+.shelves-w.is-two:not([hidden]) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; white-space: normal; text-wrap: balance; overflow-wrap: anywhere; padding-bottom: 0; }
 .shelves-w.is-top.s1 { font-size: 15px; line-height: 19px; }
 .shelves-w.is-top.s2 { font-size: 17px; line-height: 22px; }
 .shelves-w.is-branch { font-weight: 500; color: var(--pencil); }
@@ -31,10 +35,23 @@
 .shelves-w.is-brief i { display: none; }
 .shelves-w.is-off { opacity: 0.5; }
 .shelves-w.is-on { color: var(--ink); font-weight: 600; }
-.shelves-tip { position: absolute; left: 0; top: 0; max-width: 340px; padding: 4px 8px; font: 500 13px/18px var(--sans); color: var(--graphite); background: var(--card); border: 1px solid var(--ink); border-radius: 3px; z-index: 2; }
+.shelves-w.is-note { text-align: right; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.shelves-w.is-note.s1 { font-size: 12.5px; line-height: 14px; }
+.shelves-w.is-note.s2 { font-size: 13.5px; line-height: 19px; }
+.shelves-tip { position: absolute; left: 0; top: 0; max-width: 340px; width: max-content; padding: 5px 9px 6px; font: 400 12.5px/17px var(--sans); color: var(--pencil); background: var(--card); border: 1px solid var(--ink); border-radius: 3px; z-index: 2; }
+
+.shelves-tip b, .shelves-tip i { display: block; font-style: normal; }
+.shelves-tip b { font-weight: 600; font-size: 13.5px; line-height: 19px; color: var(--graphite); }
 
 /* a leaf opened in place: the same width as its column, hung from its own line */
 .shelves-fold { position: absolute; left: 0; top: 0; overflow: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--ink); border-top: 0; margin-top: 2px; padding-block: var(--s3); box-sizing: content-box; animation: shelves-open 180ms var(--ease); }
+/* it lies on the sheet: a shadow at its sides and foot, in both themes darker than what it falls on */
+.shelves-fold { box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.2); padding-bottom: 0; }
+.shelves-next { position: sticky; bottom: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s3); width: 100%; margin: var(--s2) 0 0 !important; padding: 9px var(--s3); border: 0; border-top: 1px solid var(--rule-strong); background: var(--card); text-align: left; font-size: 13.5px; line-height: 20px; cursor: pointer; color: var(--graphite); }
+.shelves-next span:first-child { color: var(--pencil); }
+.shelves-next span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shelves-next:hover { background: var(--well); }
+.shelves-next:focus-visible { outline-offset: -2px; }
 .shelves-fold { width: 400px; margin-left: -4px; padding-inline: 3px; }
 .shelves-fold > * { margin-inline: var(--s3); }
 @keyframes shelves-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
@@ -89,16 +106,18 @@
 .shelves-subjects .shelves-line { grid-column: 1 / -1; margin-top: 7px; }
 .shelves-branch { content-visibility: auto; margin-bottom: var(--s6) !important; border-top: 1.5px solid var(--graphite); }
 .shelves-row { margin: 0; font: inherit; }
-.shelves-row button { display: grid; align-content: end; gap: 6px; width: 100%; min-height: 48px; padding: 10px var(--s2) 0 0; border: 0; background: none; text-align: left; font-size: 15px; line-height: 21px; }
+.shelves-row button { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s3); align-content: end; gap: 6px; width: 100%; min-height: 48px; padding: 10px var(--s2) 0 0; border: 0; background: none; text-align: left; font-size: 15px; line-height: 21px; }
+.shelves-row em { grid-area: 1 / 2; font-style: normal; font-size: 13.5px; font-weight: 400; color: var(--pencil); }
+.shelves-row button > :is(.shelves-line, .shelves-bare) { grid-column: 1 / -1; }
 h2.shelves-row button { font-size: 18px; line-height: 25px; font-weight: 600; padding-block: 12px 4px; }
 h3.shelves-row button { font-size: 15px; font-weight: 500; color: var(--pencil); padding-top: 18px; }
 .is-open > .shelves-row button { color: var(--ink); font-weight: 600; }
 .shelves-body { padding: var(--s3) var(--s2) var(--s3) 0; }
 .shelves-line { display: block; height: 4px; --p: 12px; width: min(100%, calc(var(--n) * var(--p)));
-  background: linear-gradient(90deg, var(--fill, var(--graphite)) calc(var(--on) * var(--p)), var(--tick-empty) 0);
-  mask: repeating-linear-gradient(90deg, #000 0 calc(var(--p) - 2.5px), transparent 0 var(--p)); }
+  background-color: transparent;
+  mask: linear-gradient(90deg, #000 calc(100% - 2.5px), transparent 0) 0 0 / calc(100% / var(--n)) 100%; }
 .shelves-line.is-wide { --p: 5.6px; height: 6px; }
-.shelves-line.is-wide { mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 0 5.6px); }
+.shelves-line.is-wide { mask-image: linear-gradient(90deg, #000 calc(100% - 1.6px), transparent 0); }
 .shelves-line.m-leaf { --fill: var(--leaf-4); } .shelves-line.m-leafDeep { --fill: var(--leaf-5); }
 .shelves-line.m-ink { --fill: var(--ink); } .shelves-line.m-blight { --fill: var(--blight); }
 .shelves-line.m-short { height: 2px; } .shelves-line.m-mid { height: 3px; }

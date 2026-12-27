@@ -1,13 +1,14 @@
 import { memo } from "preact/compat";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { langTag } from "../../../context";
+import type { Lang } from "../../../contract";
 import { ownCards } from "../../../cards";
 import type { TNode } from "../../../tree";
 import { pick, useL } from "../../kernel/hooks";
-import type { MapProps } from "../../kernel/protocol";
+import type { MapProps, World } from "../../kernel/protocol";
 import { LeafBody } from "./FoldOut";
 import { Legend } from "./Legend";
-import { tally, type LensId } from "./lens";
+import { noteOf, tally, type LensId } from "./lens";
 import { Line, lineOf } from "./Line";
 import { Spine } from "./Spine";
 
@@ -18,11 +19,12 @@ export function Phone({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
   const l = useL();
   const box = useRef<HTMLDivElement>(null);
   const at = (id: string) => box.current?.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`) ?? null;
+  const most = Math.max(...atlas.index.domains.map((d) => d.cards));
   const domain = atlas.index.domains.find((d) => d.id === domainId) ?? null;
 
   useEffect(() => {
     expose({
-      rectOf: (id) => at(id)?.getBoundingClientRect() ?? null,
+      rectOf: (id, card) => ((card && box.current?.querySelector(`[data-card="${CSS.escape(card)}"]`)) || at(id))?.getBoundingClientRect() ?? null,
       fit: () => onSubject(null),
       arrow: (dir, pan) => {
         if (pan || dir === "left" || dir === "right") return false;
@@ -74,7 +76,7 @@ export function Phone({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
             <h1 lang={langTag(domain?.lang ?? "zh")}>{domain?.title}</h1>
             {!world && <p class="shelves-dim" aria-busy="true">{l("正在打开…", "Opening…")}</p>}
             {world?.tree.roots.map((n) => (
-              <Branch key={n.id} n={n} lens={lens} lang={langTag(world.doc.lang)} selected={selected && isIn(n, selected) ? selected : null} detail={selected && isIn(n, selected) ? detail : null} onTap={tap} />
+              <Branch key={n.id} n={n} names={world.names} lens={lens} ui={atlas.lang} lang={langTag(world.doc.lang)} selected={selected && isIn(n, selected) ? selected : null} detail={selected && isIn(n, selected) ? detail : null} onTap={tap} />
             ))}
           </>
         ) : (
@@ -84,7 +86,7 @@ export function Phone({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
                 <button data-id={d.id} onClick={() => onSubject(d.id)}>
                   <b lang={langTag(d.lang)}>{d.title}</b>
                   <span>{pick(tally(lens, d), atlas.lang)}</span>
-                  <Line wide n={Math.max(8, Math.round((d.cards / Math.max(...atlas.index.domains.map((x) => x.cards))) ** 0.5 * 60))} on={d.studied && lens === "studied" ? d.studied / d.cards : 0} mark="leaf" />
+                  <Line wide marks={share(d, most, lens === "studied")} mark="leaf" />
                 </button>
               </li>
             ))}
@@ -96,17 +98,26 @@ export function Phone({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
   );
 }
 
+/** A subject's length and studied share: here the marks are a measure, not single cards. */
+function share(d: { cards: number; studied: number | null }, most: number, filled: boolean): boolean[] {
+  const n = Math.max(8, Math.round((d.cards / most) ** 0.5 * 60));
+  const on = filled && d.studied ? Math.max(1, Math.round((d.studied / d.cards) * n)) : 0;
+  return Array.from({ length: n }, (_, i) => i < on);
+}
 const isIn = (n: TNode, id: string): boolean => n.id === id || n.kids.some((k) => isIn(k, id));
 
 interface BranchProps {
   n: TNode;
+  names: World["names"];
   lens: LensId;
+  /** the interface's language, not the cards' */
+  ui: Lang;
   lang: string;
   selected: string | null;
   detail: preact.ComponentChildren;
   onTap: (id: string, el: HTMLElement) => void;
 }
-const Branch = memo(function Branch({ n, lens, lang, selected, detail, onTap }: BranchProps) {
+const Branch = memo(function Branch({ n, names, lens, ui, lang, selected, detail, onTap }: BranchProps) {
   const row = (x: TNode): preact.ComponentChildren => {
     const open = x.id === selected;
     const Tag = x.kids.length ? (x.level === 0 ? "h2" : "h3") : "div";
@@ -115,7 +126,8 @@ const Branch = memo(function Branch({ n, lens, lang, selected, detail, onTap }: 
         <Tag class="shelves-row">
           <button data-id={x.id} aria-expanded={open} onClick={(e) => onTap(x.id, e.currentTarget)}>
             <span>{x.title}</span>
-            {ownCards(x) > 0 ? <Line {...lineOf(lens, x)} /> : !x.kids.length && <i class="shelves-bare" />}
+            {noteOf(lens, x, ui) && <em>{noteOf(lens, x, ui)}</em>}
+            {ownCards(x) > 0 ? <Line {...lineOf(lens, x, names(x.id))} /> : !x.kids.length && <i class="shelves-bare" />}
           </button>
         </Tag>
         {open && <div class="shelves-body">{detail}</div>}

@@ -10,6 +10,8 @@ export const LEAF = 36;
 /** small subjects do not grow past this */
 export const ROOMY = 27;
 export const READ = 24;
+/** the least at which branches of the first two levels carry their names: no subject rests under it */
+export const NAMES = 7;
 export const PAD: Inset = { l: 24, t: 20, r: 24, b: 20 };
 
 export type Level = "all" | "subject" | "titles" | "leaf";
@@ -20,7 +22,11 @@ export interface Stop {
 
 export const viewAll = (p: Plate, s: Size): View => fitBox({ x: 0, y: 0, w: p.w, h: p.h }, s, PAD, ROOMY);
 /** A subject whole. Its title takes a fixed height in pixels, so the entries get all the rest. */
-export const viewSubject = (b: Block, s: Size): View => fitBox({ x: b.x, y: b.y + HEAD, w: b.cols * COL - (COL - CELL), h: b.rows }, s, { ...PAD, t: PAD.t + 74 }, ROOMY);
+export function viewSubject(b: Block, s: Size): View {
+  const v = fitBox({ x: b.x, y: b.y + HEAD, w: b.cols * COL - (COL - CELL), h: b.used }, s, { ...PAD, t: PAD.t + 74 }, ROOMY);
+  // too much for this window: its beginning, with names, rather than all of it without
+  return v.k >= NAMES ? v : { k: NAMES, x: b.x - PAD.l / NAMES, y: b.y + HEAD - (PAD.t + 74) / NAMES };
+}
 
 /** The zoom stops where `b` is the subject in view, widest first; stops closer than a fifth fall together. */
 export function stopsFor(p: Plate, b: Block | null, s: Size): Stop[] {
@@ -69,3 +75,5 @@ export function blockAt(p: Plate, x: number, y: number, near = false): Block | n
 export function cellAt(sheet: Sheet, x: number, y: number): Cell | null {
   return sheet.cells.find((c) => x >= c.x && x <= c.x + CELL && y >= c.y && y < c.y + c.h) ?? null;
 }
+/** Whether a subject is on the stage whole at a scale. */
+export const fits = (b: Block, k: number, s: Size): boolean => (b.cols * COL - (COL - CELL)) * k <= s.w && b.used * k <= s.h;

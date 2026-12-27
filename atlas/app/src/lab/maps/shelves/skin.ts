@@ -1,5 +1,5 @@
 // The colours in force, read from the page's tokens: a look or a theme changes them, and the canvas follows.
-import type { Mark } from "./lens";
+import type { LensId, Mark } from "./lens";
 
 export interface Skin {
   marks: Record<Mark, string>;
@@ -10,7 +10,10 @@ export interface Skin {
   dash: string;
 }
 /** how high a mark stands, as a share of a full one */
-export const TALL: Record<Mark, number> = { slot: 1, leaf: 1, leafDeep: 1, short: 0.4, mid: 0.7, tall: 1, ink: 1, blight: 1, solid: 1 };
+const TALL: Record<Mark, number> = { slot: 1, leaf: 1, leafDeep: 1, short: 0.4, mid: 0.7, tall: 1, ink: 1, blight: 1, solid: 1 };
+
+/** Where a lens picks some marks out, the others lie low: what stands up is seen without its colour. */
+export const heightOf = (m: Mark, lens: LensId): number => (m === "slot" && lens !== "studied" ? 0.4 : TALL[m]);
 
 export function readSkin(el: Element): Skin {
   const s = getComputedStyle(el);
