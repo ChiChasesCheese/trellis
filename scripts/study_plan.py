@@ -24,7 +24,7 @@ import lc_analysis  # noqa: E402
 import lc_tree  # noqa: E402
 from planner.apply import decks, presets, saved, sprint_decks  # noqa: E402
 from planner.apply import quick as dealing  # noqa: E402
-from planner.decide.quick_day import for_the_day  # noqa: E402
+from planner.quick_day import for_the_day  # noqa: E402
 from planner.decide.today import decide  # noqa: E402
 from planner.inputs import config, files, system_design, today  # noqa: E402
 from planner.model import sprint  # noqa: E402

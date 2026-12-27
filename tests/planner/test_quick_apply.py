@@ -5,7 +5,8 @@ from datetime import datetime
 import pytest
 
 from planner.apply import quick
-from planner.decide import quick_day
+from planner import quick_day
+from planner.decide.quick import Decision
 from planner.inputs import config
 from planner.inputs import quick as read
 from planner.model.quick import Card
@@ -73,7 +74,7 @@ def test_PL_6_a_deck_without_points_or_a_failing_plan_costs_the_quick_deck_its_d
     monkeypatch.setattr(read, "has_points", lambda: True)
     monkeypatch.setattr(read, "load", lambda call: 1 / 0)
     assert quick_day.for_the_day(Model, NOW, script).result == {} and "quick deck plan skipped: ZeroDivisionError" in capsys.readouterr().out
-    quick.write_day(script, quick_day.Decision([], None))  # nothing decided, nothing written
+    quick.write_day(script, Decision([], None))  # nothing decided, nothing written
     assert script.writes == []
 
 

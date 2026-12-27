@@ -33,7 +33,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from planner.apply import quick as dealing  # noqa: E402
-from planner.decide.quick_day import decided  # noqa: E402
+from planner.quick_day import decided  # noqa: E402
 from planner.inputs import quick as read  # noqa: E402
 from planner.quick import gate, preview, push, report, tap  # noqa: E402
 

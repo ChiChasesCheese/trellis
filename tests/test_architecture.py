@@ -22,6 +22,7 @@ PLANNER_MAY_IMPORT = {
     "quick": {"model", "inputs", "apply"},
     "questions": {"model", "inputs"},
 }
+PLANNER_STEPS = {"planner.quick_day"}   # steps in order for more than one command: above the layers, used by scripts only
 PLANNER_MODULE_LINES = 400
 
 
@@ -215,18 +216,38 @@ def test_PL_1_each_layer_of_the_planner_imports_only_what_is_to_its_left():
     wrong = []
     for name, targets in inside.items():
         layer = planner_layer(name)
+        if not layer and name not in PLANNER_STEPS and name.removeprefix("planner.") not in PLANNER_MAY_IMPORT:   # a layer's own __init__
+            wrong.append(f"{name} is in no layer")
         if layer and layer not in PLANNER_MAY_IMPORT:
             wrong.append(f"{name} is in a layer the table does not know")
         for target in targets:
             other = planner_layer(target)
-            if other and other != layer and other not in PLANNER_MAY_IMPORT.get(layer, set()):
+            if layer and other and other != layer and other not in PLANNER_MAY_IMPORT.get(layer, set()):
                 wrong.append(f"{name} imports {target}")
+            if layer and target in PLANNER_STEPS:
+                wrong.append(f"{name} imports {target}, which stands above the layers")
     assert wrong == []
 
 
 def test_PL_1_the_planner_is_not_reached_from_the_library_nor_does_it_reach_a_script():
     wrong = [(a, b) for a, targets in graph().items() for b in targets
              if (a.startswith("planner") and b.startswith("scripts")) or (a.startswith("trellis") and b.startswith("planner"))]
+    assert wrong == []
+
+
+def test_PL_2_what_decides_reads_and_writes_nothing():
+    """`model` and `decide` get values and give values: no file, no Anki, no clock, no program."""
+    outside = {"open", "read_text", "write_text", "read_bytes", "write_bytes", "now", "today", "time", "environ", "getenv", "run", "Popen", "invoke",
+               "cards_info", "notes_info", "exists", "glob", "rglob", "mkdir", "unlink", "print"}
+    wrong = []
+    for name, path in modules().items():
+        if planner_layer(name) not in ("model", "decide"):
+            continue
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            used = node.func if isinstance(node, ast.Call) else node if isinstance(node, ast.Attribute) and node.attr == "environ" else None
+            word = getattr(used, "attr", getattr(used, "id", None))
+            if word in outside:
+                wrong.append(f"{name}:{node.lineno} {word}")
     assert wrong == []
 
 

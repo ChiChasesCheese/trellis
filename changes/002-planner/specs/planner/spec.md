@@ -33,5 +33,5 @@
 
 ### PL-6 The quick deck is written after the day is decided
 - **WHEN** the plan stops with an error after the quick deck was decided
-- **THEN** nothing of the quick deck has been dealt or saved: the decision (`decide/quick_day.py`) writes no file, and the prerequisites it
+- **THEN** nothing of the quick deck has been dealt or saved: the decision (`planner/quick_day.py`) writes no file, and the prerequisites it
   computed travel in its value and are written with the rest of the day (`prereq.json` too)

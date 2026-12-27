@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Callable
 
-from planner.decide.quick_day import Decision
+from planner.decide.quick import Decision
 from planner.inputs import config
 from planner.inputs import quick as read
 from planner.model.quick import Card, moves

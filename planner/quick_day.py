@@ -1,28 +1,17 @@
-"""Read the quick deck and decide its day. Nothing is written: what has to be saved travels in the `Decision` (apply/quick.py writes it)."""
+"""The quick deck's day, in order: read (inputs/quick), then decide (decide/quick). Two commands need the same steps, so they stand here,
+above the layers. Nothing is written: what has to be saved travels in the `Decision`, and apply/quick writes it."""
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime
 from typing import Callable
 
 from trellis.anki import invoke
 
 from planner.decide import quick as decide
+from planner.decide.quick import Decision
 from planner.inputs import config, system_design
 from planner.inputs import quick as read
-from planner.model.quick import Card, settings as quick_settings
-
-
-@dataclass
-class Decision:
-    """What the quick deck decided: for the report and the main plan, and what waits to be written. `plan` is None if nothing was."""
-    cards: list[Card]
-    plan: decide.QuickPlan | None
-    prerequisites: dict[str, list[str]] | None = None  # to save as prereq.json; None when they were read from the saved copy
-
-    @property
-    def result(self) -> dict:
-        return self.plan.result if self.plan else {}
+from planner.model.quick import settings as quick_settings
 
 
 def prerequisites(model) -> tuple[dict[str, list[str]], bool]:

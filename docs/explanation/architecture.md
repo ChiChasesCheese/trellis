@@ -28,7 +28,7 @@ Anki is the build target for spaced repetition. Vocabulary: `CONTEXT.md`.
 ## The code
 
 One direction: a module may import what is below it, never what is above. [`tests/test_architecture.py`](../../tests/test_architecture.py) reads every import and fails
-on a cycle, on an arrow that points up, and on a module that grows past the limit ([ADR 0022](../adr/0022-commands-call-the-planner-the-planner-calls-the-library.md)).
+on a cycle, on an arrow that points up, on a file or a clock read where the plan is decided, and on a module or function that grows past the limit ([ADR 0022](../adr/0022-commands-call-the-planner-the-planner-calls-the-library.md)).
 
 | Layer | What | Changes when |
 |---|---|---|
@@ -55,6 +55,8 @@ on a cycle, on an arrow that points up, and on a module that grows past the limi
 | `report/` | the page, the dashboard, and the line the day adds to the history | changes Anki |
 | `apply/` | moves cards, sets limits, writes what tomorrow's run starts from | picks what is studied |
 | `quick/`, `questions/` | the two kinds of test deck: their cards, checks and pages. They push their own new notes | touch the daily plan |
+
+`quick_day.py` stands above the layers: it runs read and decide in order for the two commands that need both.
 
 A change to what is studied is a change in `decide/`, tested with an invented vault. How a write reaches Anki is `apply/`, checked by
 [replaying a recording](../../scripts/replay.py): every write is logged, none is made.

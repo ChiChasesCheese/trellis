@@ -15,6 +15,18 @@ class QuickPlan:
     deepen: list[str]  # the points still missed, heaviest first
 
 
+@dataclass
+class Decision:
+    """What the quick deck decided: for the report and the main plan, and what waits to be written. `plan` is None if nothing was."""
+    cards: list[Card]
+    plan: QuickPlan | None
+    prerequisites: dict[str, list[str]] | None = None  # to save as prereq.json; None when they were read from the saved copy
+
+    @property
+    def result(self) -> dict:
+        return self.plan.result if self.plan else {}
+
+
 def prerequisites(model, deck_points: set[str]) -> dict[str, list[str]]:
     """Point -> the points of the deck to learn first, from the main plan's model."""
     pre = {k: [q for q in v if q in deck_points] for k, v in model.prereq.items() if k in deck_points}

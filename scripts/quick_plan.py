@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from planner.apply.quick import write  # noqa: E402
-from planner.decide.quick_day import decided  # noqa: E402
+from planner.quick_day import decided  # noqa: E402
 from planner.report.quick import show  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 

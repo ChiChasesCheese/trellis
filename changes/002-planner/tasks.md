@@ -195,10 +195,10 @@ because the Atlas follow-up job fails in the lab, which is the new exit code), `
 Each finding of `planner` in review-backend.json, and what became of it. Tests were written first and seen to fail where the behaviour changed;
 for survivors the mutation was repeated (`__pycache__` cleared) and is now noticed.
 
-1. **PL-6 "nothing saved" was false (must): fixed.** `decide/quick_day.py` returns a `Decision` (cards, plan, the prerequisites when new);
+1. **PL-6 "nothing saved" was false (must): fixed.** `planner/quick_day.py` returns a `Decision` (cards, plan, the prerequisites when new);
    `apply.quick.write` writes `prereq.json` with the rest. The test looks at `QUICK_SRC` too (it failed before). Listed in PL-5: a dry run no longer
    rewrites `prereq.json`.
-2. **apply/quick decided (should): fixed.** `decided`, `prerequisites`, `for_the_day` are `planner/decide/quick_day.py` (decide may read inputs);
+2. **apply/quick decided (should): fixed.** `decided`, `prerequisites`, `for_the_day` are `planner/quick_day.py` (decide may read inputs);
    `apply/quick.py` has `deal`, `park`, `write`, `write_day` only. `scripts/quick_plan.py` and `scripts/study_plan.py` call decide then apply.
    `push.push` takes `park` from `scripts/quick_deck.py` (saved plan: keep the cut; none: decide and deal), so `planner/quick` no longer imports
    `apply` at all. `PLANNER_MAY_IMPORT` untouched (`quick` still may, nothing uses it). The questions Anki is asked, and their order, are the same.
@@ -230,3 +230,5 @@ Replay after the second review (`same.sh <worktree> planner`, 72 scenarios): 17 
 config names a branch the old code ignored: it ends "not on the tape", as expected), and `report.files`, where only `index.html` differs.
 `prereq.json` is not in the lists of files the replay compares, so the dry-run difference is not seen there. `index.html` is most likely the
 `||35` removed from the dashboard template (the recorded config has its own `daily_new`, and `report.html` is the same); that was not diffed byte for byte.
+- After the merge: `quick_day.py` read Anki from inside `decide/`, against the rule that the layer reads nothing. It stands above the layers now (`planner/quick_day.py`), and
+  `test_PL_2_what_decides_reads_and_writes_nothing` fails when `model/` or `decide/` touches a file, Anki, the clock or a program.
