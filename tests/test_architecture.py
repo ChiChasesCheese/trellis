@@ -190,9 +190,7 @@ def test_CO_3_no_giant_modules():
 OVER_LONGEST = {
     "trellis/export.py:export": 140,
     "trellis/kit/build_report_html.py:run": 126,
-    "scripts/plan_evidence.py:main": 125,
     "trellis/skeleton.py:load_skeleton": 117,
-    "scripts/check_card_format.py:main": 103,
     "trellis/validate.py:validate": 98,
     "trellis/plan.py:plan": 95,
     "trellis/triage.py:accept_corpus": 93,
