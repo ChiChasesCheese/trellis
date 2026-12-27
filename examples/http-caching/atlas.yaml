@@ -1,0 +1,4 @@
+domains:
+- http-caching
+site:
+  title: "Trellis example: HTTP caching"

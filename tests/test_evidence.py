@@ -76,3 +76,31 @@ def test_EV_3_a_quickstart_command_ends_well(line, tmp_path, capsys):
     if "-o" not in words and "build" in words:
         words += ["-o", str(tmp_path / "deck.apkg")]
     assert cli.main(words) == 0, capsys.readouterr().err
+
+
+def example(tmp_path) -> Path:
+    import shutil
+    return Path(shutil.copytree(ROOT / "examples/http-caching", tmp_path / "example"))
+
+
+def check(root: Path, capsys) -> tuple[int, str]:
+    code = cli.main(["--root", str(root), "--all", "validate"])
+    said = capsys.readouterr()
+    return code, said.out + said.err
+
+
+def test_EV_3_the_example_is_clean_and_a_card_on_a_missing_topic_is_an_error(tmp_path, capsys):
+    root = example(tmp_path)
+    assert check(root, capsys)[0] == 0
+    card = next(root.rglob("http-revalidation-304.md"))
+    card.write_text(card.read_text(encoding="utf-8").replace("node: reuse.revalidation", "node: reuse.etags"), encoding="utf-8")
+    code, said = check(root, capsys)
+    assert code == 1 and "http-revalidation-304" in said and "reuse.etags" in said
+
+
+def test_EV_3_a_topic_taught_before_what_it_needs_is_an_error(tmp_path, capsys):
+    root = example(tmp_path)
+    skeleton = root / "skeleton/http-caching.yaml"
+    skeleton.write_text(skeleton.read_text(encoding="utf-8").replace("requires: [basics.permission]", "requires: [reuse.revalidation]"), encoding="utf-8")
+    code, said = check(root, capsys)
+    assert code == 1 and "reuse.freshness" in said and "reuse.revalidation" in said
