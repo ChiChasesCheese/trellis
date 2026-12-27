@@ -270,7 +270,7 @@ def test_find_lists_every_card_with_its_node_and_the_label_its_line_carries():
 
 
 def test_card_label_is_the_opening_bold_title_else_the_first_line():
-    from trellis.export import LABEL_MAX, card_label
+    from trellis.labels import LABEL_MAX, card_label
     assert card_label("**为什么要分区**\n\n正文", "x") == "为什么要分区"
     assert card_label("\n\n  第一行 `code` 与 [链接](https://e.x)\n第二行", "x") == "第一行 code 与 链接"
     assert card_label("{{c1::Raft}} 用任期号防止脑裂", "x") == "Raft 用任期号防止脑裂"

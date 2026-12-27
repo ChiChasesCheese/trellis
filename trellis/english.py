@@ -12,6 +12,8 @@ from collections import Counter
 from collections.abc import Mapping
 from pathlib import Path
 
+from .labels import card_label
+
 FOLDER = Path("translations/en")
 FIELDS = {"#": ("t",), "@": ("t", "s"), "card": ("q", "a")}
 LABEL = 72           # about as wide as the Chinese labels
@@ -102,7 +104,6 @@ def faults(source: Mapping[str, str], english: Mapping[str, str]) -> list[str]:
 
 def overlay(files: Mapping[str, str], root: Path, clean=lambda s: s) -> dict[str, str]:
     """The English files of an export: `en/index.json` says what there is; names and cards are read when needed."""
-    from .export import card_label
     out: dict[str, str] = {}
     there: dict[str, dict] = {}
     for row in json.loads(files["index.json"])["domains"]:
