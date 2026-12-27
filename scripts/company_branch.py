@@ -35,7 +35,6 @@ import lc_tree  # noqa: E402
 from planner.apply import branches  # noqa: E402
 from planner.inputs import config, files, sources  # noqa: E402
 from planner.model import branch  # noqa: E402
-from planner.model.backs import lc_number  # noqa: E402
 from planner.questions import bank  # noqa: E402
 from trellis.render.examples import EXTRA_RELATED  # noqa: E402
 
@@ -44,18 +43,18 @@ COMMANDS = ("check", "build", "deal", "status", "release")
 
 
 def known(cards: dict[str, str]) -> branch.Known:
-    leaf: dict[str, str] = {}
-    for leaves in lc_tree.for_questions().lists:
-        for x in leaves:
-            for slug in x.problems:
-                leaf.setdefault(slug, x.card)
-    questions: dict[int, tuple[str, int | None]] = {}
-    for q in bank.records(bank.SETS["recog"].questions):
-        questions.setdefault(int(lc_number(q.get("title", "")) or 0), (q["id"], int(q["note"]) if q.get("note") else None))
-    return branch.Known(lc_tags.numbers(), {c["slug"] for c in sources.tree_cards().values()}, leaf, set(cards), questions)
+    return branch.known_of(lc_tags.numbers(), {c["slug"] for c in sources.tree_cards().values()}, lc_tree.for_questions().lists, set(cards),
+                           bank.records(bank.SETS["recog"].questions))
 
 
 def main() -> int:
+    try:
+        return run()
+    except (ValueError, RuntimeError) as e:  # a mistake in the company's file or the config: one line, not a traceback
+        raise SystemExit(str(e)) from None
+
+
+def run() -> int:
     if len(sys.argv) != 3 or sys.argv[2] not in COMMANDS:
         print(__doc__)
         return 2
