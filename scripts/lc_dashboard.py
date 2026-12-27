@@ -22,6 +22,7 @@ import sys
 import threading
 import time
 from collections import defaultdict
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -64,22 +65,26 @@ def deck_label(name: str) -> str:
     return ""
 
 
-def collect_anki() -> dict:
-    probs = items()
-    g = json.loads(SUBJECT["groups"].read_text(encoding="utf-8"))
-    gtitle = {k: re.sub(r"（.*?）", "", v) for k, v in g["branches"].items()}
-    group = g["slugs"]
-    sel = {p["slug"]: p for p in json.loads((ROOT / "research/leetcode-tops/selection.json").read_text(encoding="utf-8"))}
-    tt = json.loads((ROOT / "research/companies/tiktok/index.json").read_text(encoding="utf-8"))
+@dataclass(frozen=True)
+class Tally:
+    """What the review log says, per problem, per day, per group-week and per deck."""
+    per: dict
+    by_day: dict       # date -> [reviews, again, first-time]
+    gweek: dict        # (group, weeks back) -> [reviews, again]
+    deck_items: dict   # deck label -> slugs in it
+    deck_seen: dict    # deck label -> slugs in it that were reviewed
 
-    cids = anki("findCards", query='"tag:id::lct-*" -"tag:id::lct-learn-*"')  # every problem's card, wherever it is dealt
-    info = cards_info(cids)
-    tags = {n["noteId"]: n["tags"] for n in notes_info(list({c["note"] for c in info}))}
+
+def fetch_reviews(info: list[dict]) -> dict:
     seen_ids = [c["cardId"] for c in info if c["reps"] > 0]
     reviews = {}
     for i in range(0, len(seen_ids), 400):
         reviews.update(anki("getReviewsOfCards", cards=[str(c) for c in seen_ids[i:i + 400]]))
+    return reviews
 
+
+def slug_finder(probs, sel, tt, tags):
+    """slug_of(card): the problem a card belongs to, from its tags ('' if none)."""
     def slug_of(c: dict) -> str:
         for t in tags.get(c["note"], []):
             if t.startswith("id::lct-") and t[8:] in probs:
@@ -89,12 +94,13 @@ def collect_anki() -> dict:
             if not t.startswith(("id::", "trellis::")) and (last in probs or last in sel or last in tt):
                 return last
         return ""
+    return slug_of
 
-    now = time.time()
-    today = datetime.now().date()
+
+def tally_reviews(info, reviews, slug_of, group, now) -> Tally:
     per = defaultdict(lambda: {"rv": 0, "ag": 0, "ag7": 0, "ag14": 0, "ag30": 0, "rv90": 0, "ag90": 0, "iv": 0, "last": 0})
-    by_day = defaultdict(lambda: [0, 0, 0])   # date -> [reviews, again, first-time]
-    gweek = defaultdict(lambda: [0, 0])        # (group, weeks back) -> [reviews, again]
+    by_day = defaultdict(lambda: [0, 0, 0])
+    gweek = defaultdict(lambda: [0, 0])
     deck_items = defaultdict(set)
     deck_seen = defaultdict(set)
     for c in info:
@@ -130,16 +136,18 @@ def collect_anki() -> dict:
             if now - ts < 90 * DAY:
                 p["rv90"] += 1
                 p["ag90"] += bad
+    return Tally(per, by_day, gweek, deck_items, deck_seen)
 
-    def mastery(s: str) -> float:
-        p = per.get(s)
-        if not p or not p["rv"]:
-            return 0.0
-        recall = 1 - (p["ag90"] / p["rv90"] if p["rv90"] else p["ag"] / p["rv"])
-        return round(0.6 * min(1, p["iv"] / 21) + 0.4 * recall, 3)
 
-    # the items a deck of Chi's actually carries (what "studied / total" is measured against)
-    in_decks = set().union(*deck_items.values()) if deck_items else set()
+def mastery(p: dict | None) -> float:
+    if not p or not p["rv"]:
+        return 0.0
+    recall = 1 - (p["ag90"] / p["rv90"] if p["rv90"] else p["ag"] / p["rv"])
+    return round(0.6 * min(1, p["iv"] / 21) + 0.4 * recall, 3)
+
+
+def list_slugs_of(probs: dict, tt: dict) -> dict[str, list[str]]:
+    """The problems of each classic list (and the TikTok bands) that the item files know."""
     other = json.loads((ROOT / "research/companies/tiktok/catalog/other_lists.json").read_text(encoding="utf-8"))
     classic = json.loads((ROOT / "research/classic-lists/index.json").read_text(encoding="utf-8"))
     by_id = defaultdict(list)
@@ -149,64 +157,79 @@ def collect_anki() -> dict:
     lists = {"Blind 75": other["Blind 75"], "NeetCode 150": other["NeetCode 150"], "Hot 100": other["LeetCode Hot 100"],
              "Top Interview 150": other["Top Interview 150"],
              "LeetCode 75": [int(k) for k, v in classic.items() if "LeetCode 75" in v["lists"]]}
-    list_slugs = {k: list(dict.fromkeys(s for n in v for s in by_id.get(int(n), []))) for k, v in lists.items()}
-    list_slugs["TikTok P1–P4"] = [s for s, p in tt.items() if p.get("band", "").startswith("p") and s in probs]
+    out = {k: list(dict.fromkeys(s for n in v for s in by_id.get(int(n), []))) for k, v in lists.items()}
+    out["TikTok P1–P4"] = [s for s, p in tt.items() if p.get("band", "").startswith("p") and s in probs]
+    return out
 
+
+def item_rows(probs, tally, group, sel, list_slugs) -> list[dict]:
+    """One row per problem that a deck of Chi's carries."""
     rows = []
-    for s in sorted(in_decks):
-        v, p = probs.get(s, {"id": 0, "name": s, "diff": "", "idea": ""}), per.get(s, {})
+    for s in sorted(set().union(*tally.deck_items.values())):
+        v, p = probs.get(s, {"id": 0, "name": s, "diff": "", "idea": ""}), tally.per.get(s, {})
         rows.append({"s": s, "id": v["id"], "n": v["name"], "d": v["diff"], "k": v["idea"], "a": group.get(s, ""),
-                     "dk": sorted(lb for lb, ss in deck_items.items() if s in ss), "r": sel.get(s, {}).get("rank"),
-                     "l": [k for k, ss in list_slugs.items() if s in ss], "m": mastery(s), "rv": p.get("rv", 0),
+                     "dk": sorted(lb for lb, ss in tally.deck_items.items() if s in ss), "r": sel.get(s, {}).get("rank"),
+                     "l": [k for k, ss in list_slugs.items() if s in ss], "m": mastery(tally.per.get(s)), "rv": p.get("rv", 0),
                      "ag": p.get("ag", 0), "ag7": p.get("ag7", 0), "ag14": p.get("ag14", 0), "ag30": p.get("ag30", 0),
                      "iv": p.get("iv", 0), "last": datetime.fromtimestamp(p["last"]).date().isoformat() if p.get("last") else ""})
-    row = {r["s"]: r for r in rows}
+    return rows
 
-    groups = []
+
+def group_rows(gtitle, group, row, gweek) -> list[dict]:
+    out = []
     for gid, title in gtitle.items():
         ss = [s for s, g in group.items() if g == gid and s in row]
-        seen = [s for s in ss if row[s]["rv"]]
-        groups.append({"id": gid, "t": title, "n": len(ss), "seen": len(seen), "mature": sum(row[s]["iv"] >= 21 for s in ss),
-                       "m": round(sum(row[s]["m"] for s in ss) / max(len(ss), 1), 3),
-                       "weeks": [gweek[(gid, w)] for w in range(11, -1, -1)]})
-    cover = [{"t": k, "n": len(ss), "seen": sum(1 for s in ss if s in row and row[s]["rv"]),
-              "mature": sum(1 for s in ss if s in row and row[s]["iv"] >= 21),
-              "m": round(sum(row[s]["m"] for s in ss if s in row) / max(len(ss), 1), 3)} for k, ss in list_slugs.items()]
+        out.append({"id": gid, "t": title, "n": len(ss), "seen": sum(1 for s in ss if row[s]["rv"]),
+                    "mature": sum(row[s]["iv"] >= 21 for s in ss),
+                    "m": round(sum(row[s]["m"] for s in ss) / max(len(ss), 1), 3),
+                    "weeks": [gweek[(gid, w)] for w in range(11, -1, -1)]})
+    return out
 
-    stats = anki("getDeckStats", decks=[SUBJECT["deck_root"]] + sorted({c["deckName"].split("::")[0] + "::" + c["deckName"].split("::")[1]
-                                                                          for c in info if "::" in c["deckName"]}))
+
+def cover_rows(list_slugs, row) -> list[dict]:
+    return [{"t": k, "n": len(ss), "seen": sum(1 for s in ss if s in row and row[s]["rv"]),
+             "mature": sum(1 for s in ss if s in row and row[s]["iv"] >= 21),
+             "m": round(sum(row[s]["m"] for s in ss if s in row) / max(len(ss), 1), 3)} for k, ss in list_slugs.items()]
+
+
+def deck_rows(info, tally) -> list[dict]:
+    names = [SUBJECT["deck_root"]] + sorted({c["deckName"].split("::")[0] + "::" + c["deckName"].split("::")[1]
+                                              for c in info if "::" in c["deckName"]})
     due = {}
-    for st in stats.values():
+    for st in anki("getDeckStats", decks=names).values():
         label = deck_label(st["name"] + " ") if st["name"] != SUBJECT["deck_root"] else "all"
         if label:
             d = due.setdefault(label, [0, 0, 0])
             d[0] += st["new_count"]
             d[1] += st["learn_count"]
             d[2] += st["review_count"]
-    decks = [{"t": lb, "n": len(deck_items[lb]), "seen": len(deck_seen[lb]), "new": due.get(lb, [0, 0, 0])[0],
-              "due": sum(due.get(lb, [0, 0, 0])[1:]),
-              "any": sum(1 for s in deck_items[lb] if per.get(s, {}).get("rv"))}  # studied in this or another deck
-             for lb in SUBJECT["decks"] if lb in deck_items]
+    return [{"t": lb, "n": len(tally.deck_items[lb]), "seen": len(tally.deck_seen[lb]), "new": due.get(lb, [0, 0, 0])[0],
+             "due": sum(due.get(lb, [0, 0, 0])[1:]),
+             "any": sum(1 for s in tally.deck_items[lb] if tally.per.get(s, {}).get("rv"))}  # studied in this or another deck
+            for lb in SUBJECT["decks"] if lb in tally.deck_items]
 
-    # streak and recent windows, all from the review log of these decks
+
+def streak_days(by_day: dict, today: date) -> int:
     days = {d for d, v in by_day.items() if v[0]}
     streak, d = 0, today if today.isoformat() in days else today - timedelta(days=1)
     while d.isoformat() in days:
         streak, d = streak + 1, d - timedelta(days=1)
+    return streak
 
-    def window(a: int, b: int) -> list[int]:
-        tot = [0, 0, 0]
-        for i in range(a, b):
-            v = by_day.get((today - timedelta(days=i)).isoformat())
-            if v:
-                tot = [x + y for x, y in zip(tot, v)]
-        return tot
 
-    w7, w7p, t0 = window(0, 7), window(7, 14), window(0, 1)
+def window_total(by_day: dict, today: date, a: int, b: int) -> list[int]:
+    """Reviews, again and first-time answers over the days a (included) to b (excluded) back."""
+    tot = [0, 0, 0]
+    for i in range(a, b):
+        v = by_day.get((today - timedelta(days=i)).isoformat())
+        if v:
+            tot = [x + y for x, y in zip(tot, v)]
+    return tot
 
-    # feedback from recent answers
+
+def feedback_of(rows, gweek, gtitle) -> dict:
+    """Feedback from recent answers."""
     fails7 = sorted((r for r in rows if r["ag7"]), key=lambda r: (-r["ag7"], r["m"]))
-    repeat = [r for r in rows if r["ag14"] >= 2]
     gfail = defaultdict(lambda: [0, 0])
     for (g, w), (n, a) in gweek.items():
         if w == 0:
@@ -215,26 +238,24 @@ def collect_anki() -> dict:
     worst = sorted(((g, a / n, n) for g, (n, a) in gfail.items() if n >= 5), key=lambda x: x[1], reverse=True)[:3]
     handwrite = sorted((r for r in rows if r["rv"]), key=lambda r: -(r["ag14"] * 3 + r["ag"] + (1 - r["m"]) * 2))[:6]
     unseen_hot = sorted((r for r in rows if r["r"] and not r["rv"]), key=lambda r: r["r"])[:5]
-    feedback = {"fails7": [r["s"] for r in fails7[:10]], "repeat": [r["s"] for r in repeat],
-                "worst": [{"g": gtitle.get(g, g), "rate": round(x, 3), "n": n} for g, x, n in worst],
-                "handwrite": [r["s"] for r in handwrite], "unseen_hot": [r["s"] for r in unseen_hot]}
+    return {"fails7": [r["s"] for r in fails7[:10]], "repeat": [r["s"] for r in rows if r["ag14"] >= 2],
+            "worst": [{"g": gtitle.get(g, g), "rate": round(x, 3), "n": n} for g, x, n in worst],
+            "handwrite": [r["s"] for r in handwrite], "unseen_hot": [r["s"] for r in unseen_hot]}
 
-    # 必读: computed, never asked. Chi studies in bursts, so each problem's recall is estimated from the time since its
-    # last review against its longest interval (power forgetting curve R = (1 + t / 9S)^-1, S ~ interval), then weighed
-    # by how often he forgets it, how recently, and how much it matters; hard problems he just solved on LeetCode and has
-    # not yet reviewed join the list.
-    last_any = max((r["last"] for r in rows if r["last"]), default="")
-    gap = (today - date.fromisoformat(last_any)).days if last_any else 0
+
+def must_read(rows, row, tt, today) -> list[dict]:
+    """必读: computed, never asked. Chi studies in bursts, so each problem's recall is estimated from the time since its
+    last review against its longest interval (power forgetting curve R = (1 + t / 9S)^-1, S ~ interval), then weighed
+    by how often he forgets it, how recently, and how much it matters; hard problems he just solved on LeetCode and has
+    not yet reviewed join the list."""
     must = []
     for r in rows:
         if not r["rv"]:
             continue
-        stab = max(r["iv"], 1)
         elapsed = (today - date.fromisoformat(r["last"])).days if r["last"] else 0
-        recall = (1 + elapsed / (9 * stab)) ** -1
+        recall = (1 + elapsed / (9 * max(r["iv"], 1))) ** -1
         lapse = (r["ag"] + 1) / (r["rv"] + 2)
         weight = 1 + (0.5 if tt.get(r["s"], {}).get("band", "").startswith("p") else 0) + (0.3 if (r["r"] or 999) <= 150 else 0)
-        score = weight * ((1 - recall) + lapse) + 0.6 * r["ag14"]
         why = []
         if r["ag14"]:
             why.append(f"14 天内忘了 {r['ag14']} 次")
@@ -244,7 +265,8 @@ def collect_anki() -> dict:
             why.append(f"{elapsed} 天没看，估计还记得 {round(recall * 100)}%")
         if weight > 1.4:
             why.append("高频")
-        must.append({"s": r["s"], "score": round(score, 3), "recall": round(recall, 2), "why": why})
+        must.append({"s": r["s"], "score": round(weight * ((1 - recall) + lapse) + 0.6 * r["ag14"], 3), "recall": round(recall, 2),
+                     "why": why})
     must.sort(key=lambda x: -x["score"])
     must = [m for m in must if m["why"]][:15]
     user = json.loads((ROOT / "sources/local/leetcode-daily/state.json").read_text(encoding="utf-8"))
@@ -253,12 +275,38 @@ def collect_anki() -> dict:
                 and slug in row and not row[slug]["rv"]:
             must.append({"s": slug, "score": 0, "recall": None,
                          "why": [f"{v['solved'][5:]} 在 LeetCode 解出（{'困难' if v['difficulty'] == 'Hard' else '中等'}），还没复习过"]})
+    return must
 
-    return {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"), "rows": rows, "groups": groups, "cover": cover,
-            "must": must, "gap": gap,
-            "decks": decks, "byday": {k: v for k, v in sorted(by_day.items())}, "streak": streak, "w7": w7, "w7p": w7p,
-            "today": t0, "due_all": sum(d["due"] for d in decks), "new_all": sum(d["new"] for d in decks),
-            "feedback": feedback, "total_items": len(rows)}
+
+def collect_anki() -> dict:
+    probs = items()
+    g = json.loads(SUBJECT["groups"].read_text(encoding="utf-8"))
+    gtitle = {k: re.sub(r"（.*?）", "", v) for k, v in g["branches"].items()}
+    group = g["slugs"]
+    sel = {p["slug"]: p for p in json.loads((ROOT / "research/leetcode-tops/selection.json").read_text(encoding="utf-8"))}
+    tt = json.loads((ROOT / "research/companies/tiktok/index.json").read_text(encoding="utf-8"))
+
+    cids = anki("findCards", query='"tag:id::lct-*" -"tag:id::lct-learn-*"')  # every problem's card, wherever it is dealt
+    info = cards_info(cids)
+    tags = {n["noteId"]: n["tags"] for n in notes_info(list({c["note"] for c in info}))}
+    now, today = time.time(), datetime.now().date()
+    tally = tally_reviews(info, fetch_reviews(info), slug_finder(probs, sel, tt, tags), group, now)
+
+    list_slugs = list_slugs_of(probs, tt)
+    rows = item_rows(probs, tally, group, sel, list_slugs)
+    row = {r["s"]: r for r in rows}
+    decks = deck_rows(info, tally)
+    last_any = max((r["last"] for r in rows if r["last"]), default="")
+    return {"generated": datetime.now().strftime("%Y-%m-%d %H:%M"), "rows": rows,
+            "groups": group_rows(gtitle, group, row, tally.gweek), "cover": cover_rows(list_slugs, row),
+            "must": must_read(rows, row, tt, today),
+            "gap": (today - date.fromisoformat(last_any)).days if last_any else 0,
+            "decks": decks, "byday": {k: v for k, v in sorted(tally.by_day.items())},
+            "streak": streak_days(tally.by_day, today),
+            "w7": window_total(tally.by_day, today, 0, 7), "w7p": window_total(tally.by_day, today, 7, 14),
+            "today": window_total(tally.by_day, today, 0, 1),
+            "due_all": sum(d["due"] for d in decks), "new_all": sum(d["new"] for d in decks),
+            "feedback": feedback_of(rows, tally.gweek, gtitle), "total_items": len(rows)}
 
 
 def collect_lc() -> dict:

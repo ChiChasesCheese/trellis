@@ -188,7 +188,6 @@ def test_CO_3_no_giant_modules():
 
 # Known long functions, each with today's length as its ceiling; the list may only shrink. `run` is one page of HTML as a template.
 OVER_LONGEST = {
-    "scripts/lc_dashboard.py:collect_anki": 195,
     "trellis/export.py:export": 140,
     "trellis/kit/build_report_html.py:run": 126,
     "scripts/plan_evidence.py:main": 125,
