@@ -16,7 +16,7 @@ export const directions: Direction[] = [
   },
   {
     id: "drawing",
-    name: { zh: "图纸", en: "Drawing" },
+    name: { zh: "脑图", en: "Mind map" },
     why: { zh: "从脑图的分支走进去读，旁边一直有小地图。适合先想清结构的人。", en: "Walk in along the branches and keep a small map beside the text. For people who want the structure first." },
     recipe: { home: "desk", map: "mind", card: "chapter", companion: "locator", look: "blueprint" },
   },

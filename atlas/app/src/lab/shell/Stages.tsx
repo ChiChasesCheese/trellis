@@ -1,7 +1,7 @@
 import { lazy, Suspense } from "preact/compat";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { ownCards } from "../../cards";
-import { describeError } from "../../loader";
+import { describeError, HttpError } from "../../loader";
 import { getStrings } from "../../strings";
 import { useKernel, useL, useLog, type Subject } from "../kernel/hooks";
 import type { Place } from "../kernel/place";
@@ -56,6 +56,8 @@ export function MapStage({ atlas, place, going, remote, world, recipe, handle }:
   const expose = useCallback((h: MapHandle | null) => void (handle.current = h), [handle]);
   const { go } = going;
   const at = place.at === "map" || place.at === "card" ? place : null;
+  // what is picked is likely to be read next
+  useEffect(() => void (active && at?.node && world?.warm(at.node)), [active, at?.node, world?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!wanted && !active) return null;
   const broken = remote?.status === "error" ? remote.error : null;
   const read = (nodeId: string, cardId?: string | null) => {
@@ -138,7 +140,7 @@ function Broken({ error, retry }: { error: Error; retry?: () => void }) {
   const { lang } = useKernel();
   return (
     <div class="stage-note" role="alert">
-      <p>{describeError(error, getStrings(lang))}</p>
+      <p>{error instanceof HttpError && error.status === 404 ? l("这里没有这个学科，可能改了名字。", "There is no such subject here. It may have been renamed.") : describeError(error, getStrings(lang))}</p>
       {retry && <button class="btn" onClick={retry}>{l("重试", "Retry")}</button>}{" "}
       <a class="btn" href="#/map">{l("全部学科", "All subjects")}</a>
     </div>

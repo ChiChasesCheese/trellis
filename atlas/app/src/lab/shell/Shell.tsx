@@ -7,7 +7,7 @@ import { Commands } from "../kernel/commands";
 import { KernelCtx, useWorld, type Kernel } from "../kernel/hooks";
 import { Journal } from "../kernel/journal";
 import type { Place } from "../kernel/place";
-import type { Atlas, CardHandle, MapHandle } from "../kernel/protocol";
+import type { Atlas, CardHandle, MapHandle, World } from "../kernel/protocol";
 import { ErrorState } from "../../components/States";
 import { StringsCtx } from "../../strings";
 import { shelf } from "../shelf";
@@ -17,7 +17,7 @@ import { RouteBar } from "./RouteBar";
 import { Overlays, type Layer } from "./Overlays";
 import { CardStage, HomeStage, MakingStage, MapStage } from "./Stages";
 import { Toast, type Note } from "./Toast";
-import { morph } from "./transition";
+import { headOf, morph, type End } from "./transition";
 import { useKeys } from "./useKeys";
 import { usePlace } from "./usePlace";
 import { useRecipe } from "./useRecipe";
@@ -63,11 +63,17 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
     const cross = from.at !== to.at && (from.at === "card" || to.at === "card") && (from.at === "map" || to.at === "map");
     if (!cross) return change();
     const read = to.at === "card" ? to : from.at === "card" ? from : null;
-    const onMap = () => (read && map.current?.rectOf(read.node, read.card)) || null;
-    const onCard = () => card.current?.anchor() ?? null;
+    const w = worldRef.current;
+    if (to.at === "card") w?.warm(to.node);
+    const onMap = (): End | null => {
+      const box = read && map.current?.rectOf(read.node, read.card);
+      return box && box.bottom > 0 && box.top < innerHeight && box.right > 0 && box.left < innerWidth ? box : null;
+    };
+    const onCard = () => headOf(card.current?.anchor() ?? null);
     if (to.at === "card") morph(onMap(), change, onCard, stillRef.current);
     else morph(onCard(), change, onMap, stillRef.current);
   }, []);
+  const worldRef = useRef<World | null>(null);
   const stillRef = useRef(still);
   stillRef.current = still;
   const going = usePlace(apply);
@@ -80,6 +86,8 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
   const domainId = place.at === "map" || place.at === "card" ? place.domain : null;
   const remote = useWorld(loader, domainId);
   const world = remote?.status === "ok" ? remote.data : null;
+
+  worldRef.current = world;
 
   const kernel: Kernel = useMemo(() => ({ loader, commands, journal, lang, toast: (text, undo) => setNote({ text, undo: !!undo, key: Date.now() }) }), [loader, commands, journal, lang]);
 
@@ -103,6 +111,10 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
     addEventListener("popstate", on);
     return () => removeEventListener("popstate", on);
   }, []);
+
+  // what the line at the foot says belongs to the place it was said in
+  const spot = `${place.at}/${"node" in place ? place.node : ""}`;
+  useEffect(() => setNote((n) => (n && Date.now() - n.key > 300 ? null : n)), [spot]);
 
   const stage = { atlas, place, going, remote, world, recipe };
   return (

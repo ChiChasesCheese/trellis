@@ -7,13 +7,13 @@ import { Key } from "../ui/Key";
 import type { StageProps } from "./Stages";
 import "./RouteBar.css";
 
-/** While a route is under way: its stops, which one this is, and the way to the next. */
+/** While a route is under way, on the map and in a card: its stops, which one this is, and the way to the next. */
 export function RouteBar({ place, going }: Pick<StageProps, "place" | "going">) {
   const l = useL();
   const { journal, toast } = useKernel();
   const log = useLog();
-  const here = place.at === "card" ? place : null;
-  const r = here && underway(log, here);
+  const on = place.at === "card" || place.at === "map"; // the same in both, so the stage does not change its height
+  const r = on ? underway(log, place.domain && place.node ? { domain: place.domain, node: place.node } : null) : null;
   const next = r?.next ?? null;
   const last = !!r && r.i === r.stops.length - 1;
   const forward = () => (next ? going.go({ do: "read", domain: next.domain, node: next.node }) : going.go({ do: "home" }));

@@ -11,14 +11,21 @@ html, body { height: 100%; overscroll-behavior: none; }
 .stage-wait { padding: var(--s8); color: var(--pencil); text-align: center; animation: following 1ms 400ms both; }
 .stage-note a.btn { text-decoration: none; }
 .stage-note { padding: var(--s8); max-width: 40em; }
-.ghost { position: fixed; pointer-events: none; background: var(--card); border: 1px solid var(--rule-strong); border-radius: 3px; }
+.ghost { position: fixed; pointer-events: none; }
 .toast-slot { position: fixed; left: 50%; bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px)); translate: -50%; display: flex; gap: var(--s2); z-index: 6; }
 .toast { background: var(--graphite); color: var(--stock); padding: var(--s2) var(--s4); border-radius: var(--r-ctl); margin: 0; }
 .single, .outline, .plainhome { padding: var(--s6); max-width: 760px; margin: 0 auto; }
-/* card and map trade places: the shared box moves on a spring, everything else gives way quickly */
-::view-transition-group(focus) { animation-duration: 300ms; animation-timing-function: linear(0, .184, .483, .724, .875, .955, .991, 1.004, 1.006, 1.005, 1.003, 1.002, 1); }
-::view-transition-old(focus), ::view-transition-new(focus) { height: 100%; width: 100%; object-fit: cover; object-position: top left; overflow: clip; animation-duration: 160ms; }
-::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+/* card and map trade places: the topic's name moves on a spring, everything else gives way quickly */
+::view-transition-group(focus) { animation-duration: 300ms; animation-timing-function: linear(0, .184, .483, .724, .875, .955, .991, 1.004, 1.006, 1.005, 1.003, 1.002, 1); z-index: 2; }
+::view-transition-old(focus), ::view-transition-new(focus) { width: 100%; height: 100%; object-fit: contain; object-position: left top; overflow: clip; mix-blend-mode: normal; }
+::view-transition-old(focus) { animation: 150ms 60ms linear both focus-out; }
+::view-transition-new(focus) { animation: 90ms linear both focus-in; }
+@keyframes focus-out { to { opacity: 0; } }
+@keyframes focus-in { from { opacity: 0; } }
+/* the new picture is laid over the old one: with both half faded the page would flash pale */
+::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: 180ms linear both focus-in; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 /* Room at the foot of the reading stage: a companion that sits at the bottom sets it, a sticky bar in a card stage stands on it. */
 .stage--card { --stage-foot: 0px; }
