@@ -17,3 +17,8 @@ def sprint(curriculum: dict | None) -> None:
     """The curriculum, when it was made today."""
     if curriculum:
         config.SPRINT.write_text(json.dumps(curriculum, ensure_ascii=False, indent=0), encoding="utf-8")
+
+
+def config_file(cfg: dict) -> None:
+    """The plan config, as it is after the sprint deck's rename."""
+    config.CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")

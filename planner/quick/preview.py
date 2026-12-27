@@ -1,4 +1,4 @@
-"""The note types outside Anki, for a render check: each format as a page per side, and a page that plays both sides the way a client does."""
+"""The note types outside Anki, for a render check: each format as a page per side, and a page that plays both sides like a client."""
 from __future__ import annotations
 
 import json
@@ -47,7 +47,8 @@ put("front");
 
 
 def pages(out: Path) -> None:
-    """Per format, two cards: each side as a page, and a page that plays both sides the way a client does (add #mobile for AnkiMobile's tap rule)."""
+    """Per format, two cards: each side as a page, and a page that plays both sides the way a client does
+    (add #mobile for AnkiMobile's tap rule)."""
     cards, _ = all_cards(verified_only=False)
     out.mkdir(parents=True, exist_ok=True)
     seen = Counter()
@@ -63,5 +64,6 @@ def pages(out: Path) -> None:
             page = ('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
                     f'<style>html{{background:#fbfbfb}}{css()}</style></head><body class="card">{text}</body></html>')
             (out / f"{c['fmt']}{seen[c['fmt']]}-{side}.html").write_text(page, encoding="utf-8")
-        (out / f"{c['fmt']}{seen[c['fmt']]}-sim.html").write_text(SIM % (css(), json.dumps(body, ensure_ascii=False).replace("</", "<\\/")), encoding="utf-8")
+        (out / f"{c['fmt']}{seen[c['fmt']]}-sim.html").write_text(SIM % (css(), json.dumps(body, ensure_ascii=False).replace("</",
+                "<\\/")), encoding="utf-8")
     print(f"{sum(seen.values()) * 3} pages in {out}")

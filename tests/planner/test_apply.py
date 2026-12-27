@@ -30,7 +30,8 @@ def dive(*items) -> Dive:
 
 def test_PL_5_a_card_lent_to_a_daily_deck_goes_home_unless_it_is_picked_again(local):
     config.HOMES.write_text(json.dumps({"1": "系统设计::A", "2": "系统设计::B", "3": "系统设计::C", "4": "系统设计::A"}))
-    script = Script(findCards=[1, 2, 4], cardsInfo=lambda cards: [{"cardId": c, "note": c} for c in cards])  # 3 left the daily decks already
+    # 3 left the daily decks already
+    script = Script(findCards=[1, 2, 4], cardsInfo=lambda cards: [{"cardId": c, "note": c} for c in cards])
     assert decks.send_home({2}, script) == 2
     assert sorted((p["deck"], p["cards"]) for p in script.written("changeDeck")) == [("系统设计::A", [1, 4])]
     assert ledger() == {"2": "系统设计::B"}  # 3 is forgotten without a move, 2 is still lent
@@ -45,7 +46,8 @@ def test_PL_5_with_nothing_lent_nothing_is_asked_or_written(local):
 
 def test_PL_5_a_deep_dive_card_is_dealt_to_its_sub_deck_and_remembers_where_it_came_from(local):
     config.HOMES.write_text(json.dumps({"9": "系统设计::Z"}))
-    info = {11: {"cardId": 11, "deckName": "系统设计::A"}, 12: {"cardId": 12, "deckName": f"{DEEP_DECK}::1 q"}, 13: {"cardId": 13, "deckName": "系统设计::B"}}
+    info = {11: {"cardId": 11, "deckName": "系统设计::A"}, 12: {"cardId": 12, "deckName": f"{DEEP_DECK}::1 q"}, 13: {"cardId": 13,
+            "deckName": "系统设计::B"}}
     script = Script(cardsInfo=lambda cards: [info[c] for c in cards])
     decks.deal_dive(dive({"card": 11, "stage": "s1"}, {"card": 12, "stage": "s1"}, {"card": 13, "stage": "s2"}), script)
     assert [(p["deck"], p["cards"]) for p in script.written("changeDeck")] == [(f"{DEEP_DECK}::s1", [11, 12]), (f"{DEEP_DECK}::s2", [13])]
@@ -76,7 +78,8 @@ def conf(name="p", per_day=20, **more):
 
 def test_PL_5_the_deep_dive_deck_gets_a_preset_that_never_limits_it(local):
     held = conf()
-    script = Script(deckNames=["系统设计", DEEP_DECK, f"{DEEP_DECK}::1 q", "1 今日计划::x"], findCards=lambda query: [1] if "::1 q" in query else [],
+    script = Script(deckNames=["系统设计", DEEP_DECK, f"{DEEP_DECK}::1 q", "1 今日计划::x"],
+            findCards=lambda query: [1] if "::1 q" in query else [],
                     getDeckConfig=lambda deck: held, cloneDeckConfigId=77)
     presets.deep_dive(script)
     assert script.written("deleteDecks") == [{"decks": ["1 今日计划::x"], "cardsToo": True}]  # an empty sub-deck of a daily deck
@@ -91,7 +94,8 @@ def test_PL_5_the_owned_decks_deal_no_new_cards_and_the_first_limit_is_kept(loca
     held = {"系统设计": conf("sd", 30), "Under the Hood": conf("uth", 0)}
     script = Script(getDeckConfig=lambda deck: held[deck])
     presets.owned_decks({}, script)
-    assert [(p["config"]["name"], p["config"]["new"]["perDay"]) for p in script.written("saveDeckConfig")] == [("sd", 0)]  # the other had none
+    # the other had none
+    assert [(p["config"]["name"], p["config"]["new"]["perDay"]) for p in script.written("saveDeckConfig")] == [("sd", 0)]
     assert ledger("PRESET_BACKUP") == {"sd": {"deck": "系统设计", "new_per_day": 30}, "uth": {"deck": "Under the Hood", "new_per_day": 0}}
     held["系统设计"]["new"]["perDay"] = 12  # a second run keeps the first backup
     presets.owned_decks({"owned_decks": ["系统设计"]}, script)

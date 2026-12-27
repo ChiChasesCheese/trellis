@@ -19,7 +19,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-SKIP = ROOT / "sources/local/plan/diagram_skip.txt"
+from planner.inputs import config  # noqa: E402
+
+SKIP = config.PLAN / "diagram_skip.txt"
 DIAGRAM = re.compile(r"^```(?:mermaid|svg)\b|^<svg\b|!\[\[[^\]]+\.(?:png|jpe?g|svg|gif|webp)\]\]|!\[[^\]]*\]\([^)]+\)", re.M)
 FLOOR = 0.25
 NO_DIAGRAMS: set[str] = set()  # domains whose cards carry video instead of diagrams

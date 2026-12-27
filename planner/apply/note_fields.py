@@ -1,4 +1,5 @@
-"""Whether the collection has the Note fields yet: the note types are built with them only after it has."""
+"""Whether the collection has the Note fields yet: the note types are built with them only after it has.
+Sets the one switch trellis/build.py reads."""
 from __future__ import annotations
 
 import os

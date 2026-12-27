@@ -59,7 +59,8 @@ def _bars(day: Day) -> list[tuple[str, float, float]]:
     for top in tree.sk.roots:
         ss = by_top.get(top.id, [])
         w = sum(s.weight for s in ss) or 1e-9
-        rows.append((GROUP.sub("", top.title), sum(s.weight * s.mastery for s in ss) / w, sum(s.seen for s in ss) / max(1, sum(s.cards for s in ss))))
+        rows.append((GROUP.sub("", top.title), sum(s.weight * s.mastery for s in ss) / w, sum(s.seen for s in ss) / max(1,
+                sum(s.cards for s in ss))))
     return rows
 
 
@@ -184,7 +185,8 @@ def dive_block(dd) -> str:
             f"学完考点覆盖 {dd.coverage:.1%}（+{dd.gain:.1%}），之后还有 {dd.left} 道。</p>")
 
 
-def build(day: Day, cfg: dict, logs: dict, now: datetime, due: int, history: list[dict], quick_line: str = "", challenge_line: str = "") -> Report:
+def build(day: Day, cfg: dict, logs: dict, now: datetime, due: int, history: list[dict], quick_line: str = "",
+        challenge_line: str = "") -> Report:
     """The report of the day. `history`: the lines of the days before; `quick_line`, `challenge_line`: what the quick deck and the
     challenge gate say, if anything."""
     head, body, summary, brief = _lead(day, cfg, logs, now, due)
@@ -204,7 +206,8 @@ def build(day: Day, cfg: dict, logs: dict, now: datetime, due: int, history: lis
     if challenge_line:
         body += f"<p>{html.escape(challenge_line)}</p>"
     # the retired decks' counts stay in each day's line so that the history keeps one shape
-    summary["extra"] = {"lc_new": 0, "lc_similar": 0, "lld_new": 0, "work_new": 0, "reviews": len(day.reviews.taken), "backlog": day.reviews.backlog}
+    summary["extra"] = {"lc_new": 0, "lc_similar": 0, "lld_new": 0, "work_new": 0, "reviews": len(day.reviews.taken),
+            "backlog": day.reviews.backlog}
     return Report(head, body, summary, history, brief, review_log.per_day(logs, now), metrics)
 
 

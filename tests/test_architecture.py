@@ -245,3 +245,17 @@ def test_the_planner_gets_every_path_of_sources_local_from_config():
 
 def test_study_plan_is_the_order_of_its_steps_and_a_command_line_and_nothing_more():
     assert len((ROOT / "scripts/study_plan.py").read_text(encoding="utf-8").splitlines()) < 140  # the order of the steps; each follow-up job is a small function of its own
+
+
+# markup that must stay byte for byte as Anki and the page get it (JS, CSS and SVG inside a string): the only lines over the limit
+LONG_LINES_KEPT = {"planner/quick/preview.py": 2, "planner/model/backs.py": 1, "planner/report/svg.py": 1}
+
+
+def test_planner_lines_stay_within_140_characters():
+    long = {}
+    for name, path in modules().items():
+        if name.startswith("planner") or name == "study_plan":
+            n = sum(1 for line in path.read_text(encoding="utf-8").splitlines() if len(line) > 140)
+            if n:
+                long[str(path.relative_to(ROOT))] = n
+    assert long == LONG_LINES_KEPT

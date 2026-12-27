@@ -52,7 +52,8 @@ def graph_block(rows: list[tuple[str, list[str]]], link: tuple[str, str] | None 
     rows = [(label, items) for label, items in rows if items]
     if not rows and not link:
         return ""
-    body = "".join(f'<div class="kg-r"><b>{label}</b><div>{"".join(f"<span>{x}</span>" for x in items)}</div></div>' for label, items in rows)
+    body = "".join(f'<div class="kg-r"><b>{label}</b><div>{"".join(f"<span>{x}</span>" for x in items)}</div></div>' for label,
+            items in rows)
     if link:
         body += f'<div class="kg-r"><b></b><div><a href="{html.escape(link[1])}">{html.escape(link[0])}</a></div></div>'
     return f'<div class="kg"><div class="kg-h">图谱</div>{body}</div>'

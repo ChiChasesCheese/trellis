@@ -173,7 +173,7 @@ def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str,
 
 
 def push(args: list[str]) -> int:
-    from planner.inputs.note_fields import match_note_fields  # noqa: E402
+    from planner.apply.note_fields import match_note_fields  # noqa: E402
     from trellis.anki import invoke as call, notes_info  # noqa: E402
     from trellis.traces import card_id_from_tags
 

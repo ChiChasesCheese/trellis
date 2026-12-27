@@ -109,14 +109,15 @@ def start(folder: str, topic: str | None) -> int:
     done[folder] = {"topic": topic, "day": day, "kept": rel(keep), "placed": False}
     DONE.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
     node = node_for(topic)
-    kp = json.loads((ROOT / f"sources/local/plan/kp/questions/{topic}.json").read_text(encoding="utf-8"))
+    kp = json.loads((config.KP / "questions" / f"{topic}.json").read_text(encoding="utf-8"))
     points = [n["kp"] for n in kp.get("needs", [])] + [o["id"] for o in kp.get("own", [])]
     slug = topic.split(".")[-1]
     print(f"question: {topic} {qs[topic]}")
     print(f"mock kept: {rel(keep)} (recap.md, transcript.md)")
     print(f"write cards into: {rel(CARDS / topic)}/")
     print(f"  id: hi-{slug}{MARK}{day.replace('-', '')[2:]}-NN-<slug>   node: {node.id}   step: {next_step(node.id)} upwards")
-    print(f"  map each card in: sources/local/plan/kp/questions/{topic}.json → \"cards\"")
+    kp_file = config.KP / "questions" / f"{topic}.json"
+    print(f"  map each card in: {kp_file} → \"cards\"")
     print("  exam points of this question: " + " ".join(points))
     return 0
 
@@ -133,7 +134,7 @@ def place(topic: str, deal: bool) -> int:
         print(f"no {MARK} cards in {rel(CARDS / topic)}")
         return 2
     ids = [re.search(r"^id: (\S+)", f.read_text(encoding="utf-8"), re.M).group(1) for f in files]
-    kp = json.loads((ROOT / f"sources/local/plan/kp/questions/{topic}.json").read_text(encoding="utf-8"))
+    kp = json.loads((config.KP / "questions" / f"{topic}.json").read_text(encoding="utf-8"))
     known = {n["kp"] for n in kp.get("needs", [])} | {o["id"] for o in kp.get("own", [])}
     unmapped = [i for i in ids if not kp.get("cards", {}).get(i)]
     unknown = sorted({k for i in ids for k in kp.get("cards", {}).get(i, []) if k not in known})

@@ -62,14 +62,17 @@ def make_project(root: Path, per_leaf: int = 1) -> Path:
     write(root / "skeleton/sysdesign.yaml", SKELETON)
     cards = cards_of(per_leaf)
     for cid, node in cards.items():
-        write(root / f"vault/sysdesign/cards/{cid}.md", f"---\nid: {cid}\nnode: {node}\ntype: qa\n---\n## Q\nWhat is {cid}?\n\n## A\nAn answer for {cid}.\n")
+        write(root / f"vault/sysdesign/cards/{cid}.md",
+                f"---\nid: {cid}\nnode: {node}\ntype: qa\n---\n## Q\nWhat is {cid}?\n\n## A\nAn answer for {cid}.\n")
     teach = lambda leaf, points: {cid: points(cid) for cid, node in cards.items() if node == leaf}  # noqa: E731
     cache = {"topic": "t.cache", "kps": [{"id": "cache.hit", "title": "Hit rate", "core": True}],
              "cards": teach("t.cache.basics", lambda c: ["cache.hit"])}
-    queue = {"topic": "t.queue", "kps": [{"id": "queue.order", "title": "Ordering"}], "cards": teach("t.queue.basics", lambda c: ["queue.order"])}
+    queue = {"topic": "t.queue", "kps": [{"id": "queue.order", "title": "Ordering"}], "cards": teach("t.queue.basics",
+            lambda c: ["queue.order"])}
     url = {"topic": "q.url", "needs": [{"kp": "cache.hit", "role": "必讲", "why": "reads"}],
            "own": [{"id": "url.id", "title": "Ids", "role": "必讲"}], "cards": teach("q.url.core", lambda c: ["url.id"])}
-    feed = {"topic": "q.feed", "needs": [{"kp": "queue.order", "role": "追问", "why": "fan-out"}], "own": [], "cards": teach("q.feed.core", lambda c: [])}
+    feed = {"topic": "q.feed", "needs": [{"kp": "queue.order", "role": "追问", "why": "fan-out"}], "own": [], "cards": teach("q.feed.core",
+            lambda c: [])}
     for folder, doc in (("topics", cache), ("topics", queue), ("questions", url), ("questions", feed)):
         write(root / f"kp/{folder}/{doc['topic']}.json", doc)
     return root

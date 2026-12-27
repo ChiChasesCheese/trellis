@@ -264,10 +264,10 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
   one-way full sync. AnkiConnect refuses a full sync, so the upload is done once in the desktop app. Importing a whole
   package over existing notes (`anki-push`) would blank both fields.
 - Anki lists decks only alphabetically. The daily decks carry numbers so they sort first (1 每日测验, 2 算法模式识别,
-  3 低层设计测验, 4 碎片速刷; 今日计划 and 今日算法 were retired on 2026-11-21 and 今日低层设计 on 2026-11-22: `plan_deck` / `lc_deck` / `lld_deck: false`); their presets kept the old names (`PLAN_PRESET`, `quick_deck.PRESET`). Rarely used
+  3 低层设计测验, 4 碎片速刷; 今日计划 and 今日算法 were retired on 2026-11-21 and 今日低层设计 on 2026-11-22: the planner no longer has them, and the config keys `plan_deck` / `lc_deck` / `lld_deck` are ignored whatever they say, ADR 0020); the quick deck's preset kept its old name (`config.QUICK_PRESET`). Rarely used
   domains live under `📦 其他` through their skeleton's `deck:`. Rename a deck with Anki closed (`col.decks.rename`):
   AnkiConnect cannot, and a running Anki keeps the old names.
-- `5 系统设计高频题` (scripts/deep_dive.py, run inside `study_plan.py daily`): one design question a day, all its cards
+- `5 系统设计高频题` (`planner/decide/deep_dive.py`, run inside `study_plan.py daily`): one design question a day, all its cards
   in teaching order, plus due cards of questions done before. The next question is the one adding the most exam-point
   coverage; its sub-deck names the coverage once learnt. Its cards leave every other part of the plan. State:
   `sources/local/plan/deepdive.json`.

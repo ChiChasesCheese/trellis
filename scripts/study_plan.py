@@ -44,7 +44,8 @@ def morning(apply: bool, deep_only: bool = False) -> None:
     quick = for_the_day(inputs.exam.model, now, call)
     if apply and not deep_only:
         lc_analysis.main()  # today's LeetCode analysis: the reviews are picked from fresh numbers
-    state = today.read(inputs, sprint_decks.names(cfg), sprint_decks.reserved(cfg), None if deep_only else lc_tree.reviews_view(), not deep_only)
+    state = today.read(inputs, sprint_decks.names(cfg), sprint_decks.reserved(cfg), None if deep_only else lc_tree.reviews_view(),
+            not deep_only)
     day = decide(inputs, state, cfg, now, sprint_day, quick.result)
     if apply and not deep_only:  # the quick deck is dealt only now: a failure in the plan above leaves it as it was
         quick.write(call)
@@ -98,7 +99,8 @@ def atlas() -> None:
 
 def after_the_plan(deep_only: bool) -> int:
     """The jobs that follow the plan, in this order, each on its own: a failure in one must not fail the plan that was just built nor
-    the jobs behind it. Returns how many failed. `deep` re-deals one deck and its last line is read by mock_fix.py: it runs only the first two."""
+    the jobs behind it. Returns how many failed. `deep` re-deals one deck, and mock_fix.py reads its last line:
+    it runs only the first two."""
     steps = [("daily_cap", caps_and_learning), ("algorithm deck", algorithm_deck)]
     if not deep_only:
         steps += [("card_tests", test_deck_backs), ("atlas", atlas)]

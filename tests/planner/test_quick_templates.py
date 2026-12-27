@@ -60,7 +60,8 @@ def assembled(monkeypatch, note_fields: str, autoflip: bool) -> dict[str, tuple[
     return templates.templates()
 
 
-@pytest.mark.parametrize("variant, note_fields, autoflip", [("with note fields", "1", True), ("without note fields", "0", True), ("no auto flip", "1", False)])
+@pytest.mark.parametrize("variant, note_fields, autoflip", [("with note fields", "1", True), ("without note fields", "0", True),
+        ("no auto flip", "1", False)])
 def test_the_assembled_templates_are_byte_for_byte_the_old_ones(monkeypatch, variant, note_fields, autoflip):
     out = assembled(monkeypatch, note_fields, autoflip)
     assert {k: digest(*sides) for k, sides in out.items()} == SHA[variant]

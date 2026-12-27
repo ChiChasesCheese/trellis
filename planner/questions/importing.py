@@ -32,12 +32,14 @@ def _recog_deck(call: Callable) -> None:
         call("setDeckConfigId", decks=[cfg.deck], configId=cid)
         conf = call("getDeckConfig", deck=cfg.deck)
         conf["new"]["perDay"], conf["rev"]["perDay"] = 9999, 9999
-        conf["newGatherPriority"], conf["newSortOrder"] = 0, 4   # the day's cards are the next ones in plan order, shown shuffled: a run of one topic gives the answer away
+        # the day's cards are the next ones in plan order, shown shuffled: a run of one topic gives the answer away
+        conf["newGatherPriority"], conf["newSortOrder"] = 0, 4
         conf["new"]["order"] = 1   # a new note takes the next position; the quick deck's preset inserts at random
         call("saveDeckConfig", config=conf)
 
 
-def import_recog(path: Path, algorithm: AlgorithmTree | None, update: bool = False, only_lint: bool = False, call: Callable = invoke) -> int:
+def import_recog(path: Path, algorithm: AlgorithmTree | None, update: bool = False, only_lint: bool = False,
+        call: Callable = invoke) -> int:
     """One recognition question per LeetCode problem, in its own deck; the back carries the problem's tree card."""
     cfg = SETS["recog"]
     questions = json.loads(path.read_text(encoding="utf-8"))
@@ -63,14 +65,17 @@ def import_recog(path: Path, algorithm: AlgorithmTree | None, update: bool = Fal
         qid = f"{cfg.tag}-" + hashlib.sha1((q["topic"] + q.get("title", "") + q["question"]).encode()).hexdigest()[:10]
         if qid in known and not update:
             continue
-        fields = {"Question": question_html(q), **choices(q, qid), "Why": html.escape(q["why"]), "Crumb": "模式识别", "Point": html.escape(q["point"])}
-        own = tree.get(lc_number(q.get("title", "")))   # the problem's own card goes under the answer; a problem not on the tree yet gets it at the next `full`
+        fields = {"Question": question_html(q), **choices(q, qid), "Why": html.escape(q["why"]), "Crumb": "模式识别",
+                "Point": html.escape(q["point"])}
+        # the problem's own card goes under the answer; a problem not on the tree yet gets it at the next `full`
+        own = tree.get(lc_number(q.get("title", "")))
         fields["Full"] = tree_back(own) if own else ""
         if qid in known:   # --update: a corrected question replaces the text of its note; scheduling and the back stay
             call("updateNoteFields", note={"id": known[qid], "fields": fields})
             updated += 1
             continue
-        notes.append({"deckName": cfg.into, "modelName": RECOG_MODELS[1] if isinstance(q["correct"], list) else RECOG_MODELS[0], "fields": fields,
+        notes.append({"deckName": cfg.into, "modelName": RECOG_MODELS[1] if isinstance(q["correct"], list) else RECOG_MODELS[0],
+                "fields": fields,
                       "tags": [cfg.tag, f"{cfg.tag}::{today}", f"{cfg.tag}::id::{qid}", f"{cfg.tag}::leaf::{q['topic']}",
                                *([f"from::lct-{own['slug']}"] if own else [])],   # the card a derived note is built on
                       "options": {"allowDuplicate": True}})
@@ -100,7 +105,8 @@ def ensure_deck(kind: str, groups: list[tuple[str, str]], call: Callable = invok
             call("setDeckConfigId", decks=[cfg.deck], configId=cid)
             conf = call("getDeckConfig", deck=cfg.deck)
             conf["new"]["perDay"], conf["rev"]["perDay"] = cfg.per_day, 9999
-            conf["newGatherPriority"], conf["newSortOrder"], conf["newMix"] = 0, 1, 0   # sub-decks in order, then position; reviews mixed in (Chi 2026-12-03)
+            # sub-decks in order, then position; reviews mixed in (Chi 2026-12-03)
+            conf["newGatherPriority"], conf["newSortOrder"], conf["newMix"] = 0, 1, 0
             conf["new"]["order"] = 1
             call("saveDeckConfig", config=conf)
     cid = call("getDeckConfig", deck=cfg.deck)["id"]
@@ -138,9 +144,12 @@ def import_sourced(kind: str, questions: list[dict], update: bool, src: list[dic
             updated += 1
             continue
         deck = f"{cfg.deck}::{s['group']}" if s["group"] else cfg.deck
-        notes.append({"deckName": deck, "modelName": RECOG_MODELS[1] if isinstance(q["correct"], list) else RECOG_MODELS[0], "fields": fields,
-                      "tags": [cfg.tag, f"{cfg.tag}::{today}", f"{cfg.tag}::id::{qid}", f"from::{q['source']}"], "options": {"allowDuplicate": True}})
-        rows.append({"id": qid, "date": today, "source": q["source"], "topic": q["topic"], "point": q["point"], "title": q["title"], "home": ""})
+        notes.append({"deckName": deck, "modelName": RECOG_MODELS[1] if isinstance(q["correct"], list) else RECOG_MODELS[0],
+                "fields": fields,
+                      "tags": [cfg.tag, f"{cfg.tag}::{today}", f"{cfg.tag}::id::{qid}", f"from::{q['source']}"],
+                      "options": {"allowDuplicate": True}})
+        rows.append({"id": qid, "date": today, "source": q["source"], "topic": q["topic"], "point": q["point"], "title": q["title"],
+                "home": ""})
     if notes:
         append_records(kind, rows, call("addNotes", notes=notes))
     if notes or updated:

@@ -12,7 +12,7 @@ from trellis.build import _stable_id, note_fields
 from planner.apply import quick as dealing
 from planner.inputs import config
 from planner.inputs.config import QUICK_DECK as DECK, QUICK_HOME as HOME, QUICK_PRESET as PRESET, QUICK_TAG as TAG
-from planner.inputs.note_fields import match_note_fields
+from planner.apply.note_fields import match_note_fields
 from planner.quick.cards import all_cards
 from planner.quick.fields import fields, with_graph, with_sources
 from planner.quick.templates import MODELS, css, genanki_models, templates
@@ -29,7 +29,8 @@ def package(cards: list[dict], path: Path) -> dict[str, dict]:
         ident = f"quick.{c['kp']}"
         tags = [TAG, f"{TAG}::{c['_point']['day']}", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}",
                 *[f"from::{b}" for b in c.get("based_on", [])]]
-        deck.add_note(genanki.Note(model=models[key], fields=vals + [""] * len(note_fields()), guid=genanki.guid_for(f"trellis:{ident}"), tags=tags,
+        deck.add_note(genanki.Note(model=models[key], fields=vals + [""] * len(note_fields()), guid=genanki.guid_for(f"trellis:{ident}"),
+                tags=tags,
                                    due=c["_point"]["rank"] + 1))
         built[ident] = {"fields": dict(zip(MODELS[key].fields, vals)), "model": MODELS[key].name, "tags": tags}
     genanki.Package([deck]).write_to_file(path)
@@ -96,7 +97,8 @@ def push(dry: bool, verified_only: bool) -> int:
             continue
         call("updateModelStyling", model={"name": name, "css": css()})
         front, back = templates()[key]
-        for card, now in call("modelTemplates", modelName=name).items():  # the text of a template syncs normally; only adding or removing one does not
+        # the text of a template syncs normally; only adding or removing one does not
+        for card, now in call("modelTemplates", modelName=name).items():
             if (now["Front"], now["Back"]) != (front, back):
                 call("updateModelTemplates", model={"name": name, "templates": {card: {"Front": front, "Back": back}}})
                 print(f"template updated: {name}")
@@ -106,7 +108,8 @@ def push(dry: bool, verified_only: bool) -> int:
 
 
 def preset(call) -> None:
-    """The deck's own preset: `per_day` new cards a day to start with, the learning steps of the system-design deck so the two can be compared."""
+    """The deck's own preset: `per_day` new cards a day to start with, the learning steps of the system-design deck
+    (so the two can be compared)."""
     cfg = config.quick(config.load())
     conf = call("getDeckConfig", deck=DECK)
     if conf["name"] != PRESET:

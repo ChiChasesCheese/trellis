@@ -24,11 +24,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT))
+from planner.inputs import config  # noqa: E402
 from trellis.anki import cards_info, invoke as call, notes_info  # noqa: E402
 
 TAG = "挑战"
 HELD = "挑战::待放出"
-OUT = ROOT / "sources/local/plan/challenge.json"
+OUT = config.PLAN / "challenge.json"
 
 
 def domains() -> set[str]:

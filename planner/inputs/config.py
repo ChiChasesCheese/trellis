@@ -55,7 +55,3 @@ def load() -> dict:
 def quick(config: dict) -> dict:
     """The quick deck's own settings, with the plan's family caps beside them."""
     return {**QUICK_DEFAULTS, **config.get("quick", {}), "family_caps": config.get("family_caps", {})}
-
-
-def save(config: dict) -> None:
-    CONFIG.write_text(json.dumps(config, ensure_ascii=False, indent=1), encoding="utf-8")

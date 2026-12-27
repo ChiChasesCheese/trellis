@@ -12,7 +12,8 @@ def card(cid, note, **more):
 def test_PL_3_a_card_becomes_a_trace_and_a_review_log():
     info = {1: card(1, 10, reps=3, lapses=1, interval=-5, factor=2500, type=2, due=123), 2: card(2, 11), 3: card(3, 12, reps=1)}
     tags = {10: ["id::a", "x"], 11: ["id::b"], 12: ["id::not-ours"]}
-    log = [{"id": 100, "type": 1, "ease": 3}, {"id": 300, "type": 2, "ease": 3}, {"id": 200, "type": 1, "ease": 1}, {"id": 150, "type": 0, "ease": 4}]
+    log = [{"id": 100, "type": 1, "ease": 3}, {"id": 300, "type": 2, "ease": 3}, {"id": 200, "type": 1, "ease": 1}, {"id": 150, "type": 0,
+            "ease": 4}]
     script = Script(findCards=[1, 2, 3], cardsInfo=lambda cards: [info[c] for c in cards],
                     notesInfo=lambda notes: [{"noteId": n, "tags": tags[n]} for n in notes],
                     getReviewsOfCards=lambda cards: {"1": log, "3": []})
@@ -20,11 +21,13 @@ def test_PL_3_a_card_becomes_a_trace_and_a_review_log():
     a = traces["a"]
     assert (a.reps, a.lapses, a.type, a.due) == (3, 1, 2, 123)
     assert a.ease == 2.5 and a.interval == 0  # the factor is thousandths; a card in relearning has a negative interval
-    assert a.delayed == 1  # a review (type 1 = learning step passed) answered above Again: 100; not 200 (Again), not 150 (type 0), not 300 (type 2)
+    # a review (type 1 = learning step passed) answered above Again: 100; not 200 (Again), not 150 (type 0), not 300 (type 2)
+    assert a.delayed == 1
     assert a.last_review == 300
     assert traces["b"].ease == 0.0 and traces["b"].last_review == 0 and logs["b"] == []
     assert set(traces) == set(anki) == set(logs) == {"a", "b"}  # a card of no vault card is left out
-    assert [p["cards"] for a_, p in script.asked if a_ == "getReviewsOfCards"] == [[1, 3]]  # only the cards that have been reviewed are asked
+    # only the cards that have been reviewed are asked
+    assert [p["cards"] for a_, p in script.asked if a_ == "getReviewsOfCards"] == [[1, 3]]
 
 
 def test_PL_3_today_is_read_off_a_card_due_near_it():
@@ -56,7 +59,8 @@ def test_PL_3_a_morning_s_state_is_what_anki_says(monkeypatch):
     class Inputs:
         card_ids = {"a"}
 
-    script = Script(findCards=lambda query: [1] if "due" not in query else [], cardsInfo=lambda cards: [card(1, 10, reps=1, due=5, interval=3, type=2)],
+    script = Script(findCards=lambda query: [1] if "due" not in query else [], cardsInfo=lambda cards: [card(1, 10, reps=1, due=5,
+            interval=3, type=2)],
                     notesInfo=lambda notes: [{"noteId": 10, "tags": ["id::a"]}], getReviewsOfCards={"1": []})
     monkeypatch.setattr(today.files, "homes", lambda: {"9": "h"})
     monkeypatch.setattr(today.files, "deep_dive_state", lambda: {"current": None})

@@ -20,7 +20,8 @@ def source_notes(idents: list[str], call: Callable = invoke) -> dict[str, dict]:
         for n in call("notesInfo", notes=nids) if nids else []:
             ident = next((t[4:] for t in n["tags"] if t.startswith("id::") and t[4:] in part), None)
             if ident and "Question" in n["fields"] and "Answer" in n["fields"]:
-                back = re.sub(r'<details class="sec related-notes">.*\Z', "", n["fields"]["Answer"]["value"], flags=re.S)   # embedded neighbours: too long here
+                # embedded neighbours: too long here
+                back = re.sub(r'<details class="sec related-notes">.*\Z', "", n["fields"]["Answer"]["value"], flags=re.S)
                 out[ident] = {"front": n["fields"]["Question"]["value"], "back": back}
     return out
 

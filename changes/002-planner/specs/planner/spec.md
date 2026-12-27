@@ -16,6 +16,15 @@
 - **WHEN** the config still carries `plan_deck`, `lc_deck` or `lld_deck`, whatever the value
 - **THEN** no card is dealt to 今日计划, 今日算法, 今日低层设计 or 每日测验
 
-### PL-5 The same day as before
+### PL-5 The same day as before, except what is listed
 - **WHEN** `study_plan.py daily` is replayed on the recorded collection with the old and the new code
-- **THEN** the writes to Anki are the same, in the same order, and so are the files
+- **THEN** the writes to Anki and the files are the same, with these announced differences:
+  - `last_deal.txt` is no longer written, and the `trellis build` line is gone from the daily log (both belonged to the plan deck);
+  - the quick deck's writes (deal, `perDay`, `plan_state.json`, `deepen.json`, `plan_log.jsonl`) come after the day is decided, not before (PL-6);
+  - the report, `daily` and `extra` lose the lines of the retired decks; `quick_deck.py select` is gone, and the daily quiz's `settle`, `score`, `import`, `lint` need `--set`;
+  - a follow-up job that fails (caps, the algorithm deck, the test decks' backs, the Atlas) no longer stops the ones behind it, and the exit
+    code is 1 when one failed.
+
+### PL-6 The quick deck is written after the day is decided
+- **WHEN** the plan stops with an error after the quick deck was decided
+- **THEN** nothing of the quick deck has been dealt or saved

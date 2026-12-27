@@ -2,8 +2,9 @@
 
 The cards stay in their own domains (the single source of truth); the deck only borrows them, in the order the prep plan ranks them
 (Chi, 2026-11-13: 80/20 by how likely and how central). Plan config `company`: one entry or a list of
-{"deck": "6 <company>", "plan": "<path to plan.json>", "new_per_day": 60}. plan.json is [{"label": "01 公司与岗位::01 业务", "ids": ["<card id>", …]}, …]:
-one sub-deck per entry, named as given, so the labels' numbers set the order the preset gathers new cards in. Cards keep their
+{"deck": "6 <company>", "plan": "<path to plan.json>", "new_per_day": 60}.
+plan.json is [{"label": "01 公司与岗位::01 业务", "ids": ["<card id>", …]}, …]: one sub-deck per entry, named as given,
+so the labels' numbers set the order the preset gathers new cards in. Cards keep their
 reviews here until `release`. The plan of the day leaves these cards alone: they are read (so mastery is right) but never dealt elsewhere.
 """
 from __future__ import annotations
@@ -16,6 +17,7 @@ from trellis.anki import invoke
 
 from ..inputs import collection, config, files
 from ..model.decks import in_daily
+from . import saved
 from .decks import write_ledger
 from .presets import clone_and_assign
 
@@ -101,7 +103,8 @@ def deal(cfg: dict, name: str | None = None, call: Callable = invoke) -> int:
     write_ledger(config.COMPANY_HOMES, home)
     write_ledger(config.HOMES, daily_home)
     _preset(d, sprint.get("new_per_day", 60), call)
-    empty = sorted((x for x in call("deckNames") if x.startswith(d + "::") and not call("findCards", query=collection.in_decks([x]))), key=len, reverse=True)
+    empty = sorted((x for x in call("deckNames") if x.startswith(d + "::") and not call("findCards", query=collection.in_decks([x]))),
+            key=len, reverse=True)
     if empty:
         call("deleteDecks", decks=empty, cardsToo=True)
     print(f"{d}: {len(keep)} cards in {len(plan)} parts, {sum(len(v) for v in moves.values())} moved in, "
@@ -144,7 +147,7 @@ def rename(cfg: dict, name: str | None, new: str, call: Callable = invoke) -> in
     full = config.load()
     entry = next(x for x in sprints(full) if x["deck"] == old)
     entry["deck"] = new
-    config.save(full)
+    saved.config_file(full)
     _preset(new, entry.get("new_per_day", 60), call)
     olds = sorted((x for x in call("deckNames") if x == old or x.startswith(old + "::")), key=len, reverse=True)
     call("deleteDecks", decks=[x for x in olds if not call("findCards", query=collection.in_decks([x]))], cardsToo=True)

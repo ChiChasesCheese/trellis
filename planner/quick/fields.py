@@ -62,7 +62,8 @@ def fields(c: dict, point: dict) -> tuple[str, list[str]]:
         return "cloze", [mark(c["text"]), why, crumb, title]
     if f == "mc":
         order = scrambled(len(c["opts"]), c["kp"], identity_ok=True)
-        opts = "".join(f'<div class="opt tappable" data-k="{"ABC"[pos]}" onclick="qkTap(this)"><span class="k">{"ABC"[pos]}</span><div class="body">{mark(c["opts"][i])}</div></div>'
+        opts = "".join(f'<div class="opt tappable" data-k="{"ABC"[pos]}" onclick="qkTap(this)">'
+                       f'<span class="k">{"ABC"[pos]}</span><div class="body">{mark(c["opts"][i])}</div></div>'
                        for pos, i in enumerate(order))
         right = "ABC"[order.index(0)]
         if c.get("_host") == "qa":  # the note is a QA note (the card used to be self-graded): options go inside its Question field
@@ -72,13 +73,15 @@ def fields(c: dict, point: dict) -> tuple[str, list[str]]:
     if f == "multi":
         order = scrambled(len(c["opts"]), c["kp"], identity_ok=True)
         letters = "ABCDEF"
-        opts = "".join(f'<div class="opt tappable" data-k="{letters[pos]}" onclick="qkTap(this)"><span class="k">{letters[pos]}</span><div class="body">{mark(c["opts"][i])}</div></div>'
+        opts = "".join(f'<div class="opt tappable" data-k="{letters[pos]}" onclick="qkTap(this)">'
+                       f'<span class="k">{letters[pos]}</span><div class="body">{mark(c["opts"][i])}</div></div>'
                        for pos, i in enumerate(order))
         right = "".join(letters[pos] for pos, i in enumerate(order) if i in c["ok"])
         answer = "；".join(f"{letters[pos]}. {mark(c['opts'][i])}" for pos, i in enumerate(order) if i in c["ok"])
         return "multi", [mark(c["q"]) + c.get("_code_q", ""), opts, right, answer, why, crumb, title]
     if f == "bug":
-        lines = "".join(f'<div class="cl tappable" data-k="{n + 1}" onclick="qkTap(this)"><span class="ln">{n + 1}</span><code>{html.escape(x)}</code></div>'
+        lines = "".join(f'<div class="cl tappable" data-k="{n + 1}" onclick="qkTap(this)">'
+                        f'<span class="ln">{n + 1}</span><code>{html.escape(x)}</code></div>'
                         for n, x in enumerate(c["code"]))
         answer = f"第 {c['bad'] + 1} 行 → <code>{html.escape(c['fix'])}</code>"
         return "bug", [mark(c["q"]), lines, str(c["bad"] + 1), answer, why, crumb, title]
@@ -86,18 +89,21 @@ def fields(c: dict, point: dict) -> tuple[str, list[str]]:
         return "read", [mark(c["title"]), _html(dedent_code(c["body"])), mark(c["key"]), crumb, title]
     if f == "judge":
         rows = "".join(f'<div class="jr" data-i="{i}"><div class="body">{mark(r[0])}</div>'
-                       '<span class="jb tappable" data-v="T" onclick="qkTap(this)">✓</span><span class="jb tappable" data-v="F" onclick="qkTap(this)">✗</span></div>'
+                       '<span class="jb tappable" data-v="T" onclick="qkTap(this)">✓</span>'
+                       '<span class="jb tappable" data-v="F" onclick="qkTap(this)">✗</span></div>'
                        for i, r in enumerate(c["rows"]))
         correct = "".join("T" if r[1] else "F" for r in c["rows"])
-        answer = '<ol class="jsol">' + "".join(f'<li>{"✓" if r[1] else "✗"} {mark(r[0])}' + (f'<span class="jwhy">{mark(r[2])}</span>' if len(r) > 2 and r[2] else "") + "</li>"
-                                               for r in c["rows"]) + "</ol>"
+        why_of = lambda r: f'<span class="jwhy">{mark(r[2])}</span>' if len(r) > 2 and r[2] else ""  # noqa: E731
+        items = "".join(f'<li>{"✓" if r[1] else "✗"} {mark(r[0])}' + why_of(r) + "</li>" for r in c["rows"])
+        answer = '<ol class="jsol">' + items + "</ol>"
         return "judge", [mark(c["q"]), rows, correct, answer, why, crumb, title]
     if f == "order":
         items = [(str(i), x) for i, x in enumerate(c["lines"])] + [(f"x{i}", x) for i, x in enumerate(c.get("decoys", []))]
         order = scrambled(len(items), c["kp"], identity_ok=False)
         n = len(c["lines"])
         lines = "".join(f'<div class="pl tappable" data-i="{items[i][0]}"' + (f' data-n="{n}"' if pos == 0 else "") +
-                        f' onclick="qkTap(this)"><span class="n"></span><div class="body">{mark(items[i][1])}</div></div>' for pos, i in enumerate(order))
+                        f' onclick="qkTap(this)"><span class="n"></span><div class="body">{mark(items[i][1])}</div></div>' for pos,
+                        i in enumerate(order))
         solution = '<ol class="steps">' + "".join(f"<li>{mark(x)}</li>" for x in c["lines"]) + "</ol>"
         if c.get("decoys"):
             solution += '<div class="why">不该出现：' + "；".join(mark(x) for x in c["decoys"]) + "</div>"
@@ -106,7 +112,8 @@ def fields(c: dict, point: dict) -> tuple[str, list[str]]:
     item = '<div class="mit tappable" data-i="{i}" onclick="qkTap(this)"><span class="badge"></span><div class="body">{t}</div></div>'
     left = "".join(item.format(i=i, t=mark(c["pairs"][i][0])) for i in range(3))
     right = "".join(item.format(i=i, t=mark(c["pairs"][i][1])) for i in order)
-    solution = '<table class="sol">' + "".join(f"<tr><td>{mark(a)}</td><td>→</td><td>{mark(b)}</td></tr>" for a, b in c["pairs"]) + "</table>"
+    solution = '<table class="sol">' + "".join(f"<tr><td>{mark(a)}</td><td>→</td><td>{mark(b)}</td></tr>" for a,
+            b in c["pairs"]) + "</table>"
     return "match", [mark(c["q"]), left, right, solution, why, crumb, title]
 
 

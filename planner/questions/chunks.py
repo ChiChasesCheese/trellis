@@ -83,7 +83,8 @@ def _show(qs: list[dict]) -> None:
     for i, q in enumerate(qs, 1):
         right = q["correct"] if isinstance(q["correct"], list) else [q["correct"]]
         print(f"{i}. {q['title']} ｜ {q.get('statement', '')} ｜ {q['question']}")
-        print("   ✓ " + " + ".join(q["options"][k] for k in right) + " ✗ " + " / ".join(o for k, o in enumerate(q["options"]) if k not in right))
+        print("   ✓ " + " + ".join(q["options"][k] for k in right) + " ✗ " + " / ".join(o for k,
+                o in enumerate(q["options"]) if k not in right))
         print(f"   why: {q['why']} 〔{q['point']}〕")
 
 

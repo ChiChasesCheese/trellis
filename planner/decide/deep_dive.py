@@ -214,6 +214,7 @@ def todays(inputs, anki: dict[str, dict], anki_today: int, mastery: dict[str, fl
     gone = lambda ids: [i for i in ids if i not in reserved]  # noqa: E731
     dd["parts"] = [p for p in ({**x, "cards": gone(x["cards"])} for x in dd["parts"]) if p["cards"]]
     cards, reviews = gone(dd["cards"]), gone(dd["reviews"])
-    items = [{"card": anki[i]["cardId"], "stage": f"{stage(dd)}::{part['label']}"} for part in dd["parts"] for i in part["cards"] if i in anki]
+    items = [{"card": anki[i]["cardId"],
+            "stage": f"{stage(dd)}::{part['label']}"} for part in dd["parts"] for i in part["cards"] if i in anki]
     items += [{"card": anki[i]["cardId"], "stage": REVIEW} for i in reviews if i in anki]
     return Dive(dd["state"], dd["title"], cards, reviews, dd["coverage"], dd["gain"], dd["left"], items)

@@ -9,7 +9,8 @@ import re
 
 from planner.model.quick import FORMATS
 
-FRONT, TAP_FRONT, BACK, TOTAL, OPT, LINE, SIDE, BLANK = 55, 62, 42, 90, 16, 14, 10, 14  # reading units: a Chinese character 1, an ASCII letter or digit 1/2
+# reading units: a Chinese character 1, an ASCII letter or digit 1/2
+FRONT, TAP_FRONT, BACK, TOTAL, OPT, LINE, SIDE, BLANK = 55, 62, 42, 90, 16, 14, 10, 14
 MORE = 45  # the extension line under the answer: read only with a few seconds to spare, so outside the ten-second budget
 TAPPED = ("mc", "order", "match", "multi", "bug", "judge")
 # multi: 4-6 options, every right one must be picked; bug: a short code excerpt, tap the one wrong line (LeetCode Project, 2026-11-16)
@@ -147,7 +148,8 @@ def _multi(c: dict) -> list[str]:
 
 def _judge(c: dict) -> list[str]:
     r = c.get("rows", [])
-    if not 3 <= len(r) <= 5 or any(not (isinstance(x, list) and len(x) in (2, 3) and isinstance(x[0], str) and isinstance(x[1], bool)) for x in r):
+    if not 3 <= len(r) <= 5 or any(not (isinstance(x, list) and len(x) in (2, 3) and isinstance(x[0], str) and isinstance(x[1],
+            bool)) for x in r):
         return ["3 to 5 rows [statement, true/false, optional reason]"]
     if any(units(x[0]) > JUDGE_ROW for x in r) or len({x[0] for x in r}) != len(r):
         return [f"distinct statements of at most {JUDGE_ROW}"]
@@ -200,14 +202,16 @@ def _code_fields(c: dict) -> list[str]:
     for name in ("code_q", "snippet"):
         if name in c:
             code = c[name]
-            if not isinstance(code, list) or not 1 <= len(code) <= SNIP_LINES or any(not isinstance(x, str) or len(x) > CODE_LINE for x in code):
+            if not isinstance(code, list) or not 1 <= len(code) <= SNIP_LINES or any(not isinstance(x,
+                    str) or len(x) > CODE_LINE for x in code):
                 bad.append(f"{name}: 1..{SNIP_LINES} code lines of at most {CODE_LINE} characters")
     if "code_q" in c and c.get("fmt") not in ("mc", "multi", "qa", "flaw"):
         bad.append("code_q only on mc, multi, qa or flaw")
     return bad
 
 
-FORMAT_RULES = ("cloze", _cloze), ("mc", _mc), ("multi", _multi), ("judge", _judge), ("order", _decoys), ("bug", _bug), ("order", _order), ("match", _match)
+FORMAT_RULES = ("cloze", _cloze), ("mc", _mc), ("multi", _multi), ("judge", _judge), ("order", _decoys), ("bug", _bug), ("order",
+        _order), ("match", _match)
 
 
 def check_more(more, c: dict) -> list[str]:

@@ -28,7 +28,8 @@ def lint(q: dict) -> list[str]:
         errs.append(f"why missing or over {LIMITS['why']} characters")
     if opts and max(map(len, opts)) > 2.5 * max(4, min(map(len, opts))):
         errs.append("option lengths differ too much (the longest gives the answer away)")
-    if opts and isinstance(right, int) and 0 <= right < len(opts) and len(opts[right]) > 1.25 * max(len(o) for i, o in enumerate(opts) if i != right):
+    if opts and isinstance(right, int) and 0 <= right < len(opts) and len(opts[right]) > 1.25 * max(len(o) for i,
+            o in enumerate(opts) if i != right):
         errs.append("the correct option is much longer than every wrong one: lengthen a wrong option or shorten the right one")
     if any(re.search(r"以上|都对|都不对|全部正确", o) for o in opts):
         errs.append('no "all / none of the above" options')
@@ -45,7 +46,8 @@ def lint(q: dict) -> list[str]:
 def lint_file(questions: list[dict]) -> list[tuple[int, str]]:
     """(question number from 0, problem) for each fault; -1 stands for the whole file."""
     bad = [(i, e) for i, q in enumerate(questions) for e in lint(q)]
-    single = [q for q in questions if isinstance(q.get("correct"), int) and len(q.get("options", [])) > 1 and 0 <= q["correct"] < len(q["options"])]
+    single = [q for q in questions if isinstance(q.get("correct"), int) and len(q.get("options",
+            [])) > 1 and 0 <= q["correct"] < len(q["options"])]
     _far, longest, shortest = length_tell([([len(o) for o in q["options"]], q["correct"]) for q in single])
     for n, word in ((longest, "longest"), (shortest, "shortest")):   # neither "pick the longest" nor "pick the shortest" may pass the test
         if len(single) >= 10 and n > 0.4 * len(single):

@@ -35,7 +35,8 @@ def steps(monkeypatch):
     monkeypatch.setattr(sp.lc_tree, "reviews_view", record("reviews_view", "lc"))
     monkeypatch.setattr(sp.sprint_decks, "names", lambda cfg: [])
     monkeypatch.setattr(sp.sprint_decks, "reserved", lambda cfg: set())
-    monkeypatch.setattr(sp.today, "read", lambda inputs, decks, reserved, lc, reviews: log.append(("read", lc, reviews)) or SimpleNamespace(logs={}, due_count=0))
+    monkeypatch.setattr(sp.today, "read", lambda inputs, decks, reserved, lc, reviews: log.append(("read", lc,
+            reviews)) or SimpleNamespace(logs={}, due_count=0))
     monkeypatch.setattr(sp, "decide", lambda *a: log.append(("decide", a[-1])) or day)
     monkeypatch.setattr(sp.saved, "sprint", record("saved.sprint"))
     monkeypatch.setattr(sp.saved, "deep_dive", record("saved.deep_dive"))
@@ -56,13 +57,15 @@ def steps(monkeypatch):
 
 def test_PL_5_a_report_changes_nothing(steps):
     study_plan.morning(apply=False)
-    assert steps == ["build", "call", "for_the_day", "reviews_view", ("read", "lc", True), ("decide", {"per_day": 3}), "saved.sprint", ("challenge", True),
+    assert steps == ["build", "call", "for_the_day", "reviews_view", ("read", "lc", True), ("decide", {"per_day": 3}), "saved.sprint",
+            ("challenge", True),
                      "page.build", "page.write"]
 
 
 def test_PL_5_a_daily_run_decides_before_it_writes_and_the_quick_deck_is_written_after_the_decision(steps):
     study_plan.morning(apply=True)
-    assert steps == ["build", "call", "for_the_day", "lc_analysis", "reviews_view", ("read", "lc", True), ("decide", {"per_day": 3}), "quick.write", "saved.sprint",
+    assert steps == ["build", "call", "for_the_day", "lc_analysis", "reviews_view", ("read", "lc", True), ("decide", {"per_day": 3}),
+            "quick.write", "saved.sprint",
                      ("challenge", False), "page.build", "page.write", "send_home", "deal_dive", "owned_decks", "presets.deep_dive",
                      "saved.deep_dive", "study_map", "call"]
 
@@ -79,7 +82,8 @@ def test_PL_5_a_failure_in_the_plan_leaves_the_quick_deck_as_it_was(steps, monke
 
 def test_PL_5_the_deep_run_deals_one_deck_and_leaves_the_rest(steps):
     study_plan.morning(apply=True, deep_only=True)
-    assert steps == ["build", "call", "for_the_day", ("read", None, False), ("decide", {"per_day": 3}), "saved.sprint", ("challenge", False), "page.build",
+    assert steps == ["build", "call", "for_the_day", ("read", None, False), ("decide", {"per_day": 3}), "saved.sprint", ("challenge",
+            False), "page.build",
                      "redeal", "presets.deep_dive", "saved.deep_dive", "call"]
 
 

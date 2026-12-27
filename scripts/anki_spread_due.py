@@ -26,6 +26,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner.inputs import config  # noqa: E402
 from trellis.anki import invoke as anki  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,7 +87,7 @@ def main() -> int:
     print(f"spread over days {start}–{start + days - 1}: {len(order) // days}–{-(-len(order) // days)} cards a day, on top of what is already scheduled")
     if not apply or not cards:
         return 0
-    snap = ROOT / f"sources/local/plan/overdue-snapshot-{datetime.date.today()}.json"
+    snap = config.PLAN / f"overdue-snapshot-{datetime.date.today()}.json"
     saved = json.loads(snap.read_text(encoding="utf-8")) if snap.exists() else {"date": str(datetime.date.today()), "cards": []}
     have = {c["id"] for c in saved["cards"]}
     saved["cards"] += [c for c in cards if c["id"] not in have]   # a second run the same day adds to the snapshot

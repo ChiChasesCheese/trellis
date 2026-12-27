@@ -95,7 +95,8 @@ def set_caps(cfg: dict, apply: bool, call: Callable = invoke) -> int:
             if apply:
                 conf["new"]["perDay"], conf["newMix"] = n, mix
                 call("saveDeckConfig", config=conf)
-    print(f"focus budget {sum(budget.values())} new cards a day over {len(budget)} decks; {len(caps.get('open', {}))} open decks at their own pace; "
+    opened = len(caps.get("open", {}))
+    print(f"focus budget {sum(budget.values())} new cards a day over {len(budget)} decks; {opened} open decks at their own pace; "
           f"{changed} preset(s) {'changed' if apply else 'would change'}")
     if apply and changed:
         call("sync")

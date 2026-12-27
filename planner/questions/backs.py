@@ -21,7 +21,8 @@ def tree_back(card: dict) -> str:
 def with_graph(tree: dict[str, dict], algorithm: AlgorithmTree) -> dict[str, dict]:
     """Each tree card gets its pattern (the leaf's path) and the other problems of that leaf, in the leaf's order."""
     by_slug = {c["slug"]: c for c in tree.values()}
-    name = {c["slug"]: html.escape(plain(re.sub(r'<span class="meta">.*?</span>', "", c["front"].split("</p>")[0], flags=re.S), 60)) for c in tree.values()}
+    name = {c["slug"]: html.escape(plain(re.sub(r'<span class="meta">.*?</span>', "", c["front"].split("</p>")[0], flags=re.S),
+            60)) for c in tree.values()}
     for leaves in algorithm.lists:
         for leaf in leaves:
             here = [s for s in leaf.problems if s in by_slug]

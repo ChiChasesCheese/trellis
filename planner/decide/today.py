@@ -76,7 +76,8 @@ def _main_plan(inputs: Inputs, cards: list[CardInfo], traces: dict, cfg: dict, n
     question_cards = [c for c in question_cards if c.topic in reps] or question_cards  # practised on a few representatives
     leaf_of = {c.id: c.leaf for c in cards}
     already = {i for i in p.picked if tree.top(leaf_of[i]) in WHOLE_QUESTION_TOPS}
-    q_plan = plan(question_cards, traces, {t: inputs.base.get(t, 0) for t in {c.topic for c in question_cards}}, inputs.edges, boosts, now_ms,
+    q_plan = plan(question_cards, traces, {t: inputs.base.get(t, 0) for t in {c.topic for c in question_cards}}, inputs.edges, boosts,
+            now_ms,
                   int(budget * share), exclude=set(p.picked), spread=spread, points=model)
     p.picked += [i for i in q_plan.picked if i not in already][: budget - len(p.picked)]
     if cfg.get("pure_coverage"):  # no personal boosts: the cards that add the most exam-point coverage
@@ -84,7 +85,8 @@ def _main_plan(inputs: Inputs, cards: list[CardInfo], traces: dict, cfg: dict, n
     return p
 
 
-def _pure_coverage(inputs: Inputs, cards, traces, cfg, p: Plan, question_cards, only_questions: set[str], budget: int, share: float) -> list[str]:
+def _pure_coverage(inputs: Inputs, cards, traces, cfg, p: Plan, question_cards, only_questions: set[str], budget: int,
+        share: float) -> list[str]:
     tree, model, pts = inputs.tree, inputs.exam.model, inputs.exam.points
     unseen = [c for c in cards if not (traces.get(c.id) and traces[c.id].reps)]
     pool = [c for c in unseen if c.id not in only_questions]  # asks for more than the budget: a capped family's surplus gives way
@@ -106,8 +108,10 @@ def _sprint(cfg: dict, inputs: Inputs, p: Plan, traces: dict, gen: dict, sprint_
         return saved, None
     unseen = {c.id for c in inputs.cards if not (traces.get(c.id) and traces[c.id].reps)}
     tree, ex = inputs.tree, inputs.exam
-    built = sprint_model.build(cfg, inputs.cards, p.card_mastery, unseen, ex.model, ex.points, gen["representatives"], ex.q_freq, tree.title,
-                               tree.is_question, exam.NOT_A_QUESTION, now.isoformat(timespec="minutes"), domain_of=lambda c: tree.top(c.topic))
+    built = sprint_model.build(cfg, inputs.cards, p.card_mastery, unseen, ex.model, ex.points, gen["representatives"], ex.q_freq,
+            tree.title,
+                               tree.is_question, exam.NOT_A_QUESTION, now.isoformat(timespec="minutes"),
+                               domain_of=lambda c: tree.top(c.topic))
     return built, built
 
 
@@ -137,11 +141,13 @@ def _sittings(cfg: dict, inputs: Inputs, cards: list[CardInfo], fresh: list[str]
     tree, model = inputs.tree, inputs.exam.model
     topic_of, point_of = {c.id: c.topic for c in cards}, {c.id: c.point for c in cards}
     out: dict[str, list[str]] = {}
-    for n, (theme, group) in enumerate(into_sessions(fresh, topic_of, tree.top, tree.title, int(setting(cfg, "sessions")), point_of, model), 1):
+    for n, (theme, group) in enumerate(into_sessions(fresh, topic_of, tree.top, tree.title, int(setting(cfg, "sessions")), point_of,
+            model), 1):
         layers = prereq_layers(group, model)
         depth = max(layers.values(), default=0)
         for i in group:  # Anki deals a deck by package position, so order inside a sitting can only be set by sub-decks
-            out.setdefault(f"{n} 第 {n} 场 · {theme}" + (f"::{min(layers[i], 2) + 1} {'先学' if layers[i] == 0 else '后学'}" if depth else ""), []).append(i)
+            out.setdefault(f"{n} 第 {n} 场 · {theme}" + (f"::{min(layers[i], 2) + 1} {'先学' if layers[i] == 0 else '后学'}" if depth else ""),
+                    []).append(i)
     return out
 
 
@@ -153,7 +159,8 @@ def _reviews(inputs: Inputs, cards: list[CardInfo], p: Plan, state: State, cfg: 
     value = {c.id: model.card_value(c.id) for c in cards}
     skip = {state.anki[i]["cardId"] for i in dive if i in state.anki}
     out = reviews.choose(cfg, value, state.due, state.homes, state.lc, skip)
-    out.taken = [r for r in out.taken if r["root"] != LLD_ROOT]  # the low-level design reviews stay in their deck (by_deck counts them still)
+    # the low-level design reviews stay in their deck (by_deck counts them still)
+    out.taken = [r for r in out.taken if r["root"] != LLD_ROOT]
     return out
 
 
@@ -185,6 +192,7 @@ def decide(inputs: Inputs, state: State, cfg: dict, now: datetime, sprint_day: i
     if deep:
         stages[QUICK_PART] = list(deep)
     stages.update(_sittings(cfg, inputs, cards, [i for i in p.picked if i not in first]))
-    day = Day(inputs, p, gen, stages, sprint, sprint_day, built, seen, dive, _reviews(inputs, cards, p, state, cfg, taken), quick or {}, deep)
+    day = Day(inputs, p, gen, stages, sprint, sprint_day, built, seen, dive, _reviews(inputs, cards, p, state, cfg, taken), quick or {},
+            deep)
     day.pool = {c.id for c in cards if not tree.is_question(c.topic) or c.topic in reps}  # what the plan can deal
     return day

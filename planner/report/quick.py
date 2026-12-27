@@ -27,6 +27,8 @@ def show(r: dict) -> None:
     print("接下来 15 张：")
     for k in r["first"][:15]:
         w = r["why"][k]
-        print(f"  {points[k]['title'][:28]}  [{title.get(points[k]['topic'], '')[:10]}] p={w['p']} need={w['need']} fit={w['fit']} related={w['related']} hold={w['hold']}")
+        p = points[k]
+        print(f"  {p['title'][:28]}  [{title.get(p['topic'], '')[:10]}] "
+              f"p={w['p']} need={w['need']} fit={w['fit']} related={w['related']} hold={w['hold']}")
     if "moved" in r:
         print(f"Anki：换牌堆 {r['moved']} 张，每日新卡 {r['per_day']}")

@@ -36,8 +36,10 @@ def tap_export() -> int:
     out.mkdir(parents=True, exist_ok=True)
     n = 0
     for n, i in enumerate(range(0, len(todo), TAP_CHUNK), 1):
-        rows = [{"kp": c["kp"], "title": known[c["kp"]]["title"], "summary": known[c["kp"]].get("summary", ""), "kind": known[c["kp"]].get("kind", ""),
-                 "topic": known[c["kp"]].get("topic", ""), "card": {k: c[k] for k in ("fmt", "q", "a", "why", "more", "based_on") if c.get(k)},
+        rows = [{"kp": c["kp"], "title": known[c["kp"]]["title"], "summary": known[c["kp"]].get("summary", ""),
+                "kind": known[c["kp"]].get("kind", ""),
+                 "topic": known[c["kp"]].get("topic", ""), "card": {k: c[k] for k in ("fmt", "q", "a", "why", "more",
+                 "based_on") if c.get(k)},
                  "cards": known[c["kp"]]["cards"]} for c in todo[i:i + TAP_CHUNK]]
         (out / f"t{n:02d}.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{len(todo)} self-graded cards -> {n} chunk(s) in {out.relative_to(ROOT)}")
@@ -57,7 +59,8 @@ def tap_gate(chunks: list[str]) -> int:
         out = SRC / "tap" / f"{f.stem}.jsonl"
         rows, bad = read_rows(out) if out.exists() else ([], [])
         got = {r.get("kp"): r for r in rows}
-        problems = list(bad) + [f"{kp}: not written" for kp in want if kp not in got] + [f"{kp}: not in this chunk" for kp in got if kp not in want]
+        problems = list(bad) + [f"{kp}: not written" for kp in want if kp not in got]
+        problems += [f"{kp}: not in this chunk" for kp in got if kp not in want]
         good = []
         for kp in want:
             r = got.get(kp)
@@ -74,7 +77,8 @@ def tap_gate(chunks: list[str]) -> int:
             if len(good) >= 10 and n > 0.4 * len(good):
                 problems.append(f"the right option is the {word} in {n} of {len(good)} cards (at most 40%): even them out")
         skipped = sum(1 for r in rows if r.get("skip"))
-        print(f"{f.stem}: {len(good)} ok, {skipped} skipped, {len(problems)} problem(s); right option longest in {longest}, shortest in {shortest} of {len(good)}")
+        print(f"{f.stem}: {len(good)} ok, {skipped} skipped, {len(problems)} problem(s); "
+              f"right option longest in {longest}, shortest in {shortest} of {len(good)}")
         for x in problems:
             print("  ", x)
         failed += len(problems)

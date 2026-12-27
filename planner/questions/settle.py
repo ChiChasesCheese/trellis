@@ -27,7 +27,8 @@ def settle(call: Callable = invoke) -> int:
             log = sorted(reviews.get(str(c["cardId"]), []), key=lambda r: r["id"])
             if not q or not log:
                 continue
-            fh.write(json.dumps({"id": q["id"], "topic": q["topic"], "point": q["point"], "title": q.get("title", ""), "correct": log[0]["ease"] > 1,
+            fh.write(json.dumps({"id": q["id"], "topic": q["topic"], "point": q["point"], "title": q.get("title", ""),
+                    "correct": log[0]["ease"] > 1,
                                  "ease": log[0]["ease"], "date": str(datetime.date.fromtimestamp(log[0]["id"] / 1000))},
                                 ensure_ascii=False) + "\n")
     call("sync")
@@ -41,7 +42,8 @@ def score() -> int:
     missed = [r for r in results if not r["correct"]]
     (HOME / "recog-missed.json").write_text(json.dumps([{"title": r["title"], "topic": r["topic"]} for r in missed],
                                                        ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"{len(results)} problems answered, {len(results) - len(missed)} recognised ({100 * (len(results) - len(missed)) // max(1, len(results))}%); "
+    recognised = len(results) - len(missed)
+    print(f"{len(results)} problems answered, {recognised} recognised ({100 * recognised // max(1, len(results))}%); "
           f"{len(missed)} missed -> {SHOWN}/recog-missed.json")
     for r in missed:
         print("  ✗", r["title"])

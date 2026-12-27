@@ -50,7 +50,8 @@ def test_plain_and_the_lc_number():
 
 
 def tree() -> AlgorithmTree:
-    return AlgorithmTree({"a", "c"}, [[Leaf("x.1", "lct-learn-x-1", ("List", "Hash"), ["a", "b"]), Leaf("x.2", "lct-learn-x-2", ("List", "Stack"), ["c"])]])
+    return AlgorithmTree({"a", "c"}, [[Leaf("x.1", "lct-learn-x-1", ("List", "Hash"), ["a", "b"]), Leaf("x.2", "lct-learn-x-2", ("List",
+            "Stack"), ["c"])]])
 
 
 def test_the_plan_order_deals_the_core_problems_first():
@@ -83,7 +84,8 @@ def test_a_question_is_settled_by_its_first_answer(tmp_path, monkeypatch):
     monkeypatch.setattr(bank, "HOME", tmp_path)
     monkeypatch.setattr(config, "DECKS", tmp_path)
     (tmp_path / "recog").mkdir()
-    (tmp_path / "recog/recog.jsonl").write_text(json.dumps({"id": "recog-1", "note": 7, "topic": "t", "point": "p", "title": "LC 1"}) + "\n")
+    (tmp_path / "recog/recog.jsonl").write_text(json.dumps({"id": "recog-1", "note": 7, "topic": "t", "point": "p",
+            "title": "LC 1"}) + "\n")
     monkeypatch.setattr(settle, "HOME", tmp_path)
     anki = Anki([{"cardId": 5, "note": 7}], {"5": [{"id": 2000, "ease": 3}, {"id": 1000, "ease": 1}]})
     assert settle.settle(anki) == 0 and anki.told == ["sync"]

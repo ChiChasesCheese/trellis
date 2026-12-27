@@ -86,7 +86,8 @@ def decided(call: Callable, model=None, now: datetime | None = None):
     cards = read.load(call)
     prereq = prerequisites(model)
     saved = read.saved_plan()
-    due = 0 if saved.get("day") == decide.target_day(now, cfg) else read.due_count(cards, call)  # asked only when the day is not decided yet
+    # asked only when the day is not decided yet
+    due = 0 if saved.get("day") == decide.target_day(now, cfg) else read.due_count(cards, call)
     return cards, decide.decide(cards, prereq, now, cfg, saved, due)
 
 
