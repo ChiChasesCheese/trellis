@@ -44,6 +44,9 @@ already exists and passes, skip it.
    The tags after a card's title, after a plain ` | `: 通览 Overview; 摘要 Summary; 前置 Prerequisite; 必会 Must know; 考点 What
    is tested; 练习 Practice; 面试 Interview; 追问 Follow-up; 拓展 Going further; 加分 Bonus; 补充 Extra; 出处 Sources.
    TCP: 半连接队列 SYN queue; 全连接队列 accept queue. HTTP: 强缓存 fresh cache hit; 协商缓存 revalidation.
+   讲明白 In detail; 可能问法 Likely questions; 跨题模式 Cross-problem pattern (共性 Common ground, 对比 Compare, 怎么选 How to
+   choose, 易错 Pitfalls); 学习卡 Learning card; 缓存击穿 hot key stampede; 惊群 thundering herd; 剑指 Offer 09 is LCOF 09; 补充题
+   Extra problem.
    In every LeetCode card: 一句话 In one sentence; 图解 Picture; 复杂度 Complexity; 易错点 Pitfalls; 追问 Follow-ups; 同模式 Same
    pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the

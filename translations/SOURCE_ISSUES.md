@@ -23,6 +23,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-tcp-handshake-4-four-way` | the note says the passive side can still send "between ① FIN and ② ACK"; it is after ② | 2026-12-27 |
 | `lct-design-circular-deque` | pitfall: without % k, front - 1 "writes to a wrong position beyond the end"; in Python a[-1] is the right cell, the fault is an IndexError once front goes below -k | 2026-12-27 |
 | `lct-valid-number` | the state diagram has no path for `.5` (start or sign to point) or `4.e5` (point to e), though text and regex accept both | 2026-12-27 |
+| `bagu-db-consistency-4-double-delete` | the basic answer puts the first delete after the database update; diagram, 讲明白 and example put it before | 2026-12-27 |
+| `hi-sd-data-modeling-8-sharding-key` | "近期数据读多，但写入分散" as the reason time ranges suit archiving conflicts with the sentence before: all writes land in the newest range | 2026-12-27 |
+| `hi-c-sd-data-modeling-b01-mvcc-isolation` | calls it a lost update yet stock becomes -1; a lost update leaves 0 with two sold, -1 comes from two relative decrements | 2026-12-27 |
 
 ## Settled
 

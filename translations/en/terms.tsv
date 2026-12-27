@@ -79,7 +79,7 @@ original	translation	note
 背压	backpressure
 死信	dead letter
 缓存穿透	cache penetration	lookups of keys that don't exist
-缓存击穿	cache stampede on a hot key
+缓存击穿	hot key stampede
 缓存雪崩	cache avalanche	many keys expiring together
 收单	acquiring	of card payments; 收单行 is the acquirer
 发卡行	issuer
