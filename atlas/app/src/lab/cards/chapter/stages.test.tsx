@@ -35,6 +35,7 @@ describe("the readers", () => {
     await open("chapter");
     expect(all("[data-card]")).toBe(size);
     press("j");
+    if ($(".is-here") === $("[data-card]")) press("j"); // the title is a step of its own when the shell asks the part
     await waitFor(() => expect($(".is-here")).toBe(document.querySelectorAll("[data-card]")[1]));
     expect(decodeURIComponent(location.hash)).toContain($(".is-here")!.getAttribute("data-card")!);
     fireEvent.keyDown(document.body, { key: "E", shiftKey: true });

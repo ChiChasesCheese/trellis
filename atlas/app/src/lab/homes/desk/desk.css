@@ -4,10 +4,12 @@
 .desk :is(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; padding: 0; }
 .desk ul, .desk ol { list-style: none; }
 .desk p { color: var(--pencil); line-height: 1.65; }
-.desk h1 { font: 600 clamp(32px, 3.6cqi + 16px, 60px) / 1.18 var(--read-face); letter-spacing: -0.02em; word-break: normal; }
-.desk h2 { font: 600 21px / 1.4 var(--read-face); }
+.desk h1 { font: 600 clamp(32px, 3.6cqi + 16px, 60px) / 1.18 var(--read-face, var(--sans)); letter-spacing: -0.02em; word-break: normal; }
+.desk h2 { font: 600 21px / 1.4 var(--read-face, var(--sans)); }
 .desk :is(h1, h3) a, .desk li > a { color: var(--graphite); }
 .desk :is(h1, h3) a:hover, .desk li > a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+/* inside a sentence colour alone does not say "link" */
+.desk-when a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .desk .btn { height: auto; min-height: 36px; font-size: 14px; padding-inline: var(--s4); }
 .desk .desk-main { min-height: 44px; padding-inline: var(--s6); font-size: 15px; color: var(--stock); background: var(--graphite); border-color: var(--graphite); }
 .desk-main kbd { color: inherit; border-color: currentColor; }
@@ -38,7 +40,7 @@
 .desk-route li::after { content: ""; position: absolute; inset: 0 0 auto 28px; border-top: 1px solid var(--rule-strong); }
 .desk-route li.is-done::before { border-left: 5px solid var(--graphite); }
 .desk-mark { position: absolute; left: 0; top: -0.7em; width: 22px; text-align: right; font-size: 14px; line-height: 1.4; color: var(--pencil); font-variant-numeric: tabular-nums; }
-.desk h3 { font: 600 19px / 1.45 var(--read-face); text-wrap: pretty; }
+.desk h3 { font: 600 19px / 1.45 var(--read-face, var(--sans)); text-wrap: pretty; }
 .desk-reason { font-size: 15px; margin-top: 2px !important; color: var(--graphite) !important; }
 .desk-reason b { font-weight: 600; }
 .desk-size, .desk-did { font-size: 13.5px; color: var(--pencil); }
@@ -51,11 +53,11 @@
 .desk-kept ul + h2 { margin-top: var(--s8); }
 .desk-kept li { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); line-height: 1.5; }
 .desk-kept li p { font-size: 13.5px; }
-.desk-kept blockquote { margin-top: var(--s1); color: var(--graphite); font: 400 15px/1.65 var(--read-face); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.desk-kept blockquote { margin-top: var(--s1); color: var(--graphite); font: 400 15px/1.65 var(--read-face, var(--sans)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 .desk-hello { display: grid; gap: var(--s8) clamp(40px, 7cqi, 104px); padding: clamp(40px, 10vh, 112px) 0 clamp(40px, 9vh, 88px); }
 .desk-hello h1 { font-size: clamp(56px, 9cqi, 128px); line-height: 1; letter-spacing: -0.045em; }
-.desk-lead { font: 400 clamp(20px, 1.1cqi + 14px, 28px) / 1.6 var(--read-face); color: var(--graphite) !important; max-width: 24em; margin-top: var(--s6) !important; }
+.desk-lead { font: 400 clamp(20px, 1.1cqi + 14px, 28px) / 1.6 var(--read-face, var(--sans)); color: var(--graphite) !important; max-width: 24em; margin-top: var(--s6) !important; }
 .desk-hello nav li { position: relative; padding: var(--s4) 0; border-top: 1px solid var(--rule-strong); }
 .desk-hello nav h2 { padding-bottom: var(--s3); }
 .desk-hello nav a::after { content: ""; position: absolute; inset: 0; }
@@ -91,4 +93,9 @@
   .desk-route li > .btn { justify-self: start; }
   .desk-main { flex: 1; }
 }
-@media (pointer: coarse) { .desk .btn, .desk-foot a, .desk-when a, .desk-kept li > a { min-height: 44px; } .desk-when a, .desk-kept li > a { display: inline-flex; align-items: center; } }
+@media (pointer: coarse) {
+  .desk .btn, .desk-foot a, .desk-when a, .desk-kept li > a { min-height: 44px; }
+  .desk-when a, .desk-kept li > a { display: inline-flex; align-items: center; }
+  /* a title's link takes in the air around it; the page does not move */
+  .desk h3 a { display: block; padding-block: 9px; margin-block: -9px; }
+}

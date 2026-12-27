@@ -73,6 +73,8 @@ export interface CardHandle {
   anchor: () => HTMLElement | null;
   /** Space / Enter: do the next useful thing (show an answer); false when there is nothing to reveal, so the page scrolls */
   reveal: () => boolean;
+  /** J and K: true when the part has moved itself (a chapter's title comes before its first card) */
+  walk?: (dir: 1 | -1) => boolean;
 }
 
 export interface CardProps {

@@ -6,6 +6,7 @@ const pct = (x: number) => `${Math.round(x * 100)}%`;
 const many = (n: number, one: string, more = one + "s") => `${n} ${n === 1 ? one : more}`;
 
 export function reason(l: L, { why: w }: Leg): string {
+  if (!w) return "";
   switch (w.k) {
     case "stumbled":
       return l(`上次有 ${w.n} 张没讲上来。`, `Last time ${many(w.n, "card")} did not come back to you.`);

@@ -25,7 +25,8 @@ export interface Leg {
   title: string;
   cards: number;
   kind: "repair" | "forward";
-  why: Why;
+  /** null: a stop of a route under way whose reason no longer holds */
+  why: Why | null;
   minutes: number;
 }
 export interface Choices {
@@ -54,7 +55,7 @@ export function choicesFrom(docs: DomainDoc[], log: Log): Choices {
   const flat = (of: (l: (typeof lists)[number]) => Leg[]) => lists.flatMap(of);
   // what the reader stumbled on here outranks what the snapshot infers; within a kind, the subject read last comes first
   const repair = once([...flat((l) => l.stumbled), ...flat((l) => l.weak), ...flat((l) => l.thin)]);
-  const mending = new Set(repair.filter((r) => r.why.k !== "thin").map(keyOf));
+  const mending = new Set(repair.filter((r) => r.why?.k !== "thin").map(keyOf));
   return { repair, forward: once([...flat((l) => l.after), ...flat((l) => l.ready), ...flat((l) => l.half)]).filter((f) => !mending.has(keyOf(f))) };
 }
 
@@ -113,7 +114,7 @@ const room = (budget: number, legs: Leg[]) => budget * 1.1 - total(legs);
 export function propose(c: Choices, budget: Budget): Leg[] {
   const legs: Leg[] = [];
   // a short sitting is spent on a repair only when there is something to repair; "a little thin" waits for a longer one
-  const repair = c.repair.find((l) => l.minutes <= budget * 0.6 && (l.why.k !== "thin" || budget > 20));
+  const repair = c.repair.find((l) => l.minutes <= budget * 0.6 && (l.why?.k !== "thin" || budget > 20));
   if (repair) legs.push(repair);
   for (const l of c.forward) {
     if (legs.length === MOST) break;

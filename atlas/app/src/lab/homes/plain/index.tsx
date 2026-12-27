@@ -1,4 +1,6 @@
 import type { HomeProps } from "../../kernel/protocol";
+import "./plain.css";
+
 export default function Plain({ atlas, href }: HomeProps) {
   return (
     <main class="plainhome">

@@ -15,6 +15,8 @@ export interface Session {
   laps: Readonly<Record<string, number>>;
   stuck: readonly string[];
   notes: Readonly<Record<string, string>>;
+  /** the time of the record this rehearsal left in the journal, once it is finished */
+  saved?: number;
 }
 
 export const ready = (card: string): Session => ({ phase: "ready", plan: [], card, spent: 0, since: null, laps: {}, stuck: [], notes: {} });
@@ -44,7 +46,13 @@ export function judge(s: Session, wasStuck: boolean, now: number): Session {
   return to ? turn({ ...s, stuck }, to, now) : { ...s, stuck, phase: "sum", since: null };
 }
 
-export const end = (s: Session): Session => ({ ...s, phase: Object.keys(s.laps).length ? "sum" : "ready", since: null, spent: 0 });
+export const end = (s: Session, now: number): Session => (Object.keys(s.laps).length ? { ...pause(s, now), phase: "sum" } : { ...s, phase: "ready", since: null, spent: 0 });
+
+/** Finishing was undone: back at the last question, with everything that was said, the time stopped. */
+export function reopen(s: Session): Session {
+  const { saved: _gone, ...rest } = s;
+  return s.phase === "sum" ? { ...rest, phase: s.card in s.laps ? "check" : "say", since: null } : s;
+}
 
 export const note = (s: Session, text: string): Session => ({ ...s, notes: { ...s.notes, [s.card]: text } });
 

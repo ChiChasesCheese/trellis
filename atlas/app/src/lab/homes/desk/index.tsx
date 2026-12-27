@@ -9,6 +9,7 @@ import { Route } from "./Route";
 import { Subjects } from "./Subjects";
 import { isNew, planFrom } from "./choose";
 import { useDocs } from "./useDocs";
+import { routeOf } from "./sitting";
 import { usePlan } from "./usePlan";
 import "./desk.css";
 
@@ -18,9 +19,14 @@ export default function Desk(props: HomeProps) {
   const log = useLog();
   const [now] = useState(Date.now);
   const fresh = isNew(log);
-  const ids = useMemo(() => planFrom(atlas.index.domains, log, atlas.lang), [atlas, log]);
+  const under = useMemo(() => routeOf(log, now), [log, now]);
+  // the subjects to plan from, and those a route under way passes through
+  const ids = useMemo(() => {
+    const known = new Set(atlas.index.domains.map((d) => d.id));
+    return [...new Set([...planFrom(atlas.index.domains, log, atlas.lang), ...(under?.stops ?? []).map((s) => s.domain).filter((d) => known.has(d))])];
+  }, [atlas, log, under]);
   const { state, docs, retry } = useDocs(ids);
-  const plan = usePlan(docs);
+  const plan = usePlan(docs, under);
   const route = <Route {...props} plan={plan} state={state} retry={retry} />;
   const shared = { ...props, log, docs, now };
   return (

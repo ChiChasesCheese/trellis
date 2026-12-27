@@ -1,6 +1,6 @@
 import type { RefObject } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "preact/hooks";
-import { cardAt, readShare, type Span } from "./reading";
+import { cardAt, endsSeen, readShare, type Span } from "./reading";
 import { scrollerOf } from "../../ui/scroller";
 
 /** room above a heading that was jumped to */
@@ -24,6 +24,7 @@ interface Options {
  */
 export function useReading({ root, first, current, onCurrent, onShare }: Options) {
   const said = useRef(first); // the last position both sides agree on; a fresh leaf opens at its opening, not at card 1
+  const titled = useRef(current === first); // the reader is on the title, before the first card
   const pin = useRef<string | null>(null);
   const held = useRef<{ id: string; y: number } | null>(null);
   const calls = useRef({ onCurrent, onShare });
@@ -45,10 +46,15 @@ export function useReading({ root, first, current, onCurrent, onShare }: Options
     [root, yOf],
   );
 
+  // the scroller outlives the leaf: a new one starts at its top, whatever the last one was scrolled to
+  useLayoutEffect(() => {
+    if (current === first) scrollerOf(root.current!).scrollTop = 0;
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   // before the paint: the frame that shows the new card shows it in place
   useLayoutEffect(() => {
     if (current === said.current) return;
     said.current = pin.current = current;
+    titled.current = false;
     put(current, INSET);
   }, [current, put]);
 
@@ -77,7 +83,8 @@ export function useReading({ root, first, current, onCurrent, onShare }: Options
         const r = s.getBoundingClientRect();
         return { top: r.top - box.top, bottom: r.bottom - box.top };
       });
-      calls.current.onShare(readShare(spans, box.height), spans.map((s) => s.bottom <= box.height));
+      calls.current.onShare(readShare(spans, box.height), endsSeen(spans, box.height, INSET));
+      if (!pin.current) titled.current = spans[0]!.top > INSET + 8;
       const i = cardAt(spans, box.height);
       const id = all[i]?.dataset.card;
       if (!id) return;
@@ -113,7 +120,19 @@ export function useReading({ root, first, current, onCurrent, onShare }: Options
   }, [root, sections, put]);
 
   /** Also when the URL already names this card: a contents line must always move the page. */
-  const jump = useCallback((id: string) => ((said.current = pin.current = id), put(id, INSET)), [put]);
+  const jump = useCallback((id: string) => ((said.current = pin.current = id), (titled.current = false), put(id, INSET)), [put]);
   const scrollBy = useCallback((dy: number) => ((pin.current = null), void (scrollerOf(root.current!).scrollTop += dy)), [root]);
-  return { hold, jump, yOf, scrollBy };
+  /** The title is a step of its own: J leaves it for the first card, K on the first card returns to it. */
+  const walk = useCallback(
+    (dir: 1 | -1) => {
+      if (current !== first || (dir === 1) !== titled.current) return false;
+      if (dir === 1) return jump(first), true;
+      pin.current = null;
+      titled.current = true;
+      scrollerOf(root.current!).scrollTop = 0;
+      return true;
+    },
+    [current, first, jump, root],
+  );
+  return { hold, jump, yOf, scrollBy, walk };
 }

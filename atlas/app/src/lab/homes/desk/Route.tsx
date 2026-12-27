@@ -29,6 +29,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
     ],
     [plan],
   );
+  const drop = () => (plan.drop(), toast(l("这条路线收起来了", "Route put away"), true));
   const change = (i: number) => plan.change(i) || toast(l("这段时间里没有别的合适的了。", "Nothing else fits this time."));
   let at = 0;
   return (
@@ -48,7 +49,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
       {state === "error" && <p role="alert">{l("学科目录没有读到。", "The subject did not load.")} <button class="btn" onClick={retry}>{l("重试", "Retry")}</button></p>}
       {state === "loading" && <p class="desk-wait" style={{ "--m": budget } as CSSProperties}>{l("正在看你学到了哪里…", "Looking at where you are…")}</p>}
       {state === "ok" && !legs.length && <p>{l("这里已经没有没读过的了，从下面挑一个学科。", "Everything here has been read. Choose a subject below.")}</p>}
-      {state === "ok" && legs.length > 0 && (
+      {state !== "loading" && legs.length > 0 && (
         <>
           <ol>
             {legs.map((leg, i) => {
@@ -59,10 +60,10 @@ export function Route({ plan, state, retry, go, href }: Props) {
                   <span class="desk-mark" aria-hidden="true">{from}</span>
                   <div>
                     <h3 lang={langTag(leg.lang)}><a href={href({ do: "read", domain: leg.domain, node: leg.node })}><Title of={leg.title} /></a></h3>
-                    <p class="desk-reason">{leg.kind === "repair" && <b>{l("先补：", "Repair: ")}</b>}{reason(l, leg)}</p>
-                    <p class="desk-size"><span lang={langTag(leg.lang)}>{leg.subject}</span>{l(`，${leg.cards} 张卡，约 ${leg.minutes} 分钟`, `, ${leg.cards} ${leg.cards === 1 ? "card" : "cards"}, about ${leg.minutes} min`)}</p>
+                    {leg.why && <p class="desk-reason">{leg.kind === "repair" && <b>{l("先补：", "Repair: ")}</b>}{reason(l, leg)}</p>}
+                    <p class="desk-size"><span lang={langTag(leg.lang)}>{leg.subject}</span>{leg.cards > 0 && l(`，${leg.cards} 张卡，约 ${leg.minutes} 分钟`, `, ${leg.cards} ${leg.cards === 1 ? "card" : "cards"}, about ${leg.minutes} min`)}</p>
                   </div>
-                  {done ? <span class="desk-did">{done[i] === "explained" ? l("讲过了", "Explained") : done[i] ? l("打开过", "Opened") : ""}</span> : <button class="btn" onClick={() => change(i)} aria-label={l(`换掉「${leg.title}」`, `Swap “${leg.title}”`)}>{l("换一组", "Swap")}</button>}
+                  {done ? <span class="desk-did">{done[i] === "explained" ? l("讲过了", "Explained") : done[i] ? l("打开过", "Opened") : ""}</span> : <button class="btn" onClick={() => change(i)} aria-label={l(`换一组，不读「${leg.title}」`, `Swap “${leg.title}”`)}>{l("换一组", "Swap")}</button>}
                 </li>
               );
             })}
@@ -70,7 +71,7 @@ export function Route({ plan, state, retry, go, href }: Props) {
           <div class="desk-go">
             <span class="desk-mark" aria-hidden="true">{total(legs)}</span>
             <button class="btn desk-main" onClick={begin}>{done ? (next < 0 ? l("从头再走一遍", "Go through it again") : l("接着走", "Carry on")) : l(`开始，约 ${total(legs)} 分钟`, `Begin, about ${total(legs)} min`)}<Key of="s" /></button>
-            {done && <button class="btn" onClick={plan.drop}>{l("换一条路线", "Plan another")}</button>}
+            {done && <button class="btn" onClick={drop}>{l("换一条路线", "Plan another")}</button>}
           </div>
           <p class="sr" role="status">{legs.map((x) => x.title).join(l("；", "; "))}</p>
         </>

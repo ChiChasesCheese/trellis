@@ -61,6 +61,34 @@ describe("desk", () => {
     expect(document.querySelector(".desk-route h3")!.textContent).toBe(first);
     expect(screen.getByText("打开过")).toBeTruthy();
   });
+  it("has one route with the bar: put away there, it is gone here, and undo brings it back", async () => {
+    const journal = new Journal(null);
+    journal.visit(id, trail[0]!.id, trail[0]!.title);
+    const { page } = open(journal);
+    const begin = await screen.findByRole("button", { name: /^开始/ });
+    const swap = document.querySelector<HTMLElement>(".desk-route li .btn")!;
+    expect(swap.getAttribute("aria-label")).toContain(swap.textContent!);
+    fireEvent.click(begin);
+    expect(journal.get().route!.stops.length).toBeGreaterThan(0);
+    expect(localStorage.getItem("trellis-lab-desk") ?? "").not.toContain("legs");
+    cleanup();
+    journal.set(() => ({ route: null }), "route"); // × in the bar
+    render(page());
+    expect(await screen.findByRole("button", { name: /^开始/ })).toBeTruthy();
+    journal.undo();
+    expect(await screen.findByRole("button", { name: /^接着走/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "换一条路线" }));
+    expect(journal.get().route).toBeNull();
+    expect(await screen.findByRole("button", { name: /^开始/ })).toBeTruthy();
+  });
+  it("is not blanked by what an older or broken page saved", async () => {
+    for (const raw of ["{{", "null", "7", '{"budget":40,"begun":{"at":9999999999999,"legs":[{}]}}']) {
+      localStorage.setItem("trellis-lab-desk", raw);
+      open();
+      expect(await screen.findByRole("button", { name: /^开始/ })).toBeTruthy();
+      cleanup();
+    }
+  });
   it("offers a retry when the subject does not load", async () => {
     open(new Journal(null), { [`d/${id}.json`]: 404, ...Object.fromEntries(index.domains.map((d) => [`d/${d.id}.json`, 404])) });
     await waitFor(() => expect(screen.getByRole("alert").textContent).toContain("重试"));

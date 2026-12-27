@@ -18,6 +18,9 @@ export function cardAt(spans: Span[], height: number): number {
 export const readShare = (spans: Span[], height: number): number[] =>
   spans.map(({ top, bottom }) => (bottom <= top ? 0 : Math.min(1, Math.max(0, (height * LINE - top) / (bottom - top)))));
 
+/** Whose end is on screen now. A card that a jump carried past the top was not read: its end was never there. */
+export const endsSeen = (spans: Span[], height: number, inset: number): boolean[] => spans.map((s) => s.bottom <= height && s.bottom > inset + 8);
+
 /** Where Space goes: one screen on, less two lines of overlap, but never past a question that is still waiting. */
 export function screenOn(height: number, waiting: number[], inset: number): number {
   const step = Math.round(height * 0.86);

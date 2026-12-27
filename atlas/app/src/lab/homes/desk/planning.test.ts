@@ -4,7 +4,7 @@ import { EMPTY_LOG, type Log } from "../../kernel/journal";
 import { firstSentence, isNew, planFrom, sampleLeaf, shelve } from "./choose";
 import { lastCard } from "./Resume";
 import { choicesFrom, propose, swap, total, type Budget } from "./planning";
-import { doneSince, readDesk, upNext } from "./sitting";
+import { doneSince, legsOf, readBudget, routeOf, upNext } from "./sitting";
 import { ago } from "./words";
 
 const node = (id: string, x: Partial<NodeDoc> = {}): NodeDoc => ({ id, parent: null, title: id.toUpperCase(), summary: "", core: false, requires: [], depth: 0, order: 0, leaf: true, cards: 5, studied: 0, reach: 0, level: 0, hold: null, flags: [], readings: [], ready: false, ...x });
@@ -70,12 +70,25 @@ describe("sitting", () => {
     expect(legs.map((x) => doneSince(l, 10, x))).toEqual(["explained", null]);
     expect(upNext([{} as never, {} as never], ["explained", null])).toBe(1);
   });
-  it("is forgotten after half a day, and survives a broken store", () => {
-    const raw = JSON.stringify({ budget: 60, begun: { at: 0, legs: [{}] } });
-    expect(readDesk(raw, 3600_000).begun).not.toBeNull();
-    expect(readDesk(raw, 13 * 3600_000)).toEqual({ budget: 60, begun: null });
-    expect(readDesk("{", 0).budget).toBe(40);
-    expect(readDesk('{"budget":7}', 0).budget).toBe(40);
+  it("is forgotten after half a day", () => {
+    const l = log({ route: { at: 0, stops: [{ domain: "k", node: "a", title: "A", lang: "zh" }] } });
+    expect(routeOf(l, 3600_000)?.stops).toHaveLength(1);
+    expect(routeOf(l, 13 * 3600_000)).toBeNull();
+    expect(routeOf(log({ route: { at: 0, stops: [{} as never] } }), 1)).toBeNull();
+  });
+  it("shows the route as it was planned, whatever has been read since, and a lost stop by its title", () => {
+    const k = doc("k", [node("a", { studied: 5, hold: 0.7 }), node("b"), node("c")]);
+    const before = log({ recent: [visit("a", 5)] });
+    const legs = plan([k], before, 40);
+    const stops = [...legs.map(({ domain, node: n, title, lang }) => ({ domain, node: n, title, lang })), { domain: "gone", node: "x", title: "X", lang: "zh" }];
+    const after = log({ recent: [visit("b", 20), visit("a", 5)] });
+    const shown = legsOf({ at: 10, stops }, [k], after);
+    expect(shown.slice(0, -1)).toEqual(legs);
+    expect(shown.at(-1)).toMatchObject({ title: "X", why: null, cards: 0 });
+  });
+  it("keeps the chosen time, and survives a broken store", () => {
+    expect(readBudget('{"budget":60}')).toBe(60);
+    for (const raw of [null, "{", "null", "7", '{"budget":7}', '"x"', "[null]"]) expect(readBudget(raw)).toBe(40);
   });
 });
 

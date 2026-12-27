@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { cardLabel } from "../../../cards";
-import { useCommands, useKernel, useLog } from "../../kernel/hooks";
+import { useCommands, useKernel, useL, useLog } from "../../kernel/hooks";
 import type { CardProps } from "../../kernel/protocol";
 import { Ask } from "./Ask";
 import { faceOf } from "../../ui/face";
 import { targetOf } from "./timing";
 import { Ready, SHORT } from "./Ready";
-import { check, end, judge, note, ready, shortPlan, start, toTalk, type Session } from "./session";
+import { check, end, judge, note, ready, reopen, shortPlan, start, toTalk, type Session } from "./session";
 import { Summary } from "./Summary";
 import { useSession } from "./useSession";
 import "./talk.css";
@@ -14,11 +14,12 @@ import { scrollerOf } from "../../ui/scroller";
 
 /** Interview rehearsal: question, speak, check, next; at the end, this time beside the last ones. */
 export default function TalkStage({ atlas, world, node, cards, current, onCurrent, onLeaf, next, expose }: CardProps) {
-  const { journal } = useKernel();
+  const l = useL();
+  const { journal, toast } = useKernel();
   const log = useLog();
   const root = useRef<HTMLElement>(null);
   const notes = useRef<HTMLTextAreaElement>(null);
-  const { s, update, toggle } = useSession(node.id, cards, current, onCurrent);
+  const { s, update, toggle } = useSession(`${world.id}/${node.id}`, cards, current, onCurrent);
 
   const faces = useMemo(() => cards.map(faceOf), [cards]);
   const names = useMemo(() => cards.map((c, i) => faces[i]!.title ?? faces[i]!.lead ?? cardLabel(c)), [cards, faces]);
@@ -36,11 +37,21 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
   /** the one place a rehearsal is written down: when it reaches its summary */
   const finish = useCallback(
     (f: (x: Session, now: number) => Session) => {
-      const after = update(f);
-      if (after.phase === "sum") journal.talk(toTalk(after, { node: node.id, domain: world.id, now: Date.now() }, (id) => names[ids.indexOf(id)] ?? id));
+      const at = Date.now();
+      const after = update((x, now) => {
+        const y = f(x, now);
+        return y.phase === "sum" ? { ...y, saved: at } : y;
+      });
+      if (after.phase !== "sum") return;
+      journal.talk(toTalk(after, { node: node.id, domain: world.id, now: at }, (id) => names[ids.indexOf(id)] ?? id), "talk");
+      toast(l("这一遍记下了", "This rehearsal is kept"), true);
     },
-    [update, journal, node.id, world.id, names, ids],
+    [update, journal, toast, l, node.id, world.id, names, ids],
   );
+  // the summary stands on its record: when that is undone, the rehearsal is open again where it was
+  useEffect(() => {
+    if (s.phase === "sum" && !journal.get().talks.some((t) => t.at === s.saved && t.node === node.id && t.domain === world.id)) update(reopen);
+  }, [s.phase, s.saved, log.talks, journal, node.id, world.id, update]);
   const onCheck = useCallback(() => update(check), [update]);
   const onJudge = useCallback((stuck: boolean) => finish((x, now) => judge(x, stuck, now)), [finish]);
 
@@ -84,7 +95,7 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
       {s.phase === "ready" ? (
         <Ready node={node} lang={world.doc.lang} count={cards.length} minutes={Math.max(1, Math.round(faces.reduce((a, f) => a + targetOf(f.answer), 0) / 60_000))} last={talks.at(-1) ?? null} onStart={(short) => begin(short ? shortPlan(ids, SHORT, talks.at(-1)?.missed ?? [], (id) => (log.tries[id]?.g ?? 1) < 3) : ids)} />
       ) : s.phase === "sum" ? (
-        <Summary s={s} ids={ids} names={names} lang={world.doc.lang} before={talks.slice(0, -1)} next={next} onAgain={(plan) => plan ? begin(ids.filter((id) => plan.includes(id))) : update(() => ready(ids[0]!))} onLeaf={onLeaf} />
+        <Summary s={s} ids={ids} names={names} lang={world.doc.lang} before={talks.filter((t) => t.at !== s.saved)} next={next} onAgain={(plan) => plan ? begin(ids.filter((id) => plan.includes(id))) : update(() => ready(ids[0]!))} onLeaf={onLeaf} />
       ) : (
         <Ask key={s.card} atlas={atlas} card={cards[i]!} face={faces[i]!} name={names[i]!} lang={world.doc.lang} s={s} notes={notes} onNote={(t) => update((x) => note(x, t))} onToggle={toggle} onCheck={onCheck} onJudge={onJudge} onEnd={() => finish(end)} />
       )}

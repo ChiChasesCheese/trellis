@@ -2,7 +2,7 @@ import { langTag } from "../../../context";
 import { ownCards } from "../../../cards";
 import { summaryOf, type TNode } from "../../../tree";
 import { useL } from "../../kernel/hooks";
-import type { Log } from "../../kernel/journal";
+import type { Grade } from "../../kernel/journal";
 import { hrefOf } from "../../kernel/place";
 import type { World } from "../../kernel/protocol";
 import { minutesOf } from "../../kernel/trail";
@@ -14,14 +14,15 @@ interface Props {
   world: World;
   node: TNode;
   items: { id: string; name: string }[];
-  tries: Log["tries"];
+  /** since the leaf was opened */
+  marks: Record<string, Grade>;
   next: TNode | null;
   onMap: () => void;
   onJump: (id: string) => void;
 }
 
 /** The page is over: say it back from the titles alone, then go on. */
-export function Ending({ world, node, items, tries, next, onMap, onJump }: Props) {
+export function Ending({ world, node, items, marks, next, onMap, onJump }: Props) {
   const l = useL();
   const lang = langTag(world.doc.lang);
   const unlocks = (node.required_by ?? []).map((id) => world.tree.byId.get(id)).filter((n): n is TNode => !!n && n.id !== next?.id).slice(0, 3);
@@ -36,7 +37,7 @@ export function Ending({ world, node, items, tries, next, onMap, onJump }: Props
         {items.map((x) => (
           <li key={x.id}>
             <a lang={lang} href={hrefOf({ at: "card", domain: world.id, node: node.id, card: x.id })} onClick={() => onJump(x.id)}><Title of={x.name} /></a>
-            {(tries[x.id]?.g ?? 3) < 3 && <span class="chapter-why">{tries[x.id]!.g === 1 ? l("没想起来", "Missed") : l("想起一部分", "Partly")}</span>}
+            {(marks[x.id] ?? 3) < 3 && <span class="chapter-why">{marks[x.id] === 1 ? l("没想起来", "Missed") : l("想起一部分", "Partly")}</span>}
           </li>
         ))}
       </ul>
