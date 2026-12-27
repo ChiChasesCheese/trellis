@@ -2,6 +2,7 @@
 // pointer is.
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { toSheet } from "./camera";
+import { listenWheel } from "../../ui/pinch";
 import { listen } from "./gestures";
 import { blockAt, cellAt } from "./levels";
 import type { Scene } from "./paint";
@@ -39,16 +40,29 @@ export function useStage(canvas: Box<HTMLCanvasElement>, words: Box<HTMLElement>
 }
 
 /** Wheel, drag, pinch, tap and hover, handed to the pilot and the stage. */
-export function usePointer(tree: Box<HTMLElement>, stage: Box<Stage>, pilot: Pilot, scene: Pick<Scene, "plate" | "sheets">): void {
+export function usePointer(tree: Box<HTMLElement>, fold: Box<HTMLElement>, stage: Box<Stage>, pilot: Pilot, scene: Pick<Scene, "plate" | "sheets">, hint: { stuck: () => void; zoomed: () => void }): void {
   const live = useRef(scene);
   live.current = scene;
   useEffect(() => {
     const el = tree.current!;
     let last = "";
-    return listen(el, {
+    let timer = 0;
+    const later = () => (clearTimeout(timer), (timer = window.setTimeout(pilot.follow, 170)));
+    // the wheel is heard over the opened leaf too, which scrolls by itself when it is longer than its place
+    const off = listenWheel(el.parentElement!, {
+      pan: (dx, dy, e) => {
+        const f = fold.current;
+        if (f && e.target instanceof Node && f.contains(e.target) && f.scrollHeight > f.clientHeight) return false;
+        if (!pilot.push(-dx, -dy)) hint.stuck();
+        later();
+        return true;
+      },
+      zoom: (f, x, y) => (hint.zoomed(), pilot.zoomBy(f, x, y), later()),
+    });
+    const stop = listen(el, {
       move: pilot.push,
       zoom: pilot.zoomBy,
-      rest: pilot.settle,
+      rest: pilot.follow,
       tap: (x, y) => (el.focus({ preventScroll: true }), pilot.pick(x, y)),
       hover: (x, y) => {
         const s = stage.current!;
@@ -65,5 +79,6 @@ export function usePointer(tree: Box<HTMLElement>, stage: Box<Stage>, pilot: Pil
       },
       leave: () => ((last = ""), stage.current?.set({ hover: null })),
     });
-  }, [tree, stage, pilot]);
+    return () => (clearTimeout(timer), off(), stop());
+  }, [tree, fold, stage, pilot, hint]);
 }

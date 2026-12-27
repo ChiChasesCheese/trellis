@@ -15,11 +15,12 @@ interface Asked extends Pick<MapProps, "domainId" | "selected" | "onSelect" | "o
   sheet: Sheet | undefined;
   /** the chosen leaf shows its cards */
   opened: boolean;
+  setOpened: (on: boolean) => void;
   setCursor: (next: (c: string | null) => string | null) => void;
 }
 
 export function useHandle(stage: Box<Stage>, tree: Box<HTMLElement>, fold: Box<HTMLElement>, pilot: Pilot, asked: Asked): void {
-  const { world, domainId, selected, onSelect, onSubject, expose, plate, sheet, opened, setCursor } = asked;
+  const { world, domainId, selected, onSelect, onSubject, expose, plate, sheet, opened, setOpened, setCursor } = asked;
   const arrow = useCallback(
     (dir: Dir, pan: boolean): boolean => {
       if (pan) {
@@ -39,13 +40,13 @@ export function useHandle(stage: Box<Stage>, tree: Box<HTMLElement>, fold: Box<H
       const go = sheet && walk(sheet, selected, dir, opened);
       if (!go) return true;
       if ("open" in go) pilot.open(go.open);
-      else if ("close" in go) pilot.step(-1);
-      else if ("enter" in go) fold.current?.querySelector<HTMLButtonElement>("[data-card]")?.focus();
+      else if ("close" in go) setOpened(false);
+      else if ("enter" in go) fold.current?.querySelector<HTMLButtonElement>("[data-read], [data-card]")?.focus();
       else if (go.node === null && !selected) onSubject(null);
       else onSelect(go.node);
       return true;
     },
-    [pilot, tree, fold, domainId, plate, sheet, selected, opened, onSelect, onSubject, setCursor],
+    [pilot, tree, fold, domainId, plate, sheet, selected, opened, onSelect, onSubject, setOpened, setCursor],
   );
 
   useLayoutEffect(() => {

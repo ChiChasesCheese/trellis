@@ -5,13 +5,15 @@ import { cardSeen, summaryOf, type TNode } from "../../../tree";
 import { rowLabel, sharedLead } from "../../../cards";
 import { useL } from "../../kernel/hooks";
 import { cardName } from "../../ui/names";
+import { Key } from "../../ui/Key";
 import { Tick } from "./Tick";
 
 /** A leaf opened where it stands: what it is about, what it rests on and unlocks, and its cards by name. */
 export function FoldOut({ box, atlas, world, node, next, onSelect, onRead }: { box: RefObject<HTMLDivElement | null>; next: TNode | null; atlas: Atlas; world: World; node: TNode; onSelect: (id: string) => void; onRead: (id: string, card?: string) => void }) {
   const l = useL();
   return (
-    <div class="shelves-fold" ref={box}>
+    <div class="shelves-fold" ref={box} role="group" aria-label={node.title}>
+      <h2 class="shelves-name" lang={langTag(world.doc.lang)}>{node.title}</h2>
       <LeafBody atlas={atlas} world={world} node={node} onSelect={onSelect} onRead={onRead} />
       {next && (
         <button class="shelves-next" data-next onClick={() => onSelect(next.id)}>
@@ -49,6 +51,12 @@ export function LeafBody({ atlas, world, node, onSelect, onRead }: { atlas: Atla
   return (
     <>
       {summary && <p lang={lang}>{summary}</p>}
+      {node.cards > 0 && (
+        <button class="btn shelves-read" data-read onClick={() => onRead(node.id)}>
+          {l("读这一组", "Read these cards")}
+          <Key of="enter" />
+        </button>
+      )}
       {(requires || unlocks) && <dl>{requires}{unlocks}</dl>}
       {names && names.length > 0 && (
         <ol class="shelves-cards" lang={lang} aria-label={l("卡片", "Cards")}>
