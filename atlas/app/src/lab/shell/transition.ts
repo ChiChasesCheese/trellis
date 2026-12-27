@@ -26,7 +26,7 @@ function pin(end: End): () => void {
 export function morph(from: End, update: () => void, to: () => End, still: boolean): void {
   running?.skipTransition();
   const doc = document as Document & { startViewTransition?: (cb: () => void) => { skipTransition(): void; finished: Promise<void> } };
-  if (still || !doc.startViewTransition) return flushSync(update);
+  if (still || !doc.startViewTransition) return flushSync(update), void to(); // asking also tells the map which card was read last
   let unpin = pin(from);
   const vt = doc.startViewTransition(() => {
     unpin();
