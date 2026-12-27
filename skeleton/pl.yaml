@@ -99,7 +99,7 @@ nodes:
     - types.static-dynamic
   - id: types.inference
     title: 类型推断
-    summary: 局部推导（Java var、Go :=）与基于约束的全局推导（Rust 接近 Hindley-Milner）；推导的边界在哪里。
+    summary: 局部推导（Java var、Go :=）、函数体内基于约束的推导（Rust）与全局推导（ML、Haskell 的 Hindley-Milner）；推导的边界在哪里。
     requires:
     - types.static-dynamic
   - id: types.numbers
@@ -372,7 +372,7 @@ nodes:
     - memory.ownership-borrowing
   - id: concurrency.gil
     title: Python GIL 与自由线程
-    summary: 全局解释器锁为什么存在（引用计数）、对 CPU 密集代码的影响、multiprocessing 绕开它、3.13 起的实验性 free-threaded 构建。
+    summary: 全局解释器锁为什么存在（引用计数）、对 CPU 密集代码的影响、multiprocessing 绕开它、可选的 free-threaded 构建（3.13 实验性引入，3.14 起官方支持）。
     requires:
     - concurrency.os-threads
     - memory.reference-counting

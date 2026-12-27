@@ -1190,7 +1190,7 @@ nodes:
         summary: 这一章没讲、但 senior 面试会追问的内容。
     - id: sd.in-a-hurry.problem-breakdowns
       title: 经典题拆解怎么用
-      summary: Hello Interview：Bitly。
+      summary: Hello Interview：Breakdowns of Popular System Design Questions。
       children:
       - id: sd.in-a-hurry.problem-breakdowns.notes
         title: 摘要 · 经典题拆解怎么用

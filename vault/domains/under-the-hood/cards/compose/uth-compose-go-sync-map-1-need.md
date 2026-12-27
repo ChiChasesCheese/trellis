@@ -5,7 +5,7 @@ type: qa
 step: 1
 ---
 ## Q
-**读多写少的并发 map**｜Go · sync.Map 旧实现（1.25 及以前）
+**读多写少的并发 map**｜Go · sync.Map 旧实现（1.23 及以前的默认）
 
 一张被很多 goroutine 共享、读远多于写的 map，为什么加锁的普通 map 不够好？
 

@@ -179,7 +179,7 @@ nodes:
     core: true
   - id: t05.compute-constraints
     title: Compute constraints 下的工程取舍
-    summary: 出口管制、国产芯片、效率型架构与训练技巧；成本曲线为什么更陡
+    summary: 出口管制、国产芯片、效率型架构与训练技巧；同样能力的成本为什么降得更快
     core: true
   - id: t05.adoption-regulation
     title: Adoption & regulation：应用与监管环境

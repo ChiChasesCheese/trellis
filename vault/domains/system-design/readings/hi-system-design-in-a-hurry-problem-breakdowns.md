@@ -5,4 +5,4 @@ tags: [no-archive]
 ---
 # 经典题拆解怎么用（Hello Interview）
 
-原文：Bitly。
+原文：Breakdowns of Popular System Design Questions。

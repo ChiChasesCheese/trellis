@@ -38,16 +38,18 @@ def fingerprint(msg: str) -> str:
                "<N>", msg.lower())
     return hashlib.sha1(t.encode()).hexdigest()[:10]
 
-def top_groups(lines, k=8):
+def top_groups(lines, baseline=frozenset(), k=8):
     counts, sample, first = Counter(), {}, {}
     for l in lines:
         fp = fingerprint(l.msg)
         counts[fp] += 1
         sample.setdefault(fp, l.msg)
         first[fp] = min(first.get(fp, l.ts), l.ts)
-    return [(fp, n, first[fp], sample[fp]) for fp, n in counts.most_common(k)]
+    # fingerprints the baseline has not seen come first, then the most frequent
+    order = sorted(counts, key=lambda fp: (fp in baseline, -counts[fp]))[:k]
+    return [(fp, counts[fp], first[fp], sample[fp]) for fp in order]
 ```
-已跑过：1,000 行"timeout after N ms on user N"归成一类（计数 1000），一行"pool exhausted"单独成类。先返回前 8 类（次数、首尾时间、一条样本，约 600 token）而不是 10 万行原文，再对某一类取 3–5 条样本和上下文；错误突增窗内新出现、窗外基线没有的指纹排最前，最像根因。
+已跑过：1,000 行"timeout after N ms on user N"归成一类（计数 1000），一行"pool exhausted"单独成类。先返回前 8 类（次数、首次时间、一条样本，约 600 token）而不是 10 万行原文，再对某一类取 3–5 条样本和上下文；错误突增窗内新出现、窗外基线没有的指纹排最前，最像根因。
 - **账本。** `{id, claim, status: open|supported|ruled_out, evidence: [ref...]}`；每步只放账本和最近一步结果进上下文（上限约 1.5 万 token），崩溃恢复和续聊直接读账本。
 - **停止。** 结论：至少一个假设被两类独立信号支持（如部署时间点加错误指纹首次出现）并排除一个替代假设，可信度高；预算耗尽时只有一类信号则输出"可能原因"（中），写明缺哪类证据；全无证据才"不确定"。预算：25 步、40 万输入 token、8 分钟，任一用完即停。无进展：连续两步无新证据或重复同工具同参数，停并列出已查未查，不硬编。日志已过保留期就直说"数据不存在"。
 - **故障。** 过早收敛：结论必须排除一个替代假设；工具输出太大：服务端截断并告知"已截断"。
