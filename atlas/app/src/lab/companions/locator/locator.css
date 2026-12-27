@@ -1,0 +1,44 @@
+/* A corner of the plate beside the text. It makes its own room: padding on the stage when wide, one line of 32 px at the
+   foot when narrow (a stage's own bar stands on --stage-foot), so it never lies on the words. */
+.locator { font: 400 13px/1.5 var(--sans); color: var(--pencil); }
+.locator button { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; font: inherit; color: inherit; min-width: 0; }
+.locator button:hover span { color: var(--graphite); }
+.locator button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+.locator small { display: flex; align-items: center; gap: var(--s2); font-size: 12.5px; }
+.locator-map, .locator-on { display: grid; gap: 4px; width: 100%; }
+.locator-map span { font-weight: 600; font-size: 14.5px; line-height: 1.45; color: var(--graphite); }
+.locator-on span { color: var(--graphite); font-size: 14px; }
+.locator-map:hover span, .locator-on:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.locator-picture { display: block; margin: var(--s4) 0 var(--s2) -3px; cursor: pointer; overflow: visible; }
+.locator-picture path, .locator-picture rect { fill: none; }
+.locator-picture .locator-slot { fill: var(--tick-empty); }
+.locator-picture .locator-seen { fill: var(--leaf-4); }
+.locator-picture .locator-card { fill: var(--ink); }
+.locator-here { stroke: var(--ink); stroke-width: 1.5; }
+.locator-next { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2; }
+.locator-over { stroke: var(--graphite); stroke-width: 1; }
+.locator-was { fill: var(--pencil); }
+.locator-way { stroke: var(--pencil); stroke-width: 1; }
+/* two lines kept free, so a longer name under the pointer moves nothing */
+.locator-name { margin: 0 0 var(--s4); height: 3em; overflow: hidden; }
+
+@media (min-width: 1100px) {
+  .stage--card:has(> .locator) { padding-left: 232px; }
+  .locator { position: fixed; left: 0; top: var(--header-h); bottom: 0; width: 232px; overflow-y: auto; scrollbar-width: none; padding: var(--s6) var(--s4) var(--s4) var(--s6); }
+  .locator-strip { display: none; }
+}
+@media (max-width: 1099.98px) {
+  .stage--card:has(> .locator) { --stage-foot: 32px; }
+  .locator { position: sticky; bottom: 0; z-index: 3; height: 32px; box-sizing: border-box; background: var(--stock); border-top: 1px solid var(--rule); }
+  .locator-side { display: none; }
+  .locator-strip { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, auto); height: 100%; }
+  .locator .locator-strip button { display: flex; align-items: center; gap: var(--s2); height: 31px; padding: 0 var(--s4); }
+  .locator .locator-strip button + button { max-width: 46vw; }
+  .locator .locator-strip button:focus-visible { outline-offset: -3px; }
+  .locator-strip button span:first-child { font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 0 1 auto; }
+  .locator .locator-ticks { flex: 1; display: flex; align-items: center; gap: 1.5px; min-width: 0; }
+  .locator-ticks i { flex: 1 1 0; max-width: 14px; height: 6px; background: var(--tick-empty); }
+  .locator-ticks .is-was { background: var(--faint); }
+  .locator-ticks .is-here { background: var(--ink); height: 14px; }
+  .locator-ticks .is-next { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
+}

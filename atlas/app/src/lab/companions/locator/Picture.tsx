@@ -1,0 +1,60 @@
+import { useMemo } from "preact/hooks";
+import { cardSeen, type TNode } from "../../../tree";
+import type { World } from "../../kernel/protocol";
+import { hit, marks, way, type Mini, type Spot } from "./layout";
+
+interface Props {
+  world: World;
+  mini: Mini;
+  width: number;
+  node: TNode;
+  /** place of the card being read among its leaf's */
+  at: number;
+  next: TNode | null;
+  walked: string[];
+  over: string | null;
+  onOver: (n: TNode | null) => void;
+  onGo: (n: TNode, card: number | null) => void;
+}
+
+/** Which marks are studied: by card when the names are here, otherwise counted from the first. */
+const seenIn = (world: World, s: Spot) => {
+  const ids = world.names(s.n.id);
+  const count = s.n.seen?.length ?? s.n.studied ?? 0;
+  return (i: number) => (ids?.[i] ? cardSeen(s.n, ids[i].id) === true : i < count);
+};
+
+/** For the eye and the pointer. The same places are reached from the buttons under it and from the map, so it is hidden from
+ * a screen reader rather than read out mark by mark. */
+export function Picture({ world, mini, width, node, at, next, walked, over, onOver, onGo }: Props) {
+  const [seen, slots] = useMemo(() => {
+    const of = mini.spots.map((s) => [s, seenIn(world, s)] as const);
+    return [of.map(([s, on]) => marks(mini, s, on)).join(""), of.map(([s, on]) => marks(mini, s, (i) => !on(i))).join("")];
+  }, [mini, world]);
+  const spot = (id: string | undefined) => mini.spots.find((s) => s.n.id === id);
+  const here = spot(node.id);
+  const from = spot(walked[0]);
+  const frame = (s: Spot, by: number) => ({ x: s.x - by - 1, y: s.y - by - 1, width: s.w + by * 2, height: s.h + by * 2, rx: 2 });
+  const under = (e: MouseEvent & { currentTarget: SVGSVGElement }) => {
+    const b = e.currentTarget.getBoundingClientRect();
+    return hit(mini, e.clientX - b.left - 3, e.clientY - b.top - 4);
+  };
+  const hot = spot(over ?? undefined);
+  return (
+    <svg
+      class="locator-picture" aria-hidden="true" width={width} height={mini.h + 8} viewBox={`-3 -4 ${width} ${mini.h + 8}`}
+      onPointerMove={(e) => onOver(under(e)?.spot.n ?? null)}
+      onPointerLeave={() => onOver(null)}
+      onClick={(e) => { const h = under(e); if (h) onGo(h.spot.n, h.card); }}
+    >
+      <path class="locator-slot" d={slots} />
+      <path class="locator-seen" d={seen} />
+      {mini.spots.map((s) => walked.includes(s.n.id) && <circle key={s.n.id} class="locator-was" cx={s.x - 5} cy={s.y + (mini.dy - 2) / 2} r="1.8" />)}
+      {from && here && <path class="locator-way" d={way(from, here, mini.dy)} />}
+      {next && spot(next.id) && <rect class="locator-next" {...frame(spot(next.id)!, 1.5)} />}
+      {hot && hot !== here && <rect class="locator-over" {...frame(hot, 1.5)} />}
+      {here && <rect class="locator-here" {...frame(here, 2)} />}
+      {here && <path class="locator-card" d={marks(mini, here, (i) => i === at)} />}
+    </svg>
+  );
+}
