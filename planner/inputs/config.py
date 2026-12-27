@@ -24,7 +24,6 @@ HISTORY = PLAN / "history.jsonl"                          # one summary line per
 REPORT = PLAN / "report.html"
 DASHBOARD = PLAN / "index.html"
 LOCK = PLAN / "daily.lock"                                # one rebuild at a time
-LAST_DEAL = PLAN / "last_deal.txt"                        # the day of the last real rebuild
 HOMES = PLAN / "homes.json"                               # a card lent to a daily deck -> the deck it came from
 DEEP_DIVE = PLAN / "deepdive.json"                        # the question in progress, its first day, the questions done
 PRESETS = PLAN / "presets.json"                           # the daily decks' presets by name

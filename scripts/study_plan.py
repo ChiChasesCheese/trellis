@@ -41,13 +41,15 @@ def morning(apply: bool, deep_only: bool = False) -> None:
     sprint_day, cfg = sprint.apply(config.load(), now.date())
     inputs = system_design.build(cfg)
     call("sync")  # always: reviews done on the phone are only here after a sync
-    quick = for_the_day(inputs.exam.model if inputs.exam else None, now, apply and not deep_only, call)
+    quick = for_the_day(inputs.exam.model, now, call)
     if apply and not deep_only:
         lc_analysis.main()  # today's LeetCode analysis: the reviews are picked from fresh numbers
     state = today.read(inputs, sprint_decks.names(cfg), sprint_decks.reserved(cfg), None if deep_only else lc_tree.reviews_view(), not deep_only)
-    day = decide(inputs, state, cfg, now, sprint_day, quick)
+    day = decide(inputs, state, cfg, now, sprint_day, quick.result)
+    if apply and not deep_only:  # the quick deck is dealt only now: a failure in the plan above leaves it as it was
+        quick.write(call)
     saved.sprint(day.sprint_built)
-    report = page.build(day, cfg, state.logs, now, state.due_count, files.history(), line(quick) if quick else "",
+    report = page.build(day, cfg, state.logs, now, state.due_count, files.history(), line(quick.result) if quick.result else "",
                         challenge.line_for_report(dry=not apply))  # challenge cards wait until their leaf is learnt
     if deep_only:  # the deep dive alone: the rest of today's plan stays as dealt
         n = decks.redeal_dive(day.dive)
@@ -69,29 +71,45 @@ def morning(apply: bool, deep_only: bool = False) -> None:
         print("Anki: daily decks rebuilt")
 
 
-def after_the_plan(deep_only: bool) -> None:
-    """The jobs that follow the plan, in this order. A failure in one must not fail the plan that was just built."""
-    try:  # last word on new-card limits: the day's budget (config `caps`), after every planner has set its own preset
-        presets.set_caps(config.load(), apply=True)
-        algorithm = lc_tree.for_questions()
-        learning.deal_learn(algorithm)  # 算法模式识别: the learning cards behind today's problems, counted against the limit just set
-        backs.refresh_recog(algorithm)  # their backs follow the tree cards (a new daily problem gets its card)
-    except Exception as exc:  # noqa: BLE001
-        print(f"daily_cap: {exc}")
-    if deep_only:  # the morning run only: `deep` re-deals one deck and its last line is read by mock_fix.py
-        return
-    try:
-        for kind in [k for k in SETS if k != "recog"]:  # 低层设计测验 and AI 测验: the backs follow their source cards when those are edited
-            backs.refresh_sources(kind, source_cards(kind))
-    except Exception as exc:  # noqa: BLE001
-        print(f"card_tests: {exc}")
-    try:
-        import atlas_daily  # the public Atlas: today's Snapshot, committed by path (ADR 0014)
-        print(atlas_daily.continuity())  # reviewed cards must never vanish (ADR 0016)
-        print(atlas_daily.publish_projection())
-        print(atlas_daily.publish())
-    except Exception as exc:  # noqa: BLE001
-        print(f"atlas: {exc}")
+def caps_and_learning() -> None:
+    """Last word on new-card limits: the day's budget (config `caps`), after every planner has set its own preset."""
+    presets.set_caps(config.load(), apply=True)
+
+
+def algorithm_deck() -> None:
+    """算法模式识别: the learning cards behind today's problems, counted against the limit just set; their backs follow the tree cards."""
+    algorithm = lc_tree.for_questions()
+    learning.deal_learn(algorithm)
+    backs.refresh_recog(algorithm)
+
+
+def test_deck_backs() -> None:
+    """低层设计测验 and AI 测验: the backs follow their source cards when those are edited."""
+    for kind in [k for k in SETS if k != "recog"]:
+        backs.refresh_sources(kind, source_cards(kind))
+
+
+def atlas() -> None:
+    import atlas_daily  # the public Atlas: today's Snapshot, committed by path (ADR 0014)
+    print(atlas_daily.continuity())  # reviewed cards must never vanish (ADR 0016)
+    print(atlas_daily.publish_projection())
+    print(atlas_daily.publish())
+
+
+def after_the_plan(deep_only: bool) -> int:
+    """The jobs that follow the plan, in this order, each on its own: a failure in one must not fail the plan that was just built nor
+    the jobs behind it. Returns how many failed. `deep` re-deals one deck and its last line is read by mock_fix.py: it runs only the first two."""
+    steps = [("daily_cap", caps_and_learning), ("algorithm deck", algorithm_deck)]
+    if not deep_only:
+        steps += [("card_tests", test_deck_backs), ("atlas", atlas)]
+    failed = 0
+    for name, step in steps:
+        try:
+            step()
+        except Exception as exc:  # noqa: BLE001
+            print(f"{name}: {exc}")
+            failed += 1
+    return failed
 
 
 def main() -> int:
@@ -110,7 +128,7 @@ def main() -> int:
             print("another daily run holds the lock; nothing done")
             return 1
         morning(apply=True, deep_only=cmd == "deep")
-        after_the_plan(deep_only=cmd == "deep")
+        return 1 if after_the_plan(deep_only=cmd == "deep") else 0
     return 0
 
 

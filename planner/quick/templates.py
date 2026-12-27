@@ -49,7 +49,6 @@ MODELS = {
     "judge": Model("Trellis Quick Judge", ["Question", "Rows", "Correct", "Answer", "Why", "Crumb", "Point"]),
     "read": Model("Trellis Quick Read", ["Title", "Body", "Key", "Crumb", "Point"]),
 }
-MODEL_OF = {"flaw": "qa"}
 
 
 def _flat(path: Path) -> str:

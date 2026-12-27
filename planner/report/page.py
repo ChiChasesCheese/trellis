@@ -36,7 +36,7 @@ class Report:
     history: list[dict]   # every day's line, today's last
     brief: dict           # the same facts, structured, for the dashboard
     activity: list[dict]  # reviews, forgets and new cards per study day
-    metrics: dict | None
+    metrics: dict
 
 
 def reasons(s, edges_in, edges_out, rank) -> str:
@@ -153,8 +153,6 @@ def sprint_block(v: dict) -> str:
 def points_block(day: Day) -> str:
     """The exam points today's new cards teach, heaviest first, with how interviews use them."""
     ex = day.inputs.exam
-    if not ex:
-        return ""
     pts, w = ex.points, ex.weight
     req = exam.required_by(pts)
     picked = set(day.plan.picked)
@@ -191,8 +189,7 @@ def build(day: Day, cfg: dict, logs: dict, now: datetime, due: int, history: lis
     challenge gate say, if anything."""
     head, body, summary, brief = _lead(day, cfg, logs, now, due)
     metrics = dashboard.coverage_metrics(day, cfg)
-    if metrics:
-        summary["ready"] = round(metrics["ready"], 4)
+    summary["ready"] = round(metrics["ready"], 4)
     history = [h for h in history if h["date"] != summary["date"]] + [summary]
     view = sprint_model.view(day.sprint, day.sprint_day, history, day.seen, now.date()) if day.sprint and day.sprint_day >= 0 else None
     brief["sprint"] = view

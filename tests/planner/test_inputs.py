@@ -39,3 +39,14 @@ def test_PL_3_the_second_of_two_configs_is_planned_as_if_it_were_alone(tmp_path)
     as_json = lambda digest: json.loads(json.dumps(digest))  # noqa: E731
     assert as_json(second) == alone(root, {})
     assert as_json(first) == alone(root, {"skip": ["q.feed"], "spread": 0.9})
+
+
+def test_PL_1_a_deck_without_exam_points_stops_with_one_clear_error(tmp_path):
+    import shutil
+
+    import pytest
+
+    root = mini.make_project(tmp_path)
+    shutil.rmtree(root / "kp")
+    with pytest.raises(RuntimeError, match="no exam points"):
+        mini.build(root, {})

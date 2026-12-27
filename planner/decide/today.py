@@ -9,7 +9,6 @@ whole questions get their own share, taken from the few representatives that bet
 from __future__ import annotations
 
 import dataclasses
-from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime
 
@@ -23,7 +22,7 @@ from ..inputs.today import State
 from ..model import exam
 from ..model import quick as quick_model
 from ..model import sprint as sprint_model
-from ..model.day import capped, into_sessions, topic_boost
+from ..model.day import capped, into_sessions, setting, topic_boost
 from ..model.decks import LLD_ROOT, QUICK_PART, WEAK_PART, WHOLE_QUESTION_TOPS
 from . import deep_dive, reviews
 
@@ -66,9 +65,9 @@ def blend_difficulty(cards: list[CardInfo], traces: dict[str, Trace], logs: dict
 
 def _main_plan(inputs: Inputs, cards: list[CardInfo], traces: dict, cfg: dict, now_ms: int, reps: set[str]) -> Plan:
     """The new cards by value: shared knowledge in the main budget, whole questions in their share from the representatives."""
-    tree, model = inputs.tree, inputs.exam.model if inputs.exam else None
-    budget = int(cfg.get("daily_new", 100))
-    share, spread = float(cfg.get("question_share", 0.2)), float(cfg.get("spread", 0.5))
+    tree, model = inputs.tree, inputs.exam.model
+    budget = int(setting(cfg, "daily_new"))
+    share, spread = float(setting(cfg, "question_share")), float(setting(cfg, "spread"))
     boosts = topic_boost(tree.top, {c.topic for c in cards}, cfg.get("boost", {}))
     only_questions = {c.id for c in cards if tree.is_question(c.topic)}
     main = budget - int(budget * share)
@@ -80,7 +79,7 @@ def _main_plan(inputs: Inputs, cards: list[CardInfo], traces: dict, cfg: dict, n
     q_plan = plan(question_cards, traces, {t: inputs.base.get(t, 0) for t in {c.topic for c in question_cards}}, inputs.edges, boosts, now_ms,
                   int(budget * share), exclude=set(p.picked), spread=spread, points=model)
     p.picked += [i for i in q_plan.picked if i not in already][: budget - len(p.picked)]
-    if cfg.get("pure_coverage") and model:  # no personal boosts: the cards that add the most exam-point coverage
+    if cfg.get("pure_coverage"):  # no personal boosts: the cards that add the most exam-point coverage
         p.picked = _pure_coverage(inputs, cards, traces, cfg, p, question_cards, only_questions, budget, share)
     return p
 
@@ -101,7 +100,7 @@ def _pure_coverage(inputs: Inputs, cards, traces, cfg, p: Plan, question_cards, 
 
 def _sprint(cfg: dict, inputs: Inputs, p: Plan, traces: dict, gen: dict, sprint_day: int, now: datetime, saved: dict | None):
     """The sprint's curriculum: rebuilt before the first day, frozen once it has started. Returns it and, if made now, the same again."""
-    if sprint_day < 0 or not inputs.exam:
+    if sprint_day < 0:
         return None, None
     if sprint_day >= 1 and saved and saved["start"] == cfg["sprint"]["start"]:
         return saved, None
@@ -119,12 +118,12 @@ def _weak(cfg: dict, cards: list[CardInfo], tree, state: State, held: set[str]) 
     anki, traces = state.anki, state.traces
     return [c.id for c in sorted(cards, key=lambda c: pos.get(c.id, pos.get(c.topic, len(pos))))
             if (tree.top(c.topic) == "s00" or c.id in pos) and c.id in anki and c.id not in held
-            and anki[c.id]["queue"] == 0 and not (traces.get(c.id) and traces[c.id].reps)][: int(cfg.get("weak_per_day", 20))]
+            and anki[c.id]["queue"] == 0 and not (traces.get(c.id) and traces[c.id].reps)][: int(setting(cfg, "weak_per_day"))]
 
 
 def _quick_deep(inputs: Inputs, cards: list[CardInfo], state: State, cfg: dict, quick: dict, taken: set[str]) -> list[str]:
     """Full cards of the exam points missed in the quick deck (碎片速刷), which come next here."""
-    if not (quick and inputs.exam):
+    if not quick:
         return []
     traces, anki = state.traces, state.anki
     unseen_rank = {c.id: c.rank for c in cards if c.id in anki and c.id not in taken and anki[c.id]["queue"] == 0
@@ -135,11 +134,11 @@ def _quick_deep(inputs: Inputs, cards: list[CardInfo], state: State, cfg: dict, 
 
 def _sittings(cfg: dict, inputs: Inputs, cards: list[CardInfo], fresh: list[str]) -> dict[str, list[str]]:
     """The day cut into sittings of related material; inside one, prerequisites before what builds on them."""
-    tree, model = inputs.tree, inputs.exam.model if inputs.exam else None
+    tree, model = inputs.tree, inputs.exam.model
     topic_of, point_of = {c.id: c.topic for c in cards}, {c.id: c.point for c in cards}
     out: dict[str, list[str]] = {}
-    for n, (theme, group) in enumerate(into_sessions(fresh, topic_of, tree.top, tree.title, int(cfg.get("sessions", 5)), point_of, model), 1):
-        layers = prereq_layers(group, model) if model else {}
+    for n, (theme, group) in enumerate(into_sessions(fresh, topic_of, tree.top, tree.title, int(setting(cfg, "sessions")), point_of, model), 1):
+        layers = prereq_layers(group, model)
         depth = max(layers.values(), default=0)
         for i in group:  # Anki deals a deck by package position, so order inside a sitting can only be set by sub-decks
             out.setdefault(f"{n} 第 {n} 场 · {theme}" + (f"::{min(layers[i], 2) + 1} {'先学' if layers[i] == 0 else '后学'}" if depth else ""), []).append(i)
@@ -147,17 +146,11 @@ def _sittings(cfg: dict, inputs: Inputs, cards: list[CardInfo], fresh: list[str]
 
 
 def _reviews(inputs: Inputs, cards: list[CardInfo], p: Plan, state: State, cfg: dict, dive: set[str]) -> reviews.Reviews:
-    """The due cards the plan would take. The weight of a system-design card is its exam-point value (its topic's share before there are any)."""
+    """The due cards the plan would take. The weight of a system-design card is its exam-point value."""
     if not state.due:
         return reviews.Reviews()
-    model = inputs.exam.model if inputs.exam else None
-    if model:
-        value = {c.id: model.card_value(c.id) for c in cards}
-    else:
-        topic_sum: dict[str, float] = defaultdict(float)
-        for c in cards:
-            topic_sum[c.topic] += c.weight
-        value = {c.id: p.topics[c.topic].weight * c.weight / (topic_sum[c.topic] or 1.0) if c.topic in p.topics else 0.0 for c in cards}
+    model = inputs.exam.model
+    value = {c.id: model.card_value(c.id) for c in cards}
     skip = {state.anki[i]["cardId"] for i in dive if i in state.anki}
     out = reviews.choose(cfg, value, state.due, state.homes, state.lc, skip)
     out.taken = [r for r in out.taken if r["root"] != LLD_ROOT]  # the low-level design reviews stay in their deck (by_deck counts them still)
@@ -168,17 +161,16 @@ def decide(inputs: Inputs, state: State, cfg: dict, now: datetime, sprint_day: i
     """Today's plan. `cfg` is the config with the sprint's budgets put in (planner.model.sprint.apply); `quick`: what the quick deck's
     planner said (its points still missed). Nothing here asks Anki or touches a file."""
     tree, traces, anki = inputs.tree, state.traces, state.anki
-    model = inputs.exam.model if inputs.exam else None
     cards = blend_difficulty(inputs.cards, traces, state.logs)
     inputs = dataclasses.replace(inputs, cards=cards)
-    gen = exam.generality(inputs.exam, inputs.base, inputs.edges, tree.top, tree.title, int(cfg.get("representatives", 8)))
+    gen = exam.generality(inputs.exam, inputs.base, inputs.edges, tree.top, tree.title, int(setting(cfg, "representatives")))
     reps = {r["id"] for r in gen["representatives"]}
     p = _main_plan(inputs, cards, traces, cfg, int(now.timestamp() * 1000), reps)
     sprint, built = _sprint(cfg, inputs, p, traces, gen, sprint_day, now, state.saved_sprint)
     seen = {i for i, t in traces.items() if t.reps}
     if sprint_day >= 1 and sprint:  # the sprint's own sequence replaces the day's picks
-        ahead = [i for i in sprint_model.deal_today(sprint, seen, int(cfg["daily_new"]) + 60) if i in anki]
-        p.picked = capped(ahead, cfg.get("family_caps", {}), {c.id: c.topic for c in cards})[:int(cfg["daily_new"])]
+        ahead = [i for i in sprint_model.deal_today(sprint, seen, int(setting(cfg, "daily_new")) + 60) if i in anki]
+        p.picked = capped(ahead, cfg.get("family_caps", {}), {c.id: c.topic for c in cards})[:int(setting(cfg, "daily_new"))]
     dive = deep_dive.todays(inputs, anki, state.anki_today, p.card_mastery, seen, now.strftime("%Y-%m-%d"), state.reserved,
                             set(cfg.get("deep_dive", {}).get("paused", [])), state.deep_dive, state.documents)
     taken = (dive.held if dive else set()) | state.reserved  # the deep dive's cards and a sprint deck's are dealt elsewhere
@@ -186,7 +178,7 @@ def decide(inputs: Inputs, state: State, cfg: dict, now: datetime, sprint_day: i
     deep = [i for i in _quick_deep(inputs, cards, state, cfg, quick or {}, set(weak)) if i not in taken]
     first = set(weak) | set(deep)
     rest = [i for i in p.picked if i not in first and i not in taken]
-    p.picked = weak + deep + rest[: max(0, int(cfg.get("daily_new", 100)) - len(first))]
+    p.picked = weak + deep + rest[: max(0, int(setting(cfg, "daily_new")) - len(first))]
     stages: dict[str, list[str]] = {}
     if weak:
         stages[WEAK_PART] = list(weak)
@@ -194,6 +186,5 @@ def decide(inputs: Inputs, state: State, cfg: dict, now: datetime, sprint_day: i
         stages[QUICK_PART] = list(deep)
     stages.update(_sittings(cfg, inputs, cards, [i for i in p.picked if i not in first]))
     day = Day(inputs, p, gen, stages, sprint, sprint_day, built, seen, dive, _reviews(inputs, cards, p, state, cfg, taken), quick or {}, deep)
-    if inputs.exam:
-        day.pool = {c.id for c in cards if not tree.is_question(c.topic) or c.topic in reps}  # what the plan can deal
+    day.pool = {c.id for c in cards if not tree.is_question(c.topic) or c.topic in reps}  # what the plan can deal
     return day

@@ -156,11 +156,9 @@ def prerequisites(pts: Points, dag: dict[str, list[str]]) -> dict[str, list[str]
 
 
 def attach(pts: Points, cards: list[CardInfo], base: dict[str, float], topics: set[str], agg: dict, kinds: dict,
-           question: Callable[[str], bool], by_topic: dict[str, list[CardInfo]], spread: float, dag: dict[str, list[str]]) -> Exam | None:
+           question: Callable[[str], bool], by_topic: dict[str, list[CardInfo]], spread: float, dag: dict[str, list[str]]) -> Exam:
     """Where exam points exist, they replace the coarse signals: a question's edges come from the points its answer
     needs, and a card's freq from what the points it teaches are worth. `agg`, `kinds` and the cards are changed."""
-    if not pts.ready:
-        return None
     pts = only_this_plan(pts, {c.id: c.topic for c in cards}, topics)
     teach = teaching(pts, {c.id: c.topic for c in cards})
     lean_on_points(pts, topics, teach, agg, kinds, question)

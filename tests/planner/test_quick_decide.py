@@ -42,3 +42,14 @@ def test_prerequisites_keep_only_points_of_the_deck():
         prereq = {"a": ["b", "x"], "c": ["x"], "y": ["a"]}
 
     assert decide.prerequisites(Model, {"a", "b", "c"}) == {"a": ["b"]}
+
+
+def test_the_study_day_turns_at_four_in_the_morning():
+    # the learner studies at 3-5 am: before four it is still yesterday, and the run at three plans the day that begins an hour later
+    assert CFG["rollover_hour"] == 4
+    assert decide.target_day(datetime(2026, 12, 2, 2, 59), CFG) == "2026-12-01"
+    assert decide.target_day(datetime(2026, 12, 2, 3, 0), CFG) == "2026-12-02"  # the closing run
+    assert decide.target_day(datetime(2026, 12, 2, 3, 59), CFG) == "2026-12-02"
+    assert decide.target_day(datetime(2026, 12, 2, 4, 0), CFG) == "2026-12-02"
+    assert decide.target_day(datetime(2026, 12, 2, 12, 0), CFG) == "2026-12-02"
+    assert decide.target_day(datetime(2026, 12, 2, 4, 0), {**CFG, "rollover_hour": 6}) == "2026-12-01"

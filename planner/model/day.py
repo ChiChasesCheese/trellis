@@ -9,6 +9,14 @@ from typing import Callable
 from trellis.plan import order_by_prereq, prereq_layers
 
 
+DEFAULTS = {"daily_new": 100, "question_share": 0.2, "spread": 0.5, "sessions": 5, "weak_per_day": 20, "representatives": 8}
+
+
+def setting(cfg: dict, key: str):
+    """A knob of the plan: what the config says, else the default."""
+    return cfg.get(key, DEFAULTS[key])
+
+
 def topic_boost(top: Callable[[str], str], topics: set[str], boost: dict[str, float]) -> dict[str, float]:
     """A boost may name a topic or a whole group (a top-level id such as s06); a topic gets the product of both."""
     return {t: boost.get(t, 1.0) * (boost.get(top(t), 1.0) if top(t) != t else 1.0) for t in topics}

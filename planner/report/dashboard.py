@@ -15,11 +15,9 @@ from ..model import exam
 LEARNED = 0.58  # mastery of a card just learned and past its first few-day interval
 
 
-def coverage_metrics(day: Day, cfg: dict) -> dict | None:
+def coverage_metrics(day: Day, cfg: dict) -> dict:
     """The numbers the dashboard leads with, all measured on exam points."""
     inputs, p, gen = day.inputs, day.plan, day.gen
-    if not inputs.exam:
-        return None
     tree = inputs.tree
     pts, model, q_freq = inputs.exam.points, inputs.exam.model, inputs.exam.q_freq
     m = p.card_mastery
@@ -65,7 +63,7 @@ def coverage_metrics(day: Day, cfg: dict) -> dict | None:
             "representatives": (gen["representatives"][-1] if gen and gen.get("representatives") else None), "questions": rows[:30]}
 
 
-def card_worth(day: Day, n: int = 40) -> list[dict] | None:
+def card_worth(day: Day, n: int = 40) -> list[dict]:
     """The cards worth most to learn next, in information terms.
 
     A point's spread is the Shannon entropy, in bits, of the questions that need it, weighted by how often each is asked: 0 when
@@ -73,8 +71,6 @@ def card_worth(day: Day, n: int = 40) -> list[dict] | None:
     its points. Worth = coverage added per unit of reading x (1 + spread): a card that teaches something many questions share,
     briefly, comes first."""
     inputs, p = day.inputs, day.plan
-    if not inputs.exam:
-        return None
     cards, titles = inputs.cards, inputs.titles
     pts, model = inputs.exam.points, inputs.exam.model
     held = model.mastery(p.card_mastery)
@@ -103,11 +99,9 @@ def card_worth(day: Day, n: int = 40) -> list[dict] | None:
     return best[:n]
 
 
-def exam_point_rows(day: Day) -> dict | None:
+def exam_point_rows(day: Day) -> dict:
     """Per point: its weight, the learner's mastery, which questions need it and in what role."""
     inputs, p = day.inputs, day.plan
-    if not inputs.exam:
-        return None
     tree = inputs.tree
     pts, w, teach = inputs.exam.points, inputs.exam.weight, inputs.exam.teach
     held = exam.mastery(pts, p.card_mastery)
@@ -173,7 +167,7 @@ def _topic_rows(day: Day) -> list[dict]:
     return topics
 
 
-def render(day: Day, history: list[dict], activity: list[dict], brief: dict, metrics: dict | None) -> str:
+def render(day: Day, history: list[dict], activity: list[dict], brief: dict, metrics: dict) -> str:
     """The dashboard's page: its template with the day's data in it."""
     inputs, p = day.inputs, day.plan
     ev = inputs.evidence or {}

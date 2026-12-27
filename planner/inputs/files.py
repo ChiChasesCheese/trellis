@@ -32,11 +32,6 @@ def history() -> list[dict]:
     return read_jsonl(config.HISTORY)
 
 
-def last_deal() -> str:
-    """The day (yyyy-mm-dd) of the last real rebuild; empty before the first."""
-    return config.LAST_DEAL.read_text().strip() if config.LAST_DEAL.exists() else ""
-
-
 def deep_dive_state() -> dict:
     return _json(config.DEEP_DIVE, {"current": None, "since": None, "done": []})
 

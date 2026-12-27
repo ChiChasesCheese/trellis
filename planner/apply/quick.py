@@ -7,6 +7,7 @@ import position, which already has every prerequisite before the point built on 
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Callable
 
@@ -78,36 +79,63 @@ def prerequisites(model) -> dict[str, list[str]]:
     return pre
 
 
-def plan(call: Callable, apply: bool, model=None, now: datetime | None = None) -> dict:
-    """Read, decide, and (with `apply`) deal the day's cards and set the day's number."""
+def decided(call: Callable, model=None, now: datetime | None = None):
+    """Read the deck and decide the day. Writes nothing to Anki (the prerequisites copy aside, see `prerequisites`)."""
     cfg = quick_settings(config.quick(config.load()))
     now = now or datetime.now()
     cards = read.load(call)
     prereq = prerequisites(model)
     saved = read.saved_plan()
-    decided = saved.get("day") == decide.target_day(now, cfg)
-    todays = decide.decide(cards, prereq, now, cfg, saved, 0 if decided else read.due_count(cards, call))
+    due = 0 if saved.get("day") == decide.target_day(now, cfg) else read.due_count(cards, call)  # asked only when the day is not decided yet
+    return cards, decide.decide(cards, prereq, now, cfg, saved, due)
+
+
+def write(call: Callable, cards: list[Card], todays: decide.QuickPlan) -> dict:
+    """Deal the day's cards, set the day's number and keep the day's state and log. Returns the result with `moved`."""
     result = todays.result
-    if apply:
-        result["moved"] = deal(call, cards, set(result["first"]))
-        conf = call("getDeckConfig", deck=config.QUICK_DECK)
-        if conf["name"] == config.QUICK_DECK and conf["new"]["perDay"] != result["per_day"]:
-            conf["new"]["perDay"] = result["per_day"]
-            call("saveDeckConfig", config=conf)
-        (config.QUICK_HOME / "plan_state.json").write_text(json.dumps(todays.state, ensure_ascii=False, indent=1), encoding="utf-8")
-        (config.QUICK_HOME / "deepen.json").write_text(json.dumps(todays.deepen, ensure_ascii=False), encoding="utf-8")
-        with (config.QUICK_HOME / "plan_log.jsonl").open("a", encoding="utf-8") as f:
-            f.write(json.dumps({k: v for k, v in result.items() if k != "why"}, ensure_ascii=False) + "\n")
+    result["moved"] = deal(call, cards, set(result["first"]))
+    conf = call("getDeckConfig", deck=config.QUICK_DECK)
+    if conf["name"] == config.QUICK_DECK and conf["new"]["perDay"] != result["per_day"]:
+        conf["new"]["perDay"] = result["per_day"]
+        call("saveDeckConfig", config=conf)
+    (config.QUICK_HOME / "plan_state.json").write_text(json.dumps(todays.state, ensure_ascii=False, indent=1), encoding="utf-8")
+    (config.QUICK_HOME / "deepen.json").write_text(json.dumps(todays.deepen, ensure_ascii=False), encoding="utf-8")
+    with (config.QUICK_HOME / "plan_log.jsonl").open("a", encoding="utf-8") as f:
+        f.write(json.dumps({k: v for k, v in result.items() if k != "why"}, ensure_ascii=False) + "\n")
     return result
 
 
-def for_the_day(model, now: datetime, apply: bool, call: Callable = invoke) -> dict:
-    """The plan for the daily run: empty when the deck's source is not in this checkout, or when planning it fails (the main plan
-    never fails for the quick deck's sake)."""
+def plan(call: Callable, apply: bool, model=None, now: datetime | None = None) -> dict:
+    """Read, decide, and (with `apply`) deal the day's cards and set the day's number."""
+    cards, todays = decided(call, model, now)
+    return write(call, cards, todays) if apply else todays.result
+
+
+@dataclass
+class Day:
+    """The quick deck's decision for the daily run: what the report and the main plan need, and the writes that wait for them."""
+    result: dict
+    cards: list[Card]
+    todays: decide.QuickPlan | None
+
+    def write(self, call: Callable = invoke) -> None:
+        """Deal it. A failure only costs the quick deck its day: the main plan goes on (as it always did)."""
+        if self.todays is None:
+            return
+        try:
+            write(call, self.cards, self.todays)
+        except Exception as e:  # noqa: BLE001
+            print(f"quick deck plan skipped: {type(e).__name__}: {e}")
+
+
+def for_the_day(model, now: datetime, call: Callable = invoke) -> Day:
+    """The decision for the daily run: empty when the deck's source is not in this checkout, or when deciding fails (the main plan
+    never fails for the quick deck's sake). Nothing is written until `Day.write`, after the main plan has been decided."""
     if not (model and read.has_points()):
-        return {}
+        return Day({}, [], None)
     try:
-        return plan(call, apply, model, now)
+        cards, todays = decided(call, model, now)
     except Exception as e:  # noqa: BLE001
         print(f"quick deck plan skipped: {type(e).__name__}: {e}")
-        return {}
+        return Day({}, [], None)
+    return Day(todays.result, cards, todays)

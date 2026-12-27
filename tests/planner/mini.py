@@ -52,17 +52,24 @@ def write(path: Path, text) -> None:
     path.write_text(text if isinstance(text, str) else json.dumps(text), encoding="utf-8")
 
 
-def make_project(root: Path) -> Path:
+def cards_of(per_leaf: int) -> dict[str, str]:
+    """Card id -> node. With `per_leaf` above one every leaf has more cards: `c-cache`, `c-cache-2`, `c-cache-3` ..."""
+    return {cid if n == 0 else f"{cid}-{n + 1}": node for cid, node in CARDS.items() for n in range(per_leaf)}
+
+
+def make_project(root: Path, per_leaf: int = 1) -> Path:
     """The skeleton and cards under `root`, the exam points under `root/kp`. Returns `root`."""
     write(root / "skeleton/sysdesign.yaml", SKELETON)
-    for cid, node in CARDS.items():
+    cards = cards_of(per_leaf)
+    for cid, node in cards.items():
         write(root / f"vault/sysdesign/cards/{cid}.md", f"---\nid: {cid}\nnode: {node}\ntype: qa\n---\n## Q\nWhat is {cid}?\n\n## A\nAn answer for {cid}.\n")
+    teach = lambda leaf, points: {cid: points(cid) for cid, node in cards.items() if node == leaf}  # noqa: E731
     cache = {"topic": "t.cache", "kps": [{"id": "cache.hit", "title": "Hit rate", "core": True}],
-             "cards": {"c-cache": ["cache.hit"]}}
-    queue = {"topic": "t.queue", "kps": [{"id": "queue.order", "title": "Ordering"}], "cards": {"c-queue": ["queue.order"]}}
+             "cards": teach("t.cache.basics", lambda c: ["cache.hit"])}
+    queue = {"topic": "t.queue", "kps": [{"id": "queue.order", "title": "Ordering"}], "cards": teach("t.queue.basics", lambda c: ["queue.order"])}
     url = {"topic": "q.url", "needs": [{"kp": "cache.hit", "role": "必讲", "why": "reads"}],
-           "own": [{"id": "url.id", "title": "Ids", "role": "必讲"}], "cards": {"c-url": ["url.id"]}}
-    feed = {"topic": "q.feed", "needs": [{"kp": "queue.order", "role": "追问", "why": "fan-out"}], "own": [], "cards": {"c-feed": []}}
+           "own": [{"id": "url.id", "title": "Ids", "role": "必讲"}], "cards": teach("q.url.core", lambda c: ["url.id"])}
+    feed = {"topic": "q.feed", "needs": [{"kp": "queue.order", "role": "追问", "why": "fan-out"}], "own": [], "cards": teach("q.feed.core", lambda c: [])}
     for folder, doc in (("topics", cache), ("topics", queue), ("questions", url), ("questions", feed)):
         write(root / f"kp/{folder}/{doc['topic']}.json", doc)
     return root

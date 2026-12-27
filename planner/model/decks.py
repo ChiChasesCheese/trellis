@@ -6,7 +6,6 @@ DEEP_DECK = "5 系统设计高频题"  # one system-design question a day
 # run lent them is still sent home, and is still read as its own deck's card.
 RETIRED = ("1 今日计划", "2 今日算法", "3 今日低层设计")
 DAILY = (*RETIRED, DEEP_DECK)
-CARRIED = "0 昨天没学完"  # what was dealt and not learned comes first the next day
 WEAK_PART = "0 弱项补强"  # sorts before 0 昨天没学完 and every sitting
 QUICK_PART = "0 速刷错题"  # after those two, before every sitting
 WHOLE_QUESTION_TOPS = ("s05", "s07", "s08")  # the groups whose cards are whole questions: the plan gives them their own share

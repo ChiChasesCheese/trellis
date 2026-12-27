@@ -23,6 +23,7 @@ from trellis.project import load_project
 from trellis.sequence import core_leaves
 
 from ..model import exam
+from ..model.day import setting
 from . import config, evidence
 
 DOMAIN = "sysdesign"
@@ -71,7 +72,7 @@ class Inputs:
     titles: dict[str, str]                 # card id -> its short title
     base: dict[str, float]                 # topic -> base weight
     edges: list[Edge]                      # question -> what it needs
-    exam: exam.Exam | None                 # None while there are no exam points
+    exam: exam.Exam
     evidence: dict | None                  # the evidence bank, if it has been written
 
     @property
@@ -101,8 +102,11 @@ def build(cfg: dict, root: Path = config.ROOT) -> Inputs:
     by_topic = card_features(tree, cards, ev)
     agg, kinds = question_edges(tree, topics)
     dag = json.loads(config.DAG.read_text(encoding="utf-8")).get("edges", {}) if config.DAG.exists() else {}
-    spread = float(cfg.get("spread", 0.5))
-    points = exam.attach(exam_points.load(), cards, base, topics, agg, kinds, tree.is_question, by_topic, spread, dag)
+    spread = float(setting(cfg, "spread"))
+    pts = exam_points.load()
+    if not pts.ready:  # every later step weighs cards by exam points: there is no plan without them
+        raise RuntimeError(f"no exam points under {exam_points.KP}: nothing to plan from")
+    points = exam.attach(pts, cards, base, topics, agg, kinds, tree.is_question, by_topic, spread, dag)
     edges = [Edge(a, b, min(s, 6.0), kinds[(a, b)]) for (a, b), s in agg.items()]
     return Inputs(tree, cards, titles, base, edges, points, ev)
 

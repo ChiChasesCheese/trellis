@@ -204,10 +204,8 @@ class Dive:
 
 def todays(inputs, anki: dict[str, dict], anki_today: int, mastery: dict[str, float], seen: set[str], day: str, reserved: set[str],
            paused: set[str], state: dict, documents: tuple[list[dict], list[dict]]) -> Dive | None:
-    """The question of the day. `reserved`: cards a sprint deck owns, never dealt here. None while there is no exam model."""
-    model = inputs.exam.model if inputs.exam else None
-    if not model:
-        return None
+    """The question of the day, if every question is not yet done. `reserved`: cards a sprint deck owns, never dealt here."""
+    model = inputs.exam.model
     tree = inputs.tree
     due = {i for i, c in anki.items() if c["queue"] == 1 or (c["queue"] in (2, 3) and c["due"] <= anki_today)}
     dd = pick(inputs.cards, model, mastery, tree.top, tree.title, seen, due, day, tree.node, state, paused, documents)
