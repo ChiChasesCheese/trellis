@@ -79,6 +79,7 @@ def current(src: Mapping[str, dict[str, str]], root: Path, domain: str, lang: st
 
 
 _FENCE = re.compile(r"^(```|~~~).*?^\1[ \t]*$", re.M | re.S)
+_PATH = re.compile(r"`[^`\n]*[/.][^`\n]*`|[^\s`，、]*/[^\s`，、]*\.\w+")      # a file's name stays what it is
 _CODE = re.compile(r"`([^`\n]+)`")
 _TAG = re.compile(r"</?(?:details|summary|svg|rect|line|polygon|polyline|circle|path|g|text|br|table|tr|td|th|ul|ol|li|b|i|sup|sub)\b", re.I)
 # 3 万, 1.2 亿 and 15 秒 are written another way in English; a bare number is not
@@ -97,7 +98,7 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
         if zh.strip() and not en.strip():
             out.append(f"{k}: missing")
             continue
-        left = len(CJK.findall(en))
+        left = len(CJK.findall(_PATH.sub(lambda m: "" if m[0] in zh else m[0], en)))
         if lang not in HAN and left > max(4, 0.03 * len(CJK.findall(zh))):
             out.append(f"{k}: {left} Chinese characters left")
         if len(_FENCE.findall(zh)) != len(_FENCE.findall(en)):

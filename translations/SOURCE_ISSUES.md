@@ -5,6 +5,19 @@ against primary sources, mend the card, then redo its English (the hash asks for
 
 | card or node | what looks wrong | reported |
 |---|---|---|
+| `lct-analyze-user-website-visit-pattern` | visits a,b,a,b give four different triples, nothing is counted twice; a,b,b,b would show the repeat | 2026-12-27 |
+| `lct-minimum-absolute-difference-between-elements-with-constraint` | the example [5,3,2,10,15], x=1 doesn't show the pitfall: 3 is the successor of 2, so checking successors alone gives 1 too | 2026-12-27 |
+| `lct-find-pivot-index` | says O(1) space but the code builds a prefix list, O(n) | 2026-12-27 |
+| `lct-make-sum-divisible-by-p` | the "empty segment" pitfall is false: need == 0 returns early, else storing first is harmless | 2026-12-27 |
+| `lct-learn-data-structures-1-5` | without a reset after add(0) getProduct meets 0 // 0, not a non-zero value | 2026-12-27 |
+| `lct-my-calendar-iii` | ends before starts at the same moment is right for [start, end); the card calls it the error | 2026-12-27 |
+| `lct-find-the-highest-altitude` | wording of gain[i]: it is the change from point i to i+1 | 2026-12-27 |
+| `aid-pr-open-by-agent` | the line "一个 PR 混多件事…" has lost its label (probably 常见错法): mistakes read as advice | 2026-12-27 |
+| `aid-sdd-urgent-bug` | "30-60-30 的一小时" does not fit the drawing (10 / 30–40 / 10–20 minutes) nor add up to an hour | 2026-12-27 |
+| `aid-skills-activation` | says a wrongly injected skill only costs tokens and changes no behaviour; aid-skills-routing says the body is instructions the agent follows | 2026-12-27 |
+| `aid-ctxfile-prune` | "六行剩两行", but line 6 is marked 改, not deleted | 2026-12-27 |
+| `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
+| `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
 
 ## Settled
 
