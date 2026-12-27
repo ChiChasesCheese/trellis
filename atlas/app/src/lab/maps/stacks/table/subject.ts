@@ -42,8 +42,6 @@ export interface SubjectLayout {
   /** depth of its own name's strip, and how far down the last row ends */
   head: number;
   bottom: number;
-  /** shown smaller than this, in pixels per unit, some names lose their room */
-  least: number;
 }
 
 interface Entry {
@@ -152,7 +150,7 @@ export function layoutSubject(bands: Band[], rect: Rect, phone = false, title = 
   const top = headOf(shelves[0]?.strip ?? 0, underName(shelves[0], nameSpan(title, phone)), phone);
   // depth to spare goes between the shelves, so what lies on a mat fills it
   const air = shelves.length ? Math.max(0, Math.min(2, (rect.d - top - PAD - used) / shelves.length)) : 0;
-  const out: SubjectLayout = { stacks: [], sections: [], bands: bands.map((b) => ({ id: b.id, title: b.title, deep: b.deep, x: 0, z: 0, w: 0, d: 0, strip: g.line, room: 0, from: 0, tops: [] })), used: used + top + PAD, head: top, bottom: 0, least: phone ? g.ppu : g.ppu * SMALLER };
+  const out: SubjectLayout = { stacks: [], sections: [], bands: bands.map((b) => ({ id: b.id, title: b.title, deep: b.deep, x: 0, z: 0, w: 0, d: 0, strip: g.line, room: 0, from: 0, tops: [] })), used: used + top + PAD, head: top, bottom: 0 };
   shelves.forEach((shelf, i) => {
     const head = rect.z + top + shelf.z + i * air;
     const spread = gapOf(shelf, width);

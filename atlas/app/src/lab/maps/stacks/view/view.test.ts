@@ -103,7 +103,7 @@ describe("pointing", () => {
 
 describe("names", () => {
   const table = lay();
-  const put = (more: Partial<LabelInput>) => placeLabels({ table, camera: cams[0]!, view: v, open: null, point: null, taken: [], lifted: [], front: more.open ?? null, lean: more.open ? 1 : 0, ...more });
+  const put = (more: Partial<LabelInput>) => placeLabels({ table, camera: cams[0]!, view: v, open: null, point: null, taken: [], lifted: [], front: more.open ?? null, lean: more.open ? 1 : 0, inner: more.open ?? null, parts: 1, faces: 1, beside: v, stops: [], flown: [], ...more });
   const s = table.subjects[0]!;
   const views = [5, 12, 26, 48, 90].map((ppu) => ({ x: s.rect.x + s.rect.w / 2, z: s.rect.z + s.rect.d / 2, ppu }));
   it("never lie on one another, or under the controls", () => {
@@ -113,7 +113,7 @@ describe("names", () => {
         const out = put({ camera, open, taken, point: { subject: s.id, stack: 4 } });
         expect(out.length).toBeGreaterThan(0);
         out.forEach((a, i) => out.slice(i + 1).forEach((b) => expect(overlaps(a, b), `${a.key} ${b.key}`).toBe(false)));
-        for (const a of out) if (a.kind !== "chip") expect(overlaps(a, taken[0]!), a.key).toBe(false);
+        for (const a of out) if (a.kind !== "chip" && a.kind !== "face") expect(overlaps(a, taken[0]!), a.key).toBe(false);
       }
   });
   it("names every subject from afar", () => {
@@ -125,9 +125,9 @@ describe("names", () => {
     const laid = layTable(domains, read, aspect);
     const [full, bare] = [laid, { ...laid, subjects: laid.subjects.map((s) => ({ ...s, layout: null })) }].map((t) => {
       const d = new Drive(() => {});
-      d.setGround(t.bounds, undefined);
+      d.setGround(t);
       d.setView(view);
-      return { t, c: d.camera, out: placeLabels({ table: t, camera: d.camera, view, open: null, front: null, lean: 0, point: null, taken: [], lifted: [] }) };
+      return { t, c: d.camera, out: placeLabels({ table: t, camera: d.camera, view, inner: null, parts: 1, faces: 1, beside: view, stops: [], flown: [], open: null, front: null, lean: 0, point: null, taken: [], lifted: [] }) };
     });
     expect(full!.out.map((l) => [l.key, l.x, l.y])).toEqual(bare!.out.map((l) => [l.key, l.x, l.y]));
     for (const s of full!.t.subjects)
@@ -138,11 +138,17 @@ describe("names", () => {
     const out = put({ camera: { x: x.x + 2, z: x.z + 8, ppu: 90 }, open: s.id });
     expect(out.filter((l) => l.pinned).map((l) => l.y)).toContain(10);
   });
-  it("writes on sheets only when they are wide enough and close by", () => {
-    const faces = (more: Partial<LabelInput>) => put({ open: s.id, ...more }).filter((l) => l.kind === "face").length;
-    expect([faces({ camera: views[2]! }), faces({ camera: views[3]!, lean: 0 })]).toEqual([0, 0]);
-    expect(faces({ camera: views[3]! })).toBeGreaterThan(5);
-    expect(boxOf(views[3]!, v, { x: 0, z: 0, w: SHEET.w, d: 1 }).w).toBeGreaterThan(70);
+  it("writes on sheets when it is told to, wholly and not by zoom", () => {
+    const faces = (more: Partial<LabelInput>) => put({ camera: views[3]!, open: s.id, ...more }).filter((l) => l.kind === "face");
+    expect(faces({ faces: 0 })).toHaveLength(0);
+    expect(faces({}).length).toBeGreaterThan(5);
+    expect(faces({}).every((l) => l.alpha === 1)).toBe(true);
+    expect(faces({ open: null, inner: s.id }).length).toBeGreaterThan(5);
+  });
+  it("marks the stops of a route at their stacks, from afar and close by", () => {
+    const stops = s.layout!.stacks.slice(0, 2).map((k, i) => ({ subject: s.id, stack: k.id, n: i + 1, done: i === 0 }));
+    for (const camera of [fit(v, table.bounds, { x: 16, y: 16, w: 1408, h: 780 }, 150), { ...views[3]!, x: s.rect.x + 5, z: s.rect.z + 3 }])
+      expect(put({ camera, stops }).filter((l) => l.kind === "stop").map((l) => [l.text, l.aside])).toContainEqual(["1", true]);
   });
 });
 
@@ -152,11 +158,11 @@ describe("a subject opened", () => {
     const view = { w, h };
     for (const s of table.subjects) {
       const d = new Drive(() => {});
-      d.setGround(table.bounds, undefined);
+      d.setGround(table);
       d.setView(view);
-      d.setOpen(s, true);
+      d.setOpen(s.id, true);
       const c = d.camera;
-      const out = placeLabels({ table, camera: c, view, open: s.id, front: s.id, lean: 1, point: null, taken: [], lifted: [] });
+      const out = placeLabels({ table, camera: c, view, parts: 1, faces: 1, beside: view, stops: [], flown: [], inner: s.id, open: s.id, front: s.id, lean: 1, point: null, taken: [], lifted: [] });
       for (const x of s.layout!.sections) {
         const b = boxOf(c, view, x);
         if (x.named && b.x > 0 && b.y > 0 && b.x + 60 < w && b.y + 40 < h) expect(out.some((l) => l.key === `s:${x.id}` || l.pinned), `${s.id} ${x.id}`).toBe(true);

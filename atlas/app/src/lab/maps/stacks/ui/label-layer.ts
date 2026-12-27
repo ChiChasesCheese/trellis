@@ -38,10 +38,10 @@ export function createLabels(root: HTMLElement): (labels: readonly Label[]) => v
         used.set(l.key, s);
       }
       const px = Math.round(l.px * 2) / 2;
-      const sig = `${l.kind}|${l.text}|${l.note ?? ""}|${px}|${l.lines}|${l.strong ? 1 : 0}|${l.pinned ? 1 : 0}|${Math.round(l.w)}|${Math.round(l.h)}`;
+      const sig = `${l.kind}|${l.text}|${l.note ?? ""}|${px}|${l.lines}|${l.strong ? 1 : 0}|${l.pinned ? 1 : 0}|${l.aside ? 1 : 0}|${Math.round(l.w)}|${Math.round(l.h)}`;
       if (s.sig !== sig) {
         s.sig = sig;
-        s.el.className = `stacks-label stacks-label--${l.kind}${l.strong ? " is-core" : ""}${l.empty ? " is-empty" : ""}${l.pinned ? " is-pinned" : ""}`;
+        s.el.className = `stacks-label stacks-label--${l.kind}${l.strong ? " is-core" : ""}${l.empty ? " is-empty" : ""}${l.pinned ? " is-pinned" : ""}${l.aside ? " is-aside" : ""}`;
         s.name.data = l.text;
         s.note.textContent = l.note ?? "";
         s.el.style.cssText = `font-size:${px}px;width:${Math.round(l.w)}px;height:${Math.round(l.h)}px;--lines:${l.lines}`;

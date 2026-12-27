@@ -14,11 +14,14 @@
 .stacks-label--subject { display: flex; align-items: baseline; gap: 10px; font-weight: 600; letter-spacing: -0.01em; }
 .stacks-label--band { font-weight: 600; letter-spacing: -0.01em; }
 .stacks-label--band, .stacks-label--section { display: flex; align-items: flex-end; }
-.stacks-label--section { font-weight: 500; }
+.stacks-label--section { font-weight: 500; text-wrap: balance; }
 .stacks-label--face { line-height: 1.27; }
 .stacks-label--face.is-empty { color: var(--pencil); }
 .stacks-label--face.is-core { font-weight: 600; }
 .stacks-label.is-pinned { background: var(--stock); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); padding: 2px 6px; color: var(--graphite); box-sizing: border-box; }
+.stacks-label--subject.is-aside { color: var(--pencil); }
+.stacks-label--stop { box-sizing: border-box; border-radius: 3px; background: var(--ink); color: var(--stock); border: 1px solid var(--ink); text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 14px; }
+.stacks-label--stop.is-aside { background: var(--stock); color: var(--ink); }
 .stacks-label--chip { display: flex; align-items: baseline; gap: 10px; box-sizing: border-box; padding: 5px 10px; background: var(--card); border: 1px solid var(--ink); border-radius: var(--r-ctl); line-height: 1.35; }
 
 .stacks-places { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -53,15 +56,24 @@
 .stacks-tray li span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; line-break: strict; }
 .stacks-tray li [aria-current] span { font-weight: 600; }
 .stacks-tray li .is-whole { -webkit-line-clamp: 8; }
-.stacks-tray .is-under button > * { visibility: hidden; }
+.stacks-tray .is-under button > * { opacity: 0; } /* still the button's name */
 .stacks-ask { position: absolute; left: 0; top: 0; margin: 0; padding: 8px 17px 0; box-sizing: border-box; pointer-events: none; overflow: hidden; }
 .stacks-ask span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 11; overflow: hidden; overflow-wrap: anywhere; line-break: strict; }
 .stacks button:focus-visible, .stacks-tray ol:has(.is-out button:focus-visible) + .stacks-ask { outline: 2px solid var(--ink); outline-offset: -2px; border-radius: 6px; }
 .stacks-tray .is-out button:focus-visible { outline-color: transparent !important; } /* the ring is around the whole card instead */
 .stacks-tray li .stacks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+/* past this edge the subject goes on */
+.stacks-more { position: absolute; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--stock); color: var(--graphite); font: 400 12.5px / 1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
+.stacks-more:hover { background: var(--well); }
+.stacks-more--left { left: 16px; top: 50%; translate: 0 -50%; flex-direction: row-reverse; }
+.stacks-more--right { right: 16px; top: 50%; translate: 0 -50%; }
+.stacks-more--up { top: 12px; left: 50%; translate: -50% 0; }
+.stacks-more--down { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; }
+
 .stacks-controls { position: absolute; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: var(--s4); padding-right: var(--s4); background: var(--stock); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); }
-.stacks-controls[hidden] { display: none; }
+.stacks-controls[hidden], .stacks-key[hidden] { display: none; }
+.stacks-controls:has(.stacks-key[hidden]) { right: auto; padding-right: 0; }
 .stacks-zoom { display: flex; }
 .stacks-zoom button { width: 36px; height: 36px; padding: 0; border: 0; border-right: 1px solid var(--rule); background: none; color: var(--graphite); cursor: pointer; }
 .stacks-zoom button:hover { background: var(--well); }
@@ -73,6 +85,10 @@
 .stacks-key .is-empty { background: none; border-width: 1px; }
 @media (pointer: coarse), (max-width: 719px) {
   .stacks-zoom button { width: 44px; height: 44px; }
+  .stacks-more { height: 44px; }
+  .stacks-more--left { left: 8px; }
+  .stacks-more--right { right: 8px; }
+  .stacks-more--down { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
   .stacks-x { width: 44px; height: 44px; margin: -8px -4px 0 0; }
   .stacks-tray li button, .stacks-ask { padding-top: 13px; }
   .stacks-tray li b { margin-top: 5px; }

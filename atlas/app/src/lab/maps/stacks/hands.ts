@@ -63,9 +63,9 @@ export class Hands {
     const h = this.all.length === 1 ? this.all[0] : undefined;
     return h && isUp(h) ? h : undefined;
   }
-  /** the tray, and any sheet still in the air: no names there */
+  /** any sheet still in the air: no names there */
   covered(camera: Camera, view: Viewport): Box[] {
-    return this.all.flatMap((h) => [...(h.to ? [h.plan.tray] : []), ...(isUp(h) ? [] : sheetBoxes(h, camera, view))]);
+    return this.all.flatMap((h) => (isUp(h) ? [] : sheetBoxes(h, camera, view)));
   }
   /** 1 when the last card lies on the tray, 0 until just before: the words come with the paper they stand on */
   get dealt(): number {

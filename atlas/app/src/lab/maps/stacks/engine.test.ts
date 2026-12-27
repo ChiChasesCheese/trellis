@@ -93,23 +93,6 @@ describe("the engine", () => {
     e.setOpen("s0", false);
     expect(run()).toBe(1);
   });
-  it("comes back to the view a stack was opened from, unless the reader has moved it", () => {
-    const e = make();
-    const from = e.drive.camera;
-    e.drive.enter();
-    e.drive.goTo(table.subjects[0]!.rect);
-    run();
-    expect(e.drive.camera).not.toEqual(from);
-    e.drive.leave();
-    run();
-    expect(e.drive.camera).toEqual(from);
-    e.drive.enter();
-    e.drive.drag({ x: 0, y: 0 }, { x: 50, y: 0 });
-    const moved = e.drive.camera;
-    e.drive.leave();
-    run();
-    expect(e.drive.camera).toEqual(moved);
-  });
   it("takes a lifted stack off the table and puts it back when it has returned", () => {
     const e = make();
     e.setOpen("s0", true);

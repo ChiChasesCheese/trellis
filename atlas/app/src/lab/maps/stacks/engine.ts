@@ -9,10 +9,12 @@ import { footprint, SHEET } from "./table/measure";
 import type { Subject, Table } from "./table/table";
 import { ease } from "./view/flight";
 import { boxOf, type Box, type Point, type Viewport } from "./view/camera";
-import { placeLabels, type Label } from "./view/labels";
+import { placeLabels, type Label, type RouteStop } from "./view/labels";
 import { riseOf } from "./view/optics";
 import { pick, type Hit } from "./view/pick";
-import { cardBox, type TrayPlan } from "./view/tray";
+import { Fade, Names } from "./names";
+import { beyond, type Beyond } from "./view/beyond";
+import { cardBox, isNarrow, type TrayPlan } from "./view/tray";
 
 /** how long the other subjects take to step back when one is opened */
 const FADE_MS = 240;
@@ -26,7 +28,9 @@ export class Engine {
   /** the subject the others step back for; stays while they come forward again */
   private front: string | null = null;
   private seen: Seen = () => null;
-  private fade = { now: 0, to: 0 };
+  private fade = new Fade(FADE_MS);
+  private names = new Names();
+  private stops: readonly RouteStop[] = [];
   private hover: Spot | null = null;
   private cursor: Spot | null = null;
   private loose = looseSet();
@@ -36,9 +40,11 @@ export class Engine {
   private lost = false;
   private still = false;
   /** screen areas under controls: no names there */
-  private taken: Box[] = [];
+  private taken = new Map<string, Box[]>();
+  /** told whenever the view is at rest */
+  onRest: ((b: Beyond | null) => void) | null = null;
 
-  constructor(private scene: TableScene, private write: (labels: Label[], dealt: number) => void) {
+  constructor(private scene: TableScene, private write: (labels: Label[], dealt: number, tray: Box | null) => void) {
     this.hands = new Hands(scene, () => this.ask());
   }
 
@@ -47,7 +53,7 @@ export class Engine {
   setTable(table: Table, seen: Seen): void {
     this.table = table;
     this.seen = seen;
-    this.drive.setGround(table.bounds, this.subject(this.open));
+    this.drive.setGround(table);
     const x = tableInstances(table, seen);
     this.scene.setTable(x.sheets, x.flats, x.shadows);
     this.hands.setTable(table, x);
@@ -60,8 +66,9 @@ export class Engine {
   setView(v: Viewport): void {
     this.drive.setView(v);
   }
-  setTaken(b: Box[]): void {
-    this.taken = b;
+  setTaken(by: string, b: Box[]): void {
+    if (!b.length && !this.taken.get(by)?.length) return;
+    this.taken.set(by, b);
     this.ask();
   }
   setStill(on: boolean): void {
@@ -76,7 +83,7 @@ export class Engine {
     this.raf = 0;
     this.drive.settle();
     this.hands.settle();
-    this.fade.now = this.fade.to;
+    for (const f of [this.fade, this.names.parts, this.names.faces]) f.now = f.to;
   }
   setLost(on: boolean): void {
     this.lost = on;
@@ -87,11 +94,15 @@ export class Engine {
     if (id) this.front = id;
     this.fade.to = id ? 1 : 0;
     if (snap || this.drive.snap) this.fade.now = this.fade.to;
-    this.drive.setOpen(this.subject(id), snap);
+    this.drive.setOpen(id, snap);
   }
   setHover(s: Spot | null): void {
     if (s?.subject === this.hover?.subject && s?.stack === this.hover?.stack) return;
     this.hover = s;
+    this.ask();
+  }
+  setStops(s: readonly RouteStop[]): void {
+    this.stops = s;
     this.ask();
   }
   setCursor(s: Spot | null): void {
@@ -138,16 +149,21 @@ export class Engine {
   private tick = (t: number): void => {
     this.raf = 0;
     const dt = this.last && t - this.last < 100 ? t - this.last : 1000 / 60;
-    const busy = [this.drive.step(dt), this.hands.step(dt), this.stepFade(dt)].includes(true);
+    const { snap } = this.drive;
+    const busy = [this.drive.step(dt), this.hands.step(dt), this.fade.step(dt, snap), this.names.step(dt, snap, this.open, this.table, this.drive.camera)].includes(true);
     if (this.drive.view.w) this.draw();
     this.last = busy ? t : 0;
     if (busy) this.ask();
   };
-  private stepFade(dt: number): boolean {
-    const gap = this.fade.to - this.fade.now;
-    const step = dt / FADE_MS;
-    this.fade.now = Math.abs(gap) <= step ? this.fade.to : this.fade.now + Math.sign(gap) * step;
-    return gap !== 0;
+  /** what the tray leaves of the window */
+  private beside(tray: Box | null): Viewport {
+    const { view } = this.drive;
+    return !tray ? view : isNarrow(view) ? { w: view.w, h: tray.y } : { w: tray.x, h: view.h };
+  }
+  /** how many parts of the open subject lie out of sight, on each side */
+  beyond(): Beyond | null {
+    const layout = this.subject(this.open)?.layout;
+    return layout && !this.hands.up && !this.drive.moving && this.drive.view.w ? beyond(layout.sections, this.drive.camera, this.drive.view) : null;
   }
 
   private draw(): void {
@@ -165,7 +181,9 @@ export class Engine {
       fade: ease(this.fade.now) * FADE,
       clip: list ? [list.y, list.y + list.h] : [0, view.h],
     });
-    this.write(placeLabels({ table, camera, view, front: this.front, lean: ease(this.fade.now), open: this.open, point: this.hover ?? this.cursor, taken: [...this.taken, ...hands.covered(camera, view)], lifted: hands.all.map((h) => h.stack.id) }), hands.dealt);
+    const tray = hands.up?.plan.tray ?? null;
+    this.write(placeLabels({ table, camera, view, beside: this.beside(tray), inner: this.names.inner, parts: this.names.parts.now, faces: this.names.faces.now, stops: this.stops, front: this.front, lean: ease(this.fade.now), open: this.open, point: this.hover ?? this.cursor, taken: [...this.taken.values()].flat(), flown: hands.covered(camera, view), lifted: hands.all.map((h) => h.stack.id) }), hands.dealt, tray);
+    if (!this.drive.moving) this.onRest?.(this.beyond());
   }
   private point(at: Spot | null, width: number): void {
     const s = at && this.subject(at.subject);

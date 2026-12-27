@@ -25,7 +25,7 @@ export const shortTitle = (t: string): string => t.split(/[：:（(]/)[0]!.trim(
 export function areaOf(d: Pick<IndexDomain, "nodes" | "leaves" | "cards">, phone: boolean, slack = 1): number {
   const branches = Math.max(1, d.nodes - d.leaves);
   // on a desk a large subject is shown smaller, so its names take more of the table
-  const [leaf, branch, card, grow, base] = phone ? [4.86, 20.1, 0.077, 0.0011, 235] : [5.6, 13.7, 0.465, 0.0082, 49];
+  const [leaf, branch, card, grow, base] = phone ? [4.403, 13.71, 0.1792, 0.0008, 303.3] : [5.779, 24.84, 0.0194, 0.0051, 24.35];
   const need = (d.leaves * leaf + branches * branch + d.cards * card) * (1 + grow * Math.sqrt(d.leaves + branches)) + base;
   const mat = need * slack;
   const side = Math.sqrt(mat) + AISLE;
