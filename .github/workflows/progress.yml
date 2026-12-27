@@ -1,0 +1,17 @@
+name: progress
+# Runs on the data branch `atlas-progress` only (the branch carries its own copy of this file): a new Snapshot rebuilds the
+# site. The build itself is atlas.yml on main, since only main may deploy to GitHub Pages.
+on:
+  push:
+    branches: [atlas-progress]
+
+permissions:
+  actions: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run atlas.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}
