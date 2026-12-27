@@ -24,6 +24,7 @@
   - the report, `daily` and `extra` lose the lines of the retired decks; `quick_deck.py select` is gone, and the daily quiz's `settle`, `score`, `import`, `lint` need `--set`;
   - a follow-up job that fails (caps, the algorithm deck, the test decks' backs, the Atlas) no longer stops the ones behind it, and the exit
     code is 1 when one failed.
+- **CHECKED BY** a run on the recording: it holds real cards, so it cannot be a test in the repository. The run is logged in docs/runs.
 
 ### PL-6 The quick deck is written after the day is decided
 - **WHEN** the plan stops with an error after the quick deck was decided

@@ -17,6 +17,7 @@ Every measurement made for a change, oldest first, the failed ones too. Times ar
 | App end to end, first try | `pnpm e2e` | 88 of 205 passed. The 116 WebKit and iPhone tests could not start, because that browser was not installed; one Chromium test failed too, and which one was not kept |
 | App end to end, with WebKit installed | `pnpm e2e` | 205 passed (Chromium 89, WebKit 89, iPhone 27), 1 min 54 s |
 | Types, build, size | `pnpm typecheck`, `build`, `size` | clean; first page 61.8 kB of JavaScript, gzip |
+| Lines run by the Python tests | the same with `--cov=trellis --cov=scripts` | 42% of 18,962 statements; `study_plan.py` 15%, `quick_deck.py` 13%, `cli.py` 69%, `build.py` 92% |
 | Python size | `wc -l` | `trellis/` 14,165 lines, `scripts/` 15,105 |
 | Largest Python files | | `study_plan.py` 1,443 · `cli.py` 1,307 · `quick_deck.py` 1,227 · `build.py` 1,042 |
 | Largest app files | | `views.test.tsx` 717 · `MindMap.tsx` 514 |
