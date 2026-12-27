@@ -107,3 +107,11 @@ def test_a_card_value_is_its_exact_share_of_the_topic_weight():
     cards = [CardInfo(f"c{i}", "l", "t", i, "必会", freq=0.1) for i in range(10)]
     p = plan(cards, {}, {"t": 1.0}, [], {}, now_ms=0, budget=1)
     assert p.card_value["c0"] == 0.1 / cards[0].cost  # unrounded: one topic carries all the weight, nothing is held yet
+
+
+def test_the_topic_curve_ranks_topics_by_weight_per_card():
+    from trellis.plan import TopicScore, _topic_pareto
+    topics = {"big": TopicScore("big", weight=0.6, cards=6), "small": TopicScore("small", weight=0.4, cards=1)}
+    held, curve = _topic_pareto(topics)
+    # the small topic gives 0.4 per card, the big one 0.1 per card: it comes first
+    assert curve == [(pytest.approx(1 / 7), pytest.approx(0.4)), (pytest.approx(1.0), pytest.approx(1.0))]

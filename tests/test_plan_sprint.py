@@ -83,3 +83,23 @@ def test_essence_brings_along_an_unheld_prerequisite():
     model = PointModel({"big": 5.0, "small": 0.1}, {"a": ["big"], "b": ["small"]}, {"big": ["small"]})
     cards = [CardInfo("a", "l1", "t", 1), CardInfo("b", "l2", "t", 1)]
     assert [c.id for c in essence_cards(cards, {}, model, 1, {"big", "small"})] == ["a", "b"]  # `order_by_prereq` then puts b first
+
+
+def test_a_leaf_is_taught_in_its_own_order_whatever_order_the_cards_arrive_in():
+    model = PointModel({"p1": 1.0, "p2": 1.0}, {"first": ["p1"], "second": ["p2"]})
+    cards = [CardInfo("second", "leaf", "t", 2), CardInfo("first", "leaf", "t", 1)]
+    order, _ = coverage_order(cards, {}, model, 2)
+    assert order == ["first", "second"]
+
+
+def test_only_the_primary_point_of_a_card_makes_it_a_teacher_for_the_prerequisite_order():
+    from trellis.plan import order_by_prereq, prereq_layers
+    # "wide" teaches "base" only as a second point; "top" needs "base" first, but no card here teaches it as its main point
+    model = PointModel({"main": 1.0, "base": 1.0, "top": 1.0}, {"wide": ["main", "base"], "top-card": ["top"]},
+                       prereq={"top": ["base"]})
+    assert order_by_prereq(["top-card", "wide"], model) == ["top-card", "wide"]
+    assert prereq_layers(["top-card", "wide"], model) == {"top-card": 0, "wide": 0}
+    # with "base" as the main point of a card, it comes first and the layer counts it
+    model.cards["base-card"] = ["base"]
+    assert order_by_prereq(["top-card", "base-card"], model) == ["base-card", "top-card"]
+    assert prereq_layers(["top-card", "base-card"], model) == {"top-card": 1, "base-card": 0}
