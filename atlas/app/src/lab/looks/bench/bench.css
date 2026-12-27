@@ -8,6 +8,7 @@
   --miss: #a93a26;
   --half: #7a5400;
   --had: #1a6d43;
+  --tick-empty: #9b9d9e;
   --scale: linear-gradient(90deg, var(--map-line) 1px, transparent 1px) 0 0 / 50px 9px repeat-x, linear-gradient(90deg, var(--map-line) 1px, transparent 1px) 0 0 / 10px 5px repeat-x;
 }
 @media (prefers-color-scheme: dark) {
@@ -19,6 +20,7 @@
     --miss: #f18f79;
     --half: #e2b855;
     --had: #66c18b;
+    --tick-empty: #656769;
   }
 }
 :root[data-look="bench"][data-theme="dark"] {
@@ -29,6 +31,7 @@
   --miss: #f18f79;
   --half: #e2b855;
   --had: #66c18b;
+  --tick-empty: #656769;
 }
 :root[data-look="bench"] .bar { border-bottom-color: var(--map-line); }
 :root[data-look="bench"] :is(.bar, .desk-all, .desk-foot, .talk-parts)::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; background: var(--scale); pointer-events: none; }

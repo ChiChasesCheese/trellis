@@ -1,0 +1,26 @@
+.path > .subject { position: relative; overflow: visible; }
+.subject > button { position: relative; flex: none; width: 27px; padding: 0; border: 0; border-left: 1px solid var(--rule); background: none; color: var(--pencil); cursor: pointer; }
+.subject > button::after { content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -5px 0 0 -3px; border: solid; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.subject > button[aria-expanded="true"]::after { margin-top: -2px; transform: rotate(225deg); }
+.subject > button:hover, .subject > button[aria-expanded="true"] { color: var(--ink); }
+.subjects { position: absolute; z-index: 40; left: -1px; top: calc(100% + 9px); display: flex; flex-direction: column; width: min(620px, calc(100vw - 32px)); max-height: min(640px, calc(100dvh - 80px)); background: var(--card); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); outline: 0; white-space: normal; }
+.subjects input { flex: none; margin: 0; padding: var(--s3) var(--s4); border: 0; border-bottom: 1px solid var(--rule); border-radius: 0; background: none; color: var(--graphite); font: inherit; font-size: 15px; outline-offset: -2px; }
+.subjects input::placeholder { color: var(--pencil); opacity: 1; }
+.subjects-lists { overflow: auto; overscroll-behavior: contain; padding: var(--s2) var(--s2) var(--s3); }
+.subjects h2 { margin: var(--s3) var(--s2) var(--s1); font-size: 12px; font-weight: 400; color: var(--pencil); }
+.subjects p { margin: var(--s4) var(--s2); color: var(--pencil); }
+.subjects ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 var(--s3); margin: 0; padding: 0; list-style: none; }
+.subjects .subjects-lists a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: start; gap: 0 var(--s2); height: 100%; padding: var(--s2); overflow: visible; line-height: 1.4; color: var(--graphite); font-weight: 400; text-decoration: none; }
+.subjects a:hover, .subjects a:focus-visible { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+.subjects a[aria-current] b { color: var(--ink); }
+.subjects b { font-size: 14px; font-weight: 500; }
+.subjects small { font-size: 12px; line-height: 20px; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.subjects i { grid-column: 1 / -1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; font-style: normal; color: var(--pencil); }
+.subjects s { display: block; grid-column: 1 / -1; height: 2px; margin: 4px 0 3px; background: var(--rule); text-decoration: none; }
+.subjects s s { margin: 0; background: var(--had); }
+@media (max-width: 700px) {
+  .subject > button { width: 38px; border-left: 0; }
+  .subjects { position: fixed; left: 8px; right: 8px; top: 60px; width: auto; max-height: calc(100dvh - 72px); }
+  .subjects ul { grid-template-columns: 1fr; }
+  .subjects input { font-size: 16px; min-height: 44px; }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { useKernel } from "../kernel/hooks";
 import type { Atlas, World } from "../kernel/protocol";
+import type { Loader } from "../../loader";
 import { entry, type Entry } from "./search";
 
 export type Hit =
@@ -8,11 +9,14 @@ export type Hit =
   | { kind: "node"; domain: string; node: string; label: string; where: string }
   | { kind: "card"; domain: string; node: string; card: string; label: string; where: string };
 
-const elsewhere = new Map<string, Entry<Hit>[]>();
+/** kept with the loader that read them: another language is another loader */
+const read = new WeakMap<Loader, Map<string, Entry<Hit>[]>>();
+const namesOf = (loader: Loader) => read.get(loader) ?? read.set(loader, new Map()).get(loader)!;
 
 /** Every name there is. The open subject is ready at once; card names of the others arrive while the palette is open. */
 export function useNames(atlas: Atlas, world: World | null, on: boolean): { here: Entry<Hit>[]; all: Entry<Hit>[]; loading: boolean } {
   const { loader } = useKernel();
+  const elsewhere = namesOf(loader);
   const [seen, setSeen] = useState(elsewhere.size);
   const domains = atlas.index.domains;
   useEffect(() => {

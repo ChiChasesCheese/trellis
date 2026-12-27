@@ -34,4 +34,10 @@ describe.each(["proof", "kraft", "blueprint", "bench"])("%s", (look) => {
     }).filter(([, r]) => r < 4.5);
     expect(low).toEqual([]);
   });
+  it("shows a card not studied yet: its empty mark stands out from the page", () => {
+    own.forEach((b, i) => {
+      const all = { ...base[i], ...b };
+      for (const g of ["stock", "card"] as const) expect(ratio(all["tick-empty"]!, all[g]!)).toBeGreaterThanOrEqual(i ? 3 : 2.5);
+    });
+  });
 });

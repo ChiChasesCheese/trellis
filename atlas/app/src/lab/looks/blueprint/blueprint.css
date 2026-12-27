@@ -32,7 +32,7 @@
   --leaf-3: #2c8153;
   --leaf-4: #0c5e37;
   --leaf-5: #033a20;
-  --tick-empty: rgba(12, 52, 96, 0.24);
+  --tick-empty: #8295a7;
   --map-line: rgba(12, 52, 96, 0.62);
   --text: #22405f;
   --ask: #6d4c00;
@@ -59,7 +59,7 @@
     --leaf-3: #4aa67a;
     --leaf-4: #7fd19a;
     --leaf-5: #c6f5cf;
-    --tick-empty: rgba(214, 235, 250, 0.28);
+    --tick-empty: #70899f;
     --map-line: rgba(214, 235, 250, 0.6);
     --text: #cfdfeb;
     --ask: #ffd98a;
@@ -86,7 +86,7 @@
   --leaf-3: #4aa67a;
   --leaf-4: #7fd19a;
   --leaf-5: #c6f5cf;
-  --tick-empty: rgba(214, 235, 250, 0.28);
+  --tick-empty: #70899f;
   --map-line: rgba(214, 235, 250, 0.6);
   --text: #cfdfeb;
   --ask: #ffd98a;

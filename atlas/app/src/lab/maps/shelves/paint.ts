@@ -43,7 +43,7 @@ export function paint(g: CanvasRenderingContext2D, s: Size, dpr: number, v: View
     const y = (b.y - v.y) * v.k;
     const w = (b.cols * COL - (COL - CELL)) * v.k;
     if (x > s.w || y > s.h || x + w < 0 || y + (HEAD + b.rows) * v.k < 0) continue;
-    g.globalAlpha = scene.open && scene.open !== b.id ? 0.4 : 1;
+    g.globalAlpha = scene.open && scene.open !== b.id ? 0.55 : 1;
     g.fillStyle = scene.cursor === b.id ? skin.ink : skin.rule;
     g.fillRect(snap(x), snap(headTop(b, v)), w, scene.cursor === b.id ? 3 : v.k < 6 ? 1 : 2);
     const sheet = scene.sheets.get(b.id);

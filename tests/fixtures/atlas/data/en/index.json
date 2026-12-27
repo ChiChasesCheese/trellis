@@ -1,0 +1,14 @@
+{
+ "schema": "trellis.english/1",
+ "domains": {
+  "alpha": {
+   "title": "Alpha",
+   "named": true,
+   "cards": 3,
+   "of": 14,
+   "branches": [
+    "basics"
+   ]
+  }
+ }
+}

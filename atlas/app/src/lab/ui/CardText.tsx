@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from "preact/hooks";
+import { tongue } from "../../english";
 import { renderDiagrams } from "../../diagrams";
 import { renderCard } from "../../sanitize";
 import { getStrings } from "../../strings";
@@ -14,5 +15,11 @@ export function CardText({ atlas, id, text, contentLang, shown = true, class: cl
   useEffect(() => {
     if (shown && ref.current) void renderDiagrams(ref.current, id, atlas.skin, getStrings(atlas.lang));
   }, [html, shown, atlas.skin, atlas.lang, id]);
-  return <div ref={ref} class={`ct ${cls}`} lang={langTag(contentLang)} dangerouslySetInnerHTML={{ __html: html }} />;
+  const lang = tongue(text, contentLang);
+  return (
+    <>
+      {atlas.lang === "en" && lang !== "en" && id.endsWith(":a") && <p class="ct-note">This card has not been translated from Chinese yet.</p>}
+      <div ref={ref} class={`ct ${cls}`} lang={langTag(lang)} dangerouslySetInnerHTML={{ __html: html }} />
+    </>
+  );
 }

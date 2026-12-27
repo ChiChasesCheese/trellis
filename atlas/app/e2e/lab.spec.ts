@@ -103,3 +103,20 @@ test("a phone reaches the parts, the language and home", async ({ page }) => {
   await page.locator(".sheet").getByRole("button", { name: "首页" }).click();
   await expect.poll(() => hash(page)).toBe("#/");
 });
+
+test("the page speaks the browser's language, content and all, until the reader chooses", async ({ browser, baseURL }) => {
+  const page = await (await browser.newContext({ locale: "en-US", baseURL })).newPage();
+  await page.goto(`/lab.html?d=study#/read/${LEAF}`);
+  const card = page.locator(".stage--card");
+  await expect(card).toContainText("Lesson one, question 1");
+  await expect(card).toContainText("第一课问题 4"); // not translated yet: shown as it is
+  await expect(page.locator("html")).toHaveAttribute("lang", "en");
+  await page.getByRole("button", { name: "中文" }).click();
+  await expect(card).toContainText("第一课问题 1");
+  expect(await hash(page)).toContain(`#/read/${LEAF}`);
+  await page.reload();
+  await expect(card).toContainText("第一课问题 1");
+  await page.goto(`/lab.html?d=study&lang=en#/read/${LEAF}`); // a link sent in English
+  await expect(card).toContainText("Lesson one, question 1");
+  await page.context().close();
+});

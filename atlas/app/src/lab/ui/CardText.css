@@ -37,3 +37,4 @@
 .ct a { color: var(--ink); }
 /* code is read letter by letter: "<|" is two signs, not an arrow */
 .stages :is(code, pre) { font-variant-ligatures: none; font-feature-settings: "liga" 0, "calt" 0; }
+.ct-note { margin: 0 0 var(--s4); padding-left: var(--s3); border-left: 2px solid var(--half); color: var(--pencil); font-size: 13px; }

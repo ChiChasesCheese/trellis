@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { DailyDoc, IndexDoc, Lang, Site } from "../../contract";
+import { english, preferred } from "../../english";
 import { useAsync, useChosenLang, useMedia, useTheme } from "../../hooks";
 import type { Loader } from "../../loader";
 import { getStrings } from "../../strings";
@@ -32,31 +33,49 @@ interface Boot {
   daily: DailyDoc;
 }
 
-export function Shell({ loader }: { loader: Loader }) {
+/** `?lang=en` in a link someone was sent; the button in the bar outlives it */
+const linked = (): Lang | null => (/[?&]lang=(zh|en)\b/.exec(location.search)?.[1] as Lang | undefined) ?? null;
+
+export function Shell({ loader: own }: { loader: Loader }) {
+  const [asked, setAsked] = useState(linked);
+  const [chosen, choose] = useChosenLang();
+  const [site] = useAsync(() => own.site(), [own]);
+  // the link's, then the reader's, then the browser's
+  const lang: Lang = asked ?? chosen ?? preferred(site.status === "ok" ? site.data.lang : "zh", navigator.languages ?? []);
+  const chooseLang = useCallback(
+    (l: Lang) => {
+      const q = new URLSearchParams(location.search);
+      q.delete("lang");
+      history.replaceState(history.state, "", `${location.pathname}${q.size ? `?${q}` : ""}${location.hash}`);
+      setAsked(null);
+      choose(l);
+    },
+    [choose],
+  );
+  const loader = useMemo(() => (lang === "en" ? english(own) : own), [own, lang]);
+  const [journal] = useState(() => new Journal());
   const [boot, retry] = useAsync<Boot>(async () => {
     const [site, index, daily] = await Promise.all([loader.site(), loader.index(), loader.daily()]);
     return { site, index, daily };
   }, [loader]);
   if (boot.status === "error")
     return (
-      <StringsCtx.Provider value={getStrings("zh")}>
+      <StringsCtx.Provider value={getStrings(lang)}>
         <ErrorState error={boot.error} retry={retry} />
       </StringsCtx.Provider>
     );
-  return boot.status === "ok" ? <Ready loader={loader} boot={boot.data} /> : <div class="boot" aria-busy="true" />;
+  return boot.status === "ok" ? <Ready key={lang} loader={loader} boot={boot.data} lang={lang} chooseLang={chooseLang} journal={journal} /> : <div class="boot" aria-busy="true" />;
 }
 
-function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
+/** Made anew in the other language: names are kept in many places, and none may stay behind. The address keeps the place. */
+function Ready({ loader, boot, lang, chooseLang, journal }: { loader: Loader; boot: Boot; lang: Lang; chooseLang: (l: Lang) => void; journal: Journal }) {
   const [theme, toggleTheme] = useTheme();
-  const [chosen, chooseLang] = useChosenLang();
-  const lang: Lang = chosen ?? (boot.site.lang === "en" ? "en" : "zh");
   const still = useMedia("(prefers-reduced-motion: reduce)");
   const wide = useMedia("(min-width: 1100px)");
   const [recipe, setRecipe, skin] = useRecipe(shelf, theme);
   const [note, setNote] = useState<Note | null>(null);
   const [layer, setLayer] = useState<Layer>(null);
   const [commands] = useState(() => new Commands());
-  const [journal] = useState(() => new Journal());
   // a link from another device brings its marks along: they join the journal, the link leaves the address
   useState(() => receive(journal, () => setLayer("sync")));
   const map = useRef<MapHandle | null>(null);

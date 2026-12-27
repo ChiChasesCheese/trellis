@@ -54,5 +54,8 @@
    },
    "url": "https://example.com/decisions"
   }
+ ],
+ "translations": [
+  "en"
  ]
 }
