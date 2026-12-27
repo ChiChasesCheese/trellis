@@ -7,6 +7,8 @@ Every measurement made for a change, oldest first, the failed ones too. Times ar
 |---|---|---|---|---|
 | [1](#1-before) | 2026-12-27 | 1c88945e | everything, before the refactor | all tests pass; one command found broken |
 | [2](#2-one-client-same-behaviour) | 2026-12-27 | change 001 | 69 commands replayed, every deck built, old code against new | the same, after two mistakes in the comparison itself |
+| [3](#3-the-new-starting-point) | 2026-12-27 | 7923d4ba | everything but the browser tests, on the new starting point | all tests pass |
+| [4](#4-the-core-split) | 2026-12-27 | da283291 | tests, 15 commands replayed, every deck built | decks the same; 3 tests fail, all waiting for the planner |
 
 ## 1 Before
 
