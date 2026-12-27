@@ -27,7 +27,7 @@ export function Legend({ atlas, lens, onLens, about }: { atlas: Atlas; lens: Len
       </fieldset>
       <p class="shelves-key" aria-live="polite">
         {lens === "repair" && weak === 0 ? (
-          <span>{l("现在没有要补的。", "Nothing to repair now.")}</span>
+          <span>{l("现在没有忘了的。", "Nothing forgotten now.")}</span>
         ) : (
           lensOf(lens).key.map((k) => (
             <span key={k.mark}>

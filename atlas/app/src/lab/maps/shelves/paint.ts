@@ -3,7 +3,7 @@
 import type { IndexDomain } from "../../../contract";
 import type { Size, View } from "./camera";
 import { pitchOf, type Cell, type Sheet } from "./flow";
-import { headTop, markHeight } from "./labels";
+import { headTop, markHeight, over } from "./labels";
 import { NAMES } from "./levels";
 import { markOf, seenMarks, type LensId, type Mark } from "./lens";
 import { CELL, COL, HEAD, type Block, type Plate } from "./plate";
@@ -65,17 +65,17 @@ function cells(rects: Rects, sheet: Sheet, s: Size, v: View, scene: Scene, skin:
   const { k } = v;
   // rules between branches stay faint until the names they carry are there
   const told = k >= NAMES * 0.98;
-  if (told) for (const g of sheet.goesOn) push(rects, skin.hair, (g.x - v.x) * k, snap((g.y - v.y) * k), CELL * k, 1);
+  if (told) for (const g of sheet.goesOn) push(rects, skin.hair, (g.x - v.x) * k, snap((g.y - v.y) * k), over(g.cols) * k, 1);
   const hovered = scene.hover?.domain === sheet.id ? scene.hover.id : null;
   const named = scene.open === sheet.id;
   for (const c of sheet.cells) {
     const x = snap((c.x - v.x) * k);
     const y = (c.y - v.y) * k;
     const box = c.h * k;
-    if (y > s.h || y + box < 0 || x > s.w || x + CELL * k < 0) continue;
+    if (y > s.h || y + box < 0 || x > s.w || x + over(c.span) * k < 0) continue;
     if (c.n.id === hovered) push(rects, skin.well, x - 4, y, CELL * k + 8, box + 2);
     // a top-level branch opens with a rule across its column
-    if (c.head === 2 && (told || c.y > sheet.top + 0.1)) push(rects, told ? skin.rule : skin.hair, x, snap(y), CELL * k, 1);
+    if (c.head === 2 && (told || c.y > sheet.top + 0.1)) push(rects, told ? skin.rule : skin.hair, x, snap(y), over(c.span) * k, 1);
     const full = markHeight(k, c);
     // tall enough to round, a mark's upper edge is as sharp as its foot
     const level = full >= 2.5 ? snap : (n: number) => n;

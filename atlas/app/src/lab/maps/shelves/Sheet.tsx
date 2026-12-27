@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { langTag } from "../../../context";
 import type { TNode } from "../../../tree";
-import { pick, useCommands, useKernel, useL } from "../../kernel/hooks";
+import { pick, useCommands, useKernel, useL, useLog } from "../../kernel/hooks";
 import type { MapProps } from "../../kernel/protocol";
 import { around } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
+import { stopKey, stopMarks, stopWords } from "../../ui/stops";
+import "../../ui/StopNo.css";
 import { FoldOut } from "./FoldOut";
 import { Legend } from "./Legend";
 import { noteOf, tally, type LensId } from "./lens";
@@ -38,9 +40,16 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
   const cell = selected ? sheet?.byId.get(selected) : undefined;
   const opened = close && !!cell && !!world;
 
+  const log = useLog();
+  const stops = useMemo(() => stopMarks(log), [log]);
   const text = useMemo(
     () => ({
-      about: (domain: string, id: string | null) => aboutPlace(index.get(domain)!, id ? (sheets.get(domain) ?? null) : null, id, !domainId, atlas.lang),
+      about: (domain: string, id: string | null) => {
+        const said = aboutPlace(index.get(domain)!, id ? (sheets.get(domain) ?? null) : null, id, !domainId, atlas.lang);
+        const stop = id ? stops.get(stopKey(domain, id)) : undefined;
+        return stop ? [...said, stopWords(stop, atlas.lang)] : said;
+      },
+      stops: [...stops].map(([key, m]) => ({ ...m, domain: key.slice(0, key.indexOf("/")), node: key.slice(key.indexOf("/") + 1) })),
       note: (n: TNode) => noteOf(lens, n, atlas.lang),
       langOf: (id: string) => langTag(index.get(id)?.lang ?? "zh"),
       subject: (id: string) => {
@@ -49,7 +58,7 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
         return { title: id === domainId ? d.title : short, note: pick(tally(lens, d), atlas.lang), lang: d.lang };
       },
     }),
-    [index, sheets, domainId, lens, atlas.lang],
+    [index, sheets, domainId, lens, atlas.lang, stops],
   );
   const scene = { plate, sheets, index, open: domainId, names: world?.names ?? NO_NAMES, lens, selected, cursor: domainId ? null : cursor, opened };
 
@@ -113,7 +122,7 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
           }}
         >
           <div class="sr" role="presentation">
-            {sheet ? <Branches sheet={sheet} selected={selected} opened={opened} lang={atlas.lang} contentLang={index.get(sheet.id)?.lang ?? "zh"} /> : <Subjects plate={plate} index={index} cursor={cursor} lang={atlas.lang} />}
+            {sheet ? <Branches sheet={sheet} selected={selected} opened={opened} stops={stops} lang={atlas.lang} contentLang={index.get(sheet.id)?.lang ?? "zh"} /> : <Subjects plate={plate} index={index} cursor={cursor} lang={atlas.lang} />}
           </div>
         </div>
         {opened && (

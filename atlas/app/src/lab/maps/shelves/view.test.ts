@@ -82,7 +82,7 @@ describe("marks without colour", () => {
   it("says retention and repair in words, and nothing where nothing is known", () => {
     expect(noteOf("hold", node({ hold: 0.724 }), "zh")).toBe("72%");
     expect(noteOf("hold", node({}), "zh")).toBe("");
-    expect(noteOf("repair", node({ flags: ["weak"] }), "en")).toBe("repair");
+    expect(noteOf("repair", node({ flags: ["weak"] }), "en")).toBe("forgotten");
     expect(noteOf("studied", node({ flags: ["weak"], hold: 0.5 }), "en")).toBe("");
   });
 });
@@ -99,7 +99,7 @@ describe("words", () => {
       const all = placeLabels(p, sheets, v, { w: 5000, h: 5000 }).filter((l) => l.domain === d.id && l.cell);
       for (const a of all)
         for (const b of all)
-          if (a !== b && Math.abs(a.x - b.x) < a.w) expect(Math.abs(a.y - b.y), `${a.key} ${b.key} at ${k}`).toBeGreaterThanOrEqual(Math.min(a.h, b.h) - 0.5);
+          if (a !== b && a.x < b.x + b.w && b.x < a.x + a.w) expect(Math.abs(a.y - b.y), `${a.key} ${b.key} at ${k}`).toBeGreaterThanOrEqual(Math.min(a.h, b.h) - 0.5);
     }
   });
   it("come in by importance: subjects, branches, then leaves", () => {
@@ -115,9 +115,10 @@ describe("words", () => {
       const said = placeLabels(p, sheets, { ...v, x: v.x }, { w: 9000, h: 9000 }).filter((l) => l.domain === d.id);
       const tops = sheet.cells.filter((c) => c.n.level === 0);
       expect(said.filter((l) => l.kind === "top").map((l) => l.key)).toEqual(tops.map((c) => c.n.id));
-      const starts = new Set(tops.filter((c) => c.y === p.byId.get(d.id)!.y + HEAD).map((c) => c.x));
+      const heads = tops.filter((c) => c.y === p.byId.get(d.id)!.y + HEAD).reduce((n, c) => n + c.span, 0);
       const columns = new Set(sheet.cells.map((c) => c.x));
-      expect(starts.size + sheet.goesOn.length).toBe(columns.size);
+      // every column stands under exactly one heading, however many columns that spans
+      expect(heads + sheet.goesOn.reduce((n, g) => n + g.cols, 0)).toBe(columns.size);
     }
   });
   it("print a name once per run, however many nested branches repeat it", () => {

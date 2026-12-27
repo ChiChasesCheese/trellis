@@ -4,6 +4,7 @@ import { langTag } from "../../../context";
 import { cardSeen, summaryOf, type TNode } from "../../../tree";
 import { rowLabel, sharedLead } from "../../../cards";
 import { useL } from "../../kernel/hooks";
+import { cardName } from "../../ui/names";
 import { Tick } from "./Tick";
 
 /** A leaf opened where it stands: what it is about, what it rests on and unlocks, and its cards by name. */
@@ -55,7 +56,7 @@ export function LeafBody({ atlas, world, node, onSelect, onRead }: { atlas: Atla
             <li key={c.id}>
               <button data-card={c.id} onClick={() => onRead(node.id, c.id)}>
                 <Tick seen={cardSeen(node, c.id)} lang={atlas.lang} />
-                <span>{rowLabel(c.label ?? c.id, lead)}</span>
+                <span>{cardName(rowLabel(c.label ?? c.id, lead), world.title)}</span>
               </button>
             </li>
           ))}

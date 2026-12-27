@@ -2,6 +2,7 @@
 // before its tree has arrived and keeps it whatever is studied. One unit is one row of the map; every subject is set in
 // the same columns and rows, like the index pages of an atlas.
 import type { IndexDomain } from "../../../contract";
+import { shortName } from "../../ui/names";
 
 /** width of a column, gutter included, in row heights */
 export const COL = 12;
@@ -34,7 +35,7 @@ export interface Plate {
 type Sized = Pick<IndexDomain, "id" | "title" | "nodes" | "leaves">;
 
 /** The part of a subject's title that names it: "Kubernetes：从零到 2026 实践" is "Kubernetes" on a small sheet. */
-export const shortTitle = (t: string): string => t.replace(/[（(][^）)]*[）)]\s*$/, "").split(/[：:]/)[0]!.trim() || t;
+export { shortName as shortTitle };
 
 /** Width of a text in ems: a Chinese character is one, a Latin letter a little over half. */
 export const emsOf = (s: string): number => [...s].reduce((w, c) => w + (c > "⺀" ? 1 : c === " " ? 0.27 : /[A-Z0-9]/.test(c) ? 0.68 : 0.55), 0);
@@ -44,7 +45,7 @@ export const emsOf = (s: string): number => [...s].reduce((w, c) => w + (c > "�
 export const rowsFor = (d: Sized, cols: number): number => Math.ceil((d.leaves + (d.nodes - d.leaves) * 2.6) / cols + 1.5 + TOP);
 
 /** title at 13 px where a column is about 40 px wide: the whole sheet on a laptop */
-const minCols = (d: Sized): number => Math.max(2, Math.ceil((emsOf(shortTitle(d.title)) * 13 + 8) / 40));
+const minCols = (d: Sized): number => Math.max(2, Math.ceil((emsOf(shortName(d.title)) * 13 + 8) / 40));
 /** a block may be this much wider or taller than it is the other way */
 const FLAT = 3.4;
 const TALL = 1.3;
