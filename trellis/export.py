@@ -217,7 +217,7 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
            deny_words: Iterable[str] = (), root: str | Path | None = None) -> dict:
     """Write the contract into `out` (emptied first, see `prepare_out`). Returns {file kind: count}.
     Everything is built in memory, scanned (`private`: a compiled pattern, by default the one from
-    scripts/private_guard.py; `require_scan`: fail when there is none; `deny_words`: fail on these words in published
+    trellis/private_terms.py; `require_scan`: fail when there is none; `deny_words`: fail on these words in published
     content) and only then written, so a hit leaves no tainted output behind."""
     out = Path(out)
     denied = denied_words(published, deny_words)

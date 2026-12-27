@@ -461,6 +461,23 @@ def test_a_private_term_in_a_written_file_fails_the_export_and_is_never_printed(
     assert term not in str(err.value) and "d/alpha.json" in str(err.value)
 
 
+def test_the_default_scan_reads_the_private_terms_file(published, tmp_path, monkeypatch):
+    """No monkeypatch of the loader: the term list on disk is what the default export scans with."""
+    import trellis.private_terms as terms
+    pub, config = published
+    pub = copy.deepcopy(pub)
+    pub["alpha"].skeleton.by_id["basics.one"].title = "第一课 Zorblax"
+    listing = tmp_path / "terms.txt"
+    listing.write_text("# comment\nZorblax\n", encoding="utf-8")
+    monkeypatch.setattr(terms, "TERMS", listing)
+    with pytest.raises(PrivateTermError, match="d/alpha.json"):
+        export(pub, [], tmp_path / "o", site=config.site)
+    monkeypatch.setattr(terms, "TERMS", tmp_path / "missing.txt")
+    export(pub, [], tmp_path / "o", site=config.site)                      # no list: nothing to scan with, not an error ...
+    with pytest.raises(PrivateTermError, match="no private term list"):
+        export(pub, [], tmp_path / "o2", site=config.site, require_scan=True)   # ... unless the scan is required
+
+
 def test_the_default_scan_passes_a_clean_export(published, tmp_path, monkeypatch):
     import trellis.export as ex
     monkeypatch.setattr(ex, "load_private_pattern", lambda: re.compile("Zorblax"))
