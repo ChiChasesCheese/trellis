@@ -1,3 +1,5 @@
+import { langTag } from "../context";
+import { useState } from "preact/hooks";
 import type { IndexDomain, SortKey } from "../contract";
 import { readyCount, shortTitle, sortDomains, weakCount } from "../catalogue";
 import { pct } from "../strip";
@@ -26,6 +28,45 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
   // a column of dashes says nothing: 弱项 shows only once some domain has a weak leaf
   const anyWeak = rows.some((d) => weakCount(d) > 0);
   const shown = cols(t).filter((c) => c.key !== "weak" || anyWeak);
+  const [open, setOpen] = useState(false);
+  // untouched domains fold away, unless nothing at all is studied: then they are the whole catalogue
+  const any = rows.some((d) => d.studied);
+  const started = any ? rows.filter((d) => d.studied) : rows;
+  const rest = any ? rows.filter((d) => !d.studied) : [];
+  const row = (d: IndexDomain) => {
+    const w = weakCount(d);
+    const rdy = readyCount(d);
+    return (
+      <tr key={d.id}>
+        <td class="name">
+          <a lang={langTag(d.lang)} href={`#/d/${encodeURIComponent(d.id)}`}>{shortTitle(d.title)}</a>
+          {rdy > 0 && <span class="rdy-s">{fill(t.readyShort, { n: rdy })}</span>}
+          <span class="strip-s" aria-hidden="true">
+            <Strip studied={d.studied} cards={d.cards} max={20} />
+          </span>
+        </td>
+        <td class="strip-cell">
+          <Strip studied={d.studied} cards={d.cards} max={28} />
+        </td>
+        <td class="r">
+          <span class="num">
+            {d.studied ?? 0}/{d.cards}
+          </span>
+        </td>
+        <td class="r">
+          <span class="num">{d.studied ? pct(d.hold) : "–"}</span>
+        </td>
+        {anyWeak && (
+          <td class={`r${w ? " blight" : ""}`}>
+            <span class={`num${w ? "" : " zero"}`}>{w || "–"}</span>
+          </td>
+        )}
+        <td class="r hide-s ready">
+          <span class={`num${rdy ? "" : " zero"}`}>{rdy || "–"}</span>
+        </td>
+      </tr>
+    );
+  };
   return (
     <table class="cat">
       <caption class="sr">{t.catCaption}</caption>
@@ -41,42 +82,23 @@ export function CatalogueTable({ domains, sort, onSort }: { domains: IndexDomain
           ))}
         </tr>
       </thead>
-      <tbody>
-        {rows.map((d) => {
-          const w = weakCount(d);
-          const rdy = readyCount(d);
-          return (
-            <tr key={d.id}>
-              <td class="name">
-                <a href={`#/d/${encodeURIComponent(d.id)}`}>{shortTitle(d.title)}</a>
-                {rdy > 0 && <span class="rdy-s">{fill(t.readyShort, { n: rdy })}</span>}
-                <span class="strip-s" aria-hidden="true">
-                  <Strip studied={d.studied} cards={d.cards} max={20} />
-                </span>
-              </td>
-              <td class="strip-cell">
-                <Strip studied={d.studied} cards={d.cards} max={28} />
-              </td>
-              <td class="r">
-                <span class="num">
-                  {d.studied ?? 0}/{d.cards}
-                </span>
-              </td>
-              <td class="r">
-                <span class="num">{d.studied ? pct(d.hold) : "–"}</span>
-              </td>
-              {anyWeak && (
-                <td class={`r${w ? " blight" : ""}`}>
-                  <span class={`num${w ? "" : " zero"}`}>{w || "–"}</span>
-                </td>
-              )}
-              <td class="r hide-s ready">
-                <span class={`num${rdy ? "" : " zero"}`}>{rdy || "–"}</span>
+      <tbody>{started.map(row)}</tbody>
+      {rest.length > 0 && (
+        <>
+          <tbody class="cat-fold">
+            <tr>
+              <td colSpan={shown.length}>
+                <button aria-expanded={open} aria-controls="cat-rest" onClick={() => setOpen(!open)}>
+                  <span aria-hidden="true">{open ? "▾" : "▸"}</span> {fill(t.notStarted, { n: rest.length })}
+                </button>
               </td>
             </tr>
-          );
-        })}
-      </tbody>
+          </tbody>
+          <tbody id="cat-rest" hidden={!open}>
+            {rest.map(row)}
+          </tbody>
+        </>
+      )}
     </table>
   );
 }

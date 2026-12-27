@@ -1,12 +1,22 @@
 .ov { max-width: 840px; margin: 0 auto; padding: var(--s6) var(--s4) var(--s8); }
-.ov-total { font-size: var(--t-h4); color: var(--pencil); margin: 0 0 var(--s6); line-height: 1.4; }
+.ov h1 { font-size: var(--t-h2); font-weight: 600; letter-spacing: -0.02em; margin: 0 0 var(--s2); }
+.ov-tagline, .ov-about { color: var(--pencil); margin: 0 0 var(--s2); max-width: 46em; }
+.ov-by { display: flex; flex-wrap: wrap; column-gap: var(--s4); margin: 0; font-size: 13px; color: var(--pencil); }
+.ov-by a { text-decoration: underline; text-underline-offset: 2px; }
+/* totals and the last weeks share one band; the heatmap drops under the totals when there is no room beside them */
+.ov-state { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4) var(--s6); margin: var(--s6) 0; padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.ov-heat { min-width: 0; max-width: 100%; }
+.ov-total { flex: 1 1 260px; font-size: var(--t-h4); color: var(--pencil); margin: 0; line-height: 1.6; }
 .ov-total b { color: var(--graphite); font: 600 var(--t-h1) / 1 var(--mono); letter-spacing: -0.02em; margin: 0 2px; }
-.ov-total .asof { font-size: 13px; color: var(--faint); margin-left: var(--s2); white-space: nowrap; }
-.ov-tagline { font-size: 13px; color: var(--faint); margin: calc(-1 * var(--s4)) 0 var(--s6); max-width: 60ch; }
-.ov h2 { font-size: var(--t-meta); color: var(--faint); font-weight: 500; margin: var(--s8) 0 var(--s2); }
+.ov-total .asof { display: block; font-size: 13px; color: var(--faint); }
+.ov h2 { font-size: var(--t-meta); color: var(--faint); font-weight: 500; margin: 0 0 var(--s2); }
 .defs { margin-top: var(--s8); font-size: 13px; color: var(--pencil); }
 .defs summary { cursor: pointer; font-size: var(--t-meta); color: var(--faint); font-weight: 500; min-height: 32px; }
 .defs dt { color: var(--graphite); font-weight: 500; margin-top: var(--s2); }
 .defs dd { margin: 0; }
-@media (max-width: 700px) { .ov-total b { font-size: var(--t-h2); } .ov { padding-top: var(--s4); } }
+@media (max-width: 700px) {
+  .ov-total b { font-size: var(--t-h2); }
+  .ov { padding-top: var(--s4); }
+  .ov-by a { display: inline-flex; align-items: center; min-height: 44px; } /* touch */
+}
 .ov-total .nw { white-space: nowrap; } /* "学过 1,768 / 14,474 张卡" never leaves its last character behind */

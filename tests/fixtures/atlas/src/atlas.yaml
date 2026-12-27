@@ -10,3 +10,19 @@ site:
   expand_depth: 2
   sort: studied
   show_next: true
+  author:
+    name: sample-author
+    url: https://example.com/sample-author
+  about:
+    zh: 一份编造的样例数据，只用于测试。
+    en: Made-up sample data, used only by tests.
+  links:
+  - kind: source
+    label:
+      zh: 源码
+      en: Source
+    url: https://example.com/source
+  - label:
+      zh: 设计决定
+      en: Decisions
+    url: https://example.com/decisions

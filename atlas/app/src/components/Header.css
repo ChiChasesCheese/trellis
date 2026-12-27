@@ -6,18 +6,21 @@
 .hdr .mark:hover { text-decoration: none; }
 .hdr .sum { color: var(--pencil); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .hdr .sum b { color: var(--graphite); font-weight: 600; font-family: var(--mono); font-size: 12.5px; }
-.hdr .grow { flex: 1; }
+/* the controls keep to the right whatever stands before them */
+.hdr .tail { display: flex; align-items: center; gap: var(--s2); margin-left: auto; }
+.hdr .tail .btn { flex: none; white-space: nowrap; }
 .hdr .search {
   width: 220px; height: 32px; padding: 0 var(--s3);
   border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--well);
 }
 .hdr .search::placeholder { color: var(--faint); }
+@media (max-width: 900px) { .hdr .sum { display: none; } } /* half a date is no date; the first page has it */
 @media (max-width: 700px) {
-  .hdr { gap: var(--s2); }
-  .hdr .sum, .hdr .grow { display: none; }
-  .hdr .search { width: auto; flex: 1; min-width: 0; }
-  .hdr .push { margin-left: auto; }
+  /* the controls drop to a second line when the search box would be squeezed below 96 px */
+  .hdr { gap: var(--s2); flex-wrap: wrap; height: auto; min-height: var(--header-h); padding-top: var(--s1); padding-bottom: var(--s1); }
+  .hdr .sum { display: none; }
+  .hdr .search { width: auto; flex: 1 1 96px; min-width: 0; }
   /* touch: the search box and the theme button are 44 px targets (the header grows from 56 to fit them) */
   .hdr .search { height: 44px; }
-  .hdr .btn { height: 44px; min-width: 44px; }
+  .hdr .btn { height: 44px; min-width: 44px; padding: 0 var(--s2); }
 }

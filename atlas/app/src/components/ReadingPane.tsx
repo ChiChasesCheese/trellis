@@ -1,8 +1,10 @@
+import { useContentLang } from "../context";
 import type { CardLine, DomainDoc, Site } from "../contract";
 import type { Tree, TNode } from "../tree";
 import { summaryOf } from "../tree";
 import { ownCards } from "../cards";
 import { shortTitle } from "../catalogue";
+import { domainHref, hrefFor } from "../router";
 import { pct, ticks } from "../strip";
 import { safeHttpUrl } from "../sanitize";
 import { fill, useT, type Strings } from "../strings";
@@ -23,21 +25,19 @@ interface Props {
   retryCards: () => void;
   external: boolean;
   hasSnapshot: boolean;
-  go: (id: string | null) => void;
   /** the way back up to the map when the pane sits under it */
   toMap: () => void;
 }
 
-const nodeHref = (d: string, id: string) => `#/d/${encodeURIComponent(d)}/n/${encodeURIComponent(id)}`;
-
 function Links({ domain, tree, ids }: { domain: string; tree: Tree; ids: string[] }) {
+  const content = useContentLang();
   const items = ids.map((id) => tree.byId.get(id)).filter((x): x is TNode => !!x);
   if (!items.length) return null;
   return (
-    <ul class="kids kids--plain">
+    <ul class="kids kids--plain" lang={content}>
       {items.map((n) => (
         <li key={n.id}>
-          <a href={nodeHref(domain, n.id)}>{n.title}</a>
+          <a href={domainHref(domain, { node: n.id })}>{n.title}</a>
         </li>
       ))}
     </ul>
@@ -63,16 +63,17 @@ function weakText(t: Strings, site: Site): string {
   return th ? fill(t.weakLineT, { min: th.min_seen, weak: Math.round(th.weak_below * 100) + "%" }) : t.weakLine;
 }
 
-export function ReadingPane({ domain, tree, site, node, cards, retryCards, external, hasSnapshot, go, toMap }: Props) {
+export function ReadingPane({ domain, tree, site, node, cards, retryCards, external, hasSnapshot, toMap }: Props) {
   const t = useT();
+  const content = useContentLang();
   if (!node) {
     const r = domain.studied ?? 0;
     return (
-      <aside class="pane" aria-live="polite">
-        <h2>{shortTitle(domain.title)}</h2>
+      <aside class="pane">
+        <h2 lang={content}>{shortTitle(domain.title)}</h2>
         <div class="figure">
-          <b>{r}</b>
-          <span>{fill(t.figureStudied, { n: domain.cards })}</span>
+          {domain.cards ? <b>{r}</b> : null}
+          <span>{domain.cards ? fill(t.figureStudied, { n: domain.cards }) : t.noCardsYet}</span>
         </div>
         <PaneStrip studied={domain.studied} cards={domain.cards} />
         {hasSnapshot && domain.studied ? <p class="line">{fill(t.holdLine, { pct: pct(domain.hold) })}</p> : null}
@@ -81,7 +82,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
         {site.show_next && domain.next && <NextPanel domain={domain} tree={tree} />}
         {/* no list of the branches here: they are the map's (and the table's) first ring, right beside this pane */}
         <p class="sec">
-          <a href={`#/present/${encodeURIComponent(domain.id)}`}>{t.presentWhole}</a>
+          <a href={hrefFor({ name: "present", id: domain.id })}>{t.presentWhole}</a>
         </p>
       </aside>
     );
@@ -121,13 +122,13 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
     </>
   ) : null;
   return (
-    <aside class="pane" aria-live="polite">
+    <aside class="pane">
       <BackToMap onClick={toMap} label={t.backToMap} />
-      <Crumb domainId={domain.id} domainTitle={domain.title} tree={tree} node={node} go={go} />
-      <h2>{node.title}</h2>
+      <Crumb domainId={domain.id} domainTitle={domain.title} tree={tree} node={node} />
+      <h2 lang={content} data-heading>{node.title}</h2>
       <div class="figure">
-        <b>{node.studied ?? 0}</b>
-        <span>{fill(t.figureStudied, { n: node.cards })}</span>
+        {node.cards ? <b>{node.studied ?? 0}</b> : null}
+        <span>{node.cards ? fill(t.figureStudied, { n: node.cards }) : t.noCardsYet}</span>
       </div>
       <PaneStrip studied={node.studied} cards={node.cards} />
       {hasSnapshot && node.studied ? <p class="line">{fill(t.holdLine, { pct: pct(node.hold) })}</p> : null}
@@ -142,7 +143,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
       )}
       {node.ready && <p class="line">{t.readyLine}</p>}
       {flags.includes("uncovered") && <p class="line">{t.uncoveredLine}</p>}
-      {summaryOf(node) && <p class="summary">{summaryOf(node)}</p>}
+      {summaryOf(node) && <p class="summary" lang={content}>{summaryOf(node)}</p>}
 
       {node.requires.length > 0 && (
         <>
@@ -159,10 +160,10 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
       {node.kids.length > 0 && (
         <>
           <p class="sec">{fill(t.paneChildren, { n: node.kids.length })}</p>
-          <ul class="kids">
+          <ul class="kids" lang={content}>
             {node.kids.map((k) => (
               <li key={k.id}>
-                <a href={nodeHref(domain.id, k.id)}>{k.title}</a>
+                <a href={domainHref(domain.id, { node: k.id })}>{k.title}</a>
                 <span class="num">
                   {k.studied ?? 0}/{k.cards}
                 </span>

@@ -1,4 +1,5 @@
-import { heatCells, heatLevel } from "../heat";
+import { useLayoutEffect, useRef } from "preact/hooks";
+import { heatCells, heatLevel, heatMonths } from "../heat";
 import { fill, useT } from "../strings";
 import "./Heatmap.css";
 
@@ -11,22 +12,18 @@ export function Heatmap({ daily, end }: { daily: Record<string, number>; end: st
   const w = LEFT + cols * (CELL + GAP);
   const h = TOP + 7 * (CELL + GAP);
   const total = cells.reduce((a, c) => a + c.value, 0);
-  const months: { col: number; label: string }[] = [];
-  let lastM = "";
-  for (const c of cells) {
-    if (c.row !== 0) continue;
-    const m = c.date.slice(5, 7);
-    if (m !== lastM) {
-      months.push({ col: c.col, label: fill(t.heatMonth, { m: t.months[Number(m) - 1] ?? Number(m) }) });
-      lastM = m;
-    }
-  }
+  const months = heatMonths(cells);
+  // narrower than the 26 weeks: open on the newest ones
+  const box = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (box.current) box.current.scrollLeft = box.current.scrollWidth;
+  }, [end]);
   return (
-    <figure class="heat" style="margin:0">
+    <figure ref={box} class="heat" style="margin:0">
       <svg width={w} height={h} role="img" aria-label={fill(t.heatAria, { n: total })}>
         {months.map((m) => (
           <text key={m.col} x={LEFT + m.col * (CELL + GAP)} y={10}>
-            {m.label}
+            {fill(t.heatMonth, { m: t.months[m.month - 1] ?? m.month })}
           </text>
         ))}
         {cells.map((c) => (

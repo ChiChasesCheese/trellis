@@ -16,6 +16,13 @@
   "definitions",
   "schemas"
  ],
+ "$defs": {
+  "localized": {
+   "type": "object",
+   "minProperties": 1,
+   "properties": {"zh": {"type": "string"}, "en": {"type": "string"}}
+  }
+ },
  "properties": {
   "schema": {
    "const": "trellis.site/1"
@@ -41,6 +48,32 @@
   },
   "tagline": {
    "type": "string"
+  },
+  "author": {
+   "type": "object",
+   "required": ["name"],
+   "properties": {
+    "name": {"type": "string", "minLength": 1},
+    "url": {"type": "string", "pattern": "^https?://"}
+   },
+   "description": "optional: who made the site"
+  },
+  "about": {
+   "$ref": "#/$defs/localized",
+   "description": "optional: two or three sentences on what is technically interesting, per interface language"
+  },
+  "links": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "required": ["label", "url"],
+    "properties": {
+     "kind": {"const": "source"},
+     "label": {"$ref": "#/$defs/localized"},
+     "url": {"type": "string", "pattern": "^https?://"}
+    }
+   },
+   "description": "optional: where to look further; the one with kind source is also in the header"
   },
   "generated_at": {
    "type": "string"

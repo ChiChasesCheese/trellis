@@ -38,18 +38,18 @@ describe("overview", () => {
     expect(row).toBeTruthy();
     expect(screen.getByText(/个领域/)).toBeTruthy();
     expect(document.querySelector(".heat svg")).toBeTruthy();
-    expect(document.querySelectorAll(".cat tbody tr").length).toBe(3);
+    expect(document.querySelectorAll(".cat tbody:not(.cat-fold) tr").length).toBe(3); // one of them folded away
     // strips are drawn
     expect(document.querySelector(".cat .strip")).toBeTruthy();
   });
 
-  it("the ready column leads: its header explains it, and the whole row is one link", async () => {
+  it("the ready column's header explains it, and the whole row is one link", async () => {
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("link", { name: /甲 Alpha/ });
     const head = screen.getByRole("button", { name: /^可以开始/ });
     expect(head.getAttribute("title")).toMatch(/前置都稳了/);
     // one tab stop per row; the link is stretched over the row (CSS), so a click anywhere in it opens the domain
-    for (const tr of document.querySelectorAll(".cat tbody tr")) {
+    for (const tr of document.querySelectorAll(".cat tbody:not(.cat-fold) tr")) {
       expect(tr.querySelectorAll("a, button, input, select").length).toBe(1);
       expect(tr.querySelector("a")!.getAttribute("href")).toMatch(/^#\/d\//);
     }
@@ -128,8 +128,8 @@ describe("domain", () => {
     go("#/d/alpha");
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
-    fireEvent.click(screen.getAllByRole("button", { name: "展开" })[0]!);
-    fireEvent.click(await screen.findByRole("button", { name: /第二课/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /^展开 / })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: /^第二课/ }));
     expect(location.hash).toBe("#/d/alpha/n/basics.two");
     await screen.findByText("第二课问题 1");
     const back = document.querySelector(".ix-a") as HTMLElement;
@@ -346,10 +346,14 @@ describe("present", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("dialog");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("基础");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("甲 Alpha"); // the cover
+    expect([...document.querySelectorAll(".pres-slide .kids li > span:first-child")].map((e) => e.textContent)).toEqual(["基础", "难点", "富文本"]);
+    expect(document.querySelector(".pres-slide .figure")!.textContent).toBe("8/ 14 张学过");
     await new Promise((r) => setTimeout(r, 20)); // effects (the key listener) have run
     const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
     fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => expect(h1()).toBe("基础"));
+    fireEvent.keyDown(window, { key: " " });
     await waitFor(() => expect(h1()).toBe("难点"));
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     await waitFor(() => expect(h1()).toBe("基础"));
@@ -363,10 +367,20 @@ describe("present", () => {
     await screen.findByRole("dialog");
     await new Promise((r) => setTimeout(r, 20));
     const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(h1()).toBe("难点"));
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(h1()).toBe("富文本")); // 空缺 has no card
+    for (const title of ["基础", "难点", "富文本"]) {
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+      await waitFor(() => expect(h1()).toBe(title)); // 空缺 has no card
+    } // 空缺 has no card
+  });
+
+  it("Space on a focused button presses that button, and does not also turn the page", async () => {
+    go("#/present/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    // not prevented: the browser goes on to click the button
+    expect(fireEvent.keyDown(screen.getByRole("button", { name: /退出/ }), { key: " " })).toBe(true);
+    expect(fireEvent.keyDown(window, { key: " " })).toBe(false);
   });
 
   it("swipes", async () => {
@@ -375,7 +389,7 @@ describe("present", () => {
     const dlg = await screen.findByRole("dialog");
     fireEvent.touchStart(dlg, { touches: [{ clientX: 300 }] });
     fireEvent.touchEnd(dlg, { changedTouches: [{ clientX: 100 }] });
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("难点"));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("基础"));
   });
 });
 
@@ -391,6 +405,8 @@ describe("round 5", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />);
     await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(7));
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+62 个");
   });
@@ -400,6 +416,8 @@ describe("round 5", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />); // 3 + 66 = 69 under 基础
     await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(20));
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+49 个");
     media(true);
@@ -477,10 +495,10 @@ describe("theme", () => {
   });
 });
 
-const openLeaf = async (name: RegExp = /第一课/) => {
-  fireEvent.click(screen.getAllByRole("button", { name: "展开" })[0]!);
+const openLeaf = async (name: RegExp = /^第一课/) => {
+  fireEvent.click(screen.getAllByRole("button", { name: /^展开 / })[0]!);
   const row = (await screen.findByRole("button", { name })).closest('[role="row"]') as HTMLElement;
-  fireEvent.click(within(row).getByRole("button", { name: "展开" }));
+  fireEvent.click(within(row).getByRole("button", { name: /^展开 / }));
 };
 
 describe("cards in the tree", () => {
@@ -517,7 +535,7 @@ describe("cards in the tree", () => {
     render(<App loader={createLoader(SOURCE, { fetchImpl: slow, delayMs: 1 })} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    fireEvent.click(await screen.findByRole("button", { name: /第一课$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^第一课$/ }));
     await screen.findByRole("button", { name: "第一课问题 1，学过" });
     expect(document.querySelector(".pane .ix")).toBeNull();
     await waitFor(() => expect(document.querySelector(".pane p.loading"), document.querySelector(".pane")?.outerHTML).toBeTruthy());
@@ -541,14 +559,14 @@ describe("cards in the tree", () => {
     await screen.findByRole("treegrid");
     await openLeaf(); // opens 基础 by hand, then 第一课
     await screen.findByRole("button", { name: "第一课问题 1，学过" });
-    fireEvent.click(screen.getByRole("button", { name: /第二课/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^第二课/ }));
     await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/basics.two"));
     // 基础 is now also an ancestor of the selection: a flip of the default would have closed it
     expect(screen.getByRole("button", { name: "第一课问题 1，学过" })).toBeTruthy();
     // and the branch holding the selection can still be closed by hand
     const top = screen.getByRole("button", { name: /^基础/ }).closest('[role="row"]') as HTMLElement;
-    fireEvent.click(within(top).getByRole("button", { name: "收起" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: /第二课/ })).toBeNull());
+    fireEvent.click(within(top).getByRole("button", { name: /^收起 / }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^第二课/ })).toBeNull());
   });
 
   it("a link to a node that is not on the map says so instead of failing silently", async () => {
@@ -577,7 +595,7 @@ describe("cards in the tree", () => {
     await screen.findByText("1 / 4");
     const pane = document.querySelector(".pane--card") as HTMLElement;
     expect(within(pane).getAllByRole("link").map((a) => a.textContent)).toContain("第一课");
-    expect((within(pane).getByRole("button", { name: /上一张/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(pane).getByRole("button", { name: /上一张/ }).getAttribute("aria-disabled")).toBe("true");
     const back = pane.querySelector(".ix-a") as HTMLElement;
     expect(back.hidden).toBe(true);
     fireEvent.click(within(pane).getByRole("button", { name: "看背面" }));
@@ -676,7 +694,7 @@ describe("site settings and language", () => {
     expect(screen.getByLabelText("Search nodes and cards in this domain")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cards" })).toBeTruthy();
     expect(screen.getByText("My Atlas")).toBeTruthy();
-    expect(document.title).toBe("My Atlas");
+    await waitFor(() => expect(document.title).toBe("甲 Alpha · My Atlas"));
     expect(screen.queryByText("地图")).toBeNull();
   });
 

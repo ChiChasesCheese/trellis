@@ -34,8 +34,8 @@ GENERATED_AT = "2026-11-28T00:00:00+00:00"
 
 SVG = ('<svg viewBox="0 0 120 40" width="120" height="40"><defs><marker id="arr" markerWidth="6" markerHeight="6" '
        'refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#444"/></marker></defs>'
-       '<rect x="2" y="8" width="40" height="24" rx="4" fill="none" stroke="#444"/>'
-       '<text x="12" y="25" font-size="12">A</text><line x1="42" y1="20" x2="100" y2="20" stroke="#444" marker-end="url(#arr)"/>'
+       '<rect x="2" y="8" width="40" height="24" rx="4" style="fill:var(--chip,#dde);stroke:var(--accent,#36c)"/>'
+       '<text x="12" y="25" font-size="12" style="fill:var(--dim,#666)">A</text><line x1="42" y1="20" x2="100" y2="20" stroke="#444" marker-end="url(#arr)"/>'
        '<circle cx="108" cy="20" r="8" fill="#9bd"/></svg>')
 HOSTILE = ('<script>alert(1)</script><img src="x" onerror="alert(2)"><a href="javascript:alert(3)">link</a>'
            '<iframe src="https://evil.example"></iframe><style>body{display:none}</style>'
@@ -47,6 +47,14 @@ MERMAID = "```mermaid\ngraph TD\n  A[client] --> B{cache}\n  B -->|miss| C[(db)]
 TAKEN = Trace(card_id="", reps=6, lapses=0, interval=40, type=2)
 SLIPPED = Trace(card_id="", reps=6, lapses=3, interval=2, type=2)
 YOUNG = Trace(card_id="", reps=1, lapses=0, interval=1, type=2)
+
+
+PROFILE = {
+    "author": {"name": "sample-author", "url": "https://example.com/sample-author"},
+    "about": {"zh": "一份编造的样例数据，只用于测试。", "en": "Made-up sample data, used only by tests."},
+    "links": [{"kind": "source", "label": {"zh": "源码", "en": "Source"}, "url": "https://example.com/source"},
+              {"label": {"zh": "设计决定", "en": "Decisions"}, "url": "https://example.com/decisions"}],
+}
 
 
 def node(i, title, **kw):
@@ -130,7 +138,7 @@ def build(out: Path) -> None:
     domains = {"alpha": alpha(), "beta": beta(), "gamma": gamma()}
     (src / "atlas.yaml").write_text(yaml.safe_dump({
         "companies_from": "vault/interviews/companies", "domains": list(domains), "strip_tags": ["公司::"],
-        "site": {"title": "Trellis 样例", "expand_depth": 2, "sort": "studied", "show_next": True}},
+        "site": {"title": "Trellis 样例", "expand_depth": 2, "sort": "studied", "show_next": True, **PROFILE}},
         allow_unicode=True, sort_keys=False), encoding="utf-8")
     states: dict[str, dict] = {}
     for name, (sk, cards, due) in domains.items():

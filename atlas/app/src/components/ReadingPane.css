@@ -16,14 +16,12 @@
 .sec { font-size: var(--t-meta); color: var(--faint); font-weight: 500; margin: var(--s6) 0 var(--s2); }
 .kids { list-style: none; margin: 0; padding: 0; }
 .kids li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.kids a, .kids button.link { all: unset; cursor: pointer; font-size: 13.5px; color: var(--graphite); overflow-wrap: anywhere; }
-.kids a:hover, .kids button.link:hover { color: var(--ink); text-decoration: none; }
-.kids a:focus-visible, .kids button.link:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.kids a { all: unset; cursor: pointer; font-size: 13.5px; color: var(--graphite); overflow-wrap: anywhere; }
+.kids a:hover { color: var(--ink); text-decoration: none; }
+.kids a:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 .kids .strip { grid-column: 1 / 3; }
 .kids--plain li { grid-template-columns: 1fr; }
 .readings { margin: 0; padding-left: 1.2em; font-size: 13px; }
-.back-link { all: unset; cursor: pointer; color: var(--ink); font-size: 12.5px; }
-.back-link:hover { text-decoration: underline; }
 .strip-row { display: flex; align-items: center; flex-wrap: wrap; gap: var(--s1) var(--s2); }
 .strip-row .scale { font-size: var(--t-meta); color: var(--faint); white-space: nowrap; }
 @media (max-width: 1100px) {
@@ -39,17 +37,17 @@
   .crumb li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; display: flex; align-items: center; }
   .crumb li > a { display: block; min-height: 44px; line-height: 44px; padding: 0 var(--s1); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .crumb .crumb-first { flex: 0 0 auto; max-width: 36%; }
-  .crumb .crumb-mid { flex: 0 100 auto; min-width: 0; }
+  .crumb .crumb-mid { flex: 0 100 auto; min-width: 36px; } /* never squeezed to nothing: a stop that is there shows */
   .crumb .crumb-last { flex: 0 1 auto; }
   .crumb li:not(:last-child)::after { margin: 0; flex: none; }
   /* every link and button in the pane is a 44 px target (card prose keeps its inline links) */
-  .kids a, .kids button.link { display: flex; align-items: center; min-height: 44px; }
+  .kids a { display: flex; align-items: center; min-height: 44px; }
   .kids li { align-items: center; }
   .kids li .strip { margin-bottom: var(--s2); }
   .readings { list-style: none; padding-left: 0; }
   .readings li { display: flex; align-items: center; min-height: 44px; border-bottom: 1px solid var(--rule); }
   .readings a { display: flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
-  .pane .sec a, .pane .back-link { display: inline-flex; align-items: center; min-height: 44px; }
+  .pane .sec a { display: inline-flex; align-items: center; min-height: 44px; }
   .pane .btn { height: 44px; }
 }
 .sec--back { margin-top: var(--s4); }

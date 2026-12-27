@@ -30,7 +30,7 @@ export function ErrorState({ error, retry }: { error: Error; retry: () => void }
         <b>{t.dataFailed}</b>
         {describeError(error, t)}
       </p>
-      <button class="btn" onClick={retry}>
+      <button class="btn" data-again onClick={retry}>
         {t.retry}
       </button>
     </div>

@@ -7,7 +7,10 @@
     <!-- The page Google's translation proxy loads (src/translate.ts): the same app as index.html, built without the
          content-security policy, which would block the proxy's scripts and our assets on its host. -->
     <meta name="robots" content="noindex" />
+    <!-- with no policy to stop injected script, this page reads no other origin's data (src/loader.ts) -->
+    <meta name="atlas-data-origin" content="same" />
     <title>Trellis</title>
+    <script vite-ignore src="./theme.js"></script>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='2' y='4' width='3' height='8' fill='%232C8654'/%3E%3Crect x='6.5' y='4' width='3' height='8' fill='%232C8654'/%3E%3Crect x='11' y='4' width='3' height='8' fill='none' stroke='%23868C93'/%3E%3C/svg%3E" />
   </head>
   <body>

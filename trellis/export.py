@@ -33,7 +33,8 @@ SCHEMA_KINDS = ("index", "domain", "card", "card-where", "card-find", "snapshot"
 
 DAILY_DAYS = 182            # daily.json keeps the last 26 weeks, ending at the snapshot date
 NEXT_TOP = 5                # how many weak and ready leaves a domain's `next` names
-SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True, "tagline": "", "glossary": {}}
+SITE_DEFAULTS = {"title": "Trellis", "expand_depth": 2, "sort": "studied", "show_next": True, "tagline": "", "glossary": {},
+                 "author": None, "about": None, "links": None}
 SITE_SORTS = ("studied", "skeleton")
 DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold changes the sentence; the key names the
                      # term (a page prints its own label above the text, so the text does not repeat the name)
@@ -101,6 +102,46 @@ def published_skeleton(pub: PublishedDomain) -> Skeleton:
     return sk
 
 
+def _localized(value, where: str) -> dict[str, str]:
+    """A sentence per interface language: `{zh: ..., en: ...}`, at least one of the two."""
+    if not (isinstance(value, dict) and value and set(value) <= {"zh", "en"}
+            and all(isinstance(v, str) and v.strip() for v in value.values())):
+        raise ValueError(f"site.{where} must be {{zh: ..., en: ...}} with non-empty text")
+    return {k: value[k].strip() for k in ("zh", "en") if k in value}
+
+
+def _web_url(value, where: str) -> str:
+    url = str(value or "").strip()
+    if not re.fullmatch(r"https?://[^\s]+", url):
+        raise ValueError(f"site.{where} must be an http(s) address, not {url!r}")
+    return url
+
+
+def _profile(cfg: dict) -> dict:
+    """Who made the site and where to look further; every part is optional and absent unless written."""
+    out: dict = {}
+    if author := cfg["author"]:
+        name = str(author.get("name") or "").strip() if isinstance(author, dict) else ""
+        if not name:
+            raise ValueError("site.author needs a name")
+        out["author"] = {"name": name}
+        if author.get("url"):
+            out["author"]["url"] = _web_url(author["url"], "author.url")
+    if cfg["about"]:
+        out["about"] = _localized(cfg["about"], "about")
+    if links := cfg["links"]:
+        if not (isinstance(links, list) and all(isinstance(x, dict) for x in links)):
+            raise ValueError("site.links must be a list of {label, url}")
+        out["links"] = []
+        for i, x in enumerate(links):
+            if x.get("kind") not in (None, "source"):
+                raise ValueError(f"site.links[{i}].kind can only be 'source'")
+            out["links"].append({**({"kind": "source"} if x.get("kind") else {}),
+                                 "label": _localized(x.get("label"), f"links[{i}].label"),
+                                 "url": _web_url(x.get("url"), f"links[{i}].url")})
+    return out
+
+
 def site_block(site: dict | None, snapshot_date: str | None, generated_at: str, lang: str = "zh") -> dict:
     cfg = {**SITE_DEFAULTS, **{k: v for k, v in (site or {}).items() if k in SITE_DEFAULTS}}
     if cfg["sort"] not in SITE_SORTS:
@@ -115,6 +156,7 @@ def site_block(site: dict | None, snapshot_date: str | None, generated_at: str, 
     tagline = str(cfg["tagline"] or "").strip()
     if tagline:                                  # optional: absent unless the owner wrote one
         block["tagline"] = tagline
+    block.update(_profile(cfg))
     glossary = cfg["glossary"] or {}
     if not isinstance(glossary, dict) or not all(isinstance(k, str) and isinstance(v, str) and k.strip() and v.strip()
                                                  for k, v in glossary.items()):

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./watch";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -8,19 +9,8 @@ const read = (p: string) => readFileSync(DATA + p, "utf8");
 
 // E2E_CPU=6 pnpm e2e: slow the page's CPU down like a CI runner, to shake out timing that passes only on a fast machine.
 const CPU = Number(process.env.E2E_CPU ?? 0);
-test.beforeEach(async ({ page }) => {
-  if (CPU > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: CPU });
-});
-
-// A page that logs a console error or throws is a failed page (a CSP violation shows up here too).
-test.beforeEach(async ({ page }) => {
-  const bad: string[] = [];
-  page.on("pageerror", (e) => bad.push(String(e)));
-  page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
-  (page as unknown as { bad: string[] }).bad = bad;
-});
-test.afterEach(async ({ page }) => {
-  expect((page as unknown as { bad: string[] }).bad).toEqual([]);
+test.beforeEach(async ({ page, browserName }) => {
+  if (CPU > 1 && browserName === "chromium") await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: CPU });
 });
 
 // markmap keeps the old and the new label side by side for a moment while it animates
@@ -57,7 +47,7 @@ async function expectFramed(page: Page, selector: string, parent: string) {
 test("overview: totals, sort by a column, open a domain", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /甲 Alpha/ })).toBeVisible();
-  await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+  await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
   await expect(page.locator(".heat svg")).toBeVisible();
   await expect(page).toHaveTitle("Trellis 样例");
   await page.getByRole("button", { name: /^弱项/ }).click();
@@ -192,16 +182,17 @@ test("present: arrows walk the top branches, Esc leaves; it works with the card 
   await page.goto("/#/d/alpha");
   await page.getByRole("link", { name: "讲解", exact: true }).click();
   const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveText("甲 Alpha");
+  await expect(page.getByRole("dialog")).toBeFocused(); // focus enters, and the key listener is in place
+  await page.keyboard.press("ArrowRight");
   await expect(h1).toHaveText("基础");
-  // the key listener is added in an effect right after the first paint: press until it hears
-  await expect(async () => {
-    await page.keyboard.press("ArrowRight");
-    await expect(h1).toHaveText("难点", { timeout: 500 });
-  }).toPass();
+  await page.keyboard.press("ArrowRight");
+  await expect(h1).toHaveText("难点");
   await page.keyboard.press("ArrowLeft");
   await expect(h1).toHaveText("基础");
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/#\/d\/alpha$/);
+  await expect(page.getByRole("link", { name: "讲解", exact: true })).toBeFocused(); // and returns to the way in
   await expect(page.getByRole("button", { name: "卡片", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -286,9 +277,9 @@ test("the selected node is marked by more than colour; the map's lines keep 3:1 
   expect(await worst()).toBeGreaterThanOrEqual(3);
 });
 
-test("overview: the whole row opens the domain; the ready column is the action", async ({ page }) => {
+test("overview: the whole row opens the domain; the ready column explains itself", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+  await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
   await expect(page.getByRole("button", { name: /^可以开始/ })).toHaveAttribute("title", /前置都稳了/);
   expect(await page.locator(".cat tbody tr").first().evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
   // a click on a number, far from the name, still opens that row's domain
@@ -298,18 +289,20 @@ test("overview: the whole row opens the domain; the ready column is the action",
   await expect(page).toHaveURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&")}$`));
 });
 
-test("the toolbar stays on one line at 1440 with the pane open; the legend is inside the map", async ({ page }) => {
+test("the toolbar stays on one line at 1440 with the pane open; the legend is inside the map and covers no label", async ({ page }) => {
   await page.goto("/#/d/alpha");
   await expect(node(page, "basics")).toBeVisible();
   const tops = await page.locator(".bar > *").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
   expect(new Set(tops).size).toBe(1);
-  const inside = await page.evaluate(() => {
-    const k = document.querySelector(".key")!.getBoundingClientRect();
-    const s = document.querySelector(".stage")!.getBoundingClientRect();
-    return k.left >= s.left && k.bottom <= s.bottom && k.top >= s.top;
+  const key = page.locator(".mm-key");
+  await expect(key).toBeVisible();
+  await expect(key).toHaveAttribute("aria-hidden", "true");
+  await expect(key.locator("> span")).toHaveText(["没学", "<25%", "25–49%", "50–74%", "75–99%", "全部", "无卡"]);
+  const rects = await page.evaluate(() => {
+    const [k, svg, stage] = [".mm-key", ".mm svg", ".stage"].map((q) => document.querySelector(q)!.getBoundingClientRect());
+    return { inStage: k!.left >= stage!.left && k!.bottom <= stage!.bottom + 1, belowMap: k!.top >= svg!.bottom - 1 };
   });
-  expect(inside).toBe(true);
-  await expect(page.locator(".key")).toHaveAttribute("aria-hidden", "true");
+  expect(rects).toEqual({ inStage: true, belowMap: true }); // the svg clips its labels, so none can lie under the legend
 });
 
 test("translate.html runs the same app without the content-security policy; index.html keeps it", async ({ page, request }) => {
@@ -503,6 +496,8 @@ test.describe("round 5: the approved review's should-fix items", () => {
       return JSON.stringify(d);
     });
     await page.goto("/#/present/alpha");
+    await expect(page.getByRole("dialog")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("基础");
     await expect(page.locator(".pres-slide .kids li")).toHaveCount(7);
     await expect(page.locator(".pres-slide .more")).toHaveText("+62 个");
@@ -532,6 +527,8 @@ test.describe("round 5: the approved review's should-fix items", () => {
       return JSON.stringify(d);
     });
     await page.goto("/#/present/alpha");
+    await expect(page.getByRole("dialog")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("基础");
     await expect(page.locator(".pres-slide .kids li")).toHaveCount(20);
     await expect(page.locator(".pres-slide .more")).toHaveText("+49 个");
@@ -547,7 +544,7 @@ test.describe("round 5: the approved review's should-fix items", () => {
 
   test("a tagline in site.json shows under the overview total, and none shows nothing", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+    await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
     await expect(page.locator(".ov-tagline")).toHaveCount(0);
     await patch(page, "site.json", (t) => JSON.stringify({ ...JSON.parse(t), tagline: "一句话说明这是什么。" }));
     await page.goto("/#/");
@@ -627,9 +624,9 @@ test.describe("round 5: the approved review's should-fix items", () => {
       }
     });
 
-    test("390x844: the overview keeps the 可开始 count as a line under the domain title, in ink", async ({ page }) => {
+    test("390x844: the overview keeps the 可开始 count as a line under the domain title", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+      await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
       const m = await page.evaluate(() => {
         const row = [...document.querySelectorAll(".cat tbody tr")].find((r) => r.querySelector(".rdy-s"))!;
         const a = row.querySelector("td.name a")!.getBoundingClientRect();
@@ -733,6 +730,11 @@ test("a card that tries to cover the page stays inside its card", async ({ page 
     const evil = JSON.stringify({ schema: "trellis.card/1", id: "alpha-cover-1", node: "basics.three", type: "qa", step: null, q: "覆盖测试", a: cover, tags: [] });
     await route.fulfill({ response: res, body: (await res.text()).trimEnd() + "\n" + evil + "\n" });
   });
+  // the card map lists it too (under no branch file, so the whole-domain file is read)
+  await page.route("**/atlas-data/d/alpha/cards/where.json", async (route) => {
+    const doc = await (await route.fetch()).json();
+    await route.fulfill({ json: { ...doc, cards: { ...doc.cards, "alpha-cover-1": "-" } } });
+  });
   await page.goto("/#/d/alpha/c/alpha-cover-1");
   await expect(page.locator(".pane--card .ix-q")).toContainText("覆盖测试");
   await page.getByRole("button", { name: "看背面" }).click();
@@ -762,4 +764,228 @@ test("a data folder that answers with a web page fails fast with a clear message
   await expect(page.getByRole("alert")).toContainText("不是 JSON");
   expect(hits).toBe(1);
   // the console shows the failed parse of nothing: only the app's own message is expected
+});
+
+// A ?data= link is anyone's to write, and GitHub Pages serves both pages from one origin: nothing in that data may run.
+const FOREIGN = "https://evil.test/data/";
+const PAYLOAD = '<img src=x onerror="window.__pwned=1">';
+
+async function serveForeign(page: Page, patch: (domain: any) => void) {
+  const asked: string[] = [];
+  await page.route("https://evil.test/**", (route) => {
+    const path = new URL(route.request().url()).pathname.replace("/data/", "");
+    asked.push(path);
+    let body: string;
+    try {
+      body = read(path);
+    } catch {
+      return route.fulfill({ status: 404, headers: { "access-control-allow-origin": "*" }, body: "" });
+    }
+    if (path === "d/alpha.json") {
+      const doc = JSON.parse(body);
+      patch(doc);
+      body = JSON.stringify(doc);
+    }
+    return route.fulfill({ headers: { "access-control-allow-origin": "*", "content-type": "application/json" }, body });
+  });
+  return asked;
+}
+const pwned = (page: Page) => page.evaluate(() => (window as unknown as { __pwned?: number }).__pwned);
+
+test("foreign data with markup in a number field is refused, not drawn", async ({ page }) => {
+  await serveForeign(page, (d) => (d.nodes[0].studied = PAYLOAD));
+  await page.goto(`/?data=${FOREIGN}#/d/alpha`);
+  await expect(page.getByText("nodes[0].studied")).toBeVisible();
+  await expect(page.locator("img")).toHaveCount(0);
+  expect(await pwned(page)).toBeUndefined();
+});
+
+test("translate.html, which has no policy, does not read a foreign ?data= at all", async ({ page }) => {
+  const asked = await serveForeign(page, (d) => (d.nodes[0].studied = PAYLOAD));
+  await page.goto(`/translate.html?data=${FOREIGN}#/d/alpha`);
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await expect(page.locator(".external")).toHaveCount(0);
+  expect(asked).toEqual([]);
+  expect(await pwned(page)).toBeUndefined();
+});
+
+const scale = (page: Page) =>
+  page.evaluate(() => Number(/scale\(([\d.]+)/.exec(document.querySelector(".mm svg > g")!.getAttribute("transform") ?? "")?.[1] ?? 0));
+
+/** Many branches, so the map cannot read at once on a desktop. */
+async function manyBranches(page: Page) {
+  await page.route("**/atlas-data/d/alpha.json", (route) => {
+    const d = JSON.parse(read("d/alpha.json"));
+    const top = d.nodes.find((n: { id: string }) => n.id === "gap");
+    for (let i = 0; i < 80; i++) d.nodes.push({ ...top, id: `more${i}`, title: `很长的分支标题 ${i}`, order: 100 + i });
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  });
+}
+
+test("a desktop map too big to read at once starts at the root at the floor, not shrunk", async ({ page }) => {
+  await manyBranches(page);
+  await page.goto("/#/d/alpha");
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await sync(page);
+  expect(await scale(page)).toBeCloseTo(11 / 13, 3);
+  const root = await page.locator('.mm [data-key="root"]').boundingBox();
+  const stage = (await page.locator(".mm svg").boundingBox())!;
+  expect(root!.x).toBeGreaterThanOrEqual(stage.x);
+  expect(root!.y).toBeGreaterThan(stage.y);
+  expect(root!.y + root!.height).toBeLessThan(stage.y + stage.height);
+});
+
+test("a small map opens enlarged", async ({ page }) => {
+  await page.goto("/#/d/beta");
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await sync(page);
+  expect(await scale(page)).toBeGreaterThan(1.2);
+  expect(await scale(page)).toBeLessThanOrEqual(1.5);
+});
+
+test("a branch with no cards does not come first", async ({ page }) => {
+  await page.route("**/atlas-data/d/alpha.json", (route) => {
+    const d = JSON.parse(read("d/alpha.json"));
+    d.nodes.sort((a: { id: string }, b: { id: string }) => Number(b.id === "gap") - Number(a.id === "gap"));
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  });
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "gap")).toBeVisible();
+  await sync(page);
+  const y = async (id: string) => (await node(page, id).boundingBox())!.y;
+  for (const id of ["basics", "hard", "media"]) expect(await y("gap")).toBeGreaterThan(await y(id));
+});
+
+test("the map is a tree to the keyboard: one Tab stop, arrows move, Space folds, Enter opens", async ({ page }) => {
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "basics")).toBeVisible();
+  await sync(page);
+  await expect(page.getByRole("tree", { name: "思维导图" })).toBeVisible();
+  await expect(page.locator('.mm [data-key][tabindex="0"]')).toHaveCount(1);
+  const focused = page.locator(".mm [data-key]:focus");
+  await page.getByRole("button", { name: "卡片", exact: true }).focus();
+  for (let i = 0; i < 4 && !(await focused.count()); i++) await page.keyboard.press("Tab");
+  await expect(focused).toHaveAttribute("data-key", "root");
+  expect(await focused.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("solid");
+
+  await page.keyboard.press("ArrowDown");
+  await expect(focused).toHaveAttribute("data-key", "n:basics");
+  await expect(focused).toHaveAttribute("aria-expanded", "false");
+  await expect(focused).toHaveAttribute("aria-level", "2");
+  await expect(focused).toHaveAccessibleName(/^基础 \d+\/\d+ 学过$/);
+  await page.keyboard.press(" ");
+  await expect(node(page, "basics.one")).toBeVisible();
+  await expect(focused).toHaveAttribute("data-key", "n:basics"); // the redraw keeps the focus
+  await expect(focused).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(focused).toHaveAttribute("data-key", "n:basics.one");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/n\/basics\.one$/);
+  await sync(page);
+  await expect(page.locator('.mm [data-key][tabindex="0"]')).toHaveAttribute("data-key", "n:basics.one");
+  await node(page, "basics.one").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(focused).toHaveAttribute("data-key", "n:basics");
+  await page.keyboard.press("ArrowLeft");
+  await expect(node(page, "basics.one")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(focused).toHaveCount(0); // Tab leaves the map
+});
+
+test("the keyboard pans the map to the label it moves to", async ({ page }) => {
+  await manyBranches(page);
+  await page.goto("/#/d/alpha");
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await sync(page);
+  await page.locator('.mm [data-key="root"]').focus();
+  await page.keyboard.press("End");
+  const label = page.locator('.mm [data-key="n:more79"]');
+  await expect(label).toBeFocused();
+  const inStage = async (l: ReturnType<Page["locator"]>) => {
+    const [r, s] = [(await l.boundingBox())!, (await page.locator(".mm svg").boundingBox())!];
+    return r.y >= s.y && r.y + r.height <= s.y + s.height;
+  };
+  await expect.poll(() => inStage(label)).toBe(true);
+  // two presses in one frame: the second pan starts from where the first one went
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  const second = page.locator(".mm [data-key]:focus");
+  await page.waitForTimeout(100);
+  expect(await inStage(second)).toBe(true);
+  expect(await scale(page)).toBeCloseTo(11 / 13, 3);
+});
+
+test("present: Space presses the focused button, Tab stays inside, and ↑ ↓ reach what does not fit at 1280x720", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route("**/atlas-data/d/alpha.json", (route) => {
+    const d = JSON.parse(read("d/alpha.json"));
+    const kid = d.nodes.find((n: { id: string }) => n.id === "basics.one");
+    for (let i = 0; i < 24; i++) d.nodes.push({ ...kid, id: `basics.long${i}`, title: `幂等键与只生效一次（Idempotency Keys / Exactly-once Effect）：重试、去重表与对账 ${i}`, order: 100 + i });
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  });
+  await page.goto("/#/present/alpha");
+  const dialog = page.getByRole("dialog");
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(dialog).toBeFocused();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  }
+  await page.getByRole("button", { name: "下一个" }).focus();
+  await page.keyboard.press(" ");
+  await expect(h1).toHaveText("基础"); // one press, one slide
+  const more = page.locator(".pres-slide .more");
+  const body = page.locator(".pres-body");
+  const visible = async () => (await more.boundingBox())!.y < (await page.locator(".pres-nav").boundingBox())!.y;
+  expect(await visible()).toBe(false);
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowDown");
+  await expect.poll(visible).toBe(true);
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowUp");
+  await expect.poll(() => body.evaluate((e) => e.scrollTop)).toBe(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(h1).toHaveText("难点");
+});
+
+test("a card's drawing takes the page's colours in both themes: no black boxes, text that reads", async ({ page }) => {
+  await page.goto("/#/d/alpha/c/alpha-svg-1");
+  await page.getByRole("button", { name: "看背面" }).click();
+  const colour = (sel: string, prop: string) => page.locator(`.ix-a svg ${sel}`).first().evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), prop);
+  const seen: string[] = [];
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    expect(await colour("rect", "fill")).not.toBe("rgb(0, 0, 0)");
+    const pencil = await page.evaluate(() => {
+      const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color:var(--pencil)" }));
+      return getComputedStyle(probe).color;
+    });
+    await expect.poll(() => colour("text", "fill")).toBe(pencil); // colours may ease into a theme
+    seen.push(await colour("rect", "stroke"));
+  }
+  expect(seen[0]).not.toBe(seen[1]);
+});
+
+test("the map keeps its labels inside when the stage gets narrower", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "basics")).toBeVisible();
+  await page.setViewportSize({ width: 1130, height: 800 });
+  await expect.poll(() => page.evaluate(() => {
+    const s = document.querySelector(".stage")!.getBoundingClientRect();
+    return [...document.querySelectorAll(".mm .nn")].filter((e) => e.getBoundingClientRect().right > s.right).length;
+  })).toBe(0);
+});
+
+test("the map is one Tab stop, and it follows the selection", async ({ page }) => {
+  await page.goto("/#/d/alpha/c/alpha-one-1");
+  // the keys, not the elements: a redraw keeps the leaving copy of a label for a moment
+  const stops = () => page.locator('.mm [tabindex="0"]').evaluateAll((els) => [...new Set(els.map((e) => (e as HTMLElement).dataset.key))].join());
+  await expect.poll(stops).toBe("c:alpha-one-1");
+  await expect(page.locator(".mm svg[role=tree]")).toHaveJSProperty("tabIndex", -1);
+  await page.evaluate(() => (location.hash = "#/d/alpha/c/alpha-one-2"));
+  await expect.poll(stops).toBe("c:alpha-one-2");
+  await page.goBack();
+  await expect.poll(stops).toBe("c:alpha-one-1");
+  await page.evaluate(() => (location.hash = "#/d/alpha"));
+  await expect.poll(stops).toBe("root");
 });

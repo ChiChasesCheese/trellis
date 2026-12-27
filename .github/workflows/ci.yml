@@ -8,7 +8,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}   # a run on main saves the diagram cache: let it finish
 
 # Every third-party action is pinned to a full commit SHA (the comment names the release it is).
 #   dorny/paths-filter    ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d  v4.0.3
@@ -51,12 +51,18 @@ jobs:
       - run: pytest -q
       # the build draws every mermaid diagram with headless Chrome (34 min cold); trellis caches each SVG by content
       # hash in sources/local/mermaid-cache, so restoring the last run's cache leaves only new diagrams to draw
-      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: sources/local/mermaid-cache
           key: mermaid-${{ github.run_id }}
           restore-keys: mermaid-
       - run: trellis --all build
+      # saved even when the build failed: the diagrams drawn so far are good, and the next run starts from them
+      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        if: always()
+        with:
+          path: sources/local/mermaid-cache
+          key: mermaid-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: anki-decks

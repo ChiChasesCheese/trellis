@@ -6,20 +6,23 @@ on:
   push:
     branches: [main]
     paths: ["atlas/**", "tests/fixtures/atlas/**", "atlas.yaml", "snapshots/**", "skeleton/**", "vault/**", "trellis/**", ".github/workflows/atlas.yml"]
+  pull_request:      # the same checks, without the deploy
+    paths: ["atlas/**", "tests/fixtures/atlas/**", "atlas.yaml", "trellis/**", ".github/workflows/atlas.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read    # configure-pages reads the site's address
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@07a047e608db84b3d8c06cd9a7c7dcc9c355c18e # v10.3.2
@@ -46,14 +49,23 @@ jobs:
           pnpm test
           pnpm build
           pnpm size
-      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: atlas/app/dist
 
   # the production build, on the committed fixture data, in a real browser; the site is not deployed unless it passes
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { project: chromium, browser: chromium }
+          - { project: webkit, browser: webkit }
+          - { project: iphone, browser: webkit }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -68,14 +80,18 @@ jobs:
         working-directory: atlas/app
         run: |
           pnpm install --frozen-lockfile
-          pnpm exec playwright install --with-deps chromium
+          pnpm exec playwright install --with-deps ${{ matrix.browser }}
       - name: End-to-end
         working-directory: atlas/app
-        run: pnpm e2e
+        run: pnpm e2e --project=${{ matrix.project }}
 
   deploy:
     needs: [build, e2e]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:     # only the deploy may write
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

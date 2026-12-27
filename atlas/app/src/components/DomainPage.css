@@ -8,27 +8,31 @@
 .depth { font-size: 12.5px; color: var(--pencil); display: inline-flex; align-items: center; gap: var(--s1); }
 .stage { position: relative; flex: 1; min-height: 0; }
 .stage--table, .stage--results { overflow: auto; }
-/* the legend sits in the map's bottom-left corner, over the stage, so the toolbar keeps to one line */
-.key { position: absolute; left: var(--s3); bottom: var(--s3); z-index: 1; pointer-events: none; display: flex; gap: var(--s3); align-items: center;
-  font-size: var(--t-meta); color: var(--faint); flex-wrap: wrap; padding: var(--s1) var(--s2); background: var(--stock); border: 1px solid var(--rule); border-radius: var(--r-ctl); }
-.key > span { display: inline-flex; gap: var(--s1); align-items: center; }
 .notice { margin: var(--s3) var(--s4) 0; }
 @media (max-width: 1100px) {
   .app { grid-template-columns: 240px minmax(0, 1fr); height: auto; }
   .stage { flex: none; height: 64vh; }
   .rail { max-height: 64vh; }
 }
+/* an open card gets room, and its text a readable measure */
+/* the columns change at once: under reduced motion the blanket 0.01ms transition would leave the map measuring the old
+   width while it frames the selection */
+.app { transition-property: none; }
+@media (min-width: 1101px) {
+  .app.app--card { grid-template-columns: 280px minmax(0, 1fr) clamp(380px, 34vw, 600px); }
+}
+.pane--card :is(.ix-q, .ix-a) > :not(pre, table, svg, .diagram) { max-width: 36em; }
+/* stacked, the card is first in the page; the domain shelf steps aside (hidden, not moved: it keeps its scroll) */
 @media (max-width: 1100px) {
-  .app--card .pane { order: -1; }
+  .app.app--card { grid-template-columns: minmax(0, 1fr); }
+  .app--card .rail { display: none; }
 }
 @media (max-width: 700px) {
-  .app.app--card { display: flex; flex-direction: column; } /* beats the .app { display: block } below */
   .app { display: block; }
   .rail { max-height: none; }
   .bar { padding: var(--s2) var(--s3); }
   .stage { height: 60vh; }
   .stage--table, .stage--results { height: auto; overflow: visible; } /* one page scroll on a phone, no scroll box inside it */
-  .key { display: none; }
   /* touch: every toolbar control is 44 px tall; the title takes a line of its own, the controls share the next */
   .bar { gap: var(--s1) var(--s2); }
   .bar h1 { flex: 1 0 100%; margin: 0; }
