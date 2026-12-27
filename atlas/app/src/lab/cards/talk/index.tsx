@@ -25,7 +25,7 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
   const { s, update, toggle } = useSession(node.id, cards, current, onCurrent);
 
   const faces = useMemo(() => cards.map(faceOf), [cards]);
-  const names = useMemo(() => cards.map((c, i) => faces[i]!.title ?? cardLabel(c)), [cards, faces]);
+  const names = useMemo(() => cards.map((c, i) => faces[i]!.title ?? faces[i]!.lead ?? cardLabel(c)), [cards, faces]);
   const ids = useMemo(() => cards.map((c) => c.id), [cards]);
   const talks = useMemo(() => log.talks.filter((t) => t.node === node.id && t.domain === world.id), [log.talks, node.id, world.id]);
   const i = Math.max(0, ids.indexOf(s.phase === "ready" ? current : s.card));
@@ -58,7 +58,8 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
     seen.current = step;
   }, [step, s.phase]);
 
-  useEffect(() => {
+  // a layout effect: a second key in the same frame must meet the new card, not the last one
+  useLayoutEffect(() => {
     expose({
       anchor: () => root.current,
       reveal: () => {

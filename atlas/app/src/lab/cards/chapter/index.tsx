@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { cardLabel, rowLabel, sharedLead } from "../../../cards";
 import { useCommands, useKernel, useL, useLog } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
@@ -25,7 +25,7 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
   const faces = useMemo(() => cards.map(faceOf), [cards]);
   const labels = useMemo(() => ownLabels(faces), [faces]);
   const names = useMemo(() => {
-    const whole = cards.map((c, i) => faces[i]!.title ?? cardLabel(c));
+    const whole = cards.map((c, i) => faces[i]!.title ?? faces[i]!.lead ?? cardLabel(c));
     const lead = sharedLead(whole);
     return whole.map((w) => rowLabel(w, lead));
   }, [cards, faces]);
@@ -62,7 +62,8 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
     return true;
   }, [cards, current, flip, isOpen, scrollBy, yOf]);
 
-  useEffect(() => {
+  // a layout effect: a second key in the same frame must meet the new card, not the last one
+  useLayoutEffect(() => {
     expose({ anchor: () => (current === cards[0]!.id ? root.current!.querySelector<HTMLElement>(".chapter-open") : root.current!.querySelector<HTMLElement>(".is-here")), reveal });
     return () => expose(null);
   }, [expose, reveal, current, cards]);

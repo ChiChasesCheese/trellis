@@ -3,7 +3,7 @@ import { cardLabel } from "../../../cards";
 import { useCommands, useKernel, useLog } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
-import { faceOf, ownLabels } from "./face";
+import { faceOf } from "./face";
 import { Foot, MARKS } from "./Foot";
 import { after, again, type Marks } from "./pass";
 import { Question } from "./Question";
@@ -38,8 +38,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   const card = cards[i]!;
   const faces = useMemo(() => cards.map(faceOf), [cards]);
   const face = faces[i]!;
-  const labels = useMemo(() => ownLabels(faces), [faces]);
-  const names = useMemo(() => cards.map((c, n) => faces[n]!.title ?? cardLabel(c)), [cards, faces]);
+  const names = useMemo(() => cards.map((c, n) => faces[n]!.title ?? faces[n]!.lead ?? cardLabel(c)), [cards, faces]);
   const ids = useMemo(() => cards.map((c) => c.id), [cards]);
   const open = log.prefs.open || !!pass.opened[card.id];
 
@@ -103,7 +102,8 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   );
   useSwipe(spread, { hasPrev: i > 0 || !!prev, hasNext: i < cards.length - 1 || !!next, still: atlas.still, onTurn: turn });
 
-  useEffect(() => {
+  // a layout effect: a second key in the same frame must meet the new card, not the last one
+  useLayoutEffect(() => {
     expose({
       anchor: () => root.current,
       reveal: () => {
@@ -131,7 +131,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   return (
     <article class="focus" ref={root} tabIndex={-1} aria-label={node.title}>
       <div class="focus-spread" ref={spread}>
-        <Question key={card.id} atlas={atlas} card={card} face={face} name={names[i]!} labels={labels[i]!} lang={world.doc.lang} at={i + 1} of={cards.length} />
+        <Question key={card.id} atlas={atlas} card={card} face={face} name={names[i]!} lang={world.doc.lang} at={i + 1} of={cards.length} />
         <Answer key={`${card.id}:a`} atlas={atlas} id={card.id} text={face.answer} lang={world.doc.lang} open={open} />
       </div>
       <Foot

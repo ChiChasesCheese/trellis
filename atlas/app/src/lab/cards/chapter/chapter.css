@@ -21,8 +21,10 @@
 .chapter-about { font-size: 19px; line-height: 1.7; color: var(--pencil); max-width: 32em; margin: var(--s4) 0 0; }
 .chapter-facts { font-size: 14px; line-height: 1.7; color: var(--pencil); max-width: 46em; margin: var(--s4) 0 0; }
 .chapter-toc { list-style: none; margin: var(--s8) 0 0; padding: 0; border-top: 1px solid var(--rule); max-width: var(--measure, 612px); }
-.chapter-toc li { display: flex; align-items: baseline; gap: var(--s4); justify-content: space-between; border-bottom: 1px solid var(--rule); break-inside: avoid; }
-.chapter-toc a { color: var(--graphite); font-size: 15px; line-height: 1.5; padding: 9px 0; flex: 1; min-width: 0; }
+.chapter-toc li { display: flex; align-items: baseline; gap: var(--s4); justify-content: space-between; border-bottom: 1px solid var(--rule); break-inside: avoid; padding: 9px 0; position: relative; }
+.chapter-toc a::after { content: ""; position: absolute; inset: 0; }
+.chapter-toc a { color: var(--graphite); font-size: 15px; line-height: 1.5; flex: 1; min-width: 0; }
+.chapter-toc a { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .chapter-why { flex: none; font-size: 13px; color: var(--pencil); }
 .chapter-why--ask::before { content: ""; display: inline-block; width: 16px; margin-right: 8px; border-bottom: 2px solid var(--ink); vertical-align: middle; }
 .chapter-ways { display: flex; flex-wrap: wrap; gap: 0 var(--s6); border: 0; padding: 0; margin: var(--s4) 0 0; }
@@ -53,7 +55,8 @@
 .chapter-marks { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s6); }
 .chapter-marks [aria-pressed="true"] { border-color: var(--ink); color: var(--graphite); box-shadow: inset 0 -2px var(--ink); }
 
-.chapter-end { min-height: 78vh; padding: var(--s8) 0 clamp(64px, 12vh, 120px); border-top: 1px solid var(--rule-strong); }
+.chapter details { font-size: 15px; }
+.chapter > .chapter-end { max-width: var(--measure, 612px); min-height: 78vh; padding: var(--s8) 0 clamp(64px, 12vh, 120px); border-top: 1px solid var(--rule-strong); }
 .chapter-end > p { color: var(--pencil); max-width: 46em; margin: var(--s2) 0 0; }
 .chapter-back { list-style: none; margin: var(--s6) 0 var(--s8); padding: 0; max-width: var(--measure, 612px); }
 .chapter-back li { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); }
@@ -70,9 +73,12 @@
   .chapter h2, .chapter-next strong { font-size: 21px; }
   .chapter .chapter-lead .ct { font-size: 18px; }
   .chapter-about { font-size: 17px; }
+  .chapter-toc li { display: block; }
+  .chapter-toc .chapter-why { display: block; }
   .chapter-card.is-here::before { left: -12px; }
 }
 @media (pointer: coarse) {
   .chapter .btn, .chapter-ways label, .chapter summary { min-height: 44px; }
-  .chapter-toc a, .chapter-back a { padding-block: 11px; }
+  .chapter-toc li { padding-block: 11px; }
+  .chapter-back a { padding-block: 11px; }
 }

@@ -35,6 +35,7 @@
 .talk .ct > :is(pre, table, .diagram):last-child { margin-bottom: 0; }
 .talk .ct > :first-child { margin-top: 0; }
 .talk .ct svg:not(.diagram svg) { display: block; width: 100%; max-width: 480px; }
+.talk details { font-size: 15px; }
 .talk mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -2px var(--ink); }
 
 .talk-foot { position: sticky; bottom: var(--stage-foot, 0px); display: flex; justify-content: center; align-items: center; gap: var(--s3); min-height: 64px; padding: var(--s2) clamp(12px, 5cqi, 56px); background: var(--stock); border-top: 1px solid var(--rule-strong); }

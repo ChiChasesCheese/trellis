@@ -75,6 +75,7 @@ export function useReading({ root, first, current, onCurrent, onShare }: Options
     const measure = () => {
       frame = 0;
       const box = scroller.getBoundingClientRect();
+      if (!box.height) return; // not laid out: nothing is being read
       const all = sections();
       const spans: Span[] = all.map((s) => {
         const r = s.getBoundingClientRect();

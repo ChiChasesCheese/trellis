@@ -8,7 +8,7 @@ import { runs, type Face } from "./face";
 export const Title = ({ of }: { of: string }) => <>{runs(of).map((r, i) => (r.code ? <code key={i}>{r.text}</code> : r.text))}</>;
 
 /** The left page. It stays where it is when the answer opens, so the two can be compared. */
-export function Question({ atlas, card, face, name, labels, lang, at, of }: { atlas: Atlas; card: CardLine; face: Face; name: string; labels: string[]; lang: string; at: number; of: number }) {
+export function Question({ atlas, card, face, name, lang, at, of }: { atlas: Atlas; card: CardLine; face: Face; name: string; lang: string; at: number; of: number }) {
   const l = useL();
   const bare = !face.title && !!face.lead;
   return (
@@ -20,7 +20,6 @@ export function Question({ atlas, card, face, name, labels, lang, at, of }: { at
         <h1 tabIndex={-1}><Title of={name} /></h1>
       )}
       {face.ask && <CardText atlas={atlas} id={`${card.id}:q`} text={face.ask} contentLang={lang} />}
-      {labels.length > 0 && <p class="focus-labels">{labels.map((x) => <span key={x}>{x}</span>)}</p>}
     </section>
   );
 }
