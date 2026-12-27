@@ -1,6 +1,7 @@
 // The camera over the table, as arithmetic: no three.js here, so picking, labels and tests need no GPU. The renderer sets
 // its own camera from the same numbers (`poseOf`), and a test holds the two together.
 import type { Rect } from "../table/measure";
+import { pitchOf } from "./optics";
 
 export interface Camera {
   /** the point of the table in the middle of the view */
@@ -24,16 +25,6 @@ export interface Box extends Point {
 
 /** A long lens: lines stay all but parallel, so the table reads as a plan and still has depth. */
 export const FOV = (8 * Math.PI) / 180;
-const LOW = 9;
-const HIGH = 58;
-const STEEP = (44 * Math.PI) / 180;
-const FLAT = (27 * Math.PI) / 180;
-
-/** Angle away from straight down. Far off it leans, so the heights of the stacks show; close up it stands over the names. */
-export function pitchOf(ppu: number): number {
-  const t = Math.min(1, Math.max(0, Math.log(ppu / LOW) / Math.log(HIGH / LOW)));
-  return STEEP + (FLAT - STEEP) * t * t * (3 - 2 * t);
-}
 
 export const focal = (v: Viewport): number => v.h / 2 / Math.tan(FOV / 2);
 

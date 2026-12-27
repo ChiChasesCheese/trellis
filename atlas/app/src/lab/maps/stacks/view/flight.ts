@@ -9,7 +9,7 @@ export interface Flight {
   ms: number;
 }
 
-export function flight(a: Camera, b: Camera, v: Viewport, most = 480): Flight {
+export function flight(a: Camera, b: Camera, v: Viewport, most = 300): Flight {
   const w0 = v.w / a.ppu;
   const w1 = v.w / b.ppu;
   const dx = b.x - a.x;

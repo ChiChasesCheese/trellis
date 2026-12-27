@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Engine } from "./engine";
-import { sheetProgress } from "./scene/hand";
+import { isDown, isUp, newHand, stepHand } from "./scene/hand";
 import { Paper, tableInstances } from "./scene/instances";
 import type { TableScene } from "./scene/scene";
 import { lay } from "./testkit";
-import { opening } from "./ui/opening";
+import { questionOf, shortName } from "./ui/words";
 import { planTray } from "./view/tray";
 
 const table = lay();
@@ -22,9 +22,27 @@ describe("sheets", () => {
     expect(kinds(tableInstances(table, () => null).sheets, Paper.studied)).toBe(studied);
     expect(kinds(tableInstances(table, () => []).sheets, Paper.studied)).toBe(0);
   });
-  it("leave one after the other and all arrive, there and back", () => {
-    for (const to of [0, 1] as const) for (const i of [0, 4]) expect([sheetProgress(0, i, 5, to), sheetProgress(1, i, 5, to)]).toEqual([0, 1]);
-    expect(sheetProgress(0.4, 0, 5, 1)).toBeGreaterThan(sheetProgress(0.4, 4, 5, 1));
+  const hand = (n: number) => newHand({ ...table.subjects[0]!.layout!.stacks[1]!, cards: n }, 0, planTray({ w: 1440, h: 850 }, 90, Array.from({ length: n }, () => "a"), false), 0);
+  it("leave in order and are all dealt within 300 ms, however many there are", () => {
+    for (const n of [1, 5, 40]) {
+      const h = hand(n);
+      stepHand(h, 60);
+      h.sheets.slice(1).forEach((x, i) => expect(x.x).toBeLessThanOrEqual(h.sheets[i]!.x));
+      for (let t = 60; t < 300; t += 16) stepHand(h, 16);
+      expect(isUp(h)).toBe(true);
+    }
+  });
+  it("turn round on the way without a jump", () => {
+    const h = hand(6);
+    let most = 0;
+    for (let t = 0; t < 700; t += 8) {
+      if (t === 96) Object.assign(h, { to: 0, since: 0 });
+      const had = h.sheets.map((x) => x.x);
+      stepHand(h, 8);
+      most = Math.max(most, ...h.sheets.map((x, i) => Math.abs(x.x - had[i]!)));
+    }
+    expect(most).toBeLessThan(0.11);
+    expect(isDown(h)).toBe(true);
   });
 });
 
@@ -114,10 +132,13 @@ describe("the engine", () => {
   });
 });
 
-describe("the opening of a card", () => {
-  it("goes on where its name stopped", () => {
-    expect(opening("**什么是** ISR，为什么需要它？", "什么是 ISR…")).toBe("…，为什么需要它？");
-    expect(opening("<b>幂等键</b>\n\n怎么设计", "幂等键")).toBe("怎么设计");
-    expect(opening("{{c1::日志}}压实", "")).toBe("日志压实");
+describe("the words on a card", () => {
+  it("are its question without the markup", () => {
+    expect(questionOf("**什么是** ISR，<b>为什么</b>需要它？")).toBe("什么是 ISR， 为什么 需要它？");
+    expect(questionOf("{{c1::日志}}压实")).toBe("＿＿＿压实");
+  });
+  it("are cut where a name can end", () => {
+    expect(shortName("跟随者副本（follower repl…")).toBe("跟随者副本…");
+    expect(shortName("幂等键怎么设计")).toBe("幂等键怎么设计");
   });
 });

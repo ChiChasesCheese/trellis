@@ -46,6 +46,7 @@ export function createLabels(root: HTMLElement): (labels: readonly Label[]) => v
         s.note.textContent = l.note ?? "";
         s.el.style.cssText = `font-size:${px}px;width:${Math.round(l.w)}px;height:${Math.round(l.h)}px;--lines:${l.lines}`;
       }
+      s.el.style.opacity = l.alpha === undefined || l.alpha > 0.99 ? "" : l.alpha.toFixed(2);
       s.el.style.transform = `translate(${Math.round(l.x)}px, ${Math.round(l.y)}px)`;
     }
   };

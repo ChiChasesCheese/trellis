@@ -1,11 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { cardSeen } from "../../../tree";
 import { useL } from "../../kernel/hooks";
-import { parsePlace } from "../../kernel/place";
 import type { MapProps } from "../../kernel/protocol";
-import { footprint } from "./engine";
 import type { Seen, Spot } from "./hands";
-import { heightOf, SHEET } from "./table/measure";
+import { footprint, SHEET } from "./table/measure";
 import { layTable } from "./table/table";
 import { Controls } from "./ui/Controls";
 import { listen, type Wishes } from "./ui/gestures";
@@ -14,6 +12,7 @@ import { Tray } from "./ui/Tray";
 import { useStage } from "./useStage";
 import { useSubjects } from "./useSubjects";
 import { isNarrow, type TrayPlan } from "./view/tray";
+import { riseOf } from "./view/optics";
 import { walk, type Dir } from "./view/walk";
 import "./stacks.css";
 
@@ -27,11 +26,13 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
   const surface = useRef<HTMLDivElement>(null);
   const list = useRef<HTMLDivElement>(null);
   const [cursor, setCursor] = useState<string | null>(null);
+  /** where the keyboard goes on from when it comes back to the table */
+  const place = useRef<string | null>(null);
 
   // ---- the table
   const narrow = view.w > 0 && isNarrow(view);
   const read = useSubjects(atlas.index.domains, world, active);
-  const table = useMemo(() => layTable(atlas.index.domains, read, narrow ? 0.3 : 1.22), [atlas.index, read, narrow]);
+  const table = useMemo(() => layTable(atlas.index.domains, read, narrow ? 0.3 : 1), [atlas.index, read, narrow]);
   const subject = table.subjects.find((s) => s.id === domainId) ?? null;
   const layout = subject?.layout ?? null;
   const at = (id: string | null) => (id && layout ? layout.stacks.findIndex((s) => s.id === id) : -1);
@@ -53,19 +54,21 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     lastMove.current = { id: selected, at: now, quick: !!selected && now - lastMove.current.at < QUICK_MS };
   }
   const quick = lastMove.current.quick || atlas.still;
-  // the map is not told which card is being read; while it sleeps, the address says so
+  /** the card read last: the tray opens at it */
   const lastCard = useRef<string | null>(null);
-  if (!active) {
-    const p = parsePlace(location.hash);
-    if (p.at === "card") lastCard.current = p.card;
-  }
+  const [, setLast] = useState<string | null>(null);
+  const tray = useRef<((card: number) => void) | null>(null);
 
+  const left = useRef<string | null>(null);
   const opened = useRef<string | null | undefined>(undefined);
   useLayoutEffect(() => engine?.setTable(table, seen), [engine, table, seen]);
   useLayoutEffect(() => {
     if (!engine || !view.w) return;
     engine.setOpen(domainId, opened.current === undefined);
     opened.current = domainId;
+    // back among the subjects, the keyboard stands on the one just left
+    place.current = domainId ? null : (left.current ?? null);
+    left.current = domainId;
     setCursor(null);
   }, [engine, domainId, view.w > 0]);
   const wasOn = useRef<string | null>(null);
@@ -75,6 +78,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     if (stack < 0) engine.lift(null, null, quick);
     if (!selected && wasOn.current) {
       engine.drive.leave();
+      place.current = wasOn.current;
       if (document.activeElement === document.body) list.current?.focus({ preventScroll: true });
     }
     const part = selected && stack < 0 ? (layout?.sections.find((x) => x.id === selected) ?? layout?.bands.find((x) => x.id === selected)) : null;
@@ -86,7 +90,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     const k = layout?.stacks[stack];
     if (!engine || !k || !subject) return;
     engine.lift({ subject: subject.id, stack }, plan, quick);
-    engine.drive.show(footprint(k), plan.room, heightOf(k.cards), quick);
+    engine.drive.show(footprint(k), plan.room, riseOf(k.cards, engine.drive.camera.ppu), quick);
   };
   useLayoutEffect(() => {
     engine?.setAwake(active && !blind);
@@ -95,20 +99,22 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
 
   // ---- the keyboard's place on the table
   const here: string | null = selected && stack >= 0 ? selected : cursor;
+  if (cursor) place.current = cursor;
   useLayoutEffect(() => {
     const spot: Spot | null = !here ? null : domainId ? { subject: domainId, stack: at(here) } : { subject: here, stack: -1 };
     engine?.setCursor(spot && (!domainId || spot.stack >= 0) && here !== selected ? spot : null);
   }, [engine, here, layout, domainId, selected]);
   const step = (dir: Dir) => {
     const spots = domainId ? (layout?.stacks ?? []) : table.subjects.map((s) => ({ x: s.rect.x + s.rect.w / 2, z: s.rect.z + s.rect.d / 2 }));
-    const from = domainId ? at(here) : table.subjects.findIndex((s) => s.id === here);
+    const last = here ?? place.current;
+    const from = domainId ? at(last) : table.subjects.findIndex((s) => s.id === last);
     const to = walk(spots, from, dir);
     if (to < 0) return;
     if (!domainId) return setCursor(table.subjects[to]!.id);
     const k = layout!.stacks[to]!;
     if (stack >= 0) return onSelect(k.id);
     setCursor(k.id);
-    engine?.drive.show(footprint(k), { x: 40, y: 70, w: view.w - 80, h: view.h - 140 }, heightOf(k.cards), true);
+    if (engine) engine.drive.show(footprint(k), { x: 40, y: 70, w: view.w - 80, h: view.h - 140 }, riseOf(k.cards, engine.drive.camera.ppu), true);
   };
   const arrow = (dir: Dir, pan: boolean): boolean => {
     if (pan) return engine?.drive.nudge(1, dir === "left" ? -0.25 : dir === "right" ? 0.25 : 0, dir === "up" ? -0.25 : dir === "down" ? 0.25 : 0), true;
@@ -155,11 +161,17 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
   useEffect(() => surface.current ? listen(surface.current, { drag: (a, b) => wishes.current.drag(a, b), zoom: (p, f) => wishes.current.zoom(p, f), point: (p) => wishes.current.point(p), press: (p, t) => wishes.current.press(p, t) }) : undefined, []);
 
   // ---- what the shell may ask
-  const live = useRef({ arrow, rect: (_: string): DOMRect | null => null });
+  const live = useRef({ arrow, rect: (_id: string, _card?: string | null): DOMRect | null => null });
   live.current = {
     arrow,
-    rect: (id) => {
-      const i = lastCard.current ? (world?.names(id)?.findIndex((c) => c.id === lastCard.current) ?? 0) : 0;
+    rect: (id, card) => {
+      const i = card ? (world?.names(id)?.findIndex((c) => c.id === card) ?? 0) : 0;
+      if (card && card !== lastCard.current) {
+        // read on from there meanwhile: bring that sheet into the tray's list before the page lands in it
+        setLast((lastCard.current = card));
+        tray.current?.(i);
+        engine?.now();
+      }
       const b = engine?.boxOf(id, i);
       const o = root.current?.getBoundingClientRect();
       if (!b || !o || blind || b.x > o.width || b.y > o.height || b.x + b.w < 0 || b.y + b.h < 0) return null;
@@ -168,7 +180,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
   };
   useEffect(() => {
     if (!engine) return;
-    expose({ rectOf: (id) => live.current.rect(id), zoom: (d) => engine.drive.nudge(d > 0 ? 1.5 : 1 / 1.5, 0, 0), fit: () => engine.drive.goHome(false, true), arrow: (d, pan) => live.current.arrow(d, pan) });
+    expose({ rectOf: (id, card) => live.current.rect(id, card), zoom: (d) => engine.drive.nudge(d > 0 ? 1.5 : 1 / 1.5, 0, 0), fit: () => engine.drive.goHome(false, true), arrow: (d, pan) => live.current.arrow(d, pan) });
     return () => expose(null);
   }, [engine, expose]);
 
@@ -188,13 +200,13 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
         aria-label={subject ? l(`${subject.title}：每一摞卡片`, `${subject.title}: stacks of cards`) : l("所有学科", "All subjects")}
         aria-activedescendant={here ? optionId(here) : undefined}
         onKeyDown={onKey}
-        onFocus={() => !here && !surface.current?.matches(":active") && setCursor(domainId ? (layout?.stacks[0]?.id ?? null) : (table.subjects[0]?.id ?? null))}
+        onFocus={(e) => !here && e.currentTarget.matches(":focus-visible") && setCursor(place.current ?? (domainId ? layout?.stacks[0]?.id : table.subjects[0]?.id) ?? null)}
         onBlur={() => setCursor(null)}
       >
         <Places subject={subject} subjects={table.subjects} selected={selected} onPick={choose} />
       </div>
       {engine && world && node && !blind && view.w > 0 && (
-        <Tray key={node.id} world={world} node={node} count={layout!.stacks[stack]!.cards} view={view} touch={touch} engine={engine} last={lastCard.current} quick={quick} onPlan={onPlan} onRead={(c) => ((lastCard.current = c), onRead(node.id, c))} onClose={() => onSelect(null)} />
+        <Tray key={node.id} world={world} node={node} count={layout!.stacks[stack]!.cards} view={view} touch={touch} engine={engine} last={lastCard.current} reveal={tray} onPlan={onPlan} onRead={(c) => ((lastCard.current = c), onRead(node.id, c))} onClose={() => onSelect(null)} />
       )}
       {engine && !blind && <Controls engine={engine} view={view} table={table} folded={!!node && narrow} />}
     </div>

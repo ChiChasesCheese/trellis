@@ -27,7 +27,7 @@ describe("what lies in a subject", () => {
   });
 });
 
-describe.each([1.22, 0.3])("the table at aspect %f", (aspect) => {
+describe.each([1, 0.3])("the table at aspect %f", (aspect) => {
   const table = lay(aspect);
   it("gives every subject a mat of its own", () => {
     for (const [a, b] of pairs(table.subjects)) expect(crosses(a.rect, b.rect), `${a.id} ${b.id}`).toBe(false);
@@ -52,14 +52,14 @@ describe.each([1.22, 0.3])("the table at aspect %f", (aspect) => {
 
 describe("places that stay", () => {
   it("puts a subject in its final place before its file has arrived", () => {
-    const before = layTable(domains, new Map(), 1.22).subjects.map((s) => s.rect);
-    const some = layTable(domains, new Map([["s1", read.get("s1")!]]), 1.22).subjects.map((s) => s.rect);
+    const before = layTable(domains, new Map(), 1).subjects.map((s) => s.rect);
+    const some = layTable(domains, new Map([["s1", read.get("s1")!]]), 1).subjects.map((s) => s.rect);
     expect(some).toEqual(before);
   });
   it("makes room when a tree needs more than its counts promise", () => {
     const flat = bandsOf(tree("x", 40, 1)); // forty names for forty leaves
     const short = domains.map((d) => (d.id === "s5" ? { ...d, nodes: 2, leaves: 1 } : d));
-    const t = layTable(short, new Map([["s5", flat]]), 1.22).subjects.find((s) => s.id === "s5")!;
+    const t = layTable(short, new Map([["s5", flat]]), 1).subjects.find((s) => s.id === "s5")!;
     expect(t.layout!.used).toBeLessThanOrEqual(t.rect.d + 0.01);
   });
   it("changes the order only when a subject has doubled", () => {

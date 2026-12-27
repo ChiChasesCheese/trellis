@@ -22,6 +22,7 @@ export interface TrayPlan {
 const EDGE = 16;
 const INSET = 10;
 export const NAME_PX = 14;
+export const NAME_LINE = 20;
 /** room for a card's number and mark before its name, and its margins */
 export const NAME_INSET = 64;
 export const isNarrow = (v: Viewport): boolean => v.w < 720;
@@ -34,7 +35,7 @@ export function planTray(v: Viewport, headH: number, names: readonly string[], t
   const least = touch || narrow ? 46 : 36;
   let y = 0;
   const strips = names.map((n): Strip => {
-    const strip = { y, h: Math.max(least, Math.min(2, linesOf(n, NAME_PX, inner - NAME_INSET)) * 20 + 14) };
+    const strip = { y, h: Math.max(least, (linesOf(n, NAME_PX, inner - NAME_INSET) > 1 ? 2 : 1) * NAME_LINE + 14) };
     y += strip.h;
     return strip;
   });
@@ -59,4 +60,26 @@ export function scrollTo(p: TrayPlan, i: number, scroll: number): number {
   if (!s) return scroll;
   const end = i === p.strips.length - 1 ? s.y + p.face : s.y + s.h;
   return Math.max(0, Math.min(p.content - p.list.h, s.y < scroll ? s.y : end > scroll + p.list.h ? end - p.list.h : scroll));
+}
+
+/** Card `i` pulled out of the row so that `lines` of it can be read: it starts where its name stands and ends with some
+ * later strip, or, low in the list, reaches up instead. It always covers its own strip, so it stays under the pointer.
+ * `from` to `to` are the cards whose names it hides. */
+export function pullOut(p: TrayPlan, i: number, scroll: number, lines: number): { box: Box; from: number; to: number } | null {
+  const own = p.strips[i];
+  if (!own) return null;
+  const last = p.strips.length - 1;
+  const endOf = (k: number) => (k === last ? p.content : p.strips[k]!.y + p.strips[k]!.h);
+  const need = Math.min(p.list.h, Math.max(own.h, lines * NAME_LINE + 26));
+  const floor = scroll + p.list.h;
+  let from = i;
+  let to = i;
+  while (to < last && endOf(to) - own.y < need) to++;
+  let end = to === last ? Math.min(p.content, Math.max(own.y + need, p.strips[last]!.y + p.strips[last]!.h)) : endOf(to);
+  if (end > floor + 1) {
+    end = Math.max(floor, own.y + own.h);
+    while (from > 0 && end - p.strips[from]!.y < need) from--;
+  }
+  const y = p.strips[from]!.y;
+  return { from, to, box: { x: p.list.x - 5, y: p.list.y + y - scroll, w: p.list.w + 10, h: end - y } };
 }

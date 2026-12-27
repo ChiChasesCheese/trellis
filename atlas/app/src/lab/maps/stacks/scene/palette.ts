@@ -2,7 +2,7 @@
 // one on a pixel and we read the pixel.
 export type Rgba = [number, number, number, number];
 
-const TOKENS = ["stock", "card", "graphite", "rule-strong", "ink", "blight", "leaf-1", "leaf-2", "leaf-4"] as const;
+const TOKENS = ["stock", "card", "graphite", "rule-strong", "ink", "blight", "leaf-1", "leaf-2", "leaf-3", "leaf-4"] as const;
 export type Tokens = Record<(typeof TOKENS)[number], Rgba>;
 
 export interface Palette {
@@ -17,6 +17,8 @@ export interface Palette {
   studiedSeam: Rgba;
   tab: Rgba;
   ink: Rgba;
+  /** how much darker the edge of the lamplight is */
+  dim: number;
 }
 
 export function readTokens(at: Element): Tokens {
@@ -42,22 +44,29 @@ export const mix = (a: Rgba, b: Rgba, t: number): Rgba => [a[0] + (b[0] - a[0]) 
 const BLACK: Rgba = [0, 0, 0, 1];
 const alpha = (c: Rgba, a: number): Rgba => [c[0], c[1], c[2], a];
 
-/** Paper on a mat on a table, lit from the upper left. In the dark the paper is lifted out of the card colour, or a white
- * sheet's shade would be all that is left of it. */
+/** Paper on a mat on a table. By day the light fills the room and the sides of the stacks are in shade. At night there is one
+ * lamp: paper is still the lightest thing on the table, its sides fall away into the dark, and what is studied stands out by
+ * its colour, not by shining. */
 export function paletteOf(t: Tokens, dark: boolean): Palette {
-  const table = dark ? mix(t.stock, BLACK, 0.42) : mix(t.stock, t.graphite, 0.12);
-  const mat = dark ? t.stock : mix(t.stock, t.graphite, 0.03);
-  const face = dark ? mix(t.card, t.graphite, 0.15) : t.card;
-  const side = dark ? mix(t.card, t.graphite, 0.3) : mix(t.card, t.graphite, 0.26);
+  const paper = dark ? mix(t.card, t.graphite, 0.33) : t.card;
   return {
-    flats: [table, mat, alpha(dark ? BLACK : t.graphite, dark ? 0.55 : 0.2), t["rule-strong"], t.ink, dark ? mix(t.stock, t.graphite, 0.05) : t.stock, alpha(t.ink, 0.12)],
-    face,
-    side,
-    seam: dark ? mix(t.stock, BLACK, 0.2) : mix(t.card, t.graphite, 0.58),
-    studiedFace: dark ? mix(t["leaf-1"], t["leaf-2"], 0.55) : mix(t["leaf-1"], t["leaf-2"], 0.12),
-    studiedSide: t["leaf-4"],
-    studiedSeam: mix(t["leaf-4"], dark ? BLACK : t.graphite, 0.42),
+    flats: [
+      dark ? mix(t.stock, BLACK, 0.5) : mix(t.stock, t.graphite, 0.13),
+      dark ? mix(t.stock, t.graphite, 0.035) : mix(t.stock, t.graphite, 0.035),
+      alpha(dark ? BLACK : t.graphite, dark ? 0.7 : 0.34),
+      t["rule-strong"],
+      t.ink,
+      dark ? mix(t.stock, t.graphite, 0.05) : t.stock,
+      alpha(t.ink, 0.12),
+    ],
+    face: paper,
+    side: mix(paper, dark ? BLACK : t.graphite, dark ? 0.42 : 0.3),
+    seam: mix(paper, dark ? BLACK : t.graphite, dark ? 0.76 : 0.6),
+    studiedFace: dark ? mix(t["leaf-2"], t["leaf-3"], 0.45) : mix(t["leaf-1"], t["leaf-2"], 0.2),
+    studiedSide: dark ? mix(t["leaf-4"], BLACK, 0.12) : t["leaf-4"],
+    studiedSeam: mix(t["leaf-4"], dark ? BLACK : t.graphite, 0.45),
     tab: t.blight,
     ink: t.ink,
+    dim: dark ? 0.55 : 0.05,
   };
 }
