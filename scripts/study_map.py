@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-import company_deck  # noqa: E402
+from planner.apply import sprint_decks  # noqa: E402
 from planner.inputs import collection, config, system_design  # noqa: E402
 from planner.model import exam  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
@@ -70,7 +70,7 @@ def main() -> int:
     cfg = config.load()
     inputs = system_design.build(cfg)
     tree, cards, titles = inputs.tree, inputs.cards, inputs.titles
-    traces, anki, _ = collection.read(inputs.card_ids, collection.in_decks([*collection.SYSTEM_DESIGN_DECKS, *company_deck.decks()]))
+    traces, anki, _ = collection.read(inputs.card_ids, collection.in_decks([*collection.SYSTEM_DESIGN_DECKS, *sprint_decks.names(cfg)]))
     now = int(time.time() * 1000)
     fields = built_fields()
     ex = inputs.exam

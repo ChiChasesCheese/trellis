@@ -11,13 +11,25 @@ def _json(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+def read_jsonl(path: Path) -> list[dict]:
+    """The records of a JSON-lines file, blank lines skipped; none when the file is not there."""
+    if not path.exists():
+        return []
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
 def homes() -> dict[str, str]:
     """Card id -> the deck a daily deck borrowed it from."""
     return _json(config.HOMES, {})
 
 
+def company_homes() -> dict[str, str]:
+    """Card id -> the deck a sprint deck borrowed it from."""
+    return _json(config.COMPANY_HOMES, {})
+
+
 def history() -> list[dict]:
-    return [json.loads(x) for x in config.HISTORY.read_text().splitlines()] if config.HISTORY.exists() else []
+    return read_jsonl(config.HISTORY)
 
 
 def last_deal() -> str:

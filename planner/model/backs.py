@@ -34,6 +34,19 @@ GRAPH_CSS = """
 """
 
 
+def plain(field: str, limit: int) -> str:
+    """A card field as one line of text: diagrams become [图], the embedded neighbours go, tags go; cut at `limit` characters."""
+    field = re.sub(r"<svg.*?</svg>", " [图] ", field, flags=re.S)
+    field = re.sub(r'<details class="sec related-notes">.*\Z', " ", field, flags=re.S)
+    text = html.unescape(re.sub(r"</?[A-Za-z!][^>]*>", " ", field))   # a real tag only: `1 << 20` in code is text
+    return re.sub(r"\s+", " ", text).strip()[:limit]
+
+
+def lc_number(title: str) -> str:
+    m = re.search(r"LC (\d+)", title)
+    return m.group(1) if m else ""
+
+
 def graph_block(rows: list[tuple[str, list[str]]], link: tuple[str, str] | None = None) -> str:
     """The 图谱 block: one row per relation (label, items already escaped), then an optional link (text, url)."""
     rows = [(label, items) for label, items in rows if items]

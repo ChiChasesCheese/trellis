@@ -20,15 +20,16 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 import challenge  # noqa: E402
-import company_deck  # noqa: E402
 import lc_analysis  # noqa: E402
 import lc_tree  # noqa: E402
-from planner.apply import decks, presets, saved  # noqa: E402
+from planner.apply import decks, presets, saved, sprint_decks  # noqa: E402
 from planner.apply.quick import for_the_day  # noqa: E402
 from planner.decide.today import decide  # noqa: E402
 from planner.inputs import config, files, system_design, today  # noqa: E402
 from planner.model import sprint  # noqa: E402
 from planner.report import page  # noqa: E402
+from planner.questions import backs, learning  # noqa: E402
+from planner.questions.bank import SETS, source_cards  # noqa: E402
 from planner.report.quick import line  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 
@@ -43,7 +44,7 @@ def morning(apply: bool, deep_only: bool = False) -> None:
     quick = for_the_day(inputs.exam.model if inputs.exam else None, now, apply and not deep_only, call)
     if apply and not deep_only:
         lc_analysis.main()  # today's LeetCode analysis: the reviews are picked from fresh numbers
-    state = today.read(inputs, company_deck.decks(), company_deck.reserved(), None if deep_only else lc_tree.reviews_view(), not deep_only)
+    state = today.read(inputs, sprint_decks.names(cfg), sprint_decks.reserved(cfg), None if deep_only else lc_tree.reviews_view(), not deep_only)
     day = decide(inputs, state, cfg, now, sprint_day, quick)
     saved.sprint(day.sprint_built)
     report = page.build(day, cfg, state.logs, now, state.due_count, files.history(), line(quick) if quick else "",
@@ -71,18 +72,17 @@ def morning(apply: bool, deep_only: bool = False) -> None:
 def after_the_plan(deep_only: bool) -> None:
     """The jobs that follow the plan, in this order. A failure in one must not fail the plan that was just built."""
     try:  # last word on new-card limits: the day's budget (config `caps`), after every planner has set its own preset
-        import daily_quiz  # 算法模式识别: the learning cards behind today's problems, counted against the limit just set
         presets.set_caps(config.load(), apply=True)
-        daily_quiz.deal_learn()
-        daily_quiz.refresh_full()  # their backs follow the tree cards (a new daily problem gets its card)
+        algorithm = lc_tree.for_questions()
+        learning.deal_learn(algorithm)  # 算法模式识别: the learning cards behind today's problems, counted against the limit just set
+        backs.refresh_recog(algorithm)  # their backs follow the tree cards (a new daily problem gets its card)
     except Exception as exc:  # noqa: BLE001
         print(f"daily_cap: {exc}")
     if deep_only:  # the morning run only: `deep` re-deals one deck and its last line is read by mock_fix.py
         return
     try:
-        import card_tests  # 低层设计测验 and AI 测验: the backs follow their source cards when those are edited
-        for kind in card_tests.SETS:
-            card_tests.refresh_full(kind)
+        for kind in [k for k in SETS if k != "recog"]:  # 低层设计测验 and AI 测验: the backs follow their source cards when those are edited
+            backs.refresh_sources(kind, source_cards(kind))
     except Exception as exc:  # noqa: BLE001
         print(f"card_tests: {exc}")
     try:

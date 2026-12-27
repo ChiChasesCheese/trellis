@@ -20,12 +20,12 @@ OWNED = ("系统设计", "Under the Hood")  # new cards in these decks come only
 MIX = {"mixed": 0, "reviews-first": 1, "new-first": 2}
 
 
-def clone_and_assign(call: Callable, name: str, source_id: int, decks: list[str], remembered: Path | None = None) -> int:
-    """Give `decks` a preset of their own called `name`, a copy of the preset `source_id` the first time. The id is written down
+def clone_and_assign(call: Callable, name: str, source_deck: str, decks: list[str], remembered: Path | None = None) -> int:
+    """Give `decks` a preset of their own called `name`, a copy of the preset of `source_deck` the first time. The id is written down
     before it is assigned, so a run that stops half way does not clone again."""
     remembered = remembered or config.PRESETS
     known = json.loads(remembered.read_text(encoding="utf-8")) if remembered.exists() else {}
-    cid = known.get(name) or call("cloneDeckConfigId", name=name, cloneFrom=source_id)
+    cid = known.get(name) or call("cloneDeckConfigId", name=name, cloneFrom=call("getDeckConfig", deck=source_deck)["id"])
     if not cid:
         raise RuntimeError(f"could not create preset {name}")
     known[name] = cid
@@ -45,7 +45,7 @@ def deep_dive(call: Callable = invoke) -> None:
     decks = [d for d in names if d == DEEP_DECK or d.startswith(DEEP_DECK + "::")]
     if not decks:
         return
-    clone_and_assign(call, "系统设计高频题每日", call("getDeckConfig", deck=DEEP_DECK)["id"], decks)  # a copy of what the deck has
+    clone_and_assign(call, "系统设计高频题每日", DEEP_DECK, decks)  # a copy of what the deck has
     conf = call("getDeckConfig", deck=DEEP_DECK)
     # the deck holds exactly the day's budget, so Anki's own limit must never bite: a rebuild during the day deals a full set again
     conf["new"]["perDay"], conf["rev"]["perDay"] = 9999, 9999

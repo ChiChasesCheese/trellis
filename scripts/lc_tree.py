@@ -228,6 +228,14 @@ def card_id(leaf_id: str) -> str:
     return "lct-learn-" + leaf_id.replace(".", "-")
 
 
+def for_questions():
+    """The tree as the recognition deck reads it: the core problems, and each list's leaves in order."""
+    from planner.questions.bank import AlgorithmTree, Leaf
+    built = build()
+    return AlgorithmTree(set(built["core"]), [[Leaf(leaf["id"], card_id(leaf["id"]), path, leaf["problems"]) for path, leaf in leaves(lst)]
+                                              for lst in built["lists"]])
+
+
 def write(t: dict) -> int:
     """The domain leetcode-tree: every leaf with a problem, its ancestors, a stub per problem (ours, then those added
     from expand.json), in the order the daily deck deals them."""

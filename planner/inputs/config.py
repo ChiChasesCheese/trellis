@@ -30,6 +30,7 @@ DEEP_DIVE = PLAN / "deepdive.json"                        # the question in prog
 PRESETS = PLAN / "presets.json"                           # the daily decks' presets by name
 PRESET_BACKUP = PLAN / "preset_backup.json"               # the presets of the owned decks as they were, kept once
 CAPS_BACKUP = PLAN / "preset_backup-{day}.json"           # `caps`: the limits before a day's first change
+COMPANY_HOMES = PLAN / "company_homes.json"                # a card lent to a sprint deck -> the deck it came from
 LC_ANALYSIS = LOCAL / "lc/analysis.json"
 DASHBOARD_TEMPLATE = ROOT / "planner/report/dashboard.html"
 
@@ -41,6 +42,11 @@ QUICK_PRESET = "碎片速刷"  # its preset kept the old name
 QUICK_TAG = "quick"
 QUICK_DEFAULTS = {"cards": 1000, "per_day": 100, "topic_cap": 6, "source_cards": 2}
 
+# The test decks: results, state, todo files and unmerged writer parts are local; the authored half (question records, merged chunks)
+# is in git under research/decks/<deck>/, and DECKS_HOME moves it.
+QUIZ = LOCAL / "quiz"
+DECKS = Path(os.environ.get("DECKS_HOME") or ROOT / "research/decks")
+
 
 def load() -> dict:
     """What config.json says; an empty config when there is no file."""
@@ -50,3 +56,7 @@ def load() -> dict:
 def quick(config: dict) -> dict:
     """The quick deck's own settings, with the plan's family caps beside them."""
     return {**QUICK_DEFAULTS, **config.get("quick", {}), "family_caps": config.get("family_caps", {})}
+
+
+def save(config: dict) -> None:
+    CONFIG.write_text(json.dumps(config, ensure_ascii=False, indent=1), encoding="utf-8")

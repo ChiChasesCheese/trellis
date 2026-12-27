@@ -17,6 +17,9 @@ ROOT = Path(__file__).resolve().parents[4]
 EXTRA = ROOT / "research/decks/lc-extra-related.json"   # trellis/build.py EXTRA_RELATED
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
+from planner.inputs.sources import tree_cards  # noqa: E402
+from planner.model.backs import lc_number  # noqa: E402
+from planner.questions.bank import records  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 from trellis.skeleton import load_skeleton  # noqa: E402
 
@@ -264,14 +267,13 @@ def lc_plan(targets: list[str]) -> list[dict]:
     """One sub-deck per pattern (tree leaf), in the order its first target is listed: the leaf's learning card, the
     targets' own tree cards, then the recognition questions of the targets and of up to SIBLINGS more problems of the
     same leaf (most asked first). A recognition question's back carries the problem's whole tree card."""
-    import daily_quiz as dq
     import lc_tree
-    tree = dq.tree_cards()
+    tree = tree_cards()
     have = {c["slug"] for c in tree.values()}
     num = {c["slug"]: n for n, c in tree.items()}
     recog = {}
-    for q in dq.jsonl("recog.jsonl"):
-        recog.setdefault(dq.lc_number(q.get("title", "")), q)
+    for q in records("recog.jsonl"):
+        recog.setdefault(lc_number(q.get("title", "")), q)
     leaf_of, info = {}, {}
     for lst in lc_tree.build()["lists"]:
         for path, leaf in lc_tree.leaves(lst):
@@ -350,15 +352,14 @@ def leaf_freq() -> tuple[dict[str, float], dict[str, list[str]], list[str]]:
 
 def plan_slugs() -> set[str]:
     """Problems the current lc_plan.json already holds, as a tree card (lct-<slug>) or a recognition question."""
-    import daily_quiz as dq
     f = OUT / "lc_plan.json"
     if not f.exists():
         return set()
     ids = {i for p in json.loads(f.read_text(encoding="utf-8")) for i in p["ids"]}
-    n2s = {n: c["slug"] for n, c in dq.tree_cards().items()}
+    n2s = {n: c["slug"] for n, c in tree_cards().items()}
     out = {i[4:] for i in ids if i.startswith("lct-") and not i.startswith("lct-learn-")}
-    for q in dq.jsonl("recog.jsonl"):
-        if q["id"] in ids and (s := n2s.get(dq.lc_number(q.get("title", "")))):
+    for q in records("recog.jsonl"):
+        if q["id"] in ids and (s := n2s.get(lc_number(q.get("title", "")))):
             out.add(s)
     return out
 
@@ -437,9 +438,8 @@ def interleave(lc: list[dict], tree_order: list[str]) -> list[dict]:
     (interleaved practice), and the problem card's crumb names its pattern, so only recognition questions are mixed."""
     import random
 
-    import daily_quiz as dq
     import lc_tree
-    have = {c["slug"] for c in dq.tree_cards().values()}
+    have = {c["slug"] for c in tree_cards().values()}
     leaf_of, probs = {}, {}
     for lst in lc_tree.build()["lists"]:
         for _, leaf in lc_tree.leaves(lst):
@@ -467,9 +467,8 @@ def mark() -> int:
     (trellis/build.py MARKS): a problem Millennium asked (REPORTS or its company tag list) gets `Millennium 原题`, one a
     reported practical question maps to `Millennium 实用题`, on its tree card and its recognition questions; a pattern's
     learning card names them (`Millennium 原题：LC 2484`). Rerun after the lists change; it replaces its old tags."""
-    import daily_quiz as dq
     import lc_tree
-    num = {c["slug"]: n for n, c in dq.tree_cards().items()}
+    num = {c["slug"]: n for n, c in tree_cards().items()}
     orig = set(REPORTS) | {i[4:] for i in anki_ids('"tag:公司::Millennium"', 99)}
     mapped = (set(MAPPED) | set(LC_MORE)) - orig
     leaf_of = {}

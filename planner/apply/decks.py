@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from pathlib import Path
 from typing import Callable
 
 from trellis.anki import invoke
@@ -16,8 +17,10 @@ from ..inputs import built, collection, config, files
 from ..model.decks import DEEP_DECK, daily_query, in_daily
 
 
-def _write_homes(homes: dict[str, str]) -> None:
-    config.HOMES.write_text(json.dumps(homes, ensure_ascii=False, indent=0), encoding="utf-8")
+def write_ledger(path: Path, ledger: dict[str, str]) -> None:
+    """Write down whose card is lent from where (card id -> its home deck). Two ledgers, one for the daily decks (config.HOMES), one for
+    the sprint decks (config.COMPANY_HOMES): a card goes from the first to the second when a sprint deck takes it over."""
+    path.write_text(json.dumps(ledger, ensure_ascii=False, indent=0), encoding="utf-8")
 
 
 def send_home(keep: set[int], call: Callable = invoke) -> int:
@@ -35,7 +38,7 @@ def send_home(keep: set[int], call: Callable = invoke) -> int:
         del homes[cid]
     for deck, ids in back.items():
         call("changeDeck", cards=ids, deck=deck)
-    _write_homes(homes)
+    write_ledger(config.HOMES, homes)
     return sum(len(v) for v in back.values())
 
 
@@ -51,7 +54,7 @@ def deal_dive(dive: Dive | None, call: Callable = invoke) -> None:
                 homes[str(i)] = info[i]["deckName"]
         if ids:
             call("changeDeck", cards=ids, deck=f"{DEEP_DECK}::{stage}")
-    _write_homes(homes)
+    write_ledger(config.HOMES, homes)
 
 
 def redeal_dive(dive: Dive | None, call: Callable = invoke) -> int:
@@ -78,5 +81,5 @@ def redeal_dive(dive: Dive | None, call: Callable = invoke) -> int:
             homes[str(cid)] = c["deckName"]
     for stage in dict.fromkeys(x["stage"] for x in items):
         call("changeDeck", cards=[x["card"] for x in items if x["stage"] == stage], deck=f"{DEEP_DECK}::{stage}")
-    _write_homes(homes)
+    write_ledger(config.HOMES, homes)
     return len(items)
