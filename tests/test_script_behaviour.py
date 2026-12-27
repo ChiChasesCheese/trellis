@@ -8,7 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -404,3 +404,157 @@ def test_CO_6_study_map_writes_the_same_site(monkeypatch, tmp_path, capsys, dag)
     assert sorted(files) == ["data/empty.json", "data/qb.url.json", "data/sd.cache.json", "index.html"]
     size_line = capsys.readouterr().out
     assert digest(size_line.rsplit(",", 1)[0] + json.dumps(files, sort_keys=True)) == {False: "375583436365c193", True: "72a3af741a5a37ac"}[dag]
+
+
+# ---- the thresholds of the split scripts: values on both sides of each boundary --------------------------------------------------
+# Not pinned, on purpose: pure display caps (the top 15 of 必读, the top 3 worst groups, 6 and 5 and 10 names in the feedback lists,
+# 60 flagged notes in a review pack, 12 rows of a table in study_map) and the near-duplicate search's bucket sizes (40 ids, 6 hashes),
+# which only keep the search fast.
+
+def test_CO_6_lc_dashboard_streak_counts_back_from_today_or_yesterday():
+    import lc_dashboard as ld
+    day = lambda n: f"2026-12-{n:02d}"  # noqa: E731
+    by_day = {day(26): [3, 0, 0], day(25): [1, 0, 0], day(24): [0, 0, 0], day(23): [5, 0, 0]}  # day 24: no review, the streak ends there
+    assert ld.streak_days(by_day, date(2026, 12, 27)) == 2  # nothing yet today: it still counts from yesterday
+    assert ld.streak_days({**by_day, day(27): [1, 0, 0]}, date(2026, 12, 27)) == 3  # a review today adds today
+    assert ld.streak_days({day(25): [2, 0, 0]}, date(2026, 12, 27)) == 0  # two days without one: over
+
+
+def must_row(slug, last, iv=9, again=0, again14=0, reviews=3, rank=None):
+    return {"s": slug, "rv": reviews, "last": last, "iv": iv, "ag": again, "ag14": again14, "r": rank}
+
+
+def test_CO_6_lc_dashboard_must_read_thresholds(monkeypatch, tmp_path):
+    import lc_dashboard as ld
+    today = date(2026, 12, 27)
+    ago = lambda days: (today - timedelta(days=days)).isoformat()  # noqa: E731
+    seen = {"hard-new": {"solved": ago(7), "difficulty": "Hard"}, "hard-old": {"solved": ago(8), "difficulty": "Hard"},
+            "easy-new": {"solved": ago(1), "difficulty": "Easy"}, "medium-new": {"solved": ago(2), "difficulty": "Medium"},
+            "medium-done": {"solved": ago(2), "difficulty": "Medium"}}
+    write_json(tmp_path / "sources/local/leetcode-daily/state.json", {"seen": seen})
+    monkeypatch.setattr(ld, "ROOT", tmp_path)
+    rows = [
+        # recall = 1 / (1 + days / (9 * interval)): with an interval of 9 days, 14 days gives 0.853, 15 days gives 0.844 (< 0.85)
+        must_row("recall-ok", ago(14)), must_row("recall-low", ago(15)),
+        # forgot 2 of 6 (3/8 = 0.375, over 0.34): reported; 2 of 7 (3/9 = 0.333): not; once: never, whatever the rate
+        must_row("forgot-rate", ago(1), again=2, reviews=6), must_row("forgot-less", ago(1), again=2, reviews=7),
+        must_row("forgot-once", ago(1), again=1, reviews=1),
+        # weight 1 + 0.5 (a band that starts with p) = 1.5 is 高频; 1 + 0.3 (rank 150 or better) = 1.3 is not
+        must_row("band", ago(15)), must_row("rank", ago(15), rank=150), must_row("rank-late", ago(15), rank=151),
+        must_row("recent", ago(1), again14=1),
+        {"s": "hard-new", "rv": 0}, {"s": "hard-old", "rv": 0}, {"s": "easy-new", "rv": 0}, {"s": "medium-new", "rv": 0},
+        {"s": "medium-done", "rv": 2, "last": ago(1), "iv": 9, "ag": 0, "ag14": 0, "r": None},
+    ]
+    row = {r["s"]: r for r in rows}
+    got = {m["s"]: m for m in ld.must_read(rows, row, {"band": {"band": "p1"}}, today)}
+    must = {s: m["why"] for s, m in got.items()}
+    assert must["recall-low"] == ["15 天没看，估计还记得 84%"] and "recall-ok" not in must
+    assert must["forgot-rate"] == ["总共忘了 2/6 次"] and "forgot-less" not in must and "forgot-once" not in must
+    assert must["band"] == ["15 天没看，估计还记得 84%", "高频"]
+    assert "高频" not in " ".join(must["rank"]) and "高频" not in " ".join(must["rank-late"])
+    assert got["rank"]["score"] > got["rank-late"]["score"]  # rank 150 weighs 1.3, rank 151 weighs 1
+    assert must["recent"] == ["14 天内忘了 1 次"]
+    # solved on LeetCode within 7 days (the 7th still counts), Medium or Hard, not reviewed yet; the newest first
+    assert [s for s in must if s.endswith("-new")] == ["medium-new", "hard-new"] and "hard-old" not in must
+
+
+def test_CO_6_lc_dashboard_feedback_needs_five_answers_a_group_and_two_misses_to_repeat():
+    import lc_dashboard as ld
+    rows = [{"s": "a", "ag7": 0, "ag14": 1, "ag": 1, "m": 0, "rv": 1, "r": None}, {"s": "b", "ag7": 1, "ag14": 2, "ag": 2, "m": 0, "rv": 2, "r": None}]
+    # this week (week 0): group g5 had 5 answers, 2 wrong: counted; g4 had 4, all wrong: too few to say; last week's answers do not count
+    gweek = {("g5", 0): (5, 2), ("g4", 0): (4, 4), ("g5", 1): (50, 50)}
+    got = ld.feedback_of(rows, gweek, {"g5": "Five"})
+    assert got["worst"] == [{"g": "Five", "rate": 0.4, "n": 5}]
+    assert got["repeat"] == ["b"] and got["fails7"] == ["b"]  # two misses in 14 days repeat; one does not; only a miss this week is a fail
+
+
+def audit_note(answer_length=40, code=0, cjk=1.0, model="Basic", answer="x", question="问题"):
+    return {"a": answer, "q": question, "a_len": answer_length, "code": code, "cjk": cjk, "model": model}
+
+
+def test_CO_6_deck_audit_flags_on_both_sides_of_each_boundary():
+    import deck_audit as da
+    assert da.flags(audit_note(answer_length=29)) == ["short"] and da.flags(audit_note(answer_length=30)) == []
+    assert da.flags(audit_note(answer_length=20, code=10)) == []  # code counts towards the length
+    assert da.flags(audit_note(answer_length=29, model="Cloze")) == [] and da.flags(audit_note(answer_length=29, model="Quick")) == []
+    assert da.flags(audit_note(answer_length=1500)) == [] and da.flags(audit_note(answer_length=1501)) == ["long"]
+    # English: more than 80 characters of answer with under 5% Chinese
+    assert da.flags(audit_note(answer_length=80, cjk=0.0)) == [] and da.flags(audit_note(answer_length=81, cjk=0.0)) == ["english"]
+    assert da.flags(audit_note(answer_length=81, cjk=0.05)) == []
+    assert da.flags(audit_note(answer="", answer_length=0)) == ["empty"] and da.flags(audit_note(answer="", answer_length=0, model="Cloze")) == []
+    assert da.flags(audit_note(answer_length=40, question="本题问什么")) == ["meta"]
+
+
+def test_CO_6_deck_audit_near_duplicates_need_forty_characters_and_the_given_overlap():
+    import deck_audit as da
+
+    def note(i, answer):
+        return {"id": i, "q": "short", "a": answer}  # a question under 12 characters is never an exact duplicate
+
+    def near(a, b, jaccard=0.6):
+        return [sorted(n["id"] for n in group) for kind, group in da.duplicates([note(1, a), note(2, b)], jaccard) if kind == "near"]
+
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    # the question and the answer together are 40 characters: compared; 39: left out
+    assert near(letters + "abcdefghi", letters + "abcdefghi") == [[1, 2]]
+    assert near(letters + "abcdefgh", letters + "abcdefgh") == []
+    # the last character differs: the texts have 32 distinct five-character shingles each, 31 shared, 31 / 32 = 0.97
+    shared, other = letters + "abcdefghi", letters + "abcdefgh" + "z"
+    assert near(shared, other, 0.9) == [[1, 2]] and near(shared, other, 0.99) == []
+
+
+def test_CO_6_check_lld_problems_thresholds(tmp_path):
+    import check_lld_problems as cl
+
+    def drill(stages, links):
+        path = tmp_path / "design-demo.md"
+        path.write_text(" ".join(f"第 {i} 关" for i in range(1, stages + 1)) + "\n评分点 " + " ".join(f"[[c{i}]]" for i in range(links))
+                        + " [[nope]]\nproblems/demo\n", encoding="utf-8")
+        return [SimpleNamespace(path=path)]
+
+    ids = {f"c{i}" for i in range(9)}
+    problems = lambda stages, links: cl.drill_problems(drill(stages, links), ids, [], "demo")  # noqa: E731
+    assert problems(3, 4) == []
+    assert [p.split(": ")[1][:12] for p in problems(2, 4)] == ["needs staged"]  # two stages are too few, three enough
+    assert problems(3, 3) == ["design-demo.md: 3 grading-point link(s) to real cards, need ≥ 4"]  # [[nope]] is no card
+
+    def pointer(url):
+        return cl.pointer_problems([SimpleNamespace(path=Path("r.md"), url=url, tags=[]), SimpleNamespace(path=Path("s.md"), url="https://a.example", tags=[])],
+                                   company=False)
+    assert pointer("https://educative.io/x") == ["r.md: educative.io is a commercial site — tag it no-archive"]
+    assert pointer("https://www.educative.io/x") == ["r.md: www.educative.io is a commercial site — tag it no-archive"]
+    assert pointer("https://noteducative.io/x") == []  # a host that only ends in the same letters is another site
+
+
+def code_folder(tmp_path, monkeypatch, comments, functions, untyped):
+    """A reference solution with three classes, `comments` Chinese comments, and `functions` functions of which `untyped` have no return
+    annotation; its tests pass, the empty starter fails them."""
+    import check_lld_problems as cl
+    folder = tmp_path / "problems/demo"
+    folder.mkdir(parents=True)
+    prose = ["# 中文注释"] * comments
+    body = ['"""中文说明"""', "class A: pass", "class B: pass", "class C: pass"]
+    for i in range(functions):
+        body += [f"def f{i}()" + ("" if i < untyped else " -> int") + ": return 1"]
+    (folder / "solution.py").write_text("\n".join(body + prose) + "\n", encoding="utf-8")
+    (folder / "starter.py").write_text("", encoding="utf-8")
+    (folder / "test_demo.py").write_text("def test_a(): pass\n" * 10, encoding="utf-8")
+    monkeypatch.setattr(cl, "BASE", tmp_path)
+    monkeypatch.setattr(cl, "SOLUTION_CODE_LINES", (1, 480))
+    monkeypatch.setattr(cl, "run_tests", lambda folder, impl: (0, "ok") if impl == "solution" else (1, "failed"))
+    return cl
+
+
+@pytest.mark.parametrize("untyped, flagged", [(1, False), (2, True)])
+def test_CO_6_check_lld_problems_one_function_in_five_may_lack_a_return_annotation(tmp_path, monkeypatch, untyped, flagged):
+    cl = code_folder(tmp_path, monkeypatch, comments=4, functions=5, untyped=untyped)
+    assert any("without a return annotation" in p for p in cl.check_code("demo")) is flagged
+
+
+@pytest.mark.parametrize("chinese, english, flagged", [(4, 1, False), (4, 2, True), (7, 2, True)])  # 0.8, 0.67, 0.78
+def test_CO_6_check_lld_problems_four_in_five_comments_must_be_chinese(tmp_path, monkeypatch, chinese, english, flagged):
+    cl = code_folder(tmp_path, monkeypatch, comments=0, functions=5, untyped=0)
+    solution = tmp_path / "problems/demo/solution.py"
+    # the module docstring is no comment or function docstring: the prose is the comments only
+    solution.write_text(solution.read_text(encoding="utf-8") + "# 一\n" * chinese + "# english\n" * english, encoding="utf-8")
+    assert any("must be Chinese" in p for p in cl.check_code("demo")) is flagged
