@@ -37,7 +37,9 @@ from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+from planner.inputs import collection  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 
 OUT = ROOT / "sources/local/plan"
@@ -91,24 +93,6 @@ def _cards(query: str) -> list[dict]:
     for i in range(0, len(cids), 500):
         out += [c for c in call("cardsInfo", cards=cids[i:i + 500]) if c.get("note")]  # a card deleted meanwhile comes back empty
     return out
-
-
-def _idents(cards: list[dict]) -> dict[int, str]:
-    nids = sorted({c["note"] for c in cards})
-    by_note = {}
-    for i in range(0, len(nids), 500):
-        for n in call("notesInfo", notes=nids[i:i + 500]):
-            by_note[n["noteId"]] = next((t[4:] for t in n["tags"] if t.startswith("id::")), "")
-    return {c["cardId"]: by_note.get(c["note"], "") for c in cards}
-
-
-def anki_today() -> int:
-    """Today as Anki counts review due dates (days since the collection was created), read off a card due near today."""
-    for k in [0] + [d for i in range(1, 60) for d in (-i, i)]:
-        found = call("findCards", query=f"prop:due={k} is:review")
-        if found:
-            return call("cardsInfo", cards=found[:1])[0]["due"] - k
-    raise RuntimeError("no review card due within 60 days of today")
 
 
 def homes() -> dict[str, str]:
@@ -243,7 +227,7 @@ def prepare(cfg: dict, sd_value: dict[str, float], now_ms: int | None = None, ca
     lcfg = {**LC_DEFAULTS, **cfg.get("lc", {})}
     probs = json.loads((ROOT / "sources/local/lc/analysis.json").read_text(encoding="utf-8"))["problems"]
     lc_cards = _cards("(" + " OR ".join(f'"deck:{d}"' for d in LC_ROOTS) + f") OR {daily_query()}")
-    ident = _idents(lc_cards)
+    ident = collection.idents(lc_cards)
     built = lc_tree.build()
     tree, core = built["lists"], set(built["core"])
     named = {c["slug"]: f"LC {c['num']} {c['title']}" for lst in tree for _, x in lc_tree.leaves(lst) for c in x["candidates"]}
@@ -278,7 +262,7 @@ def prepare(cfg: dict, sd_value: dict[str, float], now_ms: int | None = None, ca
         picks = [(lst["title"], *x) for lst in active[:2] for x in left(lst, r)[:int(lcfg["per_topic"])]]
         for lst in active:  # a list in focus with less than its share left: the next list fills the day
             picks += [(lst["title"], *x) for x in left(lst, r) if x[0] not in {p[1] for p in picks}][:max(0, limit - len(picks))]
-        today = anki_today()
+        today = collection.anki_today()
         learned = set()
         for name, slug, section, leaf in picks[:limit]:
             learn = by_ident.get(lc_tree.card_id(leaf))
@@ -292,7 +276,7 @@ def prepare(cfg: dict, sd_value: dict[str, float], now_ms: int | None = None, ca
         ex.lc_focus = list(dict.fromkeys(x["topic"] for x in ex.lc_new))
 
     # ---- low-level design: its own budget
-    today = anki_today()
+    today = collection.anki_today()
     inside = _cards(f'{daily_query()} is:new') if carry else []
     lld_limit = int(cfg.get("lld_new", 100))
     for c in inside:
@@ -321,7 +305,7 @@ def prepare(cfg: dict, sd_value: dict[str, float], now_ms: int | None = None, ca
 
     # ---- reviews: each subject's most valuable due cards, within its own budget
     due = _cards("is:due -is:suspended")
-    due_ident = _idents(due)
+    due_ident = collection.idents(due)
     raw = []
     for c in due:
         h = home.get(str(c["cardId"]), c["deckName"])

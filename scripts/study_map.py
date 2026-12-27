@@ -23,14 +23,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+import company_deck  # noqa: E402
+from planner.inputs import collection, config, system_design  # noqa: E402
+from planner.model import exam  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 from trellis import exam_points  # noqa: E402
-import plan_kp  # noqa: E402
-import study_plan as S  # noqa: E402
 from trellis.render.note_types import CSS  # noqa: E402
 from trellis.plan import card_mastery  # noqa: E402
 
-OUT = ROOT / "sources/local/plan/map"
+OUT = config.PLAN / "map"
 SEP = "\x1f"
 
 
@@ -38,7 +39,7 @@ def built_fields() -> dict[str, list[str]]:
     """Card id -> its note fields, rendered as Anki shows them, from a package built the normal way and never imported."""
     folder = Path(tempfile.mkdtemp(prefix="map-build-"))
     apkg = folder / "s.apkg"
-    r = subprocess.run(["uv", "run", "trellis", "--domain", S.DOMAIN, "build", "-o", str(apkg)], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(["uv", "run", "trellis", "--domain", system_design.DOMAIN, "build", "-o", str(apkg)], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(r.stderr[-400:])
     with zipfile.ZipFile(apkg) as z:
@@ -66,27 +67,26 @@ def main() -> int:
             break
         except RuntimeError:
             time.sleep(3)
-    S.cfg_global.update(S.config())
-    tree = S.Tree()
-    cards, titles, base, edges = S.build_inputs(tree)
-    traces, anki, _ = S.anki_state({c.id for c in cards})
+    cfg = config.load()
+    inputs = system_design.build(cfg)
+    tree, cards, titles = inputs.tree, inputs.cards, inputs.titles
+    traces, anki, _ = collection.read(inputs.card_ids, collection.in_decks([*collection.SYSTEM_DESIGN_DECKS, *company_deck.decks()]))
     now = int(time.time() * 1000)
     fields = built_fields()
-    st = S.kp_state
-    pts, model, teach = st["points"], st["model"], st["teach"]
+    ex = inputs.exam
+    pts, model, teach = ex.points, ex.model, ex.teach
     m = {c.id: card_mastery(traces.get(c.id), now) for c in cards}
     held = model.mastery(m)
     total = sum(model.weight.values()) or 1.0
-    req = plan_kp.required_by(pts)
-    dag_file = ROOT / "sources/local/plan/kp/dag.json"
-    pre: dict[str, list[str]] = json.loads(dag_file.read_text(encoding="utf-8")).get("edges", {}) if dag_file.exists() else {}
+    req = exam.required_by(pts)
+    pre: dict[str, list[str]] = json.loads(config.DAG.read_text(encoding="utf-8")).get("edges", {}) if config.DAG.exists() else {}
     post: dict[str, list[str]] = defaultdict(list)
     for k, ps in pre.items():
         for x in ps:
             post[x].append(k)
     title_of = lambda t: tree.title(t) if t in tree.node else t  # noqa: E731
     home = {c.id: c.topic for c in cards}
-    base = re.escape(json.loads((ROOT / "sources/local/plan/config.json").read_text(encoding="utf-8")).get("map_url", "") or "\0")
+    base = re.escape(cfg.get("map_url", "") or "\0")
 
     def local_links(text: str) -> str:
         """Footer links point at this site; one to a card that is not here (filed in another deck) becomes plain text."""
@@ -99,7 +99,7 @@ def main() -> int:
     for k, meta in pts.meta.items():
         if k not in teach or k in exam_points.META:
             continue
-        rows = sorted(req.get(k, []), key=lambda r: -st["q_freq"].get(r[0], 0.0))
+        rows = sorted(req.get(k, []), key=lambda r: -ex.q_freq.get(r[0], 0.0))
         n = Counter(r[1] for r in rows)
         points[k] = {"t": meta["title"], "s": meta.get("summary", ""), "core": bool(meta.get("core")), "kind": meta.get("kind", ""),
                      "w": model.weight.get(k, 0.0) / total, "m": held.get(k, 0.0), "n": [n["必讲"], n["追问"], n["加分"]],
@@ -129,7 +129,7 @@ def main() -> int:
         (data_dir / f"{t}.json").write_text(json.dumps({"id": t, "cards": out_cards}, ensure_ascii=False), encoding="utf-8")
         wsum = sum(model.weight.get(k, 0.0) for k in dict.fromkeys(topic_points))
         g = tree.top(t)
-        groups.setdefault(g, []).append({"id": t, "t": tree.title(t), "q": S.question_topic(tree, t), "n": len(out_cards), "seen": sum(1 for x in out_cards if x["seen"]),
+        groups.setdefault(g, []).append({"id": t, "t": tree.title(t), "q": tree.is_question(t), "n": len(out_cards), "seen": sum(1 for x in out_cards if x["seen"]),
                                          "w": wsum / total, "m": sum(held.get(k, 0.0) * model.weight.get(k, 0.0) for k in dict.fromkeys(topic_points)) / wsum if wsum else 0.0,
                                          "p": sorted(dict.fromkeys(topic_points), key=lambda k: -model.weight.get(k, 0.0)), "pos": leaf_pos.get(cs[0].leaf, 0)})
     roots = sorted((tree.sk.roots), key=lambda n: leaf_pos.get(n.id, 0))

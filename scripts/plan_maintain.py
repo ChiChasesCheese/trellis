@@ -19,8 +19,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from lc_data import LC, OUT as LC_OUT  # noqa: E402
+from planner.inputs import config, system_design  # noqa: E402
 
-KP = ROOT / "sources/local/plan/kp"
+KP = config.KP
 
 
 def section(body: str, name: str) -> str:
@@ -52,10 +53,11 @@ def refresh_sections() -> list[str]:
 def untagged_cards(export: bool) -> dict[str, list[str]]:
     """Topic -> system-design card ids with no exam-point mapping."""
     from trellis import exam_points  # noqa: E402
-    import study_plan as S
     pts = exam_points.load()
-    tree = S.Tree()
-    cards, *_ = S.build_inputs(tree)
+    # An empty config on purpose: this script never filled the plan's config, so the cards it lists ignore `skip` and `spread`.
+    # The daily plan applies them (docs: changes/002-planner/tasks.md, "bugs found"); the output stays as it was for now.
+    inputs = system_design.build({})
+    tree, cards = inputs.tree, inputs.cards
     out: dict[str, list[str]] = {}
     for c in cards:
         if c.id not in pts.card:
@@ -66,7 +68,7 @@ def untagged_cards(export: bool) -> dict[str, list[str]]:
         folder.mkdir(parents=True, exist_ok=True)
         txt = lambda x: re.sub(r"\s+", " ", x or "").strip()
         for t, ids in out.items():
-            doc = {"topic": t, "title": tree.title(t), "question": S.question_topic(tree, t),
+            doc = {"topic": t, "title": tree.title(t), "question": tree.is_question(t),
                    "cards": [{"id": i, "q": txt(raw[i].question)[:300],
                               "a": txt((raw[i].answer or "") + " " + (getattr(raw[i], "text", "") or ""))[:600]} for i in ids]}
             (folder / f"{t}.json").write_text(json.dumps(doc, ensure_ascii=False, indent=0), encoding="utf-8")

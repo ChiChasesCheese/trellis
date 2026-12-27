@@ -11,6 +11,18 @@ ROOT = Path(__file__).resolve().parents[1]
 LAYERS = ("trellis", "planner", "scripts")          # a module may import its own layer and the ones to its left
 OUTSIDE_THE_PROJECT = {"scripts/reposition_new.py", "scripts/rename_decks.py"}  # run with Anki's own library, without this one
 BIGGEST = 500
+# planner/ is cut into layers; a module may import its own layer and the ones listed here (PL-1, changes/002-planner).
+# `quick` and `questions` are built in tasks T4 and T5: their rows are the strictest ones that can hold until then.
+PLANNER_MAY_IMPORT = {
+    "model": set(),
+    "inputs": {"model"},
+    "decide": {"model", "inputs"},
+    "apply": {"model", "inputs", "decide"},
+    "report": {"model", "inputs", "decide"},
+    "quick": {"model", "inputs"},
+    "questions": {"model", "inputs"},
+}
+PLANNER_MODULE_LINES, PLANNER_FUNCTION_LINES = 400, 80
 
 
 def modules() -> dict[str, Path]:
@@ -175,3 +187,44 @@ def test_CO_3_no_giant_modules():
     assert unlisted == {}, f"over {BIGGEST} lines: split them, or (for a known one) list them with today's size"
     assert grown == {}, "a listed module grew past its ceiling"
     assert shrunk == [], f"under {BIGGEST} lines: take them off OVER_BIGGEST"
+
+
+def planner_layer(name: str) -> str:
+    parts = name.split(".")
+    return parts[1] if parts[0] == "planner" and len(parts) > 2 else ""
+
+
+def test_PL_1_each_layer_of_the_planner_imports_only_what_is_to_its_left():
+    edges = graph()
+    inside = {name: targets for name, targets in edges.items() if name.startswith("planner.")}
+    assert any(planner_layer(n) == "model" for n in inside) and any(planner_layer(n) == "inputs" for n in inside)
+    wrong = []
+    for name, targets in inside.items():
+        layer = planner_layer(name)
+        if layer and layer not in PLANNER_MAY_IMPORT:
+            wrong.append(f"{name} is in a layer the table does not know")
+        for target in targets:
+            other = planner_layer(target)
+            if other and other != layer and other not in PLANNER_MAY_IMPORT.get(layer, set()):
+                wrong.append(f"{name} imports {target}")
+    assert wrong == []
+
+
+def test_PL_1_the_planner_is_not_reached_from_the_library_nor_does_it_reach_a_script():
+    wrong = [(a, b) for a, targets in graph().items() for b in targets
+             if (a.startswith("planner") and b.startswith("scripts")) or (a.startswith("trellis") and b.startswith("planner"))]
+    assert wrong == []
+
+
+def test_the_planner_stays_in_small_modules_and_small_functions():
+    big = []
+    for name, path in modules().items():
+        if not name.startswith("planner"):
+            continue
+        text = path.read_text(encoding="utf-8")
+        if len(text.splitlines()) > PLANNER_MODULE_LINES:
+            big.append(f"{name}: {len(text.splitlines())} lines")
+        for node in ast.walk(ast.parse(text)):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.end_lineno - node.lineno + 1 > PLANNER_FUNCTION_LINES:
+                big.append(f"{name}.{node.name}: {node.end_lineno - node.lineno + 1} lines")
+    assert big == []

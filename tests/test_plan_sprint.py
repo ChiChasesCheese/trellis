@@ -1,40 +1,38 @@
-import sys
 from datetime import date
-from pathlib import Path
 
+from planner.model import sprint
 from trellis.plan import HELD_CARDS, CardInfo, PointModel, coverage_order
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-import plan_sprint  # noqa: E402
 
 CFG = {"start": "2026-11-09", "days": 7, "new_per_day": 80, "review_budget": 120, "lc_new": 0}
 
 
 def test_day_of_marks_before_during_and_after():
-    assert plan_sprint.day_of(CFG, date(2026, 11, 8)) == 0
-    assert plan_sprint.day_of(CFG, date(2026, 11, 9)) == 1
-    assert plan_sprint.day_of(CFG, date(2026, 11, 15)) == 7
-    assert plan_sprint.day_of(CFG, date(2026, 11, 16)) == -1
-    assert plan_sprint.day_of(None, date(2026, 11, 9)) == -1
+    assert sprint.day_of(CFG, date(2026, 11, 8)) == 0
+    assert sprint.day_of(CFG, date(2026, 11, 9)) == 1
+    assert sprint.day_of(CFG, date(2026, 11, 15)) == 7
+    assert sprint.day_of(CFG, date(2026, 11, 16)) == -1
+    assert sprint.day_of(None, date(2026, 11, 9)) == -1
 
 
 def test_budgets_apply_only_while_the_sprint_runs():
-    before = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
-    assert plan_sprint.apply(before, date(2026, 11, 8)) == 0 and before["daily_new"] == 35
-    during = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
-    assert plan_sprint.apply(during, date(2026, 11, 10)) == 2
+    config = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
+    n, before = sprint.apply(config, date(2026, 11, 8))
+    assert n == 0 and before["daily_new"] == 35
+    n, during = sprint.apply(config, date(2026, 11, 10))
+    assert n == 2
     assert (during["daily_new"], during["lc_new"]) == (80, 6)  # each subject keeps its own budget during the sprint
-    after = {"sprint": CFG, "daily_new": 35, "lc_new": 6}
-    assert plan_sprint.apply(after, date(2026, 11, 16)) == -1 and after["daily_new"] == 35
+    assert config["daily_new"] == 35  # the config that was passed in is not changed
+    n, after = sprint.apply(config, date(2026, 11, 16))
+    assert n == -1 and after["daily_new"] == 35
 
 
 def test_todays_deal_starts_with_what_is_left_of_earlier_days():
-    sprint = {"plan": [{"cards": ["a", "b"]}, {"cards": ["c", "d"]}]}
-    assert plan_sprint.deal_today(sprint, {"a", "c"}, 2) == ["b", "d"]
+    curriculum = {"plan": [{"cards": ["a", "b"]}, {"cards": ["c", "d"]}]}
+    assert sprint.deal_today(curriculum, {"a", "c"}, 2) == ["b", "d"]
 
 
 def test_age_hold_grows_with_age_and_stays_below_one():
-    holds = [plan_sprint.age_hold(a) for a in range(0, 40)]
+    holds = [sprint.age_hold(a) for a in range(0, 40)]
     assert all(x <= y for x, y in zip(holds, holds[1:]))
     assert 0 < holds[0] < holds[-1] <= 1
 

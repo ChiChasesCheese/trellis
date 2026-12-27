@@ -31,9 +31,9 @@ import sys
 import tempfile
 import zipfile
 from collections import Counter, defaultdict
-from datetime import datetime, timedelta
+from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
-from statistics import median
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -42,18 +42,18 @@ import challenge  # noqa: E402
 import daily_extra  # noqa: E402
 import company_deck  # noqa: E402
 import deep_dive  # noqa: E402
-from trellis import exam_points  # noqa: E402
-import plan_kp  # noqa: E402
 import plan_sprint  # noqa: E402
 import quick_plan  # noqa: E402
+from planner.inputs import collection, config, system_design  # noqa: E402
+from planner.model import exam
+from planner.model import sprint as sprint_model
+from planner.model import log as review_log  # noqa: E402
+from planner.model.day import capped, into_sessions, topic_boost  # noqa: E402
+from trellis import exam_points  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
-from trellis.plan import FIRST_PASS_MAX, HELD_CARDS, READ_UNIT, CardInfo, Edge, PointModel, coverage_by_domain, coverage_order, essence_cards, order_by_prereq, plan, prereq_layers  # noqa: E402
-from trellis.project import load_project  # noqa: E402
-from trellis.sequence import core_leaves  # noqa: E402
-from trellis.traces import Trace  # noqa: E402
+from trellis.plan import FIRST_PASS_MAX, HELD_CARDS, READ_UNIT, coverage_by_domain, coverage_order, essence_cards, plan, prereq_layers  # noqa: E402
 
-DOMAIN = "sysdesign"
-OUT = ROOT / "sources/local/plan"
+OUT = config.PLAN
 DECK = "1 今日计划"
 PLAN_PRESET = "今日计划"  # the preset kept its name when the deck got its number
 OLD_DECK = "今日 100（面试轮廓）"
@@ -64,257 +64,31 @@ QUICK_PART = "0 速刷错题"  # after those two, before every sitting
 STAGES = {"s00": "1 弱项补强", "s05": "3 题目与整轮", "s07": "3 题目与整轮", "s08": "3 题目与整轮"}
 STAGE_DEFAULT = "2 概念与技术"
 SUBJECT_DECK = daily_extra.SUBJECT_DECK[daily_extra.SD_ROOT]
-TOPIC_DEPTH = {"s08": 3}  # TikTok: one topic per question, not one per section
-EXTRA = {f"q.{m}" for m in ("cdn-design", "pastebin", "object-storage", "auth-service", "reddit", "social-graph", "email-service",
-                             "video-conferencing", "google-maps", "calendar", "e-commerce", "in-the-wild", "uid")}
-cfg_global: dict = {}
-CONCEPT_SHARE = 0.3  # direct concept evidence counts this much against the question mass (which sums to about 1)
-EVIDENCE = ROOT / "sources/local/plan/evidence/bank.json"
 
 
-def load_evidence():
-    return json.loads(EVIDENCE.read_text(encoding="utf-8")) if EVIDENCE.exists() else None
+@dataclass
+class Dealt:
+    """What today's deal came to, for the dashboard's numbers."""
+    in_deck: set[str] = field(default_factory=set)   # cards sitting in the plan deck now
+    pool: set[str] | None = None                     # what the plan can deal
+    today: list[str] | None = None                   # what Anki deals today: the stages in deck order, up to the daily limit
 
 
-def concept_words() -> dict:
-    try:
-        sys.path.insert(0, str(ROOT / "scripts"))
-        from plan_evidence import CONCEPTS
-        return CONCEPTS
-    except Exception:  # noqa: BLE001 - the planner runs without the evidence module
-        return {}
+LEARNED = 0.58  # mastery of a card just learned and past its first few-day interval
 
 
-CONCEPT_WORDS = concept_words()
-STOP_TERMS = {"design", "system", "what", "when", "with", "this", "that", "from", "into", "your", "have", "does", "data", "time",
-              "user", "users", "service", "api", "the", "and", "for", "how", "why", "which"}
-
-
-def report_corpus() -> dict[str, float]:
-    """term -> share of system-design report descriptions that use it (lower-case substring), for terms cards use."""
-    bank = ROOT / "sources/local/hello-interview/premium/questions.json"
-    if not bank.exists():
-        return {}
-    descs = [(r.get("description") or "").lower() for q in json.loads(bank.read_text(encoding="utf-8"))
-             if q["defaultInterviewType"] in ("SYSTEM_DESIGN", "OBJECT_ORIENTED_DESIGN") for r in q["upvotes"] if r.get("description")]
-    descs += [(q["title"] or "").lower() for q in json.loads(bank.read_text(encoding="utf-8"))]
-
-    class Lazy(dict):
-        def __missing__(self, term):
-            v = sum(1 for d in descs if term in d) / max(1, len(descs))
-            self[term] = v
-            return v
-
-        def get(self, term, default=0.0):
-            return self[term]
-    return Lazy()
-LLD_FOUNDATIONS = {"t.lld-delivery", "t.lld-concurrency", "t.lld-cross"}
-TOP10 = {"q.bitly", "q.dropbox", "q.ticketmaster", "q.news-feed", "q.chat", "q.leetcode", "q.uber", "q.web-crawler",
-         "q.ad-click", "q.fb-post-search"}  # Hello Interview's ten most common problems
-DAY_MS = 86_400_000
-
-
-def config() -> dict:
-    p = OUT / "config.json"
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
-
-
-# ---------------------------------------------------------------- the tree
-
-
-class Tree:
-    def __init__(self):
-        self.project = load_project(ROOT, DOMAIN)
-        self.sk = self.project.skeleton
-        self.node = self.sk.by_id
-        self.core = core_leaves(self.sk)
-
-    def path(self, nid):
-        return self.node[nid].path()
-
-    def top(self, nid):
-        return self.path(nid)[0].id
-
-    def topic(self, nid):
-        p = self.path(nid)
-        depth = TOPIC_DEPTH.get(p[0].id, self.sk.deck_depth or 2)
-        return p[min(depth, len(p)) - 1].id
-
-    def title(self, nid):
-        return self.node[nid].title
-
-
-def card_level(q: str) -> str:
-    first = next((x for x in q.splitlines() if x.strip()), "")
-    m = re.search(r"(必会|追问|加分)", first)
-    return m.group(1) if m else ""
-
-
-def card_title(q: str) -> str:
-    first = next((x for x in q.splitlines() if x.strip()), "")
-    first = re.sub(r"\*\*|\{\{c\d+::|\}\}", "", first)
-    return first.split("｜")[0].strip()[:40]
-
-
-def build_inputs(tree: Tree):
-    cards, titles = [], {}
-    for c in tree.project.cards:
-        if c.node not in tree.node or tree.node[c.node].children:
-            continue
-        if not tree.sk.deck_name(tree.node[c.node]).startswith(tree.sk.root_deck + "::"):
-            continue  # filed into another deck (low-level design): the system-design plan does not own it
-        q = c.render(None)[0]
-        cards.append(CardInfo(id=c.id, leaf=c.node, topic=tree.topic(c.node), order=c.step or 999,
-                              level=card_level(q), core=c.node in tree.core))
-        titles[c.id] = card_title(q)
-    leaf_pos = {n.id: i for i, n in enumerate(tree.sk.walk())}
-    by_topic = defaultdict(list)
-    for c in cards:
-        by_topic[c.topic].append(c)
-    for cs in by_topic.values():  # teaching order inside a topic: tree order of leaves, then each leaf's steps
-        for r, c in enumerate(sorted(cs, key=lambda c: (leaf_pos[c.leaf], c.order))):
-            c.rank = r
-    skip = tuple(cfg_global.get("skip", []))
-    cards = [c for c in cards if not c.topic.startswith(skip) and not c.leaf.startswith(skip)]
-    topics = {c.topic for c in cards}
-
-    # base weight. With evidence (scripts/plan_evidence.py): a question's company-normalised, target-mixed frequency,
-    # and a concept's direct share of what reports name; without it, the bank counts in the skeleton's summaries.
-    ev = load_evidence()
-    reports = defaultdict(float)
-    for n in tree.sk.walk():
-        m = re.search(r"报告\s*(\d+)\s*次", n.summary or "")
-        if m and not n.children:
-            reports[tree.topic(n.id)] += math.log1p(int(m.group(1)))
-    med = median(reports.values()) if reports else 1.0
-    base = {}
-    if ev:
-        qf = {t: v["freq"] for t, v in ev["questions"].items() if t in topics}
-        cf = ev.get("concepts", {})
-        qmed = median(qf.values()) if qf else 0.01
-        for t in topics:
-            top = tree.top(t)
-            if t in qf:
-                base[t] = qf[t]
-            elif t in EXTRA:
-                base[t] = qmed * 0.3
-            elif top in ("s05", "s08") or (top == "s07" and t not in LLD_FOUNDATIONS):
-                base[t] = qmed * 0.5  # a question no source reports: kept, but below the median reported one
-            elif top == "s06":
-                base[t] = qmed * 0.6 + CONCEPT_SHARE * cf.get(t, 0.0)
-            elif top == "s00":
-                base[t] = qmed * 2  # weak spots found in a real mock
-            else:
-                base[t] = CONCEPT_SHARE * cf.get(t, 0.0)  # what reports name directly; the rest flows in from questions
-    else:
-        for t in topics:
-            top = tree.top(t)
-            if t in reports:
-                base[t] = reports[t] * (1.4 if t in TOP10 else 1.0)
-            elif t in EXTRA:
-                base[t] = med * 0.3
-            elif top in ("s05", "s08") or (top == "s07" and t not in LLD_FOUNDATIONS):
-                base[t] = med * (1.4 if t in TOP10 else 0.7)
-            elif top == "s06":
-                base[t] = med * 0.6
-            elif top == "s00":
-                base[t] = med
-            else:
-                base[t] = 0.0
-
-    # card level: how often its point is asked (the concepts it touches, by what reports name), and how hard it is
-    cf = (ev or {}).get("concepts", {})
-    texts = {c.id: c.render(None) for c in tree.project.cards}
-    lengths = sorted(len(re.sub(r"```.*?```", "", texts[c.id][1], flags=re.S)) for c in cards)
-    by_topic = defaultdict(list)
-    reports_text = report_corpus()
-    for c in cards:
-        q, a = texts[c.id]
-        body = re.sub(r"```svg.*?```", "", (q + a), flags=re.S).lower()
-        # concepts beyond the card's own topic that it ties in, weighted by how often reports name them
-        c._rel = sum(v for k, v in cf.items() if k != c.topic and any(w in body for w in CONCEPT_WORDS.get(k, [])))
-        # the card's own technical terms (the English in its title and question), by how many report descriptions use them
-        terms = {t for t in re.findall(r"[a-z][a-z0-9+\-/ ]{2,30}[a-z0-9]", q.lower().split("\n", 1)[0] + " " + q.lower()[:300])
-                 if len(t) >= 4 and t not in STOP_TERMS}
-        c._hits = max((reports_text.get(t, 0.0) for t in terms), default=0.0)
-        plain = len(re.sub(r"```.*?```", "", a, flags=re.S))
-        pct = sum(1 for x in lengths if x <= plain) / max(1, len(lengths))
-        c.length = len(re.sub(r"\s+", "", re.sub(r"<[^>]+>", "", re.sub(r"```svg.*?```", "", a, flags=re.S))))
-        c.difficulty = min(1.0, 0.5 * pct + {"加分": 0.3, "追问": 0.15}.get(c.level, 0.0) + (0.2 if "```" in a and "```svg" not in a else 0.0))
-        by_topic[c.topic].append(c)
-    for cs in by_topic.values():
-        mean_rel = sum(c._rel for c in cs) / len(cs)
-        mean_hit = sum(c._hits for c in cs) / len(cs)
-        for c in cs:
-            rel = 0.85 + 0.3 * min(2.0, c._rel / mean_rel) / 2 if mean_rel > 0 else 1.0  # 0.85 .. 1.15: ties to other asked concepts
-            hit = 0.8 + 0.6 * min(2.0, c._hits / mean_hit) / 2 if mean_hit > 0 else 1.0  # 0.8 .. 1.4: its own terms in reports
-            c.freq = rel * hit
-
-    # edges: question -> what it needs
-    agg = defaultdict(float)
-    kinds = {}
-
-    def is_question(t):
-        return question_topic(tree, t)
-
-    def add(src_leaf, dst_leaf, s, kind):
-        if src_leaf not in tree.node or dst_leaf not in tree.node:
-            return
-        a, b = tree.topic(src_leaf), tree.topic(dst_leaf)
-        if a == b or a not in topics or b not in topics:
-            return
-        if kind != "requires" and not (is_question(a) and not is_question(b)):
-            return  # a mention only says a question leans on a concept; concept -> question or question <-> question would leak weight
-        agg[(a, b)] += s
-        kinds[(a, b)] = "requires" if kind == "requires" or kinds.get((a, b)) == "requires" else kind
-    for n in tree.sk.walk():
-        for r in n.requires:
-            add(n.id, r, 1.0, "requires")
-    for c in tree.project.cards:  # [[node]] links: a 八股 map names what its question asks; any card naming a node leans on it
-        text = (c.question or "") + (c.answer or "") + (getattr(c, "text", "") or "")
-        for target in set(re.findall(r"\[\[([a-z][a-z0-9.\-]+)(?:\|[^\]]*)?\]\]", text)):
-            add(c.node, target, 0.5 if c.node.startswith("links.") else 0.25, "asks")
-    pat_file = ROOT / "research/hello-interview/patterns.json"
-    if pat_file.exists():
-        slug_topic = {}
-        for n in tree.sk.walk():
-            m = re.match(r"^(?:qb\.sd|tt\.sd|sd\.problem-breakdowns)\.([a-z0-9-]+)", n.id)
-            if m and n.id in tree.node:
-                slug_topic.setdefault(m.group(1), n.id)
-        for p in json.loads(pat_file.read_text(encoding="utf-8"))["patterns"]:
-            leaf = f"sd.cross.{p['id']}"
-            for q in p["questions"]:
-                if q["slug"] in slug_topic:
-                    add(slug_topic[q["slug"]], leaf, 0.6, "pattern")
-    for t in topics:  # every design question is answered through the delivery framework and an estimate
-        if tree.top(t) in ("s05", "s08"):
-            for f, w in (("t.sd-delivery", 0.15), ("t.numbers", 0.12)):
-                if f in topics:
-                    agg[(t, f)] += w
-                    kinds.setdefault((t, f), "asks")
-        elif is_question(t) and "t.lld-delivery" in topics:
-            agg[(t, "t.lld-delivery")] += 0.15
-            kinds.setdefault((t, "t.lld-delivery"), "asks")
-    apply_exam_points(tree, cards, base, topics, agg, kinds, is_question, by_topic)
-    edges = [Edge(a, b, min(s, 6.0), kinds[(a, b)]) for (a, b), s in agg.items()]
-    return cards, titles, base, edges
-
-
-DAG = ROOT / "sources/local/plan/kp/dag.json"  # which exam point to learn before which (research/sysdesign/kp_dag.py)
-kp_state: dict = {}  # exam points of this run, for the dashboard and the report
-
-
-def coverage_metrics(tree, p, gen, cfg) -> dict | None:
+def coverage_metrics(inputs, p, gen, cfg, dealt: Dealt) -> dict | None:
     """The numbers the dashboard leads with, all measured on exam points."""
-    if not kp_state:
+    if not inputs.exam:
         return None
-    pts, model, q_freq = kp_state["points"], kp_state["model"], kp_state["q_freq"]
+    tree = inputs.tree
+    pts, model, q_freq = inputs.exam.points, inputs.exam.model, inputs.exam.q_freq
     m = p.card_mastery
     held = model.mastery(m)
     total = sum(model.weight.get(k, 0.0) for k in held) or 1.0
     touched = {k for cid, ks in pts.card.items() if m.get(cid, 0.0) > 0 for k in ks}
     after = dict(m)
-    for cid in kp_state.get("today", p.picked):
+    for cid in (dealt.today if dealt.today is not None else p.picked):
         after[cid] = max(after.get(cid, 0.0), LEARNED)
     n = model.teaching_cached()
     # the cheapest way to 80%: points by what they would add per card still to learn
@@ -336,7 +110,7 @@ def coverage_metrics(tree, p, gen, cfg) -> dict | None:
         items = [(n_["kp"], exam_points.ROLE.get(n_["role"], 0.6), n_["role"]) for n_ in needs] + \
                 [(o["id"], exam_points.ROLE.get(o.get("role"), 0.6), o.get("role")) for o in own]
         z = sum(r for _, r, _ in items)
-        if not z or not f or q in NOT_A_QUESTION:
+        if not z or not f or q in exam.NOT_A_QUESTION:
             continue
         ready = sum(r * held.get(k, 0.0) for k, r, _ in items) / z
         missing = sorted((k for k, _, role in items if role == "必讲" and held.get(k, 0.0) < 0.5 and k in pts.meta and k not in exam_points.META),
@@ -352,23 +126,24 @@ def coverage_metrics(tree, p, gen, cfg) -> dict | None:
             "representatives": (gen["representatives"][-1] if gen and gen.get("representatives") else None), "questions": rows[:30]}
 
 
-def card_worth(cards, titles, p, picked: set[str], n: int = 40) -> list[dict] | None:
+def card_worth(inputs, p, dealt: Dealt, n: int = 40) -> list[dict] | None:
     """The cards worth most to learn next, in information terms.
 
     A point's spread is the Shannon entropy, in bits, of the questions that need it, weighted by how often each is asked: 0 when
     one question needs it, higher the more evenly many frequent questions lean on it. A card's spread is the weighted mean over
     its points. Worth = coverage added per unit of reading x (1 + spread): a card that teaches something many questions share,
     briefly, comes first."""
-    if not kp_state:
+    if not inputs.exam:
         return None
-    pts, model = kp_state["points"], kp_state["model"]
+    cards, titles, picked = inputs.cards, inputs.titles, dealt.in_deck
+    pts, model = inputs.exam.points, inputs.exam.model
     held = model.mastery(p.card_mastery)
     teaching = model.teaching_cached()
-    spread, need = kp_state["bits"], kp_state["need"]
+    spread, need = inputs.exam.bits, inputs.exam.need
     rows, total = [], sum(model.weight.values()) or 1.0
     for c in cards:
         ks = [k for k in pts.card.get(c.id, []) if k not in exam_points.META]
-        if not ks or p.card_mastery.get(c.id, 0.0) > 0 or c.length > FIRST_PASS_MAX or c.id not in kp_state.get("pool", {c.id}):
+        if not ks or p.card_mastery.get(c.id, 0.0) > 0 or c.length > FIRST_PASS_MAX or c.id not in (dealt.pool if dealt.pool is not None else {c.id}):
             continue
         share = [1.0 if i == 0 else 0.5 for i in range(len(ks))]
         parts = [model.weight.get(k, 0.0) * s / max(1.0, min(HELD_CARDS, teaching[k])) * (1 - held.get(k, 0.0)) for k, s in zip(ks, share)]
@@ -388,16 +163,14 @@ def card_worth(cards, titles, p, picked: set[str], n: int = 40) -> list[dict] | 
     return best[:n]
 
 
-LEARNED = 0.58  # mastery of a card just learned and past its first few-day interval
-
-
-def exam_point_rows(tree, p) -> dict | None:
+def exam_point_rows(inputs, p) -> dict | None:
     """Per point: its weight, the learner's mastery, which questions need it and in what role."""
-    if not kp_state:
+    if not inputs.exam:
         return None
-    pts, w, teach = kp_state["points"], kp_state["weight"], kp_state["teach"]
-    held = plan_kp.mastery(pts, p.card_mastery)
-    req = plan_kp.required_by(pts)
+    tree = inputs.tree
+    pts, w, teach = inputs.exam.points, inputs.exam.weight, inputs.exam.teach
+    held = exam.mastery(pts, p.card_mastery)
+    req = exam.required_by(pts)
     total = sum(w.values()) or 1.0
     q_weight = lambda q: p.topics[q].weight if q in p.topics else 0.0
     rows = {}
@@ -430,223 +203,10 @@ def exam_point_rows(tree, p) -> dict | None:
             "questions": len(pts.needs), "cards": sum(1 for ks in pts.card.values() if ks)}
 
 
-def apply_exam_points(tree, cards, base, topics, agg, kinds, is_question, by_topic) -> None:
-    """Where exam points exist, they replace the coarse signals: a question's edges come from the points its answer
-    needs, and a card's freq from what the points it teaches are worth."""
-    pts = exam_points.load()
-    if not pts.ready:
-        return
-    topic_of = {c.id: c.topic for c in cards}
-    # only this plan's cards and questions: low-level design has moved to its own deck
-    pts.card = {cid: ks for cid, ks in pts.card.items() if cid in topic_of}
-    pts.needs = {q: n for q, n in pts.needs.items() if q in topics}
-    pts.own = {q: o for q, o in pts.own.items() if q in topics}
-    teach: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
-    for cid, ks in pts.card.items():
-        if cid in topic_of:
-            for i, k in enumerate(ks):
-                teach[k][topic_of[cid]] += 1.0 if i == 0 else exam_points.SECONDARY
-    for q, needs in pts.needs.items():
-        if q not in topics:
-            continue
-        for key in [k for k in agg if k[0] == q and kinds.get(k) != "requires" and k[1] not in UNIVERSAL]:
-            del agg[key]
-            kinds.pop(key, None)
-        for n in needs:
-            where = {t: v for t, v in teach[n["kp"]].items() if not is_question(t)}
-            z = sum(where.values())
-            for t, v in where.items():
-                agg[(q, t)] += exam_points.ROLE.get(n["role"], 0.6) * v / z
-                kinds.setdefault((q, t), "asks")
-    spread = float(cfg_global.get("spread", 0.5))
-    q_freq = {t: base.get(t, 0.0) for t in topics if is_question(t)}
-    direct = {t: base.get(t, 0.0) for t in topics if not is_question(t)}
-    kp_w = plan_kp.weights(pts, q_freq, direct, spread)
-    vals = plan_kp.card_values(pts, kp_w)
-    for cs in by_topic.values():
-        graded = [c for c in cs if pts.card.get(c.id)]
-        if not graded:
-            continue
-        mean = sum(vals[c.id] for c in graded) / len(graded) or 1.0
-        for c in cs:
-            if pts.card.get(c.id):
-                c.freq, c.graded, c.point = max(0.3, min(3.0, vals[c.id] / mean)), True, pts.card[c.id][0]
-            elif c.id in pts.card:  # an intro or navigation card teaches no point
-                c.freq, c.graded = 0.3, True
-    # interview-process points stay visible on the map but count for nothing
-    prereq = dict(json.loads(DAG.read_text(encoding="utf-8")).get("edges", {})) if DAG.exists() else {}
-    for q, ns in pts.needs.items():  # a question's own points rest on the shared points its answer must cover
-        musts = [n["kp"] for n in ns if n["role"] == "必讲"]
-        for o in pts.own.get(q, []):
-            prereq[o["id"]] = musts
-    model = PointModel({k: v for k, v in kp_w.items() if k not in exam_points.META}, pts.card, prereq)
-    kp_state.update(points=pts, weight=kp_w, teach=teach, model=model, q_freq=q_freq)
-    need: dict[str, dict[str, float]] = defaultdict(dict)
-    for q, f in q_freq.items():
-        for x in pts.needs.get(q, []):
-            need[x["kp"]][q] = f * exam_points.ROLE.get(x["role"], 0.6)
-    def bits(k: str) -> float:
-        z = sum(need[k].values())
-        return -sum(v / z * math.log2(v / z) for v in need[k].values() if v > 0) if z else 0.0
-    kp_state.update(bits=bits, need=need)
-    for c in cards:  # how evenly frequent questions share what the card teaches, weighted by what its points are worth
-        ks = pts.card.get(c.id, [])
-        shares = [model.weight.get(k, 0.0) * (1.0 if i == 0 else 0.5) for i, k in enumerate(ks)]
-        if sum(shares):
-            c.spread = sum(s * bits(k) for s, k in zip(shares, ks)) / sum(shares)
-
-
-def question_topic(tree: Tree, t: str) -> bool:
-    top = tree.top(t)
-    return top in ("s05", "s08") or (top == "s07" and t not in LLD_FOUNDATIONS)
-
-
-UNIVERSAL = {"t.sd-delivery", "t.numbers", "t.lld-delivery"}  # every question uses these; they say nothing about which to practise
-
-
-NOT_A_QUESTION = {"q.in-the-wild"}  # a collection of real-system case studies, not one question
-
-
-def representatives(tree: Tree, qs: dict[str, float], pool: list[str], k: int) -> tuple[list[dict], dict]:
-    """The few questions whose answers between them use the most exam-point weight, and what they really cover.
-
-    Measured on points shared by several questions (a question's own tricks transfer to nothing else). `covered` is the
-    share of all shared-point weight that the chosen questions' answers use in any role; `must` counts only points they
-    must cover. `by_freq` asks it per question: draw a question by how often it is asked; on average what share of the
-    shared points its answer needs (by role) do the chosen questions use? Picked greedily from the `pool` most-asked questions by the weight each adds times how often it is asked:
-    weight alone favours whichever answer was annotated with the most points. Using a point in one answer does not teach
-    the topic around it."""
-    pts, w = kp_state["points"], kp_state["weight"]
-    shared = {p: v for p, v in w.items() if pts.meta[p]["topic"] not in pts.needs and p not in exam_points.META}
-    total = sum(shared.values()) or 1.0
-
-    def needs(q, roles=("必讲", "追问", "加分")):
-        return {n["kp"] for n in pts.needs.get(q, []) if n["role"] in roles and n["kp"] in shared}
-
-    def share(points):
-        return sum(shared[p] for p in points) / total
-
-    asked = [(q, qs[q]) for q in qs if needs(q) and q not in NOT_A_QUESTION]
-    role_of = {q: [(n["kp"], exam_points.ROLE.get(n["role"], 0.6)) for n in pts.needs[q] if n["kp"] in shared] for q, _ in asked}
-    asked_total = sum(f for _, f in asked) or 1.0
-
-    def by_freq(points):
-        return sum(f * sum(r for p, r in role_of[q] if p in points) / sum(r for _, r in role_of[q]) for q, f in asked) / asked_total
-
-    reps, seen, must = [], set(), set()
-    for _ in range(min(k, len(pool))):
-        best = max((q for q in pool if q not in {r["id"] for r in reps}), key=lambda q: share(needs(q) - seen) * qs[q])
-        top = sorted(needs(best) - seen, key=lambda p: -shared[p])[:5]  # what this question adds, not what every question uses
-        seen |= needs(best)
-        must |= needs(best, ("必讲",))
-        reps.append({"id": best, "title": tree.title(best), "freq": qs[best] / (sum(qs.values()) or 1.0), "covered": share(seen), "by_freq": by_freq(seen), "must": share(must),
-                     "points": len(seen), "concepts": [pts.meta[p]["title"] for p in top]})
-    every = [q for q in qs if q in pts.needs and q not in NOT_A_QUESTION]
-    curve, cur = [], set()
-    remaining = list(pool)
-    for n in range(1, len(pool) + 1):
-        best = max(remaining, key=lambda q: share(needs(q) - cur) * qs[q])
-        remaining.remove(best)
-        cur |= needs(best)
-        if n in (5, 8, 10, 15, 20, 25):
-            curve.append({"k": n, "covered": share(cur), "by_freq": by_freq(cur)})
-    return reps, {"curve": curve, "all": share(set().union(*(needs(q) for q in every))), "shared": len(shared), "questions": len(every)}
-
-
-def generality(tree: Tree, base: dict[str, float], edges: list[Edge], k: int = 8, pool: int = 25) -> dict:
-    """How much of the answers' knowledge sits in shared concepts, and which few questions practise most of it.
-
-    A question's answer leans on its concepts in proportion to edge strength; a concept's share is that, summed over
-    questions weighted by how often each is asked. A question is ready once the learned concepts carry 80% of its edges.
-    Representatives are chosen by the exam points their answers use: see representatives()."""
-    qs = {t: w for t, w in base.items() if question_topic(tree, t) and w > 0}
-    total = sum(qs.values()) or 1.0
-    out: dict[str, dict[str, float]] = defaultdict(dict)
-    for e in edges:
-        if e.src in qs and not question_topic(tree, e.dst):
-            out[e.src][e.dst] = out[e.src].get(e.dst, 0.0) + e.strength
-    share = defaultdict(float)
-    for q, w in qs.items():
-        s = sum(out[q].values())
-        for c, v in out[q].items():
-            share[c] += w / total * v / s
-    order = sorted(share, key=lambda c: -share[c])
-    acc, n80 = 0.0, len(order)
-    for i, c in enumerate(order):
-        acc += share[c]
-        if acc >= 0.8:
-            n80 = i + 1
-            break
-    curve = []
-    for n in (5, 10, 15, 20, 25, 30, 40):
-        learned = set(order[:n])
-        ready = sum(w for q, w in qs.items() if out[q] and sum(v for c, v in out[q].items() if c in learned) >= 0.8 * sum(out[q].values()))
-        curve.append({"k": n, "ready": ready / total, "share": sum(share[c] for c in order[:n])})
-    pool_qs = [q for q in sorted(qs, key=lambda q: -qs[q]) if tree.top(q) in ("s05", "s08") and q not in NOT_A_QUESTION][:pool]
-    reps, coverage = representatives(tree, qs, pool_qs, k)
-    return {"concepts": [{"id": c, "title": tree.title(c), "share": share[c]} for c in order], "n80": n80,
-            "curve": curve, "representatives": reps, "coverage": coverage, "questions": len(qs)}
-
-
-def topic_boost(tree: Tree, topics: set[str], boost: dict[str, float]) -> dict[str, float]:
-    """A boost may name a topic or a whole group (a top-level id such as s06); a topic gets the product of both."""
-    return {t: boost.get(t, 1.0) * (boost.get(tree.top(t), 1.0) if tree.top(t) != t else 1.0) for t in topics}
-
-
 # ---------------------------------------------------------------- Anki state
 
 
-def anki_state(ids: set[str]):
-    q = f'"deck:系统设计" OR "deck:{DECK}" OR "deck:{OLD_DECK}" OR "deck:{daily_extra.DEEP_DECK}"'  # the deep dive borrows them too
-    for d in company_deck.decks():  # so do the sprint decks (company_deck.py)
-        q += " OR " + company_deck.in_deck(d)
-    cids = call("findCards", query=q)
-    info = []
-    for i in range(0, len(cids), 500):
-        info += call("cardsInfo", cards=cids[i:i + 500])
-    nids = sorted({c["note"] for c in info})
-    tag_of = {}
-    for i in range(0, len(nids), 500):
-        for n in call("notesInfo", notes=nids[i:i + 500]):
-            tag_of[n["noteId"]] = n["tags"]
-    reviewed = [c["cardId"] for c in info if c["reps"]]
-    revs = call("getReviewsOfCards", cards=reviewed) if reviewed else {}
-    traces, anki, logs = {}, {}, {}
-    for c in info:
-        tags = tag_of.get(c["note"], [])
-        ident = next((t[4:] for t in tags if t.startswith("id::")), None)
-        if REPORT_TAG in tags or ident not in ids:
-            continue
-        log = revs.get(str(c["cardId"]), [])
-        logs[ident] = log
-        traces[ident] = Trace(card_id=ident, reps=c["reps"], lapses=c["lapses"], interval=max(c["interval"], 0),
-                              ease=c.get("factor", 0) / 1000, type=c["type"], due=c["due"], delayed=sum(1 for r in log if r["type"] == 1 and r["ease"] > 1),
-                              last_review=max((r["id"] for r in log), default=0))
-        anki[ident] = c
-    return traces, anki, logs
-
-
 # ---------------------------------------------------------------- report
-
-
-def activity(logs: dict, now_ms: int, days: int) -> dict:
-    since = now_ms - days * DAY_MS
-    rows = [(cid, r) for cid, log in logs.items() for r in log if r["id"] >= since]
-    first = {cid: min(r["id"] for r in log) for cid, log in logs.items() if log}
-    return {"reviews": len(rows), "again": sum(1 for _, r in rows if r["ease"] == 1),
-            "new": sum(1 for cid, t in first.items() if t >= since), "minutes": round(sum(r.get("time", 0) for _, r in rows) / 60000),
-            "again_cards": sorted({cid for cid, r in rows if r["ease"] == 1})}
-
-
-def streak(logs: dict, now: datetime) -> int:
-    days = {datetime.fromtimestamp((r["id"] - 4 * 3_600_000) / 1000).date() for log in logs.values() for r in log}
-    d, n = (now - timedelta(hours=4)).date(), 0
-    if d not in days:
-        d -= timedelta(days=1)
-    while d in days:
-        n += 1
-        d -= timedelta(days=1)
-    return n
 
 
 def svg_bars(rows: list[tuple[str, float, float]], width=340) -> str:
@@ -683,7 +243,7 @@ def svg_pareto(curve, held, width=340, height=150) -> str:
             f'<text x="{pad}" y="{height - 8}" font-size="10" fill="currentColor">卡片（按重要度排序）→</text></svg>')
 
 
-def reasons(tree: Tree, s, edges_in, edges_out, rank) -> str:
+def reasons(tree, s, edges_in, edges_out, rank) -> str:
     out = [f"权重第 {rank}"]
     if edges_in:
         out.append(f"{len(edges_in)} 道题依赖它")
@@ -693,10 +253,11 @@ def reasons(tree: Tree, s, edges_in, edges_out, rank) -> str:
     return " · ".join(out)
 
 
-def render_report(tree, p, cards, titles, base, edges, traces, logs, picks_by_stage, now) -> tuple[str, str, dict]:
+def render_report(inputs, p, cfg, traces, logs, picks_by_stage, now) -> tuple[str, str, dict]:
+    tree, cards, titles, edges = inputs.tree, inputs.cards, inputs.titles, inputs.edges
     now_ms = int(now.timestamp() * 1000)
-    a1, a7 = activity(logs, now_ms, 1), activity(logs, now_ms, 7)
-    st = streak(logs, now)
+    a1, a7 = review_log.activity(logs, now_ms, 1), review_log.activity(logs, now_ms, 7)
+    st = review_log.streak(logs, now)
     by_top = defaultdict(list)
     for t, s in p.topics.items():
         by_top[tree.top(t)].append(s)
@@ -716,7 +277,7 @@ def render_report(tree, p, cards, titles, base, edges, traces, logs, picks_by_st
     nxt = sorted(p.topics.values(), key=lambda s: -s.value)[:6]
     weak_cards = [c for c in a7["again_cards"]][:8]
     # weak = what the reviews say, not what is still unseen: a topic's forget rate over the last 14 days
-    since = now_ms - 14 * DAY_MS
+    since = now_ms - 14 * review_log.DAY_MS
     rev_by_topic = defaultdict(lambda: [0, 0])
     topic_of = {c.id: c.topic for c in cards}
     for cid, log in logs.items():
@@ -734,7 +295,7 @@ def render_report(tree, p, cards, titles, base, edges, traces, logs, picks_by_st
             f" · 连续 {st} 天")
     body = [f"<p><b>昨天：</b>复习 {a1['reviews']} 次，新学 {a1['new']} 张，按「忘记」{a1['again']} 次，约 {a1['minutes']} 分钟。"
             f"近 7 天复习 {a7['reviews']} 次，忘记率 {a7['again'] / max(1, a7['reviews']) * 100:.0f}%。</p>",
-            f"<p><b>今天：</b>到期复习约 {due} 张；新卡每天 {cfg_global.get('daily_new', 35)} 张，按这个顺序发："
+            f"<p><b>今天：</b>到期复习约 {due} 张；新卡每天 {cfg.get('daily_new', 35)} 张，按这个顺序发："
             + "、".join(f"{k[2:]} {v}" for k, v in sorted(stage_counts.items())) + "。</p>",
             "<p><b>各部分掌握度</b>（深色已掌握，浅色已见过）</p>", svg_bars(bars),
             "<p><b>二八曲线</b>：按重要度排卡片，前多少张卡覆盖多少面试权重</p>", svg_pareto(p.pareto, p.held),
@@ -771,7 +332,7 @@ def render_report(tree, p, cards, titles, base, edges, traces, logs, picks_by_st
                 + [{"kind": "rate", "title": tree.title(t), "n": n, "a": a} for t, n, a in weak_topics],
         "recognising": a7["reviews"] >= 100 and a7["again"] / max(1, a7["reviews"]) < 0.03,
         "yesterday": a1, "week": {k: a7[k] for k in ("reviews", "again", "new", "minutes")}, "streak": st, "due": due,
-        "daily_new": cfg_global.get("daily_new", 35),
+        "daily_new": cfg.get("daily_new", 35),
     })
     return head, "".join(body), summary
 
@@ -782,24 +343,12 @@ brief: dict = {}
 # ---------------------------------------------------------------- dashboard
 
 
-def per_day(logs: dict, days: int = 30) -> list[dict]:
-    """Reviews, forgets and new cards per study day (a day starts at 4 am, as in Anki), straight from the review log."""
-    rows = defaultdict(lambda: {"reviews": 0, "again": 0, "new": 0})
-    for log in logs.values():
-        for i, r in enumerate(sorted(log, key=lambda r: r["id"])):
-            d = datetime.fromtimestamp((r["id"] - 4 * 3_600_000) / 1000).strftime("%Y-%m-%d")
-            rows[d]["reviews"] += 1
-            rows[d]["again"] += r["ease"] == 1
-            rows[d]["new"] += i == 0
-    start = (datetime.now() - timedelta(days=days)).strftime("%Y-%m-%d")
-    return [{"date": d, **v} for d, v in sorted(rows.items()) if d >= start]
-
-
 daily_activity: list[dict] = []
 
 
-def dashboard(tree, p, cards, titles, edges, history, gen=None) -> str:
-    ev = load_evidence() or {}
+def dashboard(inputs, p, cfg, history, gen, dealt: Dealt) -> str:
+    tree, cards, titles, edges = inputs.tree, inputs.cards, inputs.titles, inputs.edges
+    ev = inputs.evidence or {}
     ev_q = {k: {"freq": v["freq"], "reports": v["reports"], "bytedance": v["bytedance"], "last": v["last"]}
             for k, v in ev.get("questions", {}).items()}
     for k, v in ev.get("concepts", {}).items():
@@ -824,7 +373,7 @@ def dashboard(tree, p, cards, titles, edges, history, gen=None) -> str:
             "evidence": (ev_q.get(t) or {}),
         })
     data = {"topics": topics, "edges": [{"src": e.src, "dst": e.dst, "s": e.strength, "kind": e.kind} for e in edges],
-            "pareto": p.pareto, "held": p.held, "generality": gen, "points": exam_point_rows(tree, p), "worth": card_worth(cards, titles, p, kp_state.get("in_deck", set())), "metrics": coverage_metrics(tree, p, gen, cfg_global), "history": history, "activity": daily_activity, "brief": brief,
+            "pareto": p.pareto, "held": p.held, "generality": gen, "points": exam_point_rows(inputs, p), "worth": card_worth(inputs, p, dealt), "metrics": coverage_metrics(inputs, p, gen, cfg, dealt), "history": history, "activity": daily_activity, "brief": brief,
             "picked": [{"id": cid, "title": titles.get(cid, cid)} for cid in p.picked],
             "pickedTopics": sorted({c.topic for c in cards if c.id in set(p.picked)}),
             "method": {"coverage": ev.get("coverage"), "bank_reports": ev.get("method", {}).get("bank_reports"),
@@ -839,7 +388,7 @@ def dashboard(tree, p, cards, titles, edges, history, gen=None) -> str:
 def built_decks() -> dict[str, str]:
     folder = Path(tempfile.mkdtemp(prefix="plan-build-"))
     apkg = folder / "s.apkg"
-    r = subprocess.run(["uv", "run", "trellis", "--domain", DOMAIN, "build", "-o", str(apkg)], cwd=ROOT, capture_output=True, text=True)
+    r = subprocess.run(["uv", "run", "trellis", "--domain", system_design.DOMAIN, "build", "-o", str(apkg)], cwd=ROOT, capture_output=True, text=True)
     if r.returncode:
         raise SystemExit(r.stderr[-400:])
     with zipfile.ZipFile(apkg) as z:
@@ -873,9 +422,6 @@ def release(p, anki) -> None:
         call("addTags", notes=done_notes, tags=DONE_TAG)
     for deck, ids in back.items():
         call("changeDeck", cards=ids, deck=deck)
-
-
-anki_leaf: dict[str, str] = {}
 
 
 def deal(picked_stage: dict[str, list[str]], anki):
@@ -964,12 +510,12 @@ def preset(cfg):
     call("saveDeckConfig", config=current)
 
 
-def points_report(p, cards) -> str:
+def points_report(p, cards, ex) -> str:
     """The exam points today's new cards teach, heaviest first, with how interviews use them."""
-    if not kp_state:
+    if not ex:
         return ""
-    pts, w = kp_state["points"], kp_state["weight"]
-    req = plan_kp.required_by(pts)
+    pts, w = ex.points, ex.weight
+    req = exam.required_by(pts)
     picked = set(p.picked)
     points = sorted({c.point for c in cards if c.id in picked and c.point and c.point in w and c.point not in exam_points.META}, key=lambda k: -w[k])
     if not points:
@@ -981,66 +527,6 @@ def points_report(p, cards) -> str:
         out.append(f"<li>{html.escape(pts.meta[k]['title'])}{'（' + how + '）' if how else ''}</li>")
     out.append("</ul>")
     return "".join(out)
-
-
-def capped(ids: list[str], caps: dict[str, dict], topic_of: dict[str, str]) -> list[str]:
-    """Drop cards past a family's daily maximum: topics that feel like one subject (estimation) should not fill a day."""
-    used: dict[str, int] = defaultdict(int)
-    family = {t: name for name, spec in caps.items() for t in spec["topics"]}
-    out = []
-    for i in ids:
-        f = family.get(topic_of.get(i, ""))
-        if f and used[f] >= caps[f]["max"]:
-            continue
-        if f:
-            used[f] += 1
-        out.append(i)
-    return out
-
-
-def into_sessions(ids: list[str], topic_of: dict[str, str], domain_of, title, n: int, point_of: dict[str, str] | None = None, model=None) -> list[tuple[str, list[str]]]:
-    """Cut a day into `n` sittings of about equal size, each on related material: topics of one domain stay together, a topic is
-    never split unless a domain is too big for a sitting, and cards on one exam point sit side by side. Returns (theme, cards) per sitting."""
-    point_of = point_of or {}
-    by_topic: dict[str, list[str]] = defaultdict(list)
-    for i in ids:
-        by_topic[topic_of[i]].append(i)
-    domains: dict[str, list[str]] = defaultdict(list)
-    for t in by_topic:
-        domains[domain_of(t)].append(t)
-    size = math.ceil(len(ids) / n) if ids else 1
-    # a domain too big for one sitting is cut along its topics; then the pieces go, largest first, to the emptiest sitting
-    pieces: list[list[str]] = []
-    for d, topics in domains.items():
-        piece, count = [], 0
-        for t in sorted(topics, key=lambda t: -len(by_topic[t])):
-            if piece and count + len(by_topic[t]) > 1.3 * size:
-                pieces.append(piece)
-                piece, count = [], 0
-            piece.append(t)
-            count += len(by_topic[t])
-        pieces.append(piece)
-    load = lambda piece: sum(len(by_topic[t]) for t in piece)  # noqa: E731
-    bins: list[list[list[str]]] = [[] for _ in range(n)]
-    for piece in sorted(pieces, key=load, reverse=True):
-        min(bins, key=lambda b: sum(load(x) for x in b)).append(piece)
-    sittings = []
-    for b in sorted((x for x in bins if x), key=lambda b: -sum(load(p) for p in b)):
-        group = []
-        for piece in sorted(b, key=load, reverse=True):
-            for t in piece:
-                order = {p: k for k, p in enumerate(dict.fromkeys(point_of.get(i, "") or i for i in by_topic[t]))}
-                group += sorted(by_topic[t], key=lambda i: order[point_of.get(i, "") or i])
-        sittings.append(group)
-    if model:  # the sittings holding the foundations come first
-        layers = prereq_layers(ids, model)
-        sittings.sort(key=lambda g: sum(layers.get(i, 0) for i in g) / len(g))
-        sittings = [order_by_prereq(g, model) for g in sittings]
-    out = []
-    for group in sittings:
-        names = [re.sub(r"[（(].*?[）)]|:", "", title(t)).strip() for t, _ in Counter(topic_of[i] for i in group).most_common(2)]
-        out.append((" · ".join(names), group))
-    return out
 
 
 def extra_report(ex) -> str:
@@ -1113,22 +599,20 @@ def drop_old_deck():
 def run(apply_to_anki: bool, deep_only: bool = False) -> None:
     """The daily plan. With `deep_only`, only the deck 系统设计高频题 is dealt again; every other deck, the report and the
     history stay as they were (after a mock adds cards to today's question, or a question is switched by hand)."""
-    cfg = config()
     now = datetime.now()
-    sprint_day = plan_sprint.apply(cfg, now.date())
-    cfg_global.update(cfg)
+    sprint_day, cfg = sprint_model.apply(config.load(), now.date())
     now_ms = int(now.timestamp() * 1000)
-    tree = Tree()
-    cards, titles, base, edges = build_inputs(tree)
-    for c in cards:
-        anki_leaf[c.id] = c.leaf
+    inputs = system_design.build(cfg)
+    tree, cards, base, edges = inputs.tree, inputs.cards, inputs.base, inputs.edges
+    model = inputs.exam.model if inputs.exam else None
+    leaf_of = {c.id: c.leaf for c in cards}
     call("sync")  # always: reviews done on the phone are only here after a sync
-    traces, anki, logs = anki_state({c.id for c in cards})
+    traces, anki, logs = collection.read(inputs.card_ids, collection.in_decks([*collection.SYSTEM_DESIGN_DECKS, *company_deck.decks()]))
     for c in cards:  # once studied, the learner's own record says how hard a card is
-        t, log = traces.get(c.id), logs.get(c.id, [])
+        t, history_of = traces.get(c.id), logs.get(c.id, [])
         if t and t.reps >= 2:
-            hard = sum(1 for r in log if r["ease"] == 2)
-            personal = min(1.0, (t.lapses + sum(1 for r in log if r["ease"] == 1) * 0.5 + hard * 0.3) / t.reps * 2)
+            hard = sum(1 for r in history_of if r["ease"] == 2)
+            personal = min(1.0, (t.lapses + sum(1 for r in history_of if r["ease"] == 1) * 0.5 + hard * 0.3) / t.reps * 2)
             personal = min(1.0, personal + (0.2 if t.ease and t.ease < 2.3 else 0.0))
             c.difficulty = 0.5 * c.difficulty + 0.5 * personal
     # new cards dealt on an earlier day and not learned stay first and count in today's budget; a rebuild on the same day starts clean
@@ -1137,19 +621,18 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
     carried = [i for i, c in anki.items() if carry and c["deckName"].startswith(DECK) and c["queue"] == 0] if apply_to_anki else []
     budget = max(0, int(cfg.get("daily_new", 100)) - len(carried))
     was_dealt = set(carried)
-    boosts = topic_boost(tree, {c.topic for c in cards}, cfg.get("boost", {}))
+    boosts = topic_boost(tree.top, {c.topic for c in cards}, cfg.get("boost", {}))
     share = float(cfg.get("question_share", 0.2))
     spread = float(cfg.get("spread", 0.5))
-    gen = generality(tree, base, edges, int(cfg.get("representatives", 8)))
+    gen = exam.generality(inputs.exam, base, edges, tree.top, tree.title, int(cfg.get("representatives", 8)))
     reps = {r["id"] for r in gen["representatives"]}
-    model = kp_state.get("model")
     # shared knowledge takes the main budget; whole questions only get their own reserved share, from the representatives
-    only_questions = {c.id for c in cards if question_topic(tree, c.topic)}
+    only_questions = {c.id for c in cards if tree.is_question(c.topic)}
     p = plan(cards, traces, base, edges, boosts, now_ms, budget - int(budget * share), exclude=only_questions | set(carried), spread=spread, points=model)
     question_cards = [c for c in cards if STAGES.get(tree.top(c.leaf)) == "3 题目与整轮"]
     # whole questions are practised on a few representatives that between them exercise most shared concepts
     question_cards = [c for c in question_cards if c.topic in reps] or question_cards
-    already = {i for i in p.picked if STAGES.get(tree.top(anki_leaf[i])) == "3 题目与整轮"}
+    already = {i for i in p.picked if STAGES.get(tree.top(leaf_of[i])) == "3 题目与整轮"}
     q_plan = plan(question_cards, traces, {t: base.get(t, 0) for t in {c.topic for c in question_cards}}, edges, boosts, now_ms,
                   int(budget * share), exclude=set(p.picked) | set(carried), spread=spread, points=model)
     p.picked += [i for i in q_plan.picked if i not in already][: budget - len(p.picked)]
@@ -1159,23 +642,23 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
         pool = [c for c in unseen if c.id not in only_questions]
         if cfg.get("essence"):  # one card per heavy point; the rest of the deck is reference, not a task
             pool = essence_cards(pool, p.card_mastery, model, int(cfg.get("essence_points", 400)),
-                                 {k for k, m in kp_state["points"].meta.items() if m["topic"] not in kp_state["points"].needs and k not in exam_points.META and model.weight.get(k, 0.0) > 0})
+                                 {k for k, m in inputs.exam.points.meta.items() if m["topic"] not in inputs.exam.points.needs and k not in exam_points.META and model.weight.get(k, 0.0) > 0})
         concept, _ = coverage_by_domain(pool, p.card_mastery, model, min(len(pool), budget - int(budget * share) + 60), lambda c: tree.top(c.topic))
         ids = {c.id for c in question_cards}
         whole, _ = coverage_order([c for c in unseen if c.id in ids], p.card_mastery, model, int(budget * share))
         keep = capped(concept, cfg.get("family_caps", {}), {c.id: c.topic for c in cards})[: budget - int(budget * share)]
         p.picked = keep + whole
     p.picked = carried + p.picked
-    sprint = sprint_plan(cfg, tree, cards, p, traces, edges, gen, sprint_day, now)
+    sprint = sprint_plan(cfg, inputs, p, traces, gen, sprint_day, now)
     seen = {i for i, t in traces.items() if t.reps}
     if sprint_day >= 1 and sprint:  # the sprint's own sequence replaces the day's picks
-        ahead = [i for i in plan_sprint.deal_today(sprint, seen, int(cfg["daily_new"]) + 60) if i in anki]
+        ahead = [i for i in sprint_model.deal_today(sprint, seen, int(cfg["daily_new"]) + 60) if i in anki]
         p.picked = capped(ahead, cfg.get("family_caps", {}), {c.id: c.topic for c in cards})[:int(cfg["daily_new"])]
         carried = [i for i in carried if i in set(p.picked)]  # the sequence already puts what is left first; nothing is added on top
     # 系统设计高频题 (Chi, 2026-11-12): one question a day in a deck of its own; its cards leave every other part
     dd = None
     if model:
-        today_n = daily_extra.anki_today()
+        today_n = collection.anki_today()
         due = {i for i, c in anki.items() if c["queue"] == 1 or (c["queue"] in (2, 3) and c["due"] <= today_n)}
         dd = deep_dive.pick(cards, model, p.card_mastery, tree.top, tree.title, seen, due, now.strftime("%Y-%m-%d"), tree.node)
     sprint_held = company_deck.reserved()  # a company sprint deck owns its cards: not dealt here
@@ -1195,12 +678,12 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
     # the quick deck (碎片速刷) is planned from the same answers: its order and number, and the points missed there,
     # whose full cards come next here. It is local material, so a checkout without it skips the step.
     quick, deep = {}, []
-    if model and (quick_plan.qd.SRC / "points.json").exists():
+    if model and (config.QUICK_SRC / "points.json").exists():
         try:
             quick = quick_plan.plan(call, apply_to_anki and not deep_only, model, now)
             unseen_rank = {c.id: c.rank for c in cards if c.id in anki and c.id not in set(carried) | set(weak)
                            and anki[c.id]["queue"] == 0 and not (traces.get(c.id) and traces[c.id].reps)}
-            deep = quick_plan.full_cards(quick["missed"], kp_state["points"].card, unseen_rank, quick_plan.settings()["deepen_per_day"])
+            deep = quick_plan.full_cards(quick["missed"], inputs.exam.points.card, unseen_rank, quick_plan.settings()["deepen_per_day"])
         except Exception as e:  # the main plan never fails for the quick deck's sake
             print(f"quick deck plan skipped: {type(e).__name__}: {e}")
     deep = [i for i in deep if i not in dive]
@@ -1222,20 +705,20 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
         depth = max(layers.values(), default=0)
         for i in group:  # Anki deals a deck by package position, so order inside a sitting can only be set by sub-decks
             stages[f"{n} 第 {n} 场 · {theme}" + (f"::{min(layers[i], 2) + 1} {'先学' if layers[i] == 0 else '后学'}" if depth else "")].append(i)
-    if kp_state:
-        kp_state["in_deck"] = {i for i, c in anki.items() if c["deckName"].startswith(DECK)}
-        kp_state["pool"] = {c.id for c in cards if not question_topic(tree, c.topic) or c.topic in reps}  # what the plan can deal
-    if kp_state:  # what Anki deals today: the stages in deck order, up to the daily limit
-        kp_state["today"] = [i for _, ids in sorted(stages.items()) for i in ids][:int(cfg.get("daily_new", 35))]
-    daily_activity[:] = per_day(logs)
-    head, body, summary = render_report(tree, p, cards, titles, base, edges, traces, logs, stages, now)
-    metrics = coverage_metrics(tree, p, gen, cfg)
+    dealt = Dealt()
+    if inputs.exam:
+        dealt.in_deck = {i for i, c in anki.items() if c["deckName"].startswith(DECK)}
+        dealt.pool = {c.id for c in cards if not tree.is_question(c.topic) or c.topic in reps}  # what the plan can deal
+        dealt.today = [i for _, ids in sorted(stages.items()) for i in ids][:int(cfg.get("daily_new", 35))]
+    daily_activity[:] = review_log.per_day(logs, now)
+    head, body, summary = render_report(inputs, p, cfg, traces, logs, stages, now)
+    metrics = coverage_metrics(inputs, p, gen, cfg, dealt)
     if metrics:
         summary["ready"] = round(metrics["ready"], 4)
     hist_file = OUT / "history.jsonl"
     history = [json.loads(x) for x in hist_file.read_text().splitlines()] if hist_file.exists() else []
     history = [h for h in history if h["date"] != summary["date"]] + [summary]
-    sprint_view = plan_sprint.view(sprint, sprint_day, history, seen, now.date()) if sprint and sprint_day >= 0 else None
+    sprint_view = sprint_model.view(sprint, sprint_day, history, seen, now.date()) if sprint and sprint_day >= 0 else None
     brief["sprint"] = sprint_view
     if sprint_view and sprint_day >= 1:
         head = f"<b>第 {sprint_day}/{sprint_view['days']} 天</b> · " + head
@@ -1252,7 +735,7 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
     if apply_to_anki and not deep_only:  # today's LeetCode analysis: mastery, slips and similar problems read from fresh numbers
         import lc_analysis
         lc_analysis.main()
-    extra = daily_extra.prepare(cfg, sd_value, carry=carry, points=kp_state.get("model"),
+    extra = daily_extra.prepare(cfg, sd_value, carry=carry, points=model,
                                 skip={anki[i]["cardId"] for i in dive if i in anki})
     if not cfg.get("lc_deck", True):  # no 今日算法 deck: its problems go home, new ones come from 算法模式识别
         extra.lc_new, extra.lc_similar, extra.lc_focus = [], [], []
@@ -1265,7 +748,7 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
         extra.deep += [{"card": anki[i]["cardId"], "stage": deep_dive.REVIEW} for i in dd["reviews"] if i in anki]
         body += (f"<p><b>系统设计高频题</b>：{html.escape(dd['title'])}，{len(dd['cards'])} 张卡，另有 {len(dd['reviews'])} 张之前的题到期复习；"
                  f"学完考点覆盖 {dd['coverage']:.1%}（+{dd['gain']:.1%}），之后还有 {dd['left']} 道。</p>")
-    body += points_report(p, cards) + extra_report(extra)
+    body += points_report(p, cards, inputs.exam) + extra_report(extra)
     if quick:
         body += f"<p>{html.escape(quick_plan.line(quick))}" + (f" · 其中 {len(deep)} 个考点的完整卡排进了今天" if deep else "") + "</p>"
     try:  # challenge cards wait until their leaf is learnt; a failure here must not stop the plan
@@ -1291,7 +774,7 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
     (OUT / "state.json").write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     style = '<style>body{font-family:-apple-system,sans-serif;background:#111;color:#ddd;max-width:420px;margin:auto;padding:12px}</style>'
     (OUT / "report.html").write_text(f"<meta charset='utf-8'>{style}<p>{head}</p><hr>{body}", encoding="utf-8")
-    (OUT / "index.html").write_text(dashboard(tree, p, cards, titles, edges, history, gen), encoding="utf-8")
+    (OUT / "index.html").write_text(dashboard(inputs, p, cfg, history, gen, dealt), encoding="utf-8")
     print(f"held {p.held * 100:.1f}% · seen {summary['seen']}/{len(cards)} · picked {len(p.picked)} "
           f"({', '.join(f'{k} {len(v)}' for k, v in sorted(stages.items()))}) · topics {len(p.topics)} · edges {len(edges)}")
     if dd:
@@ -1350,23 +833,19 @@ def deal_deep(items: list[dict]) -> None:
     daily_extra.HOMES.write_text(json.dumps(home, ensure_ascii=False, indent=0), encoding="utf-8")
 
 
-def sprint_plan(cfg, tree, cards, p, traces, edges, gen, sprint_day, now) -> dict | None:
+def sprint_plan(cfg, inputs, p, traces, gen, sprint_day, now) -> dict | None:
     """The sprint's curriculum: rebuilt before the first day, frozen once it has started."""
-    if sprint_day < 0 or not kp_state:
+    if sprint_day < 0 or not inputs.exam:
         return None
     saved = plan_sprint.load()
     if sprint_day >= 1 and saved and saved["start"] == cfg["sprint"]["start"]:
         return saved
-    prereqs = defaultdict(list)
-    for e in edges:
-        if e.kind == "requires":
-            prereqs[e.src].append(e.dst)
-    unseen = {c.id for c in cards if not (traces.get(c.id) and traces[c.id].reps)}
-    sprint = plan_sprint.build(cfg, cards, p.card_mastery, unseen, kp_state["model"], kp_state["points"], prereqs, gen["representatives"],
-                               kp_state["q_freq"], tree.title, lambda t: question_topic(tree, t), NOT_A_QUESTION, now.isoformat(timespec="minutes"),
-                               domain_of=lambda c: tree.top(c.topic))
-    plan_sprint.save(sprint)
-    return sprint
+    unseen = {c.id for c in inputs.cards if not (traces.get(c.id) and traces[c.id].reps)}
+    tree, ex = inputs.tree, inputs.exam
+    built = sprint_model.build(cfg, inputs.cards, p.card_mastery, unseen, ex.model, ex.points, gen["representatives"], ex.q_freq, tree.title,
+                               tree.is_question, exam.NOT_A_QUESTION, now.isoformat(timespec="minutes"), domain_of=lambda c: tree.top(c.topic))
+    plan_sprint.save(built)
+    return built
 
 
 def serve(host: str, minutes: int) -> None:

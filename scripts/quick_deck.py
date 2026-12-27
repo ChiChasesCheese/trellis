@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import html
 import json
-import os
 import random
 import re
 import shutil
@@ -43,16 +42,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from planner.inputs import config, system_design  # noqa: E402
+from planner.inputs.config import QUICK_DECK as DECK, QUICK_HOME as HOME, QUICK_PRESET as PRESET, QUICK_SRC as SRC, QUICK_TAG as TAG  # noqa: E402
+from planner.model.exam import required_by  # noqa: E402
+from planner.model.quick import FORMATS, KIND  # noqa: E402
 from trellis.build import NOTE_BLOCK, note_fields  # noqa: E402
 
-HOME = Path(os.environ.get("QUICK_HOME") or ROOT / "sources/local/quick")   # local state: pushed, preset, plan state, logs
-# The authored data (input/ points.json prereq.json cards/ more/ morev/ verify/ tap/) is in git, one source of truth.
-SRC = Path(os.environ.get("QUICK_SRC") or ROOT / "research/decks/quick")
-DECK = "4 碎片速刷"  # the number sorts it with the daily decks
-PRESET = "碎片速刷"  # its preset kept the old name
-TAG = "quick"
-FORMATS = ("cloze", "mc", "flaw", "qa", "order", "match", "multi", "bug", "judge", "read")
-KIND = {"cloze": "填空", "mc": "选择", "flaw": "找错", "qa": "快问", "order": "排序", "match": "配对", "multi": "多选", "bug": "找错行", "judge": "判断组", "read": "阅读"}
+# HOME: local state (pushed, preset, plan state, logs). SRC: the authored data (input/ points.json prereq.json cards/ more/ morev/ verify/ tap/),
+# in git, one source of truth.
 FRONT, TAP_FRONT, BACK, TOTAL, OPT, LINE, SIDE, BLANK = 55, 62, 42, 90, 16, 14, 10, 14  # reading units: a Chinese character 1, an ASCII letter or digit 1/2
 MORE = 45  # the extension line under the answer: read only with a few seconds to spare, so outside the ten-second budget
 TAPPED = ("mc", "order", "match", "multi", "bug", "judge")
@@ -64,13 +61,6 @@ JUDGE_ROW = 22  # a judge statement: read and judged in about two seconds
 # card: read once to understand, graded "understood or not" (Chi, 2026-11-16: "我对这些题没有概念，不知道前因后果")
 READ_BODY, READ_CODE_LINES = 900, 40  # code_q (with the question) and snippet (on the back): scanned, not read, so outside the units  # options are scanned, not read through: a little more room before the answer
 CHUNK = 20
-DEFAULTS = {"cards": 1000, "per_day": 100, "topic_cap": 6, "source_cards": 2}
-
-
-def config() -> dict:
-    f = ROOT / "sources/local/plan/config.json"
-    cfg = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    return {**DEFAULTS, **cfg.get("quick", {}), "family_caps": cfg.get("family_caps", {})}
 
 
 def day_name(i: int) -> str:
@@ -89,13 +79,12 @@ def plain(text: str, limit: int) -> str:
 
 def select() -> None:
     from trellis import exam_points  # noqa: E402
-    import study_plan as sp
 
-    cfg = config()
-    sp.cfg_global.update(sp.config())
-    tree = sp.Tree()
-    cards, _titles, _base, _edges = sp.build_inputs(tree)
-    pts, weight, model = sp.kp_state["points"], sp.kp_state["weight"], sp.kp_state["model"]
+    plan_config = config.load()
+    cfg = config.quick(plan_config)
+    inputs = system_design.build(plan_config)
+    tree, cards = inputs.tree, inputs.cards
+    pts, weight, model = inputs.exam.points, inputs.exam.weight, inputs.exam.model
     by_id = {c.id: c for c in cards}
     texts = {c.id: c.render(None) for c in tree.project.cards if c.id in by_id}
     teachers: dict[str, list[str]] = defaultdict(list)  # point -> its cards, the ones teaching it first before the ones touching it
@@ -137,8 +126,8 @@ def select() -> None:
         left = [k for k in left if k not in placed]
         days.append(day)
 
-    used = sp.plan_kp.required_by(pts)
-    q_freq = sp.kp_state["q_freq"]
+    used = required_by(pts)
+    q_freq = inputs.exam.q_freq
     (SRC / "input" / "chunks").mkdir(parents=True, exist_ok=True)
     points, acc = [], 0.0
     for d, day in enumerate(days):
@@ -676,7 +665,7 @@ def templates() -> dict[str, tuple[str, str]]:
     out = {k: (front, back) for k, (_n, _f, front, back, _c) in MODELS.items()}
     if not note_fields():  # the collection has no note fields yet
         out = {k: (front, back.replace(NOTE_BLOCK, "")) for k, (front, back) in out.items()}
-    if not config().get("autoflip", True):
+    if not config.quick(config.load()).get("autoflip", True):
         cut = TOOLS[TOOLS.index("function flip"):]
         out = {k: (front.replace(cut, NO_FLIP), back) for k, (front, back) in out.items()}
     return out
@@ -824,7 +813,7 @@ def with_graph(cards: list[dict]) -> int:
     for kp, needs in pre.items():
         for x in needs:
             after[x].append(kp)
-    base = (json.loads((ROOT / "sources/local/plan/config.json").read_text(encoding="utf-8")).get("map_url") or "").strip()
+    base = (config.load().get("map_url") or "").strip()
     n = 0
     for c in cards:
         kp = c["kp"]
@@ -1051,7 +1040,7 @@ def push(dry: bool, verified_only: bool) -> int:
     cards, problems = all_cards(verified_only)
     for p in problems:
         print("  ", p)
-    if config().get("full_back"):
+    if config.quick(config.load()).get("full_back"):
         print(f"source cards on the back of {with_sources(cards)} of {len(cards)} cards")
         print(f"graph neighbours on the back of {with_graph(cards)} of {len(cards)} cards")
     pushed_file = HOME / "pushed.json"
@@ -1117,7 +1106,7 @@ def push(dry: bool, verified_only: bool) -> int:
 
 def preset(call) -> None:
     """The deck's own preset: `per_day` new cards a day to start with, the learning steps of the system-design deck so the two can be compared."""
-    cfg = config()
+    cfg = config.quick(config.load())
     conf = call("getDeckConfig", deck=DECK)
     if conf["name"] != PRESET:
         known_file = HOME / "preset.json"
