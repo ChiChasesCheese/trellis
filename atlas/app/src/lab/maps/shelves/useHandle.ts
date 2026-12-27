@@ -1,6 +1,7 @@
 // What the plate does for the shell: the arrow keys, the zoom keys, and where a node or a card is drawn.
 import { useCallback, useLayoutEffect } from "preact/hooks";
 import type { MapProps, World } from "../../kernel/protocol";
+import { textRect } from "../../ui/textRect";
 import type { Sheet } from "./flow";
 import { COL, type Block, type Plate } from "./plate";
 import type { Stage } from "./stage";
@@ -55,15 +56,17 @@ export function useHandle(stage: Box<Stage>, tree: Box<HTMLElement>, fold: Box<H
       const placed = (r: { x: number; y: number; w: number; h: number } | null) =>
         r && r.x < s.size.w && r.y < s.size.h && r.x + r.w > 0 && r.y + r.h > 0 ? new DOMRect(at.x + r.x, at.y + r.y, r.w, r.h) : null;
       const block = (b: Block) => placed({ x: (b.x - s.view.x) * s.view.k, y: (b.y - s.view.y) * s.view.k, w: b.cols * COL * s.view.k, h: b.rows * s.view.k });
-      if (!domainId) return plate.byId.has(id) ? block(plate.byId.get(id)!) : null;
+      if (!domainId) return plate.byId.has(id) ? (s.name(id, id) ?? block(plate.byId.get(id)!)) : null;
       if (card) {
         // its name in the opened leaf, else its mark
         const row = fold.current?.querySelector(`[data-card="${CSS.escape(card)}"]`);
-        if (row) return row.getBoundingClientRect();
+        if (row) return textRect(row.lastElementChild);
         const mark = placed(s.mark(domainId, id, world?.names(id)?.findIndex((c) => c.id === card) ?? -1));
         if (mark) return mark;
       }
-      return placed(s.rect(domainId, id));
+      // its name; far out, where names are not drawn, its row of marks
+      const row = placed(s.rect(domainId, id));
+      return row && (s.name(domainId, id) ?? row);
     };
     expose({ arrow, zoom: pilot.step, fit: pilot.fit, rectOf });
     return () => expose(null);

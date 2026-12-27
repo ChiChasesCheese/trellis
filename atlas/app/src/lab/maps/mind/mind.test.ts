@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { layMind, parting, TALL, type Metrics, type Twig } from "./layout";
+import { resized } from "./useFolds";
+import { joint, layMind, parting, TALL, type Metrics, type Twig } from "./layout";
 import { firstOpen, fits, rowsIn, widest } from "./firstOpen";
 import { relevel, stepFrom, unfoldUnder } from "./nav";
 
@@ -56,6 +57,22 @@ describe("both sides", () => {
   });
 });
 
+describe("many children", () => {
+  it("hang from one upright line instead of a fan of bends", () => {
+    const at = (y: number) => joint({ x: 0, y: 100, w: 50 }, { x: 94, y, w: 40 }, 1, 44, true);
+    const trunk = (d: string) => /H([\d.]+)V/.exec(d)?.[1];
+    expect(trunk(at(600))).toBeDefined();
+    expect(trunk(at(600))).toBe(trunk(at(20)));
+    expect(joint({ x: 0, y: 100, w: 50 }, { x: 94, y: 600, w: 40 }, 1, 44)).toContain("C");
+  });
+});
+describe("folds and the stage", () => {
+  it("a bar more over the map is the same stage, a turned tablet is not", () => {
+    expect(resized({ w: 1440, h: 760 }, { w: 1440, h: 800 })).toBe(false);
+    expect(resized({ w: 1440, h: 800 }, { w: 390, h: 800 })).toBe(true);
+  });
+});
+
 describe("mind map keys", () => {
   it("right opens, then enters; left goes to the parent and out", () => {
     expect(stepFrom(draw("root"), "a", "right")).toEqual({ open: "a" });
@@ -73,7 +90,10 @@ describe("mind map keys", () => {
   it("one level more, one level less", () => {
     const one = relevel(root, new Set(["root"]), 1);
     expect(one).toEqual(new Set(["root", "a", "b"]));
-    expect(relevel(root, one, 1).has("a1")).toBe(true);
+    // everywhere stops at the leaves; a leaf itself unfolds its cards
+    expect(relevel(root, one, 1)).toEqual(one);
+    expect(relevel(leafA, one, 1).has("a1")).toBe(true);
+    expect(relevel(leafA, new Set([...one, "a1"]), -1)).toEqual(one);
     expect(relevel(root, one, -1)).toEqual(new Set(["root"]));
     expect(relevel(root, new Set(["root"]), -1)).toEqual(new Set(["root"]));
   });

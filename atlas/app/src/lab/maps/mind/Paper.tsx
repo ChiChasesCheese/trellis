@@ -2,9 +2,11 @@ import { useL } from "../../kernel/hooks";
 import { langTag } from "../../../context";
 import type { TNode, Tree } from "../../../tree";
 import type { At } from "./useMotion";
-import { joint, tie, type Picture, type Placed } from "./layout";
+import { joint, MANY, tie, type Picture, type Placed } from "./layout";
 import { GUTTER } from "./rows";
 import { Rule } from "./Rule";
+import { StopNo } from "../../ui/StopNo";
+import { stopWords, type StopMark } from "../../ui/stops";
 import type { Pane } from "./useScroll";
 
 const itemId = (key: string) => `mind-${key.replace(/[^\w-]/g, "_")}`;
@@ -22,12 +24,14 @@ interface Props {
   node: TNode | null;
   tree: Tree | null;
   lang: string;
+  /** the stop of the route on a title's line, its own or, when it is folded, one inside it */
+  stopOf: (key: string) => StopMark | null;
   onPick: (p: Placed) => void;
   onKey: (e: KeyboardEvent) => void;
 }
 
 /** What is in the window, and nothing else: titles as elements, lines as one drawing behind them. */
-export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey }: Props) {
+export function Paper({ pic, at, pane, pad, cur, node, tree, lang, stopOf, onPick, onKey }: Props) {
   const l = useL();
   const MARGIN = 160;
   const seen = (y: number) => y > pane.top - MARGIN && y < pane.top + pane.h + MARGIN;
@@ -65,7 +69,7 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey
             const root = q.p.t.kind === "root";
             const card = s.p.t.kind === "card";
             const from = { x: q.x - (root ? 10 : 0), y: root ? q.y - 11 : q.y, w: q.p.w + (root ? 20 : 0) };
-            return <path key={s.p.t.key} class="mind-line" d={joint(from, { x: s.x - (card ? 4 : 0), y: card ? s.y - 7 : s.y, w: s.p.w + (card ? 8 : 0) }, s.p.side, GUTTER)} />;
+            return <path key={s.p.t.key} class="mind-line" d={joint(from, { x: s.x - (card ? 4 : 0), y: card ? s.y - 7 : s.y, w: s.p.w + (card ? 8 : 0) }, s.p.side, GUTTER, s.p.size > MANY)} />;
           })}
           {shown.map((s) => (
             <Rule key={s.p.t.key} p={s.p} x={s.x} y={s.y} />
@@ -76,6 +80,7 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey
       </svg>
       {shown.map(({ p, x, y }) => {
         const { t } = p;
+        const stop = t.kind === "card" || (t.kind === "branch" && p.open) ? null : stopOf(t.key);
         const share = t.kind !== "card" && t.cards > 0 ? l(`学过 ${n(t.seen)} / ${n(t.cards)}`, `${n(t.seen)} of ${n(t.cards)} studied`) : "";
         return (
           <div
@@ -93,13 +98,14 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey
             lang={t.key === "root" ? undefined : langTag(lang)}
             title={share ? `${t.title}
 ${share}` : t.title}
-            aria-label={share ? `${t.title}, ${share}` : t.title}
+            aria-label={[t.title, share, stop && l(stopWords(stop, "zh"), stopWords(stop, "en"))].filter(Boolean).join(", ")}
             style={{ transform: `translate(${round(x)}px,${round(y - 1 - WORDS[t.kind])}px)`, height: `${WORDS[t.kind]}px`, "--w": `${p.w}px` }}
             onClick={() => onPick(p)}
             onKeyDown={onKey}
           >
             <span>{p.said}</span>
-            {t.cards > 0 && (t.kind === "root" ? <i>{share}</i> : (t.kind === "subject" || (t.kind === "branch" && !p.open)) && <i aria-hidden="true">{n(t.seen)} / {n(t.cards)}</i>)}
+            {t.cards > 0 && (t.kind === "root" ? <i>{share}</i> : (t.kind === "subject" || (t.kind === "branch" && !p.open)) && <i aria-hidden="true">{n(t.seen)} / {n(t.cards)}{stop && <StopNo of={stop} />}</i>)}
+            {stop && (t.kind === "leaf" || p.open) && <StopNo of={stop} />}
           </div>
         );
       })}

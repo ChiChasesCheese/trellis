@@ -6,9 +6,10 @@
 .locator button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
 .locator small { display: flex; align-items: center; gap: var(--s2); font-size: 12.5px; }
 .locator-map, .locator-on { display: grid; gap: 4px; width: 100%; }
-.locator-map span { font-weight: 600; font-size: 14.5px; line-height: 1.45; color: var(--graphite); }
+.locator-of { margin: 0; display: grid; gap: 2px; }
+.locator-of span { font-weight: 600; font-size: 14.5px; line-height: 1.45; color: var(--graphite); }
 .locator-on span { color: var(--graphite); font-size: 14px; }
-.locator-map:hover span, .locator-on:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.locator-on:hover span, .locator-map:hover small { text-decoration: underline; text-underline-offset: 3px; }
 .locator-picture { display: block; margin: var(--s4) 0 var(--s2) -3px; cursor: pointer; overflow: visible; }
 .locator-picture path, .locator-picture rect { fill: none; }
 .locator-picture .locator-slot { fill: var(--tick-empty); }
@@ -20,6 +21,13 @@
 .locator-was { fill: var(--pencil); }
 .locator-way { stroke: var(--pencil); stroke-width: 1; }
 /* two lines kept free, so a longer name under the pointer moves nothing */
+.locator-map { margin-top: var(--s4); }
+.locator-stop circle { fill: var(--stock); stroke: var(--ink); stroke-width: 1; }
+.locator-stop text { font: 600 9px/1 var(--sans); fill: var(--ink); text-anchor: middle; }
+.locator-stop.is-next circle { fill: var(--ink); }
+.locator-stop.is-next text { fill: var(--stock); }
+.locator-stop.is-open circle { stroke: var(--rule-strong); }
+.locator-stop.is-open text { fill: var(--pencil); }
 .locator-name { margin: 0 0 var(--s4); height: 3em; overflow: hidden; }
 
 @media (min-width: 1100px) {

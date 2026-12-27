@@ -23,8 +23,9 @@ export function stepFrom(pic: Picture, key: string, dir: Dir): Step {
 }
 const nearest = (ps: Placed[], p: Placed) => ps.reduce((a, b) => (Math.abs(b.y - p.y) < Math.abs(a.y - p.y) ? b : a));
 
-/** One level more or less over the whole tree: the shallowest folded level opens, the deepest open one closes. */
-export function relevel(root: Twig, open: ReadonlySet<string>, dir: 1 | -1): Set<string> {
+/** One level more or less under a node: its shallowest folded level opens, its deepest open one closes. Leaves stay shut unless
+ * the node is one itself, so a whole subject ends at its leaves and never becomes a list of thousands of cards. */
+export function relevel(top: Twig, open: ReadonlySet<string>, dir: 1 | -1): Set<string> {
   const levels: { t: Twig; open: boolean }[][] = [];
   const walk = (t: Twig, d: number) => {
     if (!t.count) return;
@@ -32,17 +33,19 @@ export function relevel(root: Twig, open: ReadonlySet<string>, dir: 1 | -1): Set
     (levels[d] ??= []).push({ t, open: is });
     if (is) t.kids().forEach((k) => walk(k, d + 1));
   };
-  walk(root, 0);
+  walk(top, 0);
   const out = new Set(open);
-  if (dir === 1) levels.find((l) => l.some((x) => !x.open))?.forEach((x) => out.add(x.t.key));
-  else {
-    // the root itself stays open
-    for (let d = levels.length - 1; d > 0; d--) {
-      const on = levels[d]!.filter((x) => x.open);
-      if (!on.length) continue;
-      on.forEach((x) => out.delete(x.t.key));
-      break;
-    }
+  if (dir === 1) {
+    const shut = levels.map((l) => l.filter((x) => !x.open && (x.t === top || x.t.kind !== "leaf"))).find((l) => l.length);
+    shut?.forEach((x) => out.add(x.t.key));
+    return out;
+  }
+  // the root itself stays open
+  for (let d = levels.length - 1; d >= (top.kind === "root" ? 1 : 0); d--) {
+    const on = levels[d]!.filter((x) => x.open);
+    if (!on.length) continue;
+    on.forEach((x) => out.delete(x.t.key));
+    break;
   }
   return out;
 }

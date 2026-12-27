@@ -2,10 +2,11 @@
 // changed and at no other time.
 import type { TNode } from "../../../tree";
 import { easeOut, between, type Size, type View } from "./camera";
-import { headTop, placeLabels, TWO_LINES, type Label } from "./labels";
+import { headTop, placeLabels, TWO_LINES, type Label, type StopAt } from "./labels";
 import { paint, type Scene } from "./paint";
 import { pitchOf } from "./flow";
 import { CELL } from "./plate";
+import { textRect } from "../../ui/textRect";
 import { readSkin, type Skin } from "./skin";
 
 export interface Words {
@@ -16,6 +17,7 @@ export interface Words {
   /** a word beside a name, for the lenses that need one */
   note: (n: TNode) => string;
   langOf: (domain: string) => string;
+  stops: readonly StopAt[];
 }
 
 export class Stage {
@@ -106,7 +108,7 @@ export class Stage {
     if (!this.size.w) return;
     this.skin ??= readSkin(this.canvas);
     if (this.g) paint(this.g, this.size, this.dpr, this.view, this.scene, this.skin, !this.flight);
-    const labels = placeLabels(this.scene.plate, this.scene.sheets, this.view, this.size, this.text.note);
+    const labels = placeLabels(this.scene.plate, this.scene.sheets, this.view, this.size, this.text.note, this.text.stops);
     this.write(labels);
     this.point();
     this.onView(this.view);
@@ -126,16 +128,16 @@ export class Stage {
         el.lang = this.text.langOf(l.domain);
         this.used.set(key, el);
       }
-      if (l.kind === "subject") this.name(el, l.domain);
+      if (l.kind === "subject") this.title(el, l.domain);
       else if (el.textContent !== l.text) el.textContent = l.text;
-      const cls = `shelves-w is-${l.kind === "on" ? "goes-on" : l.kind} s${l.size}${l.kind === "subject" && this.view.k < TWO_LINES ? " is-brief" : ""}${this.scene.open && this.scene.open !== l.domain ? " is-off" : ""}${l.key === this.scene.selected ? " is-on" : ""}${l.lines === 2 ? " is-two" : ""}`;
+      const cls = l.stop ? `shelves-w stop-no is-${l.stop}` : `shelves-w is-${l.kind === "on" ? "goes-on" : l.kind} s${l.size}${l.kind === "subject" && this.view.k < TWO_LINES ? " is-brief" : ""}${this.scene.open && this.scene.open !== l.domain ? " is-off" : ""}${l.key === this.scene.selected ? " is-on" : ""}${l.lines === 2 ? " is-two" : ""}`;
       if (el.className !== cls) el.className = cls;
       el.style.transform = `translate(${snap(l.x)}px,${snap(l.y)}px)`;
       const w = `${Math.floor(l.w)}px`;
       if (el.style.width !== w) el.style.width = w;
     }
   }
-  private name(el: HTMLElement, id: string): void {
+  private title(el: HTMLElement, id: string): void {
     const { title, note } = this.text.subject(id);
     const want = `${title}\n${note}`;
     if (el.dataset.text === want && el.childElementCount === 2) return;
@@ -167,6 +169,11 @@ export class Stage {
     const h = this.tip.offsetHeight;
     const above = r.y - h - 6;
     this.tip.style.transform = `translate(${Math.round(Math.max(4, Math.min(r.x - 4, this.size.w - w - 4)))}px,${Math.round(above > 4 ? above : r.y + r.h + 8)}px)`;
+  }
+  /** the words of a place as they stand on the screen now */
+  name(domain: string, id: string): DOMRect | null {
+    const el = this.used.get(`${domain}/${id}`);
+    return textRect(el?.querySelector("b") ?? el);
   }
   /** a cell in stage pixels */
   rect(domain: string, id: string): { x: number; y: number; w: number; h: number } | null {

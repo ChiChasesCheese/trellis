@@ -5,7 +5,7 @@ import { markOf, seenMarks, type LensId, type Mark } from "./lens";
 /** What a node's row shows under a lens: each card's place, filled or not, as on the plate. */
 export function lineOf(lens: LensId, n: TNode, names: readonly { id: string }[] | null): { marks: boolean[]; mark: Mark } {
   const cards = ownCards(n);
-  const cell = { n, x: 0, y: 0, h: 1, cards, seen: n.seen ? Math.min(cards, n.seen.length) : n.studied, head: n.kids.length ? 1 : 0, echo: false, i: 0 } as const;
+  const cell = { n, x: 0, y: 0, h: 1, cards, seen: n.seen ? Math.min(cards, n.seen.length) : n.studied, head: n.kids.length ? 1 : 0, echo: false, span: 1, i: 0 } as const;
   const mark = markOf(lens, cell);
   const some = lens === "studied" || lens === "hold";
   return { mark, marks: mark === "slot" ? Array<boolean>(cards).fill(false) : some ? seenMarks(cell, names) : Array<boolean>(cards).fill(true) };

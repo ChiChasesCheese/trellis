@@ -1,6 +1,7 @@
 import { useMemo } from "preact/hooks";
 import { cardSeen, type TNode } from "../../../tree";
 import type { World } from "../../kernel/protocol";
+import type { StopMark } from "../../ui/stops";
 import { hit, marks, way, type Mini, type Spot } from "./layout";
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   next: TNode | null;
   walked: string[];
   over: string | null;
+  stopOf: (id: string) => StopMark | null;
   onOver: (n: TNode | null) => void;
   onGo: (n: TNode, card: number | null) => void;
 }
@@ -26,7 +28,7 @@ const seenIn = (world: World, s: Spot) => {
 
 /** For the eye and the pointer. The same places are reached from the buttons under it and from the map, so it is hidden from
  * a screen reader rather than read out mark by mark. */
-export function Picture({ world, mini, width, node, at, next, walked, over, onOver, onGo }: Props) {
+export function Picture({ world, mini, width, node, at, next, walked, over, stopOf, onOver, onGo }: Props) {
   const [seen, slots] = useMemo(() => {
     const of = mini.spots.map((s) => [s, seenIn(world, s)] as const);
     return [of.map(([s, on]) => marks(mini, s, on)).join(""), of.map(([s, on]) => marks(mini, s, (i) => !on(i))).join("")];
@@ -50,6 +52,16 @@ export function Picture({ world, mini, width, node, at, next, walked, over, onOv
       <path class="locator-slot" d={slots} />
       <path class="locator-seen" d={seen} />
       {mini.spots.map((s) => walked.includes(s.n.id) && <circle key={s.n.id} class="locator-was" cx={s.x - 5} cy={s.y + (mini.dy - 2) / 2} r="1.8" />)}
+      {mini.spots.map((s) => {
+        const m = stopOf(s.n.id);
+        const [x, y] = [s.x + s.w + 9, s.y + Math.min(s.h, mini.dy) / 2];
+        return m && (
+          <g key={s.n.id} class={`locator-stop is-${m.state}`}>
+            <circle cx={x} cy={y} r="6.5" />
+            <text x={x} y={y + 3.2}>{m.n}</text>
+          </g>
+        );
+      })}
       {from && here && <path class="locator-way" d={way(from, here, mini.dy)} />}
       {next && spot(next.id) && <rect class="locator-next" {...frame(spot(next.id)!, 1.5)} />}
       {hot && hot !== here && <rect class="locator-over" {...frame(hot, 1.5)} />}
