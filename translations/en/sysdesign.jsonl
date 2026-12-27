@@ -113,7 +113,7 @@
 {"id": "@b.mysql.sql-handwrite", "h": "14a3e4c54ad1", "t": "Writing SQL by hand: grouping, joins, window functions", "s": "Common types of hand-written SQL question: grouping and filtering, multi-table joins, window functions, pivoting rows to columns."}
 {"id": "@b.net.cpu-cache-schedule", "h": "242f1782e7f5", "t": "CPU caches, false sharing and process scheduling", "s": "CPU caches, false sharing and cache coherence protocols, process scheduling algorithms."}
 {"id": "@b.net.dns", "h": "60acbb6e9f87", "t": "How DNS resolution works", "s": "Recursive and iterative DNS resolution, caching and common record types."}
-{"id": "@b.net.http-basics-cache", "h": "68bc403b7271", "t": "HTTP basics: GET/POST, status codes, strong and negotiated caching", "s": "GET and POST, common status codes, strong caching and negotiated caching (revalidation)."}
+{"id": "@b.net.http-basics-cache", "h": "68bc403b7271", "t": "HTTP basics: GET/POST, status codes, caching with and without revalidation", "s": "GET and POST, common status codes, serving from cache without asking, and revalidating with the server."}
 {"id": "@b.net.http-versions", "h": "23311c845fbb", "t": "How HTTP/1.1, HTTP/2 and HTTP/3 differ", "s": "HTTP/1.1 has persistent connections, HTTP/2 multiplexes, HTTP/3 runs on QUIC and removes TCP head-of-line blocking."}
 {"id": "@b.net.io-pagecache-zerocopy", "h": "08231a4ac831", "t": "File I/O: page cache, zero copy and file systems", "s": "The page cache, zero copy (sendfile/mmap), file system inodes and the read and write paths."}
 {"id": "@b.net.memory-oom-swap", "h": "106ca6b4f600", "t": "Memory management: malloc, swap, page replacement, OOM", "s": "malloc and brk/mmap, swap, page replacement algorithms and the OOM Killer."}
