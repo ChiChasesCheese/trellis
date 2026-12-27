@@ -3,18 +3,14 @@ import { cardLabel } from "../../../cards";
 import { useCommands, useKernel, useLog } from "../../kernel/hooks";
 import type { CardProps } from "../../kernel/protocol";
 import { Ask } from "./Ask";
-import { faceOf } from "./face";
+import { faceOf } from "../../ui/face";
 import { targetOf } from "./timing";
 import { Ready, SHORT } from "./Ready";
 import { check, end, judge, note, ready, shortPlan, start, toTalk, type Session } from "./session";
 import { Summary } from "./Summary";
 import { useSession } from "./useSession";
 import "./talk.css";
-
-function scrollerOf(el: Element): HTMLElement {
-  for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
-  return document.documentElement;
-}
+import { scrollerOf } from "../../ui/scroller";
 
 /** Interview rehearsal: question, speak, check, next; at the end, this time beside the last ones. */
 export default function TalkStage({ atlas, world, node, cards, current, onCurrent, onLeaf, next, expose }: CardProps) {

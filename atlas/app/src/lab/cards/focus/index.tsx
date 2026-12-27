@@ -3,7 +3,7 @@ import { cardLabel } from "../../../cards";
 import { useCommands, useKernel, useLog } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
-import { faceOf } from "./face";
+import { faceOf } from "../../ui/face";
 import { Foot, MARKS } from "./Foot";
 import { after, again, type Marks } from "./pass";
 import { Question } from "./Question";
@@ -11,6 +11,7 @@ import { Answer } from "./Answer";
 import { Result } from "./Result";
 import { useSwipe } from "./useSwipe";
 import "./focus.css";
+import { scrollerOf } from "../../ui/scroller";
 
 interface Pass {
   marks: Marks;
@@ -19,11 +20,6 @@ interface Pass {
 }
 const FRESH: Pass = { marks: {}, opened: {}, done: false };
 const passes = new Map<string, Pass>(); // a look at the map does not end the pass
-
-function scrollerOf(el: Element): HTMLElement {
-  for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
-  return document.documentElement;
-}
 
 /** One card on an open spread: the question on the left page, your answer on the right one, then theirs. */
 export default function Focus({ atlas, world, node, cards, current, onCurrent, onLeaf, prev, next, expose }: CardProps) {

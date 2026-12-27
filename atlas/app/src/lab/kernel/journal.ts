@@ -9,7 +9,8 @@ export interface Talk {
   ms: number;
   /** what the reader wrote, if they wrote */
   text?: string;
-  /** cards they stumbled on */
+  /** cards they were asked, and those they stumbled on */
+  asked: string[];
   missed: string[];
 }
 export interface Prefs {

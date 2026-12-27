@@ -5,7 +5,7 @@ import type { TNode } from "../../../tree";
 import { useL } from "../../kernel/hooks";
 import { Key } from "../../ui/Key";
 import { clock } from "./timing";
-import { Title } from "./Ready";
+import { Title } from "../../ui/Title";
 import { total, type Session } from "./session";
 
 interface Props {
@@ -47,14 +47,14 @@ export function Summary({ s, ids, names, lang, before, next, onAgain, onLeaf }: 
           {done.map((id) => (
             <tr key={id}>
               <th scope="row" lang={langTag(lang)}><Title of={names[ids.indexOf(id)]!} /></th>
-              {past.map((t) => <td key={t.at}>{t.missed.includes(id) && <Stuck />}</td>)}
+              {past.map((t) => <td key={t.at}>{t.missed.includes(id) ? <Stuck /> : !t.asked.includes(id) && <span class="talk-not">{l("没讲", "not asked")}</span>}</td>)}
               <td>{s.stuck.includes(id) ? <Stuck now /> : null}</td>
               <td>{clock(s.laps[id]!)}</td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p class="talk-key"><Stuck />{l(past.length ? "卡住了。空着的是没卡住，或者那次没讲到。" : "卡住了。下次讲完，会和这次并排放在这里。", past.length ? "stuck. Blank means it went well, or was not asked that time." : "stuck. Your next rehearsal will appear beside this one.")}</p>
+      <p class="talk-key"><Stuck />{l(past.length ? "卡住了。空着的是没卡住。" : "卡住了。下次讲完，会和这次并排放在这里。", past.length ? "stuck. Blank means it went well." : "stuck. Your next rehearsal will appear beside this one.")}</p>
       <div class="talk-row">
         {n > 0 && n < done.length && <button class="btn" onClick={() => onAgain([...s.stuck])}>{l(`只讲卡住的 ${n} 题`, n === 1 ? "Only the one that stuck" : `Only the ${n} that stuck`)}</button>}
         <button class="btn" onClick={() => onAgain(null)}>{l("再讲一遍", "Say it all again")}</button>

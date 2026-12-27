@@ -1,7 +1,7 @@
 // What a card's text says about itself: its title, its labels, the question, and the answer to show. Pure and defensive:
 // half the subjects open with `**Title**｜label · label`, the rest are a bare question, and a few are fill-in sentences.
-// `chapter`, `focus` and `talk` each hold this file; face.test.ts keeps the copies identical (a part may not import a part).
-import type { CardLine } from "../../../contract";
+
+import type { CardLine } from "../../contract";
 
 export interface Face {
   /** null: the card has no title of its own, and `lead` is what to set as the heading */

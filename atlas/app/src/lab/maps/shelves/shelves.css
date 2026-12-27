@@ -1,0 +1,119 @@
+/* The plate: a sheet of marks with words set on it. Rules and type only; no boxes, no fills behind groups. */
+/* 100vw: a long path in the header must not make the map wider than the window */
+.shelves { height: 100%; max-width: 100vw; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--stock); overflow: hidden; }
+.shelves-stage { position: relative; min-height: 0; overflow: hidden; contain: strict; }
+.shelves-stage canvas, .shelves-words, .shelves-tree { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelves-words { pointer-events: none; overflow: hidden; }
+.shelves-tree { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.shelves-tree[data-held] { cursor: grabbing !important; }
+.shelves-tree:focus-visible { outline: none; }
+.shelves-tree:focus-visible:not([aria-activedescendant]) { outline: 2px solid var(--ink); outline-offset: -3px; }
+
+/* words */
+.shelves-w { position: absolute; left: 0; top: 0; display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--graphite); will-change: transform; padding-bottom: 3px; font: 400 11px/13px var(--sans); }
+.shelves-w[hidden], .shelves-tip[hidden] { display: none; }
+.shelves-w.is-leaf.s0 { line-height: 12px; }
+.shelves-w.s1 { font-size: 12.5px; line-height: 14px; }
+.shelves-w.s2 { font-size: 14.5px; line-height: 19px; }
+.shelves-w.is-top { font-weight: 600; font-size: 11.5px; line-height: 14px; }
+.shelves-w.is-top.s1 { font-size: 15px; line-height: 19px; }
+.shelves-w.is-top.s2 { font-size: 17px; line-height: 22px; }
+.shelves-w.is-branch { font-weight: 500; color: var(--pencil); }
+.shelves-w.is-branch.s1 { font-size: 13.5px; line-height: 17px; }
+.shelves-w.is-branch.s2 { font-size: 15.5px; line-height: 20px; }
+.shelves-w.is-subject b, .shelves-w.is-subject i { display: block; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.shelves-w.is-subject b { font: 600 13px/16px var(--sans); letter-spacing: -0.005em; }
+.shelves-w.is-subject i { font: 400 11px/13px var(--sans); color: var(--faint); }
+.shelves-w.is-subject.s1 b { font-size: 22px; line-height: 28px; letter-spacing: -0.015em; }
+.shelves-w.is-subject.s1 i { font-size: 12.5px; line-height: 17px; }
+.shelves-w.is-subject.s2 b { font-size: 29px; line-height: 38px; letter-spacing: -0.02em; }
+.shelves-w.is-subject.s2 i { font-size: 13px; line-height: 20px; }
+.shelves-w.is-brief i { display: none; }
+.shelves-w.is-off { opacity: 0.5; }
+.shelves-w.is-on { color: var(--ink); font-weight: 600; }
+.shelves-tip { position: absolute; left: 0; top: 0; max-width: 340px; padding: 4px 8px; font: 500 13px/18px var(--sans); color: var(--graphite); background: var(--card); border: 1px solid var(--ink); border-radius: 3px; z-index: 2; }
+
+/* a leaf opened in place: the same width as its column, hung from its own line */
+.shelves-fold { position: absolute; left: 0; top: 0; overflow: auto; overscroll-behavior: contain; background: var(--card); border: 1px solid var(--ink); border-top: 0; margin-top: 2px; padding-block: var(--s3); box-sizing: content-box; animation: shelves-open 180ms var(--ease); }
+.shelves-fold { width: 400px; margin-left: -4px; padding-inline: 3px; }
+.shelves-fold > * { margin-inline: var(--s3); }
+@keyframes shelves-open { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+.shelves-fold p, .shelves-body p { margin-block: 0 var(--s3); font-size: 13.5px; line-height: 1.65; color: var(--pencil); text-wrap: pretty; }
+.shelves dl { margin-block: 0 var(--s3); display: grid; gap: var(--s1); }
+.shelves-ties { display: grid; grid-template-columns: 3.6em 1fr; font-size: 13px; line-height: 20px; }
+.shelves-ties dt { color: var(--faint); padding: 2px 0; }
+.shelves-ties dd { margin: 0; display: flex; flex-wrap: wrap; column-gap: var(--s4); }
+.shelves-ties button { border: 0; background: none; padding: 2px 0; color: var(--ink); text-align: left; cursor: pointer; }
+.shelves-ties button:hover { text-decoration: underline; }
+.shelves-cards { list-style: none; margin: 0; padding: var(--s1) 0 0; border-top: 1px solid var(--rule); }
+.shelves-fold .shelves-cards { margin-inline: 0; }
+.shelves-cards button { display: grid; grid-template-columns: 9px 1fr; gap: var(--s3); align-items: baseline; width: 100%; padding: 5px var(--s3); border: 0; background: none; text-align: left; font-size: 14px; line-height: 20px; cursor: pointer; }
+.shelves-cards button:hover { background: var(--well); }
+.shelves-cards button:focus-visible, .shelves-ties button:focus-visible { outline-offset: -2px; }
+.shelves-tick { display: block; width: 9px; height: 6px; box-shadow: inset 0 0 0 1px var(--faint); }
+.shelves-tick.is-on { background: var(--leaf-5); box-shadow: none; }
+.shelves-dim { color: var(--faint); }
+
+/* the legend strip under the plate */
+.shelves-foot { display: flex; align-items: center; gap: var(--s6); min-height: 48px; padding: var(--s1) var(--s6); border-top: 1px solid var(--rule); }
+.shelves-lens { display: flex; align-items: center; flex: none; border: 0; margin: 0; padding: 0; gap: var(--s4); }
+.shelves-lens label { position: relative; cursor: pointer; }
+.shelves-lens input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.shelves-lens label span { display: block; padding: 6px 0 4px; font-size: 13.5px; line-height: 20px; color: var(--pencil); border-bottom: 2px solid transparent; white-space: nowrap; }
+.shelves-lens label:hover span { color: var(--graphite); }
+.shelves-lens input:checked + span { color: var(--graphite); font-weight: 600; border-bottom-color: var(--ink); }
+.shelves-lens input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.shelves-key { flex: 1; min-width: 0; margin: 0; display: flex; flex-wrap: wrap; column-gap: var(--s4); font-size: 12.5px; line-height: 18px; color: var(--pencil); }
+.shelves-key span { display: inline-flex; align-items: baseline; gap: 6px; }
+.shelves-sample { display: inline-block; width: 5px; background: var(--graphite); }
+.m-slot { background: var(--tick-empty); }
+.m-leaf { background: var(--leaf-4); }
+.m-leafDeep { background: var(--leaf-5); }
+.m-ink { background: var(--ink); }
+.m-blight { background: var(--blight); }
+.shelves-zoom { display: flex; gap: var(--s1); flex: none; }
+.shelves-zoom .btn { white-space: nowrap; }
+
+/* one column, for thumbs */
+.shelves--phone { grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) auto; }
+.shelves-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 0 calc(var(--s8) + env(safe-area-inset-bottom, 0px)) var(--s4); }
+.shelves-list h1 { font-size: 24px; line-height: 1.3; letter-spacing: -0.015em; margin: var(--s4) 0 var(--s6); padding-right: var(--s4); }
+.shelves-list ul { list-style: none; margin: 0; padding: 0; }
+.shelves-ask { padding: var(--s1) var(--s4) var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.shelves-ask .shelves-lens { justify-content: space-between; gap: var(--s2); }
+.shelves-ask .shelves-lens label span { padding: 11px 2px 9px; font-size: 14px; line-height: 22px; }
+.shelves-ask .shelves-key { padding: var(--s1) 0; }
+.shelves-subjects button { display: grid; grid-template-columns: 1fr auto; gap: 2px var(--s3); align-items: baseline; width: 100%; padding: 14px var(--s4) 0 0; border: 0; background: none; text-align: left; }
+.shelves-subjects b { font-weight: 600; font-size: 16px; line-height: 22px; }
+.shelves-subjects span { color: var(--faint); font-size: 12.5px; }
+.shelves-subjects .shelves-line { grid-column: 1 / -1; margin-top: 7px; }
+.shelves-branch { content-visibility: auto; margin-bottom: var(--s6) !important; border-top: 1.5px solid var(--graphite); }
+.shelves-row { margin: 0; font: inherit; }
+.shelves-row button { display: grid; align-content: end; gap: 6px; width: 100%; min-height: 48px; padding: 10px var(--s2) 0 0; border: 0; background: none; text-align: left; font-size: 15px; line-height: 21px; }
+h2.shelves-row button { font-size: 18px; line-height: 25px; font-weight: 600; padding-block: 12px 4px; }
+h3.shelves-row button { font-size: 15px; font-weight: 500; color: var(--pencil); padding-top: 18px; }
+.is-open > .shelves-row button { color: var(--ink); font-weight: 600; }
+.shelves-body { padding: var(--s3) var(--s2) var(--s3) 0; }
+.shelves-line { display: block; height: 4px; --p: 12px; width: min(100%, calc(var(--n) * var(--p)));
+  background: linear-gradient(90deg, var(--fill, var(--graphite)) calc(var(--on) * var(--p)), var(--tick-empty) 0);
+  mask: repeating-linear-gradient(90deg, #000 0 calc(var(--p) - 2.5px), transparent 0 var(--p)); }
+.shelves-line.is-wide { --p: 5.6px; height: 6px; }
+.shelves-line.is-wide { mask: repeating-linear-gradient(90deg, #000 0 4px, transparent 0 5.6px); }
+.shelves-line.m-leaf { --fill: var(--leaf-4); } .shelves-line.m-leafDeep { --fill: var(--leaf-5); }
+.shelves-line.m-ink { --fill: var(--ink); } .shelves-line.m-blight { --fill: var(--blight); }
+.shelves-line.m-short { height: 2px; } .shelves-line.m-mid { height: 3px; }
+.shelves-bare { width: 20px; height: 1px; background: repeating-linear-gradient(90deg, var(--faint) 0 4px, transparent 0 8px); }
+.shelves-spine { position: relative; width: 36px; touch-action: none; margin: var(--s3) 0; }
+.shelves-spine canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.shelves-spine i { position: absolute; right: 0; top: 0; width: 3px; background: var(--ink); }
+.shelves-spine b { position: absolute; right: 44px; top: -18px; max-width: 70vw; width: max-content; padding: 8px 12px; font: 600 14px/20px var(--sans); background: var(--card); border: 1px solid var(--ink); border-radius: 3px; }
+
+@media (pointer: coarse) {
+  .shelves-cards button { padding-block: 12px; }
+  .shelves-ties button { padding-block: 12px; }
+  .shelves-ties dt { padding-block: 12px; }
+  .shelves-zoom .btn { height: 44px; min-width: 44px; }
+  .shelves-lens label span { padding: 12px 0 10px; }
+}
+@media (max-width: 1100px) { .shelves-foot { flex-wrap: wrap; column-gap: var(--s4); row-gap: 0; } .shelves-key { order: 3; flex-basis: 100%; padding-bottom: var(--s2); } .shelves-lens { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .shelves-fold { animation: none; } }

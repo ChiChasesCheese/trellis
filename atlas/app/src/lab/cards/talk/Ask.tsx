@@ -5,10 +5,10 @@ import { useL } from "../../kernel/hooks";
 import type { Atlas } from "../../kernel/protocol";
 import { CardText } from "../../ui/CardText";
 import { Key } from "../../ui/Key";
-import type { Face } from "./face";
+import type { Face } from "../../ui/face";
 import { Pace } from "./Pace";
 import { targetOf } from "./timing";
-import { Title } from "./Ready";
+import { Title } from "../../ui/Title";
 import type { Session } from "./session";
 
 interface Props {

@@ -44,7 +44,8 @@ export interface Atlas {
 /** What a map can do for the shell. Rects are in viewport pixels; null means "not on screen". */
 export interface MapHandle {
   /** where this node (or subject, when no domain is open) is drawn: the card grows out of it and falls back into it */
-  rectOf: (id: string) => DOMRect | null;
+  /** `card`: that card's own mark, when it is on screen; else the node */
+  rectOf: (id: string, card?: string | null) => DOMRect | null;
   zoom?: (dir: 1 | -1) => void;
   fit?: () => void;
   /** arrow keys, only while the map has the focus; return false to let the key through */
@@ -60,7 +61,8 @@ export interface MapProps {
   selected: string | null;
   /** false while a card has the focus: keep your state, stop drawing */
   active: boolean;
-  onSelect: (nodeId: string | null) => void;
+  /** `domainId`: the node is in another subject, which opens with it selected */
+  onSelect: (nodeId: string | null, domainId?: string) => void;
   onRead: (nodeId: string, cardId?: string | null) => void;
   onSubject: (domainId: string | null) => void;
   expose: (h: MapHandle | null) => void;

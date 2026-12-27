@@ -56,7 +56,7 @@ export function MapStage({ atlas, place, going, remote, world, recipe, handle }:
           domainId={at?.domain ?? null}
           selected={at?.node ?? null}
           active={active}
-          onSelect={(n) => go({ do: "map", domain: at?.domain, node: n }, true)}
+          onSelect={(n, d) => go({ do: "map", domain: d ?? at?.domain, node: n }, !d || d === at?.domain)}
           onRead={read}
           onSubject={(d) => go({ do: "map", domain: d })}
           expose={expose}

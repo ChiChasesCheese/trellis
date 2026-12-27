@@ -4,14 +4,15 @@ import { useCommands, useKernel, useL, useLog } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
 import { minutesOf } from "../../kernel/trail";
-import { faceOf, ownLabels } from "./face";
+import { faceOf, ownLabels } from "../../ui/face";
 import { Ending } from "./Ending";
 import { MARK_KEYS } from "./Marks";
 import { Opening } from "./Opening";
 import { lengthOf, screenOn } from "./reading";
 import { Section } from "./Section";
 import { useAnswers } from "./useAnswers";
-import { INSET, scrollerOf, useReading } from "./useReading";
+import { INSET, useReading } from "./useReading";
+import { scrollerOf } from "../../ui/scroller";
 import "./chapter.css";
 
 /** The leaf as one text: an opening, every card in teaching order, an ending. */

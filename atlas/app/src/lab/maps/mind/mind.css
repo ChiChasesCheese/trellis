@@ -1,0 +1,39 @@
+/* A mind map drawn with one pen: titles stand on their lines, and a leaf's line is made of its cards. */
+.mind { height: 100%; max-width: 100vw; display: grid; grid-template-rows: minmax(0, 1fr) auto; background: var(--stock); font-family: var(--sans); }
+.mind-box { overflow: auto; overscroll-behavior: contain; cursor: grab; position: relative; font-family: var(--sans); scrollbar-width: thin; scrollbar-color: var(--rule-strong) transparent; }
+.mind-box[data-held] { cursor: grabbing; user-select: none; }
+.mind-paper { position: relative; min-width: 100%; contain: layout style; }
+.mind-paper svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.mind-paper path { fill: none; }
+/* opaque, so lines that share a stem do not darken it */
+.mind-line { stroke: color-mix(in srgb, var(--graphite) 45%, var(--stock)); stroke-width: 1; opacity: 1; }
+.mind-slot { stroke: var(--tick-empty); stroke-width: 4; }
+.mind-seen { stroke: var(--leaf-4); stroke-width: 4; }
+.mind-tie { stroke: var(--ink); stroke-width: 1.5; }
+.mind-tie.is-after { stroke-dasharray: 5 4; }
+
+.mind-t { position: absolute; left: 0; top: 0; display: flex; align-items: flex-end; gap: 8px; white-space: nowrap; cursor: pointer; color: var(--graphite); font: 400 14px/20px var(--sans); outline: none; }
+.mind-t > span { max-width: var(--w); overflow: hidden; text-overflow: ellipsis; border-radius: 2px; background: var(--stock); }
+.mind-t.is-root { font: 600 24px/30px var(--sans); letter-spacing: -0.015em; cursor: default; }
+.mind-t.is-subject { font-weight: 500; font-size: 15px; }
+.mind-t.is-branch { font-weight: 600; font-size: 15px; }
+.mind-t.is-card { font-size: 13.5px; color: var(--pencil); }
+.mind-t.is-card > span::before { content: ""; display: inline-block; width: 9px; height: 6px; margin-right: 8px; vertical-align: 1px; box-shadow: inset 0 0 0 1px var(--faint); }
+.mind-t.is-card.is-seen > span::before { background: var(--leaf-4); box-shadow: none; }
+.mind-t > i { font: 400 12px/18px var(--sans); color: var(--faint); background: var(--stock); padding: 0 5px; margin-bottom: -9px;  font-variant-numeric: tabular-nums; }
+.mind-t:hover > span { color: var(--ink); }
+.mind-t[aria-selected="true"] > span { color: var(--ink); outline: 1px solid var(--ink); outline-offset: 3px; }
+.mind-t.is-left { flex-direction: row-reverse; }
+.mind-t.is-root[aria-selected="true"]:not(:focus-visible) > span { color: var(--graphite); outline: none; }
+.mind-t:focus-visible > span { outline-width: 2px; }
+
+.mind-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); min-height: 48px; padding: var(--s1) var(--s6); border-top: 1px solid var(--rule); }
+.mind-ties { display: flex; flex-wrap: wrap; column-gap: var(--s6); min-width: 0; font-size: 13px; line-height: 20px; max-height: 60px; overflow: auto; }
+.mind-ties p { margin: 0; display: flex; flex-wrap: wrap; column-gap: var(--s3); min-width: 0; }
+.mind-ties span { color: var(--faint); padding: 2px 0; }
+.mind-ties button { border: 0; background: none; padding: 2px 0; color: var(--ink); text-align: left; cursor: pointer; }
+.mind-ties button:hover { text-decoration: underline; }
+.mind-tools { display: flex; gap: var(--s1); flex: none; }
+.mind-tools .btn { white-space: nowrap; }
+@media (pointer: coarse) { .mind-tools .btn { height: 44px; min-width: 44px; } .mind-ties button, .mind-ties span { padding: 12px 0; } .mind-ties { max-height: 92px; } .mind-t::after { content: ""; position: absolute; inset: -8px 0 -3px; } }
+@media (max-width: 700px) { .mind-foot { flex-direction: column; align-items: stretch; gap: 0; padding: var(--s1) var(--s4) max(var(--s1), env(safe-area-inset-bottom, 0px)); } .mind-tools { justify-content: space-between; } .mind-tools .btn { flex: 1; } }

@@ -5,7 +5,7 @@ import { useL } from "../../kernel/hooks";
 import type { World } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
 import { tally, type Marks } from "./pass";
-import { Title } from "./Question";
+import { Title } from "../../ui/Title";
 
 interface Props {
   world: World;

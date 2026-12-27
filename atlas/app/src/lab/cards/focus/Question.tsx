@@ -3,9 +3,9 @@ import { langTag } from "../../../context";
 import { useL } from "../../kernel/hooks";
 import type { Atlas } from "../../kernel/protocol";
 import { CardText } from "../../ui/CardText";
-import { runs, type Face } from "./face";
+import { type Face } from "../../ui/face";
+import { Title } from "../../ui/Title";
 
-export const Title = ({ of }: { of: string }) => <>{runs(of).map((r, i) => (r.code ? <code key={i}>{r.text}</code> : r.text))}</>;
 
 /** The left page. It stays where it is when the answer opens, so the two can be compared. */
 export function Question({ atlas, card, face, name, lang, at, of }: { atlas: Atlas; card: CardLine; face: Face; name: string; lang: string; at: number; of: number }) {
