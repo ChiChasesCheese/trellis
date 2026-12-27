@@ -1,15 +1,20 @@
-// Pointer, wheel and pinch, read into four plain wishes: drag, zoom, point, press.
+// Pointer, wheel and pinch, read into plain wishes. Nothing here goes on after the hand has stopped.
+import { wheelOf } from "../../../ui/wheel";
 import type { Point } from "../view/camera";
 
 export interface Wishes {
   drag: (from: Point, to: Point) => void;
+  /** a plain wheel, in pixels */
+  pan: (dx: number, dy: number) => void;
   zoom: (at: Point, factor: number) => void;
   point: (at: Point | null) => void;
-  press: (at: Point, touch: boolean) => void;
+  press: (at: Point) => void;
 }
 const SLOP = { mouse: 4, touch: 9 };
 
 export function listen(el: HTMLElement, w: Wishes): () => void {
+  /** with what floats over the table */
+  const all = el.parentElement ?? el;
   const down = new Map<number, Point>();
   let start: Point | null = null;
   let moved = false;
@@ -50,30 +55,34 @@ export function listen(el: HTMLElement, w: Wishes): () => void {
   const onUp = (e: PointerEvent) => {
     if (!down.delete(e.pointerId) || down.size) return;
     el.classList.remove("is-dragging");
-    if (!moved && e.type === "pointerup") w.press(at(e), e.pointerType === "touch");
     start = null;
   };
+  // not on pointerup: what a press brings up would lie under the finger by the time its click arrives, and be pressed too
+  const onClick = (e: MouseEvent) => moved || w.press(at(e));
   const onLeave = () => down.size || w.point(null);
   const onWheel = (e: WheelEvent) => {
+    const wheel = wheelOf(e);
+    // the list of cards scrolls by itself; a pinch means the table wherever the pointer is
+    if (wheel.kind === "pan" && e.target instanceof Element && e.target.closest("ol")) return;
     e.preventDefault();
-    const px = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? 400 : 1;
-    const p = at(e);
-    // sideways wheels and shift pan; a pinch on a trackpad arrives as ctrl + wheel with small steps
-    if (!e.ctrlKey && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) return w.drag(p, { x: p.x - (e.deltaX || e.deltaY) * px, y: p.y });
-    w.zoom(p, Math.exp(Math.max(-120, Math.min(120, e.deltaY * px)) * (e.ctrlKey ? -0.01 : -0.0022)));
+    w.point(null);
+    if (wheel.kind === "pan") w.pan(wheel.dx, wheel.dy);
+    else w.zoom(at(e), wheel.factor);
   };
   el.addEventListener("pointerdown", onDown);
   el.addEventListener("pointermove", onMove);
   el.addEventListener("pointerup", onUp);
   el.addEventListener("pointercancel", onUp);
   el.addEventListener("pointerleave", onLeave);
-  el.addEventListener("wheel", onWheel, { passive: false });
+  el.addEventListener("click", onClick);
+  all.addEventListener("wheel", onWheel, { passive: false });
   return () => {
     el.removeEventListener("pointerdown", onDown);
     el.removeEventListener("pointermove", onMove);
     el.removeEventListener("pointerup", onUp);
     el.removeEventListener("pointercancel", onUp);
     el.removeEventListener("pointerleave", onLeave);
-    el.removeEventListener("wheel", onWheel);
+    el.removeEventListener("click", onClick);
+    all.removeEventListener("wheel", onWheel);
   };
 }

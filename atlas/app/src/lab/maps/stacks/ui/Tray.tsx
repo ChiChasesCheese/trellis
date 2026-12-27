@@ -26,7 +26,8 @@ interface Props {
   /** filled with a function that scrolls the list to a card */
   reveal: { current: ((card: number) => void) | null };
   onPlan: (p: TrayPlan) => void;
-  onRead: (card: string) => void;
+  /** null: the group, from the card read last or its first one */
+  onRead: (card: string | null) => void;
   onClose: () => void;
 }
 
@@ -99,7 +100,10 @@ export function Tray({ world, node, count, view, touch, engine, last, reveal, on
           <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 3.5l9 9m0-9l-9 9" /></svg>
         </button>
         {summary && <p>{summary}</p>}
-        <p class="stacks-count">{count ? l(`${count} 张，学过 ${studied} 张`, `${count} ${count === 1 ? "card" : "cards"}, ${studied} studied`) : l("这里还没有卡片。", "There are no cards here yet.")}</p>
+        <div class="stacks-start">
+          <p class="stacks-count">{count ? l(`${count} 张，学过 ${studied} 张`, `${count} ${count === 1 ? "card" : "cards"}, ${studied} studied`) : l("这里还没有卡片。", "There are no cards here yet.")}</p>
+          {count > 0 && <button class="stacks-read" onClick={() => onRead(cards?.some((c) => c.id === last) ? last : null)}>{l("读这一组", "Read this group")}</button>}
+        </div>
       </header>
       {plan && plan.strips.length > 0 && (
         <ol

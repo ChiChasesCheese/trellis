@@ -42,6 +42,11 @@
 .stacks-tray h2 { margin: 0; font-size: 17px; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; overflow-wrap: anywhere; }
 .stacks-tray header p { grid-column: 1 / -1; margin: 4px 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--pencil); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .stacks-tray header .stacks-count { color: var(--graphite); font-variant-numeric: tabular-nums; }
+.stacks-start { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: var(--s4); margin: 10px 8px 0 0; }
+.stacks-tray header .stacks-count { margin: 0; }
+.stacks-read { flex: none; height: 36px; padding: 0 18px; border: 0; border-radius: var(--r-ctl); background: var(--ink); color: var(--stock); font: 600 14px / 1 var(--sans); cursor: pointer; }
+.stacks-read:hover { background: var(--graphite); }
+.stacks .stacks-read:focus-visible { outline-offset: 2px; }
 .stacks-x { width: 32px; height: 32px; margin: -4px 0 0; padding: 0; border: 0; background: none; color: var(--pencil); border-radius: var(--r-ctl); cursor: pointer; }
 .stacks-x:hover { background: var(--well); color: var(--graphite); }
 .stacks svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; vertical-align: middle; }
@@ -63,17 +68,12 @@
 .stacks-tray .is-out button:focus-visible { outline-color: transparent !important; } /* the ring is around the whole card instead */
 .stacks-tray li .stacks-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-/* past this edge the subject goes on */
-.stacks-more { position: absolute; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--stock); color: var(--graphite); font: 400 12.5px / 1 var(--sans); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; }
-.stacks-more:hover { background: var(--well); }
-.stacks-more--left { left: 16px; top: 50%; translate: 0 -50%; flex-direction: row-reverse; }
-.stacks-more--right { right: 16px; top: 50%; translate: 0 -50%; }
-.stacks-more--up { top: 12px; left: 50%; translate: -50% 0; }
-.stacks-more--down { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); left: 50%; translate: -50% 0; }
+.stacks-hint { position: absolute; left: 0; right: 0; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); margin: 0; text-align: center; pointer-events: none; font-size: 13.5px; }
+.stacks-hint span { padding: 7px 14px; border-radius: var(--r-ctl); background: var(--graphite); color: var(--stock); }
 
 .stacks-controls { position: absolute; left: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: var(--s4); padding-right: var(--s4); background: var(--stock); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); }
 .stacks-controls[hidden], .stacks-key[hidden] { display: none; }
-.stacks-controls:has(.stacks-key[hidden]) { right: auto; padding-right: 0; }
+.stacks-controls:has(.stacks-key[hidden]) { padding-right: 0; }
 .stacks-zoom { display: flex; }
 .stacks-zoom button { width: 36px; height: 36px; padding: 0; border: 0; border-right: 1px solid var(--rule); background: none; color: var(--graphite); cursor: pointer; }
 .stacks-zoom button:hover { background: var(--well); }
@@ -82,16 +82,12 @@
 .stacks-key i { width: 15px; height: 10px; box-sizing: border-box; background: var(--card); border: 1px solid var(--faint); border-bottom-width: 3px; }
 .stacks-key .is-seen { background: var(--leaf-1); border-color: var(--leaf-4); }
 .stacks-key .is-weak { width: 8px; background: var(--blight); border-color: var(--blight); }
-.stacks-key .is-empty { background: none; border-width: 1px; }
 @media (pointer: coarse), (max-width: 719px) {
   .stacks-zoom button { width: 44px; height: 44px; }
-  .stacks-more { height: 44px; }
-  .stacks-more--left { left: 8px; }
-  .stacks-more--right { right: 8px; }
-  .stacks-more--down { bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .stacks-read { height: 44px; }
   .stacks-x { width: 44px; height: 44px; margin: -8px -4px 0 0; }
   .stacks-tray li button, .stacks-ask { padding-top: 13px; }
   .stacks-tray li b { margin-top: 5px; }
-  .stacks-controls { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-right: 8px; }
+  .stacks-controls { left: 8px; bottom: calc(8px + env(safe-area-inset-bottom, 0px)); padding-right: 8px; }
   .stacks-key { font-size: 12px; gap: 0 10px; }
 }

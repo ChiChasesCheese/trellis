@@ -6,6 +6,8 @@ import { FACE_PPU, PARTS_PPU } from "./view/labels";
 
 /** a name comes in over this time, wherever the camera is by then */
 const NAME_MS = 130;
+/** names that are there stay a little below the scale they came in at, so they do not flicker around it */
+const KEEP = 0.95;
 
 /** A share between 0 and 1 on its way to where it should be. */
 export class Fade {
@@ -22,19 +24,29 @@ export class Fade {
 }
 
 export class Names {
-  /** the open subject, or on the whole table the one in the middle of the view, once it is close enough */
+  /** the one in the middle of the view, once it is close enough; further off the open one */
   inner: string | null = null;
   parts = new Fade(NAME_MS);
   faces = new Fade(NAME_MS);
 
-  step(dt: number, snap: boolean, open: string | null, table: Table, camera: Camera): boolean {
-    const inner = open ?? (camera.ppu >= PARTS_PPU ? (subjectAt(table, camera)?.id ?? null) : null);
+  /** The subject in the middle; the one before it stays until the middle is well past its edge. */
+  private centre(open: string | null, t: Table, c: Camera): string | null {
+    if (c.ppu < PARTS_PPU * (this.parts.to ? KEEP : 1)) return open;
+    const r = t.subjects.find((s) => s.id === this.inner)?.rect;
+    const past = 48 / c.ppu;
+    if (r && c.x > r.x - past && c.x < r.x + r.w + past && c.z > r.z - past && c.z < r.z + r.d + past) return this.inner;
+    return subjectAt(t, c)?.id ?? open;
+  }
+
+  /** `flying`: on the way to a place, the ones passed over are not looked at */
+  step(dt: number, snap: boolean, open: string | null, table: Table, camera: Camera, flying = false): boolean {
+    const inner = flying ? (open ?? this.inner) : this.centre(open, table, camera);
     if (inner && inner !== this.inner) {
       this.inner = inner;
       this.parts.now = this.faces.now = 0;
     }
-    this.parts.to = inner ? 1 : 0;
-    this.faces.to = inner && camera.ppu >= FACE_PPU ? 1 : 0;
+    this.parts.to = inner && (open || camera.ppu >= PARTS_PPU * (this.parts.to ? KEEP : 1)) ? 1 : 0;
+    this.faces.to = inner && camera.ppu >= FACE_PPU * (this.faces.to ? KEEP : 1) ? 1 : 0;
     const more = this.parts.step(dt, snap);
     return this.faces.step(dt, snap) || more;
   }

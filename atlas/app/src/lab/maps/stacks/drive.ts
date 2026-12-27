@@ -1,23 +1,16 @@
 // Moves the camera: openings, flights, drags and steps. It keeps what the reader asked to see (view/aim.ts) and works the
 // camera out from that, and asks for a frame when the view changes.
-import { footprint, SUBJECT_HEAD, type Rect } from "./table/measure";
+import { footprint, type Rect } from "./table/measure";
 import type { Subject, Table } from "./table/table";
 import { keepOver, ownView, resume, type Aim } from "./view/aim";
-import { boxOf, bring, dragBy, fit, planeAt, project, reveal, zoomAt, type Box, type Camera, type Point, type Viewport } from "./view/camera";
+import { MAX_PPU, READ_PPU, startOf } from "./view/start";
+import { boxOf, bring, dragBy, fit, project, reveal, zoomAt, type Box, type Camera, type Point, type Viewport } from "./view/camera";
 import { flight, type Flight } from "./view/flight";
 import { FACE_PPU } from "./view/labels";
 import { riseOf } from "./view/optics";
 import { isNarrow } from "./view/tray";
 
-const MAX_PPU = 150;
-/** a section fitted to the view grows no larger than this */
-const PART_PPU = 96;
-/** a subject opens at this size when all of it at once would be too small to read */
-const READ_PPU = 45;
-/** of the bare edge of a mat, this much may lie outside a fitted view */
-const MARGIN = 0.7;
-const MOST_MS = 300;
-const ACROSS_MS = 150;
+const MOST_MS = 290;
 
 export class Drive {
   camera: Camera = { x: 0, z: 0, ppu: 1 };
@@ -29,8 +22,9 @@ export class Drive {
   private aim: Aim = { at: "start" };
   /** where the reader was in each subject they have looked round in */
   private left = new Map<string, Aim>();
-  /** the stack on the tray, and what the tray leaves of the view */
-  private held: { stack: string; room: Box } | null = null;
+  /** the stack on the tray, and what the tray leaves of the view. `rest`: the window the reader last moved the table in;
+   * in that one it stays where they left it. `gone`: they moved the stack out of sight. */
+  private held: { stack: string; room: Box; rest?: string; gone?: boolean } | null = null;
   /** what to go back to when the tray closes */
   private before: Aim | null = null;
   private trip: { flight: Flight; to: Camera; from: number } | null = null;
@@ -47,12 +41,17 @@ export class Drive {
     this.view = v;
     this.fly(this.sought(), true);
   }
-  /** Another subject, or all of them. A subject opens where the reader left it, or where they were looking. */
-  setOpen(id: string | null, snap: boolean): void {
+  /** Another subject, or all of them. A subject opens where the reader left it, or where they were looking; `stay`: a stack
+   * in it has been chosen, and the view moves only as far as that asks for. */
+  setOpen(id: string | null, snap: boolean, stay = false): void {
     if (this.openId && this.openId !== id) this.left.set(this.openId, this.before ?? this.aim);
     const over = !this.openId && this.aim.at === "own" ? this.camera : null;
     this.openId = id;
     this.held = this.before = null;
+    if (id && stay && this.view.w) {
+      this.aim = ownView(this.goal(), this.view, this.table, this.open);
+      return;
+    }
     this.aim = (id && this.left.get(id)) || { at: "start" };
     const r = this.open?.rect;
     const whole = this.view.w ? this.start(true).ppu : 0;
@@ -68,9 +67,10 @@ export class Drive {
     this.aim = { at: "whole" };
     this.fly(this.start(true));
   }
-  /** a section or a band: the whole of it, at a size its names can be read in */
+  /** A section or a band: into sight as it is, and closer only when its names could not be read. */
   goTo(r: Rect, snap = false): void {
-    this.goOwn(this.fitTo(r, PART_PPU), snap);
+    const room = this.held?.room ?? this.room();
+    this.goOwn(reveal(this.closer(this.goal(), r.x, r.z), this.view, r, room), snap);
   }
   /** Brings a stack into `room` for the keyboard. */
   show(stack: string, room: Box, snap: boolean): void {
@@ -81,9 +81,10 @@ export class Drive {
   hold(stack: string, room: Box, snap: boolean): void {
     const same = this.held?.stack === stack;
     if (!this.held) this.before = this.aim;
-    this.held = { stack, room };
+    this.held = { ...(same ? this.held : null), stack, room };
     if (same) return this.follow();
-    const to = this.reach(this.goal(), stack, room, true);
+    const k = this.stackOf(stack);
+    const to = this.reach(k ? this.closer(this.goal(), k.x, k.z) : this.goal(), stack, room, true);
     if (to === this.goal()) return;
     this.aim = ownView(to, this.view, this.table, this.open, stack);
     this.fly(to, snap);
@@ -101,6 +102,13 @@ export class Drive {
 
   drag(from: Point, to: Point): void {
     this.goOwn(dragBy(this.camera, this.view, from, to), true);
+  }
+  /** by so many pixels; false when the table has nowhere to go, all of it being in view */
+  pan(dx: number, dy: number): boolean {
+    if (this.camera.ppu <= this.all() * 1.001) return false;
+    const mid = { x: this.view.w / 2, y: this.view.h / 2 };
+    this.drag(mid, { x: mid.x - dx, y: mid.y - dy });
+    return true;
   }
   zoomTo(at: Point, factor: number): void {
     this.goOwn(this.zoomed(this.camera, at, factor), true);
@@ -139,30 +147,27 @@ export class Drive {
   /** what the aim comes to in this window; a stack on the tray is always in sight */
   private sought(): Camera {
     const c = this.cameraOf(this.aim);
-    return this.held ? this.reach(c, this.held.stack, this.held.room, false) : c;
+    const { held } = this;
+    return held && !held.gone && held.rest !== this.windowOf(held.room) ? this.reach(c, held.stack, held.room, false) : c;
+  }
+  private windowOf(room: Box): string {
+    return [this.view.w, this.view.h, room.w, room.h].map(Math.round).join();
+  }
+  private stackOf(id: string) {
+    return this.open?.layout?.stacks.find((k) => k.id === id);
+  }
+  /** the same view, or one in which names can be read, with that point of the table where it was */
+  private closer(c: Camera, x: number, z: number): Camera {
+    return c.ppu >= FACE_PPU ? c : zoomAt(c, this.view, project(c, this.view, x, 0, z), READ_PPU);
   }
   private cameraOf(a: Aim): Camera {
     if (!this.view.w) return this.camera;
-    return a.at === "own" ? this.kept(resume(a, this.view, this.table)) : this.start(a.at === "whole");
+    if (a.at !== "own") return this.start(a.at === "whole");
+    const c = resume(a, this.view, this.table);
+    return c === a.camera ? c : this.kept(c);
   }
   private start(whole: boolean, room = this.room()): Camera {
-    const s = this.open;
-    if (!s) return fit(this.view, this.table.bounds, room, MAX_PPU, isNarrow(this.view) && !whole);
-    // from its name to its last row: the name needs less room than from afar, and an empty edge none
-    const above = Math.max(0, (s.layout?.head ?? SUBJECT_HEAD) - 2);
-    const r: Rect = { x: s.rect.x + MARGIN, z: s.rect.z + above, w: s.rect.w - MARGIN * 2, d: Math.min(s.rect.d, s.layout?.bottom ?? s.rect.d) - above };
-    const c = fit(this.view, r, room, MAX_PPU);
-    return whole || c.ppu >= FACE_PPU ? c : this.fromStart({ ...c, ppu: READ_PPU }, r);
-  }
-  /** The beginning of `r` in the top left corner; its left edge, which leans outwards further down, stays in sight. */
-  private fromStart(c: Camera, r: Rect): Camera {
-    const v = this.view;
-    const at = bring(c, v, r.x, r.z, { x: 12, y: 28 });
-    const low = Math.min(r.z + r.d, planeAt(at, v, 0, v.h).z);
-    const [left, one] = [project(at, v, r.x, 0, low).x, project(at, v, r.x + 1, 0, low).x];
-    const b = boxOf(at, v, { ...r, d: low - r.z });
-    const spare = Math.max(0, (v.w - b.w) / 2 - 12);
-    return { ...at, x: at.x - (12 + spare - left) / (one - left) };
+    return startOf(this.view, this.table, this.open, whole, room);
   }
   /** The window or the table has changed under the same aim. */
   private follow(): void {
@@ -176,11 +181,12 @@ export class Drive {
     const to = this.kept(c);
     this.before = null;
     this.aim = ownView(to, this.view, this.table, this.open);
+    if (this.held) Object.assign(this.held, { rest: this.windowOf(this.held.room), gone: !this.inSight(to, this.held.stack, this.held.room) });
     this.fly(to, snap, most);
   }
   /** `c`, moved just enough to have the stack in the room; one that lies far outside comes to the middle */
   private reach(c: Camera, stack: string, room: Box, centre: boolean): Camera {
-    const k = this.open?.layout?.stacks.find((k) => k.id === stack);
+    const k = this.stackOf(stack);
     if (!k || !this.view.w) return c;
     const rise = riseOf(k.cards, c.ppu);
     const b = boxOf(c, this.view, footprint(k), rise);
@@ -188,15 +194,16 @@ export class Drive {
     if (centre && (far(b.x, b.w, room.x, room.w) || far(b.y, b.h, room.y, room.h))) return bring(c, this.view, k.x, k.z, { x: room.x + room.w / 2, y: room.y + room.h / 2 });
     return reveal(c, this.view, footprint(k), room, rise);
   }
+  private inSight(c: Camera, stack: string, room: Box): boolean {
+    const k = this.stackOf(stack);
+    const b = k && boxOf(c, this.view, footprint(k));
+    return !!b && b.x + b.w > room.x && b.x < room.x + room.w && b.y + b.h > room.y && b.y < room.y + room.h;
+  }
   private fly(goal: Camera, snap = false, most = MOST_MS): void {
     if (!this.view.w) return;
     if (snap || this.snap) ((this.camera = goal), (this.trip = null));
     else {
-      // right across the table takes a little longer, or the eye loses the way
-      const { bounds } = this.table;
-      const across = Math.hypot(goal.x - this.camera.x, goal.z - this.camera.z) / Math.max(bounds.w, bounds.d);
-      const more = most === MOST_MS ? ACROSS_MS * Math.min(1, Math.max(0, across * 2 - 1)) : 0;
-      this.trip = { flight: flight(this.camera, goal, this.view, most + more), to: goal, from: 0 };
+      this.trip = { flight: flight(this.camera, goal, this.view, most), to: goal, from: 0 };
     }
     this.ask();
   }

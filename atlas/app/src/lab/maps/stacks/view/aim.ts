@@ -40,12 +40,13 @@ export function ownView(camera: Camera, view: Viewport, t: Table, open: Subject 
 /** The same view on the table as it lies now, in the window as it is now: what stood in its top left corner still does. */
 export function resume(own: Own, view: Viewport, t: Table): Camera {
   let c = own.camera;
+  const same = view.w === own.view.w && view.h === own.view.h;
   const s = own.over && t.subjects.find((s) => s.id === own.over!.subject);
   if (s) {
     const now = own.over!.stack ? s.layout?.stacks.find((k) => k.id === own.over!.stack) : mid(s.rect);
-    if (now) c = { ...c, x: c.x + now.x - own.over!.x, z: c.z + now.z - own.over!.z };
+    if (now && Math.abs(now.x - own.over!.x) + Math.abs(now.z - own.over!.z) > 1e-9) c = { ...c, x: c.x + now.x - own.over!.x, z: c.z + now.z - own.over!.z };
   }
-  if (view.w === own.view.w && view.h === own.view.h) return c;
+  if (same) return c;
   const corner = { x: 16, y: 16 };
   const p = planeAt(c, own.view, corner.x, corner.y);
   return bring(c, view, p.x, p.z, corner);

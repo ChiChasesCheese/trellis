@@ -5,7 +5,6 @@ import { footprint } from "./table/measure";
 import type { Table } from "./table/table";
 import { lay } from "./testkit";
 import { boxOf, type Viewport } from "./view/camera";
-import { beyond } from "./view/beyond";
 import { FACE_PPU } from "./view/labels";
 
 const desk = lay();
@@ -103,16 +102,6 @@ describe("the camera", () => {
     d.zoomTo({ x: 200, y: 200 }, 0.01);
     expect(d.camera.ppu).toBeCloseTo(home.ppu, 6);
     expect(Math.abs(d.camera.x - home.x)).toBeLessThan(0.5);
-  });
-  it("says how many parts lie past each edge", () => {
-    const d = make();
-    d.setOpen("s0", true);
-    const parts = desk.subjects[0]!.layout!.sections;
-    const n = beyond(parts, d.camera, wide);
-    expect([n.left, n.up]).toEqual([0, 0]);
-    expect(n.right + n.down).toBeGreaterThan(0);
-    d.goWhole();
-    expect(beyond(parts, d.camera, wide)).toEqual({ left: 0, right: 0, up: 0, down: 0 });
   });
 });
 

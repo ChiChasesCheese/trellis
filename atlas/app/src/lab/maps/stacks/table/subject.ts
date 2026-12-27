@@ -136,10 +136,10 @@ function gapOf(shelf: Shelf, width: number): number {
   return shelf.items.length > 1 && spare < width * 0.3 ? spare / (shelf.items.length - 1) : 0;
 }
 
-/** The tallest stack that stands right below the subject's name. */
-function underName(shelf: Shelf | undefined, span: number): number {
+/** The tallest stack of a shelf that stands right below the subject's name. */
+function underName(shelf: Shelf, span: number): number {
   let most = 0;
-  for (const { x, lead, cols, section } of shelf?.items ?? []) section.stacks.slice(0, cols).forEach((s, k) => x + lead + k * CELL.w < span && (most = Math.max(most, s.cards)));
+  for (const { x, lead, cols, section } of shelf.items) section.stacks.slice(0, cols).forEach((s, k) => x + lead + k * CELL.w < span && (most = Math.max(most, s.cards)));
   return most;
 }
 
@@ -147,9 +147,9 @@ export function layoutSubject(bands: Band[], rect: Rect, phone = false, title = 
   const g = guttersOf(rect, phone);
   const width = rect.w - PAD * 2;
   const { shelves, used } = shelve(bands, width, g);
-  const top = headOf(shelves[0]?.strip ?? 0, underName(shelves[0], nameSpan(title, phone)), phone);
+  const top = headOf(shelves.map((s) => ({ cards: underName(s, nameSpan(title, phone)), down: s.z + s.strip })), phone);
   // depth to spare goes between the shelves, so what lies on a mat fills it
-  const air = shelves.length ? Math.max(0, Math.min(2, (rect.d - top - PAD - used) / shelves.length)) : 0;
+  const air = shelves.length ? Math.max(0, Math.min(1, (rect.d - top - PAD - used) / shelves.length)) : 0;
   const out: SubjectLayout = { stacks: [], sections: [], bands: bands.map((b) => ({ id: b.id, title: b.title, deep: b.deep, x: 0, z: 0, w: 0, d: 0, strip: g.line, room: 0, from: 0, tops: [] })), used: used + top + PAD, head: top, bottom: 0 };
   shelves.forEach((shelf, i) => {
     const head = rect.z + top + shelf.z + i * air;
