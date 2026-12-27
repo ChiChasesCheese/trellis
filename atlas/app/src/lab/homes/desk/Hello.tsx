@@ -1,0 +1,45 @@
+import { langTag } from "../../../context";
+import { readProfile, type DomainDoc } from "../../../contract";
+import { ownCards } from "../../../cards";
+import { useL } from "../../kernel/hooks";
+import type { HomeProps } from "../../kernel/protocol";
+import { Heat } from "./Heat";
+import { firstSentence, sampleLeaf } from "./choose";
+
+/** For someone who has never been here: what it is in the owner's words, and three real places to try. */
+export function Hello({ atlas, href, doc }: HomeProps & { doc: DomainDoc | undefined }) {
+  const l = useL();
+  const { about } = readProfile(atlas.site, atlas.lang, atlas.external);
+  const [first] = firstSentence(about ?? "");
+  const leaf = doc && sampleLeaf(doc);
+  return (
+    <section class="desk-hello">
+      <div>
+        <h1>{atlas.site.title}</h1>
+        <p class="desk-lead">{atlas.site.tagline ?? first}</p>
+        <Heat daily={atlas.daily.daily} end={atlas.daily.date} />
+      </div>
+      <nav aria-label={l("先试试", "Try first")}>
+        <h2>{l("先试试", "Try first")}</h2>
+        <ul>
+          {doc && leaf && (
+            <li>
+              <a href={href({ do: "read", domain: doc.id, node: leaf.id })}>{l("读一组卡片", "Read one leaf")}</a>
+              <p>{l("把一个主题的几张卡连成一章：", "The cards of one topic, set as a chapter: ")}<span lang={langTag(doc.lang)}>{leaf.title}</span>{l(`，${ownCards(leaf)} 张。`, `, ${ownCards(leaf)} cards.`)}</p>
+            </li>
+          )}
+          {doc && (
+            <li>
+              <a href={href({ do: "map", domain: doc.id })}>{l("看一个学科的地图", "See the map of a subject")}</a>
+              <p><span lang={langTag(doc.lang)}>{doc.title}</span>{l(`，${doc.nodes.length} 个主题，看得出哪些学过、谁先谁后。`, `: ${doc.nodes.length} topics, which are studied and what comes before what.`)}</p>
+            </li>
+          )}
+          <li>
+            <a href={href({ do: "making" })}>{l("看它是怎么做出来的", "See how it is made")}</a>
+            <p>{l("数据从哪里来，代码怎么分工。", "Where the data comes from and how the code is divided.")}</p>
+          </li>
+        </ul>
+      </nav>
+    </section>
+  );
+}

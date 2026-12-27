@@ -14,8 +14,12 @@
     "e2e": "pnpm build:e2e && node scripts/e2e-data.mjs && playwright test"
   },
   "dependencies": {
+    "@fontsource/archivo": "^6.0.0",
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/literata": "^6.0.0",
     "dompurify": "^3.5.0",
     "marked": "^18.3.0",
     "markmap-view": "^0.18.13",

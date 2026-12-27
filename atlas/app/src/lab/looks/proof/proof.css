@@ -1,0 +1,87 @@
+/* Proof: a galley before it goes to press. Pure stock, black rules, no soft corners; the editor's blue pencil is the only
+   colour. In the dark it is the same page as a film negative. */
+@import "@fontsource/archivo/latin-400.css";
+@import "@fontsource/archivo/latin-600.css";
+@import "@fontsource/archivo/latin-700.css";
+
+:root[data-look="proof"] {
+  --sans: Archivo, "Hiragino Sans GB", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --read-face: var(--sans);
+  --read-size: 16px;
+  --read-leading: 1.75;
+  --measure: 612px;
+  --r-ctl: 0px;
+  --r-card: 0px;
+  --r-sheet: 0px;
+  --stock: #ffffff;
+  --card: #ffffff;
+  --graphite: #0b0b0c;
+  --pencil: #46474b;
+  --faint: #65666b;
+  --rule: rgba(11, 11, 12, 0.16);
+  --rule-strong: #0b0b0c;
+  --well: #f1f1f2;
+  --ink: #2340e0;
+  --blight: #b8380f;
+  --leaf-1: #c3e6cc;
+  --leaf-2: #86cb9b;
+  --leaf-3: #34955b;
+  --leaf-4: #0d7541;
+  --leaf-5: #054a27;
+  --tick-empty: rgba(11, 11, 12, 0.2);
+  --map-line: rgba(11, 11, 12, 0.6);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="proof"]:not([data-theme="light"]) {
+    --stock: #0b0b0c;
+    --card: #131315;
+    --graphite: #f0f0ee;
+    --pencil: #b4b5b8;
+    --faint: #919297;
+    --rule: rgba(255, 255, 255, 0.18);
+    --rule-strong: rgba(255, 255, 255, 0.72);
+    --well: #1c1c1f;
+    --ink: #93a8ff;
+    --blight: #f08a62;
+    --leaf-1: #173a26;
+    --leaf-2: #1f6039;
+    --leaf-3: #2f8f56;
+    --leaf-4: #5cc285;
+    --leaf-5: #a9efc3;
+    --tick-empty: rgba(255, 255, 255, 0.24);
+    --map-line: rgba(255, 255, 255, 0.56);
+  }
+}
+:root[data-look="proof"][data-theme="dark"] {
+  --stock: #0b0b0c;
+  --card: #131315;
+  --graphite: #f0f0ee;
+  --pencil: #b4b5b8;
+  --faint: #919297;
+  --rule: rgba(255, 255, 255, 0.18);
+  --rule-strong: rgba(255, 255, 255, 0.72);
+  --well: #1c1c1f;
+  --ink: #93a8ff;
+  --blight: #f08a62;
+  --leaf-1: #173a26;
+  --leaf-2: #1f6039;
+  --leaf-3: #2f8f56;
+  --leaf-4: #5cc285;
+  --leaf-5: #a9efc3;
+  --tick-empty: rgba(255, 255, 255, 0.24);
+  --map-line: rgba(255, 255, 255, 0.56);
+}
+
+:root[data-look="proof"] :is(h1, h2) { font-weight: 700; letter-spacing: -0.03em; }
+:root[data-look="proof"] .bar { border-bottom: 2px solid var(--rule-strong); }
+:root[data-look="proof"] .path-home { font-weight: 700; letter-spacing: -0.03em; }
+:root[data-look="proof"] :is(.bar-tools, .sheet) .btn { border-color: var(--rule-strong); }
+:root[data-look="proof"] .bar-tools .btn:hover { background: var(--graphite); color: var(--stock); }
+:root[data-look="proof"] .bar-tools .btn:hover kbd { color: inherit; border-color: currentColor; }
+:root[data-look="proof"] .keys kbd { border-radius: 0; }
+:root[data-look="proof"] ::selection { background: var(--ink); color: var(--stock); }
+:root[data-look="proof"] .ct strong { font-weight: 700; }
+:root[data-look="proof"] .ct code { border-radius: 0; }
+:root[data-look="proof"] .ct pre { background: none; border-left: 2px solid var(--rule-strong); padding-block: 2px; }
+:root[data-look="proof"] .ct th { color: var(--graphite); border-bottom-color: var(--rule-strong); }
+:root[data-look="proof"] .ct a { text-decoration: underline; text-underline-offset: 3px; }

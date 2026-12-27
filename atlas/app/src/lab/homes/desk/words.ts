@@ -1,0 +1,39 @@
+// Sentences the page says more than once, kept out of the markup. `l` is the kernel's ("中文", "English") picker.
+import type { Leg } from "./planning";
+
+export type L = (zh: string, en: string) => string;
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+const many = (n: number, one: string, more = one + "s") => `${n} ${n === 1 ? one : more}`;
+
+export function reason(l: L, { why: w }: Leg): string {
+  switch (w.k) {
+    case "stumbled":
+      return l(`上次有 ${w.n} 张没讲上来。`, `Last time ${many(w.n, "card")} did not come back to you.`);
+    case "weak":
+      return w.bearing ? l(`只记住 ${pct(w.hold)}，后面 ${w.bearing} 个主题靠它。`, `Only ${pct(w.hold)} kept, and ${many(w.bearing, "topic")} rest on it.`) : l(`只记住 ${pct(w.hold)}。`, `Only ${pct(w.hold)} kept.`);
+    case "thin":
+      return l(`学过，但记得不牢：${pct(w.hold)}。`, `Studied, but thinly kept: ${pct(w.hold)}.`);
+    case "after":
+      return l(`接着「${w.title}」往下讲。`, `Follows on from “${w.title}”.`);
+    case "half":
+      return l(`学了一半：${w.of} 张里的 ${w.seen} 张。`, `Half done: ${w.seen} of ${many(w.of, "card")}.`);
+    case "ready":
+      if (w.bearing) return l(`可以开始了，学会它能打开 ${w.bearing} 个主题。`, `Ready to start, and it opens ${many(w.bearing, "topic")}.`);
+      return w.core ? l("可以开始了，是这个学科的核心。", "Ready to start, and core to the subject.") : l("先修都齐了，可以直接读。", "Its prerequisites are in place.");
+  }
+}
+
+const DAY = 86400_000;
+const midnight = (t: number) => new Date(t).setHours(0, 0, 0, 0);
+export function ago(l: L, at: number, now: number): string {
+  const days = Math.round((midnight(now) - midnight(at)) / DAY);
+  if (days <= 0) return now - at < 3600_000 ? l("刚才", "just now") : l("今天", "today");
+  if (days === 1) return l("昨天", "yesterday");
+  return days < 30 ? l(`${days} 天前`, `${days} days ago`) : l(`${Math.round(days / 30)} 个月前`, `${many(Math.round(days / 30), "month")} ago`);
+}
+
+export function length(l: L, ms: number): string {
+  const s = Math.round(ms / 1000);
+  const [m, r] = [Math.floor(s / 60), s % 60];
+  return m ? l(`${m} 分${r ? ` ${r} 秒` : "钟"}`, `${m} min${r ? ` ${r} s` : ""}`) : l(`${r} 秒`, `${r} s`);
+}
