@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from lc_data import LC, OUT as LC_OUT  # noqa: E402
 from planner.inputs import config, system_design  # noqa: E402
+from planner.inputs.files import read_jsonl  # noqa: E402
 
 KP = config.KP
 
@@ -43,10 +44,7 @@ def refresh_sections() -> list[str]:
     (LC_OUT / "same.json").write_text(json.dumps(same, ensure_ascii=False, indent=0), encoding="utf-8")
     tagged = set()
     for f in LC_OUT.glob("tags_*.jsonl"):
-        for line in f.read_text(encoding="utf-8").splitlines():
-            r = json.loads(line)
-            if r.get("techniques"):
-                tagged.add(r["slug"])
+        tagged |= {r["slug"] for r in read_jsonl(f) if r.get("techniques")}
     return [r["slug"] for r in rows if r["slug"] not in tagged]
 
 

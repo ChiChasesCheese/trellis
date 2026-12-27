@@ -174,7 +174,8 @@ def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str,
 
 def push(args: list[str]) -> int:
     from planner.inputs.note_fields import match_note_fields  # noqa: E402
-    from trellis.anki import invoke as call  # noqa: E402
+    from trellis.anki import invoke as call, notes_info  # noqa: E402
+    from trellis.traces import card_id_from_tags
 
     dry, verified_only = "--dry-run" in args, "--unverified" not in args
     args = [a for a in args if not a.startswith("--")]
@@ -191,10 +192,7 @@ def push(args: list[str]) -> int:
     pushed_file = HOME / "pushed.json"
     pushed = set(json.loads(pushed_file.read_text(encoding="utf-8"))) if pushed_file.exists() else set()
     ids = call("findNotes", query=f"tag:{TAG}")
-    info = []
-    for i in range(0, len(ids), 400):
-        info += call("notesInfo", notes=ids[i:i + 400])
-    present = {next(t[4:] for t in n["tags"] if t.startswith("id::")): n for n in info}
+    present = {card_id_from_tags(n["tags"]): n for n in notes_info(ids)}
     folder = Path(tempfile.mkdtemp(prefix="lcpq-"))
     built = package(cards, deck_of, folder / "all.apkg")
     changes, retype = [], []
@@ -280,13 +278,13 @@ def apply_adds(slug: str) -> str:
 
 def weak(days: int = 14) -> list[str]:
     """Leaves behind the points Chi answered Again or Hard in the last `days` days, the most missed first."""
-    from trellis.anki import invoke as call  # noqa: E402
+    from trellis.anki import cards_info, invoke as call, notes_info  # noqa: E402
 
     cids = call("findCards", query=f"tag:{TAG} (rated:{days}:1 OR rated:{days}:2)")
     if not cids:
         return []
-    notes = {c["note"] for c in call("cardsInfo", cards=cids)}
-    kps = [t[4:] for n in call("notesInfo", notes=sorted(notes)) for t in n["tags"] if t.startswith("kp::")]
+    notes = {c["note"] for c in cards_info(cids)}
+    kps = [t[4:] for n in notes_info(sorted(notes)) for t in n["tags"] if t.startswith("kp::")]
     leaf_of = {p["kp"]: p["leaves"] for s in slugs([]) for p in points(s)}
     count = Counter(leaf for kp in kps for leaf in leaf_of.get(kp, []))
     return [leaf for leaf, _ in count.most_common()]

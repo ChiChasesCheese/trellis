@@ -75,13 +75,3 @@ def classic_lists() -> dict[str, list[int]]:
     other = json.loads(OTHER.read_text(encoding="utf-8"))
     return {k: other[k] for k in ("Blind 75", "NeetCode 150", "LeetCode Hot 100", "Top Interview 150")}
 
-
-def problem_numbers() -> dict[int, str]:
-    """LeetCode number -> slug for every problem with a solution body."""
-    out = {}
-    for line in (OUT / "sections.jsonl").read_text(encoding="utf-8").splitlines():
-        r = json.loads(line)
-        head = r["title"].split()
-        if len(head) > 1 and head[0] == "LC" and head[1].isdigit():
-            out[int(head[1])] = r["slug"]
-    return out

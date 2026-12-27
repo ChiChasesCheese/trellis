@@ -4,6 +4,7 @@
 - [x] T2 `planner/model`, `planner/inputs`. Depends on 001. Check: `pytest -k "PL_1 or PL_3"`, replay `report`
 - [x] T3 `planner/decide`, `planner/report`, `planner/apply`; `run()` goes. Check: `pytest -k PL_2`, replay `daily`, `deep`
 - [x] T4 The quick deck: `planner/quick/`. Check: replay of the `quick-*` scenarios
+- [x] T4b The test decks (`planner/questions/`), the sprint decks (`planner/apply/sprint_decks.py`), the sweep of `scripts/`. Check: replay `quiz-*`, `tests-*`, `company-*`, `recog-*`, `lcp-*`, `notes-*`, `lc-*`, `diagram-queue`, then all
 - [x] T5 The retired decks. Check: `pytest -k PL_4`, replay `daily`
 - [ ] T6 Independent review
 
@@ -93,3 +94,28 @@ could never run. Checked against the old code on all 3,151 cards of the reposito
 answer (97,681 cases), `fields` the same fields.
 
 Kept as it was (noticed, not changed): the plan writes `prereq.json` (a file in the repository) even on a dry run, when a model is at hand.
+
+## Notes from T4b
+
+`daily_quiz.py`, `card_tests.py`, `recog_bank.py`, `recog_review.py` and `company_deck.py` are command lines now (each under 70 lines).
+
+- `planner/questions/`: `bank` (the one table of sets, `authored`, the question's note fields: `choices` is the one shuffle-and-letters code that
+  three importers had), `lint`, `models` (the Recog note types), `importing` (a file of recognition questions; questions written from source
+  cards), `backs` (the 图谱 and 原卡 blocks; writing them again), `chunks` (todo files, review, merge, the stage of each chunk, `import-ready`),
+  `learning` (the learning cards of the algorithm deck), `settle` (settle, score), `framework` (what `recog_bank.py` did). `card_tests` no longer fills
+  `daily_quiz.SETS` at import: `SETS` is a table of three `QuestionSet`s, the AI set's groups are read when asked for (`source_groups`).
+- The retired quiz: `settle` and `score` keep only the recognition branch; the entry point still answers "give --set, one of ['recog']" as before.
+- `planner/questions` cannot import `scripts/lc_tree.py`, so it takes an `AlgorithmTree` (core problems, each list's leaves with their learning
+  card's id): `lc_tree.for_questions()` builds it. `lc_tree` is the one script a script of this family imports.
+- `planner/apply/sprint_decks.py`: the sprint deck is an argument (`pick(cfg, name)`), no `SELECTED`. The ledger: the two files stay
+  (`homes.json` for the daily decks, `company_homes.json` for the sprint decks); the write is one function, `decks.write_ledger(path, ledger)`.
+  The preset is `presets.clone_and_assign` (it now names the deck it copies from and asks for it only when the preset is not known yet, so the
+  same questions are asked as before). A sprint deck whose preset could not be cloned now stops with an error instead of saving `null`.
+- Sweep: `lc_data.problem_numbers`, `card_preview.py`, `lcp_merge_read.py`, `svg_unfence.py` deleted (nothing named them). Own loops over
+  `cardsInfo`/`notesInfo` became `trellis.anki.cards_info`/`notes_info` (batch of 500; the replay keeps those per id) and the `id::` tag scans became
+  `trellis.traces.card_id_from_tags`, in 14 scripts; `planner.inputs.files.read_jsonl` is the one reader of JSON lines (the planner's history, the
+  test decks' records, five scripts). `reposition_new.py` and `rename_decks.py` untouched (run with Anki's own library).
+- `research/companies/millennium/deck/build_plan.py` imported `daily_quiz.tree_cards`, `jsonl`, `lc_number`: now from `planner`.
+
+Kept as it was (noticed, not changed): `scripts/plan_evidence.py` reads its JSON lines with a `try` per line (skips a broken one), so it
+keeps its own loop. `trellis/snapshot.py` has a comment that names `scripts/card_tests.py SETS` (in `trellis/`, not mine).

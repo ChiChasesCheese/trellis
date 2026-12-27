@@ -318,8 +318,8 @@ uv run python scripts/card_normalize.py <rules> <d> [--apply]      # mechanical 
 uv run python scripts/anki_field_fix.py unwrap '<query>' [--apply]   # the same for notes that live only in Anki
 uv run python scripts/card_len.py --over 700 <cards>   # answers longer than 700 CJK characters
 uv run python scripts/daily_cap.py [--apply]           # the day's new-card budget on every preset, reviews mixed with new
-uv run python scripts/daily_quiz.py pick|import|settle|score   # 每日测验; `todo|import --set recog|full` for 算法模式识别
-uv run python scripts/card_tests.py status|todo|review|import-ready|full <set>   # 低层设计测验 (lld), AI 测验 (ai): one question per source card
+uv run python scripts/daily_quiz.py todo|import|settle|score|full|learn   # 算法模式识别 (`--set recog` for import, settle, score); the logic is `planner/questions/`
+uv run python scripts/card_tests.py status|todo|review|import-ready|full <set>   # 低层设计测验 (lld), AI 测验 (ai): one question per source card (`planner/questions/`)
 uv run python scripts/anki_archive.py '<query>' '<name>' [--apply]   # suspend + move to 📦 其他::归档; --restore '<name>'
 uv run python scripts/anki_spread_due.py --days 30 [--apply]         # spread overdue cards forward; --restore <snapshot>
 ```

@@ -31,6 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+from planner.inputs.files import read_jsonl  # noqa: E402
 from trellis.project import load_project  # noqa: E402
 
 import lcp_quick  # noqa: E402
@@ -58,7 +59,7 @@ def weak_leaves() -> list[str]:
         leaves = []
     if not ATTEMPTS.exists():
         return leaves
-    rows = [json.loads(line) for line in ATTEMPTS.read_text(encoding="utf-8").splitlines() if line.strip()][-RECENT:]
+    rows = read_jsonl(ATTEMPTS)[-RECENT:]
     misses = Counter(leaf for r in rows if r.get("score", 1) < WEAK_SCORE for leaf in r.get("leaves", []))
     return list(dict.fromkeys(leaves + [leaf for leaf, _ in misses.most_common()]))
 

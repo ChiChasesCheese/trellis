@@ -26,7 +26,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from planner.inputs.note_fields import match_note_fields  # noqa: E402
-from trellis.anki import invoke as call  # noqa: E402
+from trellis.anki import invoke as call, notes_info  # noqa: E402
+from trellis.traces import card_id_from_tags  # noqa: E402
 BATCH = 50
 SEP = "\x1f"
 
@@ -47,7 +48,7 @@ def built_notes(domain: str, folder: Path) -> dict[str, dict]:
     due_of = dict(db.execute("select nid, min(due) from cards group by nid"))  # the deal position the package sets
     out = {}
     for nid, mid, flds, tags in db.execute("select id, mid, flds, tags from notes"):
-        ident = next((t[4:] for t in tags.split() if t.startswith("id::")), None)
+        ident = card_id_from_tags(tags.split())
         if ident:
             out[ident] = {"fields": flds.split(SEP), "tags": tags.split(), "deck": decks[deck_of[nid]], "model": models[mid],
                           "due": due_of[nid], "nid": nid}
@@ -107,13 +108,11 @@ def refresh(domain: str, dry: bool, add: str | None = None) -> None:
     finally:
         pass
     ids = call("findNotes", query=f"tag:{domain}::*")
-    info = []
-    for i in range(0, len(ids), 400):
-        info += call("notesInfo", notes=ids[i:i + 400])
+    info = notes_info(ids)
     changes = []
     present = set()
     for note in info:
-        ident = next((t[4:] for t in note["tags"] if t.startswith("id::")), None)
+        ident = card_id_from_tags(note["tags"])
         present.add(ident)
         new = built.get(ident, {}).get("fields")
         if not new:

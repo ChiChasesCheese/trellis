@@ -37,8 +37,8 @@ trellis snapshot [--date YYYY-MM-DD]           # Anki -> snapshots/<date>.json (
 
 A card is studied when its own Anki card(s) have `reps > 0`, or when its **test question** has. Test questions are
 notes tagged `<set>::id::<qid>` with `qid = f"{tag}-" + sha1(source_card_id).hexdigest()[:10]` for the sets in
-`scripts/card_tests.py` `SETS` (tags `tlld`, `tai`). Read that file to confirm; list in `atlas.yaml`-independent code
-the sets as data (a dict), not as a hard-coded branch. Also look at `scripts/daily_quiz.py` set `recog` (questions on
+`planner/questions/bank.py` `SETS` (tags `tlld`, `tai`). Read that file to confirm; list in `atlas.yaml`-independent code
+the sets as data (a dict), not as a hard-coded branch. Also look at the set `recog` there (questions on
 LeetCode tree problems, tag `recog`) and the quick deck (`scripts/quick_deck.py`, tap cards): if their questions map to a
 source card id by a rule you can verify in the code, include them; otherwise list them in your report as not mapped.
 A node's Reach = studied cards / cards under it (subtree included). Level for the colour: none (no cards: uncovered),

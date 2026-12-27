@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trellis.anki import invoke as anki  # noqa: E402
+from trellis.anki import invoke as anki, notes_info  # noqa: E402
 
 CJK = r"　-〿一-鿿＀-￯"
 WIDE = {",": "，", "?": "？", ":": "：", ";": "；", "(": "（", ")": "）"}
@@ -43,7 +43,7 @@ def main() -> int:
         print(__doc__)
         return 2
     rule, query = RULES[args[0]], args[1]
-    notes = anki("notesInfo", notes=anki("findNotes", query=query))
+    notes = notes_info(anki("findNotes", query=query))
     changed = 0
     for n in notes:
         new = {name: rule(f["value"]) for name, f in n["fields"].items()}

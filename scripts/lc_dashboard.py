@@ -26,7 +26,7 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trellis.anki import invoke as anki  # noqa: E402
+from trellis.anki import cards_info, invoke as anki, notes_info  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -73,14 +73,8 @@ def collect_anki() -> dict:
     tt = json.loads((ROOT / "research/companies/tiktok/index.json").read_text(encoding="utf-8"))
 
     cids = anki("findCards", query='"tag:id::lct-*" -"tag:id::lct-learn-*"')  # every problem's card, wherever it is dealt
-    info = []
-    for i in range(0, len(cids), 500):
-        info += anki("cardsInfo", cards=cids[i:i + 500])
-    tags = {}
-    nids = list({c["note"] for c in info})
-    for i in range(0, len(nids), 500):
-        for n in anki("notesInfo", notes=nids[i:i + 500]):
-            tags[n["noteId"]] = n["tags"]
+    info = cards_info(cids)
+    tags = {n["noteId"]: n["tags"] for n in notes_info(list({c["note"] for c in info}))}
     seen_ids = [c["cardId"] for c in info if c["reps"] > 0]
     reviews = {}
     for i in range(0, len(seen_ids), 400):

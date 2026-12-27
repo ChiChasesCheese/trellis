@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trellis.anki import invoke as anki  # noqa: E402
+from trellis.anki import cards_info, invoke as anki  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / "sources/local/audit/archive"
@@ -45,7 +45,7 @@ def main() -> int:
         return 2
     query, name = args
     cards = anki("findCards", query=query)
-    info = anki("cardsInfo", cards=cards)
+    info = cards_info(cards)
     decks = {str(c["cardId"]): c["deckName"] for c in info}
     notes = sorted({c["note"] for c in info})
     was_suspended = [c["cardId"] for c in info if c["queue"] == -1]

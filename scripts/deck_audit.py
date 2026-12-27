@@ -34,6 +34,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from trellis.anki import AnkiConnectError, invoke  # noqa: E402
+from trellis.traces import card_id_from_tags  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "sources/local/audit"
@@ -95,7 +96,7 @@ def load(domains: set[str]) -> list[dict]:
         cjk = len(re.findall(r"[一-鿿]", a))
         notes.append({
             "id": nid, "domain": domain, "deck": deck, "model": models.get(mid, "?"), "tags": tag_list,
-            "ident": next((t[4:] for t in tag_list if t.startswith("id::")), ""),
+            "ident": card_id_from_tags(tag_list) or "",
             "crumb": plain(vals.get("Crumb", ""))[0],
             "q": q, "a": a, "q_len": len(q), "a_len": len(a), "code": code, "diagram": qd or ad,
             "cjk": cjk / max(1, len(re.sub(r"\s", "", a))),

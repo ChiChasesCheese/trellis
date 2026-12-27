@@ -19,7 +19,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from trellis.anki import invoke as anki  # noqa: E402
+from trellis.anki import cards_info, invoke as anki, notes_info  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LC = ROOT / "vault/interviews/core/leetcode"
@@ -78,8 +78,8 @@ def main() -> None:
         print(f"{lo:%m-%d %H:%M} 起没有复习记录")
         return
     seen = sorted({r[1] for r in rows})
-    info = {c["cardId"]: c for c in anki("cardsInfo", cards=seen)}
-    tags = {n["noteId"]: n["tags"] for n in anki("notesInfo", notes=list({c["note"] for c in info.values()}))}
+    info = {c["cardId"]: c for c in cards_info(seen)}
+    tags = {n["noteId"]: n["tags"] for n in notes_info(list({c["note"] for c in info.values()}))}
     slug2n, learn = problem_index()
     first = {int(c): min(r["id"] for r in rs) for c, rs in revs.items() if rs}
     new = {c for c in seen if first[c] >= lo.timestamp() * 1000}   # first review ever falls in the window

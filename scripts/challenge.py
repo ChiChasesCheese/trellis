@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from trellis.anki import invoke as call  # noqa: E402
+from trellis.anki import cards_info, invoke as call, notes_info  # noqa: E402
 
 TAG = "挑战"
 HELD = "挑战::待放出"
@@ -48,8 +48,8 @@ def leaf_tag(tags: list[str], known: set[str]) -> str | None:
 def gate(dry: bool = True) -> dict:
     """Suspend the challenge cards whose leaf is not learnt yet, release the ones whose leaf is. Returns the counts
     and the transfer rate."""
-    cards = call("cardsInfo", cards=call("findCards", query=f"tag:{TAG}"))
-    notes = {n["noteId"]: n["tags"] for n in call("notesInfo", notes=sorted({c["note"] for c in cards}))}
+    cards = cards_info(call("findCards", query=f"tag:{TAG}"))
+    notes = {n["noteId"]: n["tags"] for n in notes_info(sorted({c["note"] for c in cards}))}
     known = domains()
     by_leaf: dict[str, list[dict]] = {}
     for c in cards:
@@ -58,7 +58,7 @@ def gate(dry: bool = True) -> dict:
             by_leaf.setdefault(leaf, []).append(c)
     hold, free, drop_tag, others = [], [], [], []
     for leaf, mine in by_leaf.items():
-        rest = call("cardsInfo", cards=call("findCards", query=f'"tag:{leaf}" -tag:{TAG}'))
+        rest = cards_info(call("findCards", query=f'"tag:{leaf}" -tag:{TAG}'))
         others += [c["cardId"] for c in rest if c["reps"]]
         learnt = all(c["type"] in (2, 3) for c in rest)  # review or relearning: past the learning steps once
         for c in mine:

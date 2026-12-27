@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from planner.inputs.files import read_jsonl  # noqa: E402
 from trellis.anki import invoke as anki  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,8 +33,8 @@ def main() -> int:
         print("removed audit::* from", len(ids), "notes")
         return 0
     size: collections.Counter = collections.Counter()
-    for line in (AUDIT / "notes.jsonl").open(encoding="utf-8"):
-        size[json.loads(line)["domain"]] += 1
+    for note in read_jsonl(AUDIT / "notes.jsonl"):
+        size[note["domain"]] += 1
     verdicts: dict[str, dict] = {}
     for f in sorted((AUDIT / "verdicts").glob("*.json")):
         try:

@@ -47,10 +47,10 @@ Rules that came out of building it:
 
 | Deck | Built by | What |
 |---|---|---|
-| 2 算法模式识别 | `daily_quiz.py` (`--set recog`) | one recognition question per tree problem, the problem's own card on the back; replaced 今日算法 on 2026-11-21 |
+| 2 算法模式识别 | `scripts/daily_quiz.py` (`--set recog`; `planner/questions/`) | one recognition question per tree problem, the problem's own card on the back; replaced 今日算法 on 2026-11-21 |
 | 4 碎片速刷 | `scripts/quick_plan.py` | ten-second cards |
 | 5 系统设计高频题 | `scripts/study_plan.py daily` (3:58; `planner/decide/deep_dive.py`) | one design question at a time: mock fixes, then the foundations of every exam point it needs (prerequisites first), then 完整答案 and its other parts |
-| 6+, sprint decks | `scripts/company_deck.py` | borrowed cards for an interview: a **role track** (`tracks/*.yaml`) plus a company overlay, or a LeetCode view (`scripts/lc_view.py <tag>`) |
+| 6+, sprint decks | `scripts/company_deck.py` (`planner/apply/sprint_decks.py`) | borrowed cards for an interview: a **role track** (`tracks/*.yaml`) plus a company overlay, or a LeetCode view (`scripts/lc_view.py <tag>`) |
 
 Cards are always borrowed, never copied. A card's home is recorded (`sources/local/plan/*homes.json`), and
 `company_deck.py release` sends a sprint deck's cards home. A card belongs to the first sprint deck whose plan names

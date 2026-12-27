@@ -28,6 +28,7 @@ from planner.inputs import collection, config, system_design  # noqa: E402
 from planner.model import exam  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 from trellis import exam_points  # noqa: E402
+from trellis.traces import card_id_from_tags  # noqa: E402
 from trellis.render.note_types import CSS  # noqa: E402
 from trellis.plan import card_mastery  # noqa: E402
 
@@ -47,7 +48,7 @@ def built_fields() -> dict[str, list[str]]:
     db = sqlite3.connect(folder / "collection.anki2")
     out = {}
     for flds, tags in db.execute("select flds, tags from notes"):
-        ident = next((t[4:] for t in tags.split() if t.startswith("id::")), None)
+        ident = card_id_from_tags(tags.split())
         if ident:
             out[ident] = flds.split(SEP)
     db.close()
