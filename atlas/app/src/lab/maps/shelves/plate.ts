@@ -56,11 +56,14 @@ const rowHeight = (d: Sized, cols: number, s: { w: number; h: number }) => Math.
 /** from here on every name in a subject can be read at once; a subject that stays under it must use the whole stage */
 const ENOUGH = 16;
 
+/** what gives way when the subjects do not go together: first room for whole names, then well-shaped places */
+type Give = "nothing" | "names" | "shape";
+
 /**
  * Slices the sheet: subjects stay in their order, every cut goes straight through, and among all such cuttings this finds
  * the lowest sheet of a given width. `best[i][j][w]` is the least height of subjects i..j-1 in at most w columns.
  */
-function cut(ds: Sized[], width: number, aspect: number, named: boolean): { h: number; blocks: Block[] } | null {
+function cut(ds: Sized[], width: number, aspect: number, give: Give): { h: number; blocks: Block[] } | null {
   const n = ds.length;
   const at = (i: number, j: number, w: number) => (i * (n + 1) + j) * (width + 1) + w;
   const best = new Float64Array((n + 1) * (n + 1) * (width + 1)).fill(Infinity);
@@ -71,11 +74,11 @@ function cut(ds: Sized[], width: number, aspect: number, named: boolean): { h: n
     const most = Math.max(...Array.from({ length: 40 }, (_, w) => rowHeight(ds[i]!, w + 1, stage)));
     const least = Math.min(ENOUGH, most * 0.95);
     const flatOf = (w: number) => (w * COL) / (HEAD + rowsFor(ds[i]!, w) + FOOT);
-    const fits = (w: number) => flatOf(w) <= FLAT && 1 / flatOf(w) <= TALL && rowHeight(ds[i]!, w, stage) >= least;
+    const fits = (w: number) => (give === "shape" ? flatOf(w) <= FLAT * 2 && 1 / flatOf(w) <= TALL * 2 : flatOf(w) <= FLAT && 1 / flatOf(w) <= TALL && rowHeight(ds[i]!, w, stage) >= least);
     // a long name asks for more columns than a small subject can fill: it gets what there is, and is cut short
     let wide = 1;
     for (let w = 1; w <= 40; w++) if (fits(w)) wide = w;
-    const need = named ? Math.min(minCols(ds[i]!), wide) : 1;
+    const need = give === "nothing" ? Math.min(minCols(ds[i]!), wide) : 1;
     for (let w = 1; w <= width; w++) {
       const h = HEAD + rowsFor(ds[i]!, w) + FOOT;
       const own = w >= need && fits(w) ? h : Infinity;
@@ -129,10 +132,9 @@ export function layPlate(ds: Sized[], aspect: number): Plate {
   const area = ds.reduce((s, d) => s + (rowsFor(d, 1) + HEAD + FOOT) * COL, 0);
   const guess = Math.max(2, Math.round(Math.sqrt(area * aspect) / COL));
   let pick: { scale: number; w: number; h: number; blocks: Block[] } | null = null;
-  // with room for every name; where there is no such sheet, names give way
-  for (const named of [true, false]) {
+  for (const give of ["nothing", "names", "shape"] as const) {
     for (let w = Math.max(2, guess - 3); w <= guess + 7; w++) {
-      const c = cut(ds, w, aspect, named);
+      const c = cut(ds, w, aspect, give);
       if (!c) continue;
       const wide = w * COL - (COL - CELL);
       const scale = Math.min(aspect / wide, 1 / (c.h - FOOT));
