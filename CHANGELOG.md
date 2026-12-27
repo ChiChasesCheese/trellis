@@ -5,11 +5,13 @@
 What it does stays the same; how it is written does not. Numbers and failed runs: [docs/runs](docs/runs/README.md). Reasons: ADR 0022 to 0024.
 
 - **One direction.** `scripts/` call `planner/`, `planner/` calls `trellis/`, never back. No import cycles, one client for AnkiConnect. A test reads the imports.
-- **The planner is a package** (`planner/`): it reads, decides, then writes. `study_plan.py` went from 1,443 lines to about 140. A failure while deciding leaves Anki as it was.
+- **The planner is a package** (`planner/`): it reads, decides, then writes. `study_plan.py` went from 1,443 lines to about 140. A failure while deciding leaves Anki and every file as they were, and a card's home deck
+  is written down before the card moves.
 - **The command line and the card renderer** are one module per job (`trellis/cli/`, `trellis/render/`); styles and templates are `.css`, `.js` and `.html` files.
 - **Gone:** the decks 今日计划, 今日算法, 今日低层设计 and 每日测验 with their code, `quick_deck.py select`, four scripts nothing used.
 - **Changed on purpose:** `study_plan.py daily` exits with 1 when one of the jobs after the plan failed (it said 0); a card with broken YAML is one line naming the file, not a traceback;
   `daily_quiz.py` needs `--set recog` for `settle` and `score`.
+- **Tests:** 543 → 794, on Python 3.10, 3.12 and 3.14.
 - **New:** a company's coding round as a branch of its sprint deck (`company_branch.py`); an example subject to try (`examples/http-caching`); a build that fails when a written requirement has no test.
 
 ## Trellis 1.0 — the study system (2026-11-15)

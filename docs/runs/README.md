@@ -10,6 +10,7 @@ Every measurement made for a change, oldest first, the failed ones too. Times ar
 | [3](#3-the-new-starting-point) | 2026-12-27 | 7923d4ba | everything but the browser tests, on the new starting point | all tests pass |
 | [4](#4-the-core-split) | 2026-12-27 | da283291 | tests, 15 commands replayed, every deck built | decks the same; 3 tests fail, all waiting for the planner |
 | [5](#5-the-planner-and-the-core-together) | 2026-12-27 | 67d774dd | tests, 72 commands replayed | tests pass; 13 output files differ, each one announced in the spec |
+| [6](#6-after) | 2026-12-27 | c3a20691 | everything, after the review | all tests pass on three Pythons; decks the same; code not shorter |
 
 ## 1 Before
 
@@ -85,3 +86,31 @@ The daily planner as a package (change 002), on top of run 4.
 
 **The review broke the planner on purpose in 29 places, and the tests noticed 1.** They checked that a plan had a shape, not that it was the right one. Tests with
 worked values were added; 27 breakages of the same kinds were then tried, and all 27 were noticed.
+
+## 6 After
+
+The whole back end after two reviews, against run 3, the starting point. `atlas/` is the same as there, byte for byte.
+
+| | Before (7923d4ba) | After |
+|---|---|---|
+| Python tests | 543 passed, 18.6 s | 794 passed, 23.5 s; 794 on Python 3.12, 791 and 3 skipped on 3.10 |
+| Lines the tests run | 42% of 19,358 statements; `study_plan.py` 15% | 59% of 19,686; `study_plan.py` 83%, `planner/decide/` 90% and more |
+| Largest file | `study_plan.py` 1,443 lines, and three more over 1,000 | `ingest.py` 585, the only one over 500 |
+| Functions over 80 lines | 22, the longest 279 | 1, a page of HTML |
+| Import cycles, imports from the library into `scripts/` | 2 and 2 | 0 and 0 |
+| Python lines without tests | 29,651 | **30,574**, and 888 lines of styles and pages moved out of Python; branches 8,035 → 7,639, both without the 318 lines of the company branch, which is new |
+| Python lines of tests | 7,187 | 11,057 |
+| App: types, unit tests, build | clean, 576 passed | clean, 576 passed |
+| App in browsers (Chromium, WebKit, iPhone) | not run | 227 passed, 1.8 min |
+
+**The code did not get shorter.** What was deleted (four retired decks, copies of the same loop, dead branches) was spent on names, signatures and docstrings for the parts.
+
+| Compared with the old code | Result |
+|---|---|
+| Notes of every deck | 31,886 fingerprints, the same |
+| 72 commands on the recording | 17 output files of 8 commands differ, all in the list of [PL-5](../../changes/002-planner/specs/planner/spec.md) or explained in 002's and 003's tasks |
+| `daily`, line by line | 2,420 writes and calls the same, in the same order; the quick deck's group the same, later |
+
+**Found late, by running what CI runs:** the tests passed on Python 3.14 and one failed on 3.12, four on 3.10. The commands were right; the tests compared where `argparse` breaks a
+line and the last digit of a sum. CI now runs the oldest and the newest Python too. **Found by the second review:** a claim in the spec that was false (deciding did write a file), a job
+that could stop the ones behind it, and a card that could lose its home deck if Anki failed in the middle of a move. All three have a test now.

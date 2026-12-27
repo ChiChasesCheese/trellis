@@ -6,7 +6,7 @@
 - [x] T4 `trellis/frontmatter.py`, one batching helper in `trellis/anki.py`, dead names deleted. Check: `pytest -k CO_5`
 - [x] T5 Independent review (findings and outcomes below). Checks seen: pytest 609 passed, 3 red (only the planner scripts), ruff clean, same.sh one difference (dist/kafka.apkg stamp), decks 31,886 equal
 - [x] T6 The 15 functions over 80 lines say their steps by name; branches that cannot happen and code nothing reaches go. Check: `pytest -k CO_6`, all scenarios and decks compared
-- [ ] T7 Independent review of T6 and of the whole back end
+- [x] T7 Independent review of T6 and of the whole back end
 
 ### T5 findings and outcomes
 

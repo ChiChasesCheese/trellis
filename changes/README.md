@@ -17,9 +17,9 @@ why it was taken over is in [ADR 0024](../docs/adr/0024-changes-start-from-a-spe
 |---|---|---|
 | [001](001-one-way/proposal.md) | Dependencies point one way; one Anki client | done |
 | [002](002-planner/proposal.md) | The daily planner becomes a package; retired decks go | done |
-| [003](003-core/proposal.md) | The command line and the card renderer, one job per module | in progress |
+| [003](003-core/proposal.md) | The command line and the card renderer, one job per module | done |
 | [004](004-atlas-app/proposal.md) | The Atlas app by feature; the contract is checked against its schema | waits |
-| [005](005-portfolio/proposal.md) | A stranger can see what this is, run it and check the claims | in progress |
+| [005](005-portfolio/proposal.md) | A stranger can see what this is, run it and check the claims | done |
 
 Open work is in the `tasks.md` with an unticked box. Change 004 waits: the app is being rebuilt on another branch, and its design has to be read again against
 [ADR 0019](../docs/adr/0019-the-page-is-assembled-from-parts-that-only-know-a-contract.md).
