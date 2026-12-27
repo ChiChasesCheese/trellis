@@ -5,6 +5,8 @@ import { hrefOf, type Move, type Place } from "../kernel/place";
 import type { CardHandle, MapHandle, Words, World } from "../kernel/protocol";
 import { turnOf } from "../kernel/route";
 import { firstReadable } from "../kernel/trail";
+import { player } from "../music/player";
+import { HERE } from "../music/tracks";
 import type { Layer } from "./Overlays";
 
 interface Deps {
@@ -65,6 +67,12 @@ export function baseCommands({ place, go, world, map, card, layer, setLayer, jou
   return [
     { id: "palette", group: "go", name: w("搜索或执行命令", "Search or run a command"), keys: ["mod+k", "/"], run: () => setLayer(layer === "palette" ? null : "palette") },
     { id: "keys", group: "view", name: w("快捷键一览", "Keyboard shortcuts"), keys: ["?"], run: () => setLayer(layer === "keys" ? null : "keys") },
+    ...(HERE.length
+      ? [
+          { id: "music", group: "view" as const, name: w("音乐", "Music"), keys: ["v"], run: () => setLayer(layer === "music" ? null : "music") },
+          { id: "music-play", group: "view" as const, name: w("播放或暂停音乐", "Play or pause the music"), keys: ["shift+v"], run: () => player.press(HERE.find((t) => t.id === player.get().track) ?? HERE[0]!) },
+        ]
+      : []),
     { id: "parts", group: "view", name: w("换方向、换模块", "Change direction or parts"), keys: ["x"], run: () => setLayer(layer === "parts" ? null : "parts") },
     { id: "out", group: "go", name: w("退一层", "One level out"), keys: ["escape"], run: () => (layer ? setLayer(null) : place.at === "home" ? false : go({ do: "out" })) },
     { id: "flip", group: "go", name: w("地图 ⇄ 卡片", "Map ⇄ card"), keys: ["m"], when: both, run: () => go({ do: "flip" }) },

@@ -5,3 +5,5 @@ shots/
 dist-e2e/
 test-results/
 playwright-report/
+# music on trial (src/lab/music): only what is chosen is committed
+public/lab-music/

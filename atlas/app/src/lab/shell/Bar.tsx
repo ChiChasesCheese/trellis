@@ -3,6 +3,7 @@ import { langTag } from "../../context";
 import { useKernel, useL } from "../kernel/hooks";
 import { hrefOf } from "../kernel/place";
 import { ancestors } from "../../tree";
+import { MusicButton } from "../music/Music";
 import { Key } from "../ui/Key";
 import type { Layer } from "./Overlays";
 import type { StageProps } from "./Stages";
@@ -46,6 +47,7 @@ export function Bar({ atlas, place, world, going, onLang, onTheme, layer, setLay
       <div class="bar-tools">
         <button class="btn btn--find" onClick={() => setLayer("palette")}>{l("搜索", "Search")}<Key of="mod+k" /></button>
         <button class="btn btn--late" aria-expanded={layer === "parts"} onClick={() => toggle("parts")}>{l("换一种", "Change")}<Key of="x" /></button>
+        <MusicButton open={layer === "music"} onOpen={() => toggle("music")} />
         <button class="btn btn--late" onClick={() => onLang(atlas.lang === "en" ? "zh" : "en")} lang={atlas.lang === "en" ? "zh-CN" : "en"}>{atlas.lang === "en" ? "中文" : "EN"}</button>
         <button class="btn btn--late" onClick={onTheme} aria-label={commands.find("theme")?.name[atlas.lang] ?? l("深色 / 浅色", "Dark / light")}>◐</button>
         <button class="btn btn--late btn--keys" aria-expanded={layer === "keys"} onClick={() => toggle("keys")} aria-label={l("快捷键一览", "Keyboard shortcuts")}>?</button>

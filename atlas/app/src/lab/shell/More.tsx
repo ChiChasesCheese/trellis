@@ -2,7 +2,7 @@ import { useKernel, useL } from "../kernel/hooks";
 import type { OverlayProps } from "./Overlays";
 import { Sheet } from "./Sheet";
 
-const SHOWN = ["home", "subjects", "prereqs", "mark", "undo", "parts", "theme", "lang", "making", "keys"];
+const SHOWN = ["home", "subjects", "prereqs", "mark", "undo", "parts", "music", "theme", "lang", "making", "keys"];
 
 /** A phone has no room for the bar's tools and no keys: the same commands, as a list. */
 export function More({ place, setLayer }: OverlayProps) {
