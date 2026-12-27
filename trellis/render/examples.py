@@ -129,14 +129,20 @@ def expand_related(html: str, related: dict[int, tuple[str, str]], own: set[int]
 # Extra problems folded onto a card by configuration, not by its text (Chi, 2026-12-03: a badge that names LC 768
 # must show 768 on the card). `research/decks/lc-extra-related.json`: {card id: [[label, [LC numbers]], ...]}, written
 # by a company's plan (`build_plan.py --mark`) and emptied when the sprint is over.
+# A company's branch of a deck keeps its groups in a local file of the same shape; both are shown.
 EXTRA_RELATED = ROOT / "research" / "decks" / "lc-extra-related.json"
+EXTRA_RELATED_LOCAL = ROOT / "sources" / "local" / "plan" / "branches" / "extra-related.json"
 
 
 def load_extra_related() -> dict[str, list]:
-    try:
-        return json.loads(EXTRA_RELATED.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return {}
+    out: dict[str, list] = {}
+    for path in (EXTRA_RELATED, EXTRA_RELATED_LOCAL):
+        try:
+            for card, groups in json.loads(path.read_text(encoding="utf-8")).items():
+                out.setdefault(card, []).extend(groups)
+        except (OSError, ValueError):
+            continue
+    return out
 
 
 def extra_related_html(groups: list, related: dict[int, tuple[str, str]], own: set[int]) -> str:

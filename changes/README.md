@@ -39,12 +39,13 @@ Behaviour is checked against a recording in a private lab folder on Chi's machin
 
 **Next** (written 2026-12-27 05:00 PT):
 
-1. Planner: resume workflow run `wf_fd3d1065-1ef` with the script `tools/wf_planner.js` in the lab folder, or go on by hand from the first open box in 002.
+1. Planner (running again since 06:05): resume workflow run `wf_fd3d1065-1ef` with the script `tools/wf_planner.js` in the lab folder, or go on by hand from the first open box in 002.
 2. Rebase `refactor/deep-modules` onto `refactor/backend`, then change the scripts' imports from `trellis.build` to `trellis.render`: the list is
    `fix.imports_to_change` in `core-report.json` in the lab folder. Three tests are red on `refactor/backend` only because of that
    (`test_DP_2_no_cycles`, `test_every_name_taken_from_another_module_exists`, `test_a_day_is_interleaved_and_a_family_is_capped`), and `test_quick_plan.py` cannot be loaded.
 3. Run all 69 scenarios and `tools/decks.py` on the result; so far 003 was compared on 15 scenarios and all 31,886 note fingerprints.
 4. Then change 005: numbers, architecture page, a run from a fresh clone, a draft pull request.
 
-**To port before a merge:** scripts written in the main checkout on the evening of 2026-12-27 and never committed
-(`scripts/company_branch.py` with its test, `load_plan` in `company_deck.py`, a second local file in `trellis/build.py` `load_extra_related`).
+**To port before a merge:** scripts written in the main checkout on the evening of 2026-12-27 and never committed there:
+`scripts/company_branch.py` with its test, and `load_plan` in `company_deck.py`. They wait for the planner, which is moving `company_deck.py`.
+Done: the second local file in `load_extra_related` (now `trellis/render/examples.py`).
