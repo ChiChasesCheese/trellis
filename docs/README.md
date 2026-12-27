@@ -15,6 +15,8 @@ overview: [../README.md](../README.md); the full user guide: [guide.md](guide.md
 - [Checks](reference/checks.md): every checker script, how to run it, exit codes
 - [CLI](reference/cli.md): `trellis` commands and options
 - [Translating cards](translation-spec.md)
+- [Runs](runs/README.md): what was measured for each change, the failed runs too
+- [Changes](../changes/README.md): specs with numbered requirements, tasks, and what is open
 - [Writing rules for learning pages](../proposals/WRITING_RULES.md)
 
 ## Explanation (why it is built this way)
