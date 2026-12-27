@@ -109,7 +109,7 @@ def after_the_plan(deep_only: bool) -> int:
     for name, step in steps:
         try:
             step()
-        except Exception as exc:  # noqa: BLE001
+        except (Exception, SystemExit) as exc:  # noqa: BLE001  (lc_tree and built end with SystemExit and a message)
             print(f"{name}: {exc}")
             failed += 1
     return failed

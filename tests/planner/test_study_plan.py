@@ -127,3 +127,18 @@ def test_PL_5_each_follow_up_job_runs_on_its_own(monkeypatch, capsys):
     assert "daily_cap: caps broke" in out and "atlas: atlas broke" in out
     ran.clear()
     assert study_plan.after_the_plan(deep_only=True) == 1 and ran == ["caps", "algorithm"]  # `deep` re-deals one deck and no more
+
+
+def test_PL_5_a_job_that_ends_with_system_exit_does_not_stop_the_next_ones(monkeypatch, capsys):
+    ran = []
+
+    def leaves_missing():
+        ran.append("algorithm")
+        raise SystemExit("our_leaves.json: no node x")  # what lc_tree and inputs/built raise
+
+    monkeypatch.setattr(study_plan, "caps_and_learning", lambda: ran.append("caps"))
+    monkeypatch.setattr(study_plan, "algorithm_deck", leaves_missing)
+    monkeypatch.setattr(study_plan, "test_deck_backs", lambda: ran.append("backs"))
+    monkeypatch.setattr(study_plan, "atlas", lambda: ran.append("atlas"))
+    assert study_plan.after_the_plan(deep_only=False) == 1 and ran == ["caps", "algorithm", "backs", "atlas"]
+    assert "algorithm deck: our_leaves.json: no node x" in capsys.readouterr().out
