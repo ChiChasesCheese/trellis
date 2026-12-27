@@ -346,10 +346,14 @@ describe("present", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("dialog");
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("基础");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("甲 Alpha"); // the cover
+    expect([...document.querySelectorAll(".pres-slide .kids li > span:first-child")].map((e) => e.textContent)).toEqual(["基础", "难点", "富文本"]);
+    expect(document.querySelector(".pres-slide .figure")!.textContent).toBe("8/ 14 张学过");
     await new Promise((r) => setTimeout(r, 20)); // effects (the key listener) have run
     const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
     fireEvent.keyDown(window, { key: "ArrowRight" });
+    await waitFor(() => expect(h1()).toBe("基础"));
+    fireEvent.keyDown(window, { key: " " });
     await waitFor(() => expect(h1()).toBe("难点"));
     fireEvent.keyDown(window, { key: "ArrowLeft" });
     await waitFor(() => expect(h1()).toBe("基础"));
@@ -363,10 +367,20 @@ describe("present", () => {
     await screen.findByRole("dialog");
     await new Promise((r) => setTimeout(r, 20));
     const h1 = () => screen.getByRole("heading", { level: 1 }).textContent;
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(h1()).toBe("难点"));
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(h1()).toBe("富文本")); // 空缺 has no card
+    for (const title of ["基础", "难点", "富文本"]) {
+      fireEvent.keyDown(window, { key: "ArrowRight" });
+      await waitFor(() => expect(h1()).toBe(title)); // 空缺 has no card
+    } // 空缺 has no card
+  });
+
+  it("Space on a focused button presses that button, and does not also turn the page", async () => {
+    go("#/present/alpha");
+    render(<App loader={fixtureLoader()} />);
+    await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    // not prevented: the browser goes on to click the button
+    expect(fireEvent.keyDown(screen.getByRole("button", { name: /退出/ }), { key: " " })).toBe(true);
+    expect(fireEvent.keyDown(window, { key: " " })).toBe(false);
   });
 
   it("swipes", async () => {
@@ -375,7 +389,7 @@ describe("present", () => {
     const dlg = await screen.findByRole("dialog");
     fireEvent.touchStart(dlg, { touches: [{ clientX: 300 }] });
     fireEvent.touchEnd(dlg, { changedTouches: [{ clientX: 100 }] });
-    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("难点"));
+    await waitFor(() => expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("基础"));
   });
 });
 
@@ -391,6 +405,8 @@ describe("round 5", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />);
     await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(7));
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+62 个");
   });
@@ -400,6 +416,8 @@ describe("round 5", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />); // 3 + 66 = 69 under 基础
     await screen.findByRole("dialog");
+    await new Promise((r) => setTimeout(r, 20));
+    fireEvent.keyDown(window, { key: "ArrowRight" });
     await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(20));
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+49 个");
     media(true);

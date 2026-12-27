@@ -11,6 +11,8 @@
 /* a rule where the slide ends, then 24 px of clear air above the buttons */
 .pres-nav { display: flex; align-items: center; justify-content: center; gap: var(--s4); padding: var(--s6) var(--s4) calc(var(--s4) + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--rule); }
 .pres-nav .btn { min-width: 44px; height: 44px; }
+.pres-nav .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+.pres:focus { outline: none; } /* focus rests on the dialog itself until Tab moves it */
 /* on a big screen the walk is read from across a room: type and ticks go up by half */
 @media (min-width: 1200px) {
   .pres-slide .kids { columns: 3 280px; }

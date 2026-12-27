@@ -52,5 +52,5 @@ Headings: `word-break: keep-all; line-break: strict`, so mixed CJK/Latin titles 
 Catalogue (sortable: studied, reach, cards, leaves, order; the 可以开始 column in ink; the whole row is one stretched link) · Strip · Results (search list) · Skeleton (three ghost rows while a view loads) · MindMap (markmap, fold depth 2/3/4/all) ·
 TreeTable (details/summary, columns: node, strip, studied/cards, hold) · ReadingPane (path, title, figure, strip,
 hold line, requires / required-by, children, CardStack) · CardStack (front, "看背面" reveals back) · Heatmap (26-week
-SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen walk of top branches; at most 20 children a slide, then
-"+N 个") · Crumb (the path) · Overview tagline (optional, `site.tagline`, one muted sentence under the total).
+SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen dialog: a cover with title, totals, strip and branches, then the top branches; at most 20 children a
+slide, then "+N 个"; ↑ ↓ scroll what does not fit; focus stays inside and returns to the link that opened it) · Crumb (the path) · Overview tagline (optional, `site.tagline`, one muted sentence under the total).

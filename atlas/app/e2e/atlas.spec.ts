@@ -192,16 +192,17 @@ test("present: arrows walk the top branches, Esc leaves; it works with the card 
   await page.goto("/#/d/alpha");
   await page.getByRole("link", { name: "讲解", exact: true }).click();
   const h1 = page.getByRole("heading", { level: 1 });
+  await expect(h1).toHaveText("甲 Alpha");
+  await expect(page.getByRole("dialog")).toBeFocused(); // focus enters, and the key listener is in place
+  await page.keyboard.press("ArrowRight");
   await expect(h1).toHaveText("基础");
-  // the key listener is added in an effect right after the first paint: press until it hears
-  await expect(async () => {
-    await page.keyboard.press("ArrowRight");
-    await expect(h1).toHaveText("难点", { timeout: 500 });
-  }).toPass();
+  await page.keyboard.press("ArrowRight");
+  await expect(h1).toHaveText("难点");
   await page.keyboard.press("ArrowLeft");
   await expect(h1).toHaveText("基础");
   await page.keyboard.press("Escape");
   await expect(page).toHaveURL(/#\/d\/alpha$/);
+  await expect(page.getByRole("link", { name: "讲解", exact: true })).toBeFocused(); // and returns to the way in
   await expect(page.getByRole("button", { name: "卡片", exact: true })).toHaveAttribute("aria-pressed", "true");
 });
 
@@ -506,6 +507,8 @@ test.describe("round 5: the approved review's should-fix items", () => {
       return JSON.stringify(d);
     });
     await page.goto("/#/present/alpha");
+    await expect(page.getByRole("dialog")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("基础");
     await expect(page.locator(".pres-slide .kids li")).toHaveCount(7);
     await expect(page.locator(".pres-slide .more")).toHaveText("+62 个");
@@ -535,6 +538,8 @@ test.describe("round 5: the approved review's should-fix items", () => {
       return JSON.stringify(d);
     });
     await page.goto("/#/present/alpha");
+    await expect(page.getByRole("dialog")).toBeFocused();
+    await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("基础");
     await expect(page.locator(".pres-slide .kids li")).toHaveCount(20);
     await expect(page.locator(".pres-slide .more")).toHaveText("+49 个");
@@ -915,4 +920,35 @@ test("the keyboard pans the map to the label it moves to", async ({ page }) => {
   await page.waitForTimeout(100);
   expect(await inStage(second)).toBe(true);
   expect(await scale(page)).toBeCloseTo(11 / 13, 3);
+});
+
+test("present: Space presses the focused button, Tab stays inside, and ↑ ↓ reach what does not fit at 1280x720", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.route("**/atlas-data/d/alpha.json", (route) => {
+    const d = JSON.parse(read("d/alpha.json"));
+    const kid = d.nodes.find((n: { id: string }) => n.id === "basics.one");
+    for (let i = 0; i < 24; i++) d.nodes.push({ ...kid, id: `basics.long${i}`, title: `幂等键与只生效一次（Idempotency Keys / Exactly-once Effect）：重试、去重表与对账 ${i}`, order: 100 + i });
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  });
+  await page.goto("/#/present/alpha");
+  const dialog = page.getByRole("dialog");
+  const h1 = page.getByRole("heading", { level: 1 });
+  await expect(dialog).toBeFocused();
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate((d) => d.contains(document.activeElement))).toBe(true);
+  }
+  await page.getByRole("button", { name: "下一个" }).focus();
+  await page.keyboard.press(" ");
+  await expect(h1).toHaveText("基础"); // one press, one slide
+  const more = page.locator(".pres-slide .more");
+  const body = page.locator(".pres-body");
+  const visible = async () => (await more.boundingBox())!.y < (await page.locator(".pres-nav").boundingBox())!.y;
+  expect(await visible()).toBe(false);
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowDown");
+  await expect.poll(visible).toBe(true);
+  for (let i = 0; i < 12; i++) await page.keyboard.press("ArrowUp");
+  await expect.poll(() => body.evaluate((e) => e.scrollTop)).toBe(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(h1).toHaveText("难点");
 });

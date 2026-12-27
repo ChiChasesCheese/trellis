@@ -109,7 +109,7 @@ title is `site.title`; while the data is loading the header has no title. A `sit
 Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers; 可以开始 in ink with a title, the whole row is one stretched link), Strip (the
 signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default),
 MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole), NextPanel (先补 / 可以开始 / 等前置 · 待写),
-Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
+Present (full-screen dialog: cover, then each branch; arrows, Space or swipe move, ↑ ↓ scroll, Esc leaves), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
 DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major), `shape.ts` (field types),
 `strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `mapnav.ts` (the map's keys), `catalogue.ts` (sorting), `heat.ts`,
 `sanitize.ts` (marked then DOMPurify), `cards.ts`, `cardstore.ts`, `diagrams.ts`, `strings.ts`, `router.ts` (hash routes: `#/`, `#/d/<id>`, `#/d/<id>/n/<node>`, `#/d/<id>/c/<card>`, `#/present/<id>`).
