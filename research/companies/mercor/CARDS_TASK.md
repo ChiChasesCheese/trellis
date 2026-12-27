@@ -70,7 +70,7 @@ lists corrections that override the text above it), then work your leaves in ord
   `<details class="pt" markdown="1"><summary>追问</summary>` with 0–3 follow-ups. Where the target domain's own cards
   use another shape (system-design `hi-sdx-*`, low-level-design problems, `msd-agents-*` design problems), follow the
   siblings' shape instead.
-- **Design problems** (`ml-system-design:agents.*`, system-design `more.*` follow-up nodes): step 1 is the full answer
+- **Design problems** (`agentic-system-design:agents.*`, system-design `more.*` follow-up nodes): step 1 is the full answer
   (requirements with numbers, a scale estimate you compute on the card, the architecture as a mermaid diagram, the
   data flow, the deep dives to raise, what a senior answer adds); then one card per deep dive; then the follow-ups.
 - **Practical-coding and code-review leaves** (`low-level-design`, `python`, `code-core`): the card carries a short

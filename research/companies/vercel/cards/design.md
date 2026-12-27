@@ -3,7 +3,7 @@
 Nodes you own: every node whose id starts with `ml-system-design:` (and only those).
 Leaves to fill: 13. Points to teach: 40.
 
-## K3 · W5 · thin · home `ml-system-design:agents.code-review`
+## K3 · W5 · thin · home `agentic-system-design:agents.code-review`
 
 **Interviewer question:** Design the GitHub side of a PR-review bot.
 
@@ -24,7 +24,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** K1 · **Evidence:** agent-pr (2026-12-15)
 
-## Y1 · W5 · missing · home `ml-system-design:agents.investigation`
+## Y1 · W5 · missing · home `agentic-system-design:agents.investigation`
 
 **Interviewer question:** Design a production-investigation agent: an anomaly alert fires, and within minutes the customer sees a root-cause analysis.
 
@@ -48,7 +48,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** I1, R4, C2, D2, S1, G4, E5, O2 · **Evidence:** JD D1, D2; agent-inv
 
-## Y10 · W5 · thin · home `ml-system-design:agents.platform-toolset`
+## Y10 · W5 · thin · home `agentic-system-design:agents.platform-toolset`
 
 **Interviewer question:** Design the tool and skill set that teaches the agent how the Vercel platform works: deployments, functions, logs, metrics, DNS.
 
@@ -70,7 +70,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** T5, T10, C4, V6, B1, N4, G3 · **Evidence:** JD D3; obs, deploy, dns (2026-12-15); inference
 
-## Y2 · W5 · thin · home `ml-system-design:agents.code-review`
+## Y2 · W5 · thin · home `agentic-system-design:agents.code-review`
 
 **Interviewer question:** Design an AI code-review bot used on millions of pull requests.
 
@@ -90,7 +90,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** K3, K4, E4, D2 · **Evidence:** agent-pr; JD About
 
-## Y3 · W5 · thin · home `ml-system-design:agents.sandbox-service`
+## Y3 · W5 · thin · home `agentic-system-design:agents.sandbox-service`
 
 **Interviewer question:** Design a sandbox service that runs untrusted code for thousands of customers' agents.
 
@@ -111,7 +111,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** S2, S3, S4, S5, S6, S7 · **Evidence:** sbx (2026-12-15)
 
-## Y5 · W5 · missing · home `ml-system-design:agents.multi-surface`
+## Y5 · W5 · missing · home `agentic-system-design:agents.multi-surface`
 
 **Interviewer question:** Design one agent that works in the dashboard, Slack and the CLI.
 
@@ -131,7 +131,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** U4, U6, G4, D1, O1 · **Evidence:** JD About; blog-eve
 
-## Y6 · W5 · thin · home `ml-system-design:agents.skill-runtime`
+## Y6 · W5 · thin · home `agentic-system-design:agents.skill-runtime`
 
 **Interviewer question:** The agent must pick up new skills at runtime without a redeploy and load each only where needed. Design the infrastructure.
 
@@ -153,7 +153,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** C4, C5, C3, G2, E7, Y5 · **Evidence:** JD D5; skills-spec, blog-agentsmd (2026-12-15); inference
 
-## R5 · W4 · thin · home `ml-system-design:agents.support`
+## R5 · W4 · thin · home `agentic-system-design:agents.support`
 
 **Interviewer question:** A support agent answers from product docs and must resolve most tickets without a human. How do you make it grounded and know when to escalate?
 
@@ -174,7 +174,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** R2, F5 · **Evidence:** JD About
 
-## Y11 · W4 · thin · home `ml-system-design:agents.background-coding`
+## Y11 · W4 · thin · home `agentic-system-design:agents.background-coding`
 
 **Interviewer question:** Design a coding or background agent that takes a task, works for hours in the cloud and opens a PR.
 
@@ -195,7 +195,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** S6, D1, K5, C1, T11 · **Evidence:** CATALOG A7; sbx; eve (2026-12-15)
 
-## Y4 · W4 · thin · home `ml-system-design:agents.durable-workflow`
+## Y4 · W4 · thin · home `agentic-system-design:agents.durable-workflow`
 
 **Interviewer question:** Design a durable workflow engine for long-running agents.
 
@@ -232,7 +232,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** E1, E3, E7, E8 · **Evidence:** blog-evals (2026-12-15)
 
-## Y9 · W4 · thin · home `ml-system-design:agents.support`
+## Y9 · W4 · thin · home `agentic-system-design:agents.support`
 
 **Interviewer question:** Design a support agent that resolves most customer issues without a human.
 
@@ -251,7 +251,7 @@ Leaves to fill: 13. Points to teach: 40.
 
 **Requires:** R5, Q3, G4 · **Evidence:** JD About
 
-## F5 · W3 · thin · home `ml-system-design:agents.investigation`
+## F5 · W3 · thin · home `agentic-system-design:agents.investigation`
 
 **Interviewer question:** Why do models invent things, and which defences actually reduce it for an agent that reads logs and code?
 

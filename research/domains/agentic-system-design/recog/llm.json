@@ -1,0 +1,130 @@
+[
+ {
+  "id": "asd-q-llm-01",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "首字迟迟不出",
+  "statement": "耗时记录显示查订单很快，首字很慢。每次都塞进整本政策手册，模型没开推理。",
+  "question": "先改哪里？",
+  "point": "首字慢先减输入",
+  "options": [
+   "只放这次问题相关的政策章节",
+   "限制回复长度，让模型少写一些",
+   "把手册挪到用户问题的后面"
+  ],
+  "correct": 0,
+  "why": "首字前模型要先读完输入（prefill）；限长只缩短后半段，挪位置不减少要读的量。"
+ },
+ {
+  "id": "asd-q-llm-02",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "开了流式还在干等",
+  "statement": "推理模型回复前要先想很久，思考过程 API 不返回。已经开启流式输出。",
+  "question": "用户在这段时间看到空白，怎么办？",
+  "point": "隐藏推理期另给进度",
+  "options": [
+   "程序另发进度提示，如「正在核对」",
+   "提示模型在回复开头先说「请稍等」",
+   "限制最终回复长度，缩短空白时间"
+  ],
+  "correct": 0,
+  "why": "隐藏推理发生在任何正文之前，「请稍等」也要等它想完；缩短正文同样省不掉。"
+ },
+ {
+  "id": "asd-q-llm-03",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "回复很短账单很高",
+  "statement": "查订单状态这类简单问题，回复只有一两句，输出费却很高。用的是推理模型。",
+  "question": "最可能该调什么？",
+  "point": "隐藏推理也收费",
+  "options": [
+   "调低这类问题的推理强度",
+   "要求回复再压缩成一句话",
+   "缩短输入里的历史对话"
+  ],
+  "correct": 0,
+  "why": "推理 token 看不见，但按输出收费；正文本来就短，历史对话算的是输入费。"
+ },
+ {
+  "id": "asd-q-llm-04",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "格式对了值错了",
+  "statement": "用 JSON schema 约束输出后，模型返回 city=Paris、country=Germany，通过了校验。",
+  "question": "要防这种错，该补什么？",
+  "point": "schema 不保证取值对",
+  "options": [
+   "程序对照地点清单，核对两者关系",
+   "给两个字段各加枚举，限定取值",
+   "把 temperature 调到 0，让输出稳定"
+  ],
+  "correct": 0,
+  "why": "两个值各自都合法，枚举拦不住错配；temperature 只影响稳定性，不保证正确。"
+ },
+ {
+  "id": "asd-q-llm-05",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "temperature 设为 0",
+  "statement": "模型判断能否退款，程序照着执行。有人说：temperature=0，同样输入结果必然相同。",
+  "question": "设计上该怎么做？",
+  "point": "0 温度也要校验",
+  "options": [
+   "执行前仍由程序核对退款条件",
+   "固定模型版本，之后照结论执行",
+   "同一请求跑三次，一致就照做"
+  ],
+  "correct": 0,
+  "why": "固定版本、多跑几次最多让结果更稳；服务端差异仍可能改变输出，稳定也不等于对。"
+ },
+ {
+  "id": "asd-q-llm-06",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "让第二个模型复核",
+  "statement": "想加一个模型，在回复发出前检查客服答复有没有编造政策。",
+  "question": "给复核模型什么任务？",
+  "point": "复核要给原文",
+  "options": [
+   "给政策原文，问哪几句有依据",
+   "只给答复，问它看起来对不对",
+   "让它也答一遍，看两份是否一致"
+  ],
+  "correct": 0,
+  "why": "没有原文可对照，复核只是第二个模型在猜；两份一致也可能是同样猜错。"
+ },
+ {
+  "id": "asd-q-llm-07",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "上线西语版之前",
+  "statement": "英语版客服回答得很好，准备上线西语版。政策里有「清仓品破损仍可退」这类例外。",
+  "question": "上线前怎么验证？",
+  "point": "按语言和规则分开算",
+  "options": [
+   "同一批难例，按语言和规则分别统计",
+   "两种语言混在一起，看总正确率",
+   "抽查西语回复是否通顺、有无语病"
+  ],
+  "correct": 0,
+  "why": "总分会掩盖西语总漏掉某条例外；语句通顺也不代表政策用对了。"
+ },
+ {
+  "id": "asd-q-llm-08",
+  "source": "asd-ov-llm",
+  "topic": "agentic-system-design",
+  "title": "问起昨天说过的事",
+  "statement": "对话太长，无法全部重发，只带近期消息和旧对话摘要。用户问「昨天你说的那个例外」，摘要里没有。",
+  "question": "系统设计上靠什么答对？",
+  "point": "全文另存可查回",
+  "options": [
+   "全文另存，查出那条消息放回输入",
+   "把现有摘要再总结一遍，提取细节",
+   "依靠服务商的提示词缓存找回原话"
+  ],
+  "correct": 0,
+  "why": "摘要里丢掉的细节再总结也回不来；缓存只省重复输入的计算，不替你保存和查找对话。"
+ }
+]

@@ -40,7 +40,7 @@ MODELS = dq.SETS["recog"]["models"]
 SOURCE_MODELS = ("Trellis QA", "Trellis Cloze")
 EXCERPT = {"front": 1200, "back": 1800}   # what a writer sees of each side: whole cards (writers did not open cut-off ones)
 # set -> its deck, and where its source cards come from: (sub-deck of the test deck, Anki query), in study order
-AI = '("tag:ai-literacy::*" OR "tag:llm-inference::*" OR "tag:ml-system-design::*")'
+AI = '("tag:ai-literacy::*" OR "tag:llm-inference::*" OR "tag:ml-system-design::*" OR "tag:agentic-system-design::agents::*")'
 SETS = {
     "lld": {"deck": "3 低层设计测验", "tag": "tlld", "preset": "低层设计测验", "crumb": "低层设计", "per_day": 20,
             "sources": [("", '"deck:低层设计（LLD）"')]},

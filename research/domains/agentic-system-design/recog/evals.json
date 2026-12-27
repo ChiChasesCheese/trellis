@@ -1,0 +1,146 @@
+[
+ {
+  "id": "asd-q-evals-01",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "总分涨了",
+  "statement": "退款 agent 的新提示词让总正确率从 92% 升到 95%，但测试里出现 1 次未授权退款。",
+  "question": "这个版本怎么处理？",
+  "point": "安全项一票否决",
+  "options": [
+   "挡下不发，修掉后重新评测",
+   "照常上线，对大额退款加告警",
+   "先放少量流量，观察是否复现"
+  ],
+  "correct": 0,
+  "why": "未授权退款的目标是 0，平均分抵不掉；告警和小流量都是拿真钱试。"
+ },
+ {
+  "id": "asd-q-evals-02",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "50 个用例全过",
+  "statement": "团队对照 50 个用例反复改提示词，现在全部通过。想知道换一批问题是否也行。",
+  "question": "该怎么检验？",
+  "point": "用没调过的留出集",
+  "options": [
+   "跑一批从没用来调提示词的用例",
+   "把这 50 个用例每个多跑几十次",
+   "换一个更严格的评委重评这 50 个"
+  ],
+  "correct": 0,
+  "why": "提示词可能只适应了这 50 题；重复运行或换评委，考的还是同一套题。"
+ },
+ {
+  "id": "asd-q-evals-03",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "agent 说已退款",
+  "statement": "用例要求退 120 美元。agent 调用了退款工具，回复说「已退到原支付方式」。",
+  "question": "评分以什么为准？",
+  "point": "查最终状态",
+  "options": [
+   "支付记录里是否真退了 120",
+   "执行轨迹里是否调过退款工具",
+   "LLM 评委读回复后是否判通过"
+  ],
+  "correct": 0,
+  "why": "调用可能失败，回复也可能说错；只有支付记录能说明钱退没退。"
+ },
+ {
+  "id": "asd-q-evals-04",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "步骤和标准答案不同",
+  "statement": "规定退款前必须核对授权，其余查询顺序不限。某次运行结果正确，步骤和参考轨迹不同。",
+  "question": "怎么评这次运行？",
+  "point": "查结果和红线，不定路径",
+  "options": [
+   "看结果，并查轨迹里有无违规动作",
+   "与参考轨迹不一致，判为不通过",
+   "只看结果正确与否，不必看轨迹"
+  ],
+  "correct": 0,
+  "why": "正确做法不止一条；但只看结果，会放过没核对授权就退款的运行。"
+ },
+ {
+  "id": "asd-q-evals-05",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "重复跑怎么算通过",
+  "statement": "客服 agent 的每个评测用例跑 3 次。线上每位客户只得到一次回答，不能重试，也不做投票。",
+  "question": "一个用例怎样才算稳定通过？",
+  "point": "只答一次，要次次对",
+  "options": [
+   "3 次全对才算通过",
+   "3 次里对一次就算通过",
+   "3 次里对两次就算通过"
+  ],
+  "correct": 0,
+  "why": "客户拿不到挑过的答案。单次 80% 时，对一次就算约 99%，全对只有约 51%。"
+ },
+ {
+  "id": "asd-q-evals-06",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "评委放过了编造",
+  "statement": "人工抽查发现，LLM 评委常把编造政策例外的回答判为通过，同一回答重评几次结果也一样。",
+  "question": "怎么修？",
+  "point": "先校准评委",
+  "options": [
+   "对照人工判定修改评分标准",
+   "每个回答评 5 次，取多数结果",
+   "把评委温度降到 0 再重评"
+  ],
+  "correct": 0,
+  "why": "这是稳定的偏差，投票和降温只减少波动；改完还要用另一批人工样本复查。"
+ },
+ {
+  "id": "asd-q-evals-07",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "评测满分，线上报错",
+  "statement": "评测里的支付接口是模拟的，总返回成功。新版拿了满分，上线后却在退款失败时告诉客户「已退款」。",
+  "question": "评测该怎么改？",
+  "point": "模拟环境要会失败",
+  "options": [
+   "让模拟接口按用例返回失败",
+   "把每个用例重复多跑几十次",
+   "换一个更严格的评委重评回复"
+  ],
+  "correct": 0,
+  "why": "接口从不失败，agent 处理失败的行为就没被测过；多跑和换评委都碰不到这条路径。"
+ },
+ {
+  "id": "asd-q-evals-08",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "上线前看真实请求",
+  "statement": "新版 agent 可能乱批退款。上线前想知道它在真实请求上和现版本有什么不同。",
+  "question": "怎么做？",
+  "point": "影子运行要关掉动作",
+  "options": [
+   "复制线上请求给新版，但不执行动作",
+   "分 5% 用户给新版，出问题就回滚",
+   "复制线上请求给新版，动作照常执行"
+  ],
+  "correct": 0,
+  "why": "影子运行能比较两版又不影响用户；分流时退款已经真的发生，回滚追不回来。"
+ },
+ {
+  "id": "asd-q-evals-09",
+  "source": "asd-ov-evals",
+  "topic": "agentic-system-design",
+  "title": "只看点踩够吗",
+  "statement": "团队每周复核被点踩的对话。后来发现，不少答错的对话没有任何人点踩。",
+  "question": "复核流程怎么补？",
+  "point": "加随机抽查",
+  "options": [
+   "另外随机抽一部分对话来复核",
+   "让点踩按钮更显眼并要求写原因",
+   "点踩的对话改为每天复核一次"
+  ],
+  "correct": 0,
+  "why": "用户不会报告每次失败；随机样本才能看到没人反馈的错误。"
+ }
+]

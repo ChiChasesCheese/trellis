@@ -137,7 +137,8 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
 - **English technical terms, Chinese prose** in every domain created after 2026-11-20 (older decks are not converted).
 - **Citations and interview tails are folded**, never a body line: `scripts/card_normalize.py fold-source|fold-tail`.
 - **Current priority: `agentic-system-design`** (Chi, 2026-12-26), its own domain, kept apart from `ml-system-design`. Path,
-  card rules, state and next action: `research/domains/agentic-system-design/ROADMAP.md`. No bulk cards before Chi approves the samples.
+  card rules, state and next action: `research/domains/agentic-system-design/ROADMAP.md`. Its deck is `0 Agentic 系统设计`; update it with
+  `anki_refresh.py` and `recog_bank.py`, never `anki-push` or `anki-align`.
 - **No new decks.** New topics become leaves of an existing deck (`research/domains/EXPANSION.md`); write cards only
   when Chi asks, and not while reviews are behind.
 - **One new-card budget for the focus decks.** Plan config `caps` (180 a day over the focus decks: 120 as before, 30 of them 算法模式识别, plus 20 each for `3 低层设计测验` and `AI 测验` since 2026-11-22, and `5 系统设计高频题` 10 → 30 since 2026-11-23; these are ceilings, Chi studies at his own pace; reviews mixed in among new cards, never all first (Chi, 2026-12-03, `caps.mix` and `open_mix` = `mixed`); every

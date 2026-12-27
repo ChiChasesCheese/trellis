@@ -1,5 +1,5 @@
 # Unit `x-know`: knowledge and judgement the Vercel bank does not hold (X27-X36, X39-X43)
-Nodes the writer will own: existing `ai-interview:t06.rl-llm-pipeline`, `ai-eng:t03.retrieval-evaluation-recall-k-precision-mrr-ndcg`, `ai-eng:t04.agent-state-memory-session-state-external-store`, `ai-eng:t02.langchain-llamaindex-api`, `low-level-design:rounds.ai-assisted`, `code-core:round.formats`, `low-level-design:rounds.progressive-oa`, `low-level-design:rounds.refactoring`, `ai-eng:t05.benchmark-integrity-contamination-saturation-gam` (only the one spoken card of X43a), `llm-inference:serving.batching` (one line); NEW `ml-system-design:classic.expert-matching`, NEW `ml-system-design:agents.ai-interview-scoring`, NEW `ml-system-design:agents.worker-quality-fraud`, NEW `ml-system-design:agents.human-task-platform`, NEW `ml-system-design:agents.enterprise-deployment-scoping`, NEW `code-core:algorithms.sorting-and-noisy-comparison`, NEW `ai-eng:t11.take-home-pipelines`, NEW `low-level-design:problems.backend-drills.token-batcher` (YAML at the end). Nothing is needed for X34 and X32; they are judged covered (reasons in the leaves).
+Nodes the writer will own: existing `ai-interview:t06.rl-llm-pipeline`, `ai-eng:t03.retrieval-evaluation-recall-k-precision-mrr-ndcg`, `ai-eng:t04.agent-state-memory-session-state-external-store`, `ai-eng:t02.langchain-llamaindex-api`, `low-level-design:rounds.ai-assisted`, `code-core:round.formats`, `low-level-design:rounds.progressive-oa`, `low-level-design:rounds.refactoring`, `ai-eng:t05.benchmark-integrity-contamination-saturation-gam` (only the one spoken card of X43a), `llm-inference:serving.batching` (one line); NEW `ml-system-design:classic.expert-matching`, NEW `agentic-system-design:agents.ai-interview-scoring`, NEW `agentic-system-design:agents.worker-quality-fraud`, NEW `agentic-system-design:agents.human-task-platform`, NEW `agentic-system-design:agents.enterprise-deployment-scoping`, NEW `code-core:algorithms.sorting-and-noisy-comparison`, NEW `ai-eng:t11.take-home-pipelines`, NEW `low-level-design:problems.backend-drills.token-batcher` (YAML at the end). Nothing is needed for X34 and X32; they are judged covered (reasons in the leaves).
 Leaves: 23. Points: 202 (after the check; the first draft had 171). Points to write (absent or mentioned): 98. Points already taught: 102. Two points are private and belong to `hm-ai` (X36a point 8, X30b point 6). Counts by script over the Coverage lines; `mixed` lines count as mentioned.
 
 How I read the material. Every card cited below was opened and read (exceptions are stated in the line that cites them: `aie-public-benchmark-contamination`, `aie-public-benchmark-read-leaderboard`, `aie-online-evals-signals`, `aie-eval-cost-per-success`) (question and answer; the points I mark `taught` I checked against the card text, not against its title). Card ids are `<domain>:<file name without .md>`; `vercel-deck:` is `vault/interviews/companies/vercel/deck/cards`; `leetcode:` is `vault/interviews/core/leetcode`, whose tree cards are stubs (`body:` points to `problems/<slug>.md`, which I read). Facts the card must carry come from the research file named in each leaf (tags in `agent_questions.md` section 1 and 9); the writer reads the primary source before writing a number or a quotation. Many of the families here are `DERIVED` (nobody reported them as asked), so weights follow section 7 of the research and the cost of a weak answer, not frequency. The vault is strong where the Vercel work and the `ai-dev` and `low-level-design` rounds work reached (AI-assisted coding rounds, memory, frameworks, judges, kappa, batching, KV cache); it is weak on probability and sorting theory, on marketplace and workforce systems (matching fairness, interview scoring, worker fraud, task assignment), on enterprise discovery, and on the assembled spoken answers.
@@ -581,7 +581,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X41a · W2 · thin · home NEW `ml-system-design:agents.human-task-platform` (parent `ml-system-design:agents`, title 「设计一个让人来打标签、打分的任务平台：任务、分配、答案与 schema 版本」)
+## X41a · W2 · thin · home NEW `agentic-system-design:agents.human-task-platform` (parent `ml-system-design:agents`, title 「设计一个让人来打标签、打分的任务平台：任务、分配、答案与 schema 版本」)
 
 **Interviewer question:** "Design a system that accepts tasks for people to tag or rate." Follow-ups: "How would a changed labeling taxonomy affect in-flight tasks?" "How would you prevent one worker's answer from influencing another independent judgment?" (PracHub, Snorkel, Software Engineer, onsite, posted 2026-11-15, medium; paraphrase.) (X41; the same shape as `x-fleet-tasks` X12.)
 **What is screened:** separate records, leases and idempotent submission, versioned schemas, independence of judgments, aggregation.
@@ -613,7 +613,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X40a · W2 · thin · home NEW `ml-system-design:agents.worker-quality-fraud` (parent `ml-system-design:agents`, title 「设计一个抓作弊的系统：专家众包工人与 AI 评分」)
+## X40a · W2 · thin · home NEW `agentic-system-design:agents.worker-quality-fraud` (parent `ml-system-design:agents`, title 「设计一个抓作弊的系统：专家众包工人与 AI 评分」)
 
 **Interviewer question:** "Design a check that catches contractors gaming an AI-graded task." (`techinterview.org` Mercor guide, low). Neighbours (low): "labeling task-distribution system for 10K concurrent human labelers with fraud detection". (X40.)
 **What is screened:** layered signals, no single threshold, and awareness that the AI grader can itself be attacked.
@@ -644,7 +644,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X39a · W2 · thin · home NEW `ml-system-design:agents.ai-interview-scoring` (parent `ml-system-design:agents`, title 「设计一条自动面试与评分流水线：简历、AI 面试官、可信分数」)
+## X39a · W2 · thin · home NEW `agentic-system-design:agents.ai-interview-scoring` (parent `ml-system-design:agents`, title 「设计一条自动面试与评分流水线：简历、AI 面试官、可信分数」)
 
 **Interviewer question:** "Design the pipeline that takes a resume, runs an automated interview, and returns a hireability score." "How do you check a candidate's expertise without putting a human in the loop on every application?" "How do you build one interviewer that scores fairly across contract law and CUDA kernels?" (`techinterview.org` Mercor guide, updated 2026-08-02, low: no author or sources named.) (X39.)
 **What is screened:** calibrated, versioned, auditable scoring; fairness; cheating; human review.
@@ -684,7 +684,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X42a · W1 · thin · home NEW `ml-system-design:agents.enterprise-deployment-scoping` (parent `ml-system-design:agents`, title 「企业部署场景：先做客户发现，再给方案与第一周计划」)
+## X42a · W1 · thin · home NEW `agentic-system-design:agents.enterprise-deployment-scoping` (parent `ml-system-design:agents`, title 「企业部署场景：先做客户发现，再给方案与第一周计划」)
 
 **Interviewer question:** an Anthropic technical use-case screen, "you make a model plan and execute against a long-running task using the Model Context Protocol", scored on reliability, context-window management and "how you'd make an output consistent in production"; solution design: "exposing an API that lets users sample from large models, designing batch optimization for that API, or handling security and compliance for a regulated customer like a government contractor"; an OpenAI take-home: "Build a semantic search system over Amazon product data that ChatGPT can query, then walk through your design ... how specific should the search behavior be for different customer intents ... How would you change the system if the customer's needs shifted?" (X42, Aced aggregator, medium; the Code Data backend role is less likely to get it.)
 **What is screened:** driving the scoping yourself, naming failure modes before asked, explicit trade-offs.
@@ -740,10 +740,10 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 | X33a | 2 | covered (point 10 optional) | `llm-inference:serving.batching` | 0 (1 optional) |
 | X33b | 2 | missing | NEW `low-level-design:problems.backend-drills.token-batcher` | 2 |
 | X33c | 1 | thin | none | 0 |
-| X41a | 2 | thin | NEW `ml-system-design:agents.human-task-platform` | 3 |
-| X40a | 2 | thin | NEW `ml-system-design:agents.worker-quality-fraud` | 3 |
-| X39a | 2 | thin | NEW `ml-system-design:agents.ai-interview-scoring` | 3 |
-| X42a | 1 | thin | NEW `ml-system-design:agents.enterprise-deployment-scoping` | 1 |
+| X41a | 2 | thin | NEW `agentic-system-design:agents.human-task-platform` | 3 |
+| X40a | 2 | thin | NEW `agentic-system-design:agents.worker-quality-fraud` | 3 |
+| X39a | 2 | thin | NEW `agentic-system-design:agents.ai-interview-scoring` | 3 |
+| X42a | 1 | thin | NEW `agentic-system-design:agents.enterprise-deployment-scoping` | 1 |
 
 Families judged: X27, X28 (two leaves), X29 (three), X30 (two), X31 (two), X32 (two), X33 (three), X34, X35, X36, X39, X40, X41, X42, X43. None is dropped; X34 is judged covered (the Vercel bank and the cards in X34a teach it, the posting needs none of it) and gets no card; X32 is covered by cards in other domains, X33a likewise; X33c is not worth a card (weight 1, one low-confidence source). X30b is the general half of a question whose personal half belongs to `hm-ai`.
 

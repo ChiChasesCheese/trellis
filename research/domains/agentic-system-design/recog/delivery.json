@@ -1,0 +1,130 @@
+[
+ {
+  "id": "asd-q-delivery-01",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "需求阶段先问清",
+  "statement": "题目只有一句：「设计一个订单助手 agent」。你开始问功能需求。",
+  "question": "哪个问题对设计影响最大，要尽早问？",
+  "point": "先问能答还是能改",
+  "options": [
+   "它只回答问题，还是也能改订单",
+   "高峰时每秒大约会有多少个请求",
+   "用户从网页、App 还是电话进来"
+  ],
+  "correct": 0,
+  "why": "能改东西就要加权限、校验和审计，设计大不一样；只回答则主要是检索问题。"
+ },
+ {
+  "id": "asd-q-delivery-02",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "批准点何时定",
+  "statement": "个人助理能订餐厅。哪些动作要用户点头、卡住时怎么办，还没讨论。",
+  "question": "这件事放在哪一步定？",
+  "point": "批准点在需求里定",
+  "options": [
+   "需求阶段，和功能一起写下来",
+   "深挖阶段，讲到安全时再定",
+   "评测阶段，看出错案例再定"
+  ],
+  "correct": 0,
+  "why": "要不要等批准决定了用户怎么和它交互，接口和高层设计都依赖它，留到深挖就要返工。"
+ },
+ {
+  "id": "asd-q-delivery-03",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "质量要能打分",
+  "statement": "个人助理的非功能需求里要写「质量」，后面评测还要照着它打分。",
+  "question": "哪种写法合适？",
+  "point": "质量要写得可衡量",
+  "options": [
+   "订位符合日历和忌口，缺信息就追问",
+   "每次回复都和标准答案逐字一致",
+   "所用模型在公开榜单上排名靠前"
+  ],
+  "correct": 0,
+  "why": "要能逐个任务判断对错。正确回复不止一种写法；榜单分数说明不了你的任务做没做对。"
+ },
+ {
+  "id": "asd-q-delivery-04",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "几秒内要回复",
+  "statement": "面试官说：这是在线聊天，用户每轮只能等几秒。",
+  "question": "这条预算下，每一轮怎么设计？",
+  "point": "延迟预算决定能做几步",
+  "options": [
+   "一两次工具调用，回复边生成边显示",
+   "三四次工具调用，再让另一模型复核",
+   "查遍相关系统互相对照，再一次显示"
+  ],
+  "correct": 0,
+  "why": "几秒只够一两次调用加流式输出；多方查证和模型复核适合能等几分钟以上的工单。"
+ },
+ {
+  "id": "asd-q-delivery-05",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "怎样支撑可审计",
+  "statement": "需求写了「每个动作可审计」。agent 会取消订单。你在列核心实体。",
+  "question": "除了对话消息，还要加什么？",
+  "point": "单列动作记录",
+  "options": [
+   "动作记录：提议、决定和结果",
+   "推理记录：模型为何这样回答",
+   "请求日志：每次接口调用的参数"
+  ],
+  "correct": 0,
+  "why": "审计要把每个动作的提议、谁的决定、执行结果连起来；推理文字和接口日志连不成这条链。"
+ },
+ {
+  "id": "asd-q-delivery-06",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "高层设计画到哪",
+  "statement": "正在画高层设计。你想到历史会过长，以后需要压缩，还可能需要核查模型。",
+  "question": "现在怎么处理？",
+  "point": "先出基线，深挖再加",
+  "options": [
+   "记下缺口，基线画完到深挖再补",
+   "先把这两个组件画进图，再往下走",
+   "就地把两个方案讲透，再回到基线"
+  ],
+  "correct": 0,
+  "why": "基线在白板上，才好解释为什么需要这些组件；提前展开，功能还没走通时间就用掉了。"
+ },
+ {
+  "id": "asd-q-delivery-07",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "深挖选什么",
+  "statement": "资深岗面试，基线已画完，进入约 10 分钟的深挖。面试官没有指定方向。",
+  "question": "怎么开始？",
+  "point": "对照非功能需求找缺口",
+  "options": [
+   "对照非功能需求，自己点出最大缺口",
+   "按组件顺序，从接口到数据库逐个细化",
+   "等面试官提问，问到哪里就深入哪里"
+  ],
+  "correct": 0,
+  "why": "资深以上应主动指出最大缺口并给方案；逐个细化组件，时间会花在不重要的地方。"
+ },
+ {
+  "id": "asd-q-delivery-08",
+  "source": "asd-ov-delivery",
+  "topic": "agentic-system-design",
+  "title": "快到时间了",
+  "statement": "深挖刚告一段落，还剩 5 分钟。面试官说：剩下的时间你来安排。",
+  "question": "这 5 分钟讲什么？",
+  "point": "主动讲评测",
+  "options": [
+   "讲怎么判断改动让它变好还是变差",
+   "再深挖一项：细讲记忆怎么检索",
+   "回顾全图：把各组件职责串一遍"
+  ],
+  "correct": 0,
+  "why": "评测是这类面试多出的一步，要自己提：定标准、挑用例、评分、对比版本。"
+ }
+]

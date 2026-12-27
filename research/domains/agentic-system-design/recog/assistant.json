@@ -1,0 +1,146 @@
+[
+ {
+  "id": "asd-q-assistant-01",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "别让 bug 串了用户",
+  "statement": "个人助理能读邮件、开浏览器。要保证即使代码有 bug，也碰不到别的用户的数据。",
+  "question": "隔离放在哪一层？",
+  "point": "隔离由基础设施强制",
+  "options": [
+   "每个用户独立虚拟机，只挂自己资源",
+   "共享一套进程，每次查询都带用户 ID 过滤",
+   "提示词写明只能访问当前用户数据"
+  ],
+  "correct": 0,
+  "why": "按 ID 过滤靠代码写对，一处漏掉就串数据；独立虚拟机里根本够不到别人的东西。"
+ },
+ {
+  "id": "asd-q-assistant-02",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "谁来收批准",
+  "statement": "助理发邮件前必须经用户同意。agent 读的网页和邮件里可能藏有诱导指令。",
+  "question": "确认和发送怎么设计？",
+  "point": "批准和凭证都在 agent 外",
+  "options": [
+   "可信程序展示原文、收同意并代发",
+   "agent 在聊天里问，用户同意后它发",
+   "界面按钮收同意，再由 agent 发送"
+  ],
+  "correct": 0,
+  "why": "只要凭证在 agent 手里，它就能跳过确认或改掉内容；同意和发送都要在它够不到的地方。"
+ },
+ {
+  "id": "asd-q-assistant-03",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "浏览器这条旁路",
+  "statement": "发邮件的 API 工具要求用户批准。agent 订餐厅用的浏览器里，网页邮箱也处于登录状态。",
+  "question": "浏览器这边怎么管？",
+  "point": "批准不能换工具绕过",
+  "options": [
+   "按动作判定，网页上发信也要批准",
+   "浏览器的每次点击和输入都要批准",
+   "提示 agent 发邮件只许用 API 工具"
+  ],
+  "correct": 0,
+  "why": "规则管的是动作，不是工具；每一步都要批准，订餐任务推不动；提示词挡不住被注入的 agent。"
+ },
+ {
+  "id": "asd-q-assistant-04",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "改成周六",
+  "statement": "助理正在订周五晚餐，也在查周五机票。用户只说「改成周六」，最近对话看不出指哪件。",
+  "question": "路由这一步该怎么做？",
+  "point": "分不清就追问",
+  "options": [
+   "先问用户改的是晚餐还是机票",
+   "默认改最近更新过的那个任务，改完告知",
+   "两个任务都改成周六，之后再确认"
+  ],
+  "correct": 0,
+  "why": "猜错会改掉用户没打算动的计划；问的时候记下是哪两件事，回一句「晚餐」才接得上。"
+ },
+ {
+  "id": "asd-q-assistant-05",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "订位请求已经发出",
+  "statement": "用户批准了周五订位，请求刚发出、结果未返回，这时用户说改成周六。",
+  "question": "助理先做什么？",
+  "point": "改主意不会撤回请求",
+  "options": [
+   "查清周五订上没有，再决定下一步",
+   "当作已取消，直接开始订周六",
+   "沿用刚才的批准，立刻订周六"
+  ],
+  "correct": 0,
+  "why": "发出去的请求可能已经成功，当作取消会订两桌；旧批准也只对周五那单有效。"
+ },
+ {
+  "id": "asd-q-assistant-06",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "幂等键过期了",
+  "statement": "发送邮件时崩溃，结果没存下。服务商的幂等键只保留 24 小时，任务两天后才恢复。",
+  "question": "恢复后第一步做什么？",
+  "point": "键过期就先查结果",
+  "options": [
+   "查已发送邮件，确认是否发出过",
+   "用保存的原幂等键直接重试",
+   "换一个新的幂等键重新发送"
+  ],
+  "correct": 0,
+  "why": "过期后旧键会被当成新请求，和换新键一样可能重发；只能先查实际结果。"
+ },
+ {
+  "id": "asd-q-assistant-07",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "记忆文件越来越大",
+  "statement": "记忆是一个每次全量带上的文件，快装不下了。用户可能问起几个月前去过的任何一家餐厅。",
+  "question": "记忆怎么改？",
+  "point": "反复压缩会丢细节",
+  "options": [
+   "拆成分条笔记，按任务检索",
+   "定期让模型压缩到固定长度",
+   "超出长度时，删掉最早的内容"
+  ],
+  "correct": 0,
+  "why": "事先不知道以后会问什么，压缩和删旧都会丢细节；分条存着，用到时再取。"
+ },
+ {
+  "id": "asd-q-assistant-08",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "下周去波士顿",
+  "statement": "用户画像写着常住西雅图。今天对话里，用户说「我下周去波士顿」。",
+  "question": "后台记忆作业怎么写？",
+  "point": "没确认变化就不改画像",
+  "options": [
+   "另存一条行程笔记，画像保持不动",
+   "把画像里的常住城市直接改为波士顿",
+   "两个城市都写进画像的常住地"
+  ],
+  "correct": 0,
+  "why": "出差不是搬家；改了画像，之后每次订餐订票都会按错误的城市来。"
+ },
+ {
+  "id": "asd-q-assistant-09",
+  "source": "asd-ov-assistant",
+  "topic": "agentic-system-design",
+  "title": "要求忘掉一件事",
+  "statement": "用户要求忘掉某条个人信息。它在画像、笔记、检索索引里都有，原始对话也还保存着。",
+  "question": "怎样做才不会又冒出来？",
+  "point": "删除还要防止再提取",
+  "options": [
+   "删三处，并让记忆任务跳过这条信息",
+   "删三处，旧对话不进提示词就不用管",
+   "只从画像删掉，笔记留着以备查询"
+  ],
+  "correct": 0,
+  "why": "笔记和索引留着，检索仍能翻出来；不拦住记忆任务，它会从旧对话里重新提取。"
+ }
+]

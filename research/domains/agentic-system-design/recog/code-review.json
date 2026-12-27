@@ -1,0 +1,146 @@
+[
+ {
+  "id": "asd-q-code-review-01",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "审查中途来了新提交",
+  "statement": "审查 bot 开始时记下了 PR 的提交号。结论快发布时，开发者又 push 了一个提交。",
+  "question": "这些结论怎么处理？",
+  "point": "结论只对查过的版本有效",
+  "options": [
+   "标记为过期，请开发者重新触发",
+   "按文件和行号，评论到最新版本上",
+   "丢掉被改过的行，其余照常发布"
+  ],
+  "correct": 0,
+  "why": "新提交可能挪了行号，也可能在别处修掉了问题；只看评论那一行没改，并不能说明结论还成立。"
+ },
+ {
+  "id": "asd-q-code-review-02",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "大仓库里找调用者",
+  "statement": "bot 要找某函数的调用者，同名函数很多。语言服务器（做「查找引用」的程序）每次分析要几分钟，整次审查平均只有 3 分钟。",
+  "question": "怎么改？",
+  "point": "代码关系提前建好复用",
+  "options": [
+   "事先建好代码图，按 PR 增量更新",
+   "改用文本搜索函数名，省掉分析",
+   "每次只分析这个 PR 改过的文件"
+  ],
+  "correct": 0,
+  "why": "仓库大部分没变，分析结果可以复用；文本搜索分不清同名函数，只分析改动文件又找不到调用者。"
+ },
+ {
+  "id": "asd-q-code-review-03",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "代码图更新哪些部分",
+  "statement": "仓库有预建的代码图（记录函数间的调用关系）。某 PR 只改了一个文件里的导出函数和 import。",
+  "question": "审查前要重新分析哪些代码？",
+  "point": "文件没改，关系也会变",
+  "options": [
+   "改过的文件，以及引用受影响的代码",
+   "只分析改过的文件，其余沿用旧图",
+   "整个仓库按新版本全部重新分析"
+  ],
+  "correct": 0,
+  "why": "导出和 import 一变，没改过的文件里引用指向也可能变；全量重建又浪费了可复用的部分。"
+ },
+ {
+  "id": "asd-q-code-review-04",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "核查时怎么提问",
+  "statement": "为了压低误报，发评论前另开一次模型调用，核查「删掉排序会让调用方取到旧数据」。",
+  "question": "让核查模型回答什么？",
+  "point": "让核查去推翻结论",
+  "options": [
+   "什么条件会让这个故障不发生",
+   "这个结论和引用的代码是否说得通",
+   "沿原审查的推理过程，逐步确认一遍"
+  ],
+  "correct": 0,
+  "why": "顺着原结论和原推理去看，容易跟着点头；找反例才会去看调用方是不是自己排过序。"
+ },
+ {
+  "id": "asd-q-code-review-05",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "用测试证明是谁引入的",
+  "statement": "读代码定不了某个疑点。沙箱里可以跑测试，目标是只报本次 PR 引入的 bug。",
+  "question": "哪个结果最能支持发这条评论？",
+  "point": "改前过、改后挂",
+  "options": [
+   "同一测试改动前通过，改动后失败",
+   "新写的测试在改动后的版本上失败",
+   "同一测试在改动前后两版都稳定失败"
+  ],
+  "correct": 0,
+  "why": "只看新版本，分不清是旧问题还是测试写错；两版都失败，说明改动前就有。"
+ },
+ {
+  "id": "asd-q-code-review-06",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "复现没跑起来",
+  "statement": "核查器想在沙箱里复现一个疑点，结果依赖装不上，测试超时。",
+  "question": "这个疑点怎么记？",
+  "point": "复现不了不等于没有",
+  "options": [
+   "记为未定：这次没测出对错",
+   "记为推翻：没能复现出这个故障",
+   "记为证实：测试确实没有通过"
+  ],
+  "correct": 0,
+  "why": "环境故障对代码对错什么也没说明；只有测到了相关代码，失败或通过才算证据。"
+ },
+ {
+  "id": "asd-q-code-review-07",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "守住单次费用上限",
+  "statement": "一次审查费用硬上限 $3，已经花到接近上限，模型还在请求查更多代码。",
+  "question": "靠什么保证不超？",
+  "point": "上限在调用前查",
+  "options": [
+   "发请求前，按最大输出核对剩余额度",
+   "每次返回后累加费用，超过 $3 就停",
+   "限定调用次数，按平均单价保证不超"
+  ],
+  "correct": 0,
+  "why": "返回后再算，钱已经花掉；限次数管不住单次用量。核对时还要算上在途的调用。"
+ },
+ {
+  "id": "asd-q-code-review-08",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "换便宜的核查模型",
+  "statement": "想把核查换成便宜模型。离线跑下来费用降了，发出评论里的误报也变少了。",
+  "question": "上线前还必须看什么？",
+  "point": "核查太严会丢真 bug",
+  "options": [
+   "整条流程的召回率有没有下降",
+   "核查器和原模型的一致率多高",
+   "核查器拒掉的评论占了多大比例"
+  ],
+  "correct": 0,
+  "why": "核查器多拒绝一些，误报自然少，真 bug 也可能一起被拒；拒绝率和一致率都分不出拒得对不对。"
+ },
+ {
+  "id": "asd-q-code-review-09",
+  "source": "asd-ov-code-review",
+  "topic": "agentic-system-design",
+  "title": "答案之外的评论",
+  "statement": "评测用历史上引入 bug 的 PR，标准答案是后来修掉的 bug。bot 在某个 PR 上还报了答案里没有的问题。",
+  "question": "这条评论怎么计分？",
+  "point": "答案外的发现要复核",
+  "options": [
+   "工程师看过代码后，再定算对还是算错",
+   "以历史修复为准，直接记为一次误报",
+   "它引用的代码确实存在，就记为命中"
+  ],
+  "correct": 0,
+  "why": "一个 PR 里的 bug 不一定都被发现和修过；引用的代码存在，也不代表结论成立。"
+ }
+]

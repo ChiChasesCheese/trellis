@@ -16,6 +16,7 @@ action) and wants it studied first, ahead of the other domains. Study path, set 
 | Decision | By | Why |
 |---|---|---|
 | Its own domain, never filed under `ml-system-design` | Chi | ML system design is data, features and training; mixing the two confuses both |
+| The `agents.*` problems belong here | Chi, 2026-12-26 | They are agentic problems, not ML ones |
 | Existing cards are linked or borrowed, never copied | repo rule | Card history lives with the card id (ADR 0016) |
 | New cards only for what other domains lack | proposed | Most of the course is already covered (estimate from reading, about 85–90%) |
 | No cards for trivial or well-known parts | Chi | Succinct, to the point |
@@ -36,23 +37,27 @@ Articles: `vault/domains/agentic-system-design/clippings/hi-agentic-NN-*.md`.
 | 05 | Agents and harnesses | `concepts.harness` | `ai-eng` t04, t06 | almost nothing |
 | 06 | RAG | `concepts.rag` | `ai-eng` t03; `ai-interview` t04 | almost nothing |
 | 07 | Evals | `concepts.evals` | `ai-eng` t05; `ai-interview` t05 | almost nothing |
-| 08 | Code review bot | `problems.code-review` | `ml-system-design:agents.code-review` | reusable code graph; before/after test |
-| 09 | Support agent | `problems.support` | `ml-system-design:agents.support` | check-then-issue refund; independent judge |
+| 08 | Code review bot | `problems.code-review` | `agents.code-review` | reusable code graph; before/after test |
+| 09 | Support agent | `problems.support` | `agents.support` | check-then-issue refund; independent judge |
 | 10 | Personal assistant | `problems.assistant` | memory, credential and approval cards in `ai-eng` | the whole problem |
-| 11 | Incident investigation | `problems.incident` | `ml-system-design:agents.investigation` | dependency graph; notes from past incidents |
+| 11 | Incident investigation | `problems.incident` | `agents.investigation` | dependency graph; notes from past incidents |
 
 ## Phases
 
 - [x] 1. Archive the 11 articles with their images.
 - [x] 2. Skeleton (`skeleton/agentic-system-design.yaml`) and one sample overview card per article (`asd-ov-*`).
-- [ ] 3. **Chi reviews the samples:** 11 framework cards and 16 recognition questions (`recog/context.json`, `recog/support.json`).
-      Nothing below starts before that.
-- [ ] 4. Recognition questions for the other nine articles, about 8 each, fewer where there is less to decide. Each batch gets a
-      writer, then a verifier. A detail card only where a "New here" point does not fit its framework card.
-- [ ] 5. A study route in `tracks/` that borrows the existing cards after each overview (see `tracks/agent-engineer.yaml`).
-- [ ] 6. Ask Chi: move the `agents.*` branch out of `ml-system-design` into this domain? Card ids must not change.
-- [ ] 7. Into Anki, on chi-mini, with `scripts/anki_refresh.py --add asd- agentic-system-design`, then `anki-align`.
-      Ask Chi first how much of the daily new-card budget it gets (`scripts/daily_cap.py`).
+- [x] 3. Chi approved the samples (2026-12-26): framework cards stay whole, recognition questions at the level of `context` and `support`.
+- [x] 4. Recognition questions for the other nine articles. Each batch had a writer, then a fresh verifier, then the
+      orchestrator read every question (brief: `RECOG_AGENT.md`). A detail card only where a "New here" point does not fit its framework card.
+- [ ] 5. Only if Chi misses it: a study route in `tracks/`. The 深挖 line already opens the existing cards in place, and
+      `tracks/agent-engineer.yaml` (deck `0 Agent 面试`) deals them.
+- [x] 6. The `agents.*` branch (17 problems, 97 cards) moved here from `ml-system-design`; node names and card ids unchanged.
+      In Anki only its tags changed: the cards stay where `0 Agent 面试` put them.
+- [x] 7. Into Anki, on chi-mini, from `~/Code/trellis`. To update later, in this order:
+      `scripts/anki_refresh.py --add asd-ov- agentic-system-design`, then
+      `scripts/recog_bank.py agentic-system-design import --apply`. Never `anki-push` or `anki-align` here: they would pull the
+      `agents` cards out of the track deck. Preset `Agentic 系统设计`: 20 new cards a day, outside the focus budget.
+- [ ] 8. After two weeks of answers: rewrite the questions everyone gets right or that a slip shows to be unclear.
 
 Order of study: framework → support → code review → incident → personal assistant, each concept just before the first
 problem that needs it.
@@ -66,11 +71,11 @@ problem that needs it.
 | Back | tree, mechanisms, numbers, costs, pitfalls, then 深挖 | the point, why, and the framework card folded in |
 | Grade | recited, self-graded | the tap decides |
 | Lives in | `vault/domains/agentic-system-design/cards/` | `research/domains/agentic-system-design/recog/*.json`, right option first |
-| Deck (planned) | `1 框架` | `2 识别` |
+| Deck, under `0 Agentic 系统设计` | `1 框架` | `2 识别`, one numbered sub-deck per article |
 
 Recognition questions follow `research/agents/card-test-questions.md` (same limits and lint: `daily_quiz.lint_file`), except
 that one framework card has several. Every decision, trade-off and pitfall on a framework card is a candidate; a definition is
-not. The title must not give the answer away. The importer into Anki is not written yet (phase 7).
+not. The title must not give the answer away. Lint and import: `scripts/recog_bank.py`.
 
 ## Card rules for framework cards
 

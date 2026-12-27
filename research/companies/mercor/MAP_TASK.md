@@ -114,7 +114,7 @@ Rules for these units:
   ml-system-design,system-design,bagu,kafka,k8s,sr-craft,test-release,python,low-level-design,cdn-content,payments}/cards`,
   `vault/interviews/rounds/code-core/`, `vault/interviews/companies/vercel/deck/cards`. `tracks/agent-engineer.yaml`
   lists what the agent deck already deals; `research/companies/vercel/SKILL_MAP.md` has the verified map of those.
-- Homes follow each domain's tree: design problems → `ml-system-design:agents.*` (or the system-design problem
+- Homes follow each domain's tree: design problems → `agentic-system-design:agents.*` (or the system-design problem
   bank when the problem is not about AI); agent and eval knowledge → `ai-eng`; backend fundamentals → the domain that
   already teaches the neighbours (`system-design`, `bagu`, `kafka`, `sr-craft`, `test-release`); practical coding →
   `python`, `code-core`, `low-level-design`. Read the target skeleton before choosing.

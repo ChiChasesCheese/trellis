@@ -319,7 +319,7 @@ A strong answer contains:
 - **Still to teach** (no card teaches these points; *mentioned* = named without the why or how):
   - *mentioned*: For incident work the output must point to evidence a human can open in one click (see I9)
 - **Card problems:** `ai-eng:aie-rag-failure-seven-points`: Cited for F5 but is a RAG failure table, only tangentially about why models invent; the first two ail cards carry the leaf.
-- **Home:** `ml-system-design:agents.investigation`
+- **Home:** `agentic-system-design:agents.investigation`
 - **Evidence:** inference
 
 #### F6 · When do you turn on a reasoning model or a large thinking budget, and what does it cost?
@@ -1150,7 +1150,7 @@ A strong answer contains:
   - *absent*: Close the loop: thumbs, re-opened tickets and human corrections feed the eval set and the docs
   - *absent*: Measure resolution rate together with wrong-answer rate; a high resolution rate with silent errors is worse than a lower one
 - **Card problems:** `ml-system-design:msd-genai-rag-hybrid-rerank`: Retrieval design for document QA, not support-agent grounding or escalation; marginal for this leaf.
-- **Home:** `ml-system-design:agents.support`
+- **Home:** `agentic-system-design:agents.support`
 - **Note:** JD: 'resolves the majority of customer issues without human intervention'.
 - **Evidence:** JD About
 
@@ -1731,7 +1731,7 @@ A strong answer contains:
   - *absent*: Post as review comments on lines or a summary; respect API rate limits; incremental review of only new commits
   - *absent*: Link to suggested fixes rather than pushing code (Vercel links to fixes in its dashboard)
 - **Card problems:** `bagu:bagu-link-distributed-rate-limiter-1-map`: Cited for GitHub API rate limits, but it is about designing your own limiter; says nothing about consuming a provider's limit.
-- **Home:** `ml-system-design:agents.code-review`
+- **Home:** `agentic-system-design:agents.code-review`
 - **Evidence:** agent-pr (2026-12-15)
 
 #### K4 · How do you validate an AI-suggested fix before showing it?
@@ -2630,7 +2630,7 @@ A strong answer contains:
   - *absent*: Output: streamed to the alert page, summary with cited evidence, confidence, next steps; follow-up chat continues the same session
   - *mentioned*: Safety and ops: injection from log content, secret redaction, cost per run, trace of every step, feedback and evals from replayed incidents
   - *absent*: Scale questions: thousands of simultaneous alerts, shared baselines, per-team rate limits
-- **Home:** `ml-system-design:agents.investigation`
+- **Home:** `agentic-system-design:agents.investigation`
 - **Note:** The role's main design problem.
 - **Evidence:** JD D1, D2; agent-inv
 
@@ -2651,7 +2651,7 @@ A strong answer contains:
   - *mentioned*: Review: assemble context (diff, surrounding code, tests, conventions, production signals), review in slices, validate candidate fixes in a sandbox, rank and cap comments
   - *absent*: Post: inline comments and summary, link to fixes, edit rather than duplicate on re-run; respect GitHub rate limits
   - *mentioned*: Cost and quality: per-PR budget and token accounting, precision metrics, feedback from resolved and dismissed comments
-- **Home:** `ml-system-design:agents.code-review`
+- **Home:** `agentic-system-design:agents.code-review`
 - **Evidence:** agent-pr; JD About
 
 #### Y3 · Design a sandbox service that runs untrusted code for thousands of customers' agents.
@@ -2672,7 +2672,7 @@ A strong answer contains:
   - *absent*: Per-sandbox network namespace, egress proxy enforcing policy, credential brokering, lifecycle webhooks
   - *mentioned*: Lifecycle: create, run, stop, snapshot, resume, expire; timeouts; garbage collection; idempotent APIs
   - *absent*: Observability and billing: CPU and memory per sandbox, active CPU metering, abuse detection
-- **Home:** `ml-system-design:agents.sandbox-service`
+- **Home:** `agentic-system-design:agents.sandbox-service`
 - **Note:** JD B4.
 - **Evidence:** sbx (2026-12-15)
 
@@ -2691,7 +2691,7 @@ A strong answer contains:
 - **Still to teach** (no card teaches these points; *mentioned* = named without the why or how):
   - *mentioned*: Pin runs to a code version and a region; handle history growth; cancellation
   - *absent*: Observability per run; retention and encryption of recorded data; access controls on run data
-- **Home:** `ml-system-design:agents.durable-workflow`
+- **Home:** `agentic-system-design:agents.durable-workflow`
 - **Evidence:** wf (2026-12-15)
 
 #### Y5 · Design one agent that works in the dashboard, Slack and the CLI.
@@ -2713,7 +2713,7 @@ A strong answer contains:
   - *absent*: Streaming transport per surface; resumable streams; status updates
   - *absent*: One conversation model; hand-off between surfaces; per-surface capabilities
   - *absent*: Rollout: flags, canary by team, shared evals across surfaces
-- **Home:** `ml-system-design:agents.multi-surface`
+- **Home:** `agentic-system-design:agents.multi-surface`
 - **Note:** JD About.
 - **Evidence:** JD About; blog-eve
 
@@ -2738,7 +2738,7 @@ A strong answer contains:
   - *absent*: Reliability: activation is the weak point (Vercel's own eval: skills not invoked in 56% of default runs), so combine descriptive routing, explicit triggers and an always-on index for critical knowledge
   - *mentioned*: Safety and governance: review and signing, treat skill text as untrusted when third party, kill switch, per-skill evals and canary rollout, trace which skills influenced each answer
   - *mentioned*: Everything here is design reasoning from the job posting's one line; no Vercel source describes their implementation
-- **Home:** `ml-system-design:agents.skill-runtime`
+- **Home:** `agentic-system-design:agents.skill-runtime`
 - **Note:** Named in the JD duties.
 - **Evidence:** JD D5; skills-spec, blog-agentsmd (2026-12-15); inference
 
@@ -2789,7 +2789,7 @@ A strong answer contains:
 - **Still to teach** (no card teaches these points; *mentioned* = named without the why or how):
   - *mentioned*: Intake from chat or email; classify intent and risk; retrieve from docs, past tickets and the customer's own project data through scoped tools
 - **Card problems:** `ml-system-design:msd-genai-chat-assistant-safety`: Cited as the support-agent design but covers only the safety layer of a chat assistant; intake, retrieval of customer data and escalation are elsewhere.
-- **Home:** `ml-system-design:agents.support`
+- **Home:** `agentic-system-design:agents.support`
 - **Note:** JD About.
 - **Evidence:** JD About
 
@@ -2813,7 +2813,7 @@ A strong answer contains:
   - *mentioned*: Skills as procedures: diagnose a 500, fix a failing build, check a domain misconfiguration, explain a cost spike; each loaded when the task type matches
   - *mentioned*: Evaluate each skill with replayed cases; keep tool outputs bounded; version tool schemas
   - *absent*: Reasoned from the job posting; no source describes the team's actual tool list
-- **Home:** `ml-system-design:agents.platform-toolset`
+- **Home:** `agentic-system-design:agents.platform-toolset`
 - **Note:** JD D3 verbatim.
 - **Evidence:** JD D3; obs, deploy, dns (2026-12-15); inference
 
@@ -2835,7 +2835,7 @@ A strong answer contains:
   - *mentioned*: Agent loop inside the sandbox harness with tools: shell, files, tests, search; context management for hours of work (notes, compaction, subagents)
   - *mentioned*: Network and credential policy; PR creation by a separate narrow channel; human review before merge
   - *mentioned*: Observability and evals on task success; cost per task
-- **Home:** `ml-system-design:agents.background-coding`
+- **Home:** `agentic-system-design:agents.background-coding`
 - **Note:** CATALOG A7 (REP only).
 - **Evidence:** CATALOG A7; sbx; eve (2026-12-15)
 
@@ -3009,15 +3009,15 @@ Homes in existing domains, counted by node (where new cards for thin and missing
 | `cdn-content:security-cost.abuse` | I10 |
 | `code-core:input.structured` | P4 |
 | `low-level-design:ai.agent-loop` | T3 |
-| `ml-system-design:agents.background-coding` | Y11 |
-| `ml-system-design:agents.code-review` | K3, Y2 |
-| `ml-system-design:agents.durable-workflow` | Y4 |
-| `ml-system-design:agents.investigation` | F5, Y1 |
-| `ml-system-design:agents.multi-surface` | Y5 |
-| `ml-system-design:agents.platform-toolset` | Y10 |
-| `ml-system-design:agents.sandbox-service` | Y3 |
-| `ml-system-design:agents.skill-runtime` | Y6 |
-| `ml-system-design:agents.support` | R5, Y9 |
+| `agentic-system-design:agents.background-coding` | Y11 |
+| `agentic-system-design:agents.code-review` | K3, Y2 |
+| `agentic-system-design:agents.durable-workflow` | Y4 |
+| `agentic-system-design:agents.investigation` | F5, Y1 |
+| `agentic-system-design:agents.multi-surface` | Y5 |
+| `agentic-system-design:agents.platform-toolset` | Y10 |
+| `agentic-system-design:agents.sandbox-service` | Y3 |
+| `agentic-system-design:agents.skill-runtime` | Y6 |
+| `agentic-system-design:agents.support` | R5, Y9 |
 | `ml-system-design:llm-platform.eval-platform` | Y7 |
 | `narrative:bank.why-here` | H1, H2, H3, H4 |
 | `narrative:round.formats` | Q6 |

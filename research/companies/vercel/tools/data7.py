@@ -11,7 +11,7 @@ HOMES = {
     # F foundations
     "F3": "ai-eng:t06.structured-outputs-constrained-decoding-guardrai",
     "F4": "ai-eng:t01.embedding",
-    "F5": "ml-system-design:agents.investigation",
+    "F5": "agentic-system-design:agents.investigation",
     # T tool calling and the loop
     "T1": "ai-eng:t04.workflow-patterns-prompt-chaining-routing-parall",
     "T3": "low-level-design:ai.agent-loop",
@@ -48,7 +48,7 @@ HOMES = {
     # R retrieval
     "R3": "ai-eng:t03.agentic-retrieval-graphrag",
     "R4": "ai-eng:t03.retrieval-logs-metrics",
-    "R5": "ml-system-design:agents.support",
+    "R5": "agentic-system-design:agents.support",
     # E evals
     "E1": "ai-eng:t05.evals-evaluate-debug-change",
     "E2": "ai-eng:t05.agent-evals-trajectory-tool-calls-end-state-chec",
@@ -78,7 +78,7 @@ HOMES = {
     # K code review agents
     "K1": "ai-dev:t04.reviewer-session",
     "K2": "ai-dev:t04.small-diff-review",
-    "K3": "ml-system-design:agents.code-review",
+    "K3": "agentic-system-design:agents.code-review",
     "K4": "ai-dev:t04.end-to-end-verification",
     "K5": "ai-dev:t02.small-commits",
     # B builds, N web runtime
@@ -118,16 +118,16 @@ HOMES = {
     "V5": "vercel:stack.eve-skills",
     "V6": "vercel:platform.observability",
     # Y design problems: one leaf each
-    "Y1": "ml-system-design:agents.investigation",
-    "Y2": "ml-system-design:agents.code-review",
-    "Y3": "ml-system-design:agents.sandbox-service",
-    "Y4": "ml-system-design:agents.durable-workflow",
-    "Y5": "ml-system-design:agents.multi-surface",
-    "Y6": "ml-system-design:agents.skill-runtime",
+    "Y1": "agentic-system-design:agents.investigation",
+    "Y2": "agentic-system-design:agents.code-review",
+    "Y3": "agentic-system-design:agents.sandbox-service",
+    "Y4": "agentic-system-design:agents.durable-workflow",
+    "Y5": "agentic-system-design:agents.multi-surface",
+    "Y6": "agentic-system-design:agents.skill-runtime",
     "Y7": "ml-system-design:llm-platform.eval-platform",
-    "Y9": "ml-system-design:agents.support",
-    "Y10": "ml-system-design:agents.platform-toolset",
-    "Y11": "ml-system-design:agents.background-coding",
+    "Y9": "agentic-system-design:agents.support",
+    "Y10": "agentic-system-design:agents.platform-toolset",
+    "Y11": "agentic-system-design:agents.background-coding",
     "Y12": "system-design:qb.sd.github-cicd-workflow",
     # H behavioural (private narrative domain)
     "H1": "narrative:bank.why-here",

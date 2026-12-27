@@ -1,0 +1,50 @@
+[
+ {
+  "id": "asd-q-scope-01",
+  "source": "asd-ov-scope",
+  "topic": "agentic-system-design",
+  "title": "时间花在哪",
+  "statement": "45 分钟面试，题目是客服 agent（大模型决定调哪个工具）。预计流量很小。",
+  "question": "画完最简单的端到端设计后，先深入哪块？",
+  "point": "时间给 agent 部分",
+  "options": [
+   "模型看到什么、能做什么、做错怎么办",
+   "订单和会话的表结构、索引和接口",
+   "服务怎么扩容、怎么做到高可用"
+  ],
+  "correct": 0,
+  "why": "agent 相关内容可占评分六成以上；流量很小，表结构和扩容讲得再细也补不回这部分。"
+ },
+ {
+  "id": "asd-q-scope-02",
+  "source": "asd-ov-scope",
+  "topic": "agentic-system-design",
+  "title": "设计重心在哪",
+  "statement": "题目是「设计一个 PR 代码审查机器人」，没有要求自研模型。你做过推荐系统的训练。",
+  "question": "设计的重心放在哪？",
+  "point": "重心不在训练模型",
+  "options": [
+   "用现成模型，讲它看什么、查什么",
+   "收集历史评审，微调一个审查模型",
+   "对比各家模型榜单，把选型讲透"
+  ],
+  "correct": 0,
+  "why": "难点是给模型什么信息、结果怎么验证；微调和选型都回答不了这两件事。"
+ },
+ {
+  "id": "asd-q-scope-03",
+  "source": "asd-ov-scope",
+  "topic": "agentic-system-design",
+  "title": "一直查个不停",
+  "statement": "agent 每轮由模型决定是否再调工具。有时它反复查同样的资料，迟迟不给答案。",
+  "question": "靠什么保证它一定会停？",
+  "point": "停止由程序强制",
+  "options": [
+   "程序限制步数、时间和费用",
+   "提示词写明信息够了就停止调用",
+   "换更强的模型来判断何时该停"
+  ],
+  "correct": 0,
+  "why": "提示词和更强的模型只能降低概率；执行工具的是程序，只有它能保证停下来。"
+ }
+]

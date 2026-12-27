@@ -1,0 +1,162 @@
+[
+ {
+  "id": "asd-q-harness-01",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "让 agent 跑测试",
+  "statement": "编码 agent 的改文件工具会拒绝工作区外的路径。现在还要让它跑测试，而测试脚本自己能写文件。",
+  "question": "怎样保证脚本改不到别的项目？",
+  "point": "工具检查管不到子进程",
+  "options": [
+   "在只能写工作区的沙箱里跑测试",
+   "给改文件工具加更严的路径校验",
+   "每次跑测试前都请用户点确认"
+  ],
+  "correct": 0,
+  "why": "脚本写文件不经过改文件工具；用户点了同意，也限制不了脚本实际写到哪里。"
+ },
+ {
+  "id": "asd-q-harness-02",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "两个文件怎么读",
+  "statement": "编码 agent 要看一个实现文件和它的测试文件，两个路径都已知。有人提议各开一个子 agent（独立跑模型循环）去读。",
+  "question": "怎么读最合适？",
+  "point": "知道读什么就并行",
+  "options": [
+   "同一轮并行发两个读文件调用",
+   "开两个子 agent，各读完再汇报",
+   "先读实现，下一轮再读测试文件"
+  ],
+  "correct": 0,
+  "why": "路径已知、互不依赖，并行只等较慢的一个；子 agent 适合还要自己决定往哪查的问题。"
+ },
+ {
+  "id": "asd-q-harness-03",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "时间用完了",
+  "statement": "运行上限 3 分钟，2 分钟时已提示模型收尾。到 3 分钟它还在查，程序强制结束了这次运行。",
+  "question": "这次运行交给用户什么？",
+  "point": "停了也要交出发现",
+  "options": [
+   "标为未完成，附上已查到的发现",
+   "只报超时错误，丢弃中间结果",
+   "把最后的猜测整理成结论返回"
+  ],
+  "correct": 0,
+  "why": "已查到的内容对用户仍有用；任务没做完，猜测不能当结论交出去。"
+ },
+ {
+  "id": "asd-q-harness-04",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "文件路径错了",
+  "statement": "模型要读 src/user.ts，read_file 返回「文件不存在」。agent 还有一个搜索代码的工具。",
+  "question": "harness 怎么处理这个错误？",
+  "point": "错误也交还给模型",
+  "options": [
+   "把路径和错误交给模型，让它换办法",
+   "按退避策略重试读取同一个路径",
+   "结束这次运行，向用户报告读取失败"
+  ],
+  "correct": 0,
+  "why": "路径错了重试多少次都一样；模型看到错误就能去搜。退避只适合临时故障。"
+ },
+ {
+  "id": "asd-q-harness-05",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "模型说修好了",
+  "statement": "agent 改完代码后返回 status: done。复现 bug 的测试因环境问题没跑起来；其余测试全过，但它们原本就抓不到这个 bug。",
+  "question": "给用户的结果怎么写？",
+  "point": "没验证就标未验证",
+  "options": [
+   "代码已改，但修复尚未验证",
+   "测试全过，bug 已经修复",
+   "修复失败，这次改动已撤销"
+  ],
+  "correct": 0,
+  "why": "复现测试没跑，修没修好还不知道：其余测试证明不了修好，也没有证据说改错了。"
+ },
+ {
+  "id": "asd-q-harness-06",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "批准之后目标变了",
+  "statement": "用户批准把某个 commit 发到测试环境。worker 接手时，待执行动作的目标已变成生产环境。",
+  "question": "worker 应该怎么做？",
+  "point": "批准只对那一个动作",
+  "options": [
+   "带上新目标，重新请用户批准",
+   "commit 没变，沿用批准直接发布",
+   "作废整个任务，让用户从头发起"
+  ],
+  "correct": 0,
+  "why": "批准只覆盖用户看到的 commit 和目的地；任一项变了就重新问，做好的补丁不必丢。"
+ },
+ {
+  "id": "asd-q-harness-07",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "批准弹窗放在哪",
+  "statement": "用户让编码 agent 修 bug，授权它在工作区内改代码、跑测试。改好后它还可能发布上线。",
+  "question": "哪些动作该停下来问用户？",
+  "point": "只问超出授权的动作",
+  "options": [
+   "只在发布之前询问",
+   "改文件、跑测试、发布都询问",
+   "开工时一次批完，之后都不问"
+  ],
+  "correct": 0,
+  "why": "问得太多，用户会习惯闭眼点同意；开工时全批，发布时就没人真正看过内容。"
+ },
+ {
+  "id": "asd-q-harness-08",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "worker 中途挂了",
+  "statement": "agent 每完成一次工具调用就把对话落库。负责任务的 worker 崩溃了，任务一直没人继续。",
+  "question": "设计里还缺什么？",
+  "point": "存了还要有人接手",
+  "options": [
+   "发现失联任务并重新派发的机制",
+   "更频繁地落库，缩小丢失的进度",
+   "让模型服务商在服务端保留会话"
+  ],
+  "correct": 0,
+  "why": "存档只保证能接着做，不会让任务自己跑起来；要靠租约过期或队列超时重派。"
+ },
+ {
+  "id": "asd-q-harness-09",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "要不要换便宜模型",
+  "statement": "候选模型单价更低，但修同一个 bug 常要多一倍轮次，修复成功率也可能不同。",
+  "question": "用什么指标比较两个模型？",
+  "point": "按验证过的修复算成本",
+  "options": [
+   "每个通过验证的修复花多少钱",
+   "每百万 token 的输入输出单价",
+   "每次运行的平均模型调用费用"
+  ],
+  "correct": 0,
+  "why": "单价低可能被多出的轮次抵消；按运行次数平均，会把没修好的也算成产出。"
+ },
+ {
+  "id": "asd-q-harness-10",
+  "source": "asd-ov-harness",
+  "topic": "agentic-system-design",
+  "title": "群聊里问客户",
+  "statement": "办公助理有提问者邮箱的读取权限。这次提问者在团队频道里问某个客户的情况。",
+  "question": "这次请求怎么处理邮箱搜索？",
+  "point": "权限还看谁能看到回答",
+  "options": [
+   "对这次请求停用邮箱搜索",
+   "照常搜索，提问者本人有权限",
+   "照常搜索，提示模型略去敏感内容"
+  ],
+  "correct": 0,
+  "why": "回答全频道可见，一个人的读权限不能扩给所有人；靠模型略去内容没有保证。"
+ }
+]

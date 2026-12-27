@@ -28,7 +28,7 @@ sections:
     - aid-non-determinism
     - aie-silent-model-change-response
   - node: ai-eng:t01.embedding
-  - node: ml-system-design:agents.investigation
+  - node: agentic-system-design:agents.investigation
   - label: Reasoning budget 与 thinking mode 的取舍
     cards:
     - aie-reasoning-budget-tradeoff
@@ -231,7 +231,7 @@ sections:
   parts:
   - node: ai-dev:t04.reviewer-session
   - node: ai-dev:t04.small-diff-review
-  - node: ml-system-design:agents.code-review
+  - node: agentic-system-design:agents.code-review
   - node: ai-dev:t04.end-to-end-verification
   - node: ai-dev:t02.small-commits
   - label: AI 代码的典型缺陷：几乎对但不对、hallucinated API、吞掉错误、over-engineering、悄悄改测试
@@ -278,7 +278,7 @@ sections:
   - node: ai-eng:t07.cost-model-input-output-cache-read-write
   - node: ai-eng:t07.latency-ttft-tpot-end-to-end
   - node: ai-eng:t11.llm-gateway-api-routing-key-rate-limit-audit
-  - node: ml-system-design:agents.support
+  - node: agentic-system-design:agents.support
   - node: ai-eng:t05.regression-tests-ci-gate
   - label: Rate limit、retry 与 fallback 策略
     cards:
@@ -323,17 +323,17 @@ sections:
   - node: ai-eng:t12.cli
 - title: Agent 系统设计题
   parts:
-  - node: ml-system-design:agents.investigation
-  - node: ml-system-design:agents.platform-toolset
-  - node: ml-system-design:agents.code-review
-  - node: ml-system-design:agents.sandbox-service
-  - node: ml-system-design:agents.multi-surface
-  - node: ml-system-design:agents.skill-runtime
-  - node: ml-system-design:agents.background-coding
+  - node: agentic-system-design:agents.investigation
+  - node: agentic-system-design:agents.platform-toolset
+  - node: agentic-system-design:agents.code-review
+  - node: agentic-system-design:agents.sandbox-service
+  - node: agentic-system-design:agents.multi-surface
+  - node: agentic-system-design:agents.skill-runtime
+  - node: agentic-system-design:agents.background-coding
   - node: system-design:qb.sd.github-cicd-workflow
-  - node: ml-system-design:agents.durable-workflow
+  - node: agentic-system-design:agents.durable-workflow
   - node: ml-system-design:llm-platform.eval-platform
-  - node: ml-system-design:agents.support
+  - node: agentic-system-design:agents.support
   - label: 多模型、多租户网关：路由、配额与限流
     cards:
     - msd-llm-platform-gateway-routing-overview

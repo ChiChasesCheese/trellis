@@ -1,5 +1,5 @@
 # Unit `x-fleet-tasks`: eval and RL fleets, and building, verifying and reviewing tasks (X5–X12, X37)
-Nodes the writer will own: `ml-system-design:llm-platform.eval-platform` (existing, cards `msd-llm-platform-eval-platform-agent-*`), NEW `ml-system-design:agents.eval-fleet-scheduler`, NEW `ml-system-design:agents.rollout-sandbox-fleet`, NEW `ml-system-design:agents.task-synthesis-pipeline`, NEW `ml-system-design:agents.task-review-qc`, `ai-eng:t05.benchmark-integrity-contamination-saturation-gam` (existing), NEW `ai-eng:t05.task-validity-oracle-anti-cheat`, NEW `ai-eng:t05.eval-run-failure-classification`, `ai-interview:t12.rlvr-rlhf` and `ai-interview:t11.reward-hacking` (existing, additions only), `ai-eng:t05.agent-evals-trajectory-tool-calls-end-state-chec` (existing, for X37).
+Nodes the writer will own: `ml-system-design:llm-platform.eval-platform` (existing, cards `msd-llm-platform-eval-platform-agent-*`), NEW `agentic-system-design:agents.eval-fleet-scheduler`, NEW `agentic-system-design:agents.rollout-sandbox-fleet`, NEW `agentic-system-design:agents.task-synthesis-pipeline`, NEW `agentic-system-design:agents.task-review-qc`, `ai-eng:t05.benchmark-integrity-contamination-saturation-gam` (existing), NEW `ai-eng:t05.task-validity-oracle-anti-cheat`, NEW `ai-eng:t05.eval-run-failure-classification`, `ai-interview:t12.rlvr-rlhf` and `ai-interview:t11.reward-hacking` (existing, additions only), `ai-eng:t05.agent-evals-trajectory-tool-calls-end-state-chec` (existing, for X37).
 Leaves: 19. Points: 130 (recounted after the second check). Points to write (absent or mentioned): 91. Points already taught: 39.
 
 How I read the material: every card I cite was opened and read in full (question and answer) on 2026-12-18. The Vercel-bank unit files (`research/companies/vercel/cards/*.md`) were read for the leaf shape only; they plan cards, so they were not treated as evidence that a card exists. Many cards exist already because the Vercel work wrote them: the eval-platform deep dives, the sandbox-service deep dives, the sandbox children under `ai-eng:t04`, `aie-eval-task-anatomy`, `aie-trials-at-scale`, `aie-sbx-fair-admission`. That is why X7 and X5 are only partly missing. The research sources are cited by their tags from `catalog/raw/agent_questions.md` section 1 (`mc-sched`, `gke-rl`, `tb2`, `anth-evals`, `mc-marathon`, `evilgenie`, `oai-verified`, `oai-pro`, `swesmith`, `kueue`, `harness-practice`); each tag carries a URL there, and the writer must read the primary source before writing a number.
@@ -251,7 +251,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X10a · W4 · thin · home NEW `ml-system-design:agents.task-synthesis-pipeline` (parent `ml-system-design:agents`, title 「设计一条合成任务流水线：把真实代码仓库变成成千上万个经过验证的编码任务」)
+## X10a · W4 · thin · home NEW `agentic-system-design:agents.task-synthesis-pipeline` (parent `ml-system-design:agents`, title 「设计一条合成任务流水线：把真实代码仓库变成成千上万个经过验证的编码任务」)
 
 **Interviewer question:** "Design a pipeline that turns open-source repositories into thousands of validated coding tasks for RL." (X10, DERIVED; the posting line: "synthetic pipelines and modular quality control systems".)
 **What is screened:** a system-design answer with numbers, built from a real pipeline.
@@ -281,7 +281,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X10b · W4 · missing · home `ml-system-design:agents.task-synthesis-pipeline` (NEW, see X10a)
+## X10b · W4 · missing · home `agentic-system-design:agents.task-synthesis-pipeline` (NEW, see X10a)
 
 **Interviewer question:** "Where do you spend human review and where do you not?" "How do you know a generated task is neither impossible nor trivial?" "How do you stop the pipeline from producing near-duplicates?" (X10, DERIVED.)
 **What is screened:** quality gates beyond what the SWE-smith paper shows, and cost per accepted task.
@@ -312,7 +312,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X12a · W3 · missing · home NEW `ml-system-design:agents.task-review-qc` (parent `ml-system-design:agents`, title 「设计专家出题的审核与质检系统：状态机、自动关卡、返工与抽检」)
+## X12a · W3 · missing · home NEW `agentic-system-design:agents.task-review-qc` (parent `ml-system-design:agents`, title 「设计专家出题的审核与质检系统：状态机、自动关卡、返工与抽检」)
 
 **Interviewer question:** "Experts write tasks; design the pipeline that gets them reviewed, audited and accepted." "How do you route a failing task back to its author without losing context?" (X12, DERIVED from `mc-sched`: experts author tasks on Studio, the annotation platform.)
 **What is screened:** a state machine with automated gates, versioned reviews, and an author feedback loop.
@@ -340,7 +340,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X12b · W3 · thin · home `ml-system-design:agents.task-review-qc` (NEW, see X12a)
+## X12b · W3 · thin · home `agentic-system-design:agents.task-review-qc` (NEW, see X12a)
 
 **Interviewer question:** "How many reviewers per task and when do you escalate?" "How do you detect a reviewer who rubber-stamps?" (X12, DERIVED.)
 **What is screened:** whether the candidate knows reviewer counts, agreement measures and audit sampling that real efforts used.
@@ -386,7 +386,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X5a · W4 · thin · home NEW `ml-system-design:agents.eval-fleet-scheduler` (parent `ml-system-design:agents`, title 「设计评测机队的调度器：5,000 个批量作业不能挡住 20 个交付作业」)
+## X5a · W4 · thin · home NEW `agentic-system-design:agents.eval-fleet-scheduler` (parent `ml-system-design:agents`, title 「设计评测机队的调度器：5,000 个批量作业不能挡住 20 个交付作业」)
 
 **Interviewer question:** "A batch of 5,000 eval jobs launches; five minutes later a 20-job customer delivery arrives. How do you keep the delivery from queueing behind the batch?" (X5, DERIVED from `mc-sched`, Mercor, 2026-09-30; nobody reported it asked.)
 **What is screened:** admission control and fairness for a shared container fleet.
@@ -418,7 +418,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X5b · W4 · missing · home `ml-system-design:agents.eval-fleet-scheduler` (NEW, see X5a)
+## X5b · W4 · missing · home `agentic-system-design:agents.eval-fleet-scheduler` (NEW, see X5a)
 
 **Interviewer question:** "Your p90 eval spends 82% of its life waiting for a container. Where do you look first, and what would you assume is wrong that turned out not to be?" "A per-model LLM gateway queue already protects the provider. Why is that not enough, and where does the missing queue go?" "You cap concurrent jobs per model by hand. How would you set the cap automatically?" (X5, DERIVED.)
 **What is screened:** diagnosis before optimisation, and a feedback loop with a sensible signal.
@@ -445,7 +445,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X5c · W3 · thin · home `ml-system-design:agents.eval-fleet-scheduler` (NEW, see X5a)
+## X5c · W3 · thin · home `agentic-system-design:agents.eval-fleet-scheduler` (NEW, see X5a)
 
 **Interviewer question:** "Hot models take all the capacity; you give them dedicated lanes. What goes wrong as you add lanes?" and the analogue: "How does Kubernetes handle fair sharing across teams?" (X5, DERIVED; `kueue`.)
 **What is screened:** why static partitions fail, and a named open-source analogue.
@@ -466,7 +466,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X6a · W4 · thin · home NEW `ml-system-design:agents.rollout-sandbox-fleet` (parent `ml-system-design:agents`, title 「设计 RL rollout 的沙箱机队：一步训练同时起一万八千个沙箱」)
+## X6a · W4 · thin · home NEW `agentic-system-design:agents.rollout-sandbox-fleet` (parent `ml-system-design:agents`, title 「设计 RL rollout 的沙箱机队：一步训练同时起一万八千个沙箱」)
 
 **Interviewer question:** "Every task has its own 1+ GB image and a training step launches 18,000 rollouts at once. What breaks in Kubernetes and what do you do?" "A synchronous RL step cannot proceed until the slowest sandbox is ready; what do you optimise, average or tail?" "Pod per rollout or reuse the pod?" (X6, DERIVED from `gke-rl`, Google Cloud, 2026-09-29; the Mercor posting says "Manage and launch 10s of 1000s of containers, sandbox environments".)
 **What is screened:** a design that sees tail latency, image cardinality and control-plane load together.
@@ -496,7 +496,7 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 
 ---
 
-## X6b · W3 · thin · home `ml-system-design:agents.rollout-sandbox-fleet` (NEW, see X6a)
+## X6b · W3 · thin · home `agentic-system-design:agents.rollout-sandbox-fleet` (NEW, see X6a)
 
 **Interviewer question:** "A sandbox crashes mid-rollout; do you drop the trajectory?" "Pod per rollout or reuse the pod, and what is the risk of reuse?" (X6, DERIVED.)
 **What is screened:** failure accounting that does not bias the training signal, and isolation between episodes.
@@ -534,16 +534,16 @@ Order of the unit (each leaf needs only terms taught earlier or by a cited card)
 | X9b | 3 | thin | `ai-interview:t12.rlvr-rlhf`, NEW `ai-eng:t05.task-validity-oracle-anti-cheat` | 4 |
 | X11a | 3 | thin | `ai-eng:t05.benchmark-integrity-contamination-saturation-gam` | 3 |
 | X11b | 3 | thin | `ai-eng:t05.benchmark-integrity-contamination-saturation-gam` | 3 |
-| X10a | 4 | thin | NEW `ml-system-design:agents.task-synthesis-pipeline` | 6 |
-| X10b | 4 | missing | NEW `ml-system-design:agents.task-synthesis-pipeline` | 4 |
-| X12a | 3 | missing | NEW `ml-system-design:agents.task-review-qc` | 4 |
-| X12b | 3 | thin | NEW `ml-system-design:agents.task-review-qc` | 3 |
+| X10a | 4 | thin | NEW `agentic-system-design:agents.task-synthesis-pipeline` | 6 |
+| X10b | 4 | missing | NEW `agentic-system-design:agents.task-synthesis-pipeline` | 4 |
+| X12a | 3 | missing | NEW `agentic-system-design:agents.task-review-qc` | 4 |
+| X12b | 3 | thin | NEW `agentic-system-design:agents.task-review-qc` | 3 |
 | X37a | 2 | missing | `ai-eng:t05.agent-evals-trajectory-tool-calls-end-state-chec` | 1 |
-| X5a | 4 | thin | NEW `ml-system-design:agents.eval-fleet-scheduler` | 4 |
-| X5b | 4 | missing | NEW `ml-system-design:agents.eval-fleet-scheduler` | 4 |
-| X5c | 3 | thin | NEW `ml-system-design:agents.eval-fleet-scheduler` | 3 |
-| X6a | 4 | thin | NEW `ml-system-design:agents.rollout-sandbox-fleet` | 4 |
-| X6b | 3 | thin | NEW `ml-system-design:agents.rollout-sandbox-fleet` | 3 |
+| X5a | 4 | thin | NEW `agentic-system-design:agents.eval-fleet-scheduler` | 4 |
+| X5b | 4 | missing | NEW `agentic-system-design:agents.eval-fleet-scheduler` | 4 |
+| X5c | 3 | thin | NEW `agentic-system-design:agents.eval-fleet-scheduler` | 3 |
+| X6a | 4 | thin | NEW `agentic-system-design:agents.rollout-sandbox-fleet` | 4 |
+| X6b | 3 | thin | NEW `agentic-system-design:agents.rollout-sandbox-fleet` | 3 |
 
 Families judged: X5 to X12 and X37 are all carried by leaves above. None is dropped. X34-style overlap: X7 is the Vercel Y7 / E1-E8 territory; the Vercel eval-platform cards already teach most of it, so X7c is covered and X7a, X7b need only the Terminal-Bench / Harbor layout, run cost and the audit stages.
 
