@@ -24,7 +24,7 @@ export interface Log {
   read: Record<string, number>;
   marks: Record<string, { domain: string; node: string; label: string; at: number }>;
   talks: Talk[];
-  recent: { domain: string; node: string; at: number }[];
+  recent: { domain: string; node: string; title: string; at: number }[];
   prefs: Prefs;
 }
 export const EMPTY_LOG: Log = { v: 1, tries: {}, read: {}, marks: {}, talks: [], recent: [], prefs: { chars: true, open: false } };
@@ -59,8 +59,8 @@ export class Journal {
   }
   grade = (card: string, g: Grade, what?: string) => this.set((l) => ({ tries: { ...l.tries, [card]: { g, at: Date.now() } } }), what);
   sawCard = (card: string) => this.log.read[card] || this.set((l) => ({ read: { ...l.read, [card]: Date.now() } }));
-  visit = (domain: string, node: string) =>
-    this.set((l) => ({ recent: [{ domain, node, at: Date.now() }, ...l.recent.filter((r) => r.domain !== domain || r.node !== node)].slice(0, 12) }));
+  visit = (domain: string, node: string, title: string) =>
+    this.set((l) => ({ recent: [{ domain, node, title, at: Date.now() }, ...l.recent.filter((r) => r.domain !== domain || r.node !== node)].slice(0, 12) }));
   talk = (t: Talk, what?: string) => this.set((l) => ({ talks: [...l.talks, t] }), what);
   mark(card: string, at: { domain: string; node: string; label: string }, what?: string) {
     this.set((l) => {

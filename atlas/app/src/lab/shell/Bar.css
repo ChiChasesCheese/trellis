@@ -1,0 +1,34 @@
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s4); height: var(--bar-h); padding: 0 var(--s4); border-bottom: 1px solid var(--rule); background: var(--stock); z-index: 4; }
+/* the path gives way from the middle: the ends (home, here) keep their room longest */
+.path { display: flex; align-items: center; min-width: 0; white-space: nowrap; font-size: 13px; }
+.path > * { overflow: hidden; text-overflow: ellipsis; padding: var(--s1) 0; color: var(--pencil); }
+.path > * + * { margin-left: var(--s4); position: relative; overflow: clip; overflow-clip-margin: 12px; }
+.path > * + *::before { content: ""; position: absolute; left: -11px; top: 50%; width: 5px; height: 5px; border: solid var(--faint); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
+.path-home { flex: none; font-weight: 600; font-size: 15px; color: var(--graphite) !important; }
+.path-all, .path-subject { flex: 0 0 auto; }
+.path-mid { flex: 0 20 auto; min-width: 3em; }
+.path-here { flex: 0 1 auto; min-width: 4em; color: var(--graphite) !important; font-weight: 500; }
+.path a:hover { color: var(--ink); }
+.flip { display: flex; align-items: center; }
+.flip button { height: 32px; padding: 0 var(--s4); border: 1px solid var(--rule-strong); background: none; color: var(--pencil); cursor: pointer; font-size: 13px; }
+.flip button:first-child { border-radius: var(--r-ctl) 0 0 var(--r-ctl); }
+.flip button + button { border-left: 0; border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+.flip button[aria-pressed="true"] { background: var(--graphite); border-color: var(--graphite); color: var(--stock); }
+.flip button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.bar-tools { display: flex; gap: var(--s2); }
+.following { position: fixed; left: var(--s4); bottom: var(--s4); z-index: 6; list-style: none; margin: 0; padding: var(--s2) var(--s4); background: var(--card); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); animation: following 1ms 350ms both; }
+.following li { display: flex; justify-content: space-between; gap: var(--s4); min-height: 28px; align-items: center; }
+@keyframes following { from { visibility: hidden; } to { visibility: visible; } }
+@media (max-width: 1099px) { .path-all, .path-mid { display: none; } }
+@media (max-width: 700px) {
+  .bar { gap: var(--s2); padding: 0 var(--s2) 0 var(--s3); }
+  .path-home + .path-subject, .path-home + .path-all { display: none; }
+  .path:has(.path-here) .path-home { display: none; }
+  .path:has(.path-here) .path-all + .path-subject { display: none; }
+  .path-here { margin-left: 0 !important; }
+  .path-here::before { display: none; }
+  .btn--late { display: none; }
+  .bar .btn, .flip button { height: 44px; }
+  .flip button { padding: 0 var(--s3); }
+  .flip .keys { display: none; }
+}

@@ -96,7 +96,7 @@ export function baseCommands({ place, go, world, map, card, layer, setLayer, jou
     { id: "link", group: "local", name: w("复制链接", "Copy link"), keys: ["c"], when: both, run: () => void navigator.clipboard?.writeText(location.href.split("#")[0] + hrefOf(place)).then(() => toast(say(w("链接已复制", "Link copied"))), () => toast(say(w("浏览器不允许复制", "The browser refused to copy")))) },
     { id: "undo", group: "local", name: w("撤销", "Undo"), keys: ["mod+z"], run: () => (journal.undo() === null ? false : toast(say(w("已撤销", "Undone")))) },
     { id: "theme", group: "view", name: w("深色 / 浅色", "Dark / light"), keys: ["shift+t"], run: toggleTheme },
-    { id: "lang", group: "view", name: w("界面语言：English", "Interface language: 中文"), run: () => chooseLang(lang === "en" ? "zh" : "en") },
+    { id: "lang", group: "view", name: w("界面换成 English", "Switch the interface to 中文"), run: () => chooseLang(lang === "en" ? "zh" : "en") },
     { id: "home", group: "go", name: w("首页", "Home"), keys: ["g h"], run: () => go({ do: "home" }) },
     { id: "subjects", group: "go", name: w("所有学科", "All subjects"), keys: ["g s"], run: () => go({ do: "map" }) },
     { id: "making", group: "go", name: w("怎么做出来的", "How it is made"), keys: ["g w"], run: () => go({ do: "making" }) },

@@ -60,7 +60,7 @@ describe("journal", () => {
     const store = { getItem: () => null, setItem: vi.fn() };
     const j = new Journal(store);
     j.grade("c", 1, "graded");
-    j.visit("k", "n");
+    j.visit("k", "n", "N");
     expect(j.undo()).toBe("graded");
     expect(j.get().tries).toEqual({});
     expect(j.get().recent).toHaveLength(1);

@@ -81,7 +81,7 @@ export function CardStage({ atlas, place, going, remote, world, recipe, handle }
     if (!node || !world) return;
     world.warm(node.id);
     if (turn?.next) world.warm(turn.next.id);
-    journal.visit(world.id, node.id);
+    journal.visit(world.id, node.id, node.title);
   }, [node?.id, world?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!at) return null;
   const cards = Array.isArray(text) ? text : null;
