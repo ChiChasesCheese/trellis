@@ -1,6 +1,6 @@
 # How the study planner decides what to learn next
 
-The planner (`trellis/plan.py`, fed by `scripts/study_plan.py` and `scripts/plan_evidence.py`) answers one question
+The planner (`trellis/plan.py`, fed by `planner/inputs/` and run by `scripts/study_plan.py`; the evidence by `scripts/plan_evidence.py`) answers one question
 every morning: which cards are worth learning next, given what interviews ask and what the learner already holds.
 Every number it uses comes from data that can be inspected; this page says which data, how it is combined, and where
 it is weak.
@@ -203,7 +203,7 @@ The code keeps processing apart from analysis.
 
 ## 9. A fixed study sprint
 
-`sprint` in the local config runs a fixed number of days at a fixed new-card rate (`scripts/plan_sprint.py`), for a learner who wants the most common
+`sprint` in the local config runs a fixed number of days at a fixed new-card rate (`planner/model/sprint.py`), for a learner who wants the most common
 ideas in a short time. Picking is `trellis.plan.coverage_order`: greedily take the card that adds most exam-point coverage, each leaf in its teaching
 order, so the gain of a card shrinks as its point fills up and stops at zero once the point has enough cards. Personal boosts do not enter this
 pick. The cards are then laid out over the days by topic, prerequisites first, so a day has a theme; each practice day adds the cards of one
