@@ -74,3 +74,17 @@ def test_a_reading_drill_or_case_on_a_missing_node_is_an_error_unless_the_merged
     assert report.errors == [f"{kind}.md: node 'ghost' not in skeleton" for kind in ("reading", "drill", "case")]
     assert validate(skeleton, cards, errors, readings=[lost[0]], drills=[lost[1]], cases=[lost[2]],
                     also_nodes={"ghost"}).errors == []
+
+
+def test_link_coverage_exactly_at_the_target_is_not_a_warning(tmp_path):
+    # ten cards, seven of them with a link in the answer: 7/10 is the 70% target, so no warning; six of ten is below it
+    def project(linked: int) -> list:
+        files = {f"c{i}.md": card(f"c{i}", "alpha.one", f"Q{i}?", "See [docs](https://example.org/d)." if i < linked else "Plain.")
+                 for i in range(10)}
+        return make(tmp_path / f"p{linked}", files)
+
+    for linked, below in ((7, False), (6, True)):
+        (tmp_path / f"p{linked}").mkdir()
+        skeleton, cards, errors = project(linked)
+        warnings = validate(skeleton, cards, errors).warnings
+        assert any(w.startswith(f"link coverage {linked}/10") for w in warnings) is below
