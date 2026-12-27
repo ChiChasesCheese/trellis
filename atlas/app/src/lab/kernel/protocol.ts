@@ -64,7 +64,8 @@ export interface MapProps {
   /** `domainId`: the node is in another subject, which opens with it selected */
   onSelect: (nodeId: string | null, domainId?: string) => void;
   onRead: (nodeId: string, cardId?: string | null) => void;
-  onSubject: (domainId: string | null) => void;
+  /** `quiet`: the reader only moved the picture; the path follows without a step for Back */
+  onSubject: (domainId: string | null, quiet?: boolean) => void;
   expose: (h: MapHandle | null) => void;
 }
 

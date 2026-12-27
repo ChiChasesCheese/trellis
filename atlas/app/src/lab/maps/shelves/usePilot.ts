@@ -90,7 +90,7 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
         // something chosen keeps its place in the path until it is let go
         if (!s || !active || selected) return;
         const to = follow(plate, s.view, s.size, domainId);
-        if (to !== domainId) place(to, null), onSubject(to);
+        if (to !== domainId) place(to, null), onSubject(to, true);
       },
       step: (dir) => {
         const s = stage.current;
