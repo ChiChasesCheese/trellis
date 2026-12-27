@@ -48,5 +48,8 @@ overview: [../README.md](../README.md); the full user guide: [guide.md](guide.md
 | [0019](adr/0019-the-page-is-assembled-from-parts-that-only-know-a-contract.md) | The page is assembled from parts that only know a contract |
 | [0020](adr/0020-marks-made-on-the-page-become-reviews-in-anki.md) | Marks made on the page become reviews in Anki |
 | [0021](adr/0021-the-english-is-written-ahead-and-shipped-with-the-data.md) | The English is written ahead and shipped with the data |
+| [0022](adr/0022-commands-call-the-planner-the-planner-calls-the-library.md) | Commands call the planner, the planner calls the library |
+| [0023](adr/0023-the-planner-decides-before-it-writes.md) | The planner decides before it writes |
+| [0024](adr/0024-changes-start-from-a-spec-and-end-in-a-run.md) | Changes start from a spec and end in a run |
 
 - [The study system (Trellis 1.0)](explanation/study-system.md): one source per thing, daily decks, sprint decks, scheduled tasks, Anki full-sync rules, privacy.

@@ -16,12 +16,26 @@ why it was taken over is in [ADR 0024](../docs/adr/0024-changes-start-from-a-spe
 | Change | What | State |
 |---|---|---|
 | [001](001-one-way/proposal.md) | Dependencies point one way; one Anki client | in progress |
-| [002](002-planner/proposal.md) | The daily planner becomes a package; retired decks go | planned |
-| [003](003-core/proposal.md) | The command line and the card renderer, one job per module | planned |
-| [004](004-atlas-app/proposal.md) | The Atlas app by feature; the contract is checked against its schema | planned |
+| [002](002-planner/proposal.md) | The daily planner becomes a package; retired decks go | in progress |
+| [003](003-core/proposal.md) | The command line and the card renderer, one job per module | in progress |
+| [004](004-atlas-app/proposal.md) | The Atlas app by feature; the contract is checked against its schema | waits for Chi |
 | [005](005-portfolio/proposal.md) | A stranger can see what this is, run it and check the claims | planned |
 
 ## Resuming
 
-Branch `refactor/deep-modules`, worktree `~/Code/trellis-refactor`. Read this page, then the first `tasks.md` with an open box.
-`main` is not touched; the result is a draft pull request, merged only when Chi says so.
+Start: `origin/atlas-lab` at 7923d4ba (it holds all of `main`). **`atlas/app` is read-only until Chi says otherwise**: change 004 waits, and its
+design has to be read again against [ADR 0019](../docs/adr/0019-the-page-is-assembled-from-parts-that-only-know-a-contract.md), which came with that branch. Nothing is pushed to
+`atlas-lab` or `main`; the result is a draft pull request, merged only when Chi says so.
+
+| Branch | Worktree | What | State |
+|---|---|---|---|
+| `refactor/backend` | `~/Code/trellis-refactor-core` | the branch everything comes together on; change 003 is worked on here | 003 T1 next |
+| `refactor/deep-modules` | `~/Code/trellis-refactor` | change 002 (`planner/`, `scripts/`), started from `main`; to be rebased onto `refactor/backend` when done | T1–T2 in work |
+| `refactor/portfolio` | `~/Code/trellis-refactor-portfolio` | change 005; the same | T1 done, not committed yet |
+| `refactor/app` | `~/Code/trellis-refactor-app` | change 004, three commits of moves on the old `main` | stopped 2026-12-27 04:03 |
+
+Behaviour is checked against a recording in a private lab folder on Chi's machine (`~/.local/state/trellis-refactor-lab`, tools in it under `tools/`):
+`tools/same.sh <worktree> <copy name> [scenario …]` and `tools/decks.py`. Read this page, then the first `tasks.md` with an open box, then `git log` of each branch.
+
+**To port before a merge:** scripts written in the main checkout on the evening of 2026-12-27 and never committed
+(`scripts/company_branch.py` with its test, `load_plan` in `company_deck.py`, a second local file in `trellis/build.py` `load_extra_related`).
