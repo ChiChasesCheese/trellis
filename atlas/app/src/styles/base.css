@@ -34,6 +34,9 @@ p { text-wrap: pretty; }
 }
 .btn:hover { border-color: var(--rule-strong); color: var(--graphite); }
 .btn:active { transform: scale(0.97); }
+/* a link drawn as a button centres its text as a <button> does */
+a.btn { display: inline-flex; align-items: center; justify-content: center; white-space: nowrap; }
+a.btn:hover { text-decoration: none; }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .select {
   height: 28px; border: 1px solid var(--rule); border-radius: var(--r-ctl);

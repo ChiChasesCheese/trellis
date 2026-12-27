@@ -38,18 +38,18 @@ describe("overview", () => {
     expect(row).toBeTruthy();
     expect(screen.getByText(/个领域/)).toBeTruthy();
     expect(document.querySelector(".heat svg")).toBeTruthy();
-    expect(document.querySelectorAll(".cat tbody tr").length).toBe(3);
+    expect(document.querySelectorAll(".cat tbody:not(.cat-fold) tr").length).toBe(3); // one of them folded away
     // strips are drawn
     expect(document.querySelector(".cat .strip")).toBeTruthy();
   });
 
-  it("the ready column leads: its header explains it, and the whole row is one link", async () => {
+  it("the ready column's header explains it, and the whole row is one link", async () => {
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("link", { name: /甲 Alpha/ });
     const head = screen.getByRole("button", { name: /^可以开始/ });
     expect(head.getAttribute("title")).toMatch(/前置都稳了/);
     // one tab stop per row; the link is stretched over the row (CSS), so a click anywhere in it opens the domain
-    for (const tr of document.querySelectorAll(".cat tbody tr")) {
+    for (const tr of document.querySelectorAll(".cat tbody:not(.cat-fold) tr")) {
       expect(tr.querySelectorAll("a, button, input, select").length).toBe(1);
       expect(tr.querySelector("a")!.getAttribute("href")).toMatch(/^#\/d\//);
     }

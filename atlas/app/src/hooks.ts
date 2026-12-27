@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
+import type { Lang } from "./contract";
 import { parseHash, type Route } from "./router";
 
 export function useRoute(): Route {
@@ -46,14 +47,35 @@ export function useMedia(query: string): boolean {
 
 export type Theme = "light" | "dark";
 
-const read = (): Theme | null => {
+const stored = <T extends string>(key: string, allowed: readonly T[]): T | null => {
   try {
-    const v = localStorage.getItem("atlas-theme");
-    return v === "light" || v === "dark" ? v : null;
+    const v = localStorage.getItem(key);
+    return allowed.find((a) => a === v) ?? null;
   } catch {
     return null;
   }
 };
+
+const store = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private window: the choice lasts for this page only */
+  }
+};
+
+/** public/theme.js reads the same key before the first paint */
+const read = () => stored<Theme>("atlas-theme", ["light", "dark"]);
+
+/** The interface language the reader chose here; null means the site's own. */
+export function useChosenLang(): [Lang | null, (l: Lang) => void] {
+  const [lang, setLang] = useState(() => stored<Lang>("atlas-lang", ["zh", "en"]));
+  const choose = useCallback((l: Lang) => {
+    setLang(l);
+    store("atlas-lang", l);
+  }, []);
+  return [lang, choose];
+}
 
 /** Follows the system until the toggle is used. The attribute on <html> is what the tokens key on. */
 export function useTheme(): [Theme, () => void] {
@@ -66,11 +88,7 @@ export function useTheme(): [Theme, () => void] {
   const toggle = useCallback(() => {
     const next: Theme = theme === "dark" ? "light" : "dark";
     setChosen(next);
-    try {
-      localStorage.setItem("atlas-theme", next);
-    } catch {
-      /* private window: the choice lasts for this page only */
-    }
+    store("atlas-theme", next);
   }, [theme]);
   return [theme, toggle];
 }

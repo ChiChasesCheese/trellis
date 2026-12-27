@@ -57,7 +57,7 @@ async function expectFramed(page: Page, selector: string, parent: string) {
 test("overview: totals, sort by a column, open a domain", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: /甲 Alpha/ })).toBeVisible();
-  await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+  await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
   await expect(page.locator(".heat svg")).toBeVisible();
   await expect(page).toHaveTitle("Trellis 样例");
   await page.getByRole("button", { name: /^弱项/ }).click();
@@ -286,9 +286,9 @@ test("the selected node is marked by more than colour; the map's lines keep 3:1 
   expect(await worst()).toBeGreaterThanOrEqual(3);
 });
 
-test("overview: the whole row opens the domain; the ready column is the action", async ({ page }) => {
+test("overview: the whole row opens the domain; the ready column explains itself", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+  await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
   await expect(page.getByRole("button", { name: /^可以开始/ })).toHaveAttribute("title", /前置都稳了/);
   expect(await page.locator(".cat tbody tr").first().evaluate((e) => getComputedStyle(e).cursor)).toBe("pointer");
   // a click on a number, far from the name, still opens that row's domain
@@ -547,7 +547,7 @@ test.describe("round 5: the approved review's should-fix items", () => {
 
   test("a tagline in site.json shows under the overview total, and none shows nothing", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+    await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
     await expect(page.locator(".ov-tagline")).toHaveCount(0);
     await patch(page, "site.json", (t) => JSON.stringify({ ...JSON.parse(t), tagline: "一句话说明这是什么。" }));
     await page.goto("/#/");
@@ -627,9 +627,9 @@ test.describe("round 5: the approved review's should-fix items", () => {
       }
     });
 
-    test("390x844: the overview keeps the 可开始 count as a line under the domain title, in ink", async ({ page }) => {
+    test("390x844: the overview keeps the 可开始 count as a line under the domain title", async ({ page }) => {
       await page.goto("/");
-      await expect(page.locator(".cat tbody tr")).toHaveCount(3);
+      await expect(page.locator(".cat tbody tr:visible")).toHaveCount(3) // two started, and the fold row;
       const m = await page.evaluate(() => {
         const row = [...document.querySelectorAll(".cat tbody tr")].find((r) => r.querySelector(".rdy-s"))!;
         const a = row.querySelector("td.name a")!.getBoundingClientRect();

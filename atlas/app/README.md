@@ -94,12 +94,16 @@ so they keep 3:1 on the dark stock.
 
 Every string the page shows is in `src/strings.ts`, keyed by `site.lang` (`zh`, `en`; anything else reads as zh). Numbers
 in the explanations (weak, blocked) come from `site.thresholds`. `site.sort: "skeleton"` is the export order. The page
-title is `site.title`; while the data is loading the header has no title. A `site.json` or `index.json` that is a web page
+title is `site.title`; while the data is loading the header has no title. `site.lang` is the default interface language;
+the header's EN / 中文 button changes it here (kept in `localStorage` `atlas-lang`, `<html lang>` follows, content titles stay
+as written). With the interface in English, a separate link sends the cards through Google's translation proxy. The theme
+choice (`atlas-theme`) is applied before the first paint by `public/theme.js`, a file because the CSP forbids inline script.
+The first page shows the owner's optional `site.about`, `site.author` and `site.links` (only http(s) links, none for external data). A `site.json` or `index.json` that is a web page
 (wrong content type, or a body starting with `<`) stops at once with a message, no retries.
 
 ## Components (`src/components/`)
 
-Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers; 可以开始 in ink with a title, the whole row is one stretched link), Strip (the
+Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers, the whole row is one stretched link, untouched domains folded), Strip (the
 signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default),
 MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole), NextPanel (先补 / 可以开始 / 等前置 · 待写),
 Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
