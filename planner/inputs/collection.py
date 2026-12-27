@@ -7,13 +7,21 @@ from trellis.anki import cards_info, invoke, notes_info
 from trellis.traces import Trace, card_id_from_tags
 
 
-# the deck itself, and the daily decks that borrow its cards
+# the deck itself, and the daily decks that borrow its cards (the first two are retired: a card an earlier run left there is still read)
 SYSTEM_DESIGN_DECKS = ("系统设计", "1 今日计划", "今日 100（面试轮廓）", "5 系统设计高频题")
+
+
+DUE_DECKS = ("系统设计", "1 今日计划")  # the second is retired; a card left there still counts as due
 
 
 def in_decks(names: list[str] | tuple[str, ...]) -> str:
     """An Anki search for any of these decks (quotes and backslashes in a name are escaped)."""
     return " OR ".join('"deck:' + name.replace("\\", "\\\\").replace('"', '\\"') + '"' for name in names)
+
+
+def cards_of(query: str, call: Callable = invoke) -> list[dict]:
+    """What Anki knows of every card an Anki search finds (a card deleted meanwhile comes back empty and is left out)."""
+    return [c for c in cards_info(call("findCards", query=query), call) if c.get("note")]
 
 
 def idents(cards: list[dict], call: Callable = invoke) -> dict[int, str]:
@@ -52,3 +60,8 @@ def anki_today(call: Callable = invoke) -> int:
         if found:
             return call("cardsInfo", cards=found[:1])[0]["due"] - k
     raise RuntimeError("no review card due within 60 days of today")
+
+
+def due_count(call: Callable = invoke) -> int:
+    """How many cards of the system-design decks are due (or in their learning steps)."""
+    return len(call("findCards", query=f"({in_decks(DUE_DECKS)}) is:due"))

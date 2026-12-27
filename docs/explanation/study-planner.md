@@ -1,6 +1,6 @@
 # How the study planner decides what to learn next
 
-The planner (`trellis/plan.py`, fed by `planner/inputs/` and run by `scripts/study_plan.py`; the evidence by `scripts/plan_evidence.py`) answers one question
+The planner (`trellis/plan.py`; `planner/` reads the inputs, decides the day, writes the report and applies it to Anki; `scripts/study_plan.py` holds the order; the evidence by `scripts/plan_evidence.py`) answers one question
 every morning: which cards are worth learning next, given what interviews ask and what the learner already holds.
 Every number it uses comes from data that can be inspected; this page says which data, how it is combined, and where
 it is weak.
@@ -120,17 +120,18 @@ Cards are taken greedily by value, under three rules:
 The picks are then ordered so that prerequisite topics come first, and they are dealt in three stages: weak spots,
 concepts and technologies, whole questions.
 
-## 6. One deck for the day
+## 6. The day's parts
 
-`scripts/daily_extra.py` extends the daily deck beyond system design, so the learner opens one deck.
+What the plan decides (`planner/decide/today.py`) it does not deal into a deck of its own: 今日计划, 今日算法 and 今日低层设计 are retired
+([ADR 0020](../adr/0020-the-planner-decides-before-it-writes.md)), and the daily quiz with them. Chi studies the decks themselves; the
+plan's picks are the report and the dashboard, and the numbers they show. Two things are still dealt:
 
-- **LeetCode:** problems just solved, new problems by importance, and similar problems after a forget. A similar problem
-  is one the failed problem's solution lists, or one sharing its techniques, patterns and pitfalls.
-- **Reviews:** every deck's due cards, ranked by `deck weight × (0.3 + value percentile in its deck) × urgency`, where
-  `urgency = 1 + min(2, days overdue / interval)`. A daily budget takes the top; the rest wait in their decks. One copy
-  of a LeetCode problem is reviewed at a time.
+- **The deep dive** (`planner/decide/deep_dive.py`): one design question a day in the deck 5 系统设计高频题, its cards in teaching order.
+- **The review pick** (`planner/decide/reviews.py`): every deck's due cards, ranked by `deck weight × (0.3 + value percentile in its deck) × urgency`,
+  where `urgency = 1 + min(2, days overdue / interval)`. A daily budget takes the top; the rest wait in their decks. One copy of a LeetCode
+  problem is counted at a time. Nothing is dealt from it any more: the report says how many cards it would take.
 
-Moved cards record their home deck and go back on the next run. The decks the plan owns deal no new cards themselves.
+Moved cards record their home deck (`planner/apply/decks.py`) and go back on the next run.
 
 With `pure_coverage` set, a day's system-design cards are the ones that add the most exam-point coverage, with no personal boosts;
 whole questions keep their reserved share.
@@ -141,9 +142,7 @@ The dashboard also ranks unlearned cards by information worth: coverage added pe
 
 With `essence` set, the deck is treated as reference and only an essence is dealt: one card for each of the 400 heaviest shared exam points not held yet, then practice on whole questions. Low-level design has no exam points on most of its cards yet, so its essence is a rule: core foundations, a dozen cards of method and of concurrency, and the first cards of the most-reported problems.
 
-Each subject has its own part of the deck and its own daily budget of new cards and reviews, so one cannot starve another:
-system design, low-level design and LeetCode. New cards dealt and not learned stay first the next day, in a `0 昨天没学完` part,
-and count against that day's budget.
+The daily budget of new cards of each deck is `caps` in the config, set last by `planner/apply/presets.py` (`scripts/daily_cap.py`).
 
 ## 7. Shared knowledge first
 

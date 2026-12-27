@@ -25,10 +25,13 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+from planner.inputs import config, files  # noqa: E402
+from planner.model.decks import in_daily  # noqa: E402
 from trellis.anki import invoke as call  # noqa: E402
 
-PLAN = ROOT / "sources/local/plan"
+PLAN = config.PLAN
 HOMES = PLAN / "company_homes.json"
 
 
@@ -89,7 +92,6 @@ def reserved() -> set[str]:
 
 
 def deal() -> int:
-    import daily_extra
     c, d = cfg(), deck()
     plan = json.loads((ROOT / c["plan"]).read_text(encoding="utf-8"))
     claimed = set()  # a card belongs to the first sprint deck whose plan names it
@@ -110,7 +112,7 @@ def deal() -> int:
     for cid, ident in _ident(cards).items():
         by_ident[ident].append(next(x for x in cards if x["cardId"] == cid))
     missing = [i for i in want if i not in by_ident]
-    home, daily_home = homes(), daily_extra.homes()
+    home, daily_home = homes(), files.homes()
     inside = _info(call("findCards", query=in_deck(d)))
     keep = {x["cardId"] for xs in by_ident.values() for x in xs}
     back = defaultdict(list)
@@ -125,12 +127,12 @@ def deal() -> int:
             if x["deckName"] != want[ident]:
                 if not x["deckName"].startswith(d):
                     # borrowed today by a daily deck: its home is the daily deck's record, which this deck now owns
-                    home[str(x["cardId"])] = daily_home.pop(str(x["cardId"]), x["deckName"]) if daily_extra.in_daily(x["deckName"]) else x["deckName"]
+                    home[str(x["cardId"])] = daily_home.pop(str(x["cardId"]), x["deckName"]) if in_daily(x["deckName"]) else x["deckName"]
                 moves[want[ident]].append(x["cardId"])
     for sub, ids in moves.items():
         call("changeDeck", cards=ids, deck=sub)
     HOMES.write_text(json.dumps(home, ensure_ascii=False, indent=0), encoding="utf-8")
-    daily_extra.HOMES.write_text(json.dumps(daily_home, ensure_ascii=False, indent=0), encoding="utf-8")
+    config.HOMES.write_text(json.dumps(daily_home, ensure_ascii=False, indent=0), encoding="utf-8")
     _preset(d, c.get("new_per_day", 60))
     empty = sorted((x for x in call("deckNames") if x.startswith(d + "::") and not call("findCards", query=in_deck(x))), key=len, reverse=True)
     if empty:

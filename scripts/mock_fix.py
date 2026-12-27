@@ -24,7 +24,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
-PLAN = ROOT / "sources/local/plan"
+from planner.decide import deep_dive  # noqa: E402
+from planner.inputs import config, files  # noqa: E402
+PLAN = config.PLAN
 KEPT = PLAN / "mocks"
 DONE = KEPT / "processed.json"
 CARDS = ROOT / "vault/domains/system-design/cards/premium/mockfix"
@@ -50,18 +52,16 @@ def skeleton():
 
 
 def questions() -> dict[str, str]:
-    import deep_dive
     sk = skeleton()
     return {n.id: n.title for n in sk.by_id.values() if deep_dive.is_question(n.path()[0].id, n.id) and n.parent and n.parent.id in ("s05", "tt.sd")}
 
 
 def guess(folder: Path, qs: dict[str, str]) -> str | None:
     """The mock's question: today's deep dive when the names agree, else the question whose name the folder or recap carries."""
-    import deep_dive
     text = folder.name.replace("_", " ").lower() + " " + ((folder / "recap.md").read_text(encoding="utf-8")[:400].lower() if (folder / "recap.md").exists() else "")
     words = lambda s: {w for w in re.split(r"[^a-z0-9]+", s.lower()) if len(w) > 2}  # noqa: E731
     best = max(qs, key=lambda q: len(words(q + " " + qs[q]) & words(text)), default=None)
-    current = deep_dive.load().get("current")
+    current = files.deep_dive_state().get("current")
     if current and words(current + " " + qs.get(current, "")) & words(text):
         return current
     return best if best and words(best + " " + qs[best]) & words(text) else current
@@ -151,11 +151,10 @@ def place(topic: str, deal: bool) -> int:
     print((r.stdout + r.stderr).strip()[-600:])
     if r.returncode:
         return 1
-    import deep_dive
-    state = deep_dive.load()
+    state = files.deep_dive_state()
     if state.get("current") != topic:  # the mock's question becomes today's, so its cards are dealt now
         state["current"], state["since"] = topic, date.today().isoformat()
-        deep_dive.STATE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
+        config.DEEP_DIVE.write_text(json.dumps(state, ensure_ascii=False, indent=1), encoding="utf-8")
     if deal:
         r = subprocess.run(["uv", "run", "python", "scripts/study_plan.py", "deep"], cwd=ROOT, capture_output=True, text=True)
         print((r.stdout or r.stderr).strip().splitlines()[-1])

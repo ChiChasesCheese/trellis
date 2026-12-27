@@ -212,6 +212,18 @@ CARDS = ROOT / "vault/interviews/core/leetcode/tree/cards"
 PROBLEMS = ROOT / "vault/interviews/core/leetcode/problems"
 
 
+def reviews_view():
+    """For the daily plan's review pick: how important each problem is, and which problem a card of the vault is."""
+    import lc_analysis
+    from planner.inputs.reviews import LeetCode
+    from planner.inputs import files
+    probs = files.lc_problems()
+    built = build()
+    named = {c["slug"] for lst in built["lists"] for _, x in leaves(lst) for c in x["candidates"]}
+    slugs_of, known = lc_analysis.card_slugs(), set(probs) | named  # a problem added to a thin leaf has no analysis row yet
+    return LeetCode({slug: p.get("importance", 0.0) for slug, p in probs.items()}, lambda ident: lc_analysis.resolve(ident, slugs_of, known)[0])
+
+
 def card_id(leaf_id: str) -> str:
     return "lct-learn-" + leaf_id.replace(".", "-")
 

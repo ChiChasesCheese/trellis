@@ -68,13 +68,18 @@ def make_project(root: Path) -> Path:
     return root
 
 
-def digest(root: Path, cfg: dict) -> dict:
-    """What a config makes of the deck: the cards that stay, their weights and edges, the exam points' weights."""
+def build(root: Path, cfg: dict) -> system_design.Inputs:
+    """The invented deck as the planner reads it, for a config."""
     with ExitStack() as stack:
         for name in ("EVIDENCE", "DAG", "REPORT_BANK"):
             stack.enter_context(mock.patch.object(config, name, root / "absent" / name))
         stack.enter_context(mock.patch.object(exam_points, "KP", root / "kp"))
-        got = system_design.build(cfg, root)
+        return system_design.build(cfg, root)
+
+
+def digest(root: Path, cfg: dict) -> dict:
+    """What a config makes of the deck: the cards that stay, their weights and edges, the exam points' weights."""
+    got = build(root, cfg)
     return {"cards": sorted((c.id, round(c.freq, 9), c.rank) for c in got.cards),
             "base": {t: round(v, 9) for t, v in sorted(got.base.items())},
             "edges": sorted((e.src, e.dst, round(e.strength, 9), e.kind) for e in got.edges),

@@ -1,6 +1,6 @@
 """系统设计高频题: one system-design question a day, all its cards in order, plus the reviews of the questions done before.
 
-study_plan.py calls `pick` during the daily run; the cards it returns go into the deck 5 系统设计高频题 and no other.
+The cards it returns go into the deck 5 系统设计高频题 and no other.
 
 Order (Chi, 2026-11-12: by exam-point coverage). Every question done before counts as held. The next question is the
 one whose cards, once held, add the most exam-point weight to what is held. The deck names, per question, the share of
@@ -8,61 +8,46 @@ all exam-point weight held once it is learnt and how much it adds. A question st
 been seen; then the next one is chosen. Questions in the plan config's `deep_dive.paused` are skipped for now.
 
 A question brings its foundations (Chi, 2026-11-12: 「以一个题为标的，去学习这个题相关的所有卡片」): for every exam point
-the question needs (plan kp questions/<q>.json), the cards that teach the point in its own topic, prerequisites first.
-They are dealt before the question's own cards, one sub-deck per topic, and count towards the question's coverage.
+the question needs, the cards that teach the point in its own topic, prerequisites first. They are dealt before the
+question's own cards, one sub-deck per topic, and count towards the question's coverage.
 
-The questions are the design problems (s05, without the collection of real systems) and TikTok's system-design
-questions (tt.sd.*). State lives in
-sources/local/plan/deepdive.json: the question in progress, the day it started, and the questions done.
+The questions are the design problems (s05, without the collection of real systems) and TikTok's system-design questions
+(tt.sd.*). The state (the question in progress, the day it started, the questions done) is read by the caller and comes back
+changed in the result; this module reads and writes nothing.
 """
 from __future__ import annotations
 
-import json
+import copy
+from dataclasses import dataclass
 from collections import defaultdict
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-STATE = ROOT / "sources/local/plan/deepdive.json"
-DECK = "5 系统设计高频题"
+from ..model.exam import NOT_A_QUESTION
+
 REVIEW = "9 复习"
 MOCK_FIX = "-mockfix-"  # card ids written from a real mock of the question: dealt first, as part 0
-
-
-KP = ROOT / "sources/local/plan/kp"
 ROLE = {"必讲": 0, "追问": 1, "加分": 2}
-NOT_A_QUESTION = {"q.in-the-wild"}  # 真实系统案例: a collection of real systems, not one problem to design
-
-
 # 通览 cards (an article's frame, ADR 0013) stay in the tour deck 系统设计::00 通览: a deep dive does not borrow them, so
 # the tour can always be read through whole.
 TOUR_CARDS = "hi-ov-"
+UPCOMING = 8  # the questions whose answers can be written ahead (MOCK_FIX_DAILY, ANSWER_AGENT)
 
 
 def is_question(top: str, topic: str) -> bool:
     return (top == "s05" or topic.startswith("tt.sd.")) and topic not in NOT_A_QUESTION
 
 
-def paused() -> set[str]:
-    """Questions set aside for now (plan config `deep_dive.paused`): skipped, and left if one is in progress."""
-    f = ROOT / "sources/local/plan/config.json"
-    cfg = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
-    return set(cfg.get("deep_dive", {}).get("paused", []))
-
-
-def foundations(prereq: dict[str, list[str]]) -> dict[str, list[tuple[str, str]]]:
+def foundations(prereq: dict[str, list[str]], topic_docs: list[dict], question_docs: list[dict]) -> dict[str, list[tuple[str, str]]]:
     """Question -> (card, topic) for the cards that teach its exam points in each point's own topic, in learning
     order: prerequisites before the points that lean on them, then 必讲 before 追问 before 加分."""
-    docs = [json.loads(f.read_text(encoding="utf-8")) for f in sorted((KP / "topics").glob("*.json"))]
-    home = {k["id"]: d["topic"] for d in docs for k in d["kps"]}
+    home = {k["id"]: d["topic"] for d in topic_docs for k in d["kps"]}
     teach: dict[str, list[str]] = defaultdict(list)
-    for d in docs:
+    for d in topic_docs:
         for cid, ks in d.get("cards", {}).items():
             for k in ks:
                 if home.get(k) == d["topic"]:
                     teach[k].append(cid)
     out = {}
-    for f in sorted((KP / "questions").glob("*.json")):
-        q = json.loads(f.read_text(encoding="utf-8"))
+    for q in question_docs:
         pos = {n["kp"]: (ROLE.get(n.get("role"), 3), i) for i, n in enumerate(q.get("needs", []))}
         order: list[str] = []
 
@@ -79,27 +64,17 @@ def foundations(prereq: dict[str, list[str]]) -> dict[str, list[tuple[str, str]]
     return out
 
 
-def load() -> dict:
-    return json.loads(STATE.read_text(encoding="utf-8")) if STATE.exists() else {"current": None, "since": None, "done": []}
-
-
-def pick(cards, model, card_mastery: dict[str, float], top, title, seen: set[str], due: set[str], day: str,
-         node: dict | None = None) -> dict | None:
-    """Today's question, its cards to study (unseen, or seen and due) in teaching order, the due cards of earlier
-    questions, and the coverage once it is learnt. `cards` are the plan's cards; `top(topic)` the top node of a topic;
-    `node` the skeleton's nodes by id, whose order under the question is the order the cards are dealt in."""
-    state = load()
+def _by_question(cards, model, top, documents) -> tuple[dict[str, list], dict[str, dict[str, str]]]:
+    """Each question's cards in dealing order (its foundations first), and each question's foundation cards with their topic."""
     by_q: dict[str, list] = defaultdict(list)
     for c in cards:
         if is_question(top(c.topic), c.topic) and c.id in model.cards and not c.id.startswith(TOUR_CARDS):
             by_q[c.topic].append(c)
-    if not by_q:
-        return None
     for v in by_q.values():
         v.sort(key=lambda c: c.rank)
     by_id = {c.id: c for c in cards}
-    base_of: dict[str, dict[str, str]] = {}  # question -> its foundation cards, in learning order, with their topic
-    for q, found in foundations(model.prereq).items():
+    base_of: dict[str, dict[str, str]] = {}
+    for q, found in foundations(model.prereq, *documents).items():
         if q in by_q:
             own = {c.id for c in by_q[q]}
             base_of[q] = {}
@@ -108,63 +83,66 @@ def pick(cards, model, card_mastery: dict[str, float], top, title, seen: set[str
                         and not is_question(top(by_id[cid].topic), by_id[cid].topic)):
                     base_of[q][cid] = t
             by_q[q] = [by_id[i] for i in base_of[q]] + by_q[q]
+    return by_q, base_of
+
+
+def _gain(model, held: dict[str, float], base: float, cards: list) -> float:
+    trial = dict(held)
+    trial.update({c.id: 1.0 for c in cards})
+    return model.coverage(trial) - base
+
+
+def _upcoming(model, held: dict[str, float], by_q: dict[str, list], rest: list[str]) -> list[str]:
+    """The next questions after today's, each the one that adds the most once the earlier ones are held."""
+    later, out = dict(held), []
+    for _ in range(UPCOMING):
+        if not rest:
+            break
+        b = model.coverage(later)
+        nxt = max(rest, key=lambda q: _gain(model, later, b, by_q[q]))
+        out.append(nxt)
+        rest.remove(nxt)
+        later.update({c.id: 1.0 for c in by_q[nxt]})
+    return out
+
+
+def pick(cards, model, card_mastery: dict[str, float], top, title, seen: set[str], due: set[str], day: str, node: dict | None,
+         state: dict, paused: set[str], documents: tuple[list[dict], list[dict]]) -> dict | None:
+    """Today's question, its cards to study (unseen, or seen and due) in teaching order, the due cards of earlier
+    questions, and the coverage once it is learnt. `cards` are the plan's cards; `top(topic)` the top node of a topic;
+    `node` the skeleton's nodes by id, whose order under the question is the order the cards are dealt in; `state` what
+    the last run saved; `documents` the exam-point documents of the topics and of the questions."""
+    state = copy.deepcopy(state)
+    by_q, base_of = _by_question(cards, model, top, documents)
+    if not by_q:
+        return None
     held = dict(card_mastery)
-
-    def hold(q: str) -> None:
-        for c in by_q.get(q, []):
-            held[c.id] = 1.0
-
     for q in state["done"]:
-        hold(q)
-    skip = paused()
+        held.update({c.id: 1.0 for c in by_q.get(q, [])})
     cur = state.get("current")
-    if cur in skip:  # set aside: not done, just not now
+    if cur in paused:  # set aside: not done, just not now
         cur = None
     if cur and cur in by_q and all(c.id in seen for c in by_q[cur]):  # learnt: on to the next one
         if cur not in state["done"]:  # a done question comes back when a mock adds cards to it
             state["done"].append(cur)
-        hold(cur)
+        held.update({c.id: 1.0 for c in by_q[cur]})
         cur = None
     base = model.coverage(held)
+    left = [q for q in by_q if q not in state["done"] and q not in paused]
     if not cur or cur not in by_q:
-
-        def gain(q: str) -> float:
-            trial = dict(held)
-            trial.update({c.id: 1.0 for c in by_q[q]})
-            return model.coverage(trial) - base
-
-        left = [q for q in by_q if q not in state["done"] and q not in skip]
         if not left:
             return None
-        cur = max(left, key=gain)
+        cur = max(left, key=lambda q: _gain(model, held, base, by_q[q]))
         state["current"], state["since"] = cur, day
     after = dict(held)
     after.update({c.id: 1.0 for c in by_q[cur]})
     covered = model.coverage(after)
-    later = dict(held)  # the next 8 questions, so their answers can be written ahead (MOCK_FIX_DAILY, ANSWER_AGENT)
-    later.update({c.id: 1.0 for c in by_q[cur]})
-    rest = [q for q in by_q if q not in state["done"] and q not in skip and q != cur]
-    upcoming = []
-    for _ in range(8):
-        if not rest:
-            break
-        b = model.coverage(later)
-
-        def more(q: str) -> float:
-            t = dict(later)
-            t.update({c.id: 1.0 for c in by_q[q]})
-            return model.coverage(t) - b
-
-        nxt = max(rest, key=more)
-        upcoming.append(nxt)
-        rest.remove(nxt)
-        later.update({c.id: 1.0 for c in by_q[nxt]})
-    state["upcoming"] = upcoming
+    state["upcoming"] = _upcoming(model, after, by_q, [q for q in left if q != cur])
     todo = [c for c in by_q[cur] if c.id not in seen or c.id in due]
     return {"state": state, "question": cur, "title": title(cur), "parts": parts(cur, todo, node, title(cur), base_of.get(cur, {}), title),
             "cards": [c.id for c in todo],
             "reviews": [c.id for q in state["done"] for c in by_q.get(q, []) if c.id in due],
-            "coverage": covered, "gain": covered - base, "left": len([q for q in by_q if q not in state["done"] and q not in skip]) - 1}
+            "coverage": covered, "gain": covered - base, "left": len(left) - 1}
 
 
 def parts(q: str, todo: list, node: dict | None, name: str, base: dict[str, str] | None = None, title=None) -> list[dict]:
@@ -207,5 +185,37 @@ def stage(d: dict) -> str:
     return f"1 {d['title']} · 学完考点覆盖 {d['coverage']:.1%}（+{d['gain']:.1%}）"
 
 
-def save(d: dict) -> None:
-    STATE.write_text(json.dumps(d["state"], ensure_ascii=False, indent=1), encoding="utf-8")
+@dataclass
+class Dive:
+    """Today's deep-dive question, ready to deal: what `pick` says, and each card with the sub-deck it goes into."""
+    state: dict           # what to save for tomorrow
+    title: str
+    cards: list[str]      # the question's cards to study today
+    reviews: list[str]    # due cards of the questions done before
+    coverage: float
+    gain: float
+    left: int
+    items: list[dict]     # {card: Anki card id, stage: sub-deck}
+
+    @property
+    def held(self) -> set[str]:
+        return set(self.cards) | set(self.reviews)
+
+
+def todays(inputs, anki: dict[str, dict], anki_today: int, mastery: dict[str, float], seen: set[str], day: str, reserved: set[str],
+           paused: set[str], state: dict, documents: tuple[list[dict], list[dict]]) -> Dive | None:
+    """The question of the day. `reserved`: cards a sprint deck owns, never dealt here. None while there is no exam model."""
+    model = inputs.exam.model if inputs.exam else None
+    if not model:
+        return None
+    tree = inputs.tree
+    due = {i for i, c in anki.items() if c["queue"] == 1 or (c["queue"] in (2, 3) and c["due"] <= anki_today)}
+    dd = pick(inputs.cards, model, mastery, tree.top, tree.title, seen, due, day, tree.node, state, paused, documents)
+    if not dd:
+        return None
+    gone = lambda ids: [i for i in ids if i not in reserved]  # noqa: E731
+    dd["parts"] = [p for p in ({**x, "cards": gone(x["cards"])} for x in dd["parts"]) if p["cards"]]
+    cards, reviews = gone(dd["cards"]), gone(dd["reviews"])
+    items = [{"card": anki[i]["cardId"], "stage": f"{stage(dd)}::{part['label']}"} for part in dd["parts"] for i in part["cards"] if i in anki]
+    items += [{"card": anki[i]["cardId"], "stage": REVIEW} for i in reviews if i in anki]
+    return Dive(dd["state"], dd["title"], cards, reviews, dd["coverage"], dd["gain"], dd["left"], items)

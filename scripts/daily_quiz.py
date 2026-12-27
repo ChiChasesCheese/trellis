@@ -1,13 +1,9 @@
-"""每日测验: a small daily deck of test cards written from what Chi studied, separate from the learning decks.
-
-    uv run python scripts/daily_quiz.py pick [--hours 30] [--n 20]   # choose topics from real answers → sources/local/quiz/pick-<date>.md
-    uv run python scripts/daily_quiz.py import <questions.json>      # lint, then add the questions to the deck 1 每日测验
-    uv run python scripts/daily_quiz.py settle                       # answered questions: record the result, move them to their topic's 考察题 deck
-    uv run python scripts/daily_quiz.py score [--weak]               # accuracy per topic from the results (guides what to relearn)
+"""Test decks: one recognition question per LeetCode problem (算法模式识别), and the tests written from source cards (低层设计测验, AI 测验).
 
     uv run python scripts/daily_quiz.py todo [--n 60] [--chunk 100]  # 模式识别: the next tree problems with no question yet, in plan order
     uv run python scripts/daily_quiz.py import <file> --set recog    # one recognition question per LeetCode problem, in its own deck;
     uv run python scripts/daily_quiz.py full                         # the back carries the problem's own card (re-copied from the tree)
+    uv run python scripts/daily_quiz.py settle --set recog           # answered questions: record the result (first answer = result)
     uv run python scripts/daily_quiz.py score --set recog            # recognised / missed per problem
     uv run python scripts/daily_quiz.py learn                        # leaf learning cards for the coming problems → sub-deck 1 学习卡
     uv run python scripts/daily_quiz.py lint <file> [--set recog]    # the importer's checks alone; `import … --update` rewrites known questions
@@ -17,17 +13,11 @@ answer, why, then the problem's whole tree card (statement, solution, pitfalls),
 Anki's own schedule brings it back. Its notes use the models Trellis Recog Choice / Multi: the quick-choice templates
 plus a field `Full`. New cards come in plan order (core problems first, one per leaf a round), shuffled within the day.
 
-How it fits (Chi, 2026-11-21): the quiz is independent of the learning flow and may steer it. A scheduled writer
-(brief: research/agents/daily-quiz.md) runs settle → pick → writes questions → import each morning. A question is a
-test card, not a teaching card: one interview-style probe, three or four short options, one correct, wrong options
-taken from real mistakes. Once answered it leaves the quiz deck for `<topic deck>::考察题`, where it comes back on
-Anki's schedule as a fast recap of that topic.
-
-Topics are picked from real answers only (revlog types learn / review / relearn / filtered; a manual reschedule is not
-studying): answered Again or Hard first, then newly learned, core cards weighted up; a topic is not quizzed twice in a
-week. Domains: plan config `quiz.domains` (default sysdesign, leetcode-tree). Everything this writes is under
-sources/local/quiz/ (gitignored: system-design sources are private). Notes use the model Trellis Quick Choice, so the
-options are tappable on AnkiMobile; the result is the ease of the first answer (Again = wrong).
+The daily quiz (每日测验) was retired on 2026-11-22 (Chi): its picker, its deck and its 考察题 recap decks are gone (ADR 0020).
+A question is a test card, not a teaching card: one interview-style probe, three or four short options, one correct, wrong options
+taken from real mistakes; the result is the ease of the first answer (Again = wrong). Everything this writes is under
+sources/local/quiz/ (gitignored: system-design sources are private). Notes use the model Trellis Quick Choice, so the options
+are tappable on AnkiMobile.
 """
 from __future__ import annotations
 
@@ -39,9 +29,7 @@ import json
 import os
 import random
 import re
-import sqlite3
 import sys
-import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,15 +44,11 @@ def authored(name: str) -> Path:
     """Where a file of the derived decks lives: the tracked folder for authored data, else the local folder."""
     m = re.match(r"(recog|lld|ai)(\.jsonl|-bulk-\d+\.json|-groups\.json)$", name)
     return DECKS / DECK_DIR[m.group(1)] / name if m else HOME / name
-CONFIG = ROOT / "sources/local/plan/config.json"
-COLLECTION = Path(os.path.expanduser("~/Library/Application Support/Anki2/User 1/collection.anki2"))
-DECK = "1 每日测验"
 MODEL = "Trellis Quick Choice"
 MULTI = "Trellis Quick Multi"
 # a set = its own deck, tag and record files. `recog` is the pattern-recognition pass over the algorithm tree: every card
 # shows only "模式识别" as its crumb (the topic would give the answer away) and stays in its deck after it is answered.
-SETS = {"quiz": {"deck": DECK, "tag": "quiz", "preset": "每日测验", "questions": "questions.jsonl", "results": "results.jsonl"},
-        "recog": {"deck": "2 算法模式识别", "tag": "recog", "preset": "算法模式识别", "questions": "recog.jsonl", "results": "recog-results.jsonl",
+SETS = {"recog": {"deck": "2 算法模式识别", "tag": "recog", "preset": "算法模式识别", "questions": "recog.jsonl", "results": "recog-results.jsonl",
                   "models": ("Trellis Recog Choice", "Trellis Recog Multi"), "into": "2 算法模式识别::2 识别题"}}
 LEARN_DECK = "2 算法模式识别::1 学习卡"   # a leaf's learning card (from the tree deck) waits here until its first problem is near
 FULL_BLOCK = '{{#Full}}<div class="full"><div class="full-h">原卡</div>{{Full}}</div>{{/Full}}'
@@ -75,19 +59,12 @@ FULL_CSS = """
 .full hr { border: 0; border-top: 1px solid var(--rule); margin: 14px 0; }
 """
 STATEMENT = '<div style="font-size:.86em;opacity:.8;margin:.35em 0 .55em">{}</div>'
-RECAP = "考察题"
-DAILY_DECKS = ("1 每日测验", "2 今日算法", "3 今日低层设计", "4 碎片速刷", "5 系统设计高频题", "6 Millennium", "7 Millennium 力扣", "8 LC Project")
 LIMITS = {"question": 90, "option": 34, "why": 90, "title": 44, "statement": 100}   # characters; a test card is read in seconds
 
 
 sys.path.insert(0, str(ROOT / "scripts"))
 from test_cards import GRAPH_CSS, graph_block, length_tell, some  # noqa: E402  (shared with the quick deck: scripts/test_cards.py)
 from trellis.anki import invoke as anki  # noqa: E402
-
-
-def settings() -> dict:
-    cfg = json.loads(CONFIG.read_text(encoding="utf-8")).get("quiz", {}) if CONFIG.exists() else {}
-    return {"domains": ["sysdesign", "leetcode-tree"], "per_day": 20, "rest_days": 7, **cfg}
 
 
 def plain(field: str, limit: int) -> str:
@@ -100,70 +77,6 @@ def plain(field: str, limit: int) -> str:
 def jsonl(name: str) -> list[dict]:
     f = authored(name)
     return [json.loads(line) for line in f.read_text(encoding="utf-8").splitlines() if line.strip()] if f.exists() else []
-
-
-def topic_of(tags: list[str], domains: list[str]) -> tuple[str, str] | None:
-    for t in tags:
-        parts = t.split("::")
-        if parts[0] in domains and len(parts) > 1:
-            return parts[0], "::".join(parts[1:4])   # e.g. sd::patterns::large-blobs, sliding-window::2::1
-    return None
-
-
-# ---------------------------------------------------------------- pick
-
-def pick(hours: int, n: int) -> int:
-    cfg = settings()
-    db = sqlite3.connect(f"file:{COLLECTION}?mode=ro", uri=True)
-    db.create_collation("unicase", lambda a, b: (a.lower() > b.lower()) - (a.lower() < b.lower()))
-    since = (time.time() - hours * 3600) * 1000
-    fields: dict[int, list[str]] = collections.defaultdict(list)
-    for ntid, name in db.execute("select ntid, name from fields order by ntid, ord"):
-        fields[ntid].append(name)
-    rows = db.execute("""select c.id, n.id, n.mid, n.tags, n.flds, min(r.ease), sum(r.type = 0), count(*)
-                         from revlog r join cards c on c.id = r.cid join notes n on n.id = c.nid
-                         where r.id > ? and r.type in (0, 1, 2, 3) and r.ease > 0 group by c.id""", (since,)).fetchall()
-    rested = {q["topic"] for q in jsonl("questions.jsonl")
-              if q["date"] >= str(datetime.date.today() - datetime.timedelta(days=cfg["rest_days"]))}
-    topics: dict[tuple[str, str], dict] = {}
-    for cid, nid, mid, tags, flds, worst, new_answers, answers in rows:
-        tag_list = tags.split()
-        if "quiz" in tag_list:
-            continue
-        key = topic_of(tag_list, cfg["domains"])
-        if not key or f"{key[0]}::{key[1]}" in rested:
-            continue
-        vals = dict(zip(fields[mid], flds.split("\x1f")))
-        q = vals.get("Question") or vals.get("Front") or vals.get("Text") or ""
-        a = vals.get("Answer") or vals.get("Back") or ""
-        score = {1: 3.0, 2: 2.0}.get(worst, 1.5 if new_answers else 1.0)
-        if "trellis::core" in tag_list or any(t.startswith("level::必会") for t in tag_list):
-            score *= 1.5
-        t = topics.setdefault(key, {"score": 0.0, "cards": [], "crumb": plain(vals.get("Crumb", ""), 60), "why": set()})
-        t["score"] += score
-        t["why"].add("答错过" if worst == 1 else "觉得难" if worst == 2 else "新学" if new_answers else "复习")
-        t["cards"].append({"card": cid, "score": score, "q": plain(q, 300), "a": plain(a, 700)})
-    per_domain = max(1, n // max(1, len(cfg["domains"])))
-    chosen: list[tuple[tuple[str, str], dict]] = []
-    for dom in cfg["domains"]:
-        ranked = sorted((kv for kv in topics.items() if kv[0][0] == dom), key=lambda kv: -kv[1]["score"])
-        chosen += ranked[:per_domain]
-    HOME.mkdir(parents=True, exist_ok=True)
-    today = str(datetime.date.today())
-    out = [f"# 每日测验 · {today} · {len(chosen)} 个题目位\n",
-           "按 research/agents/daily-quiz.md 的规则，每个题目位写一道选择题，输出 JSON 数组到 "
-           f"sources/local/quiz/questions-{today}.json，然后运行 `uv run python scripts/daily_quiz.py import <该文件>`。\n"]
-    for (dom, key), t in chosen:
-        cards = sorted(t["cards"], key=lambda c: -c["score"])[:3]
-        out.append(f"\n## topic `{dom}::{key}` · {t['crumb'] or key} · {'、'.join(sorted(t['why']))}\n"
-                   f"source cards: {[c['card'] for c in cards]}\n")
-        for c in cards:
-            out.append(f"- **Q** {c['q']}\n  **A** {c['a']}\n")
-    target = HOME / f"pick-{today}.md"
-    target.write_text("".join(out), encoding="utf-8")
-    print(f"{target.relative_to(ROOT)}: {len(chosen)} topics from {len(rows)} cards answered in the last {hours} h "
-          f"({', '.join(f'{d} {sum(1 for (x, _), _ in chosen if x == d)}' for d in cfg['domains'])})")
-    return 0
 
 
 # ---------------------------------------------------------------- 模式识别: models and the problem's own card
@@ -430,20 +343,6 @@ def lint_file(questions: list[dict]) -> list[tuple[int, str]]:
     return bad
 
 
-def home_deck(source: list[int]) -> str:
-    """The topic deck of the question's source cards (their home, not a daily deck they were dealt into)."""
-    moved: dict[str, str] = {}
-    for name in ("homes.json", "company_homes.json"):   # where the planners remember a dealt card's own deck
-        f = ROOT / "sources/local/plan" / name
-        if f.exists():
-            moved.update({k: v for k, v in json.loads(f.read_text(encoding="utf-8")).items() if isinstance(v, str)})
-    for info in anki("cardsInfo", cards=source):
-        deck = moved.get(str(info["cardId"])) or info["deckName"]
-        if not deck.startswith(DAILY_DECKS):
-            return "::".join(deck.split("::")[:3])
-    return ""
-
-
 def question_html(q: dict) -> str:
     """Title, then what the problem asks in small print, then the question itself."""
     head = f'<b>{html.escape(q["title"])}</b>' if q.get("title") else ""
@@ -451,7 +350,7 @@ def question_html(q: dict) -> str:
     return head + stmt + html.escape(q["question"])
 
 
-def import_questions(path: Path, kind: str = "quiz", update: bool = False, only_lint: bool = False) -> int:
+def import_questions(path: Path, kind: str, update: bool = False, only_lint: bool = False) -> int:
     cfg = SETS[kind]
     questions = json.loads(path.read_text(encoding="utf-8"))
     bad = lint_file(questions)
@@ -499,7 +398,6 @@ def import_questions(path: Path, kind: str = "quiz", update: bool = False, only_
         right = sorted(letters[order.index(i)] for i in (q["correct"] if multi else [q["correct"]]))
         answer = "；".join(f'{k}. {html.escape(q["options"][order[letters.index(k)]])}' for k in right)
         source = [int(c) for c in q.get("source", [])]
-        home = home_deck(source) if source and kind == "quiz" else ""
         crumb = "模式识别" if kind == "recog" else q.get("crumb") or q["point"]
         choice, several = cfg.get("models", (MODEL, MULTI))
         fields = {"Question": question_html(q), "Opts": opts, "Correct": "".join(right), "Answer": answer,
@@ -515,7 +413,7 @@ def import_questions(path: Path, kind: str = "quiz", update: bool = False, only_
                       "tags": [cfg["tag"], f"{cfg['tag']}::{today}", f"{cfg['tag']}::id::{qid}", f"{cfg['tag']}::leaf::{q['topic']}",
                                *from_tags(kind, q, tree if kind == "recog" else {})],
                       "options": {"allowDuplicate": True}})
-        records.append({"id": qid, "date": today, "topic": q["topic"], "point": q["point"], "source": source, "home": home,
+        records.append({"id": qid, "date": today, "topic": q["topic"], "point": q["point"], "source": source, "home": "",
                         "title": q.get("title", "")})
     if notes:
         ids = anki("addNotes", notes=notes)
@@ -532,9 +430,8 @@ def import_questions(path: Path, kind: str = "quiz", update: bool = False, only_
 
 # ---------------------------------------------------------------- settle and score
 
-def settle(kind: str = "quiz") -> int:
-    """Answered questions: the first answer is the result. Quiz cards then go to their topic's 考察题 deck; recognition
-    cards stay where they are and come back on Anki's schedule."""
+def settle(kind: str) -> int:
+    """Answered questions: the first answer is the result. The cards stay where they are and come back on Anki's schedule."""
     cfg = SETS[kind]
     done = {r["id"] for r in jsonl(cfg["results"])}
     cards = anki("cardsInfo", cards=anki("findCards", query=f'"deck:{cfg["deck"]}" tag:{cfg["tag"]} -is:new'))
@@ -544,7 +441,6 @@ def settle(kind: str = "quiz") -> int:
         print("nothing answered since the last settle")
         return 0
     reviews = anki("getReviewsOfCards", cards=[str(c["cardId"]) for c in cards])
-    moves: dict[str, list[int]] = collections.defaultdict(list)
     with (HOME / cfg["results"]).open("a", encoding="utf-8") as fh:
         for c in cards:
             q = by_note.get(c["note"])
@@ -554,20 +450,12 @@ def settle(kind: str = "quiz") -> int:
             fh.write(json.dumps({"id": q["id"], "topic": q["topic"], "point": q["point"], "title": q.get("title", ""), "correct": log[0]["ease"] > 1,
                                  "ease": log[0]["ease"], "date": str(datetime.date.fromtimestamp(log[0]["id"] / 1000))},
                                 ensure_ascii=False) + "\n")
-            if q.get("home"):
-                moves[f"{q['home']}::{RECAP}"].append(c["cardId"])
-    names = set(anki("deckNames"))
-    for deck, ids in moves.items():
-        if deck not in names:   # a new 考察题 deck takes its topic deck's preset, so its reviews follow the topic's limits
-            anki("createDeck", deck=deck)
-            anki("setDeckConfigId", decks=[deck], configId=anki("getDeckConfig", deck=deck.rsplit("::", 1)[0])["id"])
-        anki("changeDeck", cards=ids, deck=deck)
     anki("sync")
-    print(f"{len(cards)} answered; {sum(map(len, moves.values()))} moved to {len(moves)} 考察题 deck(s)")
+    print(f"{len(cards)} answered")
     return 0
 
 
-def score(weak_only: bool, kind: str = "quiz") -> int:
+def score(weak_only: bool, kind: str) -> int:
     results = jsonl(SETS[kind]["results"])
     if kind == "recog":   # per problem; a missed one is relearnt from its own back and returns on Anki's schedule
         missed = [r for r in results if not r["correct"]]
@@ -596,13 +484,9 @@ def main() -> int:
     if not args:
         print(__doc__)
         return 2
-    if args[0] == "pick":
-        hours = int(args[args.index("--hours") + 1]) if "--hours" in args else 30
-        n = int(args[args.index("--n") + 1]) if "--n" in args else settings()["per_day"]
-        return pick(hours, n)
-    kind = args[args.index("--set") + 1] if "--set" in args else "quiz"
-    if kind not in SETS:
-        print(f"unknown set {kind!r}; one of {sorted(SETS)}")
+    kind = args[args.index("--set") + 1] if "--set" in args else ""
+    if args[0] in ("import", "lint", "settle", "score") and kind not in SETS:  # `todo`, `full` and `learn` are the algorithm deck's alone
+        print(f"give --set, one of {sorted(SETS)}")
         return 2
     if args[0] == "todo":
         return todo(int(args[args.index("--n") + 1]) if "--n" in args else 60, int(args[args.index("--chunk") + 1]) if "--chunk" in args else 0)

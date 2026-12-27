@@ -19,6 +19,19 @@ EVIDENCE = PLAN / "evidence"                              # bank.json and EVIDEN
 EXTERNAL_REPORTS = EVIDENCE / "external.jsonl"
 REPORT_BANK = LOCAL / "hello-interview/premium/questions.json"
 SPRINT = PLAN / "sprint.json"
+STATE = PLAN / "state.json"                               # the last plan: date, held share, picks, topic scores
+HISTORY = PLAN / "history.jsonl"                          # one summary line per day
+REPORT = PLAN / "report.html"
+DASHBOARD = PLAN / "index.html"
+LOCK = PLAN / "daily.lock"                                # one rebuild at a time
+LAST_DEAL = PLAN / "last_deal.txt"                        # the day of the last real rebuild
+HOMES = PLAN / "homes.json"                               # a card lent to a daily deck -> the deck it came from
+DEEP_DIVE = PLAN / "deepdive.json"                        # the question in progress, its first day, the questions done
+PRESETS = PLAN / "presets.json"                           # the daily decks' presets by name
+PRESET_BACKUP = PLAN / "preset_backup.json"               # the presets of the owned decks as they were, kept once
+CAPS_BACKUP = PLAN / "preset_backup-{day}.json"           # `caps`: the limits before a day's first change
+LC_ANALYSIS = LOCAL / "lc/analysis.json"
+DASHBOARD_TEMPLATE = ROOT / "planner/report/dashboard.html"
 
 # The quick deck (碎片速刷): authored data in git, state and logs local; both can be moved for a test or a replay.
 QUICK_HOME = Path(os.environ.get("QUICK_HOME") or LOCAL / "quick")

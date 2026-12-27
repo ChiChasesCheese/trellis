@@ -2,9 +2,9 @@
 
 - [x] T1 Layer tests, red first. Check: `pytest -k PL_1`
 - [x] T2 `planner/model`, `planner/inputs`. Depends on 001. Check: `pytest -k "PL_1 or PL_3"`, replay `report`
-- [ ] T3 `planner/decide`, `planner/report`, `planner/apply`; `run()` goes. Check: `pytest -k PL_2`, replay `daily`, `deep`
+- [x] T3 `planner/decide`, `planner/report`, `planner/apply`; `run()` goes. Check: `pytest -k PL_2`, replay `daily`, `deep`
 - [ ] T4 The quick deck: `planner/quick/`. Check: replay of the `quick-*` scenarios
-- [ ] T5 The retired decks. Check: `pytest -k PL_4`, replay `daily`
+- [x] T5 The retired decks. Check: `pytest -k PL_4`, replay `daily`
 - [ ] T6 Independent review
 
 ## Notes from T1 and T2
@@ -27,3 +27,43 @@ Not done in T1/T2 (belongs to the next tasks): `coverage_metrics`, `card_worth`,
 (they are the dashboard's numbers: `report/`); `scripts/plan_sprint.py` keeps `load`, `save`, `report_html` (read, write, HTML);
 `scripts/plan_evidence.py` still holds its 125-line `main`; `quick_deck.select` is untouched apart from taking `Inputs`.
 `planner/inputs/collection.SYSTEM_DESIGN_DECKS` names the two retired decks until T5.
+
+## Notes from T3 and T5
+
+`run()` is gone. `scripts/study_plan.py` (117 lines) holds the order of the steps and the command line: read (`planner/inputs/today.py`),
+`decide` (`planner/decide/today.py`, pure, returns a `Day`), report (`planner/report/page.py`, `dashboard.py`, `svg.py`), apply
+(`planner/apply/decks.py`, `presets.py`, `saved.py`). The post-run chain (caps, quiz learning cards, card tests, Atlas) keeps its order and
+its "a failure here must not stop the plan" behaviour. `daily_cap.py` and `daily_extra.py` are entry points over `planner`; `deep_dive.py`
+and `plan_sprint.py` are gone. PL-2 and PL-4 are in `tests/planner/test_decide.py`.
+
+What the replay shows, all 72 scenarios: 61 identical. The differences, all on purpose or not mine:
+
+- `cli-push.files` (`dist/kafka.apkg`): the hash changes on every run, as in T2.
+- `report`, `daily`: stdout loses the `LeetCode 0 new + 0 similar · LLD 0 new ·` start of the reviews line, and `Anki: daily decks rebuilt` loses
+  ` (no 今日计划 deck)`. The report page, the dashboard, history.jsonl and state.json are byte for byte the same.
+- `daily` files: `last_deal.txt` is no longer written (only the retired carry-over read it). `daily` log: the `trellis build` line is gone (it was
+  made by the plan-deck half of `release`); every Anki write, and its order, is the same.
+- `extra`: the dry run prints only the reviews line (the LeetCode and low-level design lines are the retired decks').
+- `quiz-settle`, `quiz-score`: the daily quiz is retired, and these ran its set by default. `settle`, `score`, `import` and `lint` now need `--set`.
+  The recording had 12 answered cards in the quiz deck, which `settle` would have moved to 11 考察题 decks and recorded; they now stay where they are.
+
+Kept on purpose, so that the page stays byte for byte the same (each is one line to drop when you say so):
+
+- The report card still begins its review block with an empty `算法` heading, and `history.jsonl` still has `lc_new`, `lc_similar`, `lld_new`,
+  `work_new` (all 0 now) in each day's `extra`; the dashboard's card list still has `today` (always false: no card sits in a plan deck).
+- The review pick (`planner/decide/reviews.py`) is only reported now: the decks it dealt into are retired. Its `by_deck` still counts the
+  low-level design reviews that `taken` leaves out, as the report line always did.
+- `planner/model/decks.py` keeps `RETIRED` and `DAILY` and `collection.SYSTEM_DESIGN_DECKS` / `DUE_DECKS` keep naming them: a card an earlier run
+  lent them is still read as its own deck's card and sent home, and the Anki searches stay the ones the recording holds.
+- `presets.owned_decks` (`exclusive_presets`: the owned decks deal no new cards, restored by `caps` afterwards) is not on design.md's list and
+  has no retired deck in it; it looks like it served only the plan deck. Left; for Chi to decide.
+
+Bugs found (not fixed unless said):
+
+- `daily_extra.prepare` excluded the day's LeetCode picks from the review count, `backlog` therefore could differ by those cards. With the picks retired
+  the replay shows the same 266 waiting, so no effect today.
+- `by_deck` counted LLD reviews that `taken` dropped (kept, see above). `work_new` in the report only existed when the plan deck did.
+- The review pick took the work deck's budget through a module global (`REVIEWS.setdefault` inside `work_root`); it is now `reviews.budgets(cfg)`.
+- `quick_plan.settings()` read the config file again inside the run; `decide` now takes it from the config it was given (same values: the sprint
+  only changes `daily_new`).
+- Needs a change in `trellis/` (not mine): none new. Still open from T2: `trellis/exam_points.py` has its own `KP` path.

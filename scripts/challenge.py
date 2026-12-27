@@ -101,6 +101,17 @@ def line(s: dict) -> str:
     return head + f"；迁移率 {s['passed']}/{s['answered']} = {s['rate']:.0%}（第一次就答对的比例{keep}）"
 
 
+def line_for_report(dry: bool) -> str:
+    """What the daily plan says of the challenge cards: the gate's work and the line for the report card; nothing when there are none.
+    A failure here must not stop the plan."""
+    try:
+        s = gate(dry=dry)
+    except Exception as e:  # noqa: BLE001
+        print(f"challenge gate skipped: {e}")
+        return ""
+    return line(s) if s["total"] else ""
+
+
 def main() -> int:
     s = gate(dry="--apply" not in sys.argv)
     print(line(s))

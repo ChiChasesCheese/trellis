@@ -17,6 +17,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 SKIP = ROOT / "sources/local/plan/diagram_skip.txt"
 DIAGRAM = re.compile(r"^```(?:mermaid|svg)\b|^<svg\b|!\[\[[^\]]+\.(?:png|jpe?g|svg|gif|webp)\]\]|!\[[^\]]*\]\([^)]+\)", re.M)
@@ -56,9 +57,9 @@ def index() -> tuple[dict[str, Path], dict[str, list[str]], dict[str, float]]:
 def studied_next() -> list[str]:
     """Card ids in the daily decks, new or learning, in dealing order."""
     import company_deck
-    import daily_extra
+    from planner.model.decks import DAILY
     from trellis.anki import invoke as call  # noqa: E402
-    decks = list(daily_extra.DAILY) + company_deck.decks()
+    decks = list(DAILY) + company_deck.decks()
     q = "(" + " OR ".join(company_deck.in_deck(d) for d in decks) + ") (is:new OR is:learn) -is:suspended"
     cids = call("findCards", query=q)
     info = []

@@ -1,0 +1,45 @@
+"""What an earlier run left in the plan's own files, and the exam-point documents. Each function returns a value; none keeps it."""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from . import config
+
+
+def _json(path: Path, default):
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def homes() -> dict[str, str]:
+    """Card id -> the deck a daily deck borrowed it from."""
+    return _json(config.HOMES, {})
+
+
+def history() -> list[dict]:
+    return [json.loads(x) for x in config.HISTORY.read_text().splitlines()] if config.HISTORY.exists() else []
+
+
+def last_deal() -> str:
+    """The day (yyyy-mm-dd) of the last real rebuild; empty before the first."""
+    return config.LAST_DEAL.read_text().strip() if config.LAST_DEAL.exists() else ""
+
+
+def deep_dive_state() -> dict:
+    return _json(config.DEEP_DIVE, {"current": None, "since": None, "done": []})
+
+
+def sprint() -> dict | None:
+    return _json(config.SPRINT, None)
+
+
+def lc_problems() -> dict[str, dict]:
+    """The LeetCode analysis, by problem slug."""
+    return json.loads(config.LC_ANALYSIS.read_text(encoding="utf-8"))["problems"]
+
+
+def exam_documents() -> tuple[list[dict], list[dict]]:
+    """The exam-point documents of the topics, and those of the questions."""
+    def read(folder: str) -> list[dict]:
+        return [json.loads(f.read_text(encoding="utf-8")) for f in sorted((config.KP / folder).glob("*.json"))]
+    return read("topics"), read("questions")

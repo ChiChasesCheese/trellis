@@ -87,15 +87,6 @@ def test_oral_counts_add_weight_to_points_no_question_needs():
     assert abs(w["a"] - w["b"] - exam.ORAL_SHARE) < 1e-9
 
 
-def test_low_level_design_deals_foundations_before_problems():
-    import daily_extra
-    deck = "低层设计（LLD）::"
-    cards = [{"deckName": deck + "09 设计题::电梯", "due": 1}, {"deckName": deck + "11 Hello Interview 低层设计::电梯", "due": 2},
-             {"deckName": deck + "11 Hello Interview 低层设计::并发", "due": 9}, {"deckName": deck + "03 对象建模", "due": 5}]
-    order = sorted(cards, key=daily_extra.lld_rank)
-    assert [c["due"] for c in order] == [5, 9, 1, 2]
-
-
 def test_a_day_is_interleaved_and_a_family_is_capped():
     topic = {"a1": "x", "a2": "x", "a3": "x", "b1": "y", "c1": "z"}
     sessions = day.into_sessions(["a1", "a2", "a3", "b1", "c1", "c2"], {**topic, "c2": "z"}, lambda t: t, str.upper, 2)

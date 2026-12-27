@@ -182,6 +182,18 @@ def plan(call, apply: bool, model=None, now: datetime | None = None) -> dict:
     return result
 
 
+def for_the_day(model, now: datetime, apply: bool, call) -> dict:
+    """The plan for the daily run: empty when the deck's source is not in this checkout, or when planning it fails (the main plan
+    never fails for the quick deck's sake)."""
+    if not (model and (config.QUICK_SRC / "points.json").exists()):
+        return {}
+    try:
+        return plan(call, apply, model, now)
+    except Exception as e:  # noqa: BLE001
+        print(f"quick deck plan skipped: {type(e).__name__}: {e}")
+        return {}
+
+
 def _due(call, cards: list[Card]) -> int:
     """Quick cards that come back within a day, new ones aside."""
     ids = set(call("findCards", query=f"tag:{config.QUICK_TAG} -is:new -is:suspended prop:due<=1"))
