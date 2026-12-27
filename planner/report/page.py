@@ -99,7 +99,7 @@ def _lead(day: Day, cfg: dict, logs: dict, now: datetime, due: int) -> tuple[str
     head = f"<b>今日计划 · {now:%m-%d}</b><br>考点覆盖 <b>{p.held * 100:.1f}%</b> · 已见 {len(day.seen)}/{len(cards)} 张 · 连续 {st} 天"
     body = [f"<p><b>昨天：</b>复习 {a1['reviews']} 次，新学 {a1['new']} 张，按「忘记」{a1['again']} 次，约 {a1['minutes']} 分钟。"
             f"近 7 天复习 {a7['reviews']} 次，忘记率 {a7['again'] / max(1, a7['reviews']) * 100:.0f}%。</p>",
-            f"<p><b>今天：</b>到期复习约 {due} 张；新卡每天 {setting(cfg, "daily_new")} 张，按这个顺序发："
+            f"<p><b>今天：</b>到期复习约 {due} 张；新卡每天 {setting(cfg, 'daily_new')} 张，按这个顺序发："
             + "、".join(f"{k[2:]} {v}" for k, v in sorted(stage_counts.items())) + "。</p>",
             "<p><b>各部分掌握度</b>（深色已掌握，浅色已见过）</p>", svg.bars(_bars(day)),
             "<p><b>二八曲线</b>：按重要度排卡片，前多少张卡覆盖多少面试权重</p>", svg.pareto(p.pareto, p.held),
