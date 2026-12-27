@@ -3,6 +3,6 @@ nodes: [sd.in-a-hurry.problem-breakdowns.notes, sd.in-a-hurry.problem-breakdowns
 url: https://www.hellointerview.com/learn/system-design/in-a-hurry/problem-breakdowns
 tags: [no-archive]
 ---
-# 经典题拆解怎么用（Hello Interview）
+# 经典题拆解怎么用
 
-原文：Bitly。
+原文：Breakdowns of Popular System Design Questions。

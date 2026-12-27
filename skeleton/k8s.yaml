@@ -396,7 +396,7 @@ nodes:
       core: true
     - id: p5.t02.recreate-rollout-strategies
       title: Recreate 及其他 rollout strategies
-      summary: 各策略适用条件，Deployment 自身只做前两种。
+      summary: 各策略适用条件，Deployment 自身只支持 Recreate 和 RollingUpdate。
       core: false
     summary: 第 15 章 用 Deployment 自动更新应用（KIA2 ch15）
   - id: p5.t03

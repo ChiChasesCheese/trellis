@@ -39,7 +39,7 @@
 {"id": "@t05", "h": "f5b6df076010", "t": "China's ecosystem", "s": "China's ecosystem"}
 {"id": "@t05.adoption-regulation", "h": "9c09d1a3993a", "t": "Adoption & regulation: applications and the regulatory environment", "s": "Registration, content rules, the main settings where applications are in use"}
 {"id": "@t05.chips-supply-chain", "h": "1c2e8f37c301", "t": "Domestic Chinese chips and supply chain", "s": "Ascend and others; shortcomings in process, HBM and packaging"}
-{"id": "@t05.compute-constraints", "h": "06230ae13255", "t": "Engineering trade-offs under compute constraints", "s": "Export controls, domestic chips, efficiency-oriented architectures and training techniques; why the cost curve is steeper"}
+{"id": "@t05.compute-constraints", "h": "4797dcfaa111", "t": "Engineering trade-offs under compute constraints", "s": "Export controls, domestic chips, efficiency-oriented architectures and training techniques; why the cost of the same capability falls faster"}
 {"id": "@t05.model-labs-open-weights", "h": "20365ebfa533", "t": "Chinese model labs and the open-weights route", "s": "Main players, release cadence, gap to the US frontier (AI Index: near parity on major benchmarks)"}
 {"id": "@t05.price-war-open-source", "h": "d5af12322b5f", "t": "Price war and open-source strategy", "s": "Low-price and free strategies, and adoption abroad"}
 {"id": "@t05.r-d", "h": "364138799b1f", "t": "Comparison: US and Chinese investment and R&D output", "s": "The gap in private investment (AI Index 2025: about $109.1 billion in the US against about $9.3 billion in China), and how to interpret different capital structures"}

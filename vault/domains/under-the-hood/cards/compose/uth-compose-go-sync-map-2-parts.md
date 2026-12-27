@@ -5,7 +5,7 @@ type: qa
 step: 2
 ---
 ## Q
-**只读表 + 脏表**｜Go · sync.Map 旧实现（1.25 及以前）
+**只读表 + 脏表**｜Go · sync.Map 旧实现（1.23 及以前的默认）
 
 `sync.Map` 的 `read`、`dirty`、`misses` 各是什么？`Load` 和 `Store` 分别走哪条路？
 

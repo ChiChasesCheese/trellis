@@ -214,7 +214,7 @@ nodes:
   - id: memory.cyclic-gc
     core: true
     title: 循环垃圾回收：分代（generations）、阈值与增量回收
-    summary: 掌握 `gc` 模块如何追踪容器对象、通过"试减引用"找出不可达环、分代假设与触发阈值，3.12+ 增量回收的变化，以及 `__del__` 与弱引用在环中的处理。
+    summary: 掌握 `gc` 模块如何追踪容器对象、通过"试减引用"找出不可达环、分代假设与触发阈值，3.14.0–3.14.4 短暂改用增量回收、3.14.5 起退回分代的变化，以及 `__del__` 与弱引用在环中的处理。
     requires:
     - memory.refcounting
   - id: memory.allocator
@@ -246,7 +246,7 @@ nodes:
 - id: concurrency
   core: true
   title: 并发模型：GIL、线程与进程
-  summary: 理解 GIL 决定了线程适合 I/O 而非 CPU，进程绕过 GIL 但付出序列化代价，以及标准库提供的同步原语、执行器与 3.13 自由线程（free-threading）的现状。
+  summary: 理解 GIL 决定了线程适合 I/O 而非 CPU，进程绕过 GIL 但付出序列化代价，以及标准库提供的同步原语、执行器与自由线程（free-threading，3.13 实验性引入，3.14 起官方支持）的现状。
   order: 6
   children:
   - id: concurrency.gil
@@ -286,7 +286,7 @@ nodes:
     - concurrency.threads
     - concurrency.multiprocessing
   - id: concurrency.free-threading
-    title: 自由线程（PEP 703，3.13 实验版）与子解释器（PEP 734）
+    title: 自由线程（PEP 703，3.14 起官方支持）与子解释器（PEP 734）
     summary: 理解 `--disable-gil` 构建如何用偏向引用计数与每对象锁替代 GIL、单线程约 1–8% 开销与 C 扩展兼容问题，以及子解释器提供的另一条多核路径。
     requires:
     - concurrency.gil

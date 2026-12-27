@@ -69,7 +69,7 @@ nodes:
       core: true
     - id: a.mysql.redo-undo-binlog
       title: redo log、undo log、binlog 与两阶段提交（含 Buffer Pool）
-      summary: redo log 保证崩溃恢复，undo log 支撑回滚与 MVCC，binlog 用于复制，两阶段提交保证两者一致。
+      summary: redo log 保证崩溃恢复，undo log 支撑回滚与 MVCC，binlog 用于复制，两阶段提交保证 redo log 与 binlog 一致。
       core: true
     - id: a.mysql.slow-sql-triage
       title: 一条 SQL 变慢怎么排查与优化（Slow Query）

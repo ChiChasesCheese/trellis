@@ -93,7 +93,7 @@
 {"id": "@p5.t01.replicaset-reconciliation-loop", "h": "609bfc0afe6d", "t": "ReplicaSet and the reconciliation loop", "s": "Count Pods, add the missing ones; Pod ownership (ownerReferences); changing the Pod template doesn't affect existing Pods; cascading deletion and keeping orphan Pods."}
 {"id": "@p5.t02", "h": "6e5e61bc0e8b", "t": "Chapter 15 Updating applications automatically with Deployment (KIA2 ch15)", "s": "Chapter 15 Updating applications automatically with Deployment (KIA2 ch15)"}
 {"id": "@p5.t02.deployment-basics-scale", "h": "9724c75c9b62", "t": "Deployment basics: creating and scaling", "s": "The ownership chain Deployment → ReplicaSet → Pod."}
-{"id": "@p5.t02.recreate-rollout-strategies", "h": "a46b98edc622", "t": "Recreate and other rollout strategies", "s": "When each strategy applies; Deployment itself does only the first two."}
+{"id": "@p5.t02.recreate-rollout-strategies", "h": "b0e5cfe9cd9c", "t": "Recreate and other rollout strategies", "s": "When each strategy applies; Deployment itself supports only Recreate and RollingUpdate."}
 {"id": "@p5.t02.rolling-update-pause-rollback", "h": "511ba31cec8f", "t": "Rolling update, pause and rollback", "s": "How maxSurge/maxUnavailable are calculated; what happens when you update to a bad version; revision history."}
 {"id": "@p5.t03", "h": "8d90da064dd1", "t": "Chapter 16 Handling stateful applications: StatefulSet (KIA2 ch16)", "s": "Chapter 16 Handling stateful applications: StatefulSet (KIA2 ch16)"}
 {"id": "@p5.t03.operator-rollingupdate-partition-ondelete", "h": "dc34c8babe18", "t": "Update strategies and Operators: RollingUpdate partition, OnDelete", "s": "Canary by partition; managing databases with an Operator."}
