@@ -74,12 +74,12 @@ ignored in silence: every Anki command would have used the default address. Test
 
 ## 5 The planner and the core together
 
-The daily planner as a package (change 002), on top of run 4. Three commands were added to the recording since run 2.
+The daily planner as a package (change 002), on top of run 4.
 
 | | Result |
 |---|---|
 | Python tests | 712 passed, 22.8 s |
-| Commands compared | 72: 13 output files of 8 commands differ, and every difference is in the list of [PL-5](../../changes/002-planner/specs/planner/spec.md) (retired decks and options, a deck package with a time in it) |
+| Commands compared | 72: 13 output files of 7 commands differ, and every difference is in the list of [PL-5](../../changes/002-planner/specs/planner/spec.md) (retired decks and options, a deck package with a time in it) |
 | `daily`, line by line | 2,420 writes and calls the same, in the same order; the quick deck's group is the same and now comes after the day is decided |
 | Exit code of `daily` | 0 before, **1 now**: in the lab copy the last job cannot find a git branch. The old code printed that and still said all was well |
 
