@@ -14,7 +14,9 @@ pnpm dev                                                     # or: pnpm build &&
 
 The page reads `./atlas-data/` beside itself. `?data=<url>` points it elsewhere: same origin is quiet; another origin
 works but shows a red "正在显示外部数据" banner, titles stay plain text, and card images and every link in card text are dropped
-(diagrams still draw, with links stripped).
+(diagrams still draw, with links stripped). Every contract field the page reads is type-checked on load (`shape.ts`), and a
+wrong type refuses the file. `translate.html`, the one page without the content-security policy, ignores another origin's
+`?data=`.
 `VITE_BASE=/trellis/ pnpm build` builds for a sub-path.
 
 ### Bring your own data (no Trellis needed)
@@ -83,12 +85,17 @@ changes which branches are open, and the card list is read from the find index a
 
 **Framing a selection** (`framing.ts`, pure; applied in `MindMap.tsx`). A selection that was not made by clicking on the
 map itself (a link, a search result, a card's 回到 link, ← → in the card view) is brought into view: the whole map when it
-reads at once (scale 0.8 or more), else the selected node with its parent and siblings (a card: its leaf and sibling
-cards), else the node with its parent, else the node alone, always at a scale between 0.8 and 1 with a 28 px margin so no
+reads at once (its smallest label at least 11 px), else the selected node with its parent and siblings (a card: its leaf and sibling
+cards), else the node with its parent, else the node alone, always at a readable scale no larger than 1 with a 28 px margin so no
 framed label touches the stage edge. The scale is set with the zoom behaviour's `scaleTo`, then `translateTo` centres the
 box, both without a transition. A click on a map label never moves the view. The selected label is marked by a well, a ring,
 the underline and weight 600 (not colour alone); map connectors use `--map-line`, and a studied line is never paler than leaf-3,
 so they keep 3:1 on the dark stock.
+
+With nothing selected the whole map is shown, enlarged up to 1.5 when small; when it would have to shrink below the floor
+it starts at the root and is panned. **Keyboard** (`mapnav.ts`, pure): the map is a `tree` with one Tab stop; ↑ ↓ Home End
+walk the labels that show, → opens or enters, ← closes or goes to the parent, Space folds, Enter does what a click does. A
+redraw replaces labels, so focus is put back by `data-key`, and pans are computed from markmap's layout, not measured.
 
 ## Language and settings
 
@@ -106,9 +113,9 @@ The first page shows the owner's optional `site.about`, `site.author` and `site.
 Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers, the whole row is one stretched link, untouched domains folded), Strip (the
 signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default),
 MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole), NextPanel (先补 / 可以开始 / 等前置 · 待写),
-Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
-DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major),
-`strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `catalogue.ts` (sorting), `heat.ts`,
+Present (full-screen dialog: cover, then each branch; arrows, Space or swipe move, ↑ ↓ scroll, Esc leaves), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
+DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major), `shape.ts` (field types),
+`strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `mapnav.ts` (the map's keys), `catalogue.ts` (sorting), `heat.ts`,
 `sanitize.ts` (marked then DOMPurify), `cards.ts`, `cardstore.ts`, `diagrams.ts`, `strings.ts`, `router.ts` (hash routes: `#/`, `#/d/<id>`, `#/d/<id>/n/<node>`, `#/d/<id>/c/<card>`, `#/present/<id>`).
 
 ## Dependencies

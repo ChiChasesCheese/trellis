@@ -66,7 +66,7 @@ export function App({ loader }: { loader: Loader }) {
     <AppCtx.Provider value={ctx}>
       {loader.source.external && <ExternalBanner base={loader.source.base} />}
       {route.name !== "present" && (
-        <Header title={site.title} lang={lang} onLang={proxied ? undefined : chooseLang} source={source} theme={theme} onTheme={toggleTheme} query={route.name === "domain" ? query : undefined} onQuery={route.name === "domain" ? setQuery : undefined}>
+        <Header title={site.title} lang={lang} onLang={proxied ? undefined : chooseLang} external={loader.source.external} source={source} theme={theme} onTheme={toggleTheme} query={route.name === "domain" ? query : undefined} onQuery={route.name === "domain" ? setQuery : undefined}>
           {route.name === "domain" && index.snapshot_date ? (
             <>
               {rich(t.summary, { studied: <b>{studied.toLocaleString("en-US")}</b>, cards: cards.toLocaleString("en-US"), date: index.snapshot_date })}

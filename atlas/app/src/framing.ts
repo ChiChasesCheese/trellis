@@ -13,18 +13,16 @@ export interface View {
   height: number;
 }
 
-/** Below this the labels cannot be read; above 1 a small map would only be blown up. */
-export const MIN_SCALE = 0.8;
-/** No label is drawn below this many screen pixels on a phone. */
+/** No label is drawn below this many screen pixels. */
 export const MIN_LABEL_PX = 11;
-/** The smallest label font on a phone, in CSS pixels at scale 1 (the card count on a node: MindMap.css). */
-export const PHONE_SMALLEST_FONT = 13;
-/** The least scale a view allows: 0.8 everywhere; on a phone the one at which the smallest label is still 11 px. Below
- * it the map pans instead of shrinking. */
-export function minScaleFor(view: View): number {
-  return view.width <= 700 ? Math.max(MIN_SCALE, MIN_LABEL_PX / PHONE_SMALLEST_FONT) : MIN_SCALE;
-}
+/** The smallest label font, in CSS pixels at scale 1 (the card count on a node: MindMap.css). */
+export const SMALLEST_FONT = 13;
+/** The least scale of any framing, at every width: below it the map pans instead of shrinking. */
+export const MIN_SCALE = MIN_LABEL_PX / SMALLEST_FONT;
+/** Framing a selection never blows the map up. */
 export const MAX_SCALE = 1;
+/** A small tree opens enlarged, up to this, so it fills its stage. */
+export const FIRST_MAX_SCALE = 1.5;
 /** Room around the framed labels, in screen pixels, so none touches the stage edge. */
 export const MARGIN = 28;
 
@@ -65,10 +63,9 @@ export function fitScale(box: Box, view: View, margin = MARGIN): number {
 }
 
 /** What to show for a selection. In order: the whole map when it is readable all at once; the selection with its parent
- * and siblings; the selection with its parent; the selection alone. The first that fits at a readable scale (>= 0.8) wins,
+ * and siblings; the selection with its parent; the selection alone. The first that fits at a readable scale wins,
  * and the scale never goes above 1. */
 export function frameFor(g: Group, view: View, margin = MARGIN): Frame {
-  const min = minScaleFor(view);
   const tries: [FrameMode, Box | null][] = [
     ["whole", g.whole],
     ["family", g.parent ? union([g.node, g.parent, ...g.siblings]) : null],
@@ -77,19 +74,30 @@ export function frameFor(g: Group, view: View, margin = MARGIN): Frame {
   for (const [mode, box] of tries) {
     if (!box) continue;
     const raw = fitScale(box, view, margin);
-    if (raw >= min) return { k: Math.min(raw, MAX_SCALE), cx: box.x + box.width / 2, cy: box.y + box.height / 2, mode };
+    if (raw >= MIN_SCALE) return { k: Math.min(raw, MAX_SCALE), cx: box.x + box.width / 2, cy: box.y + box.height / 2, mode };
   }
   const raw = fitScale(g.node, view, margin);
-  return { k: Math.min(Math.max(raw, min), MAX_SCALE), cx: g.node.x + g.node.width / 2, cy: g.node.y + g.node.height / 2, mode: "node" };
+  return { k: Math.min(Math.max(raw, MIN_SCALE), MAX_SCALE), cx: g.node.x + g.node.width / 2, cy: g.node.y + g.node.height / 2, mode: "node" };
 }
 
-/** The whole map at its own size, or, on a phone, when that would be below the view's least scale, at that scale with the map's left
- * edge (the root) at the stage's left and the map's middle height centred: the reader pans from there. */
-export function fitWhole(whole: Box, view: View, margin = MARGIN): Frame {
-  const min = view.width <= 700 ? minScaleFor(view) : 0; // a desktop shows the whole map however small it gets
+/** The whole map, enlarged when small; when it would have to shrink below the floor, at the floor instead, to be
+ * panned: the map's left edge (the root's side) at the stage's left, and the `root` in the middle of the height. */
+export function fitWhole(whole: Box, view: View, root: Box = whole, margin = MARGIN): Frame {
   const raw = fitScale(whole, view, margin);
-  if (raw >= min) return { k: Math.min(raw, MAX_SCALE), cx: whole.x + whole.width / 2, cy: whole.y + whole.height / 2, mode: "whole" };
-  return { k: min, cx: whole.x + (view.width / 2 - margin) / min, cy: whole.y + whole.height / 2, mode: "whole" };
+  const mid = (b: Box) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
+  if (raw >= MIN_SCALE) return { k: Math.min(raw, FIRST_MAX_SCALE), cx: mid(whole).x, cy: mid(whole).y, mode: "whole" };
+  const tall = whole.height * MIN_SCALE > view.height - 2 * margin;
+  return { k: MIN_SCALE, cx: whole.x + (view.width / 2 - margin) / MIN_SCALE, cy: mid(tall ? root : whole).y, mode: "whole" };
+}
+
+/** How far to move the map, in screen pixels, so that `box` is inside the view. A box too big for it puts `anchor`
+ * (the node it grows from) at the left and in the middle of the height. All three are in screen pixels. */
+export function nudge(box: Box, anchor: Box, view: View, margin = MARGIN): { dx: number; dy: number } {
+  const into = (lo: number, size: number, max: number) => (lo < margin ? margin - lo : lo + size > max - margin ? max - margin - lo - size : 0);
+  return {
+    dx: box.width <= view.width - 2 * margin ? into(box.x, box.width, view.width) : margin - anchor.x,
+    dy: box.height <= view.height - 2 * margin ? into(box.y, box.height, view.height) : view.height / 2 - anchor.y - anchor.height / 2,
+  };
 }
 
 /** Whether a new selection is brought into view: when its node changes, or when a card is chosen where only the node was

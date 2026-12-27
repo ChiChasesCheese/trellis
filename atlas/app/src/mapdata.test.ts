@@ -39,3 +39,14 @@ describe("map labels and a translation proxy", () => {
     expect(html).not.toContain(">基础<");
   });
 });
+
+describe("map labels from data nobody vouches for", () => {
+  const bad = '<img src=x onerror=alert(1)>';
+
+  it("writes no contract value into the label HTML as markup", () => {
+    const nodes = doc.nodes.map((n: object, i: number) => (i ? n : { ...n, id: bad, title: bad, studied: bad, cards: bad }));
+    const html = text(toMapData({ ...props, title: bad, tree: buildTree(nodes as never) }, t) as never);
+    expect(html).not.toContain("<img");
+    expect(html).toContain("&lt;img");
+  });
+});

@@ -14,6 +14,11 @@ describe("resolveSource", () => {
   it("flags another origin as external", () => {
     expect(resolveSource("?data=https://evil.example/d/", "https://x.io/").external).toBe(true);
   });
+  it("a page that takes same-origin data only drops a foreign ?data=", () => {
+    const s = resolveSource("?data=https://evil.example/d/", "https://x.io/translate.html", true);
+    expect(s).toEqual({ base: "https://x.io/atlas-data/", external: false });
+    expect(resolveSource("?data=/mine", "https://x.io/translate.html", true).base).toBe("https://x.io/mine/");
+  });
   it("falls back for non-http schemes", () => {
     const s = resolveSource("?data=javascript:alert(1)", "https://x.io/");
     expect(s.base).toBe("https://x.io/atlas-data/");
@@ -162,5 +167,51 @@ describe("shape", () => {
     const l = fixtureLoader();
     await expect(l.index()).resolves.toBeTruthy();
     await expect(l.daily()).resolves.toBeTruthy();
+  });
+});
+
+describe("field types", () => {
+  const bad = "<img src=x onerror=alert(1)>";
+  const node0 = (patch: object) => ({ "d/alpha.json": (d: any) => ({ ...d, nodes: [{ ...d.nodes[0], ...patch }] }) });
+
+  it.each([
+    ["studied", bad],
+    ["cards", bad],
+    ["title", 7],
+    ["flags", "weak"],
+    ["requires", [1]],
+    ["seen", {}],
+    ["readings", [{ title: "r", url: 1 }]],
+  ])("a node whose %s has the wrong type is refused with the field named", async (field, value) => {
+    const l = fixtureLoader(node0({ [field]: value }));
+    await expect(l.domain("alpha")).rejects.toThrow(ShapeError);
+    await expect(l.domain("alpha")).rejects.toThrow(new RegExp(`nodes\\[0\\]\\.${field}`));
+  });
+
+  it("checks the other documents too", async () => {
+    await expect(fixtureLoader({ "index.json": (d: any) => ({ ...d, domains: [{ ...d.domains[0], cards: bad }] }) }).index()).rejects.toThrow(/domains\[0\]\.cards/);
+    await expect(fixtureLoader({ "daily.json": (d: any) => ({ ...d, daily: { "2026-01-01": bad } }) }).daily()).rejects.toThrow(ShapeError);
+    await expect(fixtureLoader({ "site.json": (d: any) => ({ ...d, title: 3 }) }).site()).rejects.toThrow(/title/);
+    await expect(fixtureLoader({ "d/alpha/cards/find.json": (d: any) => ({ ...d, cards: [["a", "b", 3]] }) }).find("d/alpha/cards/find.json")).rejects.toThrow(ShapeError);
+    await expect(fixtureLoader({ "d/alpha/cards/where.json": (d: any) => ({ ...d, cards: { a: 1 } }) }).where("d/alpha/cards/where.json")).rejects.toThrow(ShapeError);
+    const line = JSON.stringify({ schema: "trellis.card/1", id: "a", node: "n", q: "q", a: "a", tags: [] });
+    const lines = `${line}\n${line.replace('"q":"q"', '"q":{}')}\n`;
+    const l = createLoader(SOURCE, { fetchImpl: (async () => new Response(lines)) as typeof fetch, delayMs: 1 });
+    await expect(l.cards("alpha")).rejects.toThrow(/\[1\]\.q/);
+  });
+
+  it("words a wrong type apart from a missing field", () => {
+    expect(describeError(new ShapeError("d.json", "nodes[0].studied", true), getStrings("en"))).toMatch(/wrong type/);
+  });
+
+  it("every fixture document passes", async () => {
+    const l = fixtureLoader();
+    for (const id of ["alpha", "beta", "gamma"]) {
+      const d = await l.domain(id);
+      await l.cards(id);
+      if (d.card_find) await l.find(d.card_find);
+      if (d.card_where) await l.where(d.card_where);
+    }
+    await expect(l.site()).resolves.toBeTruthy();
   });
 });

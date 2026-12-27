@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MARGIN, drawDuration, MAX_SCALE, MIN_LABEL_PX, MIN_SCALE, PHONE_SMALLEST_FONT, fitScale, fitWhole, frameFor, locate, minScaleFor, needsFrame, union, type Box, type MData } from "./framing";
+import { MARGIN, drawDuration, FIRST_MAX_SCALE, MAX_SCALE, MIN_LABEL_PX, MIN_SCALE, SMALLEST_FONT, fitScale, fitWhole, frameFor, locate, needsFrame, nudge, union, type Box, type MData } from "./framing";
 
 const box = (x: number, y: number, width = 100, height = 20): Box => ({ x, y, width, height });
 const view = { width: 1000, height: 600 };
@@ -94,36 +94,50 @@ describe("locate", () => {
   });
 });
 
-describe("the phone's floor", () => {
+describe("the readable floor, at every width", () => {
   const phone = { width: 390, height: 520 };
-  it("the least scale keeps the smallest label at 11 px on a phone, and stays 0.8 elsewhere", () => {
-    expect(minScaleFor(view)).toBe(MIN_SCALE);
-    expect(minScaleFor(phone)).toBeCloseTo(MIN_LABEL_PX / PHONE_SMALLEST_FONT, 6);
-    expect(minScaleFor(phone) * PHONE_SMALLEST_FONT).toBeGreaterThanOrEqual(MIN_LABEL_PX - 1e-9);
+  it("the least scale keeps the smallest label at 11 px", () => {
+    expect(MIN_SCALE * SMALLEST_FONT).toBeCloseTo(MIN_LABEL_PX, 9);
   });
 
-  it("frameFor never goes below the floor: a family that would need 0.81 is the pair on a phone, the family on a desktop", () => {
+  it("frameFor never goes below it: a family that would need 0.81 gives way to the pair", () => {
     const sibs = [box(300, 1000), box(300, 1490)]; // the family spans 510 px
     const g = { whole: box(0, 0, 3000, 4000), node: box(300, 1200), parent: box(100, 1200), siblings: sibs };
-    const h = 470; // (470 - 56) / 510 = 0.812
-    expect(frameFor(g, { width: 1000, height: h }).mode).toBe("family");
-    const f = frameFor(g, { width: 390, height: h });
+    const f = frameFor(g, { width: 1000, height: 470 }); // (470 - 56) / 510 = 0.812
     expect(f.mode).not.toBe("family");
-    expect(f.k).toBeGreaterThanOrEqual(minScaleFor({ width: 390, height: h }) - 1e-9);
+    expect(f.k).toBeGreaterThanOrEqual(MIN_SCALE - 1e-9);
   });
 
-  it("the whole map: fits when it can; else the floor, root at the stage's left, panning from there", () => {
-    const small = fitWhole(box(0, 0, 300, 300), phone);
-    expect(small.mode).toBe("whole");
-    expect(small.k).toBe(1);
-    const wide = box(10, 20, 2000, 900);
-    const f = fitWhole(wide, phone);
-    expect(f.k).toBeCloseTo(minScaleFor(phone), 6);
-    // the map's left edge sits at the margin: screen x of the left edge = view/2 - (cx - x) * k
-    expect(phone.width / 2 - (f.cx - wide.x) * f.k).toBeCloseTo(MARGIN, 6);
-    expect(f.cy).toBe(wide.y + wide.height / 2);
-    // on a desktop the same map still shrinks to fit, as before
-    expect(fitWhole(box(0, 0, 2000, 900), view).k).toBeLessThan(0.8 + 1e-9);
+  it("the whole map: a small one is enlarged, at most to 1.5", () => {
+    expect(fitWhole(box(0, 0, 200, 100), view).k).toBe(FIRST_MAX_SCALE);
+    expect(fitWhole(box(0, 0, 300, 300), phone).k).toBeCloseTo((phone.width - 2 * MARGIN) / 300, 6);
+  });
+
+  it("a map too big to read at once starts at the floor, root at the stage's left, on a desktop as on a phone", () => {
+    const big = box(10, 20, 2000, 3000);
+    const root = box(10, 400, 100, 20);
+    for (const v of [view, phone]) {
+      const f = fitWhole(big, v, root);
+      expect(f.k).toBeCloseTo(MIN_SCALE, 9);
+      expect(v.width / 2 - (f.cx - big.x) * f.k).toBeCloseTo(MARGIN, 6);
+      expect(f.cy).toBe(410);
+    }
+  });
+
+  it("a map that is only wide keeps its middle height", () => {
+    const wide = box(0, 0, 3000, 200);
+    expect(fitWhole(wide, view, box(0, 0, 10, 10)).cy).toBe(100);
+  });
+});
+
+describe("nudge", () => {
+  const stage = { width: 800, height: 600 };
+  it("leaves a box that is inside alone, and moves one that is not just inside the margin", () => {
+    expect(nudge(box(100, 100), box(100, 100), stage)).toEqual({ dx: 0, dy: 0 });
+    expect(nudge(box(-50, 590, 100, 20), box(0, 0), stage)).toEqual({ dx: MARGIN + 50, dy: 600 - MARGIN - 610 });
+  });
+  it("a box too big for the stage goes by its anchor", () => {
+    expect(nudge(box(300, -500, 900, 2000), box(300, 100, 100, 20), stage)).toEqual({ dx: MARGIN - 300, dy: 300 - 110 });
   });
 });
 

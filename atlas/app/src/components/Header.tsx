@@ -15,13 +15,15 @@ interface Props {
   /** absent where the language is not the reader's to choose (Google's proxy, or before site.json is read) */
   onLang?: (l: Lang) => void;
   source?: Profile["links"][number];
+  /** someone else's data (`?data=`): the translated page reads only our own, so it would show another site's cards */
+  external?: boolean;
   children?: ComponentChildren;
 }
 
-export function Header({ title, query, onQuery, theme, onTheme, lang, onLang, source, children }: Props) {
+export function Header({ title, query, onQuery, theme, onTheme, lang, onLang, source, external, children }: Props) {
   const t = useT();
   // read at render: the header re-renders on every route change, so the link keeps the reader's place
-  const to = lang === "en" ? translateUrl(location) : null;
+  const to = lang === "en" && !external ? translateUrl(location) : null;
   const back = originalUrl(location);
   return (
     <header class="hdr">

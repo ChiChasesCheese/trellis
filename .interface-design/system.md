@@ -34,8 +34,12 @@ Depth: rules only, no shadows. Radius 4 controls · 6 cards · 10 sheets. Motion
 revealing a card back; respect reduced motion.
 
 ## Layout
-Desktop: header 56 · catalogue 280 (navigation serves content) · map/table (focal) · reading pane 340. The toolbar is one line (title, view, depth, cards, slides); the map's legend sits inside the map, bottom-left.
-Search is not a view of the tree: while the box has text the stage is a results list (count "N 处", nodes then cards, match in `<mark>` = bold + underline, path in faint text); choosing a row clears the query and the tree returns with the choice framed (map: the node, its parent and siblings at scale 0.8–1; a card: its leaf and sibling cards). The selected label carries a well, a ring, the underline and weight 600, never colour alone.
+Desktop: header 56 · catalogue 280 (navigation serves content) · map/table (focal) · reading pane 340. The toolbar is one line (title, view, depth, cards, slides); the map's legend is a strip of its own under the map (it covers no label) and shows the five reach steps, none, and no cards.
+The map never draws a label below 11 px at any width (it pans instead, from the root or the selection); a small map opens
+enlarged, at most 1.5; top-level branches without cards come last.
+The map is an ARIA tree: one Tab stop, arrows walk it, → opens / ← closes or goes up, Space folds, Enter opens; the focus
+ring is ink, 2 px, inside the label.
+Search is not a view of the tree: while the box has text the stage is a results list (count "N 处", nodes then cards, match in `<mark>` = bold + underline, path in faint text); choosing a row clears the query and the tree returns with the choice framed (map: the node, its parent and siblings at a readable scale up to 1; a card: its leaf and sibling cards). The selected label carries a well, a ring, the underline and weight 600, never colour alone.
 Header: 56; every control sits at the right (source link, the translate link when the interface is English, language, theme), link buttons centre their text; ≤700 the controls take a second line only when the search box would be under 96 px.
 Overview: `<main>`, one `h1`, the owner's words (tagline, about, author and links), then one band with the totals and the heatmap (side by side, stacked when narrow), the catalogue, and the definitions.
 ≤1100: pane moves under the map. ≤700: catalogue becomes a horizontal shelf, table is the default view, node rows carry a compact strip under the title, toolbar controls and breadcrumb links are 44 px tall (the title takes the first toolbar line, the controls share the next).
@@ -43,12 +47,12 @@ Reading a card: its previous / i of n / next bar is sticky at the pane's bottom 
 needs scrolling to move on; previous/next inside one leaf does not move the map (it re-frames only when the node changes).
 ≤1100: a 44 px "← 回到地图" row above the path. ≤700: the path is one line (domain and node keep their room, middle stops
 ellipsised; `›` is each stop's own marker, never a line of its own); every link and button in the pane and header is
-≥ 44 px; the overview keeps "N 可开始" under each title; the map never draws a label below 11 px (it pans instead).
+≥ 44 px; the overview keeps "N 可开始" under each title; the legend is hidden.
 Headings: `word-break: keep-all; line-break: strict`, so mixed CJK/Latin titles do not break inside a word.
 
 ## Components
 Catalogue (sortable: studied, reach, cards, leaves, order; the whole row is one stretched link; domains with nothing studied fold into one disclosure row, 还没开始的 N 个, unless nothing at all is studied; 可以开始 is a plain column) · Strip · Results (search list) · Skeleton (three ghost rows while a view loads) · MindMap (markmap, fold depth 2/3/4/all) ·
 TreeTable (details/summary, columns: node, strip, studied/cards, hold) · ReadingPane (path, title, figure, strip,
 hold line, requires / required-by, children, CardStack) · CardStack (front, "看背面" reveals back) · Heatmap (26-week
-SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen walk of top branches; at most 20 children a slide, then
-"+N 个") · Crumb (the path) · Overview intro (all optional: `site.tagline`, `site.about`, `site.author`, `site.links`).
+SVG) · NextPanel (先补 / 可以开始 / 等前置 · 待写) · Present (full-screen dialog: a cover with title, totals, strip and branches, then the top branches; at most 20 children a
+slide, then "+N 个"; ↑ ↓ scroll what does not fit; focus stays inside and returns to the link that opened it) · Crumb (the path) · Overview intro (all optional: `site.tagline`, `site.about`, `site.author`, `site.links`).

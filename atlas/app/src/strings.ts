@@ -113,6 +113,8 @@ const zh = {
   cardsFail: "卡片没读到",
   mapAria: "思维导图。目录视图是同一棵树的键盘可用版本。",
   mapDrawFailed: "地图画不出来，请切到目录视图。",
+  mapTree: "思维导图",
+  mapKeys: "方向键沿树移动，回车打开，空格展开或折叠。",
   // reading pane
   paneChildren: "{n} 个子节点",
   presentWhole: "全屏讲解这张地图",
@@ -172,6 +174,7 @@ const zh = {
   errMajor: "{url} 的版本是 {schema}，这个页面只读 trellis.{kind}/{want}。请换用匹配的页面版本。",
   errNotJson: "{url} 返回的不是 JSON，像是一个网页。检查数据地址，或服务器给 .json 的内容类型。",
   errShape: "{url} 缺少字段 {field}，不是一份完整的导出。",
+  errType: "{url} 里字段 {field} 的类型不对，已拒绝读取。",
 };
 
 export type Strings = typeof zh;
@@ -277,6 +280,8 @@ const en: Strings = {
   cardsFail: "Cards did not load",
   mapAria: "Mind map. The outline view is the same tree, usable by keyboard.",
   mapDrawFailed: "The map could not be drawn. Switch to the outline view.",
+  mapTree: "Mind map",
+  mapKeys: "Arrow keys move along the tree, Enter opens, Space folds.",
   paneChildren: "{n} children",
   presentWhole: "Present this map full screen",
   figureStudied: "/ {n} cards studied",
@@ -331,6 +336,7 @@ const en: Strings = {
   errMajor: "{url} is version {schema}; this page reads only trellis.{kind}/{want}. Use the matching page version.",
   errNotJson: "{url} did not return JSON; it looks like a web page. Check the data address, or the content type the server gives .json files.",
   errShape: "{url} lacks the field {field}; it is not a complete export.",
+  errType: "The field {field} in {url} has the wrong type, so the file was refused.",
 };
 
 const TABLE: Record<string, Strings> = { zh, en };
