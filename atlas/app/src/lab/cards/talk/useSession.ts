@@ -9,6 +9,9 @@ const kept = new Map<string, Session>(); // a look at the map pauses a rehearsal
 export function useSession(key: string, cards: CardLine[], current: string, onCurrent: (id: string) => void) {
   const [s, set] = useState<Session>(() => kept.get(key) ?? loadSession(key, cards.map((c) => c.id)) ?? ready(cards[0]!.id));
   const live = useRef(s);
+  // the shell hands over a new function on every render: were `update` to change with it, the effect below would stop the time
+  const tell = useRef(onCurrent);
+  tell.current = onCurrent;
   const update = useCallback(
     (f: (s: Session, now: number) => Session) => {
       const next = f(live.current, Date.now());
@@ -18,10 +21,10 @@ export function useSession(key: string, cards: CardLine[], current: string, onCu
       kept.set(key, next);
       saveSession(key, next);
       set(next);
-      if (moved) onCurrent(next.card);
+      if (moved) tell.current(next.card);
       return next;
     },
-    [key, onCurrent],
+    [key],
   );
   const first = useRef(true);
   useEffect(() => {

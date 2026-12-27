@@ -115,6 +115,17 @@ describe("a rehearsal", () => {
     expect(journal().talks).toHaveLength(1);
     expect(journal().talks[0].missed).toHaveLength(spot.size - 1);
   });
+  it("counts the time spoken, however often the shell renders meanwhile", async () => {
+    await open("talk");
+    press(" ");
+    await waitFor(() => expect($(".talk--say")).toBeTruthy());
+    press("b"); // a bookmark: the shell renders again and hands over new functions
+    await act(() => new Promise((r) => setTimeout(r, 60)));
+    press(" ");
+    await waitFor(() => expect($(".talk-answer")).toBeTruthy());
+    const kept = JSON.parse(sessionStorage.getItem(`trellis-lab-talk:${spot.d}/${spot.node}`)!);
+    expect(Object.values<number>(kept.laps)[0]).toBeGreaterThanOrEqual(55);
+  });
   it("is kept for a reload while it runs, and damaged data does no harm", async () => {
     sessionStorage.setItem(`trellis-lab-talk:${spot.d}/${spot.next}`, '{"phase":"say","plan":[null],"laps":7}');
     await open("talk", spot.next!);

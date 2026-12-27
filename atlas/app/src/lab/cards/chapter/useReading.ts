@@ -79,6 +79,7 @@ export function useReading({ root, first, current, onCurrent, onShare }: Options
       const box = scroller.getBoundingClientRect();
       if (!box.height) return; // not laid out: nothing is being read
       const all = sections();
+      if (!all.length) return; // a last frame after the leaf has gone
       const spans: Span[] = all.map((s) => {
         const r = s.getBoundingClientRect();
         return { top: r.top - box.top, bottom: r.bottom - box.top };
