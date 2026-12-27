@@ -50,7 +50,7 @@ export const note = (s: Session, text: string): Session => ({ ...s, notes: { ...
 
 export function toTalk(s: Session, at: { node: string; domain: string; now: number }, nameOf: (id: string) => string): Talk {
   const text = s.plan.filter((id) => id in s.laps && s.notes[id]?.trim()).map((id) => `${nameOf(id)}\n${s.notes[id]!.trim()}`).join("\n\n");
-  return { node: at.node, domain: at.domain, at: at.now, ms: total(s), missed: [...s.stuck], ...(text ? { text } : {}) };
+  return { node: at.node, domain: at.domain, at: at.now, ms: total(s), asked: s.plan.filter((id) => id in s.laps), missed: [...s.stuck], ...(text ? { text } : {}) };
 }
 
 /** A short round out of a long leaf: what stuck last time, then what was never tried or did not come back, in teaching order. */

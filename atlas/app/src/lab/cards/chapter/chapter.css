@@ -1,14 +1,6 @@
 /* One strong left edge: the prose sits in the middle of the page; code, tables and flow charts may run on to its right. */
 .chapter { container: chapter / inline-size; padding: 0 clamp(20px, 5vw, 56px) 0; outline: none; --wide: 880px; }
 .chapter > * { max-width: var(--wide); margin-left: max(0px, min((100cqi - 612px) / 2, 100cqi - var(--wide))); }
-.chapter .ct { max-width: none; }
-.chapter .ct > :not(pre, table, .diagram, svg) { max-width: var(--measure, 36em); }
-.chapter .ct > :is(pre, table, .diagram) { margin-block: 1.4em; }
-.chapter .ct > :is(pre, table, .diagram):last-child { margin-bottom: 0; }
-.chapter .ct > :first-child { margin-top: 0; }
-/* drawings are made for a phone-sized card: at full width their lettering would shout */
-.chapter .ct svg:not(.diagram svg) { display: block; width: 100%; max-width: 480px; }
-.chapter mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -2px var(--ink); }
 .chapter h1 code, .chapter h2 code, .chapter a code, .chapter strong code { font-family: var(--mono); font-size: 0.88em; font-weight: inherit; }
 
 /* where you are: one stretch per card, as long as the card is */

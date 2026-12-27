@@ -7,7 +7,8 @@ import type { World } from "../../kernel/protocol";
 import { firstReadable, weakestFirst } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
 import type { Asking, Posture } from "./posture";
-import { Title, useReasons } from "./Section";
+import { Title } from "../../ui/Title";
+import { useReasons } from "./Section";
 
 export const LeafLink = ({ world, to }: { world: World; to: TNode }) => {
   const at = firstReadable(world.trail, to);

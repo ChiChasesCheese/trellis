@@ -8,7 +8,7 @@ import type { World } from "../../kernel/protocol";
 import { minutesOf } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
 import { LeafLink } from "./Opening";
-import { Title } from "./Section";
+import { Title } from "../../ui/Title";
 
 interface Props {
   world: World;

@@ -7,11 +7,11 @@ import type { Grade } from "../../kernel/journal";
 import type { Atlas } from "../../kernel/protocol";
 import { CardText } from "../../ui/CardText";
 import { Key } from "../../ui/Key";
-import { runs, type Face } from "./face";
+import { type Face } from "../../ui/face";
 import { Marks } from "./Marks";
 import type { Posture, Why } from "./posture";
+import { Title } from "../../ui/Title";
 
-export const Title = ({ of }: { of: string }) => <>{runs(of).map((r, i) => (r.code ? <code key={i}>{r.text}</code> : r.text))}</>;
 
 export function useReasons(): Record<Why, string> {
   const l = useL();

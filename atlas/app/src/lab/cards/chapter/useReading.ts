@@ -1,16 +1,12 @@
 import type { RefObject } from "preact";
 import { useCallback, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { cardAt, readShare, type Span } from "./reading";
+import { scrollerOf } from "../../ui/scroller";
 
 /** room above a heading that was jumped to */
 export const INSET = 28;
 const NATIVE_ANCHOR = typeof CSS !== "undefined" && !!CSS.supports?.("overflow-anchor", "auto");
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
-
-export function scrollerOf(el: Element): HTMLElement {
-  for (let p = el.parentElement; p; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
-  return document.documentElement;
-}
 
 interface Options {
   root: RefObject<HTMLElement | null>;

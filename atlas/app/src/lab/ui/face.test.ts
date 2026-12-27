@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { faceOf, fillIn, ownLabels, runs } from "./face";
 
@@ -45,9 +43,4 @@ it("labels that most of a leaf shares are not repeated on each card", () => {
 });
 it("splits code out of a title", () => {
   expect(runs("`map` 与 **x**")).toEqual([{ text: "map", code: true }, { text: " 与 x", code: false }]);
-});
-it("the copies in the other readers are the same file", () => {
-  const read = (p: string) => readFileSync(resolve(process.cwd(), `src/lab/cards/${p}/face.ts`), "utf8");
-  expect(read("focus")).toBe(read("chapter"));
-  expect(read("talk")).toBe(read("chapter"));
 });

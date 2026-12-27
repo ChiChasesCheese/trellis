@@ -14,3 +14,5 @@ html, body { height: 100%; overscroll-behavior: none; }
 ::view-transition-old(focus), ::view-transition-new(focus) { height: 100%; width: 100%; object-fit: cover; object-position: top left; overflow: clip; animation-duration: 160ms; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+/* Room at the foot of the reading stage: a companion that sits at the bottom sets it, a sticky bar in a card stage stands on it. */
+.stage--card { --stage-foot: 0px; }

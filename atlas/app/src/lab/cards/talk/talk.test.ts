@@ -12,7 +12,7 @@ describe("a rehearsal", () => {
     s = judge(check(note(s, " 先说结论 "), 100_000), false, 101_000);
     expect(s.phase).toBe("sum");
     expect(total(s)).toBe(40_000);
-    expect(toTalk(s, { node: "n", domain: "d", now: 5 }, (id) => id.toUpperCase())).toEqual({ node: "n", domain: "d", at: 5, ms: 40_000, missed: ["a"], text: "B\n先说结论" });
+    expect(toTalk(s, { node: "n", domain: "d", now: 5 }, (id) => id.toUpperCase())).toEqual({ node: "n", domain: "d", at: 5, ms: 40_000, asked: expect.any(Array), missed: ["a"], text: "B\n先说结论" });
   });
   it("does not count a pause", () => {
     let s = pause(start(ready("a"), ["a"], 0), 10_000);

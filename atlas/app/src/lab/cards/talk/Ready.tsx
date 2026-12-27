@@ -3,9 +3,8 @@ import { langTag } from "../../../context";
 import { summaryOf, type TNode } from "../../../tree";
 import { useL } from "../../kernel/hooks";
 import { Key } from "../../ui/Key";
-import { runs } from "./face";
+import { Title } from "../../ui/Title";
 
-export const Title = ({ of }: { of: string }) => <>{runs(of).map((r, i) => (r.code ? <code key={i}>{r.text}</code> : r.text))}</>;
 export const SHORT = 5;
 
 interface Props {
