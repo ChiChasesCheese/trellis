@@ -18,6 +18,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aid-ctxfile-prune` | "六行剩两行", but line 6 is marked 改, not deleted | 2026-12-27 |
 | `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
 | `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
+| `hi-c-sd-core-concepts-n02-networking` | gives about 80 ms as the one-way fiber lower bound New York–London; about 28 ms one way, 56 ms round trip, as hi-c-sd-networking-essentials-n21-latency says | 2026-12-27 |
+| `bagu-tcp-handshake-3-handshake-loss` | SYN retransmission "doubling each time, gives up after about two minutes": since Linux 6.5 tcp_syn_linear_timeouts (4) makes the first retries 1 s apart, about 67 s in all | 2026-12-27 |
+| `bagu-tcp-handshake-4-four-way` | the note says the passive side can still send "between ① FIN and ② ACK"; it is after ② | 2026-12-27 |
 
 ## Settled
 

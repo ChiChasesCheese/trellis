@@ -41,6 +41,11 @@ already exists and passes, skip it.
    Chinese term, one English term within a subject. A LeetCode problem goes by its official title; 灵神题单 is "0x3F problem
    list". Kafka: 不彻底的首领选举 unclean leader election; 压实 / 压缩日志 compacted (not compressed) log; 非同步分区
    under-replicated partition; 延展集群 stretch cluster; 数据池 sink; 可重试 retriable.
+   The tags after a card's title, after a plain ` | `: 通览 Overview; 摘要 Summary; 前置 Prerequisite; 必会 Must know; 考点 What
+   is tested; 练习 Practice; 面试 Interview; 追问 Follow-up; 拓展 Going further; 加分 Bonus; 补充 Extra; 出处 Sources.
+   TCP: 半连接队列 SYN queue; 全连接队列 accept queue. HTTP: 强缓存 fresh cache hit; 协商缓存 revalidation.
+   In every LeetCode card: 一句话 In one sentence; 图解 Picture; 复杂度 Complexity; 易错点 Pitfalls; 追问 Follow-ups; 同模式 Same
+   pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
    writes)".
 4. **Plain, short English.** Sentence case for titles and headings. Contractions are fine. Prefer verbs. No em dashes where
