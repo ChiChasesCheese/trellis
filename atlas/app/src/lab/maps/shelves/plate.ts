@@ -60,7 +60,7 @@ const ENOUGH = 16;
  * Slices the sheet: subjects stay in their order, every cut goes straight through, and among all such cuttings this finds
  * the lowest sheet of a given width. `best[i][j][w]` is the least height of subjects i..j-1 in at most w columns.
  */
-function cut(ds: Sized[], width: number, aspect: number): { h: number; blocks: Block[] } | null {
+function cut(ds: Sized[], width: number, aspect: number, named: boolean): { h: number; blocks: Block[] } | null {
   const n = ds.length;
   const at = (i: number, j: number, w: number) => (i * (n + 1) + j) * (width + 1) + w;
   const best = new Float64Array((n + 1) * (n + 1) * (width + 1)).fill(Infinity);
@@ -70,10 +70,15 @@ function cut(ds: Sized[], width: number, aspect: number): { h: number; blocks: B
   for (let i = 0; i < n; i++) {
     const most = Math.max(...Array.from({ length: 40 }, (_, w) => rowHeight(ds[i]!, w + 1, stage)));
     const least = Math.min(ENOUGH, most * 0.95);
+    const flatOf = (w: number) => (w * COL) / (HEAD + rowsFor(ds[i]!, w) + FOOT);
+    const fits = (w: number) => flatOf(w) <= FLAT && 1 / flatOf(w) <= TALL && rowHeight(ds[i]!, w, stage) >= least;
+    // a long name asks for more columns than a small subject can fill: it gets what there is, and is cut short
+    let wide = 1;
+    for (let w = 1; w <= 40; w++) if (fits(w)) wide = w;
+    const need = named ? Math.min(minCols(ds[i]!), wide) : 1;
     for (let w = 1; w <= width; w++) {
       const h = HEAD + rowsFor(ds[i]!, w) + FOOT;
-      const flat = (w * COL) / h;
-      const own = w >= minCols(ds[i]!) && flat <= FLAT && 1 / flat <= TALL && rowHeight(ds[i]!, w, stage) >= least ? h : Infinity;
+      const own = w >= need && fits(w) ? h : Infinity;
       const less = best[at(i, i + 1, w - 1)]!;
       best[at(i, i + 1, w)] = Math.min(own, less);
       how[at(i, i + 1, w)] = own <= less ? w : how[at(i, i + 1, w - 1)]!;
@@ -124,12 +129,16 @@ export function layPlate(ds: Sized[], aspect: number): Plate {
   const area = ds.reduce((s, d) => s + (rowsFor(d, 1) + HEAD + FOOT) * COL, 0);
   const guess = Math.max(2, Math.round(Math.sqrt(area * aspect) / COL));
   let pick: { scale: number; w: number; h: number; blocks: Block[] } | null = null;
-  for (let w = Math.max(2, guess - 3); w <= guess + 7; w++) {
-    const c = cut(ds, w, aspect);
-    if (!c) continue;
-    const wide = w * COL - (COL - CELL);
-    const scale = Math.min(aspect / wide, 1 / (c.h - FOOT));
-    if (!pick || scale > pick.scale) pick = { scale, w: wide, h: c.h - FOOT, blocks: c.blocks };
+  // with room for every name; where there is no such sheet, names give way
+  for (const named of [true, false]) {
+    for (let w = Math.max(2, guess - 3); w <= guess + 7; w++) {
+      const c = cut(ds, w, aspect, named);
+      if (!c) continue;
+      const wide = w * COL - (COL - CELL);
+      const scale = Math.min(aspect / wide, 1 / (c.h - FOOT));
+      if (!pick || scale > pick.scale) pick = { scale, w: wide, h: c.h - FOOT, blocks: c.blocks };
+    }
+    if (pick) break;
   }
   const { w, h, blocks } = pick ?? stackAll(ds);
   return { w, h, blocks, byId: new Map(blocks.map((b) => [b.id, b])) };

@@ -21,6 +21,12 @@ const treeOf = (branches: number, each: number, deep = false) => {
 };
 
 describe("the sheet", () => {
+  it("long names (English ones) are cut short rather than breaking the sheet into one long column", () => {
+    const named = many.map((d, i) => ({ ...d, leaves: i % 3 ? d.leaves : 15, title: `Human nature and the decisions people make, volume ${i}` }));
+    const p = layPlate(named, 1.75);
+    expect(new Set(p.blocks.map((b) => b.x)).size).toBeGreaterThan(2);
+    expect(p.w / p.h).toBeGreaterThan(1);
+  });
   for (const aspect of [1.75, 0.85])
     it(`gives every subject its own place at aspect ${aspect}`, () => {
       const p = layPlate(many, aspect);
