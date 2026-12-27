@@ -8,7 +8,7 @@ import { riseOf } from "./optics";
 import { linesOf, textWidth } from "./text";
 import { isNarrow } from "./tray";
 
-export type LabelKind = "subject" | "band" | "section" | "face" | "chip";
+export type LabelKind = "stop" | "subject" | "band" | "section" | "face" | "chip";
 export interface Label extends Box {
   key: string;
   kind: LabelKind;
@@ -18,6 +18,8 @@ export interface Label extends Box {
   px: number;
   lines: number;
   strong?: boolean;
+  /** a subject beside the open one; a stop of the route that has been read */
+  aside?: boolean;
   /** 1 unless it is coming or going */
   alpha?: number;
   /** a place without cards */
@@ -33,28 +35,48 @@ export interface LabelInput {
   open: string | null;
   /** under the pointer or the keyboard: always named */
   point: { subject: string; stack: number } | null;
-  /** the subject the camera leans over, or has just left, and how far: names cross over with it, 0 to 1 */
+  /** the subject the camera leans over, or has just left, and how far: its own name grows with it, 0 to 1 */
   front: string | null;
   lean: number;
-  /** covered by the tray and the controls */
+  /** the subject whose parts and stacks are named, and how far those names have come in, which is a matter of time only */
+  inner: string | null;
+  parts: number;
+  faces: number;
+  /** the part of the view beside the tray: the name under the pointer stays in it */
+  beside: Viewport;
+  /** the route under way */
+  stops: readonly RouteStop[];
+  /** under the controls: a name there would be cut, but what is written on a sheet goes under them with it */
   taken: readonly Box[];
+  /** under sheets that are in the air */
+  flown: readonly Box[];
   /** these stacks are on the tray or in the air: their sheets are not there to write on */
   lifted: readonly string[];
 }
 
+export interface RouteStop {
+  subject: string;
+  stack: string;
+  n: number;
+  done: boolean;
+}
+
 /** A sheet is wide enough to write on from here. */
-export const FACE_MIN = 58;
+const FACE_MIN = 62;
+export const FACE_PPU = FACE_MIN / SHEET.w;
+/** the names of a subject's parts begin to have room */
+export const PARTS_PPU = 10;
 export const MOST = 260;
 const EDGE = 10;
 
 export const overlaps = (a: Box, b: Box, air = 0): boolean => a.x < b.x + b.w + air && b.x < a.x + a.w + air && a.y < b.y + b.h + air && b.y < a.y + a.h + air;
 
 export function placeLabels(i: LabelInput): Label[] {
-  const { view, table } = i;
+  const { table } = i;
   const out: Label[] = [];
   const put = (l: Label, air = 3): boolean => {
-    if (l.w < 12 || l.x > view.w - 12 || l.y > view.h - 8 || l.x + l.w < 12 || l.y + l.h < 4 || out.length >= MOST) return false;
-    if (i.taken.some((b) => overlaps(b, l)) || out.some((o) => overlaps(o, l, air))) return false;
+    if (l.w < 12 || l.x > i.view.w - 12 || l.y > i.view.h - 8 || l.x + l.w < 12 || l.y + l.h < 4 || out.length >= MOST) return false;
+    if ((l.kind !== "face" && i.taken.some((b) => overlaps(b, l))) || i.flown.some((b) => overlaps(b, l)) || out.some((o) => overlaps(o, l, air))) return false;
     out.push(l);
     return true;
   };
@@ -63,10 +85,14 @@ export function placeLabels(i: LabelInput): Label[] {
     const l = s && chipOf(s, i.point.stack, i);
     if (l) out.push(l);
   }
-  const front = i.lean > 0.03 ? table.subjects.find((s) => s.id === i.front) : undefined;
+  const front = table.subjects.find((s) => s.id === (i.open ?? i.front));
   if (front) subjectLabel(front, i, put);
-  if (front?.layout) inside(front, i, put);
-  for (const s of table.subjects) if (s !== front) subjectLabel(s, i, put);
+  const rest = () => table.subjects.forEach((s) => s !== front && subjectLabel(s, i, put));
+  if (!i.open) rest();
+  for (const s of i.stops) stopLabel(s, i, put);
+  const inner = table.subjects.find((s) => s.id === i.inner);
+  if (inner?.layout) inside(inner, i, put);
+  if (i.open) rest();
   return out;
 }
 
@@ -80,9 +106,6 @@ const clamp = (a: number, low: number, high: number) => Math.min(high, Math.max(
 function subjectLabel(s: Subject, i: LabelInput, put: (l: Label) => boolean): void {
   const { camera, view } = i;
   const own = s.id === i.front ? i.lean : 0;
-  // the names of the other subjects step back, and leave when there is no room to pass between them
-  const alpha = s.id === i.front ? 1 : 1 - i.lean * clamp((camera.ppu - 6) / 8, 0.45, 1);
-  if (alpha < 0.03) return;
   const p = project(camera, view, s.rect.x + 1, 0, s.rect.z);
   const end = project(camera, view, s.rect.x + s.rect.w - 0.6, 0, s.rect.z + 0.35);
   const room = end.x - p.x;
@@ -93,20 +116,25 @@ function subjectLabel(s: Subject, i: LabelInput, put: (l: Label) => boolean): vo
   // from afar the name stands on the depth kept free for it, so it does not move when the stacks arrive; opened, on the
   // names of the parts
   const far = project(camera, view, s.rect.x + 1, 0, s.rect.z + nameDepth(isNarrow(view))).y - 2;
-  const above = far + (strip - 7 - deep * 0.05 - far) * own - px * 1.3;
+  const shelf = s.layout?.bands[0];
+  const paper = shelf ? lineAbove(i, s.rect.x + 1, shelf.z + shelf.strip, shelf.tops) - 3 : strip;
+  const above = far + (Math.min(strip - 7 - deep * 0.05, paper) - far) * own - px * 1.3;
   const name = textWidth(s.title, px) * 1.05;
   const note = `${s.studied} / ${s.cards}`;
   const noteW = textWidth(note, Math.max(11.5, px * 0.62)) + 12;
   const withNote = name + noteW <= room;
   const h = px * 1.3;
+  // beside the open subject a name is there whole or not at all
+  const aside = !!i.open && i.open !== s.id;
+  if (aside && (p.x < 0 || above < 0)) return;
   // zoomed in on all subjects: the name waits at the edge while its mat is in sight (an open subject is named by its parts)
-  const pinned = i.open !== s.id && !own && p.y < 0 && project(camera, view, s.rect.x, 0, s.rect.z + s.rect.d).y > EDGE + 70;
+  const pinned = !i.open && !own && p.y < 0 && project(camera, view, s.rect.x, 0, s.rect.z + s.rect.d).y > EDGE + 70;
   const x = pinned ? Math.max(p.x, Math.min(EDGE, end.x - 60)) : p.x;
-  put({ key: `s:${s.id}`, kind: "subject", pinned, text: s.title, note: withNote ? note : undefined, px, lines: 1, alpha, x, y: pinned ? EDGE : above, w: Math.min(end.x - x, name + (withNote ? noteW : 4) + (pinned ? 14 : 0)), h });
+  put({ key: `s:${s.id}`, kind: "subject", pinned, text: s.title, note: withNote ? note : undefined, px, lines: 1, aside, x, y: pinned ? EDGE : above, w: Math.min(end.x - x, name + (withNote ? noteW : 4) + (pinned ? 14 : 0)), h });
 }
 
 function inside(s: Subject, i: LabelInput, put: (l: Label, air?: number) => boolean): void {
-  const { camera, view, lean } = i;
+  const { camera, view } = i;
   const layout = s.layout!;
   const pose = poseOf(camera, view);
   /** a name above its part of the table, kept at the edge of the view while that part is still in sight */
@@ -129,7 +157,7 @@ function inside(s: Subject, i: LabelInput, put: (l: Label, air?: number) => bool
     const h = lines * px * 1.3;
     // no room for the name, or only for a letter or two: closer up there will be, and the name under the pointer tells
     if (!pinned && (free < h - 2 || room < Math.min(want, px * 4) * 0.9)) return;
-    put({ key: `${kind[0]}:${part.id}`, kind, text: part.title, px, lines, alpha: lean, x, y: pinned ? top : line - h - Math.min(4, (free - h) / 2), w: Math.min(room, want) + (pinned ? 12 : 0), h: h + (pinned ? 6 : 0), pinned });
+    put({ key: `${kind[0]}:${part.id}`, kind, text: part.title, px, lines, alpha: i.parts, x, y: pinned ? top : line - h - Math.min(4, (free - h) / 2), w: Math.min(room, want) + (pinned ? 12 : 0), h: h + (pinned ? 6 : 0), pinned });
   };
   const line = pose.cos * camera.ppu;
   const small = clamp(HEAD * line * 0.62, SECTION_PX, 14.5);
@@ -141,8 +169,7 @@ function inside(s: Subject, i: LabelInput, put: (l: Label, air?: number) => bool
     heading("band", b, b.from, b.room, big, 0);
   });
   for (const x of layout.sections) if (x.named) heading("section", x, x.x, x.w, layout.bands[x.band]!.deep ? small : Math.max(small, Math.min(16, small * 1.12)), pinnedBands.has(x.band) ? big * 1.3 + 12 : 0);
-  const written = Math.min(lean, clamp((camera.ppu * SHEET.w - FACE_MIN) / 4, 0, 1));
-  if (written < 0.05) return;
+  if (!i.faces) return;
   const px = Math.min(15, Math.max(12, camera.ppu * 0.17));
   layout.stacks.forEach((k) => {
     if (i.lifted.includes(k.id)) return;
@@ -156,8 +183,18 @@ function inside(s: Subject, i: LabelInput, put: (l: Label, air?: number) => bool
     const lines = Math.floor(h / (px * 1.27) + 0.2);
     const w = face.w - pad * 2;
     if (lines < 1) return;
-    put({ key: `f:${k.id}`, kind: "face", text: k.title, px, lines: Math.min(lines, 4), x: face.x + pad, y: face.y + pad * 0.8, w, h: Math.min(lines, linesOf(k.title, px, w)) * px * 1.27, strong: k.core, empty: !k.cards, alpha: written }, 0);
+    put({ key: `f:${k.id}`, kind: "face", text: k.title, px, lines: Math.min(lines, 4), x: face.x + pad, y: face.y + pad * 0.8, w, h: Math.min(lines, linesOf(k.title, px, w)) * px * 1.27, strong: k.core, empty: !k.cards, alpha: i.faces }, 0);
   });
+}
+
+/** The number of a stop, a tab at the corner of its stack. */
+function stopLabel(r: RouteStop, i: LabelInput, put: (l: Label, air?: number) => boolean): void {
+  if (i.lifted.includes(r.stack)) return;
+  const k = i.table.subjects.find((s) => s.id === r.subject)?.layout?.stacks.find((k) => k.id === r.stack);
+  if (!k) return;
+  const p = project(i.camera, i.view, k.x + SHEET.w / 2, riseOf(k.cards, i.camera.ppu), k.z - SHEET.d / 2);
+  const w = r.n > 9 ? 22 : 16;
+  put({ key: `r:${r.subject}/${r.stack}`, kind: "stop", text: String(r.n), px: 11, lines: 1, aside: r.done, x: p.x - w + 3, y: p.y - 13, w, h: 16 }, 0);
 }
 
 /** The name of the stack under the pointer, above it, inside the view. */
@@ -176,5 +213,5 @@ function chipOf(s: Subject, at: number, i: LabelInput): Label | null {
   const lines = Math.min(3, linesOf(k.title, px, w - 20 - noteW));
   const h = lines * px * 1.35 + 10;
   const y = top.y - h - 8;
-  return { key: "chip", kind: "chip", text: k.title, note, px, lines, w, h, x: Math.min(i.view.w - w - 8, Math.max(8, top.x - w / 2)), y: y < 8 ? project(i.camera, i.view, k.x, 0, k.z + SHEET.d / 2).y + 8 : y };
+  return { key: "chip", kind: "chip", text: k.title, note, px, lines, w, h, x: Math.min(i.beside.w - w - 8, Math.max(8, top.x - w / 2)), y: y < 8 ? project(i.camera, i.view, k.x, 0, k.z + SHEET.d / 2).y + 8 : y };
 }

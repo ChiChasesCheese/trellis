@@ -4,10 +4,14 @@ import { Engine } from "./engine";
 import { paletteOf, readTokens } from "./scene/palette";
 import { createScene } from "./scene/scene";
 import { createLabels } from "./ui/label-layer";
-import type { Viewport } from "./view/camera";
+import type { Box, Viewport } from "./view/camera";
 
 /** a lost context usually comes back at once; after this long the words take over */
 const PATIENCE_MS = 1200;
+
+/** everything but this box: names end where the tray begins, as the sheets under them do */
+const around = ({ x, y, w, h }: Box): string =>
+  `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${x}px ${y}px, ${x + w}px ${y}px, ${x + w}px ${y + h}px, ${x}px ${y + h}px, ${x}px ${y}px)`;
 
 /** The engine, for as long as the map is mounted: its canvas, its size, its colours, and what to do when the GPU goes away. */
 export function useStage(atlas: Atlas) {
@@ -25,8 +29,11 @@ export function useStage(atlas: Atlas) {
     try {
       const label = createLabels(names.current!);
       let had = -1;
-      made = new Engine(createScene(c), (labels, dealt) => {
+      let cut = "";
+      made = new Engine(createScene(c), (labels, dealt, tray) => {
         label(labels);
+        const clip = tray ? around(tray) : "none";
+        if (clip !== cut) names.current!.style.clipPath = cut = clip;
         if (dealt !== had) at.style.setProperty("--stacks-dealt", (had = dealt).toFixed(2));
       });
     } catch {

@@ -3,16 +3,16 @@ import { cardSeen } from "../../../tree";
 import { useL } from "../../kernel/hooks";
 import type { MapProps } from "../../kernel/protocol";
 import type { Seen, Spot } from "./hands";
-import { footprint, SHEET } from "./table/measure";
 import { layTable } from "./table/table";
 import { Controls } from "./ui/Controls";
-import { listen, type Wishes } from "./ui/gestures";
+import { More } from "./ui/More";
 import { optionId, Places } from "./ui/Places";
 import { Tray } from "./ui/Tray";
+import { usePointer } from "./usePointer";
 import { useStage } from "./useStage";
+import { useStops } from "./useStops";
 import { useSubjects } from "./useSubjects";
 import { isNarrow, type TrayPlan } from "./view/tray";
-import { riseOf } from "./view/optics";
 import { walk, type Dir } from "./view/walk";
 import "./stacks.css";
 
@@ -47,6 +47,8 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     [world?.id, named], // eslint-disable-line react-hooks/exhaustive-deps
   );
 
+  const stopOf = useStops(engine, domainId);
+
   // ---- where the reader is; a held key gets no animation
   const lastMove = useRef({ id: selected, at: 0, quick: false });
   if (lastMove.current.id !== selected) {
@@ -74,10 +76,11 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
   const wasOn = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (!engine || !view.w) return;
-    if (selected && !wasOn.current) engine.drive.enter();
-    if (stack < 0) engine.lift(null, null, quick);
+    if (stack < 0) {
+      engine.lift(null, null, quick);
+      engine.drive.release();
+    }
     if (!selected && wasOn.current) {
-      engine.drive.leave();
       place.current = wasOn.current;
       if (document.activeElement === document.body) list.current?.focus({ preventScroll: true });
     }
@@ -90,7 +93,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     const k = layout?.stacks[stack];
     if (!engine || !k || !subject) return;
     engine.lift({ subject: subject.id, stack }, plan, quick);
-    engine.drive.show(footprint(k), plan.room, riseOf(k.cards, engine.drive.camera.ppu), quick);
+    engine.drive.hold(k.id, plan.room, quick);
   };
   useLayoutEffect(() => {
     engine?.setAwake(active && !blind);
@@ -114,7 +117,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     const k = layout!.stacks[to]!;
     if (stack >= 0) return onSelect(k.id);
     setCursor(k.id);
-    if (engine) engine.drive.show(footprint(k), { x: 40, y: 70, w: view.w - 80, h: view.h - 140 }, riseOf(k.cards, engine.drive.camera.ppu), true);
+    engine?.drive.show(k.id, { x: 40, y: 70, w: view.w - 80, h: view.h - 140 }, false);
   };
   const arrow = (dir: Dir, pan: boolean): boolean => {
     if (pan) return engine?.drive.nudge(1, dir === "left" ? -0.25 : dir === "right" ? 0.25 : 0, dir === "up" ? -0.25 : dir === "down" ? 0.25 : 0), true;
@@ -135,30 +138,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     if (here) choose(here);
   };
 
-  // ---- the pointer
-  const wishes = useRef<Wishes>(null!);
-  wishes.current = {
-    drag: (a, b) => engine?.drive.drag(a, b),
-    zoom: (p, f) => engine?.drive.zoomTo(p, f),
-    point: (p) => {
-      const hit = p && engine?.pick(p);
-      const live = hit && (domainId !== hit.subject.id || hit.stack >= 0);
-      engine?.setHover(live ? { subject: hit.subject.id, stack: domainId === hit.subject.id ? hit.stack : -1 } : null);
-      surface.current?.classList.toggle("is-over", !!(live || hit?.part));
-    },
-    press: (p, finger) => {
-      setCursor(null);
-      const hit = engine?.pick(p);
-      if (hit && hit.subject.id !== domainId) return onSubject(hit.subject.id);
-      const id = hit && (hit.stack >= 0 ? layout?.stacks[hit.stack]?.id : hit.part?.id);
-      if (!hit || !id || id === selected) return onSelect(null);
-      // under a finger a small stack is a guess: first come close enough to read the names around it
-      const small = finger && engine!.drive.camera.ppu * SHEET.w < 58;
-      if (hit.part && (hit.stack >= 0 ? small : at(hit.part.id) >= 0)) return engine!.drive.goTo(hit.part);
-      onSelect(id);
-    },
-  };
-  useEffect(() => surface.current ? listen(surface.current, { drag: (a, b) => wishes.current.drag(a, b), zoom: (p, f) => wishes.current.zoom(p, f), point: (p) => wishes.current.point(p), press: (p, t) => wishes.current.press(p, t) }) : undefined, []);
+  usePointer(surface, { engine, open: domainId, layout, selected, onStart: () => setCursor(null), onSelect, onSubject });
 
   // ---- what the shell may ask
   const live = useRef({ arrow, rect: (_id: string, _card?: string | null): DOMRect | null => null });
@@ -180,7 +160,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
   };
   useEffect(() => {
     if (!engine) return;
-    expose({ rectOf: (id, card) => live.current.rect(id, card), zoom: (d) => engine.drive.nudge(d > 0 ? 1.5 : 1 / 1.5, 0, 0), fit: () => engine.drive.goHome(false, true), arrow: (d, pan) => live.current.arrow(d, pan) });
+    expose({ rectOf: (id, card) => live.current.rect(id, card), zoom: (d) => engine.drive.nudge(d > 0 ? 1.5 : 1 / 1.5, 0, 0), fit: () => engine.drive.goWhole(), arrow: (d, pan) => live.current.arrow(d, pan) });
     return () => expose(null);
   }, [engine, expose]);
 
@@ -203,12 +183,13 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
         onFocus={(e) => !here && e.currentTarget.matches(":focus-visible") && setCursor(place.current ?? (domainId ? layout?.stacks[0]?.id : table.subjects[0]?.id) ?? null)}
         onBlur={() => setCursor(null)}
       >
-        <Places subject={subject} subjects={table.subjects} selected={selected} onPick={choose} />
+        <Places subject={subject} subjects={table.subjects} selected={selected} stopOf={stopOf} onPick={choose} />
       </div>
       {engine && world && node && !blind && view.w > 0 && (
         <Tray key={node.id} world={world} node={node} count={layout!.stacks[stack]!.cards} view={view} touch={touch} engine={engine} last={lastCard.current} reveal={tray} onPlan={onPlan} onRead={(c) => ((lastCard.current = c), onRead(node.id, c))} onClose={() => onSelect(null)} />
       )}
-      {engine && !blind && <Controls engine={engine} view={view} table={table} folded={!!node && narrow} />}
+      {engine && !blind && <Controls engine={engine} view={view} table={table} folded={!!node && narrow} tight={!!node && view.w < 900} />}
+      {engine && !blind && <More engine={engine} />}
     </div>
   );
 }

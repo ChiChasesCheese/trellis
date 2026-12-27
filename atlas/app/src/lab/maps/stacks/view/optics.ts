@@ -4,7 +4,7 @@ import { SHEET } from "../table/measure";
 
 const FAR = 6.4;
 /** fully upright from here; paper is as thin as paper well before that, so tall stacks do not hide what is behind them */
-const UPRIGHT = 46;
+const UPRIGHT = 24;
 const THIN = 8.6;
 const STEEP = (54 * Math.PI) / 180;
 const FLAT = (27 * Math.PI) / 180;
