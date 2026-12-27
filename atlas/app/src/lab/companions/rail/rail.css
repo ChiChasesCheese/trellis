@@ -1,0 +1,45 @@
+/* Beside any card stage. It makes its own room: padding on the stage when wide, one sticky line when narrow. A stage with a
+   bar of its own at the bottom reads --stage-foot, so the two never lie on each other. */
+.rail { font-size: 13.5px; line-height: 1.5; }
+.rail a, .rail-branch { color: var(--pencil); }
+.rail ol { list-style: none; margin: 0; padding: 0; }
+.rail-branch { display: block; width: 100%; background: none; border: 0; padding: 6px 0 var(--s3); text-align: left; cursor: pointer; font-size: 13.5px; }
+.rail-branch:hover { color: var(--graphite); text-decoration: underline; text-underline-offset: 3px; }
+.rail-leaves > li > a { display: block; padding: 6px 0; }
+.rail-leaves > li > a:hover { color: var(--graphite); }
+.rail-leaves > .is-here { margin: var(--s2) 0 var(--s3); }
+.rail-leaves strong { display: block; font-weight: 600; font-size: 15px; line-height: 1.45; color: var(--graphite); margin-bottom: var(--s2); }
+.rail-cards a { position: relative; display: flex; gap: 10px; padding: 5px 0 5px 12px; }
+.rail-cards a:hover { color: var(--graphite); text-decoration: none; }
+.rail-cards span:not(.sr) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.rail-cards a[aria-current] { color: var(--graphite); font-weight: 500; }
+.rail-cards a[aria-current]::before { content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px; background: var(--ink); }
+.rail-cards i { flex: none; width: 5px; height: 9px; margin-top: 6px; box-shadow: inset 0 0 0 1px var(--faint); }
+.rail-cards i.is-seen { background: var(--leaf-4); box-shadow: none; }
+.rail-time, .rail-more, .rail-next { color: var(--pencil); font-size: 13px; margin: var(--s2) 0; }
+.rail-time { padding-left: 12px; color: var(--graphite); }
+.rail-next { display: block; margin: -4px 0 6px; }
+.rail-out { border-top: 1px solid var(--rule); margin-top: var(--s4); padding-top: var(--s3); }
+.rail-out .rail-next { margin: 0 0 2px; }
+
+@media (min-width: 1100px) {
+  .stage--card:has(> .rail) { padding-left: 264px; }
+  .rail { position: fixed; left: 0; top: var(--header-h); bottom: 0; width: 264px; border-right: 1px solid var(--rule); }
+  .rail-line { display: none; }
+  .rail-body { height: 100%; overflow-y: auto; padding: var(--s6) var(--s4) var(--s8) var(--s6); scrollbar-width: thin; }
+}
+@media (max-width: 1099.98px) {
+  .stage--card:has(> .rail) { --stage-foot: 44px; }
+  .rail { position: sticky; bottom: 0; z-index: 3; background: var(--stock); border-top: 1px solid var(--rule); }
+  .rail-line { display: flex; align-items: center; gap: var(--s3); width: 100%; height: 43px; padding: 0 var(--s4); background: none; border: 0; cursor: pointer; font-size: 13px; color: var(--pencil); }
+  .rail-count { color: var(--graphite); font-variant-numeric: tabular-nums; }
+  .rail-ticks { flex: 1; display: flex; gap: 2px; min-width: 0; }
+  .rail-ticks i { flex: 1 1 0; max-width: 18px; height: 6px; box-shadow: inset 0 0 0 1px var(--faint); }
+  .rail-ticks .is-past { background: var(--faint); }
+  .rail-ticks .is-here { background: var(--ink); box-shadow: none; height: 12px; margin-top: -3px; }
+  .rail-body { display: none; }
+  .rail.is-open .rail-body { display: block; position: absolute; left: 0; right: 0; bottom: 100%; max-height: 60dvh; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s4) var(--s3); background: var(--stock); border-top: 1px solid var(--rule-strong); }
+  .rail a, .rail-branch { min-height: 44px; align-items: center; }
+  .rail-leaves > li > a { display: flex; }
+  .rail-cards i { margin-top: 0; }
+}
