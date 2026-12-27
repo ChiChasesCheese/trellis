@@ -192,7 +192,6 @@ OVER_LONGEST = {
     "scripts/plan_evidence.py:main": 125,
     "scripts/check_card_format.py:main": 103,
     "scripts/check_lld_problems.py:check": 87,
-    "trellis/cli/loop.py:cmd_grow": 87,
     "scripts/deck_audit.py:main": 86,
     "scripts/study_map.py:main": 83,
     "trellis/scaffold.py:import_cards": 82,

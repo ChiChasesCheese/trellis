@@ -191,8 +191,7 @@ def cmd_grow(args) -> int:
     """Write where the loop says it pays: a Weakness gets cards from
     another angle, an uncovered leaf gets its first, each grounded in what
     the vault already holds for it."""
-    from ..grow import grow_prompt, import_grown, plan, shortlist, status_lines
-    from ..hold import grown_query
+    from ..grow import grow_prompt, plan, shortlist, status_lines
     root = args.root
     names = domains(root)
     if not names:
@@ -205,55 +204,23 @@ def cmd_grow(args) -> int:
         names = [args.domain]
     projects, assessments, traces, _ = read_loop(root, names)
     targets = plan(root, projects, assessments, traces)
-    by_key = {t.key: t for t in targets}
+    cap = 8 if args.domain else 3
 
     target = None
     if args.leaf:
-        if ":" not in args.leaf:
-            fail("name the leaf as <domain>:<leaf id>, e.g. kafka:producer.acks")
-        target = by_key.get(args.leaf)
-        waiting = next((s for d, a in assessments.items() for s in a.settling()
-                        if f"{d}:{s.node.id}" == args.leaf), None)
-        if waiting is not None:
-            domain = args.leaf.split(":", 1)[0]
-            g = waiting.graft
-            fail(f"{args.leaf} already has {g.grown} grown card(s) and "
-                  f"{g.unseen + g.young} of them are not yet reviewed enough to judge — "
-                  "review them before writing more. In Anki: "
-                  + grown_query(domain, waiting.node.id))
-        if target is None:
-            fail(f"{args.leaf} is not a leaf the loop wants written for — it is "
-                  "neither weak nor uncovered (use `scaffold` or `digest` to add "
-                  "cards anywhere)")
-    elif args.next or args.import_file:
-        if args.import_file:
-            fail("--import needs --leaf <domain>:<leaf id>")
-        target = next(iter(shortlist(targets, cap=8 if args.domain else 3)), None)
+        target = _named_leaf(args.leaf, targets, assessments)
+    elif args.import_file:
+        fail("--import needs --leaf <domain>:<leaf id>")
+    elif args.next:
+        target = next(iter(shortlist(targets, cap=cap)), None)
         if target is None:
             print("nothing to grow: every reviewed leaf is holding and every leaf has cards")
             return 0
 
     if args.import_file:
-        project = projects[target.domain]
-        if project.card_errors:
-            for e in project.card_errors:
-                print(f"error: {e}", file=sys.stderr)
-            fail("fix existing card errors before growing")
-        written, errors = import_grown(project, target, args.import_file,
-                                       project.content_dir(root) / "cards")
-        for e in errors:
-            print(f"error: {e}", file=sys.stderr)
-        if errors:
-            fail("nothing imported")
-        for path in written:
-            print(f"wrote {path.relative_to(root)}")
-        print(f"{target.key}: {len(written)} card(s) grown"
-              + (f" from {target.corpus.id}" if target.sections else ""))
-        return 0
-
+        return _import_grown(args, projects[target.domain], target)
     if target is not None:
-        prompt = grow_prompt(projects[target.domain], target, root,
-                             count=args.count, budget=args.budget)
+        prompt = grow_prompt(projects[target.domain], target, root, count=args.count, budget=args.budget)
         if args.output:
             Path(args.output).write_text(prompt, encoding="utf-8")
             print(f"{target.key} ({target.kind}, {target.grounding}): wrote {args.output}")
@@ -261,7 +228,7 @@ def cmd_grow(args) -> int:
             print(prompt)
         return 0
 
-    listed = shortlist(targets, cap=8 if args.domain else 3)
+    listed = shortlist(targets, cap=cap)
     weak = sum(1 for t in targets if t.kind == "weakness")
     settling = sum(len(a.settling()) for a in assessments.values())
     if settling:
@@ -273,6 +240,46 @@ def cmd_grow(args) -> int:
         print(line)
     print("next: trellis grow --next -o prompt.md, answer it, then "
           "trellis grow --import answer.json --leaf <domain>:<leaf>")
+    return 0
+
+
+def _named_leaf(leaf: str, targets, assessments):
+    """The target of `--leaf <domain>:<leaf id>`; fails when the leaf is not one the loop wants written for, or when
+    the cards grown for it last time are not reviewed enough to judge yet."""
+    from ..hold import grown_query
+    if ":" not in leaf:
+        fail("name the leaf as <domain>:<leaf id>, e.g. kafka:producer.acks")
+    waiting = next((s for d, a in assessments.items() for s in a.settling() if f"{d}:{s.node.id}" == leaf), None)
+    if waiting is not None:
+        g = waiting.graft
+        fail(f"{leaf} already has {g.grown} grown card(s) and "
+              f"{g.unseen + g.young} of them are not yet reviewed enough to judge — "
+              "review them before writing more. In Anki: "
+              + grown_query(leaf.split(":", 1)[0], waiting.node.id))
+    target = next((t for t in targets if t.key == leaf), None)
+    if target is None:
+        fail(f"{leaf} is not a leaf the loop wants written for — it is "
+              "neither weak nor uncovered (use `scaffold` or `digest` to add "
+              "cards anywhere)")
+    return target
+
+
+def _import_grown(args, project: Project, target) -> int:
+    """`--import`: validate the answer and write it as cards of the target leaf, all or nothing."""
+    from ..grow import import_grown
+    if project.card_errors:
+        for e in project.card_errors:
+            print(f"error: {e}", file=sys.stderr)
+        fail("fix existing card errors before growing")
+    written, errors = import_grown(project, target, args.import_file, project.content_dir(args.root) / "cards")
+    for e in errors:
+        print(f"error: {e}", file=sys.stderr)
+    if errors:
+        fail("nothing imported")
+    for path in written:
+        print(f"wrote {path.relative_to(args.root)}")
+    print(f"{target.key}: {len(written)} card(s) grown"
+          + (f" from {target.corpus.id}" if target.sections else ""))
     return 0
 
 
