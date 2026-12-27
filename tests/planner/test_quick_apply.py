@@ -75,3 +75,16 @@ def test_PL_6_a_deck_without_points_or_a_failing_plan_costs_the_quick_deck_its_d
     assert quick_day.for_the_day(Model, NOW, script).result == {} and "quick deck plan skipped: ZeroDivisionError" in capsys.readouterr().out
     quick.write_day(script, quick_day.Decision([], None))  # nothing decided, nothing written
     assert script.writes == []
+
+
+def test_the_cut_sets_the_presets_limits_and_deletes_the_sub_decks_left_empty(deck):
+    _, script = deck
+    confs = {config.QUICK_DECK: {"id": 3, "name": config.QUICK_DECK, "new": {"perDay": 1}, "newGatherPriority": 0},
+             quick.WAIT: {"id": 4, "name": f"{config.QUICK_PRESET}::后备", "new": {"perDay": 20}}}
+    script.answers.update(getDeckConfig=lambda deck: confs[deck], findCards=lambda query: [] if "Empty" in query else [1],
+                          deckNames=[config.QUICK_DECK, quick.WAIT, f"{config.QUICK_DECK}::One", f"{config.QUICK_DECK}::Empty"])
+    assert quick.deal(script, cards(4), {"k1"}) == 4
+    assert [c["config"]["new"]["perDay"] for c in script.written("saveDeckConfig") if c["config"]["id"] == 4] == [0]  # the waiting deck deals none
+    assert confs[config.QUICK_DECK]["newGatherPriority"] == 1  # the lowest position first, across the topic sub-decks
+    assert script.written("setDeckConfigId") == [{"decks": [f"{config.QUICK_DECK}::One", f"{config.QUICK_DECK}::Empty"], "configId": 3}]
+    assert script.written("deleteDecks") == [{"decks": [f"{config.QUICK_DECK}::Empty"], "cardsToo": True}]

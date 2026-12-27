@@ -47,14 +47,13 @@ def deal_dive(dive: Dive | None, call: Callable = invoke) -> None:
     items = dive.items if dive else []
     homes = files.homes()
     info = {c["cardId"]: c for c in call("cardsInfo", cards=[x["card"] for x in items])} if items else {}
-    for stage in dict.fromkeys(x["stage"] for x in items):
-        ids = [x["card"] for x in items if x["stage"] == stage and x["card"] in info]
-        for i in ids:
-            if not in_daily(info[i]["deckName"]):
-                homes[str(i)] = info[i]["deckName"]
+    stages = {stage: [x["card"] for x in items if x["stage"] == stage and x["card"] in info] for stage in dict.fromkeys(x["stage"] for x in items)}
+    for ids in stages.values():
+        homes |= {str(i): info[i]["deckName"] for i in ids if not in_daily(info[i]["deckName"])}
+    write_ledger(config.HOMES, homes)   # on disk before the cards move: a failure half way never leaves a card without a home
+    for stage, ids in stages.items():
         if ids:
             call("changeDeck", cards=ids, deck=f"{DEEP_DECK}::{stage}")
-    write_ledger(config.HOMES, homes)
 
 
 def redeal_dive(dive: Dive | None, call: Callable = invoke) -> int:
@@ -66,7 +65,7 @@ def redeal_dive(dive: Dive | None, call: Callable = invoke) -> int:
     back = defaultdict(list)
     for cid in call("findCards", query=f'"deck:{DEEP_DECK}"'):
         if cid not in want and str(cid) in homes:
-            back[homes.pop(str(cid))].append(cid)
+            back[homes[str(cid)]].append(cid)
     for deck, ids in back.items():
         call("changeDeck", cards=ids, deck=deck)
     info = {c["cardId"]: c for c in call("cardsInfo", cards=sorted(want))} if want else {}
@@ -79,7 +78,9 @@ def redeal_dive(dive: Dive | None, call: Callable = invoke) -> int:
             homes[str(cid)] = home_of[next(t[4:] for t in tags[c["note"]] if t.startswith("id::"))]
         else:
             homes[str(cid)] = c["deckName"]
+    write_ledger(config.HOMES, homes)   # the cards sent home still on it, the new ones added, before any card moves in
     for stage in dict.fromkeys(x["stage"] for x in items):
         call("changeDeck", cards=[x["card"] for x in items if x["stage"] == stage], deck=f"{DEEP_DECK}::{stage}")
-    write_ledger(config.HOMES, homes)
+    sent = {str(c) for ids in back.values() for c in ids}
+    write_ledger(config.HOMES, {k: v for k, v in homes.items() if k not in sent})
     return len(items)
