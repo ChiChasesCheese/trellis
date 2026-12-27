@@ -1,5 +1,5 @@
 {
- "schema": "trellis.english/1",
+ "schema": "trellis.translation/1",
  "domains": {
   "alpha": {
    "title": "Alpha",

@@ -1,0 +1,1323 @@
+number	title
+1	Two Sum
+2	Add Two Numbers
+3	Longest Substring Without Repeating Characters
+4	Median of Two Sorted Arrays
+5	Longest Palindromic Substring
+6	Zigzag Conversion
+7	Reverse Integer
+8	String to Integer (atoi)
+9	Palindrome Number
+10	Regular Expression Matching
+11	Container With Most Water
+12	Integer to Roman
+13	Roman to Integer
+14	Longest Common Prefix
+15	3Sum
+16	3Sum Closest
+17	Letter Combinations of a Phone Number
+18	4Sum
+19	Remove Nth Node From End of List
+20	Valid Parentheses
+21	Merge Two Sorted Lists
+22	Generate Parentheses
+23	Merge k Sorted Lists
+24	Swap Nodes in Pairs
+25	Reverse Nodes in k-Group
+26	Remove Duplicates from Sorted Array
+27	Remove Element
+28	Find the Index of the First Occurrence in a String
+29	Divide Two Integers
+30	Substring with Concatenation of All Words
+31	Next Permutation
+32	Longest Valid Parentheses
+33	Search in Rotated Sorted Array
+34	Find First and Last Position of Element in Sorted Array
+35	Search Insert Position
+36	Valid Sudoku
+37	Sudoku Solver
+38	Count and Say
+39	Combination Sum
+40	Combination Sum II
+41	First Missing Positive
+42	Trapping Rain Water
+43	Multiply Strings
+44	Wildcard Matching
+45	Jump Game II
+46	Permutations
+47	Permutations II
+48	Rotate Image
+49	Group Anagrams
+50	Pow(x, n)
+51	N-Queens
+52	N-Queens II
+53	Maximum Subarray
+54	Spiral Matrix
+55	Jump Game
+56	Merge Intervals
+57	Insert Interval
+58	Length of Last Word
+59	Spiral Matrix II
+60	Permutation Sequence
+61	Rotate List
+62	Unique Paths
+63	Unique Paths II
+64	Minimum Path Sum
+65	Valid Number
+66	Plus One
+67	Add Binary
+68	Text Justification
+69	Sqrt(x)
+70	Climbing Stairs
+71	Simplify Path
+72	Edit Distance
+73	Set Matrix Zeroes
+74	Search a 2D Matrix
+75	Sort Colors
+76	Minimum Window Substring
+77	Combinations
+78	Subsets
+79	Word Search
+80	Remove Duplicates from Sorted Array II
+81	Search in Rotated Sorted Array II
+82	Remove Duplicates from Sorted List II
+83	Remove Duplicates from Sorted List
+84	Largest Rectangle in Histogram
+85	Maximal Rectangle
+86	Partition List
+87	Scramble String
+88	Merge Sorted Array
+90	Subsets II
+91	Decode Ways
+92	Reverse Linked List II
+93	Restore IP Addresses
+94	Binary Tree Inorder Traversal
+95	Unique Binary Search Trees II
+96	Unique Binary Search Trees
+97	Interleaving String
+98	Validate Binary Search Tree
+99	Recover Binary Search Tree
+100	Same Tree
+101	Symmetric Tree
+102	Binary Tree Level Order Traversal
+103	Binary Tree Zigzag Level Order Traversal
+104	Maximum Depth of Binary Tree
+105	Construct Binary Tree from Preorder and Inorder Traversal
+106	Construct Binary Tree from Inorder and Postorder Traversal
+107	Binary Tree Level Order Traversal II
+108	Convert Sorted Array to Binary Search Tree
+109	Convert Sorted List to Binary Search Tree
+110	Balanced Binary Tree
+111	Minimum Depth of Binary Tree
+112	Path Sum
+113	Path Sum II
+114	Flatten Binary Tree to Linked List
+115	Distinct Subsequences
+116	Populating Next Right Pointers in Each Node
+117	Populating Next Right Pointers in Each Node II
+118	Pascal's Triangle
+119	Pascal's Triangle II
+120	Triangle
+121	Best Time to Buy and Sell Stock
+122	Best Time to Buy and Sell Stock II
+123	Best Time to Buy and Sell Stock III
+124	Binary Tree Maximum Path Sum
+125	Valid Palindrome
+126	Word Ladder II
+127	Word Ladder
+128	Longest Consecutive Sequence
+129	Sum Root to Leaf Numbers
+130	Surrounded Regions
+131	Palindrome Partitioning
+132	Palindrome Partitioning II
+133	Clone Graph
+134	Gas Station
+135	Candy
+136	Single Number
+137	Single Number II
+138	Copy List with Random Pointer
+139	Word Break
+140	Word Break II
+141	Linked List Cycle
+142	Linked List Cycle II
+143	Reorder List
+144	Binary Tree Preorder Traversal
+145	Binary Tree Postorder Traversal
+146	LRU Cache
+147	Insertion Sort List
+148	Sort List
+149	Max Points on a Line
+150	Evaluate Reverse Polish Notation
+151	Reverse Words in a String
+152	Maximum Product Subarray
+153	Find Minimum in Rotated Sorted Array
+154	Find Minimum in Rotated Sorted Array II
+155	Min Stack
+159	Longest Substring with At Most Two Distinct Characters
+160	Intersection of Two Linked Lists
+162	Find Peak Element
+163	Missing Ranges
+164	Maximum Gap
+165	Compare Version Numbers
+166	Fraction to Recurring Decimal
+167	Two Sum II - Input Array Is Sorted
+168	Excel Sheet Column Title
+169	Majority Element
+171	Excel Sheet Column Number
+172	Factorial Trailing Zeroes
+173	Binary Search Tree Iterator
+174	Dungeon Game
+179	Largest Number
+186	Reverse Words in a String II
+187	Repeated DNA Sequences
+188	Best Time to Buy and Sell Stock IV
+189	Rotate Array
+190	Reverse Bits
+191	Number of 1 Bits
+198	House Robber
+199	Binary Tree Right Side View
+200	Number of Islands
+201	Bitwise AND of Numbers Range
+202	Happy Number
+203	Remove Linked List Elements
+204	Count Primes
+205	Isomorphic Strings
+206	Reverse Linked List
+207	Course Schedule
+208	Implement Trie (Prefix Tree)
+209	Minimum Size Subarray Sum
+210	Course Schedule II
+211	Design Add and Search Words Data Structure
+212	Word Search II
+213	House Robber II
+214	Shortest Palindrome
+215	Kth Largest Element in an Array
+216	Combination Sum III
+217	Contains Duplicate
+218	The Skyline Problem
+219	Contains Duplicate II
+220	Contains Duplicate III
+221	Maximal Square
+222	Count Complete Tree Nodes
+223	Rectangle Area
+224	Basic Calculator
+225	Implement Stack using Queues
+226	Invert Binary Tree
+227	Basic Calculator II
+228	Summary Ranges
+229	Majority Element II
+230	Kth Smallest Element in a BST
+231	Power of Two
+232	Implement Queue using Stacks
+233	Number of Digit One
+234	Palindrome Linked List
+235	Lowest Common Ancestor of a Binary Search Tree
+236	Lowest Common Ancestor of a Binary Tree
+237	Delete Node in a Linked List
+238	Product of Array Except Self
+239	Sliding Window Maximum
+240	Search a 2D Matrix II
+241	Different Ways to Add Parentheses
+242	Valid Anagram
+252	Meeting Rooms
+253	Meeting Rooms II
+255	Verify Preorder Sequence in Binary Search Tree
+256	Paint House
+257	Binary Tree Paths
+258	Add Digits
+259	3Sum Smaller
+260	Single Number III
+261	Graph Valid Tree
+263	Ugly Number
+264	Ugly Number II
+265	Paint House II
+266	Palindrome Permutation
+267	Palindrome Permutation II
+268	Missing Number
+269	Alien Dictionary
+271	Encode and Decode Strings
+273	Integer to English Words
+274	H-Index
+275	H-Index II
+277	Find the Celebrity
+278	First Bad Version
+279	Perfect Squares
+280	Wiggle Sort
+282	Expression Add Operators
+283	Move Zeroes
+284	Peeking Iterator
+286	Walls and Gates
+287	Find the Duplicate Number
+289	Game of Life
+290	Word Pattern
+291	Word Pattern II
+292	Nim Game
+293	Flip Game
+294	Flip Game II
+295	Find Median from Data Stream
+296	Best Meeting Point
+297	Serialize and Deserialize Binary Tree
+298	Binary Tree Longest Consecutive Sequence
+299	Bulls and Cows
+300	Longest Increasing Subsequence
+301	Remove Invalid Parentheses
+303	Range Sum Query - Immutable
+304	Range Sum Query 2D - Immutable
+305	Number of Islands II
+306	Additive Number
+307	Range Sum Query - Mutable
+309	Best Time to Buy and Sell Stock with Cooldown
+310	Minimum Height Trees
+311	Sparse Matrix Multiplication
+312	Burst Balloons
+313	Super Ugly Number
+314	Binary Tree Vertical Order Traversal
+315	Count of Smaller Numbers After Self
+316	Remove Duplicate Letters
+317	Shortest Distance from All Buildings
+319	Bulb Switcher
+320	Generalized Abbreviation
+321	Create Maximum Number
+322	Coin Change
+323	Number of Connected Components in an Undirected Graph
+324	Wiggle Sort II
+325	Maximum Size Subarray Sum Equals k
+326	Power of Three
+327	Count of Range Sum
+328	Odd Even Linked List
+329	Longest Increasing Path in a Matrix
+331	Verify Preorder Serialization of a Binary Tree
+332	Reconstruct Itinerary
+333	Largest BST Subtree
+334	Increasing Triplet Subsequence
+337	House Robber III
+338	Counting Bits
+339	Nested List Weight Sum
+340	Longest Substring with At Most K Distinct Characters
+341	Flatten Nested List Iterator
+342	Power of Four
+343	Integer Break
+344	Reverse String
+345	Reverse Vowels of a String
+346	Moving Average from Data Stream
+347	Top K Frequent Elements
+348	Design Tic-Tac-Toe
+349	Intersection of Two Arrays
+350	Intersection of Two Arrays II
+352	Data Stream as Disjoint Intervals
+354	Russian Doll Envelopes
+355	Design Twitter
+356	Line Reflection
+357	Count Numbers with Unique Digits
+358	Rearrange String k Distance Apart
+359	Logger Rate Limiter
+360	Sort Transformed Array
+362	Design Hit Counter
+363	Max Sum of Rectangle No Larger Than K
+364	Nested List Weight Sum II
+365	Water and Jug Problem
+366	Find Leaves of Binary Tree
+367	Valid Perfect Square
+368	Largest Divisible Subset
+369	Plus One Linked List
+370	Range Addition
+371	Sum of Two Integers
+372	Super Pow
+373	Find K Pairs with Smallest Sums
+374	Guess Number Higher or Lower
+375	Guess Number Higher or Lower II
+376	Wiggle Subsequence
+377	Combination Sum IV
+378	Kth Smallest Element in a Sorted Matrix
+380	Insert Delete GetRandom O(1)
+381	Insert Delete GetRandom O(1) - Duplicates allowed
+382	Linked List Random Node
+383	Ransom Note
+384	Shuffle an Array
+385	Mini Parser
+386	Lexicographical Numbers
+387	First Unique Character in a String
+389	Find the Difference
+390	Elimination Game
+392	Is Subsequence
+394	Decode String
+395	Longest Substring with At Least K Repeating Characters
+397	Integer Replacement
+398	Random Pick Index
+399	Evaluate Division
+400	Nth Digit
+402	Remove K Digits
+403	Frog Jump
+404	Sum of Left Leaves
+406	Queue Reconstruction by Height
+407	Trapping Rain Water II
+408	Valid Word Abbreviation
+409	Longest Palindrome
+410	Split Array Largest Sum
+412	Fizz Buzz
+413	Arithmetic Slices
+414	Third Maximum Number
+415	Add Strings
+416	Partition Equal Subset Sum
+417	Pacific Atlantic Water Flow
+421	Maximum XOR of Two Numbers in an Array
+423	Reconstruct Original Digits from English
+424	Longest Repeating Character Replacement
+426	Convert Binary Search Tree to Sorted Doubly Linked List
+427	Construct Quad Tree
+428	Serialize and Deserialize N-ary Tree
+429	N-ary Tree Level Order Traversal
+430	Flatten a Multilevel Doubly Linked List
+432	All O`one Data Structure
+433	Minimum Genetic Mutation
+435	Non-overlapping Intervals
+437	Path Sum III
+438	Find All Anagrams in a String
+440	K-th Smallest in Lexicographical Order
+442	Find All Duplicates in an Array
+443	String Compression
+444	Sequence Reconstruction
+445	Add Two Numbers II
+446	Arithmetic Slices II - Subsequence
+447	Number of Boomerangs
+448	Find All Numbers Disappeared in an Array
+449	Serialize and Deserialize BST
+450	Delete Node in a BST
+451	Sort Characters By Frequency
+452	Minimum Number of Arrows to Burst Balloons
+453	Minimum Moves to Equal Array Elements
+454	4Sum II
+455	Assign Cookies
+456	132 Pattern
+459	Repeated Substring Pattern
+460	LFU Cache
+461	Hamming Distance
+462	Minimum Moves to Equal Array Elements II
+463	Island Perimeter
+464	Can I Win
+465	Optimal Account Balancing
+468	Validate IP Address
+470	Implement Rand10() Using Rand7()
+472	Concatenated Words
+473	Matchsticks to Square
+474	Ones and Zeroes
+475	Heaters
+478	Generate Random Point in a Circle
+480	Sliding Window Median
+485	Max Consecutive Ones
+486	Predict the Winner
+487	Max Consecutive Ones II
+488	Zuma Game
+489	Robot Room Cleaner
+490	The Maze
+491	Non-decreasing Subsequences
+493	Reverse Pairs
+494	Target Sum
+496	Next Greater Element I
+497	Random Point in Non-overlapping Rectangles
+498	Diagonal Traverse
+499	The Maze III
+501	Find Mode in Binary Search Tree
+502	IPO
+503	Next Greater Element II
+505	The Maze II
+506	Relative Ranks
+507	Perfect Number
+508	Most Frequent Subtree Sum
+509	Fibonacci Number
+513	Find Bottom Left Tree Value
+515	Find Largest Value in Each Tree Row
+516	Longest Palindromic Subsequence
+517	Super Washing Machines
+518	Coin Change II
+523	Continuous Subarray Sum
+524	Longest Word in Dictionary through Deleting
+525	Contiguous Array
+526	Beautiful Arrangement
+527	Word Abbreviation
+528	Random Pick with Weight
+529	Minesweeper
+530	Minimum Absolute Difference in BST
+532	K-diff Pairs in an Array
+535	Encode and Decode TinyURL
+536	Construct Binary Tree from String
+538	Convert BST to Greater Tree
+539	Minimum Time Difference
+540	Single Element in a Sorted Array
+541	Reverse String II
+542	01 Matrix
+543	Diameter of Binary Tree
+545	Boundary of Binary Tree
+547	Number of Provinces
+549	Binary Tree Longest Consecutive Sequence II
+556	Next Greater Element III
+557	Reverse Words in a String III
+558	Logical OR of Two Binary Grids Represented as Quad-Trees
+559	Maximum Depth of N-ary Tree
+560	Subarray Sum Equals K
+561	Array Partition
+563	Binary Tree Tilt
+564	Find the Closest Palindrome
+566	Reshape the Matrix
+567	Permutation in String
+572	Subtree of Another Tree
+573	Squirrel Simulation
+576	Out of Boundary Paths
+581	Shortest Unsorted Continuous Subarray
+582	Kill Process
+583	Delete Operation for Two Strings
+588	Design In-Memory File System
+593	Valid Square
+600	Non-negative Integers without Consecutive Ones
+605	Can Place Flowers
+606	Construct String from Binary Tree
+609	Find Duplicate File in System
+611	Valid Triangle Number
+616	Add Bold Tag in String
+617	Merge Two Binary Trees
+621	Task Scheduler
+622	Design Circular Queue
+628	Maximum Product of Three Numbers
+629	K Inverse Pairs Array
+630	Course Schedule III
+632	Smallest Range Covering Elements from K Lists
+635	Design Log Storage System
+636	Exclusive Time of Functions
+637	Average of Levels in Binary Tree
+638	Shopping Offers
+639	Decode Ways II
+641	Design Circular Deque
+642	Design Search Autocomplete System
+643	Maximum Average Subarray I
+644	Maximum Average Subarray II
+645	Set Mismatch
+646	Maximum Length of Pair Chain
+647	Palindromic Substrings
+648	Replace Words
+650	2 Keys Keyboard
+651	4 Keys Keyboard
+652	Find Duplicate Subtrees
+653	Two Sum IV - Input is a BST
+654	Maximum Binary Tree
+657	Robot Return to Origin
+658	Find K Closest Elements
+659	Split Array into Consecutive Subsequences
+662	Maximum Width of Binary Tree
+664	Strange Printer
+665	Non-decreasing Array
+667	Beautiful Arrangement II
+668	Kth Smallest Number in Multiplication Table
+669	Trim a Binary Search Tree
+670	Maximum Swap
+672	Bulb Switcher II
+673	Number of Longest Increasing Subsequence
+674	Longest Continuous Increasing Subsequence
+676	Implement Magic Dictionary
+677	Map Sum Pairs
+678	Valid Parenthesis String
+679	24 Game
+680	Valid Palindrome II
+684	Redundant Connection
+685	Redundant Connection II
+686	Repeated String Match
+687	Longest Univalue Path
+688	Knight Probability in Chessboard
+689	Maximum Sum of 3 Non-Overlapping Subarrays
+690	Employee Importance
+691	Stickers to Spell Word
+692	Top K Frequent Words
+694	Number of Distinct Islands
+695	Max Area of Island
+696	Count Binary Substrings
+698	Partition to K Equal Sum Subsets
+699	Falling Squares
+700	Search in a Binary Search Tree
+701	Insert into a Binary Search Tree
+703	Kth Largest Element in a Stream
+704	Binary Search
+705	Design HashSet
+706	Design HashMap
+707	Design Linked List
+708	Insert into a Sorted Circular Linked List
+710	Random Pick with Blacklist
+711	Number of Distinct Islands II
+712	Minimum ASCII Delete Sum for Two Strings
+713	Subarray Product Less Than K
+714	Best Time to Buy and Sell Stock with Transaction Fee
+715	Range Module
+716	Max Stack
+718	Maximum Length of Repeated Subarray
+719	Find K-th Smallest Pair Distance
+720	Longest Word in Dictionary
+721	Accounts Merge
+722	Remove Comments
+723	Candy Crush
+724	Find Pivot Index
+725	Split Linked List in Parts
+726	Number of Atoms
+727	Minimum Window Subsequence
+729	My Calendar I
+730	Count Different Palindromic Subsequences
+731	My Calendar II
+732	My Calendar III
+733	Flood Fill
+734	Sentence Similarity
+735	Asteroid Collision
+736	Parse Lisp Expression
+737	Sentence Similarity II
+738	Monotone Increasing Digits
+739	Daily Temperatures
+740	Delete and Earn
+741	Cherry Pickup
+743	Network Delay Time
+744	Find Smallest Letter Greater Than Target
+746	Min Cost Climbing Stairs
+750	Number Of Corner Rectangles
+751	IP to CIDR
+752	Open the Lock
+753	Cracking the Safe
+757	Set Intersection Size At Least Two
+758	Bold Words in String
+759	Employee Free Time
+760	Find Anagram Mappings
+762	Prime Number of Set Bits in Binary Representation
+763	Partition Labels
+765	Couples Holding Hands
+767	Reorganize String
+768	Max Chunks To Make Sorted II
+769	Max Chunks To Make Sorted
+772	Basic Calculator III
+773	Sliding Puzzle
+774	Minimize Max Distance to Gas Station
+775	Global and Local Inversions
+776	Split BST
+778	Swim in Rising Water
+780	Reaching Points
+781	Rabbits in Forest
+783	Minimum Distance Between BST Nodes
+784	Letter Case Permutation
+785	Is Graph Bipartite
+786	K-th Smallest Prime Fraction
+787	Cheapest Flights Within K Stops
+788	Rotated Digits
+792	Number of Matching Subsequences
+793	Preimage Size of Factorial Zeroes Function
+794	Valid Tic-Tac-Toe State
+795	Number of Subarrays with Bounded Maximum
+796	Rotate String
+797	All Paths From Source to Target
+799	Champagne Tower
+802	Find Eventual Safe States
+805	Split Array With Same Average
+811	Subdomain Visit Count
+812	Largest Triangle Area
+813	Largest Sum of Averages
+815	Bus Routes
+821	Shortest Distance to a Character
+826	Most Profit Assigning Work
+827	Making A Large Island
+829	Consecutive Numbers Sum
+834	Sum of Distances in Tree
+836	Rectangle Overlap
+837	New 21 Game
+841	Keys and Rooms
+842	Split Array into Fibonacci Sequence
+843	Guess the Word
+844	Backspace String Compare
+845	Longest Mountain in Array
+846	Hand of Straights
+847	Shortest Path Visiting All Nodes
+849	Maximize Distance to Closest Person
+850	Rectangle Area II
+852	Peak Index in a Mountain Array
+853	Car Fleet
+854	K-Similar Strings
+856	Score of Parentheses
+857	Minimum Cost to Hire K Workers
+862	Shortest Subarray with Sum at Least K
+863	All Nodes Distance K in Binary Tree
+864	Shortest Path to Get All Keys
+865	Smallest Subtree with all the Deepest Nodes
+866	Prime Palindrome
+867	Transpose Matrix
+869	Reordered Power of 2
+870	Advantage Shuffle
+871	Minimum Number of Refueling Stops
+873	Length of Longest Fibonacci Subsequence
+874	Walking Robot Simulation
+875	Koko Eating Bananas
+876	Middle of the Linked List
+877	Stone Game
+878	Nth Magical Number
+879	Profitable Schemes
+880	Decoded String at Index
+881	Boats to Save People
+885	Spiral Matrix III
+886	Possible Bipartition
+887	Super Egg Drop
+888	Fair Candy Swap
+889	Construct Binary Tree from Preorder and Postorder Traversal
+890	Find and Replace Pattern
+894	All Possible Full Binary Trees
+895	Maximum Frequency Stack
+896	Monotonic Array
+897	Increasing Order Search Tree
+901	Online Stock Span
+902	Numbers At Most N Given Digit Set
+904	Fruit Into Baskets
+905	Sort Array By Parity
+906	Super Palindromes
+907	Sum of Subarray Minimums
+908	Smallest Range I
+909	Snakes and Ladders
+910	Smallest Range II
+912	Sort an Array
+917	Reverse Only Letters
+918	Maximum Sum Circular Subarray
+919	Complete Binary Tree Inserter
+921	Minimum Add to Make Parentheses Valid
+922	Sort Array By Parity II
+924	Minimize Malware Spread
+926	Flip String to Monotone Increasing
+928	Minimize Malware Spread II
+930	Binary Subarrays With Sum
+931	Minimum Falling Path Sum
+932	Beautiful Array
+933	Number of Recent Calls
+934	Shortest Bridge
+935	Knight Dialer
+936	Stamping The Sequence
+937	Reorder Data in Log Files
+939	Minimum Area Rectangle
+940	Distinct Subsequences II
+941	Valid Mountain Array
+943	Find the Shortest Superstring
+945	Minimum Increment to Make Array Unique
+946	Validate Stack Sequences
+947	Most Stones Removed with Same Row or Column
+951	Flip Equivalent Binary Trees
+952	Largest Component Size by Common Factor
+953	Verifying an Alien Dictionary
+956	Tallest Billboard
+958	Check Completeness of a Binary Tree
+959	Regions Cut By Slashes
+962	Maximum Width Ramp
+963	Minimum Area Rectangle II
+968	Binary Tree Cameras
+973	K Closest Points to Origin
+974	Subarray Sums Divisible by K
+976	Largest Perimeter Triangle
+977	Squares of a Sorted Array
+978	Longest Turbulent Subarray
+979	Distribute Coins in Binary Tree
+980	Unique Paths III
+981	Time Based Key-Value Store
+983	Minimum Cost For Tickets
+984	String Without AAA or BBB
+986	Interval List Intersections
+987	Vertical Order Traversal of a Binary Tree
+988	Smallest String Starting From Leaf
+989	Add to Array-Form of Integer
+990	Satisfiability of Equality Equations
+991	Broken Calculator
+992	Subarrays with K Different Integers
+994	Rotting Oranges
+997	Find the Town Judge
+999	Available Captures for Rook
+1000	Minimum Cost to Merge Stones
+1002	Find Common Characters
+1004	Max Consecutive Ones III
+1005	Maximize Sum Of Array After K Negations
+1008	Construct Binary Search Tree from Preorder Traversal
+1010	Pairs of Songs With Total Durations Divisible by 60
+1011	Capacity To Ship Packages Within D Days
+1012	Numbers With Repeated Digits
+1013	Partition Array Into Three Parts With Equal Sum
+1014	Best Sightseeing Pair
+1017	Convert to Base -2
+1019	Next Greater Node In Linked List
+1020	Number of Enclaves
+1021	Remove Outermost Parentheses
+1022	Sum of Root To Leaf Binary Numbers
+1024	Video Stitching
+1025	Divisor Game
+1026	Maximum Difference Between Node and Ancestor
+1027	Longest Arithmetic Subsequence
+1029	Two City Scheduling
+1031	Maximum Sum of Two Non-Overlapping Subarrays
+1032	Stream of Characters
+1035	Uncrossed Lines
+1038	Binary Search Tree to Greater Sum Tree
+1039	Minimum Score Triangulation of Polygon
+1041	Robot Bounded In Circle
+1042	Flower Planting With No Adjacent
+1043	Partition Array for Maximum Sum
+1044	Longest Duplicate Substring
+1046	Last Stone Weight
+1047	Remove All Adjacent Duplicates In String
+1048	Longest String Chain
+1049	Last Stone Weight II
+1053	Previous Permutation With One Swap
+1054	Distant Barcodes
+1059	All Paths from Source Lead to Destination
+1062	Longest Repeating Substring
+1066	Campus Bikes II
+1071	Greatest Common Divisor of Strings
+1073	Adding Two Negabinary Numbers
+1074	Number of Submatrices That Sum to Target
+1081	Smallest Subsequence of Distinct Characters
+1086	High Five
+1091	Shortest Path in Binary Matrix
+1094	Car Pooling
+1095	Find in Mountain Array
+1099	Two Sum Less Than K
+1102	Path With Maximum Minimum Value
+1105	Filling Bookcase Shelves
+1106	Parsing A Boolean Expression
+1109	Corporate Flight Bookings
+1110	Delete Nodes And Return Forest
+1114	Print in Order
+1122	Relative Sort Array
+1123	Lowest Common Ancestor of Deepest Leaves
+1124	Longest Well-Performing Interval
+1125	Smallest Sufficient Team
+1128	Number of Equivalent Domino Pairs
+1129	Shortest Path with Alternating Colors
+1130	Minimum Cost Tree From Leaf Values
+1131	Maximum of Absolute Value Expression
+1135	Connecting Cities With Minimum Cost
+1136	Parallel Courses
+1137	N-th Tribonacci Number
+1139	Largest 1-Bordered Square
+1140	Stone Game II
+1143	Longest Common Subsequence
+1146	Snapshot Array
+1150	Check If a Number Is Majority Element in a Sorted Array
+1151	Minimum Swaps to Group All 1's Together
+1152	Analyze User Website Visit Pattern
+1154	Day of the Year
+1155	Number of Dice Rolls With Target Sum
+1157	Online Majority Element In Subarray
+1162	As Far from Land as Possible
+1166	Design File System
+1167	Minimum Cost to Connect Sticks
+1168	Optimize Water Distribution in a Village
+1171	Remove Zero Sum Consecutive Nodes from Linked List
+1175	Prime Arrangements
+1178	Number of Valid Words for Each Puzzle
+1184	Distance Between Bus Stops
+1185	Day of the Week
+1186	Maximum Subarray Sum with One Deletion
+1188	Design Bounded Blocking Queue
+1189	Maximum Number of Balloons
+1190	Reverse Substrings Between Each Pair of Parentheses
+1197	Minimum Knight Moves
+1200	Minimum Absolute Difference
+1201	Ugly Number III
+1202	Smallest String With Swaps
+1203	Sort Items by Groups Respecting Dependencies
+1209	Remove All Adjacent Duplicates in String II
+1216	Valid Palindrome III
+1217	Minimum Cost to Move Chips to The Same Position
+1219	Path with Maximum Gold
+1220	Count Vowels Permutation
+1222	Queens That Can Attack the King
+1226	The Dining Philosophers
+1229	Meeting Scheduler
+1232	Check If It Is a Straight Line
+1233	Remove Sub-Folders from the Filesystem
+1235	Maximum Profit in Job Scheduling
+1237	Find Positive Integer Solution for a Given Equation
+1239	Maximum Length of a Concatenated String with Unique Characters
+1245	Tree Diameter
+1247	Minimum Swaps to Make Strings Equal
+1248	Count Number of Nice Subarrays
+1249	Minimum Remove to Make Valid Parentheses
+1250	Check If It Is a Good Array
+1254	Number of Closed Islands
+1255	Maximum Score Words Formed by Letters
+1262	Greatest Sum Divisible by Three
+1263	Minimum Moves to Move a Box to Their Target Location
+1266	Minimum Time Visiting All Points
+1267	Count Servers that Communicate
+1268	Search Suggestions System
+1269	Number of Ways to Stay in the Same Place After Some Steps
+1275	Find Winner on a Tic Tac Toe Game
+1277	Count Square Submatrices with All Ones
+1281	Subtract the Product and Sum of Digits of an Integer
+1283	Find the Smallest Divisor Given a Threshold
+1288	Remove Covered Intervals
+1292	Maximum Side Length of a Square with Sum Less than or Equal to Threshold
+1293	Shortest Path in a Grid with Obstacles Elimination
+1296	Divide Array in Sets of K Consecutive Numbers
+1297	Maximum Number of Occurrences of a Substring
+1301	Number of Paths with Max Score
+1302	Deepest Leaves Sum
+1306	Jump Game III
+1307	Verbal Arithmetic Puzzle
+1310	XOR Queries of a Subarray
+1312	Minimum Insertion Steps to Make a String Palindrome
+1314	Matrix Block Sum
+1319	Number of Operations to Make Network Connected
+1325	Delete Leaves With a Given Value
+1326	Minimum Number of Taps to Open to Water a Garden
+1329	Sort the Matrix Diagonally
+1330	Reverse Subarray To Maximize Array Value
+1331	Rank Transform of an Array
+1334	Find the City With the Smallest Number of Neighbors at a Threshold Distance
+1335	Minimum Difficulty of a Job Schedule
+1337	The K Weakest Rows in a Matrix
+1339	Maximum Product of Splitted Binary Tree
+1344	Angle Between Hands of a Clock
+1345	Jump Game IV
+1349	Maximum Students Taking Exam
+1351	Count Negative Numbers in a Sorted Matrix
+1352	Product of the Last K Numbers
+1353	Maximum Number of Events That Can Be Attended
+1356	Sort Integers by The Number of 1 Bits
+1360	Number of Days Between Two Dates
+1361	Validate Binary Tree Nodes
+1365	How Many Numbers Are Smaller Than the Current Number
+1366	Rank Teams by Votes
+1367	Linked List in Binary Tree
+1368	Minimum Cost to Make at Least One Valid Path in a Grid
+1372	Longest ZigZag Path in a Binary Tree
+1373	Maximum Sum BST in Binary Tree
+1376	Time Needed to Inform All Employees
+1381	Design a Stack With Increment Operation
+1382	Balance a Binary Search Tree
+1383	Maximum Performance of a Team
+1385	Find the Distance Value Between Two Arrays
+1390	Four Divisors
+1392	Longest Happy Prefix
+1396	Design Underground System
+1400	Construct K Palindrome Strings
+1402	Reducing Dishes
+1404	Number of Steps to Reduce a Number in Binary Representation to One
+1405	Longest Happy String
+1406	Stone Game III
+1408	String Matching in an Array
+1411	Number of Ways to Paint N × 3 Grid
+1413	Minimum Value to Get Positive Step by Step Sum
+1423	Maximum Points You Can Obtain from Cards
+1424	Diagonal Traverse II
+1425	Constrained Subsequence Sum
+1431	Kids With the Greatest Number of Candies
+1438	Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit
+1442	Count Triplets That Can Form Two Arrays of Equal XOR
+1446	Consecutive Characters
+1448	Count Good Nodes in Binary Tree
+1456	Maximum Number of Vowels in a Substring of Given Length
+1457	Pseudo-Palindromic Paths in a Binary Tree
+1461	Check If a String Contains All Binary Codes of Size K
+1462	Course Schedule IV
+1463	Cherry Pickup II
+1464	Maximum Product of Two Elements in an Array
+1466	Reorder Routes to Make All Paths Lead to the City Zero
+1470	Shuffle the Array
+1472	Design Browser History
+1473	Paint House III
+1474	Delete N Nodes After M Nodes of a Linked List
+1475	Final Prices With a Special Discount in a Shop
+1477	Find Two Non-overlapping Sub-arrays Each With Target Sum
+1478	Allocate Mailboxes
+1480	Running Sum of 1d Array
+1482	Minimum Number of Days to Make m Bouquets
+1483	Kth Ancestor of a Tree Node
+1485	Clone Binary Tree With Random Pointer
+1489	Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree
+1492	The kth Factor of n
+1493	Longest Subarray of 1's After Deleting One Element
+1494	Parallel Courses II
+1497	Check If Array Pairs Are Divisible by k
+1498	Number of Subsequences That Satisfy the Given Sum Condition
+1504	Count Submatrices With All Ones
+1507	Reformat Date
+1509	Minimum Difference Between Largest and Smallest Value in Three Moves
+1514	Path with Maximum Probability
+1519	Number of Nodes in the Sub-Tree With the Same Label
+1520	Maximum Number of Non-Overlapping Substrings
+1524	Number of Sub-arrays With Odd Sum
+1526	Minimum Number of Increments on Subarrays to Form a Target Array
+1530	Number of Good Leaf Nodes Pairs
+1535	Find the Winner of an Array Game
+1539	Kth Missing Positive Number
+1541	Minimum Insertions to Balance a Parentheses String
+1547	Minimum Cost to Cut a Stick
+1551	Minimum Operations to Make Array Equal
+1552	Magnetic Force Between Two Balls
+1567	Maximum Length of Subarray With Positive Product
+1570	Dot Product of Two Sparse Vectors
+1574	Shortest Subarray to be Removed to Make Array Sorted
+1582	Special Positions in a Binary Matrix
+1584	Min Cost to Connect All Points
+1589	Maximum Sum Obtained of Any Permutation
+1590	Make Sum Divisible by P
+1614	Maximum Nesting Depth of the Parentheses
+1616	Split Two Strings to Make Palindrome
+1626	Best Team With No Conflicts
+1631	Path With Minimum Effort
+1634	Add Two Polynomials Represented as Linked Lists
+1636	Sort Array by Increasing Frequency
+1639	Number of Ways to Form a Target String Given a Dictionary
+1642	Furthest Building You Can Reach
+1644	Lowest Common Ancestor of a Binary Tree II
+1647	Minimum Deletions to Make Character Frequencies Unique
+1648	Sell Diminishing-Valued Colored Balls
+1650	Lowest Common Ancestor of a Binary Tree III
+1653	Minimum Deletions to Make String Balanced
+1654	Minimum Jumps to Reach Home
+1658	Minimum Operations to Reduce X to Zero
+1664	Ways to Make a Fair Array
+1665	Minimum Initial Energy to Finish Tasks
+1669	Merge In Between Linked Lists
+1670	Design Front Middle Back Queue
+1671	Minimum Number of Removals to Make Mountain Array
+1672	Richest Customer Wealth
+1673	Find the Most Competitive Subsequence
+1674	Minimum Moves to Make Array Complementary
+1676	Lowest Common Ancestor of a Binary Tree IV
+1679	Max Number of K-Sum Pairs
+1685	Sum of Absolute Differences in a Sorted Array
+1691	Maximum Height by Stacking Cuboids
+1695	Maximum Erasure Value
+1696	Jump Game VI
+1697	Checking Existence of Edge Length Limited Paths
+1703	Minimum Adjacent Swaps for K Consecutive Ones
+1705	Maximum Number of Eaten Apples
+1706	Where Will the Ball Fall
+1711	Count Good Meals
+1712	Ways to Split Array Into Three Subarrays
+1721	Swapping Nodes in a Linked List
+1723	Find Minimum Time to Finish All Jobs
+1732	Find the Highest Altitude
+1740	Find Distance in a Binary Tree
+1742	Maximum Number of Balls in a Box
+1743	Restore the Array From Adjacent Pairs
+1749	Maximum Absolute Sum of Any Subarray
+1751	Maximum Number of Events That Can Be Attended II
+1752	Check if Array Is Sorted and Rotated
+1754	Largest Merge Of Two Strings
+1755	Closest Subsequence Sum
+1763	Longest Nice Substring
+1768	Merge Strings Alternately
+1769	Minimum Number of Operations to Move All Balls to Each Box
+1784	Check if Binary String Has at Most One Segment of Ones
+1790	Check if One String Swap Can Make Strings Equal
+1797	Design Authentication Manager
+1799	Maximize Score After N Operations
+1801	Number of Orders in the Backlog
+1802	Maximum Value at a Given Index in a Bounded Array
+1808	Maximize Number of Nice Divisors
+1813	Sentence Similarity III
+1819	Number of Different Subsequences GCDs
+1823	Find the Winner of the Circular Game
+1825	Finding MK Average
+1827	Minimum Operations to Make the Array Increasing
+1833	Maximum Ice Cream Bars
+1834	Single-Threaded CPU
+1836	Remove Duplicates From an Unsorted Linked List
+1838	Frequency of the Most Frequent Element
+1840	Maximum Building Height
+1845	Seat Reservation Manager
+1846	Maximum Element After Decreasing and Rearranging
+1850	Minimum Adjacent Swaps to Reach the Kth Smallest Number
+1851	Minimum Interval to Include Each Query
+1855	Maximum Distance Between a Pair of Values
+1856	Maximum Subarray Min-Product
+1857	Largest Color Value in a Directed Graph
+1860	Incremental Memory Leak
+1871	Jump Game VII
+1877	Minimize Maximum Pair Sum in Array
+1879	Minimum XOR Sum of Two Arrays
+1882	Process Tasks Using Servers
+1884	Egg Drop With 2 Eggs and N Floors
+1888	Minimum Number of Flips to Make the Binary String Alternating
+1899	Merge Triplets to Form Target Triplet
+1901	Find a Peak Element II
+1905	Count Sub Islands
+1910	Remove All Occurrences of a Substring
+1915	Number of Wonderful Substrings
+1918	Kth Smallest Subarray Sum
+1920	Build Array from Permutation
+1922	Count Good Numbers
+1926	Nearest Exit from Entrance in Maze
+1928	Minimum Cost to Reach Destination in Time
+1929	Concatenation of Array
+1930	Unique Length-3 Palindromic Subsequences
+1931	Painting a Grid With Three Different Colors
+1944	Number of Visible People in a Queue
+1945	Sum of Digits of String After Convert
+1947	Maximum Compatibility Score Sum
+1952	Three Divisors
+1958	Check if Move is Legal
+1962	Remove Stones to Minimize the Total
+1963	Minimum Number of Swaps to Make the String Balanced
+1967	Number of Strings That Appear as Substrings in Word
+1971	Find if Path Exists in Graph
+1984	Minimum Difference Between Highest and Lowest of K Scores
+1987	Number of Unique Good Subsequences
+1991	Find the Middle Index in Array
+1994	The Number of Good Subsets
+1997	First Day Where You Have Been in All the Rooms
+2002	Maximum Product of the Length of Two Palindromic Subsequences
+2008	Maximum Earnings From Taxi
+2013	Detect Squares
+2021	Brightest Position on Street
+2024	Maximize the Confusion of an Exam
+2033	Minimum Operations to Make a Uni-Value Grid
+2034	Stock Price Fluctuation
+2035	Partition Array Into Two Arrays to Minimize Sum Difference
+2043	Simple Bank System
+2050	Parallel Courses III
+2054	Two Best Non-Overlapping Events
+2055	Plates Between Candles
+2062	Count Vowel Substrings of a String
+2063	Vowels of All Substrings
+2065	Maximum Path Quality of a Graph
+2069	Walking Robot Simulation II
+2070	Most Beautiful Item for Each Query
+2073	Time Needed to Buy Tickets
+2074	Reverse Nodes in Even Length Groups
+2081	Sum of k-Mirror Numbers
+2089	Find Target Indices After Sorting Array
+2090	K Radius Subarray Averages
+2096	Step-By-Step Directions From a Binary Tree Node to Another
+2097	Valid Arrangement of Pairs
+2101	Detonate the Maximum Bombs
+2104	Sum of Subarray Ranges
+2109	Adding Spaces to a String
+2115	Find All Possible Recipes from Given Supplies
+2124	Check if All A's Appears Before All B's
+2131	Longest Palindrome by Concatenating Two Letter Words
+2132	Stamping the Grid
+2134	Minimum Swaps to Group All 1's Together II
+2136	Earliest Possible Day of Full Bloom
+2141	Maximum Running Time of N Computers
+2144	Minimum Cost of Buying Candies With Discount
+2145	Count the Hidden Sequences
+2149	Rearrange Array Elements by Sign
+2156	Find Substring With Given Hash Value
+2160	Minimum Sum of Four Digit Number After Splitting Digits
+2161	Partition Array According to Given Pivot
+2172	Maximum AND Sum of Array
+2187	Minimum Time to Complete Trips
+2193	Minimum Number of Moves to Make Palindrome
+2196	Create Binary Tree From Descriptions
+2208	Minimum Operations to Halve Array Sum
+2213	Longest Substring of One Repeating Character
+2214	Minimum Health to Beat Game
+2231	Largest Number After Digit Swaps by Parity
+2235	Add Two Integers
+2241	Design an ATM Machine
+2243	Calculate Digit Sum of a String
+2246	Longest Path With Different Adjacent Characters
+2262	Total Appeal of A String
+2270	Number of Ways to Split Array
+2271	Maximum White Tiles Covered by a Carpet
+2272	Substring With Largest Variance
+2276	Count Integers in Intervals
+2281	Sum of Total Strength of Wizards
+2285	Maximum Total Importance of Roads
+2287	Rearrange Characters to Make Target String
+2289	Steps to Make Array Non-decreasing
+2290	Minimum Obstacle Removal to Reach Corner
+2300	Successful Pairs of Spells and Potions
+2302	Count Subarrays With Score Less Than K
+2305	Fair Distribution of Cookies
+2307	Check for Contradictions in Equations
+2316	Count Unreachable Pairs of Nodes in an Undirected Graph
+2320	Count Number of Ways to Place Houses
+2326	Spiral Matrix IV
+2327	Number of People Aware of a Secret
+2328	Number of Increasing Paths in a Grid
+2333	Minimum Sum of Squared Difference
+2334	Subarray With Elements Greater Than Varying Threshold
+2349	Design a Number Container System
+2357	Make Array Zero by Subtracting Equal Amounts
+2365	Task Scheduler II
+2368	Reachable Nodes With Restrictions
+2370	Longest Ideal Subsequence
+2376	Count Special Integers
+2384	Largest Palindromic Number
+2385	Amount of Time for Binary Tree to Be Infected
+2389	Longest Subsequence With Limited Sum
+2390	Removing Stars From a String
+2401	Longest Nice Subarray
+2402	Meeting Rooms III
+2404	Most Frequent Even Element
+2406	Divide Intervals Into Minimum Number of Groups
+2409	Count Days Spent Together
+2410	Maximum Matching of Players With Trainers
+2413	Smallest Even Multiple
+2414	Length of the Longest Alphabetical Continuous Substring
+2422	Merge Operations to Turn Array Into a Palindrome
+2423	Remove Letter To Equalize Frequency
+2434	Using a Robot to Print the Lexicographically Smallest String
+2441	Largest Positive Integer That Exists With Its Negative
+2444	Count Subarrays With Fixed Bounds
+2447	Number of Subarrays With GCD Equal to K
+2448	Minimum Cost to Make Array Equal
+2456	Most Popular Video Creator
+2459	Sort Array by Moving Items to Empty Space
+2461	Maximum Sum of Distinct Subarrays With Length K
+2468	Split Message Based on Limit
+2469	Convert the Temperature
+2470	Number of Subarrays With LCM Equal to K
+2471	Minimum Number of Operations to Sort a Binary Tree by Level
+2478	Number of Beautiful Partitions
+2482	Difference Between Ones and Zeros in Row and Column
+2483	Minimum Penalty for a Shop
+2484	Count Palindromic Subsequences
+2486	Append Characters to String to Make Subsequence
+2493	Divide Nodes Into the Maximum Number of Groups
+2502	Design Memory Allocator
+2506	Count Pairs Of Similar Strings
+2517	Maximum Tastiness of Candy Basket
+2523	Closest Prime Numbers in Range
+2530	Maximal Score After Applying K Operations
+2537	Count the Number of Good Subarrays
+2542	Maximum Subsequence Score
+2547	Minimum Cost to Split an Array
+2551	Put Marbles in Bags
+2558	Take Gifts From the Richest Pile
+2559	Count Vowel Strings in Ranges
+2560	House Robber IV
+2561	Rearranging Fruits
+2563	Count the Number of Fair Pairs
+2567	Minimum Score by Changing Two Elements
+2569	Handling Sum Queries After Update
+2571	Minimum Operations to Reduce an Integer to 0
+2572	Count the Number of Square-Free Subsets
+2578	Split With Minimum Sum
+2589	Minimum Time to Complete All Tasks
+2592	Maximize Greatness of an Array
+2593	Find Score of an Array After Marking All Elements
+2598	Smallest Missing Non-negative Integer After Operations
+2602	Minimum Operations to Make All Array Elements Equal
+2603	Collect Coins in a Tree
+2612	Minimum Reverse Operations
+2616	Minimize the Maximum Difference of Pairs
+2625	Flatten Deeply Nested Array
+2627	Debounce
+2636	Promise Pool
+2640	Find the Score of All Prefixes of an Array
+2643	Row With Maximum Ones
+2672	Number of Adjacent Elements With the Same Color
+2673	Make Costs of Paths Equal in a Binary Tree
+2694	Event Emitter
+2695	Array Wrapper
+2706	Buy Two Chocolates
+2707	Extra Characters in a String
+2709	Greatest Common Divisor Traversal
+2719	Count of Integers
+2742	Painting the Walls
+2747	Count Zero Request Servers
+2762	Continuous Subarrays
+2791	Count Paths That Can Form a Palindrome in a Tree
+2799	Count Complete Subarrays in an Array
+2807	Insert Greatest Common Divisors in Linked List
+2812	Find the Safest Path in a Grid
+2816	Double a Number Represented as a Linked List
+2817	Minimum Absolute Difference Between Elements With Constraint
+2824	Count Pairs Whose Sum is Less than Target
+2825	Make String a Subsequence Using Cyclic Increments
+2826	Sorting Three Groups
+2841	Maximum Sum of Almost Unique Subarray
+2845	Count of Interesting Subarrays
+2848	Points That Intersect With Cars
+2850	Minimum Moves to Spread Stones Over Grid
+2858	Minimum Edge Reversals So Every Node Is Reachable
+2861	Maximum Number of Alloys
+2867	Count Valid Paths in a Tree
+2931	Maximum Spending After Buying Items
+2935	Maximum Strong Pair XOR II
+2938	Separate Black and White Balls
+2939	Maximum Xor Product
+2945	Find Maximum Non-decreasing Array Length
+2948	Make Lexicographically Smallest Array by Swapping Elements
+2958	Length of Longest Subarray With at Most K Frequency
+2959	Number of Possible Sets of Closing Branches
+2962	Count Subarrays Where Max Element Appears at Least K Times
+2976	Minimum Cost to Convert String I
+2977	Minimum Cost to Convert String II
+2996	Smallest Missing Integer Greater Than Sequential Prefix Sum
+3014	Minimum Number of Pushes to Type Word I
+3016	Minimum Number of Pushes to Type Word II
+3022	Minimize OR of Remaining Elements Using Operations
+3043	Find the Length of the Longest Common Prefix
+3067	Count Pairs of Connectable Servers in a Weighted Tree Network
+3071	Minimum Operations to Write the Letter Y on a Grid
+3086	Minimum Moves to Pick K Ones
+3090	Maximum Length Substring With Two Occurrences
+3093	Longest Common Suffix Queries
+3102	Minimize Manhattan Distances
+3105	Longest Strictly Increasing or Strictly Decreasing Subarray
+3128	Right Triangles
+3131	Find the Integer Added to Array I
+3132	Find the Integer Added to Array II
+3143	Maximum Points Inside the Square
+3161	Block Placement Queries
+3203	Find Minimum Diameter After Merging Two Trees
+3222	Find the Winning Player in Coin Game
+3228	Maximum Number of Operations to Move Ones to the End
+3229	Minimum Operations to Make Array Equal to Target
+3286	Find a Safe Walk Through a Grid
+3310	Remove Methods From Project
+3314	Construct the Minimum Bitwise Array I
+3315	Construct the Minimum Bitwise Array II
+3331	Find Subtree Sizes After Changes
+3360	Stone Removal Game
+3371	Identify the Largest Outlier in an Array
+3372	Maximize the Number of Target Nodes After Connecting Trees I
+3373	Maximize the Number of Target Nodes After Connecting Trees II
+3376	Minimum Time to Break Locks I
+3387	Maximize Amount After Two Days of Conversions
+3389	Minimum Operations to Make Character Frequencies Equal
+3397	Maximum Number of Distinct Elements After Operations
+3408	Design Task Manager
+3410	Maximize Subarray Sum After Removing All Occurrences of One Element
+3411	Maximum Subarray With Equal Products
+3413	Maximum Coins From K Consecutive Bags
+3434	Maximum Frequency After Subarray Operation
+3441	Minimum Cost Good Caption
+3474	Lexicographically Smallest Generated String
+3494	Find the Minimum Amount of Time to Brew Potions
+3513	Number of Unique XOR Triplets I
+3514	Number of Unique XOR Triplets II
+3517	Smallest Palindromic Rearrangement I
+3518	Smallest Palindromic Rearrangement II
+3535	Unit Conversion II
+3551	Minimum Swaps to Sort by Digit Sum
+3607	Power Grid Maintenance
+3612	Process String with Special Operations I
+3614	Process String with Special Operations II
+3619	Count Islands With Total Value Divisible by K
+3620	Network Recovery Pathways
+3652	Best Time to Buy and Sell Stock using Strategy
+3665	Twisted Mirror Path Count
+3693	Climbing Stairs II
+3699	Number of ZigZag Arrays I
+3700	Number of ZigZag Arrays II
+3710	Maximum Partition Factor
+3732	Maximum Product of Three Elements After One Replacement
+3733	Minimum Time to Complete All Deliveries
+3736	Minimum Moves to Equal Array Elements III
+3737	Count Subarrays With Majority Element I
+3739	Count Subarrays With Majority Element II
+3754	Concatenate Non-Zero Digits and Multiply by Sum I
+3756	Concatenate Non-Zero Digits and Multiply by Sum II
+3789	Minimum Cost to Acquire Required Items
+3914	Minimum Operations to Make Array Non Decreasing
+3942	Minimum Operations to Sort a Permutation
+3948	Lexicographically Maximum MEX Array
+4007	Widest Possible Fence
+4016	Maximum Area of Two Non-Overlapping Square Submatrices
+4080	Design Bus Seat Booking System
+4092	Binary Digit Score
+4093	Maximize Sum After At Most K Digit Rearrangements
+4094	Count Frequency Staircase Subarrays I
+4097	Minimum Value of Merged Integers
+4098	Minimize the Maximum Value of GCD-Connected Array
+4099	Minimum Operations to Sort With Locked Indices
+4100	Minimum Cost Path With Even XOR Parity
