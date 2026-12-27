@@ -194,7 +194,6 @@ OVER_LONGEST = {
     "scripts/check_lld_problems.py:check": 87,
     "scripts/deck_audit.py:main": 86,
     "scripts/study_map.py:main": 83,
-    "trellis/scaffold.py:import_cards": 82,
 }
 
 

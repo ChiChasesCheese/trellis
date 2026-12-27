@@ -10,10 +10,9 @@ markdown files. The LLM never touches the vault directly.
 
 from __future__ import annotations
 
-import json
-import re
 from pathlib import Path
 
+from .answers import read_json_answer
 from .cards import _CLOZE_RE, _ID_RE, Card
 from .skeleton import Skeleton
 
@@ -96,13 +95,9 @@ def import_cards(
     """Validate an LLM's JSON and write card files. All-or-nothing:
     any error means nothing is written. Returns (written_paths, errors)."""
     json_path = Path(json_path)
-    raw = json_path.read_text(encoding="utf-8")
-    # Tolerate a ```json fence around the array — LLMs love those.
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw)
-    try:
-        items = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        return [], [f"{json_path}: invalid JSON: {exc}"]
+    items, error = read_json_answer(json_path)
+    if error:
+        return [], [error]
     if not isinstance(items, list):
         return [], [f"{json_path}: expected a JSON array of cards"]
 
@@ -110,57 +105,10 @@ def import_cards(
     taken = {c.id for c in existing}
     staged: list[tuple[Path, str]] = []
     for i, item in enumerate(items):
-        where = f"{json_path}[{i}]"
-        if not isinstance(item, dict):
-            errors.append(f"{where}: not an object")
-            continue
-        card_id = item.get("id", "")
-        node_id = item.get("node", "")
-        ctype = item.get("type", "qa")
-        if not isinstance(card_id, str) or not _ID_RE.match(card_id):
-            errors.append(f"{where}: invalid id {card_id!r}")
-            continue
-        if card_id in taken:
-            errors.append(f"{where}: id {card_id!r} already exists")
-            continue
-        taken.add(card_id)
-        node = skeleton.by_id.get(node_id)
-        if node is None:
-            errors.append(f"{where}: unknown node {node_id!r}")
-            continue
-
-        meta = [f"id: {card_id}", f"node: {node_id}", f"type: {ctype}"]
-        tags = item.get("tags") or []
-        if tags:
-            meta.append("tags: [" + ", ".join(map(str, tags)) + "]")
-        if item.get("source"):
-            meta.append(f"source: {item['source']}")
-        header = "---\n" + "\n".join(meta) + "\n---\n"
-
-        if ctype == "qa":
-            q, a = item.get("q", ""), item.get("a", "")
-            if not q or not a:
-                errors.append(f"{where}: qa card missing q or a")
-                continue
-            body = f"## Q\n{q}\n\n## A\n{a}\n"
-            # A translation travels beside the card, never instead of it.
-            if item.get("q_zh") and item.get("a_zh"):
-                body += f"\n## Q zh\n{item['q_zh']}\n\n## A zh\n{item['a_zh']}\n"
-        elif ctype == "cloze":
-            text = item.get("text", "")
-            if not text or not _CLOZE_RE.search(text):
-                errors.append(f"{where}: cloze card missing text or {{{{c1::...}}}}")
-                continue
-            body = text.rstrip() + "\n"
-            if item.get("text_zh"):
-                body += f"\n## zh\n{str(item['text_zh']).rstrip()}\n"
-        else:
-            errors.append(f"{where}: bad type {ctype!r}")
-            continue
-
-        branch = node.path()[0].id
-        staged.append((Path(cards_dir) / branch / f"{card_id}.md", header + body))
-
+        staged_card = _card_file(item, f"{json_path}[{i}]", skeleton, taken, errors)
+        if staged_card is not None:
+            branch, card_id, text = staged_card
+            staged.append((Path(cards_dir) / branch / f"{card_id}.md", text))
     if errors:
         return [], errors
     written: list[Path] = []
@@ -169,3 +117,55 @@ def import_cards(
         path.write_text(content, encoding="utf-8")
         written.append(path)
     return written, []
+
+
+def _card_file(item: object, where: str, skeleton: Skeleton, taken: set[str], errors: list[str]) -> tuple[str, str, str] | None:
+    """(top-level branch id, card id, file text) of one answered card, or None with the problem added to `errors`.
+    A valid id is added to `taken`, so a repeat later in the answer is refused."""
+    if not isinstance(item, dict):
+        errors.append(f"{where}: not an object")
+        return None
+    card_id = item.get("id", "")
+    node_id = item.get("node", "")
+    ctype = item.get("type", "qa")
+    if not isinstance(card_id, str) or not _ID_RE.match(card_id):
+        errors.append(f"{where}: invalid id {card_id!r}")
+        return None
+    if card_id in taken:
+        errors.append(f"{where}: id {card_id!r} already exists")
+        return None
+    taken.add(card_id)
+    node = skeleton.by_id.get(node_id)
+    if node is None:
+        errors.append(f"{where}: unknown node {node_id!r}")
+        return None
+
+    meta = [f"id: {card_id}", f"node: {node_id}", f"type: {ctype}"]
+    tags = item.get("tags") or []
+    if tags:
+        meta.append("tags: [" + ", ".join(map(str, tags)) + "]")
+    if item.get("source"):
+        meta.append(f"source: {item['source']}")
+    header = "---\n" + "\n".join(meta) + "\n---\n"
+
+    if ctype == "qa":
+        q, a = item.get("q", ""), item.get("a", "")
+        if not q or not a:
+            errors.append(f"{where}: qa card missing q or a")
+            return None
+        body = f"## Q\n{q}\n\n## A\n{a}\n"
+        # A translation travels beside the card, never instead of it.
+        if item.get("q_zh") and item.get("a_zh"):
+            body += f"\n## Q zh\n{item['q_zh']}\n\n## A zh\n{item['a_zh']}\n"
+    elif ctype == "cloze":
+        text = item.get("text", "")
+        if not text or not _CLOZE_RE.search(text):
+            errors.append(f"{where}: cloze card missing text or {{{{c1::...}}}}")
+            return None
+        body = text.rstrip() + "\n"
+        if item.get("text_zh"):
+            body += f"\n## zh\n{str(item['text_zh']).rstrip()}\n"
+    else:
+        errors.append(f"{where}: bad type {ctype!r}")
+        return None
+    return node.path()[0].id, card_id, header + body

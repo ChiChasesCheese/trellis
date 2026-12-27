@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
+from ..answers import read_json_answer
 from ..codebases import CodebaseError, artefacts, fetch, load_codebase
 from ..corpus import Corpus
 from ..project import all_skeletons, domains, vault_note_names
@@ -126,14 +126,10 @@ def _accept_options(p: argparse.ArgumentParser) -> None:
 def cmd_accept(args) -> int:
     """One command for every proposal shape: a seeded skeleton, a corpus's
     readings, or a codebase's cases — told apart by the keys they carry."""
-    import re
     root = args.root
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "",
-                 Path(args.file).read_text(encoding="utf-8"))
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        fail(f"{args.file}: invalid JSON: {exc}")
+    data, error = read_json_answer(args.file)
+    if error:
+        fail(error)
     if not isinstance(data, dict):
         fail(f"{args.file}: a proposal is a JSON object")
     if "skeleton" in data:

@@ -12,12 +12,12 @@ of the codebases mapped onto them.
 
 from __future__ import annotations
 
-import json
 import re
 from datetime import date
 from pathlib import Path
 
 from . import frontmatter
+from .answers import read_json_answer
 from .cases import CASES_DIRNAME, write_case
 from .clippings import CLIPPINGS_DIRNAME
 from .codebases import Artefact, Codebase
@@ -105,15 +105,6 @@ def triage_prompt(
     )
 
 
-def _read_proposal(path: str | Path) -> tuple[dict | None, str]:
-    """The JSON object of a proposal file (a code fence around it is allowed), or an error message."""
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", Path(path).read_text(encoding="utf-8"))
-    try:
-        return json.loads(raw), ""
-    except json.JSONDecodeError as exc:
-        return None, f"{path}: invalid JSON: {exc}"
-
-
 def _place_reading(item: dict, where: str, skeleton: Skeleton, lens: str, taken: set[str], errors: list[str]) -> bool:
     """What a `reading` item and a `case` item must both have: leaf nodes of the lens, a new slug, a title and a body.
     Appends what is wrong to `errors`; True when the item got as far as the title and body check and passed it. A
@@ -150,8 +141,8 @@ def accept(
 ) -> tuple[list[Path], list[str], list[dict]]:
     """Validate a proposal and write what it accepts. All-or-nothing:
     any error means nothing is written. Returns (written, errors, gaps)."""
-    data, error = _read_proposal(proposal_path)
-    if data is None:
+    data, error = read_json_answer(proposal_path)
+    if error:
         return [], [error], []
     codebase, ref = data.get("codebase", ""), data.get("ref", "")
     if not codebase or not ref:
@@ -313,8 +304,8 @@ def accept_corpus(
     """Validate a corpus proposal and write the readings it accepts, with
     the section's text clipped beside each when the license allows.
     All-or-nothing. Returns (written, errors, gaps)."""
-    data, error = _read_proposal(proposal_path)
-    if data is None:
+    data, error = read_json_answer(proposal_path)
+    if error:
         return [], [error], []
     if data.get("corpus") != corpus.id:
         return [], [f"{proposal_path}: proposal is for {data.get('corpus')!r}, "
