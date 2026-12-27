@@ -140,7 +140,7 @@ build with real data.
 
 `uv run trellis atlas-serve` serves the built page on 127.0.0.1:4300; there "同步" (`G A`) writes the marks into Anki after showing
 what it will do ([ADR 0020](../../docs/adr/0020-marks-made-on-the-page-become-reviews-in-anki.md)). `src/lab/music/` plays the
-pieces found in `public/lab-music/` (not in git while they are on trial); without files there is no button.
+pieces found in `public/lab-music/` (four CC0, one CC BY 4.0, credited in the player); without files there is no button.
 
 ## Dependencies
 
