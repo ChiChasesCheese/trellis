@@ -1,26 +1,19 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./watch";
 
 // The first page on the production build: its CSP must allow the pre-paint theme script, and nothing may flash.
-let errors: string[] = [];
-test.beforeEach(({ page }) => {
-  errors = [];
-  page.on("pageerror", (e) => errors.push(String(e)));
-  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-});
-test.afterEach(() => expect(errors).toEqual([]));
-
 const withSite = (page: Page, extra: object) =>
   page.route("**/atlas-data/site.json", async (route) => {
     const res = await route.fetch();
     await route.fulfill({ response: res, json: { ...(await res.json()), ...extra } });
   });
 
-test("a chosen theme is on <html> before the app's script runs", async ({ page }) => {
+test("a chosen theme is on <html> before the app's script runs", async ({ page, bad }) => {
   await page.addInitScript(() => localStorage.setItem("atlas-theme", "dark"));
   await page.route("**/assets/*.js", (route) => route.abort());
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  errors = errors.filter((e) => !e.includes("ERR_FAILED")); // the aborted bundle
+  bad.length = 0; // the browser logs the aborted bundle
 });
 
 test("the description and Open Graph tags are in the static page", async ({ request }) => {

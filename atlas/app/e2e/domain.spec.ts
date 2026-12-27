@@ -1,17 +1,7 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./watch";
 
 // Moving around a domain in a real browser: focus, titles, the keyboard, the room an open card gets.
-
-const errors = new WeakMap<Page, string[]>();
-test.beforeEach(async ({ page }) => {
-  const bad: string[] = [];
-  errors.set(page, bad);
-  page.on("pageerror", (e) => bad.push(String(e)));
-  page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
-});
-test.afterEach(async ({ page }) => {
-  expect(errors.get(page)).toEqual([]);
-});
 
 const focused = (page: Page) => page.evaluate(() => `${document.activeElement?.tagName} ${document.activeElement?.textContent?.trim()}`);
 
@@ -34,10 +24,10 @@ test("a rail link keeps focus while the domain changes under it", async ({ page 
   await expect(beta).toBeFocused();
 });
 
-test("the skip link is the first stop and lands on the content", async ({ page }) => {
+test("the skip link is the first stop and lands on the content", async ({ page, browserName }) => {
   await page.goto("/#/d/alpha");
   await expect(page.locator(".rail")).toBeVisible();
-  await page.keyboard.press("Tab");
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab"); // Safari's Tab skips links unless Option is held
   const skip = page.getByRole("link", { name: "跳到内容" });
   await expect(skip).toBeFocused();
   await expect(skip).toBeInViewport();
@@ -89,7 +79,7 @@ test.describe("phone", () => {
   });
 });
 
-test("a map chunk that is gone after a redeploy offers a reload", async ({ page }) => {
+test("a map chunk that is gone after a redeploy offers a reload", async ({ page, bad }) => {
   let gone = true;
   await page.route(/assets\/MindMap-.*\.js$/, (route) => (gone ? route.fulfill({ status: 404, body: "" }) : route.continue()));
   await page.goto("/#/d/alpha");
@@ -98,7 +88,7 @@ test("a map chunk that is gone after a redeploy offers a reload", async ({ page 
   gone = false;
   await reload.click();
   await expect(page.locator(".mm svg")).toBeVisible();
-  errors.get(page)!.length = 0; // the 404 itself is logged by the browser
+  bad.length = 0; // the 404 itself is logged by the browser
 });
 
 test("an unknown domain says so and links home", async ({ page }) => {

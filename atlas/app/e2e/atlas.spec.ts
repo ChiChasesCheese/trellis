@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./watch";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -10,17 +11,6 @@ const read = (p: string) => readFileSync(DATA + p, "utf8");
 const CPU = Number(process.env.E2E_CPU ?? 0);
 test.beforeEach(async ({ page }) => {
   if (CPU > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: CPU });
-});
-
-// A page that logs a console error or throws is a failed page (a CSP violation shows up here too).
-test.beforeEach(async ({ page }) => {
-  const bad: string[] = [];
-  page.on("pageerror", (e) => bad.push(String(e)));
-  page.on("console", (m) => m.type() === "error" && bad.push(m.text()));
-  (page as unknown as { bad: string[] }).bad = bad;
-});
-test.afterEach(async ({ page }) => {
-  expect((page as unknown as { bad: string[] }).bad).toEqual([]);
 });
 
 // markmap keeps the old and the new label side by side for a moment while it animates
@@ -883,7 +873,7 @@ test("the map is a tree to the keyboard: one Tab stop, arrows move, Space folds,
   await expect(focused).toHaveAttribute("data-key", "n:basics");
   await expect(focused).toHaveAttribute("aria-expanded", "false");
   await expect(focused).toHaveAttribute("aria-level", "2");
-  await expect(focused).toHaveAccessibleName(/^基础，学过 \d+ \/ \d+$/);
+  await expect(focused).toHaveAccessibleName(/^基础 \d+\/\d+ 学过$/);
   await page.keyboard.press(" ");
   await expect(node(page, "basics.one")).toBeVisible();
   await expect(focused).toHaveAttribute("data-key", "n:basics"); // the redraw keeps the focus

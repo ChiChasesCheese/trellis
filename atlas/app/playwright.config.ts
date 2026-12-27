@@ -20,9 +20,9 @@ export default defineConfig({
     { name: "iphone", testMatch: /(journeys|a11y)\.spec\.ts/, use: { ...devices["iPhone 15"] } },
   ],
   webServer: {
-    command: `pnpm exec vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
+    command: `node_modules/.bin/vite preview --outDir dist-e2e --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: `http://127.0.0.1:${PORT}/`,
-    reuseExistingServer: false,
+    reuseExistingServer: !!process.env.E2E_PORT, // vite allows one preview per folder: projects run side by side share it
     timeout: 30_000,
   },
 });

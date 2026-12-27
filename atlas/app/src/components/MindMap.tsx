@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLevel, Tree, TNode } from "../tree";
 import { cardSeen, hasCardRows } from "../tree";
 import { cardLabel, rowLabel, sharedLead } from "../cards";
-import { escapeHtml as esc, reachLevel, stripHtml, stripLabel, tickHtml } from "../strip";
+import { escapeHtml as esc, reachLevel, stripHtml, tickHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
 import { MIN_SCALE, drawDuration, fitWhole, frameFor, locate, needsFrame, nudge, union, type Box, type MData } from "../framing";
@@ -76,7 +76,8 @@ export interface LabelOpts {
   seen?: Set<string>;
 }
 
-/** The attributes that make a label a tree item: its key (also in the data), and its name with the count. The roving
+/** The attributes that make a label a tree item: its key (also in the data), and its name, which begins with the
+ * words on screen so that speech control finds it. The roving
  * tabindex and the place in the tree are set on the drawn DOM, so that moving focus never redraws a label. */
 const item = (key: string, name?: string) =>
   `role="treeitem" tabindex="-1" data-key="${esc(key)}"${name === undefined ? "" : ` aria-label="${esc(name)}"`}`;
@@ -86,7 +87,7 @@ export function toMapData(p: DataProps, t: Strings, o: LabelOpts = {}): MNode {
     o.seen?.add(s);
     return o.tr ? o.tr(s) : s;
   };
-  const count = (studied: number | null, cards: number) => (cards ? stripLabel(studied, cards, cards, t) : t.noCardsYet);
+  const count = (studied: number | null, cards: number) => `${studied ?? 0}/${cards} ${cards ? t.colStudied : t.noCardsYet}`;
   const stand = (n: TNode, key: string, html: (attrs: string) => string): MNode[] => [
     { content: html(item(key)), payload: { lvl: -2, fold: 0, key }, children: [] },
   ];
@@ -119,8 +120,8 @@ export function toMapData(p: DataProps, t: Strings, o: LabelOpts = {}): MNode {
     const key = `n:${n.id}`;
     return {
       content:
-        `<span class="nn${n.id === p.selected && !p.selectedCard ? " sel" : ""}${weak ? " weak" : ""}" ${item(key, `${title}${weak ? t.weakSr : ""}，${count(n.studied, n.cards)}`)} data-id="${esc(n.id)}">` +
-        `<span class="t">${esc(title)}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${esc(n.studied ?? 0)}/${esc(n.cards)}</span></span>`,
+        `<span class="nn${n.id === p.selected && !p.selectedCard ? " sel" : ""}${weak ? " weak" : ""}" ${item(key, `${title} ${count(n.studied, n.cards)}${weak ? t.weakSr : ""}`)} data-id="${esc(n.id)}">` +
+        `<span class="t">${esc(title)}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c"> ${esc(n.studied ?? 0)}/${esc(n.cards)}</span></span>`,
       payload: { lvl: reachLevel(n.studied, n.cards), fold: children.length && !p.open.has(n.id) ? 1 : 0, key, nid: n.id },
       children,
     };

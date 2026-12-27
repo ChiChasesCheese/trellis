@@ -29,8 +29,6 @@
 @media (max-width: 700px) {
   .mm-key { display: none; }
 }
-/* the legend DomainPage draws over the map's corner */
-.mm ~ .key { display: none; }
 
 /* The translation mirror (MindMap.tsx Mirror): on screen for the proxy, invisible to people. */
 .mm-i18n { position: fixed; left: 0; top: 60px; width: 1px; height: 1px; overflow: hidden; opacity: 0.01; pointer-events: none; }
