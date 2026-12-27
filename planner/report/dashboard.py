@@ -11,6 +11,7 @@ from trellis.plan import FIRST_PASS_MAX, HELD_CARDS, READ_UNIT, Plan
 from ..decide.today import Day
 from ..inputs import config
 from ..model import exam
+from ..model.day import setting
 
 LEARNED = 0.58  # mastery of a card just learned and past its first few-day interval
 
@@ -25,7 +26,7 @@ def coverage_metrics(day: Day, cfg: dict) -> dict:
     total = sum(model.weight.get(k, 0.0) for k in held) or 1.0
     touched = {k for cid, ks in pts.card.items() if m.get(cid, 0.0) > 0 for k in ks}
     after = dict(m)
-    for cid in day.dealt_today[:int(cfg.get("daily_new", 35))]:
+    for cid in day.dealt_today[:int(setting(cfg, "daily_new"))]:
         after[cid] = max(after.get(cid, 0.0), LEARNED)
     n = model.teaching_cached()
     # the cheapest way to 80%: points by what they would add per card still to learn
@@ -57,7 +58,7 @@ def coverage_metrics(day: Day, cfg: dict) -> dict:
                      "n_miss": len(missing), "n_must": sum(1 for _, _, role in items if role == "必讲")})
     rows.sort(key=lambda r: -r["f"])
     fz = sum(r["f"] for r in rows) or 1.0
-    daily = int(cfg.get("daily_new", 35))
+    daily = int(setting(cfg, "daily_new"))
     return {"covered": p.held, "touched": sum(model.weight.get(k, 0.0) for k in touched) / total,
             "after_today": model.coverage(after), "to80_cards": need, "to80_days": math.ceil(need / max(1, daily)), "daily_new": daily,
             "ready": sum(r["f"] * r["ready"] for r in rows) / fz, "ready_n": sum(1 for r in rows if r["ready"] >= 0.6),

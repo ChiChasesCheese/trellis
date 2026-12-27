@@ -172,7 +172,7 @@ document.getElementById('standing').textContent=`考点覆盖度 ${(D.held*100).
 const st=B.stages||{};const stageText={'弱项补强':'模拟面试暴露的缺口和背后的模式','概念与技术':'很多题都要用到的概念、技术和支付正确性','题目与整轮':'整道题和整轮模拟'};
 document.getElementById('route').innerHTML=Object.entries(st).map(([k,v],i)=>`<li><span class="n">${i+1}</span><b>${esc(k)}，${v} 张</b><span class="d">${stageText[k]||''}</span></li>`).join('');
 const y=B.yesterday||{};
-document.getElementById('routeNote').textContent=`每天发 ${B.daily_new||35} 张新卡，按这个顺序。今天另有约 ${B.due||0} 张到期复习。昨天复习 ${y.reviews||0} 次，新学 ${y.new||0} 张，已经连续学了 ${B.streak||0} 天。`;
+document.getElementById('routeNote').textContent=`每天发 ${B.daily_new} 张新卡，按这个顺序。今天另有约 ${B.due||0} 张到期复习。昨天复习 ${y.reviews||0} 次，新学 ${y.new||0} 张，已经连续学了 ${B.streak||0} 天。`;
 
 document.getElementById('next').innerHTML=(B.next||[]).filter(n=>!lead||n.id!==lead.id).slice(0,5).map(n=>`<li><button data-id="${n.id}">${esc(n.title)}</button>
  <small>${esc(n.group)}，权重第 ${n.rank}${n.users?`，${n.users} 道题要用到`:''}，掌握 ${pct(n.mastery)}</small></li>`).join('');
