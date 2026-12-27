@@ -41,3 +41,30 @@ and the list of commands hold private data and stay on the machine.
 **First comparison: 76 of 69 × 3 files "differed", all through my own mistakes.** It counted the virtual environment, and files that git ignores were
 left over from one command to the next. A third difference was real but not in the code: the LeetCode dashboard trusts a
 cache for six hours by its file time, which was not the same in the two copies.
+
+## 3 The new starting point
+
+2026-12-27, 06:10. The work moved from `main` (1c88945e) onto the branch `atlas-lab` (7923d4ba), which is `main` plus a new front end. The "before" of the
+final comparison is this commit:
+
+| | Command | Result |
+|---|---|---|
+| Python tests | `uv run --extra dev python -m pytest -q` | 543 passed, 18.6 s |
+| App | `pnpm typecheck`, `test`, `build`, `size` | clean; 576 passed, 4.5 s; first page 63.4 kB |
+| App in browsers | `pnpm e2e` | **not run** on this commit: the app is not touched by this work |
+| Python size | `wc -l` of the tracked files | `trellis/` 14,571 lines, `scripts/` 15,080, `tests/` 7,187 |
+| Largest Python files | | `study_plan.py` 1,443 · `cli.py` 1,331 · `quick_deck.py` 1,227 · `build.py` 1,042 |
+| Imports | | 149 modules, 296 imports, 2 cycles of 4 modules each, 2 imports from the library into `scripts/` |
+
+## 4 The core split
+
+The command line and the card renderer in small modules, one reader for the YAML block (change 003). Same recording as run 2.
+
+| | Result |
+|---|---|
+| Python tests | 609 passed, **3 failed**; `test_quick_plan.py` could not be loaded. All four wait for the planner: its scripts still use the old module names, and its cycle is still there |
+| Commands compared | 15 of the 69: the same, except the deck package with a time in it |
+| Notes of every deck | 31,886 fingerprints, the same |
+
+**The review broke the command line on purpose in 13 places, and the tests noticed 3.** One of the ten they missed was an option that would have been
+ignored in silence: every Anki command would have used the default address. Tests were added until each of the ten turned something red.
