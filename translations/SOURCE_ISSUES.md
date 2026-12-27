@@ -74,6 +74,13 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-learn-dp-2-2` | says health 不能掉到 0 以下; in LC 174 it must stay at least 1, as the card's code says | 2026-12-27 |
 | `lct-count-negative-numbers-in-a-sorted-matrix` | the drawing gives j as 3, 3, 2, 0 (first negative column); the code's j is the last non-negative one: 2, 2, 1, -1 | 2026-12-27 |
 | `lct-learn-sliding-window-4-1, lct-learn-dp-1-2` | a stray 的 in "LC 1570：的稀疏向量" and "LC 213：的位置围成一圈" | 2026-12-27 |
+| `hi-c-sd-cassandra-x09-ring-math` | a new vnode takes its range from the next node clockwise (the successor); the text calls those nodes 前驱 | 2026-12-27 |
+| `hi-sdx-zk-multi-region` | "with two regions a cut makes the ensemble unwritable" holds only for an even split; with 3+2 the side with 3 still writes | 2026-12-27 |
+| `hi-c-sd-zookeeper-n07-watches` | a watch on /chat-app/users does not fire when a child's data changes; needs a watch per child or a persistent recursive one (3.6+) | 2026-12-27 |
+| `hi-c-sd-zookeeper-x08-choose-tool, hi-c-sd-zookeeper-n18-modern-usage, hi-ov-zookeeper-1-map` | ClickHouse no longer needs ZooKeeper: ClickHouse Keeper replaces it (check the docs) | 2026-12-27 |
+| `hi-c-sd-flink-b01-backends-modern` | "only two state backends left"; Flink 2.x adds ForSt (check the docs) | 2026-12-27 |
+| `hi-c-sd-flink-n07-watermarks` | 2026 highlight: fast partitions do not push the operator watermark ahead (it is the minimum over inputs); state grows because their data is buffered | 2026-12-27 |
+| `hi-c-sd-change-data-capture-b05-other-databases` | says MongoDB has no WAL; WiredTiger has a journal, change streams use the oplog | 2026-12-27 |
 
 ## Settled
 
