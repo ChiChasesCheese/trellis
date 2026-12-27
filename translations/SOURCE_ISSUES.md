@@ -45,6 +45,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-spike-10x-4-scale-limits` | 2600 connections against a limit of 1000 is 2.6 times the limit, not 超了 2.6 倍 | 2026-12-27 |
 | `hi-c-sd-dealing-with-contention-x10-isolation-misconception` | lost updates under repeatable read: true of MySQL, but PostgreSQL detects them and returns 40001, as -b04-snapshot-isolation and hi-sdx-cont-rr-dialects say | 2026-12-27 |
 | `hi-c-sd-multi-step-processes-b05-airflow-rerunnable-task` | "logical date = data_interval_start" holds only for data-interval timetables; Airflow 3's plain cron defaults to a trigger timetable (check the docs) | 2026-12-27 |
+| `lct-two-sum-iv-input-is-a-bst` | pitfall 1 says a node matches itself when 2k = val; should be k = 2·val | 2026-12-27 |
+| `lct-largest-bst-subtree` | pitfall 2 says without (-inf, inf) an ancestor is judged valid; the code also checks lok and rok, so it is not | 2026-12-27 |
+| `lct-smallest-subtree-with-all-the-deepest-nodes` | pitfall 3 says an empty depth of -1 or 1 breaks the comparison; any constant used consistently works | 2026-12-27 |
+| `lct-find-bottom-left-tree-value` | pitfall 2 is headed "the deepest leaf", its reason is about left children | 2026-12-27 |
+| `lct-learn-list-tree-backtracking-2-15` | says names may hold any character without delimiter, but the code splits on spaces and parses ints | 2026-12-27 |
+| `lct-serialize-and-deserialize-n-ary-tree` | pitfall 2 says next(tokens); the variable is `it` | 2026-12-27 |
 
 ## Settled
 
