@@ -61,7 +61,7 @@ if apply: decks.deal(day, …); presets.set_limits(day, …)
 | `company_deck.SELECTED` | an argument |
 | `daily_quiz.SETS` filled by `card_tests` at import | one table in `questions/bank.py` |
 
-**What goes (ADR 0020).** Dealing 今日计划 (`report_card`, the plan-deck half of `release`, `deal`, `preset`; `drop_*` of retired decks), picking for
+**What goes (ADR 0023).** Dealing 今日计划 (`report_card`, the plan-deck half of `release`, `deal`, `preset`; `drop_*` of retired decks), picking for
 今日算法 (`lc_new`, `lc_similar`) and 今日低层设计 (`lld_rank`, `lld_order`, `lld_new`), the daily quiz (`pick`, `home_deck`, the quiz half of `settle` and `score`),
 `quick_plan.deepen`, `quick_deck.py select` (broken on main, its job was done once). The numbers the dashboard shows stay.
 

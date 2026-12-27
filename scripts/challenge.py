@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from anki_refresh import call  # noqa: E402
+from trellis.anki import invoke as call  # noqa: E402
 
 TAG = "挑战"
 HELD = "挑战::待放出"

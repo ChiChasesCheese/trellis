@@ -199,3 +199,26 @@ def clean_markdown(text: str) -> str:
 
 def clean_tags(tags: list[str]) -> list[str]:
     return [t for t in tags if t.startswith(TAG_PREFIXES)]
+
+
+# -- Obsidian's own syntax ------------------------------------------------------------------------
+
+_EMBED = re.compile(r"!\[\[[^\]]*\]\]")
+_WIKI_ALIAS = re.compile(r"\[\[[^\]|]*\|([^\]]*)\]\]")
+_WIKI = re.compile(r"\[\[([^\]]*)\]\]")
+_OBS_LINK = re.compile(r"\[([^\]]*)\]\(obsidian://[^)]*\)")
+_OBS_BARE = re.compile(r"<?obsidian://[^\s)>]*>?")
+
+
+def _obsidian_out(text: str) -> str:
+    text = _EMBED.sub("", text)
+    text = _WIKI_ALIAS.sub(r"\1", text)
+    text = _WIKI.sub(r"\1", text)
+    text = _OBS_LINK.sub(r"\1", text)
+    return _OBS_BARE.sub("", text)
+
+
+def plain_markdown(text: str) -> str:
+    """Obsidian links out, everything else (mermaid fences, HTML) kept: `[[x|y]]` -> `y`, `[[x]]` -> `x`. Code is
+    left alone: `[[nodiscard]]`, `[[ -f x ]]` and `a[[0, 1]]` in a code span or fence are not links."""
+    return outside_code(text, _obsidian_out)

@@ -23,7 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import daily_quiz as dq  # noqa: E402
-from test_cards import anki, length_tell, source_notes  # noqa: E402
+from test_cards import length_tell, source_notes  # noqa: E402
+from trellis.anki import invoke as anki  # noqa: E402
 
 # domain -> its deck, the preset of its own, new cards a day, and the banks in study order (each a numbered sub-deck)
 DECKS = {"agentic-system-design": {

@@ -39,7 +39,8 @@ sys.path.insert(0, str(ROOT))
 from trellis.plan import card_mastery  # noqa: E402
 from trellis.traces import Trace  # noqa: E402
 sys.path.insert(0, str(ROOT / "scripts"))
-from lc_data import DECKS, GH, LC, OUT, PLAN_DECKS, call, classic_lists, github_frequency, recent_slugs  # noqa: E402
+from lc_data import DECKS, GH, LC, OUT, PLAN_DECKS, classic_lists, github_frequency, recent_slugs  # noqa: E402
+from trellis.anki import invoke as call  # noqa: E402
 
 DEFAULT = {"w_target": 0.0, "w_breadth": 1.0}
 

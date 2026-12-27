@@ -24,7 +24,8 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-from lc_data import GH, call, classic_lists, recent_slugs
+from lc_data import GH, classic_lists, recent_slugs  # noqa: E402
+from trellis.anki import invoke as call  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBLEMS = ROOT / "vault/interviews/core/leetcode/problems"

@@ -16,7 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-TERMS = Path.home() / ".config/trellis/private_terms.txt"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.private_terms import pattern, terms  # noqa: E402
+
 # Gitignored places; a path under one of them never leaves this machine. Personal folders added 2026-12-09 (Chi).
 PRIVATE_PATHS = re.compile(r"^(sources/local/|vault/private/|skeleton/private-|research/private/"
                            r"|vault/interviews/companies/headlands/|research/companies/headlands/"
@@ -27,18 +29,6 @@ PRIVATE_PATHS = re.compile(r"^(sources/local/|vault/private/|skeleton/private-|r
 
 # Root commit of the history squashed away on 2026-12-09 (kept in ~/trellis-backup-20261209*.bundle).
 OLD_ROOT = "9cc9024ed9ea04bb463ff2e7f839ffe3e5d93974"
-
-
-def terms() -> list[str]:
-    if not TERMS.exists():
-        return []
-    return [t.strip() for t in TERMS.read_text(encoding="utf-8").splitlines() if t.strip() and not t.startswith("#")]
-
-
-def pattern(ts: list[str]) -> re.Pattern | None:
-    if not ts:
-        return None
-    return re.compile(r"(?<![A-Za-z0-9_])(" + "|".join(re.escape(t) for t in sorted(ts, key=len, reverse=True)) + r")(?![A-Za-z0-9_])")
 
 
 def check_diff(diff: str, pat: re.Pattern | None) -> list[str]:

@@ -22,6 +22,6 @@ model (pure) ← inputs (read vault, config, Anki) ← decide (pure: inputs → 
 
 - **`decide` returns a value and touches nothing.** So a day can be planned in a test without Anki.
 - **No state between calls.** What `cfg_global` and `kp_state` carried is an `Inputs` object, passed in.
-- **Retired decks are removed, not switched off** ([ADR 0020](../../docs/adr/0020-the-planner-decides-before-it-writes.md)): 今日计划, 今日算法, 今日低层设计 and 每日测验. Their cards
+- **Retired decks are removed, not switched off** ([ADR 0023](../../docs/adr/0023-the-planner-decides-before-it-writes.md)): 今日计划, 今日算法, 今日低层设计 and 每日测验. Their cards
   and reviews stay in Anki; git keeps the code.
 - **Proof:** for the current config every write to Anki and every file is the same before and after, by replay.

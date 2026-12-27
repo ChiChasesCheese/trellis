@@ -23,24 +23,13 @@ import os
 import sqlite3
 import sys
 import time
-import urllib.request
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import invoke as anki  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 COLLECTION = Path(os.path.expanduser("~/Library/Application Support/Anki2/User 1/collection.anki2"))
-
-
-def anki(action: str, **params):
-    req = urllib.request.Request("http://127.0.0.1:8765", json.dumps({"action": action, "version": 6, "params": params}).encode())
-    for _ in range(60):
-        out = json.load(urllib.request.urlopen(req, timeout=300))
-        if out["error"] and "lifecycle" in str(out["error"]):
-            time.sleep(2)
-            continue
-        if out["error"]:
-            raise RuntimeError(out["error"])
-        return out["result"]
-    raise RuntimeError("Anki stayed busy for two minutes")
 
 
 def backlog() -> tuple[list[dict], int]:

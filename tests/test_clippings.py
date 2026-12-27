@@ -1,4 +1,3 @@
-from pathlib import Path
 
 from trellis.clippings import (
     FetchedPage,

@@ -24,9 +24,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from trellis.hold import MATURE_DAYS  # noqa: E402
 from trellis.plan import PointModel, coverage_by_domain, coverage_order, essence_cards  # noqa: E402
-import plan_kp  # noqa: E402
+from trellis import exam_points  # noqa: E402
 
-META = plan_kp.META
+META = exam_points.META
 
 FILE = ROOT / "sources/local/plan/sprint.json"
 ROLE = {"必讲": 1.0, "追问": 0.6, "加分": 0.3}

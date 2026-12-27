@@ -10,16 +10,16 @@ import copy
 import json
 import re
 import shutil
-import sys
 from collections.abc import Iterable
 from datetime import date as _date, timedelta
 from importlib import resources
 from pathlib import Path
 
+from . import private_terms
 from .english import overlay
 from .atlas import PublishedDomain, denied_words
 from .hold import MATURE_DAYS, MIN_SEEN, SEALS_AT, WEAK_BELOW, LeafStanding, bearing
-from .sanitize import clean_markdown, clean_tags, outside_code
+from .sanitize import clean_markdown, clean_tags, plain_markdown
 from .skeleton import Skeleton
 from .snapshot import level
 
@@ -47,26 +47,6 @@ DEFINITIONS = {      # the numbers come from hold.py, so a changed threshold cha
 }
 FLAG_ORDER = ("weak", "uncovered", "sealed", "settling")
 
-_EMBED = re.compile(r"!\[\[[^\]]*\]\]")
-_WIKI_ALIAS = re.compile(r"\[\[[^\]|]*\|([^\]]*)\]\]")
-_WIKI = re.compile(r"\[\[([^\]]*)\]\]")
-_OBS_LINK = re.compile(r"\[([^\]]*)\]\(obsidian://[^)]*\)")
-_OBS_BARE = re.compile(r"<?obsidian://[^\s)>]*>?")
-
-
-def _obsidian_out(text: str) -> str:
-    text = _EMBED.sub("", text)
-    text = _WIKI_ALIAS.sub(r"\1", text)
-    text = _WIKI.sub(r"\1", text)
-    text = _OBS_LINK.sub(r"\1", text)
-    return _OBS_BARE.sub("", text)
-
-
-def plain_markdown(text: str) -> str:
-    """Obsidian links out, everything else (mermaid fences, HTML) kept: `[[x|y]]` -> `y`, `[[x]]` -> `x`. Code is
-    left alone: `[[nodiscard]]`, `[[ -f x ]]` and `a[[0, 1]]` in a code span or fence are not links."""
-    return outside_code(text, _obsidian_out)
-
 
 def schema_text(kind: str) -> str:
     return (resources.files("trellis") / "atlas_schema" / f"{kind}.schema.json").read_text(encoding="utf-8")
@@ -77,10 +57,6 @@ class Files(dict):
 
     def put_json(self, rel: str, data) -> None:
         self[rel] = json.dumps(data, ensure_ascii=False, indent=1) + "\n"
-
-
-def _round(x):
-    return None if x is None else round(x, 3)
 
 
 def published_skeleton(pub: PublishedDomain) -> Skeleton:
@@ -177,19 +153,8 @@ def last_days(daily: dict[str, int], end: str | None, days: int = DAILY_DAYS) ->
 
 
 def load_private_pattern():
-    """The private-term pattern of scripts/private_guard.py, or None when there is no term list (or no script)."""
-    scripts = str(Path(__file__).resolve().parent.parent / "scripts")
-    if not Path(scripts, "private_guard.py").exists():
-        return None
-    added = scripts not in sys.path
-    if added:
-        sys.path.insert(0, scripts)
-    try:
-        import private_guard
-        return private_guard.pattern(private_guard.terms())
-    finally:
-        if added:
-            sys.path.remove(scripts)
+    """The private-term pattern, or None when this machine has no term list."""
+    return private_terms.pattern(private_terms.terms())
 
 
 class PrivateTermError(RuntimeError):

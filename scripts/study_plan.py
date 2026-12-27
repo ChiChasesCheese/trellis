@@ -29,8 +29,6 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 import zipfile
 from collections import Counter, defaultdict
 from datetime import datetime, timedelta
@@ -44,9 +42,11 @@ import challenge  # noqa: E402
 import daily_extra  # noqa: E402
 import company_deck  # noqa: E402
 import deep_dive  # noqa: E402
+from trellis import exam_points  # noqa: E402
 import plan_kp  # noqa: E402
 import plan_sprint  # noqa: E402
 import quick_plan  # noqa: E402
+from trellis.anki import invoke as call  # noqa: E402
 from trellis.plan import FIRST_PASS_MAX, HELD_CARDS, READ_UNIT, CardInfo, Edge, PointModel, coverage_by_domain, coverage_order, essence_cards, order_by_prereq, plan, prereq_layers  # noqa: E402
 from trellis.project import load_project  # noqa: E402
 from trellis.sequence import core_leaves  # noqa: E402
@@ -112,20 +112,6 @@ LLD_FOUNDATIONS = {"t.lld-delivery", "t.lld-concurrency", "t.lld-cross"}
 TOP10 = {"q.bitly", "q.dropbox", "q.ticketmaster", "q.news-feed", "q.chat", "q.leetcode", "q.uber", "q.web-crawler",
          "q.ad-click", "q.fb-post-search"}  # Hello Interview's ten most common problems
 DAY_MS = 86_400_000
-
-
-def call(action, **params):
-    body = json.dumps({"action": action, "version": 6, "params": params}).encode()
-    for _ in range(90):
-        with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765", body), timeout=600) as r:
-            out = json.load(r)
-        if out["error"] and "lifecycle" in out["error"]:
-            time.sleep(3)
-            continue
-        if out["error"]:
-            raise RuntimeError(f"{action}: {out['error']}")
-        return out["result"]
-    raise RuntimeError("Anki stayed busy")
 
 
 def config() -> dict:
@@ -347,13 +333,13 @@ def coverage_metrics(tree, p, gen, cfg) -> dict | None:
     rows = []
     for q, f in q_freq.items():
         needs, own = pts.needs.get(q, []), pts.own.get(q, [])
-        items = [(n_["kp"], plan_kp.ROLE.get(n_["role"], 0.6), n_["role"]) for n_ in needs] + \
-                [(o["id"], plan_kp.ROLE.get(o.get("role"), 0.6), o.get("role")) for o in own]
+        items = [(n_["kp"], exam_points.ROLE.get(n_["role"], 0.6), n_["role"]) for n_ in needs] + \
+                [(o["id"], exam_points.ROLE.get(o.get("role"), 0.6), o.get("role")) for o in own]
         z = sum(r for _, r, _ in items)
         if not z or not f or q in NOT_A_QUESTION:
             continue
         ready = sum(r * held.get(k, 0.0) for k, r, _ in items) / z
-        missing = sorted((k for k, _, role in items if role == "必讲" and held.get(k, 0.0) < 0.5 and k in pts.meta and k not in plan_kp.META),
+        missing = sorted((k for k, _, role in items if role == "必讲" and held.get(k, 0.0) < 0.5 and k in pts.meta and k not in exam_points.META),
                          key=lambda k: -model.weight.get(k, 0.0))
         rows.append({"id": q, "title": tree.title(q), "f": f, "ready": ready, "miss": [pts.meta[k]["title"] for k in missing[:3]],
                      "n_miss": len(missing), "n_must": sum(1 for _, _, role in items if role == "必讲")})
@@ -381,7 +367,7 @@ def card_worth(cards, titles, p, picked: set[str], n: int = 40) -> list[dict] | 
     spread, need = kp_state["bits"], kp_state["need"]
     rows, total = [], sum(model.weight.values()) or 1.0
     for c in cards:
-        ks = [k for k in pts.card.get(c.id, []) if k not in plan_kp.META]
+        ks = [k for k in pts.card.get(c.id, []) if k not in exam_points.META]
         if not ks or p.card_mastery.get(c.id, 0.0) > 0 or c.length > FIRST_PASS_MAX or c.id not in kp_state.get("pool", {c.id}):
             continue
         share = [1.0 if i == 0 else 0.5 for i in range(len(ks))]
@@ -439,7 +425,7 @@ def exam_point_rows(tree, p) -> dict | None:
         if acc >= 0.8:
             n80 = i + 1
             break
-    top = sorted((k for k in rows if not rows[k]["own"] and k not in plan_kp.META), key=lambda k: -rows[k]["p"])[:40]
+    top = sorted((k for k in rows if not rows[k]["own"] and k not in exam_points.META), key=lambda k: -rows[k]["p"])[:40]
     return {"rows": rows, "byTopic": dict(by_topic), "top": top, "n80": n80, "n": len(order),
             "questions": len(pts.needs), "cards": sum(1 for ks in pts.card.values() if ks)}
 
@@ -447,7 +433,7 @@ def exam_point_rows(tree, p) -> dict | None:
 def apply_exam_points(tree, cards, base, topics, agg, kinds, is_question, by_topic) -> None:
     """Where exam points exist, they replace the coarse signals: a question's edges come from the points its answer
     needs, and a card's freq from what the points it teaches are worth."""
-    pts = plan_kp.load()
+    pts = exam_points.load()
     if not pts.ready:
         return
     topic_of = {c.id: c.topic for c in cards}
@@ -459,7 +445,7 @@ def apply_exam_points(tree, cards, base, topics, agg, kinds, is_question, by_top
     for cid, ks in pts.card.items():
         if cid in topic_of:
             for i, k in enumerate(ks):
-                teach[k][topic_of[cid]] += 1.0 if i == 0 else plan_kp.SECONDARY
+                teach[k][topic_of[cid]] += 1.0 if i == 0 else exam_points.SECONDARY
     for q, needs in pts.needs.items():
         if q not in topics:
             continue
@@ -470,7 +456,7 @@ def apply_exam_points(tree, cards, base, topics, agg, kinds, is_question, by_top
             where = {t: v for t, v in teach[n["kp"]].items() if not is_question(t)}
             z = sum(where.values())
             for t, v in where.items():
-                agg[(q, t)] += plan_kp.ROLE.get(n["role"], 0.6) * v / z
+                agg[(q, t)] += exam_points.ROLE.get(n["role"], 0.6) * v / z
                 kinds.setdefault((q, t), "asks")
     spread = float(cfg_global.get("spread", 0.5))
     q_freq = {t: base.get(t, 0.0) for t in topics if is_question(t)}
@@ -493,12 +479,12 @@ def apply_exam_points(tree, cards, base, topics, agg, kinds, is_question, by_top
         musts = [n["kp"] for n in ns if n["role"] == "必讲"]
         for o in pts.own.get(q, []):
             prereq[o["id"]] = musts
-    model = PointModel({k: v for k, v in kp_w.items() if k not in plan_kp.META}, pts.card, prereq)
+    model = PointModel({k: v for k, v in kp_w.items() if k not in exam_points.META}, pts.card, prereq)
     kp_state.update(points=pts, weight=kp_w, teach=teach, model=model, q_freq=q_freq)
     need: dict[str, dict[str, float]] = defaultdict(dict)
     for q, f in q_freq.items():
         for x in pts.needs.get(q, []):
-            need[x["kp"]][q] = f * plan_kp.ROLE.get(x["role"], 0.6)
+            need[x["kp"]][q] = f * exam_points.ROLE.get(x["role"], 0.6)
     def bits(k: str) -> float:
         z = sum(need[k].values())
         return -sum(v / z * math.log2(v / z) for v in need[k].values() if v > 0) if z else 0.0
@@ -531,7 +517,7 @@ def representatives(tree: Tree, qs: dict[str, float], pool: list[str], k: int) -
     weight alone favours whichever answer was annotated with the most points. Using a point in one answer does not teach
     the topic around it."""
     pts, w = kp_state["points"], kp_state["weight"]
-    shared = {p: v for p, v in w.items() if pts.meta[p]["topic"] not in pts.needs and p not in plan_kp.META}
+    shared = {p: v for p, v in w.items() if pts.meta[p]["topic"] not in pts.needs and p not in exam_points.META}
     total = sum(shared.values()) or 1.0
 
     def needs(q, roles=("必讲", "追问", "加分")):
@@ -541,7 +527,7 @@ def representatives(tree: Tree, qs: dict[str, float], pool: list[str], k: int) -
         return sum(shared[p] for p in points) / total
 
     asked = [(q, qs[q]) for q in qs if needs(q) and q not in NOT_A_QUESTION]
-    role_of = {q: [(n["kp"], plan_kp.ROLE.get(n["role"], 0.6)) for n in pts.needs[q] if n["kp"] in shared] for q, _ in asked}
+    role_of = {q: [(n["kp"], exam_points.ROLE.get(n["role"], 0.6)) for n in pts.needs[q] if n["kp"] in shared] for q, _ in asked}
     asked_total = sum(f for _, f in asked) or 1.0
 
     def by_freq(points):
@@ -985,7 +971,7 @@ def points_report(p, cards) -> str:
     pts, w = kp_state["points"], kp_state["weight"]
     req = plan_kp.required_by(pts)
     picked = set(p.picked)
-    points = sorted({c.point for c in cards if c.id in picked and c.point and c.point in w and c.point not in plan_kp.META}, key=lambda k: -w[k])
+    points = sorted({c.point for c in cards if c.id in picked and c.point and c.point in w and c.point not in exam_points.META}, key=lambda k: -w[k])
     if not points:
         return ""
     out = ["<p><b>今天学的考点</b></p><ul>"]
@@ -1173,7 +1159,7 @@ def run(apply_to_anki: bool, deep_only: bool = False) -> None:
         pool = [c for c in unseen if c.id not in only_questions]
         if cfg.get("essence"):  # one card per heavy point; the rest of the deck is reference, not a task
             pool = essence_cards(pool, p.card_mastery, model, int(cfg.get("essence_points", 400)),
-                                 {k for k, m in kp_state["points"].meta.items() if m["topic"] not in kp_state["points"].needs and k not in plan_kp.META and model.weight.get(k, 0.0) > 0})
+                                 {k for k, m in kp_state["points"].meta.items() if m["topic"] not in kp_state["points"].needs and k not in exam_points.META and model.weight.get(k, 0.0) > 0})
         concept, _ = coverage_by_domain(pool, p.card_mastery, model, min(len(pool), budget - int(budget * share) + 60), lambda c: tree.top(c.topic))
         ids = {c.id for c in question_cards}
         whole, _ = coverage_order([c for c in unseen if c.id in ids], p.card_mastery, model, int(budget * share))

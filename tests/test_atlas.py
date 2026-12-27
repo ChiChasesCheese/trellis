@@ -11,7 +11,8 @@ import yaml
 
 from trellis.atlas import (AtlasConfig, Scope, check_report, company_words, has_company_word, load_config,
                            load_published)
-from trellis.export import SCHEMA_KINDS, export, plain_markdown, schema_text
+from trellis.export import SCHEMA_KINDS, export, schema_text
+from trellis.sanitize import plain_markdown
 from trellis.snapshot import (TEST_SETS, build_snapshot, dumps, level, load_snapshots, question_id,
                               write_snapshot)
 

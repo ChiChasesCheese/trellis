@@ -15,17 +15,18 @@ Mastery of an item: 0 if never reviewed, else 0.6 * min(1, longest interval / 21
 from __future__ import annotations
 
 import argparse
-import functools
 import http.server
 import json
 import re
 import sys
 import threading
 import time
-import urllib.request
 from collections import defaultdict
 from datetime import date, datetime, timedelta
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import invoke as anki  # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -41,19 +42,6 @@ SUBJECT = {
     # the decks shown in the per-deck panel: label -> regex on the Anki deck name
     "decks": {"知识树": r"^算法知识树", "今日算法": r"^2 今日算法", "今日计划": r"^1 今日计划", "冲刺": r"^\d+ \S+ 力扣"},
 }
-
-
-def anki(action: str, **params):
-    for _ in range(20):
-        try:
-            r = json.load(urllib.request.urlopen("http://127.0.0.1:8765", json.dumps(
-                {"action": action, "version": 6, "params": params}).encode(), timeout=120))
-            if not r.get("error"):
-                return r["result"]
-        except OSError:
-            pass
-        time.sleep(1.5)
-    raise RuntimeError(f"AnkiConnect: {action} failed")
 
 
 def items() -> dict[str, dict]:

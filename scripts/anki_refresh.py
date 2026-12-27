@@ -20,29 +20,14 @@ import sqlite3
 import subprocess
 import sys
 import tempfile
-import time
-import urllib.request
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from trellis.anki import invoke as call  # noqa: E402
 BATCH = 50
 SEP = "\x1f"
-
-
-def call(action: str, **params):
-    body = json.dumps({"action": action, "version": 6, "params": params}).encode()
-    for _ in range(60):
-        with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765", body), timeout=300) as r:
-            out = json.load(r)
-        if out["error"] and "lifecycle" in out["error"]:
-            time.sleep(4)
-            continue
-        if out["error"]:
-            raise RuntimeError(f"{action}: {out['error']}")
-        return out["result"]
-    raise RuntimeError("Anki stayed busy")
 
 
 def match_note_fields() -> None:

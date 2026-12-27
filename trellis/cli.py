@@ -22,6 +22,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from .anki import DEFAULT_URL
 from .build import build_package
 from .clippings import (
     CLIPPINGS_DIRNAME,
@@ -1196,7 +1197,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_atlas.add_argument("--port", type=int, default=4300)
     p_atlas.add_argument("--dist", type=Path, help="the built site (default: atlas/app/dist)")
-    p_atlas.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_atlas.add_argument("--anki-url", default=DEFAULT_URL)
     p_import = _subcommand("import", help="import LLM-generated JSON as cards")
     p_import.add_argument("file", type=Path)
     p_push = _subcommand(
@@ -1206,14 +1207,14 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_push.add_argument("--lang", default="", help="publish this language's build")
     p_push.add_argument("--apkg", type=Path, help="override the package path")
-    p_push.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_push.add_argument("--anki-url", default=DEFAULT_URL)
     p_pull = _subcommand(
         "pull",
         help="read this domain's review history out of Anki into traces/ — "
              "the only command that asks Anki a question (needs desktop "
              "Anki + AnkiConnect)",
     )
-    p_pull.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_pull.add_argument("--anki-url", default=DEFAULT_URL)
     p_brief = _subcommand(
         "brief",
         help="write vault/Brief.md: what to do next, ranked across every "
@@ -1248,14 +1249,14 @@ def main(argv: list[str] | None = None) -> int:
                               "exists) its notes mirrored onto the leaves as "
                               "adopted cards and tagged in Anki")
     p_adopt.add_argument("--prefix", help="card id prefix for --anki (default: the slug)")
-    p_adopt.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_adopt.add_argument("--anki-url", default=DEFAULT_URL)
     p_align = _subcommand(
         "anki-align",
         help="move cards in a live Anki collection to the decks the current "
              "skeleton defines, and delete stale empty decks (run after "
              "importing the new .apkg; needs desktop Anki + AnkiConnect)",
     )
-    p_align.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_align.add_argument("--anki-url", default=DEFAULT_URL)
     p_export = _subcommand(
         "export",
         help="write the Atlas data contract (atlas-data/) from atlas.yaml, the tracked skeletons and cards, "
@@ -1275,7 +1276,7 @@ def main(argv: list[str] | None = None) -> int:
              "(the only step of the Atlas that needs Anki)",
     )
     p_snapshot.add_argument("--date", help="YYYY-MM-DD (default: today)")
-    p_snapshot.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_snapshot.add_argument("--anki-url", default=DEFAULT_URL)
     p_ids = _subcommand(
         "ids",
         help="the card ledger cards.lock: --update records every live card id, --check (CI) fails when a card "
@@ -1296,7 +1297,7 @@ def main(argv: list[str] | None = None) -> int:
     p_retire.add_argument("--reason", required=True)
     p_retire.add_argument("--dry-run", action="store_true")
     p_retire.add_argument("--no-anki", action="store_true", help="the cards were never pushed: skip Anki")
-    p_retire.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_retire.add_argument("--anki-url", default=DEFAULT_URL)
     p_move = _subcommand(
         "move",
         help="move cards (or --kind reading|drill) to another leaf or domain, ids unchanged; --anki re-tags "
@@ -1307,7 +1308,7 @@ def main(argv: list[str] | None = None) -> int:
     p_move.add_argument("--kind", choices=("card", "reading", "drill"), default="card")
     p_move.add_argument("--anki", action="store_true")
     p_move.add_argument("--dry-run", action="store_true")
-    p_move.add_argument("--anki-url", default="http://127.0.0.1:8765")
+    p_move.add_argument("--anki-url", default=DEFAULT_URL)
     from .kit import cli as kit_cli
     kit_cli.add_parser(sub, parents=[after_command])
 

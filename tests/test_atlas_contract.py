@@ -410,7 +410,7 @@ def test_a_backtick_that_closes_nothing_is_not_code():
 
 
 def test_wikilinks_are_rewritten_outside_code_only():
-    from trellis.export import plain_markdown
+    from trellis.sanitize import plain_markdown
     assert plain_markdown("[[a|b]] and [[c]] ![[pic.png]] [d](obsidian://open?x=1)") == "b and c  d"
     assert plain_markdown("`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`") == "`[[nodiscard]]` and `[[ -f x ]]` and `a[[0, 1]]`"
     assert plain_markdown("```cpp\n[[nodiscard]] int f();\n```\n[[x|y]]") == "```cpp\n[[nodiscard]] int f();\n```\ny"

@@ -1,6 +1,6 @@
 """The index on the back of a system-design card: what it teaches, which questions ask that, and which cards sit beside it.
 
-Built from the exam-point annotations (scripts/plan_kp.py, sources/local/plan/kp/) every time the deck is built, so it is
+Built from the exam-point annotations (trellis/exam_points.py, sources/local/plan/kp/) every time the deck is built, so it is
 never hand-written and survives regeneration. Without the annotations, or for another domain, there is no index.
 """
 from __future__ import annotations
@@ -8,15 +8,16 @@ from __future__ import annotations
 import html
 import json
 import re
-import sys
 from collections.abc import Callable, Iterable
 from pathlib import Path
+
+from . import exam_points
+from .exam_points import ROLE
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "sysdesign"
 EVIDENCE = ROOT / "sources/local/plan/evidence/bank.json"
 MAX_QUESTIONS, MAX_RELATED = 3, 3
-ROLE = {"必讲": 1.0, "追问": 0.6, "加分": 0.3}
 _PARENS = re.compile(r"[（(][^（）()]*[）)]")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 
@@ -74,9 +75,7 @@ def footers(skeleton, cards: list) -> dict[str, str]:
     """Card id -> its index, for the domain that has exam points."""
     if skeleton.domain != DOMAIN:
         return {}
-    sys.path.insert(0, str(ROOT / "scripts"))
-    import plan_kp
-    pts = plan_kp.load()
+    pts = exam_points.load()
     if not pts.ready:
         return {}
     freq = {q: v["freq"] for q, v in json.loads(EVIDENCE.read_text(encoding="utf-8")).get("questions", {}).items()} if EVIDENCE.exists() else {}
@@ -91,7 +90,7 @@ def footers(skeleton, cards: list) -> dict[str, str]:
     base = json.loads(config.read_text(encoding="utf-8")).get("map_url", "") if config.exists() else ""  # kept out of the repo: a private address
     out = {}
     for c in cards:
-        ks = [k for k in pts.card.get(c.id, []) if k in pts.meta and k not in plan_kp.META]
+        ks = [k for k in pts.card.get(c.id, []) if k in pts.meta and k not in exam_points.META]
         if not ks:
             continue
         qs = [(plain(skeleton.by_id[q].title), f"t/{q}", role) for q, role in asked_in(ks, pts.needs, pts.own, freq, known)]

@@ -176,7 +176,8 @@ def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str,
 
 
 def push(args: list[str]) -> int:
-    from anki_refresh import call, match_note_fields
+    from anki_refresh import match_note_fields  # noqa: E402
+    from trellis.anki import invoke as call  # noqa: E402
 
     dry, verified_only = "--dry-run" in args, "--unverified" not in args
     args = [a for a in args if not a.startswith("--")]
@@ -281,7 +282,7 @@ def apply_adds(slug: str) -> str:
 
 def weak(days: int = 14) -> list[str]:
     """Leaves behind the points Chi answered Again or Hard in the last `days` days, the most missed first."""
-    from anki_refresh import call
+    from trellis.anki import invoke as call  # noqa: E402
 
     cids = call("findCards", query=f"tag:{TAG} (rated:{days}:1 OR rated:{days}:2)")
     if not cids:

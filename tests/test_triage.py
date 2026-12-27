@@ -3,9 +3,9 @@ import json
 import pytest
 
 from trellis.cases import load_cases
-from trellis.codebases import CodebaseError, Harvest, artefacts, load_codebase
+from trellis.codebases import CodebaseError, artefacts, load_codebase
 from trellis.skeleton import load_skeleton
-from trellis.triage import accept, codebase_index, leaf_inventory, triage_prompt
+from trellis.triage import accept, codebase_index, triage_prompt
 
 SKELETON = """
 domain: demo

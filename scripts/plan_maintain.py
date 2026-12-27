@@ -51,9 +51,9 @@ def refresh_sections() -> list[str]:
 
 def untagged_cards(export: bool) -> dict[str, list[str]]:
     """Topic -> system-design card ids with no exam-point mapping."""
-    import plan_kp
+    from trellis import exam_points  # noqa: E402
     import study_plan as S
-    pts = plan_kp.load()
+    pts = exam_points.load()
     tree = S.Tree()
     cards, *_ = S.build_inputs(tree)
     out: dict[str, list[str]] = {}

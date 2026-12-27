@@ -1,7 +1,7 @@
 # Changes
 
 How code changes are made here since 2026-12-27. The method comes from [backread](https://github.com/ChiChasesCheese/backread);
-why it was taken over is in [ADR 0021](../docs/adr/0021-changes-start-from-a-spec-and-end-in-a-run.md).
+why it was taken over is in [ADR 0024](../docs/adr/0024-changes-start-from-a-spec-and-end-in-a-run.md).
 
 1. **Spec first.** `changes/<nnn>-<name>/proposal.md` says what is wrong now, with numbers, and what will be true after.
    `specs/<area>/spec.md` lists requirements with ids (`### DP-1`), each with WHEN and THEN. A larger change has a `design.md`.

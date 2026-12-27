@@ -43,7 +43,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from trellis.build import NOTE_BLOCK, NOTE_FIELDS, note_fields  # noqa: E402
+from trellis.build import NOTE_BLOCK, note_fields  # noqa: E402
 
 HOME = Path(os.environ.get("QUICK_HOME") or ROOT / "sources/local/quick")   # local state: pushed, preset, plan state, logs
 # The authored data (input/ points.json prereq.json cards/ more/ morev/ verify/ tap/) is in git, one source of truth.
@@ -88,7 +88,7 @@ def plain(text: str, limit: int) -> str:
 
 
 def select() -> None:
-    import plan_kp
+    from trellis import exam_points  # noqa: E402
     import study_plan as sp
 
     cfg = config()
@@ -102,9 +102,9 @@ def select() -> None:
     for cid, ks in pts.card.items():
         for i, k in enumerate(ks):
             teachers[k].append((i, {"必会": 0, "": 1, "追问": 2, "加分": 3}.get(by_id[cid].level, 1), by_id[cid].rank, cid))
-    ranked = sorted((k for k in pts.meta if k not in plan_kp.META and teachers.get(k) and tree.top(pts.meta[k]["topic"]) != "s07"),
+    ranked = sorted((k for k in pts.meta if k not in exam_points.META and teachers.get(k) and tree.top(pts.meta[k]["topic"]) != "s07"),
                     key=lambda k: -weight[k])[: int(cfg["cards"])]
-    total = sum(weight[k] for k in pts.meta if k not in plan_kp.META and teachers.get(k))
+    total = sum(weight[k] for k in pts.meta if k not in exam_points.META and teachers.get(k))
     chosen = set(ranked)
     family = {t: name for name, f in cfg["family_caps"].items() for t in f["topics"]}
     cap = {name: int(f["max"]) for name, f in cfg["family_caps"].items()}
@@ -1044,7 +1044,7 @@ def package(cards: list[dict], path: Path) -> dict[str, dict]:
 
 
 def push(dry: bool, verified_only: bool) -> int:
-    from anki_refresh import call
+    from trellis.anki import invoke as call  # noqa: E402
 
     from anki_refresh import match_note_fields
     match_note_fields()
@@ -1168,7 +1168,7 @@ def review_stats(call, query: str, since_ms: int) -> dict:
 def report(days: int) -> int:
     import time
 
-    from anki_refresh import call
+    from trellis.anki import invoke as call  # noqa: E402
 
     call("sync")
     since = int((time.time() - days * 86400) * 1000)

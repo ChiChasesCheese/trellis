@@ -18,6 +18,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+from trellis import exam_points  # noqa: E402
 import plan_kp  # noqa: E402
 import study_plan as S  # noqa: E402
 
@@ -44,7 +45,7 @@ def main() -> int:
             groups[tree.top(t)].append(t)
     by_topic = defaultdict(list)
     for k, m in pts.meta.items():
-        if k not in plan_kp.META:
+        if k not in exam_points.META:
             by_topic[m["topic"]].append(k)
 
     dag_file = ROOT / "sources/local/plan/kp/dag.json"

@@ -57,7 +57,7 @@ def studied_next() -> list[str]:
     """Card ids in the daily decks, new or learning, in dealing order."""
     import company_deck
     import daily_extra
-    from anki_refresh import call
+    from trellis.anki import invoke as call  # noqa: E402
     decks = list(daily_extra.DAILY) + company_deck.decks()
     q = "(" + " OR ".join(company_deck.in_deck(d) for d in decks) + ") (is:new OR is:learn) -is:suspended"
     cids = call("findCards", query=q)

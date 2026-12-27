@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[4]
 EXTRA = ROOT / "research/decks/lc-extra-related.json"   # trellis/build.py EXTRA_RELATED
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
-from anki_refresh import call  # noqa: E402
+from trellis.anki import invoke as call  # noqa: E402
 from trellis.skeleton import load_skeleton  # noqa: E402
 
 OUT = ROOT / "sources/local/plan/millennium"

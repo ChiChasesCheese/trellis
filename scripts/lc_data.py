@@ -7,10 +7,11 @@ from __future__ import annotations
 import csv
 import json
 import subprocess
-import time
-import urllib.request
 from collections import defaultdict
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 ROOT = Path(__file__).resolve().parents[1]
 LC = ROOT / "vault/interviews/core/leetcode"
@@ -23,20 +24,6 @@ GH_URL = "https://github.com/liquidslr/leetcode-company-wise-problems.git"
 TARGETS = ("TikTok", "ByteDance")
 OTHER = ROOT / "research/companies/tiktok/catalog/other_lists.json"  # classic lists by problem number (neetcode-gh, LeetCode study plans)
 RECENT = ("1. Thirty Days", "2. Three Months", "3. Six Months")
-
-
-def call(action, **params):
-    body = json.dumps({"action": action, "version": 6, "params": params}).encode()
-    for _ in range(60):
-        with urllib.request.urlopen(urllib.request.Request("http://127.0.0.1:8765", body), timeout=600) as r:
-            out = json.load(r)
-        if out["error"] and "lifecycle" in out["error"]:
-            time.sleep(3)
-            continue
-        if out["error"]:
-            raise RuntimeError(f"{action}: {out['error']}")
-        return out["result"]
-    raise RuntimeError("Anki stayed busy")
 
 
 def github_frequency() -> dict[str, dict]:

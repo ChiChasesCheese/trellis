@@ -462,7 +462,7 @@ def show(r: dict) -> None:
 
 
 def main() -> int:
-    from anki_refresh import call
+    from trellis.anki import invoke as call  # noqa: E402
 
     apply = "--apply" in sys.argv[1:]
     call("sync")

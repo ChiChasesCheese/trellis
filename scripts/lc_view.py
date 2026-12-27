@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from anki_refresh import call  # noqa: E402
+from trellis.anki import invoke as call  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 

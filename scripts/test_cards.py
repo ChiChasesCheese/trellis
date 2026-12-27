@@ -17,10 +17,12 @@ research/agents/recog-questions.md, research/sysdesign/QUICK_AGENT.md; the secon
 from __future__ import annotations
 
 import html
-import json
 import re
-import time
-import urllib.request
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import invoke as anki  # noqa: E402
 
 SOURCE_CSS = """
 /* ---- test decks: the source cards under the answer (原卡) ---- */
@@ -60,19 +62,6 @@ def graph_block(rows: list[tuple[str, list[str]]], link: tuple[str, str] | None 
 def some(items: list[str], limit: int, unit: str) -> list[str]:
     """The first `limit` items, and how many more there are: a list is never cut without saying so."""
     return items[:limit] + ([f"<em>等共 {len(items)} {unit}</em>"] if len(items) > limit else [])
-
-
-def anki(action: str, **params):
-    req = urllib.request.Request("http://127.0.0.1:8765", json.dumps({"action": action, "version": 6, "params": params}).encode())
-    for _ in range(60):
-        out = json.load(urllib.request.urlopen(req, timeout=300))
-        if out["error"] and "lifecycle" in str(out["error"]):   # Anki is syncing: wait and ask again
-            time.sleep(2)
-            continue
-        if out["error"]:
-            raise RuntimeError(out["error"])
-        return out["result"]
-    raise RuntimeError("Anki stayed busy for two minutes")
 
 
 def source_notes(idents: list[str]) -> dict[str, dict]:

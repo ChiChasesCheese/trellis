@@ -20,6 +20,7 @@ import yaml
 
 from .cards import Card, CardError, parse_card
 from .readings import Reading, ReadingError, parse_reading
+from .sanitize import plain_markdown
 from .skeleton import Skeleton, SkeletonError, load_skeleton
 
 CONFIG_NAME = "atlas.yaml"
@@ -269,7 +270,6 @@ WORD_IDS_SHOWN = 3
 def content_texts(pub: PublishedDomain):
     """(id, text) of what a reader sees: node titles and summaries, card questions and answers as the export
     publishes them (Obsidian links reduced to their text), reading titles."""
-    from .export import plain_markdown
     show = pub.skeleton.show or ""
     for node_id in sorted(pub.nodes):
         node = pub.skeleton.by_id[node_id]

@@ -42,7 +42,6 @@ import re
 import sqlite3
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -82,7 +81,8 @@ LIMITS = {"question": 90, "option": 34, "why": 90, "title": 44, "statement": 100
 
 
 sys.path.insert(0, str(ROOT / "scripts"))
-from test_cards import GRAPH_CSS, anki, graph_block, length_tell, some  # noqa: E402  (shared with the quick deck: scripts/test_cards.py)
+from test_cards import GRAPH_CSS, graph_block, length_tell, some  # noqa: E402  (shared with the quick deck: scripts/test_cards.py)
+from trellis.anki import invoke as anki  # noqa: E402
 
 
 def settings() -> dict:

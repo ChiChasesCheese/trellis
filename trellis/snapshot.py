@@ -19,7 +19,7 @@ from datetime import date as _date, datetime as _datetime
 from pathlib import Path
 from typing import Callable
 
-from .anki import DEFAULT_URL, _weakest, trace_from_row
+from .anki import DEFAULT_URL, weakest, trace_from_row
 from .atlas import PublishedDomain
 from .hold import SLIPPED, TAKEN, assess, verdict
 from .traces import Trace, card_id_from_tags
@@ -92,7 +92,7 @@ def _traces(call: Callable, url: str, query: str, key_of: Callable[[list[str]], 
         for row in call("cardsInfo", url, cards=ids[i:i + BATCH]):
             for owner in owners.get(row.get("cardId")) or []:
                 trace = trace_from_row(owner, row)
-                traces[owner] = trace if owner not in traces else _weakest(traces[owner], trace)
+                traces[owner] = trace if owner not in traces else weakest(traces[owner], trace)
     return traces, due, cards_of
 
 
@@ -184,7 +184,7 @@ def card_traces(cards, own: dict[str, Trace], tests: dict[str, dict[str, Trace]]
                     continue
                 t = Trace(card_id=card.id, reps=t.reps, lapses=t.lapses, interval=t.interval, ease=t.ease,
                           type=t.type, due=t.due, last_review=t.last_review)
-                got = t if got is None or got.reps <= 0 else _weakest(got, t)
+                got = t if got is None or got.reps <= 0 else weakest(got, t)
         if got is not None:
             out[card.id] = got
     return out

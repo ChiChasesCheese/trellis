@@ -2,7 +2,6 @@
 onto leaves as adopted cards, read for Traces, grown around — and never
 rebuilt, pushed or moved by Trellis."""
 
-import json
 
 import pytest
 import yaml

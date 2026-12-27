@@ -11,28 +11,15 @@ For cards that have a vault source use scripts/card_normalize.py instead: anki_r
 """
 from __future__ import annotations
 
-import json
 import re
 import sys
-import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import invoke as anki  # noqa: E402
 
 CJK = r"　-〿一-鿿＀-￯"
 WIDE = {",": "，", "?": "？", ":": "：", ";": "；", "(": "（", ")": "）"}
-
-
-def anki(action: str, **params):
-    """One AnkiConnect call; waits while Anki is syncing ("Collection lifecycle operation is active")."""
-    import time
-    req = urllib.request.Request("http://127.0.0.1:8765", json.dumps({"action": action, "version": 6, "params": params}).encode())
-    for _ in range(60):
-        out = json.load(urllib.request.urlopen(req, timeout=300))
-        if out["error"] and "lifecycle" in str(out["error"]):
-            time.sleep(2)
-            continue
-        if out["error"]:
-            raise RuntimeError(out["error"])
-        return out["result"]
-    raise RuntimeError("Anki stayed busy for two minutes")
 
 
 def unwrap_text(text: str) -> str:

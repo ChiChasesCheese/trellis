@@ -5,7 +5,6 @@ the API does."""
 import json
 import threading
 import time
-import urllib.request
 from http.client import HTTPConnection
 
 import pytest

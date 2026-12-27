@@ -31,7 +31,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .cards import Card
-from .hold import Assessment, LeafStanding
+from .hold import Assessment
 
 
 @dataclass

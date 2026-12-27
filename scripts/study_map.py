@@ -23,6 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
+from trellis.anki import invoke as call  # noqa: E402
+from trellis import exam_points  # noqa: E402
 import plan_kp  # noqa: E402
 import study_plan as S  # noqa: E402
 from trellis.build import CSS  # noqa: E402
@@ -60,7 +62,7 @@ def cloze(html: str) -> str:
 def main() -> int:
     for _ in range(40):
         try:
-            S.call("sync")
+            call("sync")
             break
         except RuntimeError:
             time.sleep(3)
@@ -95,7 +97,7 @@ def main() -> int:
 
     points = {}
     for k, meta in pts.meta.items():
-        if k not in teach or k in plan_kp.META:
+        if k not in teach or k in exam_points.META:
             continue
         rows = sorted(req.get(k, []), key=lambda r: -st["q_freq"].get(r[0], 0.0))
         n = Counter(r[1] for r in rows)

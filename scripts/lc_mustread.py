@@ -9,13 +9,13 @@ browser, or a filtered deck on the phone. No copies, no deck. Run daily by the L
 """
 from __future__ import annotations
 
-import json
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import lc_dashboard as dash  # noqa: E402
+from trellis.anki import invoke as anki  # noqa: E402
 
 TAG = "必读"
 
@@ -23,15 +23,15 @@ TAG = "必读"
 def main() -> int:
     d = dash.collect_anki()
     must = [m["s"] for m in d["must"] if (dash.SUBJECT["items"] / f"{m['s']}.md").exists()]
-    old = dash.anki("findNotes", query=f"tag:{TAG}")
+    old = anki("findNotes", query=f"tag:{TAG}")
     if old:
-        dash.anki("removeTags", notes=old, tags=TAG)
+        anki("removeTags", notes=old, tags=TAG)
     found = []
     for i in range(0, len(must), 200):
         q = " OR ".join(f'"tag:id::lct-{s}"' for s in must[i:i + 200])
-        found += dash.anki("findNotes", query=f"({q}) -\"deck:LeetCode Tops::99*\"")
+        found += anki("findNotes", query=f"({q}) -\"deck:LeetCode Tops::99*\"")
     if found:
-        dash.anki("addTags", notes=found, tags=TAG)
+        anki("addTags", notes=found, tags=TAG)
     print(f"{len(must)} must-read problems; tagged {len(found)} cards `{TAG}`")
     return 0
 

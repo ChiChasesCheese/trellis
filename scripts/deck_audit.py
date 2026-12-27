@@ -29,9 +29,11 @@ import re
 import sqlite3
 import statistics
 import sys
-import urllib.request
 import zlib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from trellis.anki import AnkiConnectError, invoke  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "sources/local/audit"
@@ -42,10 +44,9 @@ A_FIELDS = ("Answer", "Back", "Body", "Extra", "Why", "Solution", "Key")
 
 
 def sync() -> None:
-    req = urllib.request.Request("http://127.0.0.1:8765", json.dumps({"action": "sync", "version": 6}).encode())
     try:
-        urllib.request.urlopen(req, timeout=120).read()
-    except OSError as exc:  # Anki closed: the collection on disk is still readable
+        invoke("sync")
+    except AnkiConnectError as exc:  # Anki closed: the collection on disk is still readable
         print(f"warning: no AnkiConnect sync ({exc}); reading the collection as it is", file=sys.stderr)
 
 

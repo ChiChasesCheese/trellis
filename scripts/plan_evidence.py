@@ -23,7 +23,6 @@ Coverage: the share of the target-weighted interview mass that falls on question
 from __future__ import annotations
 
 import json
-import math
 import re
 import sys
 from collections import defaultdict
