@@ -4,7 +4,7 @@ import { expect, test } from "./watch";
 // axe sees missing names, roles, landmarks and contrast; focus, titles and announcements are in journeys.spec.ts.
 const ROUTES: [string, string, string][] = [
   ["overview", "/", ".cat tbody tr"],
-  ["map", "/#/d/alpha", ".mm .nn"],
+  ["a domain", "/#/d/alpha", ".mm .nn, [role=treegrid]"],
   ["a node", "/#/d/alpha/n/basics.one", ".pane h2, .pane h1"],
   ["a card", "/#/d/alpha/c/alpha-mermaid-1", ".pane"],
   ["presenting", "/#/present/alpha", "[role=dialog]"],

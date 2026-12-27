@@ -27,3 +27,13 @@ export function heatCells(daily: Record<string, number>, end: string, weeks = 26
 export function heatLevel(v: number): number {
   return v <= 0 ? 0 : v < 15 ? 1 : v < 40 ? 2 : v < 80 ? 3 : v < 140 ? 4 : 5;
 }
+
+/** The columns that carry a month's name: the first Monday of each month, less a first month too short to fit its own. */
+export function heatMonths(cells: HeatCell[], room = 3): { col: number; month: number }[] {
+  const months: { col: number; month: number }[] = [];
+  for (const c of cells) {
+    const month = Number(c.date.slice(5, 7));
+    if (c.row === 0 && month !== months.at(-1)?.month) months.push({ col: c.col, month });
+  }
+  return months.length > 1 && months[1]!.col < room ? months.slice(1) : months;
+}
