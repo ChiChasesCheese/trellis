@@ -37,7 +37,10 @@ export const centred = (x: number, y: number, z: number, pane: Size, m: Margin):
 /** All that is unfolded, or null when its names would be too small to read. */
 export function whole(pic: Pick<Picture, "w" | "h">, pane: Size, m: Margin): View | null {
   const z = Math.min(1, (pane.w - AIR.x) / pic.w, (pane.h - AIR.y) / pic.h);
-  return z < LEGIBLE ? null : centred(pic.w / 2, pic.h / 2, z, pane, m);
+  if (z < LEGIBLE) return null;
+  const v = centred(pic.w / 2, pic.h / 2, z, pane, m);
+  // on a phone the counts beside the last names need the room on the right
+  return pane.w < 700 ? { ...v, l: m.x - 20 } : v;
 }
 /** Where to begin on a map too large to show whole: at a title, which on a phone stands at the left with its children beside it. */
 export const beginAt = (p: { x: number; y: number; w: number }, z: number, pane: Size, m: Margin): View => {
