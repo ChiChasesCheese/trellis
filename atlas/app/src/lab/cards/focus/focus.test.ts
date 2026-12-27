@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { after, again, tally } from "./pass";
+import { after, again, freshPass, marksOf, nextRound, tally } from "./pass";
 import { axisOf, follow, landing } from "./swipe";
 
 describe("a pass", () => {
@@ -15,6 +15,16 @@ describe("a pass", () => {
     expect(tally(ids, marks)).toEqual({ 1: ["b"], 2: ["c"], 3: ["a"] });
     expect(after(ids, again(marks), "a")).toBe("b");
     expect(after(ids, { ...again(marks), b: 3 }, "b")).toBe("c");
+  });
+  it("counts what the journal holds, and not what an earlier round left there", () => {
+    const tries = { a: { g: 3, at: 10 }, b: { g: 1, at: 11 }, c: { g: 2, at: 1 } } as const;
+    const pass = freshPass(5);
+    expect(marksOf(ids, tries, pass)).toEqual({ a: 3, b: 1 });
+    const round = nextRound(ids, tries, pass, { a: 3 });
+    expect(marksOf(ids, tries, round)).toEqual({ a: 3 });
+    expect(marksOf(ids, { ...tries, b: { g: 3, at: 20 } }, round)).toEqual({ a: 3, b: 3 });
+    const { a: _undone, ...left } = tries;
+    expect(marksOf(ids, left, round)).toEqual({});
   });
 });
 

@@ -43,3 +43,8 @@
   .rail-leaves > li > a { display: flex; }
   .rail-cards i { margin-top: 0; }
 }
+@media (pointer: coarse) {
+  .rail a, .rail-branch { display: flex; align-items: center; min-height: 44px; }
+  .rail-cards i { margin-top: 0; }
+}
+@media (pointer: coarse) and (max-width: 1099.98px) { .stage--card:has(> .rail) { --stage-foot: 45px; } .rail-line { height: 44px; } }

@@ -30,7 +30,7 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
     const lead = sharedLead(whole);
     return whole.map((w) => rowLabel(w, lead));
   }, [cards, faces]);
-  const { asking, setAsking, stance, isOpen, flip } = useAnswers(cards, node, log.prefs.open);
+  const { asking, setAsking, stance, isOpen, flip, marks } = useAnswers(cards, world.id, node, log);
 
   const onShare = useCallback(
     (shares: number[], ended: boolean[]) => {
@@ -45,7 +45,7 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
   );
   const isOpenRef = useRef(isOpen);
   isOpenRef.current = isOpen;
-  const { hold, jump, yOf, scrollBy } = useReading({ root, first: cards[0]!.id, current, onCurrent, onShare });
+  const { hold, jump, yOf, scrollBy, walk } = useReading({ root, first: cards[0]!.id, current, onCurrent, onShare });
 
   const setWays = useCallback((a: typeof asking) => (hold(), setAsking(a)), [hold, setAsking]);
   const grade = useCallback((id: string, g: Grade) => journal.grade(id, g, "grade"), [journal]);
@@ -65,16 +65,16 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
 
   // a layout effect: a second key in the same frame must meet the new card, not the last one
   useLayoutEffect(() => {
-    expose({ anchor: () => (current === cards[0]!.id ? root.current!.querySelector<HTMLElement>(".chapter-open") : root.current!.querySelector<HTMLElement>(".is-here")), reveal });
+    expose({ anchor: () => (current === cards[0]!.id ? root.current!.querySelector<HTMLElement>(".chapter-open") : root.current!.querySelector<HTMLElement>(".is-here")), reveal, walk });
     return () => expose(null);
-  }, [expose, reveal, current, cards]);
+  }, [expose, reveal, walk, current, cards]);
 
   // the page takes the keyboard, so that the arrow and page keys scroll it from the first press
   useEffect(() => {
     if (!document.activeElement || document.activeElement === document.body) root.current?.focus({ preventScroll: true });
   }, []);
 
-  const markable = isOpen(at) && stance[at]!.kind !== "tell";
+  const markable = isOpen(at) && (stance[at]!.kind !== "tell" || !!marks[current]);
   useCommands(
     () => [
       { id: "chapter-toggle", group: "read", name: { zh: "打开或收起这张的答案", en: "Open or close this answer" }, keys: ["e"], run: () => flip(current, !isOpen(at)) },
@@ -92,9 +92,9 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
       </div>
       <Opening world={world} node={node} minutes={minutesOf(cards)} items={items} asking={asking} setAsking={setWays} onJump={jump} />
       {cards.map((c, i) => (
-        <Section key={c.id} atlas={atlas} card={c} face={faces[i]!} name={names[i]!} labels={labels[i]!} posture={stance[i]!} open={isOpen(i)} here={i === at} grade={log.tries[c.id]?.g ?? null} lang={world.doc.lang} onOpen={flip} onGrade={grade} />
+        <Section key={c.id} atlas={atlas} card={c} face={faces[i]!} name={names[i]!} labels={labels[i]!} posture={stance[i]!} open={isOpen(i)} here={i === at} grade={marks[c.id] ?? null} lang={world.doc.lang} onOpen={flip} onGrade={grade} />
       ))}
-      <Ending world={world} node={node} items={items} tries={log.tries} next={next} onMap={onMap} onJump={jump} />
+      <Ending world={world} node={node} items={items} marks={marks} next={next} onMap={onMap} onJump={jump} />
     </article>
   );
 }

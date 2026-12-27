@@ -82,7 +82,7 @@ export const Section = memo(function Section({ atlas, card, face, name, labels, 
       <div class="chapter-a" ref={answer} tabIndex={-1} hidden={open ? false : "until-found"}>
         <CardText atlas={atlas} id={`${card.id}:a`} text={face.answer} contentLang={lang} shown={open} />
       </div>
-      {open && posture.kind !== "tell" && <Marks grade={grade} here={here} onGrade={(g) => onGrade(card.id, g)} />}
+      {open && (posture.kind !== "tell" || grade) && <Marks grade={grade} here={here} onGrade={(g) => onGrade(card.id, g)} />}
     </section>
   );
 });

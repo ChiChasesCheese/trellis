@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clock, paceAt, targetOf } from "./timing";
-import { check, end, judge, note, pause, ready, resume, shortPlan, spoken, start, toTalk, total, turn } from "./session";
+import { readSession } from "./store";
+import { check, end, judge, note, pause, ready, reopen, resume, shortPlan, spoken, start, toTalk, total, turn } from "./session";
 
 describe("a rehearsal", () => {
   it("asks, times only the speaking, and ends in a summary", () => {
@@ -31,8 +32,22 @@ describe("a rehearsal", () => {
   });
   it("ending early keeps what was answered, or nothing", () => {
     const s = start(ready("a"), ["a", "b"], 0);
-    expect(end(s).phase).toBe("ready");
-    expect(end(judge(check(s, 1000), false, 1000)).phase).toBe("sum");
+    expect(end(s, 500).phase).toBe("ready");
+    expect(end(judge(check(s, 1000), false, 1000), 1000).phase).toBe("sum");
+  });
+  it("opens again where it was when finishing is undone", () => {
+    const s = check(start(ready("a"), ["a", "b"], 0), 1000);
+    expect(reopen(judge(judge(s, true, 1000), false, 1000)).phase).toBe("say"); // not finished: nothing to reopen
+    const all = { ...judge(check(judge(s, true, 1000), 3000), true, 3000), saved: 9 };
+    expect(reopen(all)).toEqual({ phase: "check", plan: ["a", "b"], card: "b", spent: 0, since: null, laps: { a: 1000, b: 2000 }, stuck: ["a", "b"], notes: {} });
+    expect(reopen(end(judge(s, false, 1000), 5000))).toMatchObject({ phase: "say", card: "b", spent: 4000, since: null });
+  });
+  it("comes back after a reload with the time stopped, and never from damaged data", () => {
+    const s = note(judge(check(start(ready("a"), ["a", "b"], 0), 1000), true, 1000), "三句话");
+    expect(readSession(JSON.stringify(pause(s, 5000)), ["a", "b"])).toEqual({ ...s, spent: 4000, since: null });
+    for (const raw of [null, "{{", "null", "7", "[]", '{"phase":"sum"}', '{"phase":"say","plan":[null],"card":"a"}', '{"phase":"say","plan":"a","card":"a"}', '{"phase":"say","plan":["gone"],"card":"gone"}'])
+      expect(readSession(raw, ["a", "b"])).toBeNull();
+    expect(readSession('{"phase":"check","plan":["a","a"],"card":"a","laps":{"a":"x","z":1},"stuck":7,"notes":{"a":{}},"spent":-1}', ["a"])).toEqual({ ...ready("a"), phase: "say", plan: ["a"] });
   });
   it("moving between cards before the start does not start it", () => {
     expect(turn(ready("a"), "b", 0)).toMatchObject({ phase: "ready", card: "b" });

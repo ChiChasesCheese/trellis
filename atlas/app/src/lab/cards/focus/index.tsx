@@ -5,7 +5,8 @@ import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
 import { faceOf } from "../../ui/face";
 import { Foot, MARKS } from "./Foot";
-import { after, again, type Marks } from "./pass";
+import { elsewhere, openedAt } from "./since";
+import { after, again, freshPass, marksOf, nextRound, type Pass } from "./pass";
 import { Question } from "./Question";
 import { Answer } from "./Answer";
 import { Result } from "./Result";
@@ -13,12 +14,6 @@ import { useSwipe } from "./useSwipe";
 import "./focus.css";
 import { scrollerOf } from "../../ui/scroller";
 
-interface Pass {
-  marks: Marks;
-  opened: Readonly<Record<string, true>>;
-  done: boolean;
-}
-const FRESH: Pass = { marks: {}, opened: {}, done: false };
 const passes = new Map<string, Pass>(); // a look at the map does not end the pass
 
 /** One card on an open spread: the question on the left page, your answer on the right one, then theirs. */
@@ -27,8 +22,13 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   const log = useLog();
   const root = useRef<HTMLElement>(null);
   const spread = useRef<HTMLDivElement>(null);
-  const [pass, setPass] = useState<Pass>(() => passes.get(node.id) ?? FRESH);
-  const keep = useCallback((p: Pass) => (passes.set(node.id, p), setPass(p)), [node.id]);
+  const key = `${world.id}/${node.id}`;
+  const [pass, setPass] = useState<Pass>(() => {
+    const had = passes.get(key);
+    const now = journal.get();
+    return had && had.since >= elsewhere(now, world.id, node.id) ? had : freshPass(openedAt(now, world.id, node.id));
+  });
+  const keep = useCallback((p: Pass) => (passes.set(key, p), setPass(p)), [key]);
 
   const i = Math.max(0, cards.findIndex((c) => c.id === current));
   const card = cards[i]!;
@@ -36,7 +36,10 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   const face = faces[i]!;
   const names = useMemo(() => cards.map((c, n) => faces[n]!.title ?? faces[n]!.lead ?? cardLabel(c)), [cards, faces]);
   const ids = useMemo(() => cards.map((c) => c.id), [cards]);
-  const open = log.prefs.open || !!pass.opened[card.id];
+  // never kept here: a mark counts while the journal holds it, so an undo is seen at once
+  const marks = useMemo(() => marksOf(ids, log.tries, pass), [ids, log.tries, pass]);
+  const done = pass.done && ids.every((id) => marks[id]);
+  const open = log.prefs.open || !!pass.opened[card.id] || !!marks[card.id];
 
   /** where the focus goes once the pressed button has been replaced: set by presses, not by keys */
   const land = useRef<"question" | "answer" | null>(null);
@@ -46,8 +49,8 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   });
   useEffect(() => {
     if (!document.activeElement || document.activeElement === document.body) root.current?.focus({ preventScroll: true });
-  }, []);
-  useLayoutEffect(() => void (scrollerOf(root.current!).scrollTop = 0), [card.id, pass.done]);
+  }, [done]);
+  useLayoutEffect(() => void (scrollerOf(root.current!).scrollTop = 0), [card.id, done]);
 
   const show = useCallback(() => {
     keep({ ...pass, opened: { ...pass.opened, [card.id]: true } });
@@ -65,21 +68,19 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   const mark = useCallback(
     (g: Grade) => {
       journal.grade(card.id, g, "grade");
-      const marks = { ...pass.marks, [card.id]: g };
-      const to = after(ids, marks, card.id);
-      keep({ ...pass, marks, done: !to });
+      const to = after(ids, marksOf(ids, journal.get().tries, pass), card.id);
+      keep({ ...pass, opened: { ...pass.opened, [card.id]: true }, done: !to });
       if (to) onCurrent(to);
     },
     [journal, card.id, ids, keep, pass, onCurrent],
   );
   const restart = useCallback(
     (all: boolean) => {
-      const marks = all ? {} : again(pass.marks);
-      const opened = Object.fromEntries(Object.keys(marks).map((id) => [id, true as const]));
-      keep({ marks, opened, done: false });
-      onCurrent(ids.find((id) => !marks[id]) ?? ids[0]!);
+      const still = all ? {} : again(marks);
+      keep(nextRound(ids, journal.get().tries, pass, still));
+      onCurrent(ids.find((id) => !still[id]) ?? ids[0]!);
     },
-    [ids, keep, onCurrent, pass.marks],
+    [ids, journal, keep, marks, onCurrent, pass],
   );
   // J, K or a link while the result is up: back to the cards
   const shown = useRef(card.id);
@@ -103,7 +104,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
     expose({
       anchor: () => root.current,
       reveal: () => {
-        if (pass.done) return false;
+        if (done) return false;
         if (!open) return show(), true;
         const s = scrollerOf(root.current!);
         s.scrollTop += Math.round(s.clientHeight * 0.8);
@@ -111,17 +112,17 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
       },
     });
     return () => expose(null);
-  }, [expose, open, show, pass.done]);
+  }, [expose, open, show, done]);
 
   useCommands(
-    () => MARKS.map(({ g, key, name }) => ({ id: `focus-mark-${g}`, group: "read" as const, name, keys: [key], when: () => open && !pass.done, run: () => mark(g) })),
-    [open, pass.done, mark],
+    () => MARKS.map(({ g, key, name }) => ({ id: `focus-mark-${g}`, group: "read" as const, name, keys: [key], when: () => open && !done, run: () => mark(g) })),
+    [open, done, mark],
   );
 
-  if (pass.done)
+  if (done)
     return (
       <article class="focus" ref={root} tabIndex={-1} aria-label={node.title}>
-        <Result world={world} ids={ids} names={names} marks={pass.marks} next={next} onCard={onCurrent} onAgain={restart} onLeaf={onLeaf} />
+        <Result world={world} ids={ids} names={names} marks={marks} next={next} onCard={onCurrent} onAgain={restart} onLeaf={onLeaf} />
       </article>
     );
   return (
@@ -132,7 +133,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
       </div>
       <Foot
         open={open}
-        grade={pass.marks[card.id] ?? null}
+        grade={marks[card.id] ?? null}
         prev={names[i - 1] ?? prev?.title ?? null}
         next={names[i + 1] ?? next?.title ?? null}
         onTurn={turn}

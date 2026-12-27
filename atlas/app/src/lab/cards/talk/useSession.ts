@@ -1,25 +1,30 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import type { CardLine } from "../../../contract";
 import { pause, ready, resume, turn, type Session } from "./session";
+import { loadSession, saveSession } from "./store";
 
 const kept = new Map<string, Session>(); // a look at the map pauses a rehearsal, it does not end it
 
-/** The rehearsal of one leaf. The URL's card and the question being asked are one thing: a change of either moves the other. */
-export function useSession(node: string, cards: CardLine[], current: string, onCurrent: (id: string) => void) {
-  const [s, set] = useState<Session>(() => kept.get(node) ?? ready(cards[0]!.id));
+/** The rehearsal of one leaf (`key`: subject and leaf). The URL's card and the question being asked are one thing: a change of either moves the other. */
+export function useSession(key: string, cards: CardLine[], current: string, onCurrent: (id: string) => void) {
+  const [s, set] = useState<Session>(() => kept.get(key) ?? loadSession(key, cards.map((c) => c.id)) ?? ready(cards[0]!.id));
   const live = useRef(s);
+  // the shell hands over a new function on every render: were `update` to change with it, the effect below would stop the time
+  const tell = useRef(onCurrent);
+  tell.current = onCurrent;
   const update = useCallback(
     (f: (s: Session, now: number) => Session) => {
       const next = f(live.current, Date.now());
       if (next === live.current) return next;
       const moved = next.phase !== "ready" && next.card !== live.current.card;
       live.current = next;
-      kept.set(node, next);
+      kept.set(key, next);
+      saveSession(key, next);
       set(next);
-      if (moved) onCurrent(next.card);
+      if (moved) tell.current(next.card);
       return next;
     },
-    [node, onCurrent],
+    [key],
   );
   const first = useRef(true);
   useEffect(() => {
@@ -29,13 +34,17 @@ export function useSession(node: string, cards: CardLine[], current: string, onC
   }, [current, update]);
   useEffect(() => {
     const away = () => document.hidden && update(pause);
+    const leave = () => update(pause);
     document.addEventListener("visibilitychange", away);
+    addEventListener("pagehide", leave);
     return () => {
       document.removeEventListener("visibilitychange", away);
+      removeEventListener("pagehide", leave);
       live.current = pause(live.current, Date.now());
-      kept.set(node, live.current);
+      kept.set(key, live.current);
+      saveSession(key, live.current);
     };
-  }, [node, update]);
+  }, [key, update]);
   return { s, update, toggle: useCallback(() => update((x, now) => (x.since === null ? resume(x, now) : pause(x, now))), [update]) };
 }
 

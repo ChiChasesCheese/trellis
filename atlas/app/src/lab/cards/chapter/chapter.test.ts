@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardLine } from "../../../contract";
 import { postureOf, postures } from "./posture";
-import { cardAt, lengthOf, readShare, screenOn } from "./reading";
+import { cardAt, endsSeen, lengthOf, readShare, screenOn } from "./reading";
 
 const node = (seen: string[], hold: number | null, flags: string[] = []) => ({ seenIds: new Set(seen), hold, flags });
 const tried = (g: 1 | 2 | 3) => ({ c: { g, at: 1 } });
@@ -38,6 +38,9 @@ describe("reading", () => {
   });
   it("measures how far each card has been read", () => {
     expect(readShare(spans, 800).map((x) => Math.round(x * 1000) / 1000)).toEqual([1, 0.405, 0]);
+  });
+  it("counts a card as read when its end is on screen, not when a jump went over it", () => {
+    expect(endsSeen([{ top: -900, bottom: -100 }, { top: -100, bottom: 28 }, { top: 28, bottom: 700 }, { top: 700, bottom: 1500 }], 800, 28)).toEqual([false, false, true, false]);
   });
   it("stops a page-down at the next open question", () => {
     expect(screenOn(1000, [], 28)).toBe(860);

@@ -45,7 +45,7 @@ export default function Locator({ world, node, cards, current, next, onRead, onM
         )}
       </div>
       <div class="locator-strip">
-        <button onClick={onMap} aria-label={l(`${plain(mini.of)}，${place}，回到地图`, `${plain(mini.of)}, ${place}, back to the map`)}>
+        <button onClick={onMap} aria-label={l(`${nth + 1}/${all.length}，${plain(mini.of)}，回到地图`, `${nth + 1}/${all.length}, ${plain(mini.of)}, back to the map`)}>
           <span>{nth + 1}/{all.length}</span>
           <span class="locator-ticks">
             {windowed(all, nth, 48).map((n) => <i key={n.id} class={n === node ? "is-here" : n === next ? "is-next" : walked.includes(n.id) ? "is-was" : ""} />)}

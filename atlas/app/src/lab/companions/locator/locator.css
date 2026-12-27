@@ -42,3 +42,10 @@
   .locator-ticks .is-here { background: var(--ink); height: 14px; }
   .locator-ticks .is-next { background: none; box-shadow: inset 0 0 0 1px var(--ink); }
 }
+/* fingers: the line at the foot grows, and with it the room it asks for */
+@media (pointer: coarse) { .locator .locator-map, .locator .locator-on { min-height: 44px; align-content: center; } }
+@media (pointer: coarse) and (max-width: 1099.98px) {
+  .stage--card:has(> .locator) { --stage-foot: 45px; }
+  .locator { height: 45px; }
+  .locator .locator-strip button { height: 44px; }
+}

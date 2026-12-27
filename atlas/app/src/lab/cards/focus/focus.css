@@ -14,6 +14,7 @@
 .focus-a:focus-visible { outline: none; border-color: var(--ink); }
 .focus-blank { padding-top: 0; min-height: 200px; background: repeating-linear-gradient(transparent 0 40px, var(--rule) 40px 41px); }
 .focus-blank p { margin: 0; line-height: 40px; font-size: 14px; color: var(--pencil); }
+.focus .ct a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .focus details { font-size: 15px; }
 
 .focus-foot { position: sticky; bottom: var(--stage-foot, 0px); z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s4); min-height: 64px; padding: var(--s2) clamp(12px, 5cqi, 56px); background: var(--stock); border-top: 1px solid var(--rule-strong); }
@@ -55,3 +56,4 @@
   .focus-marks { gap: 6px; }
   .focus-marks .btn { flex: 1; padding: 0 4px; }
 }
+@media (pointer: coarse) { .focus .btn, .focus summary { min-height: 44px; } }
