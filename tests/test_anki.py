@@ -119,6 +119,7 @@ def test_push_builds_the_package_instead_of_trusting_dist(tmp_path, monkeypatch)
     a package built before the collection last changed silently leaves
     those notes stale. Building inside push removes that footgun."""
     from trellis import cli
+    from trellis.cli import decks
 
     (tmp_path / "skeleton").mkdir()
     (tmp_path / "skeleton" / "demo.yaml").write_text(SKELETON, encoding="utf-8")
@@ -129,10 +130,8 @@ def test_push_builds_the_package_instead_of_trusting_dist(tmp_path, monkeypatch)
         encoding="utf-8")
 
     order = []
-    monkeypatch.setattr(cli, "build_package", lambda *a, **k: (
+    monkeypatch.setattr(decks, "build_package", lambda *a, **k: (
         order.append("build"), {"notes": 1, "decks": 1, "path": str(a[2])})[1])
-    monkeypatch.setattr(cli, "push", lambda *a, **k: (
-        order.append("push"), {"steps": [], "moved": 0, "deleted": []})[1], raising=False)
     import trellis.anki
     monkeypatch.setattr(trellis.anki, "push", lambda *a, **k: (
         order.append("push"), {"steps": [], "moved": 0, "deleted": []})[1])

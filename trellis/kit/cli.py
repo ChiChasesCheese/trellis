@@ -32,13 +32,8 @@ def _module(name: str):
     return importlib.import_module(f"{__package__}.{name}")
 
 
-def add_parser(subparsers, parents=()) -> argparse.ArgumentParser:
-    """Register the `kit` group on a parent argparse subparsers object."""
-    p_kit = subparsers.add_parser(
-        "kit", parents=list(parents),
-        help="shared interview-kit tools: trellis kit <tool> --co <name> (pareto, summary, contents, coverage, "
-             "verify_suites, harvest, mirror, refresh_check, ...)",
-    )
+def add_tools(p_kit: argparse.ArgumentParser) -> None:
+    """Give the `kit` command (declared in trellis/cli/content.py) its tools."""
     common = argparse.ArgumentParser(add_help=False)
     add_common_arguments(common)
     tools = p_kit.add_subparsers(dest="tool", required=True, metavar="TOOL")
@@ -49,7 +44,6 @@ def add_parser(subparsers, parents=()) -> argparse.ArgumentParser:
                               formatter_class=argparse.RawDescriptionHelpFormatter)
         mod.add_arguments(sp, common)
         sp.set_defaults(tool_name=name)
-    return p_kit
 
 
 def run(args) -> int:

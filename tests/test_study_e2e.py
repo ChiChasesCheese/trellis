@@ -13,8 +13,7 @@ import pytest
 import yaml
 
 from fake_anki import DEFAULT_PRESET, FakeAnki
-from trellis import cli
-from trellis.cli import main
+from trellis.cli import common, main
 
 SKELETON = {
     "domain": "demo", "title": "Demo", "lang": "en",
@@ -37,7 +36,7 @@ CARD = "---\nid: {id}\nnode: {node}\ntype: qa\n{extra}---\n## Q\nQuestion {id}?\
 @pytest.fixture
 def anki(monkeypatch):
     fake = FakeAnki()
-    monkeypatch.setattr(cli, "_anki_call", lambda url: fake)
+    monkeypatch.setattr(common, "anki_call", lambda url: fake)
     return fake
 
 
