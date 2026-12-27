@@ -47,7 +47,8 @@ def deal_dive(dive: Dive | None, call: Callable = invoke) -> None:
     items = dive.items if dive else []
     homes = files.homes()
     info = {c["cardId"]: c for c in call("cardsInfo", cards=[x["card"] for x in items])} if items else {}
-    stages = {stage: [x["card"] for x in items if x["stage"] == stage and x["card"] in info] for stage in dict.fromkeys(x["stage"] for x in items)}
+    stages = {stage: [x["card"] for x in items if x["stage"] == stage and x["card"] in info]
+              for stage in dict.fromkeys(x["stage"] for x in items)}
     for ids in stages.values():
         homes |= {str(i): info[i]["deckName"] for i in ids if not in_daily(info[i]["deckName"])}
     write_ledger(config.HOMES, homes)   # on disk before the cards move: a failure half way never leaves a card without a home
