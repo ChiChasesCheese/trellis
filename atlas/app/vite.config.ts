@@ -1,6 +1,7 @@
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 import preact from "@preact/preset-vite";
+import { labStructure } from "./scripts/structure";
 
 // Content-security policy, written into the built page only (the dev server needs inline HMR).
 // connect-src is wider than default-src on purpose: ?data= may name a foreign https origin, and the page
@@ -19,7 +20,7 @@ const csp = (): Plugin => ({
 
 export default defineConfig({
   base: process.env.VITE_BASE ?? "./",
-  plugins: [preact(), csp()],
+  plugins: [preact(), csp(), labStructure(import.meta.dirname)],
   build: {
     target: "es2022",
     chunkSizeWarningLimit: 2000,

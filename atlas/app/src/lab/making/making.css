@@ -1,0 +1,27 @@
+/* A working page: one left edge, prose at reading width, instruments as wide as they need. */
+.stage--making { overflow-y: auto; }
+.making { --code: 400 12.5px/20px var(--mono); max-width: 1360px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 56px) 120px; color: var(--graphite); }
+.making h1 { font: 600 clamp(28px, 3vw, 40px)/1.2 var(--read-face, var(--sans)); letter-spacing: -0.02em; margin: 0 0 var(--s3); }
+.making h2 { font: 600 24px/1.35 var(--read-face, var(--sans)); letter-spacing: -0.012em; margin: 0; }
+.making h3 { font: 600 17px/1.5 var(--read-face, var(--sans)); margin: 0 0 var(--s2); }
+.making-top { padding: clamp(28px, 5vh, 56px) 0 0; }
+.making-top p, .making-lead { font: 400 16px/1.75 var(--read-face, var(--sans)); max-width: 44em; margin: 0; text-autospace: normal; }
+.making-top p + p { margin-top: var(--s4); display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); }
+.making-sec { padding-top: clamp(64px, 10vh, 104px); }
+.making-top + .making-sec { padding-top: clamp(32px, 5vh, 56px); }
+.making-lead { color: var(--pencil); margin: var(--s2) 0 var(--s6); }
+.making pre, .making code { font: var(--code); font-variant-ligatures: none; }
+.making pre { margin: 0; overflow-x: auto; }
+.making-top a, .making-src, .making-run > p a { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 4px; }
+.making-src { margin-right: var(--s4); overflow-wrap: anywhere; }
+
+.making-asked { margin: 0; border-top: 1px solid var(--rule-strong); }
+.making-asked > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s2) var(--s8); padding: var(--s4) 0; border-bottom: 1px solid var(--rule); }
+.making-asked dt { font: 500 16px/1.7 var(--read-face, var(--sans)); }
+.making-asked dd { margin: 0; color: var(--pencil); font-size: 15px; line-height: 1.7; }
+.making-asked p { margin: 0; max-width: 40em; }
+.making-asked p + p { margin-top: var(--s1); }
+@media (max-width: 700px) {
+  .making-asked > div { grid-template-columns: minmax(0, 1fr); }
+  .making-top a, .making-src, .making-run > p a { display: inline-flex; align-items: center; min-height: 44px; }
+}

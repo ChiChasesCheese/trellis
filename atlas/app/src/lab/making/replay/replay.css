@@ -1,0 +1,27 @@
+.making-case { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--s4) var(--s8); padding: var(--s6) 0; border-top: 1px solid var(--rule); }
+.making-sec > h2 + .making-case { margin-top: var(--s6); border-top-color: var(--rule-strong); }
+.making-case p { font-size: 15px; line-height: 1.7; margin: 0 0 var(--s3); color: var(--pencil); max-width: 36em; }
+.making-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 280px)); gap: var(--s6); margin-bottom: var(--s4); }
+.making-pair figure { margin: 0; min-width: 0; display: flex; flex-direction: column; }
+.making-pair figcaption { order: -1; font-size: 13px; color: var(--pencil); margin-bottom: var(--s2); }
+.making-pair small { font-size: 12.5px; color: var(--pencil); margin-top: var(--s1); }
+.making .making-diff { margin: var(--s4) 0 var(--s2); white-space: pre-wrap; overflow-wrap: anywhere; }
+.making-case .btn { display: block; }
+.making-diff del, .making-diff ins { text-decoration: none; }
+.making-diff del { color: var(--faint); }
+.making-diff del::before { content: "- "; }
+.making-diff ins::before { content: "+ "; }
+.making-case .btn { border-color: var(--rule-strong); color: var(--graphite); }
+
+.making-stack { list-style: none; margin: 0; padding: 0; }
+.making-stack li { padding: var(--s1) var(--s3); line-height: 24px; border: 1px solid var(--rule-strong); margin-top: -1px; color: var(--pencil); }
+.making-stack [aria-current] { color: var(--graphite); font-weight: 600; box-shadow: inset 3px 0 var(--ink); }
+.making-stack .is-gone { color: var(--faint); border-style: dashed; text-decoration: line-through; }
+
+.making-phone { display: grid; grid-template-rows: auto 1fr; height: 116px; border: 1px solid var(--rule-strong); border-radius: 8px; overflow-x: auto; }
+.making-phone.is-fixed { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
+.making-phone b { padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); font-weight: 600; font-size: 13px; line-height: 20px; }
+.making-phone span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.making-phone p { margin: 0; padding: var(--s2) var(--s3); font-size: 13px; line-height: 1.6; color: var(--graphite); max-width: none; }
+@media (max-width: 900px) { .making-case { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .making-pair { gap: var(--s3); } .making-case .btn { min-height: 44px; } }

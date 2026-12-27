@@ -1,0 +1,25 @@
+/* The empty square is the point, so the frame around it is the strongest line on the page. */
+.making-scroll { overflow-x: auto; padding-bottom: var(--s2); }
+.making-table { border-collapse: separate; border-spacing: 0; font-size: 13px; }
+.making-table thead th { vertical-align: bottom; font-weight: 400; color: var(--pencil); padding: 0 0 var(--s2); }
+.making-table thead th > span:not(.sr) { writing-mode: vertical-rl; display: inline-block; line-height: 24px; white-space: nowrap; }
+.making-table tbody th { position: sticky; left: 0; z-index: 1; background: var(--stock); text-align: right; font-weight: 500; padding: 0 var(--s3) 0 0; white-space: nowrap; }
+.making-table small { font-size: 12px; font-weight: 400; color: var(--faint); margin-right: var(--s2); }
+.making-table td:not(.making-size) { width: 28px; min-width: 28px; height: 26px; padding: 0; text-align: center; border: 0 solid var(--rule); border-width: 0 1px 1px 0; font-size: 12px; background: color-mix(in srgb, var(--graphite) calc(var(--n, 0) * 26%), transparent); }
+.making-table td.is-own { color: var(--faint); }
+.making-table tr.is-first td.is-part { border-top: 2px solid var(--graphite); }
+.making-table tr.is-last td.is-part { border-bottom: 2px solid var(--graphite); }
+.making-table td.is-part.is-first { border-left: 2px solid var(--graphite); }
+.making-table td.is-part.is-last { border-right: 2px solid var(--graphite); }
+.making-table .making-size { text-align: left; padding: 0 0 0 var(--s6); white-space: nowrap; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.making-size i { display: inline-block; height: 8px; margin-right: var(--s2); background: var(--pencil); }
+.making-who { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--s6) 56px; align-items: end; }
+.making-scroll { min-width: 0; }
+.making-rule { border-left: 1px solid var(--rule-strong); padding-left: var(--s6); }
+.making-rule p { margin: 0 0 var(--s2); }
+.making-rule pre { white-space: pre-wrap; overflow-wrap: anywhere; color: var(--pencil); }
+@media (max-width: 1300px) { .making-who { grid-template-columns: minmax(0, 1fr); } .making-rule { border-left: 0; padding-left: 0; } }
+@media (max-width: 700px) {
+  .making-table small { display: none; }
+  .making-table td:not(.making-size) { width: 24px; min-width: 24px; }
+}
