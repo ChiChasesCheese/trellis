@@ -51,7 +51,7 @@ already exists and passes, skip it.
    pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
    writes)".
-4. **Plain, short English.** Sentence case for titles and headings. Contractions are fine. Prefer verbs. No em dashes where
+4. **Plain, short English**, American spelling (neighbor, canceled, behavior). Sentence case for titles and headings. Contractions are fine. Prefer verbs. No em dashes where
    a comma or full stop does; no "delve", "leverage", "crucial". Names are noun phrases as short as the Chinese: a title
    has to fit on a map (aim at 40 characters, 60 at most unless the Chinese is long too).
 5. **Markup is untouched.** Same `**bold**` spans, lists, tables, `code`, links, HTML tags and attributes, blank lines,
