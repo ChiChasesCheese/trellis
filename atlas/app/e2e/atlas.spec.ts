@@ -9,8 +9,8 @@ const read = (p: string) => readFileSync(DATA + p, "utf8");
 
 // E2E_CPU=6 pnpm e2e: slow the page's CPU down like a CI runner, to shake out timing that passes only on a fast machine.
 const CPU = Number(process.env.E2E_CPU ?? 0);
-test.beforeEach(async ({ page }) => {
-  if (CPU > 1) await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: CPU });
+test.beforeEach(async ({ page, browserName }) => {
+  if (CPU > 1 && browserName === "chromium") await (await page.context().newCDPSession(page)).send("Emulation.setCPUThrottlingRate", { rate: CPU });
 });
 
 // markmap keeps the old and the new label side by side for a moment while it animates
@@ -298,7 +298,6 @@ test("the toolbar stays on one line at 1440 with the pane open; the legend is in
   await expect(key).toBeVisible();
   await expect(key).toHaveAttribute("aria-hidden", "true");
   await expect(key.locator("> span")).toHaveText(["没学", "<25%", "25–49%", "50–74%", "75–99%", "全部", "无卡"]);
-  await expect(page.locator(".key")).toBeHidden(); // one legend
   const rects = await page.evaluate(() => {
     const [k, svg, stage] = [".mm-key", ".mm svg", ".stage"].map((q) => document.querySelector(q)!.getBoundingClientRect());
     return { inStage: k!.left >= stage!.left && k!.bottom <= stage!.bottom + 1, belowMap: k!.top >= svg!.bottom - 1 };

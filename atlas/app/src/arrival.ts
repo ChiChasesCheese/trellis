@@ -37,7 +37,7 @@ export function useArrivals(site: string | null): Arrivals {
   const arrive = useCallback(
     (a: Arrival) => {
       if (site === null) return;
-      document.title = [...a.names, site].join(" · ");
+      document.title = [...a.names, site].map((n) => n.replace(/[。.]$/, "")).join(" · "); // a message as a title has no full stop
       if (a.key === last.current) return;
       last.current = a.key;
       setStatus([a.names[0], a.count].filter(Boolean).join("，"));

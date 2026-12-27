@@ -77,3 +77,33 @@ test("nothing scrolls sideways at 320 px, the width of a page zoomed to 400%", a
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBeLessThanOrEqual(320);
   }
 });
+
+test("a domain that cannot be read says so in the tab and to a screen reader", async ({ page, bad }) => {
+  await page.goto("/#/d/alpha");
+  await expect(page).toHaveTitle(title);
+  await page.route("**/d/beta.json", (r) => r.fulfill({ status: 503, body: "" }));
+  await page.evaluate(() => (location.hash = "#/d/beta"));
+  await expect(page.locator("main button")).toBeVisible({ timeout: 15_000 });
+  await expect(page).not.toHaveTitle(/甲/);
+  await expect(page.locator(".announce")).not.toContainText("甲");
+  bad.length = 0; // the browser logs the 503s this test asks for
+});
+
+test("turning a tablet keeps an opened card open", async ({ page }) => {
+  await page.setViewportSize({ width: 834, height: 1194 });
+  await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+  await page.getByRole("button", { name: "看背面" }).click();
+  await expect(page.getByRole("button", { name: "看背面" })).toHaveCount(0);
+  await page.setViewportSize({ width: 1194, height: 834 });
+  await page.waitForTimeout(200);
+  await expect(page.getByRole("button", { name: "看背面" })).toHaveCount(0);
+});
+
+test("a card whose node is not in the tree is reported missing, not loading for ever", async ({ page }) => {
+  await page.route(/alpha.*\.jsonl$/, async (route) => {
+    const res = await route.fetch();
+    await route.fulfill({ response: res, body: (await res.text()).replaceAll('"node": "media.mermaid"', '"node": "gone.node"').replaceAll('"node":"media.mermaid"', '"node":"gone.node"') });
+  });
+  await page.goto("/#/d/alpha/c/alpha-mermaid-1");
+  await expect(page.locator(".pane [data-heading]")).toHaveText("没有找到这张卡。");
+});

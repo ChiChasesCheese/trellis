@@ -10,6 +10,8 @@ import type { Tree } from "../tree";
 
 interface Where {
   id: string;
+  /** the domain's file could not be read */
+  failed: boolean;
   doc: DomainDoc | null;
   tree: Tree | null;
   store: CardStore;
@@ -28,10 +30,11 @@ interface Where {
 
 /** Tells the page where the reader is, once there is something to name, and how many a search found. Returns the way to
  * say that the next arrival is a return to the map: it lands on the page's heading, not in the pane below. */
-export function useDomainArrival({ id, doc, tree, store, present, node, card, cardObj, cardNode, link, list, waiting, query, arrive, say }: Where): () => void {
+export function useDomainArrival({ id, failed, doc, tree, store, present, node, card, cardObj, cardNode, link, list, waiting, query, arrive, say }: Where): () => void {
   const t = useT();
   const toTop = useRef(false);
   useEffect(() => {
+    if (failed) return arrive({ key: `d:${id}:failed`, names: [t.dataFailed] });
     if (!doc || !tree) return;
     const domain = shortTitle(doc.title);
     if (present) return arrive({ key: `present:${id}`, names: [domain], keepFocus: true });
@@ -53,7 +56,7 @@ export function useDomainArrival({ id, doc, tree, store, present, node, card, ca
       toTop: toTop.current,
     });
     toTop.current = false;
-  }, [doc, tree, present, id, node, card, cardObj, cardNode, link?.status, t, arrive]);
+  }, [failed, doc, tree, present, id, node, card, cardObj, cardNode, link?.status, t, arrive]);
   useEffect(() => {
     if (list && !waiting) say(fill(t.resultCount, { n: list.total }));
   }, [list?.total, waiting, query, say]);

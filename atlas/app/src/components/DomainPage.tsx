@@ -1,6 +1,6 @@
 import { useMemo, useState } from "preact/hooks";
 import type { Arrival } from "../arrival";
-import { useCardStore } from "../cardstore";
+import { useCardStore, type LinkState } from "../cardstore";
 import { shortTitle } from "../catalogue";
 import { useApp } from "../context";
 import { useCardRequests } from "../domain/useCardRequests";
@@ -58,14 +58,15 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
   const cardNode = cardRow && tree?.byId.has(cardRow.node) ? cardRow.node : null;
   const selected = cardNode ?? (node && tree?.byId.has(node) ? node : null);
   const sel = selected && tree ? tree.byId.get(selected)! : null;
-  const link = card && !cardObj ? store.linkState(card) : null;
+  // a body whose node is not in this tree (two deploys, foreign data) has no place to be shown
+  const link: LinkState | null = !card || (cardObj && cardNode) ? null : cardObj ? { status: "missing" } : store.linkState(card);
 
   const { searching, list, waiting } = useSearch(doc, tree, store, query, cardLevel);
   const { open, toggle } = useOpenNodes(id, tree, depth, selected, cardNode);
   const map = useMapView(view === "map" && !present, card, cardNode);
   useCardRequests({ doc, tree, store, cl, open, sel, card, hasBody: !!cardObj, searching: query });
   const scrollToTopNext = usePaneScroll(node, card);
-  const arriveAtTopNext = useDomainArrival({ id, doc, tree, store, present, node, card, cardObj, cardNode, link, list, waiting, query, arrive, say });
+  const arriveAtTopNext = useDomainArrival({ id, failed: dom.status === "error", doc, tree, store, present, node, card, cardObj, cardNode, link, list, waiting, query, arrive, say });
 
   if (dom.status === "loading")
     return (
@@ -102,11 +103,12 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
   const chosen = { tree, open, selected, selectedCard: cardNode ? card : null, cl, onSelect: go, onSelectCard: goCard, onToggle: toggle, onRetryCards: store.retryRows };
 
   const paneFirst = stacked && !!card;
-  const pane = <DomainPane domainId={id} doc={doc} tree={tree} store={store} sel={sel} card={card} cardObj={cardObj} cardNode={cardNode} link={link} goCard={goCard} toMap={toMap} />;
+  // keyed, like <main>: turning a tablet moves the pane, and an opened card must stay open
+  const pane = <DomainPane key="pane" domainId={id} doc={doc} tree={tree} store={store} sel={sel} card={card} cardObj={cardObj} cardNode={cardNode} link={link} goCard={goCard} toMap={toMap} />;
   return (
     <>
       {paneFirst && pane}
-      <main class="main" id="main">
+      <main key="main" class="main" id="main">
         <DomainToolbar
           domainId={id}
           title={shortTitle(doc.title)}
