@@ -29,13 +29,22 @@ design has to be read again against [ADR 0019](../docs/adr/0019-the-page-is-asse
 
 | Branch | Worktree | What | State |
 |---|---|---|---|
-| `refactor/backend` | `~/Code/trellis-refactor-core` | the branch everything comes together on; change 003 is worked on here | 003 T1 next |
-| `refactor/deep-modules` | `~/Code/trellis-refactor` | change 002 (`planner/`, `scripts/`), started from `main`; to be rebased onto `refactor/backend` when done | T1–T2 in work |
+| `refactor/backend` | `~/Code/trellis-refactor-core` | the branch everything comes together on; change 003 is worked on here | 003 written, reviewed and fixed (da2832914); see "Next" |
+| `refactor/deep-modules` | `~/Code/trellis-refactor` | change 002 (`planner/`, `scripts/`), started from `main`; to be rebased onto `refactor/backend` when done | T1, T2 and the quick deck committed (470176e80); test decks, review and fixes open |
 | `refactor/portfolio` | `~/Code/trellis-refactor-portfolio` | change 005, based on `refactor/backend` | on this base; T1, T2 and a first README done; numbers and T4 when 002 and 003 are in |
 | `refactor/app` | `~/Code/trellis-refactor-app` | change 004, three commits of moves on the old `main` | stopped 2026-12-27 04:03 |
 
 Behaviour is checked against a recording in a private lab folder on Chi's machine (`~/.local/state/trellis-refactor-lab`, tools in it under `tools/`):
 `tools/same.sh <worktree> <copy name> [scenario …]` and `tools/decks.py`. Read this page, then the first `tasks.md` with an open box, then `git log` of each branch.
+
+**Next** (written 2026-12-27 05:00 PT):
+
+1. Planner: resume workflow run `wf_fd3d1065-1ef` with the script `tools/wf_planner.js` in the lab folder, or go on by hand from the first open box in 002.
+2. Rebase `refactor/deep-modules` onto `refactor/backend`, then change the scripts' imports from `trellis.build` to `trellis.render`: the list is
+   `fix.imports_to_change` in `core-report.json` in the lab folder. Three tests are red on `refactor/backend` only because of that
+   (`test_DP_2_no_cycles`, `test_every_name_taken_from_another_module_exists`, `test_a_day_is_interleaved_and_a_family_is_capped`), and `test_quick_plan.py` cannot be loaded.
+3. Run all 69 scenarios and `tools/decks.py` on the result; so far 003 was compared on 15 scenarios and all 31,886 note fingerprints.
+4. Then change 005: numbers, architecture page, a run from a fresh clone, a draft pull request.
 
 **To port before a merge:** scripts written in the main checkout on the evening of 2026-12-27 and never committed
 (`scripts/company_branch.py` with its test, `load_plan` in `company_deck.py`, a second local file in `trellis/build.py` `load_extra_related`).
