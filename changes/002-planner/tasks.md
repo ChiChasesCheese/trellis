@@ -225,3 +225,8 @@ for survivors the mutation was repeated (`__pycache__` cleared) and is now notic
     in the file: display caps (15 must-read, 3 worst groups, 5/6/10 names in the feedback lists, 60 flagged, study_map 12 rows) and the near-duplicate
     search's bucket sizes (40 ids, 6 hashes).
 11. **The layer table in the docs (nit), `trellis/` comments (nit): not mine** (docs/explanation and `trellis/` are somebody else's).
+
+Replay after the second review (`same.sh <worktree> planner`, 72 scenarios): 17 files differ: the 13 of run 5, the three of `company-deal` (the recorded
+config names a branch the old code ignored: it ends "not on the tape", as expected), and `report.files`, where only `index.html` differs.
+`prereq.json` is not in the lists of files the replay compares, so the dry-run difference is not seen there. `index.html` is most likely the
+`||35` removed from the dashboard template (the recorded config has its own `daily_new`, and `report.html` is the same); that was not diffed byte for byte.
