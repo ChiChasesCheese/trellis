@@ -2,10 +2,11 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { CardLevel, Tree, TNode } from "../tree";
 import { cardSeen, hasCardRows } from "../tree";
 import { cardLabel, rowLabel, sharedLead } from "../cards";
-import { escapeHtml as esc, reachLevel, stripHtml, tickHtml } from "../strip";
+import { escapeHtml as esc, reachLevel, stripHtml, stripLabel, tickHtml } from "../strip";
 import { shortTitle } from "../catalogue";
 import { useT, type Strings } from "../strings";
-import { drawDuration, fitWhole, frameFor, locate, needsFrame, type MData } from "../framing";
+import { MIN_SCALE, drawDuration, fitWhole, frameFor, locate, needsFrame, nudge, union, type Box, type MData } from "../framing";
+import { step, treeItems, type NavData } from "../mapnav";
 import "./MindMap.css";
 import { onProxy } from "../translate";
 
@@ -14,7 +15,7 @@ import { Markmap } from "markmap-view";
 
 interface MNode {
   content: string;
-  payload: { lvl: number; fold: number; nid?: string; cid?: string };
+  payload: { lvl: number; fold: number; key: string; nid?: string; cid?: string };
   children: MNode[];
 }
 
@@ -38,19 +39,23 @@ export interface MapProps {
 
 type DataProps = Pick<MapProps, "title" | "studied" | "cards" | "tree" | "open" | "selected" | "selectedCard" | "cl">;
 
-/** Show the selection: the whole map when that reads at once, else the node with its parent and siblings (a card: its leaf
- * and its sibling cards), at a scale between 0.8 and 1 (`framing.ts`). Nothing selected: fit the whole map.
- * The scale is set first and the point centred second, both at once: a transition on the same element would be cut
- * short by the next one. */
-/** The whole map in view: at its own size when it reads, else at the view's least scale, panned from the root (a phone never
- * draws a label below 11 px). Set directly, not through markmap's `fit`, which would shrink without that floor. */
+/** The whole map in view when it reads, else at the least readable scale, panned from the root. Set directly, not through
+ * markmap's `fit`, which would shrink without that floor. */
 function fitAll(m: Markmap, el: SVGSVGElement): void {
   const r = m.state.rect;
-  const f = fitWhole({ x: r.x1, y: r.y1, width: r.x2 - r.x1, height: r.y2 - r.y1 }, { width: el.clientWidth, height: el.clientHeight });
+  const f = fitWhole(
+    { x: r.x1, y: r.y1, width: r.x2 - r.x1, height: r.y2 - r.y1 },
+    { width: el.clientWidth, height: el.clientHeight },
+    (m.state.data as MData | undefined)?.state?.rect,
+  );
   m.svg.call(m.zoom.scaleTo, f.k);
   m.svg.call(m.zoom.translateTo, f.cx, f.cy);
 }
 
+/** Show the selection: the whole map when that reads at once, else the node with its parent and siblings (a card: its leaf
+ * and its sibling cards), at a readable scale no larger than 1 (`framing.ts`). Nothing selected: fit the whole map.
+ * The scale is set first and the point centred second, both at once: a transition on the same element would be cut
+ * short by the next one. */
 async function frame(m: Markmap, el: SVGSVGElement, want: { nid?: string; cid?: string }): Promise<void> {
   const root = m.state.data as MData | undefined;
   // the card itself when it is drawn, else the leaf that holds it (a card in a folded or not yet loaded leaf)
@@ -71,42 +76,87 @@ export interface LabelOpts {
   seen?: Set<string>;
 }
 
+/** The attributes that make a label a tree item: its key (also in the data), and its name with the count. The roving
+ * tabindex and the place in the tree are set on the drawn DOM, so that moving focus never redraws a label. */
+const item = (key: string, name?: string) =>
+  `role="treeitem" tabindex="-1" data-key="${esc(key)}"${name === undefined ? "" : ` aria-label="${esc(name)}"`}`;
+
 export function toMapData(p: DataProps, t: Strings, o: LabelOpts = {}): MNode {
   const say = (s: string) => {
     o.seen?.add(s);
     return o.tr ? o.tr(s) : s;
   };
+  const count = (studied: number | null, cards: number) => (cards ? stripLabel(studied, cards, cards, t) : t.noCardsYet);
+  const stand = (n: TNode, key: string, html: (attrs: string) => string): MNode[] => [
+    { content: html(item(key)), payload: { lvl: -2, fold: 0, key }, children: [] },
+  ];
   const cardKids = (n: TNode): MNode[] => {
     if (!hasCardRows(n, p.cl)) return [];
     const own = p.cl.index.byNode.get(n.id);
     if (own?.length) {
       const lead = sharedLead(own.map(cardLabel));
-      return own.map((c) => ({
-        content: `<span class="nc${c.id === p.selectedCard ? " sel" : ""}" data-card="${esc(c.id)}" title="${esc(say(cardLabel(c)))}">${tickHtml(cardSeen(n, c.id), t)}${esc(say(rowLabel(cardLabel(c), lead)))}</span>`,
-        payload: { lvl: -2, fold: 0, cid: c.id },
-        children: [],
-      }));
+      return own.map((c) => {
+        const seen = cardSeen(n, c.id);
+        const full = say(cardLabel(c));
+        const name = seen == null ? full : `${full}，${seen ? t.cardSeen : t.cardUnseen}`;
+        const key = `c:${c.id}`;
+        return {
+          content: `<span class="nc${c.id === p.selectedCard ? " sel" : ""}" ${item(key, name)} data-card="${esc(c.id)}" title="${esc(full)}">${tickHtml(seen, t)}${esc(say(rowLabel(cardLabel(c), lead)))}</span>`,
+          payload: { lvl: -2, fold: 0, key, cid: c.id },
+          children: [],
+        };
+      });
     }
     // an unopened leaf still gets one stand-in child so the map draws its fold circle
     return p.cl.state(n.id) === "error"
-      ? [{ content: `<span class="nc nc--fail" data-retry="${esc(n.id)}">${esc(t.cardsFail)} · ${esc(t.retry)}</span>`, payload: { lvl: -2, fold: 0 }, children: [] }]
-      : [{ content: `<span class="nc nc--wait">${esc(t.cardsWait)}</span>`, payload: { lvl: -2, fold: 0 }, children: [] }];
+      ? stand(n, `r:${n.id}`, (at) => `<span class="nc nc--fail" ${at} data-retry="${esc(n.id)}">${esc(t.cardsFail)} · ${esc(t.retry)}</span>`)
+      : stand(n, `w:${n.id}`, (at) => `<span class="nc nc--wait" ${at}>${esc(t.cardsWait)}</span>`);
   };
   const conv = (n: TNode): MNode => {
     const children = [...cardKids(n), ...n.kids.map(conv)];
+    const title = say(n.title);
+    const weak = n.flags.includes("weak");
+    const key = `n:${n.id}`;
     return {
       content:
-        `<span class="nn${n.id === p.selected && !p.selectedCard ? " sel" : ""}${n.flags.includes("weak") ? " weak" : ""}" data-id="${esc(n.id)}">` +
-        `<span class="t">${esc(say(n.title))}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${esc(n.studied ?? 0)}/${esc(n.cards)}</span></span>`,
-      payload: { lvl: reachLevel(n.studied, n.cards), fold: children.length && !p.open.has(n.id) ? 1 : 0, nid: n.id },
+        `<span class="nn${n.id === p.selected && !p.selectedCard ? " sel" : ""}${weak ? " weak" : ""}" ${item(key, `${title}${weak ? t.weakSr : ""}，${count(n.studied, n.cards)}`)} data-id="${esc(n.id)}">` +
+        `<span class="t">${esc(title)}</span>${stripHtml(n.studied, n.cards, 12, t)}<span class="c">${esc(n.studied ?? 0)}/${esc(n.cards)}</span></span>`,
+      payload: { lvl: reachLevel(n.studied, n.cards), fold: children.length && !p.open.has(n.id) ? 1 : 0, key, nid: n.id },
       children,
     };
   };
+  const domain = say(shortTitle(p.title));
+  // a branch with nothing in it does not come first (the sort is stable: the skeleton's order otherwise)
+  const roots = [...p.tree.roots].sort((a, b) => Number(!a.cards) - Number(!b.cards));
   return {
-    content: `<span class="nn"><span class="t"><b>${esc(say(shortTitle(p.title)))}</b></span></span>`,
-    payload: { lvl: reachLevel(p.studied, p.cards), fold: 0 },
-    children: p.tree.roots.map(conv),
+    content: `<span class="nn" ${item("root", `${domain}，${count(p.studied, p.cards)}`)}><span class="t"><b>${esc(domain)}</b></span></span>`,
+    payload: { lvl: reachLevel(p.studied, p.cards), fold: 0, key: "root" },
+    children: roots.map(conv),
   };
+}
+
+/** The legend: the five steps of reach drawn by the same function as the labels, so it cannot drift from them. */
+export function MapKey() {
+  const t = useT();
+  const steps: [number, number, string][] = [
+    [0, 8, t.keyNone],
+    [1, 8, "<25%"],
+    [2, 8, "25–49%"],
+    [4, 8, "50–74%"],
+    [6, 8, "75–99%"],
+    [8, 8, t.keyAll],
+    [0, 0, t.keyNoCards],
+  ];
+  return (
+    <div class="mm-key" aria-hidden="true">
+      {steps.map(([studied, cards, label]) => (
+        <span key={label}>
+          <span dangerouslySetInnerHTML={{ __html: stripHtml(studied, cards, 8, t) }} />
+          {label}
+        </span>
+      ))}
+    </div>
+  );
 }
 
 function clipped(svg: SVGSVGElement | null): boolean {
@@ -117,12 +167,50 @@ function clipped(svg: SVGSVGElement | null): boolean {
   return b.left < a.left - 1 || b.right > a.right + 1 || b.top < a.top - 1 || b.bottom > a.bottom + 1;
 }
 
+/** The label with `key`; the last one, because a redraw keeps the leaving copy in the DOM for a moment. */
+function labelOf(svg: SVGSVGElement, key: string): HTMLElement | null {
+  const all = [...svg.querySelectorAll<HTMLElement>("[data-key]")].filter((e) => e.dataset.key === key);
+  return all[all.length - 1] ?? null;
+}
+
+const findData = (n: NavData, key: string): NavData | undefined =>
+  n.payload?.key === key ? n : n.children?.reduce<NavData | undefined>((hit, c) => hit ?? findData(c, key), undefined);
+
+/** Pan, without zooming, so that the nodes are inside the stage (the first one is where they grow from). Their places are
+ * computed from markmap's layout and the zoom, not measured: under reduced motion the page's near-zero transition leaves
+ * measured rectangles a frame behind a pan, and a second key press would pan from a stale place. */
+function show(m: Markmap, svg: SVGSVGElement, keys: string[]): void {
+  const at = /translate\(([-\d.e]+)[, ]+([-\d.e]+)\)\s*scale\(([\d.e-]+)/.exec(svg.querySelector(":scope > g")?.getAttribute("transform") ?? "");
+  if (!at || !svg.clientWidth) return;
+  const [tx, ty, k] = [Number(at[1]), Number(at[2]), Number(at[3])];
+  const boxes: Box[] = keys.flatMap((key) => {
+    const r = (findData(m.state.data as NavData, key) as MData | undefined)?.state?.rect;
+    return r ? [{ x: r.x * k + tx, y: r.y * k + ty, width: r.width * k, height: r.height * k }] : [];
+  });
+  if (!boxes[0]) return;
+  const { dx, dy } = nudge(union(boxes), boxes[0], { width: svg.clientWidth, height: svg.clientHeight });
+  if (dx || dy) m.svg.call(m.zoom.translateBy, dx / k, dy / k);
+}
+
+/** After a fold the reader made: refit when the whole map still reads, else keep the place and pan to what opened. */
+function revealFold(m: Markmap, svg: SVGSVGElement, id: string): void {
+  const r = m.state.rect;
+  const view = { width: svg.clientWidth, height: svg.clientHeight };
+  if (fitWhole({ x: r.x1, y: r.y1, width: r.x2 - r.x1, height: r.y2 - r.y1 }, view).k > MIN_SCALE) return fitAll(m, svg);
+  const data = findData(m.state.data as NavData, `n:${id}`);
+  const kids = data?.payload?.fold ? [] : (data?.children ?? []);
+  show(m, svg, [`n:${id}`, ...kids.map((c) => c.payload?.key ?? "")]);
+}
+
 export default function MindMap(p: MapProps) {
   const t = useT();
   const svg = useRef<SVGSVGElement>(null);
   const mm = useRef<InstanceType<typeof Markmap> | null>(null);
   const fitKey = useRef("");
-  const folded = useRef(false);
+  // the node the reader has just folded or unfolded, until the redraw that follows has shown it
+  const folded = useRef("");
+  // the one label in the Tab order
+  const cursor = useRef("root");
   const alive = useRef(true);
   const latest = useRef(p);
   latest.current = p;
@@ -154,6 +242,72 @@ export default function MindMap(p: MapProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [proxy, p.tree, p.open, p.selected, p.selectedCard, p.title, p.cl, t]);
 
+  /** Put the tree's shape and the single Tab stop on the drawn labels. */
+  const decorate = () => {
+    const el = svg.current;
+    const data = mm.current?.state.data as NavData | undefined;
+    if (!el || !data) return;
+    const items = treeItems(data);
+    if (!items.some((i) => i.key === cursor.current)) cursor.current = "root";
+    const by = new Map(items.map((i) => [i.key, i]));
+    el.querySelectorAll<HTMLElement>("[data-key]").forEach((e) => {
+      const it = by.get(e.dataset.key!);
+      e.tabIndex = e.dataset.key === cursor.current ? 0 : -1;
+      if (!it) return;
+      e.setAttribute("aria-level", String(it.level));
+      e.setAttribute("aria-posinset", String(it.pos));
+      e.setAttribute("aria-setsize", String(it.size));
+      if (it.expanded === null) e.removeAttribute("aria-expanded");
+      else e.setAttribute("aria-expanded", String(it.expanded));
+    });
+  };
+  /** A redraw replaces the labels that changed: give focus back to the one that had it, unless it has gone elsewhere. */
+  const redrawn = (hadFocus: boolean) => {
+    decorate();
+    const el = svg.current;
+    if (!hadFocus || !el || (document.activeElement !== document.body && !el.contains(document.activeElement))) return;
+    labelOf(el, cursor.current)?.focus({ preventScroll: true });
+  };
+  const moveTo = (key: string) => {
+    const el = svg.current!;
+    cursor.current = key;
+    decorate();
+    labelOf(el, key)?.focus({ preventScroll: true });
+    if (mm.current) show(mm.current, el, [key]);
+  };
+  const focusIn = (e: FocusEvent) => {
+    const label = (e.target as Element).closest?.<HTMLElement>("[data-key]");
+    if (!label || !svg.current || !mm.current) return;
+    if (label.dataset.key !== cursor.current) {
+      cursor.current = label.dataset.key!;
+      decorate();
+    }
+    // only the keyboard pans the map: a click has its label under the pointer already
+    if (label.matches(":focus-visible")) show(mm.current, svg.current, [label.dataset.key!]);
+  };
+  const keyDown = (e: KeyboardEvent) => {
+    const label = (e.target as Element).closest?.<HTMLElement>("[data-key]");
+    const m = mm.current;
+    if (!label || !m || e.altKey || e.ctrlKey || e.metaKey) return;
+    const data = m.state.data as NavData;
+    const items = treeItems(data);
+    const at = items.findIndex((i) => i.key === label.dataset.key);
+    const toggle = (key: string) => {
+      const node = findData(data, key);
+      if (node?.children?.length && key !== "root") void m.toggleNode(node as never);
+    };
+    if (e.key === "Enter") activate(label);
+    else if (e.key === " ") toggle(label.dataset.key!);
+    else if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) {
+      const move = step(items, at, e.key);
+      if (move && "to" in move) moveTo(items[move.to]!.key);
+      else if (move) toggle(items[move.toggle]!.key);
+    } else return;
+    // the page's own arrow keys (previous / next card) are not for a reader who is inside the tree
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
   useEffect(() => {
     if (!svg.current) return;
     const css = (n: string) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -169,7 +323,6 @@ export default function MindMap(p: MapProps) {
       paddingX: 10,
       spacingVertical: 8,
       initialExpandLevel: -1,
-      maxInitialScale: 1,
       toggleRecursively: false,
     };
     try {
@@ -183,19 +336,27 @@ export default function MindMap(p: MapProps) {
         // d3-zoom would read the svg's width and height attributes (there are none: the CSS sizes it)
         m.zoom.extent(() => [[0, 0], [el.clientWidth, el.clientHeight]]);
         drawn.current = { node: p.selected ?? "", card: !!p.selectedCard };
+        if (p.selected) cursor.current = p.selectedCard ? `c:${p.selectedCard}` : `n:${p.selected}`;
         const want = { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined };
         void m
           .setData(data)
           .then(() => (alive.current && el.isConnected ? (want.nid || want.cid ? frame(m, el, want) : fitAll(m, el)) : undefined))
-          .then(() => alive.current && m.setOptions(opts as never))
+          .then(() => {
+            if (!alive.current) return;
+            m.setOptions(opts as never);
+            decorate();
+          })
           .catch(() => undefined);
         // markmap folds a node itself when its circle is clicked; the page hears of it, so a redraw keeps the fold
         const fold = m.toggleNode.bind(m);
         m.toggleNode = async (node) => {
+          const hadFocus = el.contains(document.activeElement);
           await fold(node, false);
-          folded.current = true;
           const id = (node as { payload?: { nid?: string } }).payload?.nid;
-          if (id) latest.current.onToggle(id);
+          if (!id) return;
+          folded.current = id;
+          redrawn(hadFocus);
+          latest.current.onToggle(id);
         };
         mm.current = m;
         fitKey.current = key;
@@ -212,19 +373,23 @@ export default function MindMap(p: MapProps) {
         drawn.current = now;
         const own = !!clicked.current && clicked.current.id === here && Date.now() - clicked.current.at < 2000;
         if (changed) clicked.current = null;
-        const show = refit || (changed && !!now.node && !own);
+        const reframe = refit || (changed && !!now.node && !own);
         const afterFold = folded.current;
-        folded.current = false;
+        folded.current = "";
+        const hadFocus = svg.current.contains(document.activeElement);
+        // a selection made elsewhere takes the Tab stop with it
+        if (changed && !hadFocus && now.node) cursor.current = p.selectedCard ? `c:${p.selectedCard}` : `n:${now.node}`;
         // markmap measures the svg to fit it: never once the view is gone (a switch to the directory)
         const live = () => alive.current && !!svg.current?.isConnected;
         void m
           .setData(data)
           .then(async () => {
-            if (show) return live() ? frame(m, svg.current!, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined }) : undefined;
+            redrawn(hadFocus);
+            if (reframe) return live() ? frame(m, svg.current!, { nid: p.selected ?? undefined, cid: p.selectedCard ?? undefined }) : undefined;
             // a fold the user made may grow the map past the edge: refit only then, never on a plain selection
             if (afterFold) {
               await new Promise((r) => setTimeout(r, 260));
-              if (live() && clipped(svg.current)) fitAll(m, svg.current!);
+              if (live() && clipped(svg.current)) revealFold(m, svg.current!, afterFold);
             }
           })
           .catch(() => undefined);
@@ -244,8 +409,8 @@ export default function MindMap(p: MapProps) {
     };
   }, []);
 
-  const click = (e: MouseEvent) => {
-    const el = e.target as Element;
+  /** What a click or Enter on a label does. */
+  const activate = (el: Element) => {
     const card = el.closest?.(".nc[data-card]");
     if (card) {
       const cid = card.getAttribute("data-card")!;
@@ -263,8 +428,17 @@ export default function MindMap(p: MapProps) {
   };
   return (
     <div class="mm">
-      <svg ref={svg} role="img" aria-label={t.mapAria} onClick={click} />
+      <svg
+        ref={svg}
+        role="tree"
+        aria-label={t.mapTree}
+        aria-description={t.mapKeys}
+        onClick={(e) => activate(e.target as Element)}
+        onKeyDown={keyDown}
+        onFocusCapture={focusIn}
+      />
       {failed && <div class="mm-note">{t.mapDrawFailed}</div>}
+      <MapKey />
       {proxy && <Mirror labels={labels} onTranslated={merge} />}
     </div>
   );

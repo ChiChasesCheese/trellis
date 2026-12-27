@@ -298,18 +298,21 @@ test("overview: the whole row opens the domain; the ready column is the action",
   await expect(page).toHaveURL(new RegExp(`${href!.replace(/[.*+?^${}()|[\]\\\/]/g, "\\$&")}$`));
 });
 
-test("the toolbar stays on one line at 1440 with the pane open; the legend is inside the map", async ({ page }) => {
+test("the toolbar stays on one line at 1440 with the pane open; the legend is inside the map and covers no label", async ({ page }) => {
   await page.goto("/#/d/alpha");
   await expect(node(page, "basics")).toBeVisible();
   const tops = await page.locator(".bar > *").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top + e.getBoundingClientRect().height / 2)));
   expect(new Set(tops).size).toBe(1);
-  const inside = await page.evaluate(() => {
-    const k = document.querySelector(".key")!.getBoundingClientRect();
-    const s = document.querySelector(".stage")!.getBoundingClientRect();
-    return k.left >= s.left && k.bottom <= s.bottom && k.top >= s.top;
+  const key = page.locator(".mm-key");
+  await expect(key).toBeVisible();
+  await expect(key).toHaveAttribute("aria-hidden", "true");
+  await expect(key.locator("> span")).toHaveText(["没学", "<25%", "25–49%", "50–74%", "75–99%", "全部", "无卡"]);
+  await expect(page.locator(".key")).toBeHidden(); // one legend
+  const rects = await page.evaluate(() => {
+    const [k, svg, stage] = [".mm-key", ".mm svg", ".stage"].map((q) => document.querySelector(q)!.getBoundingClientRect());
+    return { inStage: k!.left >= stage!.left && k!.bottom <= stage!.bottom + 1, belowMap: k!.top >= svg!.bottom - 1 };
   });
-  expect(inside).toBe(true);
-  await expect(page.locator(".key")).toHaveAttribute("aria-hidden", "true");
+  expect(rects).toEqual({ inStage: true, belowMap: true }); // the svg clips its labels, so none can lie under the legend
 });
 
 test("translate.html runs the same app without the content-security policy; index.html keeps it", async ({ page, request }) => {
@@ -805,4 +808,111 @@ test("translate.html, which has no policy, does not read a foreign ?data= at all
   await expect(page.locator(".external")).toHaveCount(0);
   expect(asked).toEqual([]);
   expect(await pwned(page)).toBeUndefined();
+});
+
+const scale = (page: Page) =>
+  page.evaluate(() => Number(/scale\(([\d.]+)/.exec(document.querySelector(".mm svg > g")!.getAttribute("transform") ?? "")?.[1] ?? 0));
+
+/** Many branches, so the map cannot read at once on a desktop. */
+async function manyBranches(page: Page) {
+  await page.route("**/atlas-data/d/alpha.json", (route) => {
+    const d = JSON.parse(read("d/alpha.json"));
+    const top = d.nodes.find((n: { id: string }) => n.id === "gap");
+    for (let i = 0; i < 80; i++) d.nodes.push({ ...top, id: `more${i}`, title: `很长的分支标题 ${i}`, order: 100 + i });
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  });
+}
+
+test("a desktop map too big to read at once starts at the root at the floor, not shrunk", async ({ page }) => {
+  await manyBranches(page);
+  await page.goto("/#/d/alpha");
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await sync(page);
+  expect(await scale(page)).toBeCloseTo(11 / 13, 3);
+  const root = await page.locator('.mm [data-key="root"]').boundingBox();
+  const stage = (await page.locator(".mm svg").boundingBox())!;
+  expect(root!.x).toBeGreaterThanOrEqual(stage.x);
+  expect(root!.y).toBeGreaterThan(stage.y);
+  expect(root!.y + root!.height).toBeLessThan(stage.y + stage.height);
+});
+
+test("a small map opens enlarged", async ({ page }) => {
+  await page.goto("/#/d/beta");
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await sync(page);
+  expect(await scale(page)).toBeGreaterThan(1.2);
+  expect(await scale(page)).toBeLessThanOrEqual(1.5);
+});
+
+test("a branch with no cards does not come first", async ({ page }) => {
+  await page.route("**/atlas-data/d/alpha.json", (route) => {
+    const d = JSON.parse(read("d/alpha.json"));
+    d.nodes.sort((a: { id: string }, b: { id: string }) => Number(b.id === "gap") - Number(a.id === "gap"));
+    return route.fulfill({ contentType: "application/json", body: JSON.stringify(d) });
+  });
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "gap")).toBeVisible();
+  await sync(page);
+  const y = async (id: string) => (await node(page, id).boundingBox())!.y;
+  for (const id of ["basics", "hard", "media"]) expect(await y("gap")).toBeGreaterThan(await y(id));
+});
+
+test("the map is a tree to the keyboard: one Tab stop, arrows move, Space folds, Enter opens", async ({ page }) => {
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "basics")).toBeVisible();
+  await sync(page);
+  await expect(page.getByRole("tree", { name: "思维导图" })).toBeVisible();
+  await expect(page.locator('.mm [data-key][tabindex="0"]')).toHaveCount(1);
+  const focused = page.locator(".mm [data-key]:focus");
+  await page.getByRole("button", { name: "卡片", exact: true }).focus();
+  for (let i = 0; i < 4 && !(await focused.count()); i++) await page.keyboard.press("Tab");
+  await expect(focused).toHaveAttribute("data-key", "root");
+  expect(await focused.evaluate((e) => getComputedStyle(e).outlineStyle)).toBe("solid");
+
+  await page.keyboard.press("ArrowDown");
+  await expect(focused).toHaveAttribute("data-key", "n:basics");
+  await expect(focused).toHaveAttribute("aria-expanded", "false");
+  await expect(focused).toHaveAttribute("aria-level", "2");
+  await expect(focused).toHaveAccessibleName(/^基础，学过 \d+ \/ \d+$/);
+  await page.keyboard.press(" ");
+  await expect(node(page, "basics.one")).toBeVisible();
+  await expect(focused).toHaveAttribute("data-key", "n:basics"); // the redraw keeps the focus
+  await expect(focused).toHaveAttribute("aria-expanded", "true");
+  await page.keyboard.press("ArrowRight");
+  await expect(focused).toHaveAttribute("data-key", "n:basics.one");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/n\/basics\.one$/);
+  await sync(page);
+  await expect(page.locator('.mm [data-key][tabindex="0"]')).toHaveAttribute("data-key", "n:basics.one");
+  await node(page, "basics.one").focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(focused).toHaveAttribute("data-key", "n:basics");
+  await page.keyboard.press("ArrowLeft");
+  await expect(node(page, "basics.one")).toHaveCount(0);
+  await page.keyboard.press("Tab");
+  await expect(focused).toHaveCount(0); // Tab leaves the map
+});
+
+test("the keyboard pans the map to the label it moves to", async ({ page }) => {
+  await manyBranches(page);
+  await page.goto("/#/d/alpha");
+  await expect(page.locator(".mm .nn").first()).toBeVisible();
+  await sync(page);
+  await page.locator('.mm [data-key="root"]').focus();
+  await page.keyboard.press("End");
+  const label = page.locator('.mm [data-key="n:more79"]');
+  await expect(label).toBeFocused();
+  const inStage = async (l: ReturnType<Page["locator"]>) => {
+    const [r, s] = [(await l.boundingBox())!, (await page.locator(".mm svg").boundingBox())!];
+    return r.y >= s.y && r.y + r.height <= s.y + s.height;
+  };
+  await expect.poll(() => inStage(label)).toBe(true);
+  // two presses in one frame: the second pan starts from where the first one went
+  await page.keyboard.press("Home");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  const second = page.locator(".mm [data-key]:focus");
+  await page.waitForTimeout(100);
+  expect(await inStage(second)).toBe(true);
+  expect(await scale(page)).toBeCloseTo(11 / 13, 3);
 });

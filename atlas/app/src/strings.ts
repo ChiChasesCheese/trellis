@@ -104,6 +104,8 @@ const zh = {
   cardsFail: "卡片没读到",
   mapAria: "思维导图。目录视图是同一棵树的键盘可用版本。",
   mapDrawFailed: "地图画不出来，请切到目录视图。",
+  mapTree: "思维导图",
+  mapKeys: "方向键沿树移动，回车打开，空格展开或折叠。",
   // reading pane
   paneChildren: "{n} 个子节点",
   presentWhole: "全屏讲解这张地图",
@@ -260,6 +262,8 @@ const en: Strings = {
   cardsFail: "Cards did not load",
   mapAria: "Mind map. The outline view is the same tree, usable by keyboard.",
   mapDrawFailed: "The map could not be drawn. Switch to the outline view.",
+  mapTree: "Mind map",
+  mapKeys: "Arrow keys move along the tree, Enter opens, Space folds.",
   paneChildren: "{n} children",
   presentWhole: "Present this map full screen",
   figureStudied: "/ {n} cards studied",

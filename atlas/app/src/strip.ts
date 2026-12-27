@@ -9,6 +9,10 @@ export function reachLevel(studied: number | null | undefined, cards: number): n
   return 1 + Math.min(3, Math.floor((4 * r) / cards));
 }
 
+/** The strip's green: a studied tick must stand out from an empty one, and leaf-1 and leaf-2 are too pale for a 5 px
+ * tick, so the fill starts at leaf-3 and deepens only for 75%+ and all. */
+export const tickLevel = (studied: number | null | undefined, cards: number): number => Math.max(3, reachLevel(studied, cards));
+
 export interface Ticks {
   n: number;
   on: number;
@@ -41,7 +45,7 @@ export const escapeHtml = (v: unknown) => String(v).replace(/[&<>"]/g, (c) => ({
 export function stripHtml(studied: number | null | undefined, cards: number, max: number, tr: Strings = getStrings("zh")): string {
   if (!cards) return `<span class="strip strip--bare"></span>`;
   const t = ticks(studied, cards, max);
-  const lvl = Math.max(1, reachLevel(studied, cards));
+  const lvl = tickLevel(studied, cards);
   const items = Array.from({ length: t.n }, (_, i) => `<i${i < t.on ? ' class="on"' : ""}></i>`).join("");
   return `<span class="strip" style="--fill:var(--leaf-${lvl})" title="${escapeHtml(stripLabel(studied, cards, max, tr))}">${items}</span>`;
 }
