@@ -30,7 +30,8 @@ DECKS = {"agentic-system-design": {
     "deck": "0 Agentic 系统设计", "preset": "Agentic 系统设计", "per_day": 20, "sub": "2 识别", "crumb": "Agentic 系统设计 · 识别",
     "order": [("scope", "考什么"), ("delivery", "答题框架"), ("llm", "大模型调用"), ("context", "上下文工程"), ("harness", "Agent 循环"),
               ("rag", "RAG"), ("evals", "评测"), ("support", "客服 agent"), ("code-review", "代码审查 agent"),
-              ("incident", "事故排查 agent"), ("assistant", "个人助理 agent")]}}
+              ("incident", "事故排查 agent"), ("assistant", "个人助理 agent"),
+              ("safety", "提示注入"), ("tools", "工具与编排"), ("capacity", "容量与多租户"), ("operate", "线上运行")]}}
 
 DEEP = '<div class="deep">'   # where the 深挖 part of a built card starts (trellis/build.py)
 KEYS = {"id", "source", "topic", "title", "statement", "question", "point", "options", "correct", "why"}

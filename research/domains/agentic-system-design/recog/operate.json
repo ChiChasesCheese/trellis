@@ -1,0 +1,146 @@
+[
+ {
+  "id": "asd-q-operate-01",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "已经连续失败五分钟",
+  "statement": "模型 API 整体故障，已连续失败 5 分钟。每个用户请求仍会重试 3 次，都在排队等超时。",
+  "question": "现在怎么处理？",
+  "point": "连续失败就熔断",
+  "options": [
+   "暂停调用，定时只放一个请求去探测",
+   "把重试加到 10 次，等它恢复",
+   "去掉重试间隔，恢复后能马上接上"
+  ],
+  "correct": 0,
+  "why": "整体故障时重试只会加重负载，也让用户白等；探测成功了再恢复。"
+ },
+ {
+  "id": "asd-q-operate-02",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "准备备用模型",
+  "statement": "主模型出故障时，要切到另一家的模型。",
+  "question": "哪项准备最不能留到故障时再做？",
+  "point": "备用模型要先评测",
+  "options": [
+   "在它上面跑通提示词、工具和评测",
+   "比较两家价格，算好切换后的费用",
+   "写好给用户看的切换说明"
+  ],
+  "correct": 0,
+  "why": "同一套提示词换了模型，表现可能差很多；没测过就切，等于故障中发版。"
+ },
+ {
+  "id": "asd-q-operate-03",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "模型全都不可用",
+  "statement": "客服 agent 的主备模型都挂了。查订单走普通数据库接口，不依赖模型。",
+  "question": "页面怎么降级？",
+  "point": "不靠模型的照常用",
+  "options": [
+   "查订单照常，急事转人工",
+   "整个客服页面换成维护公告",
+   "用以前相似问题的回答自动回复"
+  ],
+  "correct": 0,
+  "why": "能用的功能不必一起停；旧回答针对的是别人的订单和当时的政策，可能答错。"
+ },
+ {
+  "id": "asd-q-operate-04",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "没报错却变差了",
+  "statement": "agent 答错时语气很肯定，接口照样返回 200。上周质量下降，等到投诉变多才发现。",
+  "question": "平时盯什么，能更早发现？",
+  "point": "答错不会报错",
+  "options": [
+   "抽样打分和转人工率",
+   "接口错误率和超时率",
+   "请求量和机器负载"
+  ],
+  "correct": 0,
+  "why": "答错时接口指标全都正常；质量要靠打分和用户的行为看出来。"
+ },
+ {
+  "id": "asd-q-operate-05",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "是不是模型变了",
+  "statement": "质量下降。已确认提示词、检索数据、工具和用户问题都没有变化。",
+  "question": "怎么验证是模型变了？",
+  "point": "用历史请求回放",
+  "options": [
+   "重发一批历史请求，对比当时输出",
+   "查供应商状态页有没有故障公告",
+   "问模型它现在是哪个版本"
+  ],
+  "correct": 0,
+  "why": "输入相同，才能看出是不是模型变了；状态页只报故障，模型也常说错自己的版本。"
+ },
+ {
+  "id": "asd-q-operate-06",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "模型悄悄换了",
+  "statement": "代码里写的模型名是 latest，供应商更新时，它会自动指向新模型。",
+  "question": "怎样避免模型在你不知情时被换掉？",
+  "point": "固定模型版本",
+  "options": [
+   "写带日期的版本，换版前先跑评测",
+   "继续用 latest，每天抽查输出",
+   "继续用 latest，把温度设为 0"
+  ],
+  "correct": 0,
+  "why": "抽查只能事后发现；温度只影响随机性，挡不住换模型。"
+ },
+ {
+  "id": "asd-q-operate-07",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "总数正常，有人投诉",
+  "statement": "任务完成率一直是 94%，没有告警。但有一家客户说，这两天几乎全失败。",
+  "question": "监控怎么改？",
+  "point": "平均数会盖住局部",
+  "options": [
+   "按客户、模型和提示词版本分开看",
+   "把总完成率的告警线提到 95%",
+   "把统计窗口从一天缩短到一小时"
+  ],
+  "correct": 0,
+  "why": "一家客户占比小，拉不动总数；调告警线或窗口，看的还是总平均。"
+ },
+ {
+  "id": "asd-q-operate-08",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "运行记录里有手机号",
+  "statement": "每次运行都记录模型的输入输出，方便排查问题。里面有用户的手机号和地址。",
+  "question": "怎么保存？",
+  "point": "记录先遮盖再保存",
+  "options": [
+   "先遮盖个人信息，再设期限和权限",
+   "原样长期保存，只开放给工程师",
+   "不存输入输出，只记耗时和费用"
+  ],
+  "correct": 0,
+  "why": "只记耗时，查不出为什么答错；原样长期存，泄露的后果和范围都更大。"
+ },
+ {
+  "id": "asd-q-operate-09",
+  "source": "asd-ov-operate",
+  "topic": "agentic-system-design",
+  "title": "影子运行通过了",
+  "statement": "新版接收复制来的线上请求，结果不给用户看，写操作只做模拟。它的得分比旧版好。",
+  "question": "下一步怎么上线？",
+  "point": "影子之后还要灰度",
+  "options": [
+   "先给 5% 的用户用，随时能退回",
+   "给全部用户用，请求已经够真实",
+   "继续影子运行，等到零差错再上"
+  ],
+  "correct": 0,
+  "why": "影子里没有用户反应，也没有真实写入；小比例放开，才看得到这两样。"
+ }
+]
