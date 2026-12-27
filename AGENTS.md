@@ -53,7 +53,7 @@ Run what applies to your change; all must pass before you hand work back (detail
 
 ```bash
 uv run trellis --all validate                       # 0 errors
-uv run --with pytest python -m pytest -q            # trellis tests
+uv run --extra dev python -m pytest -q            # trellis tests
 python3 -B scripts/check_wikilinks.py | tail -1     # "0 dead link(s)"
 python3 scripts/plain_style.py <learning pages>     # WRITING_RULES, machine-checkable half (--outline for LP pages)
 python3 scripts/phone_diagrams.py <file.md | dir>   # text diagrams fit a phone (rule 12)
@@ -283,7 +283,7 @@ Full procedure, lessons and red flags: `.claude/skills/building-company-intervie
 
 ```bash
 uv run trellis --all validate                  # 0 errors is the bar
-uv run --with pytest python -m pytest -q       # trellis tests (tests/ only)
+uv run --extra dev python -m pytest -q       # trellis tests (tests/ only)
 cd vault/interviews/companies/stripe && python3 -m pytest problems -q   # a kit's suite
 uv run trellis kit verify_suites --co stripe "problems/q1*"   # kit acceptance gate
 uv run trellis kit coverage --co snowflake                   # sighting-weighted coverage → research/companies/<co>/reports/

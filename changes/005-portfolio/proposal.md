@@ -13,4 +13,4 @@ agents and kept correct. There is no log of what was measured.
 
 ## Not in this change
 
-A licence (Chi's decision: the study content is his). Merging, deploying, renaming the package.
+A licence (the author's decision, because of the study content). Merging, deploying, renaming the package.

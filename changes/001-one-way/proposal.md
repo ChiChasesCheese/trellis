@@ -11,7 +11,7 @@
 
 ## After
 
-`scripts/` (commands) → `planner/` (Chi's daily planner, change 002) → `trellis/` (the library). Never the other way, no
+`scripts/` (commands) → `planner/` (the author's daily planner, change 002) → `trellis/` (the library). Never the other way, no
 cycles, and one client. A test holds each rule, so the next agent cannot quietly undo it.
 
 ## Decisions

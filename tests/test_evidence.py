@@ -92,18 +92,25 @@ def check(root: Path, capsys) -> tuple[int, str]:
     return code, said.out + said.err
 
 
-def test_EV_3_the_example_is_clean_and_a_card_on_a_missing_topic_is_an_error(tmp_path, capsys):
-    root = example(tmp_path)
-    assert check(root, capsys)[0] == 0
-    card = next(root.rglob("http-revalidation-304.md"))
-    card.write_text(card.read_text(encoding="utf-8").replace("node: reuse.revalidation", "node: reuse.etags"), encoding="utf-8")
-    code, said = check(root, capsys)
-    assert code == 1 and "http-revalidation-304" in said and "reuse.etags" in said
+MISTAKES = [("cards/http-revalidation-304.md", "node: reuse.revalidation", "node: reuse.etags"),
+            ("skeleton/http-caching.yaml", "summary: ETag, If-None-Match and the 304 answer.\n    requires: [reuse.freshness]",
+             "summary: ETag, If-None-Match and the 304 answer.\n    requires: [reuse.variants]")]
 
 
-def test_EV_3_a_topic_taught_before_what_it_needs_is_an_error(tmp_path, capsys):
+def test_EV_3_the_example_is_clean(tmp_path, capsys):
+    assert check(example(tmp_path), capsys)[0] == 0
+
+
+@pytest.mark.parametrize("n", [0, 1])
+def test_EV_3_each_mistake_in_the_readme_is_answered_as_the_readme_says(n, tmp_path, capsys):
     root = example(tmp_path)
-    skeleton = root / "skeleton/http-caching.yaml"
-    skeleton.write_text(skeleton.read_text(encoding="utf-8").replace("requires: [basics.permission]", "requires: [reuse.revalidation]"), encoding="utf-8")
+    name, old, new = MISTAKES[n]
+    path = next(p for p in root.rglob("*") if str(p).endswith(name))
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
     code, said = check(root, capsys)
-    assert code == 1 and "reuse.freshness" in said and "reuse.revalidation" in said
+    shown = re.findall(r"```text\n(.*?)```", (ROOT / "README.md").read_text(encoding="utf-8"), re.S)[n]
+    assert code == 1
+    for part in re.split(r"…|\n", shown.removeprefix("error: ")):   # … stands for the path of the checkout
+        assert part.strip() in said

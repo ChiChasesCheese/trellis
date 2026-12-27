@@ -1,6 +1,6 @@
 # Commands call the planner, the planner calls the library
 
-Three layers, one direction: `scripts/` (commands, a few lines each) → `planner/` (Chi's own study planner: these decks, this budget,
+Three layers, one direction: `scripts/` (commands, a few lines each) → `planner/` (the author's own study planner: these decks, this budget,
 this config) → `trellis/` (the library anybody could use). A module may import what is to its right, never what is to its left, and
 there are no cycles, not even hidden in a function. `tests/test_architecture.py` parses the imports and fails otherwise.
 

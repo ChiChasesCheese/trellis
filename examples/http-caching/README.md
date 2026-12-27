@@ -8,4 +8,4 @@ uv run trellis --root examples/http-caching --domain http-caching build -o /tmp/
 ```
 
 `skeleton/http-caching.yaml` says which topics exist and what must be known before what. Now break something: change `node:` in one of the
-cards to a topic that is not in the skeleton, or let `freshness` require `revalidation`, and run `validate` again.
+cards to a topic that is not in the skeleton, or let `revalidation` require `variants`, and run `validate` again.

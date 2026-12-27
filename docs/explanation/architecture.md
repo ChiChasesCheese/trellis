@@ -32,7 +32,7 @@ on a cycle, on an arrow that points up, and on a module that grows past the limi
 
 | Layer | What | Changes when |
 |---|---|---|
-| `scripts/` | commands. The planner's hold only the command line; the tools for LeetCode data and one-off checks still hold their own logic | a command is added |
+| `scripts/` | commands. The planner's hold the command line and, for the morning run, the order of the steps; the tools for LeetCode data and one-off checks still hold their own logic | a command is added |
 | `planner/` | the author's daily planner | the author studies differently |
 | `trellis/` | the library and the `trellis` command | the formats or Anki change |
 
@@ -50,10 +50,10 @@ on a cycle, on an arrow that points up, and on a module that grows past the limi
 | Step | Does | Never |
 |---|---|---|
 | `model/` | days, dates, budgets: plain functions and data | reads a file |
-| `inputs/` | reads the config, the vault, the history, the collection | writes |
+| `inputs/` | reads the config, the vault, the history, the collection; may build a deck in a temporary folder to read it | changes Anki or a project file |
 | `decide/` | today's plan, as a value | reads or writes anything |
-| `report/` | the page and the dashboard | changes Anki |
-| `apply/` | moves cards, sets limits, writes the state files | picks what is studied |
+| `report/` | the page, the dashboard, and the line the day adds to the history | changes Anki |
+| `apply/` | moves cards, sets limits, writes what tomorrow's run starts from | picks what is studied |
 | `quick/`, `questions/` | the two kinds of test deck: their cards, checks and pages. They push their own new notes | touch the daily plan |
 
 A change to what is studied is a change in `decide/`, tested with an invented vault. How a write reaches Anki is `apply/`, checked by

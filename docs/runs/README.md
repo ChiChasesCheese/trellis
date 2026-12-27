@@ -41,7 +41,7 @@ and the list of commands hold private data and stay on the machine.
 | Files written by each command, by SHA-256 | | the same, except one deck package, whose zip carries a time |
 | Notes of every deck built: id, fields, tags, deck, position; note types | 31,886 fingerprints | the same |
 
-**First comparison: 76 of 69 × 3 files "differed", all through my own mistakes.** It counted the virtual environment, and files that git ignores were
+**First comparison: 76 of the 207 output files (three for each command) "differed", all through mistakes in the comparison.** It counted the virtual environment, and files that git ignores were
 left over from one command to the next. A third difference was real but not in the code: the LeetCode dashboard trusts a
 cache for six hours by its file time, which was not the same in the two copies.
 
