@@ -197,7 +197,6 @@ OVER_LONGEST = {
     "trellis/build.py:build_package": 88,
     "trellis/cli/loop.py:cmd_grow": 87,
     "trellis/triage.py:accept": 87,
-    "scripts/deck_audit.py:main": 86,
     "scripts/study_map.py:main": 83,
     "trellis/scaffold.py:import_cards": 82,
 }

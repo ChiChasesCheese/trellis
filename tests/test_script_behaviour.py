@@ -285,3 +285,57 @@ def test_CO_6_check_lld_problems_lists_the_same_problems(monkeypatch, tmp_path, 
     monkeypatch.setattr(cl, "render", lambda slug, text: text + "stale")
     problems = [p.replace(str(tmp_path), "TMP") for p in cl.check(project, "p.demo", company=company)]
     assert digest("\n".join(problems)) == expected
+
+
+# ---- deck_audit.main -------------------------------------------------------------------------------------------------------------
+
+def audit_collection(path: Path) -> None:
+    import sqlite3
+    db = sqlite3.connect(path)
+    db.executescript("""
+        create table notetypes (id integer, name text); create table fields (ntid integer, name text, ord integer);
+        create table decks (id integer, name text); create table revlog (cid integer, type integer, ease integer);
+        create table cards (id integer, nid integer, did integer, odid integer, type integer, queue integer, ivl integer, lapses integer);
+        create table notes (id integer, mid integer, tags text, flds text);
+    """)
+    db.executemany("insert into notetypes values (?, ?)", [(1, "Basic"), (2, "Cloze"), (3, "Quick")])
+    db.executemany("insert into fields values (?, ?, ?)", [(m, n, i) for m in (1, 2, 3) for i, n in enumerate(["Question", "Answer", "Crumb"])])
+    db.executemany("insert into decks values (?, ?)", [(10, "sys\x1f树"), (11, "📦 其他\x1fmisc"), (12, "Plain")])
+    db.executemany("insert into revlog values (?, ?, ?)", [(100, 1, 3), (101, 1, 1), (102, 1, 4), (103, 0, 3)])
+    cards = [(100, 1, 10, 0, 2, 2, 30, 1), (101, 1, 10, 0, 2, 2, 40, 0), (102, 2, 11, 0, 2, 2, 25, 2), (103, 3, 11, 0, 0, 0, 0, 0),
+             (104, 4, 12, 10, 1, -1, 5, 0), (105, 5, 10, 0, 2, 2, 22, 0), (106, 6, 10, 0, 0, 0, 0, 0), (107, 7, 10, 0, 0, 0, 0, 0),
+             (108, 8, 12, 0, 0, 0, 0, 0)]
+    db.executemany("insert into cards values (?,?,?,?,?,?,?,?)", cards)
+    long_answer = "很长的答案内容。" * 300
+    near = "一致性哈希把节点和键映射到同一个环上，节点增减时只迁移相邻区间的键，所以比取模分片搬动的数据少得多。"
+    notes = [
+        (1, 1, "sys::a", ["怎么实现一个分布式限流器", "<b>令牌桶</b>补充速率固定<br>请求先取令牌<pre>code()</pre>", "系统 › 限流"]),
+        (2, 2, "sys::b", ["Cloze 题目 {{c1::缓存}} 是什么意思呢", "", "系统 › 缓存策略"]),
+        (3, 3, "other", ["短题目 quick", "好", "系统 › 缓存策略（旧）"]),
+        (4, 1, "zzz", ["一个英文答案的问题怎么回答", "This answer is written entirely in English so it is flagged " * 3, ""]),
+        (5, 1, "sys::c", ["本题如何用一致性哈希做分片迁移", near, "系统 › 哈希"]),
+        (6, 1, "sys::d", ["如何用一致性哈希做分片迁移节点增减", near + "。", "系统 › 哈希"]),
+        (7, 1, "sys::e", ["怎么实现一个分布式限流器", "完全不同的另一个回答，这里有足够多的文字用来区分。" * 2, "系统 › 限流"]),
+        (8, 1, "none", ["很长很长的答案会被标记", long_answer, "杂 › 缓存"]),
+    ]
+    db.executemany("insert into notes values (?, ?, ?, ?)", [(i, m, t, "\x1f".join(f)) for i, m, t, f in notes])
+    db.commit()
+    db.close()
+
+
+def test_CO_6_deck_audit_writes_the_same_files(monkeypatch, tmp_path, capsys):
+    import deck_audit as da
+    audit_collection(tmp_path / "collection.anki2")
+    (tmp_path / "skeleton").mkdir()
+    for name in ("sys", "other"):
+        (tmp_path / "skeleton" / f"{name}.yaml").write_text("x: 1\n", encoding="utf-8")
+    monkeypatch.setattr(da, "ROOT", tmp_path)
+    monkeypatch.setattr(da, "OUT", tmp_path / "audit")
+    monkeypatch.setattr(da, "COLLECTION", tmp_path / "collection.anki2")
+    monkeypatch.setattr(da, "invoke", lambda action: None)
+    monkeypatch.setattr(sys, "argv", ["deck_audit.py", "--sample", "2"])
+    assert da.main() == 0
+    files = {p.relative_to(tmp_path / "audit").as_posix(): digest(p.read_text(encoding="utf-8")) for p in sorted((tmp_path / "audit").rglob("*")) if p.is_file()}
+    assert {"summary.md", "flags.tsv", "dups.tsv", "notes.jsonl", "leaves.tsv", "overlap.tsv"} <= set(files)
+    assert digest(capsys.readouterr().out) == "939fce5ee6ecd131"
+    assert digest(json.dumps(files, sort_keys=True)) == "85e69ecf569c7664"
