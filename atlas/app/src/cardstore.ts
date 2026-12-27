@@ -22,14 +22,16 @@ export interface CardStore {
   requestRows: (nodeId: string) => void;
   /** ask for the bodies of the branch this node sits in (the whole domain when the index lists no branch files) */
   requestNode: (nodeId: string) => void;
-  requestAll: () => void;
   /** a link to one card: read the file that holds it (via the domain's card -> branch map), else the whole domain */
   requestCard: (cardId: string) => void;
+  /** where a card asked for by link stands while its body is not in `bodies` */
+  linkState: (cardId: string) => LinkState;
+  retryCard: (cardId: string) => void;
   retryNode: (nodeId: string) => void;
   retryRows: (nodeId: string) => void;
-  /** the whole-domain file has been read, so a card id that is not in `index` does not exist */
-  complete: boolean;
 }
+
+export type LinkState = { status: "loading" } | { status: "missing" } | { status: "error"; error: Error };
 
 const WHOLE = "*";
 
@@ -38,6 +40,8 @@ const WHOLE = "*";
 export function useCardStore(loader: Loader, domainId: string, tree: Tree | null, cardFiles: Record<string, string> | undefined, cardWhere?: string | null, cardFind?: string | null): CardStore {
   const [files, setFiles] = useState<Record<string, Remote<CardLine[]>>>({});
   const asked = useRef(new Set<string>());
+  // card id -> the file asked for it; null when the card -> branch map says the domain has no such card
+  const [linked, setLinked] = useState<ReadonlyMap<string, string | null>>(new Map());
   const [list, setList] = useState<Remote<CardFind[]> | null>(null);
   const askedList = useRef(false);
   useEffect(() => {
@@ -107,19 +111,43 @@ export function useCardStore(loader: Loader, domainId: string, tree: Tree | null
   );
   const requestNode = useCallback((nodeId: string) => load(asked.current.has(WHOLE) ? WHOLE : keyOf(nodeId)), [load, keyOf]);
   const requestRows = useCallback((nodeId: string) => (cardFind ? loadList() : requestNode(nodeId)), [cardFind, loadList, requestNode]);
-  const requestAll = useCallback(() => load(WHOLE), [load]);
   const requestCard = useCallback(
     (cardId: string) => {
-      if (!cardWhere || !cardFiles) return load(WHOLE);
+      const read = (key: string | null) => {
+        if (!alive.current) return;
+        setLinked((m) => new Map(m).set(cardId, key));
+        if (key) load(key);
+      };
+      if (!cardWhere || !cardFiles) return read(WHOLE);
       loader.where(cardWhere).then(
-        (map) => alive.current && load(map[cardId] && cardFiles[map[cardId]] ? map[cardId] : WHOLE),
-        () => alive.current && load(WHOLE),
+        (map) => {
+          const branch = Object.prototype.hasOwnProperty.call(map, cardId) ? map[cardId]! : null;
+          read(branch === null ? null : cardFiles[branch] ? branch : WHOLE);
+        },
+        () => read(WHOLE),
       );
     },
     [loader, load, cardFiles, cardWhere],
   );
+  const linkState = useCallback(
+    (cardId: string): LinkState => {
+      const key = linked.get(cardId);
+      if (key === null) return { status: "missing" };
+      const file = key === undefined ? undefined : files[key];
+      if (file?.status === "error") return { status: "error", error: file.error };
+      return { status: file?.status === "ok" ? "missing" : "loading" };
+    },
+    [linked, files],
+  );
+  const retryCard = useCallback(
+    (cardId: string) => {
+      const key = linked.get(cardId);
+      if (key) load(key, true);
+    },
+    [linked, load],
+  );
   const retryNode = useCallback((nodeId: string) => load(asked.current.has(WHOLE) ? WHOLE : keyOf(nodeId), true), [load, keyOf]);
   const retryRows = useCallback((nodeId: string) => (cardFind && files[WHOLE]?.status !== "ok" ? loadList(true) : retryNode(nodeId)), [cardFind, files, loadList, retryNode]);
 
-  return { index, bodies, state, bodyState, error, bodyError, requestRows, requestNode, requestAll, requestCard, retryNode, retryRows, complete: files[WHOLE]?.status === "ok" };
+  return { index, bodies, state, bodyState, error, bodyError, requestRows, requestNode, requestCard, linkState, retryCard, retryNode, retryRows };
 }

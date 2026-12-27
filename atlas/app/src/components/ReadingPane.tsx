@@ -68,7 +68,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
   if (!node) {
     const r = domain.studied ?? 0;
     return (
-      <aside class="pane" aria-live="polite">
+      <aside class="pane">
         <h2>{shortTitle(domain.title)}</h2>
         <div class="figure">
           <b>{r}</b>
@@ -121,10 +121,10 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
     </>
   ) : null;
   return (
-    <aside class="pane" aria-live="polite">
+    <aside class="pane">
       <BackToMap onClick={toMap} label={t.backToMap} />
       <Crumb domainId={domain.id} domainTitle={domain.title} tree={tree} node={node} go={go} />
-      <h2>{node.title}</h2>
+      <h2 data-heading>{node.title}</h2>
       <div class="figure">
         <b>{node.studied ?? 0}</b>
         <span>{fill(t.figureStudied, { n: node.cards })}</span>

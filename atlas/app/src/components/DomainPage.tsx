@@ -1,16 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ComponentType } from "preact";
-import type { IndexDomain, SortKey } from "../contract";
+import type { Arrival } from "../arrival";
 import { useApp } from "../context";
 import { useAsync, useMedia, type Theme } from "../hooks";
 import { ancestors, buildTree, hasCardRows, openSet, type CardLevel } from "../tree";
-import { ownCards } from "../cards";
+import { cardLabel, ownCards } from "../cards";
 import { useCardStore } from "../cardstore";
 import { fill, useT } from "../strings";
 import { searchList } from "../results";
 import { shortTitle } from "../catalogue";
 import { hrefFor } from "../router";
-import { Rail } from "./Rail";
 import { TreeTable } from "./TreeTable";
 import { ReadingPane } from "./ReadingPane";
 import { CardView } from "./CardView";
@@ -30,19 +29,20 @@ interface Props {
   node: string | null;
   card: string | null;
   present: boolean;
-  domains: IndexDomain[];
-  sort: SortKey;
-  onSort: (k: SortKey) => void;
   query: string;
   onQuery: (q: string) => void;
   theme: Theme;
+  arrive: (a: Arrival) => void;
+  say: (words: string) => void;
 }
 
-export function DomainPage({ id, node, card, present, domains, sort, onSort, query, onQuery, theme }: Props) {
+export function DomainPage({ id, node, card, present, query, onQuery, theme, arrive, say }: Props) {
   const { loader, site, external } = useApp();
   const t = useT();
   const [dom, retry] = useAsync(() => loader.domain(id), [id]);
   const narrow = useMedia("(max-width: 700px)");
+  // stacked layout: an open card goes above the map, in the document as on the screen
+  const stacked = useMedia("(max-width: 1100px)");
   const [picked, setPicked] = useState<View | null>(null);
   const view: View = picked ?? (narrow ? "table" : "map");
   const [depth, setDepth] = useState(site.expand_depth);
@@ -174,6 +174,36 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
     if (linked.current && cardNode && !deepFit) setDeepFit(true);
   }, [cardNode, deepFit]);
 
+  // the reader asked for the map: the next arrival lands on the page's heading, not in the pane below
+  const toTop = useRef(false);
+  const link = card && !cardObj ? store.linkState(card) : null;
+  useEffect(() => {
+    if (!doc || !tree) return;
+    const domain = shortTitle(doc.title);
+    if (present) return arrive({ key: `present:${id}`, names: [domain], keepFocus: true });
+    if (card) {
+      if (cardObj && cardNode) {
+        const siblings = store.bodies.byNode.get(cardNode) ?? [cardObj];
+        const at = Math.max(0, siblings.findIndex((c) => c.id === card));
+        arrive({ key: `c:${card}`, names: [cardLabel(cardObj), domain], count: fill(t.cardPos, { i: at + 1, n: siblings.length }) });
+      } else if (link?.status === "missing") arrive({ key: `c:${card}:missing`, names: [t.cardMissing, domain] });
+      else if (link?.status === "error") arrive({ key: `c:${card}:failed`, names: [t.dataFailed, domain] });
+      return;
+    }
+    const n = node ? tree.byId.get(node) : undefined;
+    const over = n ?? doc;
+    arrive({
+      key: `n:${id}:${n?.id ?? ""}`,
+      names: n ? [n.title, domain] : [domain],
+      count: fill(t.stripLabel, { studied: over.studied ?? 0, cards: over.cards }),
+      toTop: toTop.current,
+    });
+    toTop.current = false;
+  }, [doc, tree, present, id, node, card, cardObj, cardNode, link?.status, t, arrive]);
+  useEffect(() => {
+    if (list && !waiting) say(fill(t.resultCount, { n: list.total }));
+  }, [list?.total, waiting, query, say]);
+
   const goTo = (hash: string) => {
     location.hash = hash;
   };
@@ -182,6 +212,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
   const toMap = () => {
     if (card && cardNode) {
       back.current = true;
+      toTop.current = true;
       go(cardNode);
     } else window.scrollTo?.({ top: 0 });
   };
@@ -197,26 +228,69 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
     });
   const depths = DEPTHS.includes(site.expand_depth) ? DEPTHS : [...DEPTHS, site.expand_depth].sort((a, b) => a - b);
 
-  if (dom.status === "loading") return <div class="app"><Rail domains={domains} current={id} sort={sort} onSort={onSort} /><Skeleton /></div>;
+  if (dom.status === "loading")
+    return (
+      <main class="main" id="main">
+        <Skeleton />
+      </main>
+    );
   if (dom.status === "error" || !doc || !tree)
     return (
-      <div class="app">
-        <Rail domains={domains} current={id} sort={sort} onSort={onSort} />
+      <main class="main" id="main">
         <ErrorState error={dom.status === "error" ? dom.error : new Error(t.emptyData)} retry={retry} />
-      </div>
+      </main>
     );
 
   if (present) return <Present domain={doc} tree={tree} exit={() => (location.hash = hrefFor({ name: "domain", id, node: null, card: null }))} />;
 
   const hasSnapshot = doc.snapshot_date != null;
+  const paneFirst = stacked && !!card;
+  const pane = card && cardObj && cardNode ? (
+        <CardView
+          domainId={id}
+          domainTitle={doc.title}
+          tree={tree}
+          node={tree.byId.get(cardNode)!}
+          card={cardObj}
+          siblings={store.bodies.byNode.get(cardNode) ?? [cardObj]}
+          external={external}
+          go={go}
+          toMap={toMap}
+          goCard={goCard}
+        />
+      ) : card ? (
+        <aside class="pane">
+          {link?.status === "missing" ? (
+            <>
+              <p class="empty" data-heading>{t.cardMissing}</p>
+              <p class="sec sec--back"><a href={hrefFor({ name: "domain", id, node: null, card: null })}>{shortTitle(doc.title)}</a></p>
+            </>
+          ) : link?.status === "error" ? (
+            <ErrorState error={link.error} retry={() => store.retryCard(card)} />
+          ) : (
+            <Loading />
+          )}
+        </aside>
+      ) : (
+        <ReadingPane
+          domain={doc}
+          tree={tree}
+          site={site}
+          node={sel}
+          cards={{ own: sel ? store.bodies.byNode.get(sel.id) ?? [] : [], state: sel ? store.bodyState(sel.id) : "idle", error: sel ? store.bodyError(sel.id) : null }}
+          retryCards={() => sel && store.retryNode(sel.id)}
+          external={external}
+          hasSnapshot={hasSnapshot}
+          go={go}
+          toMap={toMap}
+        />
+      );
   return (
-    // with a card open, a narrow screen puts the reading pane first: the card is what the reader came for, and a short
-    // card then sits at the top without any blank room below it
-    <div class={`app${card ? " app--card" : ""}`}>
-      <Rail domains={domains} current={id} sort={sort} onSort={onSort} />
-      <main class="main">
+    <>
+      {paneFirst && pane}
+      <main class="main" id="main">
         <div class="bar">
-          <h1>{shortTitle(doc.title)}</h1>
+          <h1 data-heading={!card && !sel ? true : undefined}>{shortTitle(doc.title)}</h1>
           <div class="seg" role="group" aria-label={t.viewLabel}>
             <button aria-pressed={view === "map"} onClick={() => setPicked("map")}>{t.viewMap}</button>
             <button aria-pressed={view === "table"} onClick={() => setPicked("table")}>{t.viewTable}</button>
@@ -232,19 +306,23 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           <button class="btn btn--toggle" aria-pressed={cardLevel} title={t.cardLevelHint} onClick={() => setCardLevel(!cardLevel)}>
             {t.cardLevel}
           </button>
-          <a class="btn btn--link wide-only" href={`#/present/${encodeURIComponent(id)}`}>{t.present}</a>
+          <a class="btn btn--link wide-only" href={hrefFor({ name: "present", id })}>{t.present}</a>
         </div>
         {!doc.nodes.length && <p class="empty notice">{t.noNodes}</p>}
         {doc.nodes.length > 0 && !doc.cards && <p class="empty notice">{t.noCardsDomain}</p>}
         {doc.nodes.length > 0 && !hasSnapshot && <p class="empty notice"><b>{t.noSnapshotBold}</b>{t.noSnapshotRest}</p>}
-        {list && !list.total && !waiting && <p class="empty notice" role="status">{fill(t.noMatch, { q: query.trim() })}</p>}
+        {list && !list.total && !waiting && <p class="empty notice">{fill(t.noMatch, { q: query.trim() })}</p>}
         {node && tree && !tree.byId.has(node) && <p class="empty notice" role="status">{fill(t.nodeMissing, { id: node })}</p>}
         <div class={`stage stage--${searching ? "results" : view}`}>
           {searching && list ? (
             <Results domainId={id} query={query} list={list} waiting={waiting} onNode={pickNode} onCard={pickCard} onClear={() => onQuery("")} />
           ) : view === "map" ? (
             mapErr ? (
-              <p class="empty notice">{fill(t.mapFailed, { msg: mapErr.message })}</p>
+              // the usual cause is a redeploy that took this build's chunk away, and a failed import stays failed
+              <p class="empty notice">
+                {fill(t.mapFailed, { msg: mapErr.message })}{" "}
+                <button class="btn" onClick={() => location.reload()}>{t.reload}</button>
+              </p>
             ) : MapView ? (
               <>
                 <MapView
@@ -291,44 +369,7 @@ export function DomainPage({ id, node, card, present, domains, sort, onSort, que
           )}
         </div>
       </main>
-      {card && cardObj && cardNode ? (
-        <CardView
-          domainId={id}
-          domainTitle={doc.title}
-          tree={tree}
-          node={tree.byId.get(cardNode)!}
-          card={cardObj}
-          siblings={store.bodies.byNode.get(cardNode) ?? [cardObj]}
-          external={external}
-          go={go}
-          toMap={toMap}
-          goCard={goCard}
-        />
-      ) : card ? (
-        <aside class="pane" aria-live="polite">
-          {store.complete ? (
-            <>
-              <p class="empty">{t.cardMissing}</p>
-              <p class="sec sec--back"><a href={hrefFor({ name: "domain", id, node: null, card: null })}>{shortTitle(doc.title)}</a></p>
-            </>
-          ) : (
-            <Loading />
-          )}
-        </aside>
-      ) : (
-        <ReadingPane
-          domain={doc}
-          tree={tree}
-          site={site}
-          node={sel}
-          cards={{ own: sel ? store.bodies.byNode.get(sel.id) ?? [] : [], state: sel ? store.bodyState(sel.id) : "idle", error: sel ? store.bodyError(sel.id) : null }}
-          retryCards={() => sel && store.retryNode(sel.id)}
-          external={external}
-          hasSnapshot={hasSnapshot}
-          go={go}
-          toMap={toMap}
-        />
-      )}
-    </div>
+      {!paneFirst && pane}
+    </>
   );
 }

@@ -128,8 +128,8 @@ describe("domain", () => {
     go("#/d/alpha");
     render(<App loader={fixtureLoader()} />);
     await screen.findByRole("treegrid");
-    fireEvent.click(screen.getAllByRole("button", { name: "展开" })[0]!);
-    fireEvent.click(await screen.findByRole("button", { name: /第二课/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /^展开 / })[0]!);
+    fireEvent.click(await screen.findByRole("button", { name: /^第二课/ }));
     expect(location.hash).toBe("#/d/alpha/n/basics.two");
     await screen.findByText("第二课问题 1");
     const back = document.querySelector(".ix-a") as HTMLElement;
@@ -477,10 +477,10 @@ describe("theme", () => {
   });
 });
 
-const openLeaf = async (name: RegExp = /第一课/) => {
-  fireEvent.click(screen.getAllByRole("button", { name: "展开" })[0]!);
+const openLeaf = async (name: RegExp = /^第一课/) => {
+  fireEvent.click(screen.getAllByRole("button", { name: /^展开 / })[0]!);
   const row = (await screen.findByRole("button", { name })).closest('[role="row"]') as HTMLElement;
-  fireEvent.click(within(row).getByRole("button", { name: "展开" }));
+  fireEvent.click(within(row).getByRole("button", { name: /^展开 / }));
 };
 
 describe("cards in the tree", () => {
@@ -517,7 +517,7 @@ describe("cards in the tree", () => {
     render(<App loader={createLoader(SOURCE, { fetchImpl: slow, delayMs: 1 })} />);
     await screen.findByRole("treegrid");
     await openLeaf();
-    fireEvent.click(await screen.findByRole("button", { name: /第一课$/ }));
+    fireEvent.click(await screen.findByRole("button", { name: /^第一课$/ }));
     await screen.findByRole("button", { name: "第一课问题 1，学过" });
     expect(document.querySelector(".pane .ix")).toBeNull();
     await waitFor(() => expect(document.querySelector(".pane p.loading"), document.querySelector(".pane")?.outerHTML).toBeTruthy());
@@ -541,14 +541,14 @@ describe("cards in the tree", () => {
     await screen.findByRole("treegrid");
     await openLeaf(); // opens 基础 by hand, then 第一课
     await screen.findByRole("button", { name: "第一课问题 1，学过" });
-    fireEvent.click(screen.getByRole("button", { name: /第二课/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^第二课/ }));
     await waitFor(() => expect(location.hash).toBe("#/d/alpha/n/basics.two"));
     // 基础 is now also an ancestor of the selection: a flip of the default would have closed it
     expect(screen.getByRole("button", { name: "第一课问题 1，学过" })).toBeTruthy();
     // and the branch holding the selection can still be closed by hand
     const top = screen.getByRole("button", { name: /^基础/ }).closest('[role="row"]') as HTMLElement;
-    fireEvent.click(within(top).getByRole("button", { name: "收起" }));
-    await waitFor(() => expect(screen.queryByRole("button", { name: /第二课/ })).toBeNull());
+    fireEvent.click(within(top).getByRole("button", { name: /^收起 / }));
+    await waitFor(() => expect(screen.queryByRole("button", { name: /^第二课/ })).toBeNull());
   });
 
   it("a link to a node that is not on the map says so instead of failing silently", async () => {
@@ -577,7 +577,7 @@ describe("cards in the tree", () => {
     await screen.findByText("1 / 4");
     const pane = document.querySelector(".pane--card") as HTMLElement;
     expect(within(pane).getAllByRole("link").map((a) => a.textContent)).toContain("第一课");
-    expect((within(pane).getByRole("button", { name: /上一张/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(within(pane).getByRole("button", { name: /上一张/ }).getAttribute("aria-disabled")).toBe("true");
     const back = pane.querySelector(".ix-a") as HTMLElement;
     expect(back.hidden).toBe(true);
     fireEvent.click(within(pane).getByRole("button", { name: "看背面" }));
@@ -676,7 +676,7 @@ describe("site settings and language", () => {
     expect(screen.getByLabelText("Search nodes and cards in this domain")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Cards" })).toBeTruthy();
     expect(screen.getByText("My Atlas")).toBeTruthy();
-    expect(document.title).toBe("My Atlas");
+    await waitFor(() => expect(document.title).toBe("甲 Alpha · My Atlas"));
     expect(screen.queryByText("地图")).toBeNull();
   });
 

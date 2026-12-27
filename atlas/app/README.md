@@ -50,8 +50,8 @@ the branch files from `card_files`; one is read only when a card's content is sh
 selected node (it shows its loading line meanwhile), or an opened card (`#/d/<id>/c/<card>`, found through `card_where`).
 A body replaces its list entry once read (`mergeCards` in `cards.ts`); `store.index` is the merged rows, `store.bodies` only
 what has been read. A domain without `card_find` (an older export) keeps the old path: rows come from the branch file, or the
-whole `cards.jsonl` when there is no `card_files` either. A card id that is in neither the list nor `card_where` reads the
-whole domain, and `complete` then means that id does not exist. Each file is fetched once (`loader.cards`, `loader.find`).
+whole `cards.jsonl` when there is no `card_files` either. A card id that `card_where` does not list is reported
+missing without reading any card file; a file that fails to load says so, with a retry. Each file is fetched once (`loader.cards`, `loader.find`).
 
 Measured on a real export (系统设计, 4,169 cards, `vite preview`, bytes on the wire): first load 87 kB (app code), unfold a
 leaf 134 kB (`find.json`), search 幂等 on a cold page 134 kB (the same file; 0 more once it is read), open a card 92 kB
@@ -77,7 +77,7 @@ allows inline `<style>` (`style-src 'self' 'unsafe-inline'`), which mermaid's SV
 list (`Results.tsx`, `results.ts`): a first line "N 处", then one row per hit, nodes first (title with the match in
 `<mark>`, its path in faint text, its strip and studied/cards), then cards (label with `<mark>`, the leaf's path). At most 200
 rows are drawn and the rest is counted ("还有 N 处未列出"). ↑/↓ move, Enter opens, Esc clears (the keys work while the
-search box has focus; a row that has focus is a link and keeps its own Enter). A node row selects the node, a card row
+search box has focus; a row that has focus is a link and keeps its own Enter). The search box is a combobox over the list while there is a query, and the count is announced. A node row selects the node, a card row
 opens `#/d/<id>/c/<card>`; either clears the query, so the tree comes back with the choice framed. The search no longer
 changes which branches are open, and the card list is read from the find index as before (rows appear when it arrives).
 
@@ -90,6 +90,12 @@ box, both without a transition. A click on a map label never moves the view. The
 the underline and weight 600 (not colour alone); map connectors use `--map-line`, and a studied line is never paler than leaf-3,
 so they keep 3:1 on the dark stock.
 
+## Moving around
+
+A route change sets the title to "<card or node> · <domain> · <site>", says it once through the page's single `role=status`
+region, and moves focus to the new heading (`arrival.ts`). Not on first load, and not while the reader is in the search box,
+a select, the rail or a card's previous / next. The rail stays mounted from one domain to the next. A skip link goes past it.
+
 ## Language and settings
 
 Every string the page shows is in `src/strings.ts`, keyed by `site.lang` (`zh`, `en`; anything else reads as zh). Numbers
@@ -100,8 +106,9 @@ title is `site.title`; while the data is loading the header has no title. A `sit
 ## Components (`src/components/`)
 
 Header, Rail (catalogue as a sort-able list beside a domain), CatalogueTable (overview, sortable headers; 可以开始 in ink with a title, the whole row is one stretched link), Strip (the
-signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default),
-MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole), NextPanel (先补 / 可以开始 / 等前置 · 待写),
+signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the accessible view and the phone default: one tab
+stop, ↑ ↓ Home End between rows, → ← open, close and step, Enter selects),
+MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole; ← → move to its neighbours), NextPanel (先补 / 可以开始 / 等前置 · 待写),
 Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
 DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major),
 `strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `catalogue.ts` (sorting), `heat.ts`,

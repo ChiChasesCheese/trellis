@@ -31,6 +31,9 @@
   margin: var(--s3) calc(-1 * var(--s4)) 0; padding: var(--s2) var(--s4) calc(var(--s2) + env(safe-area-inset-bottom, 0px));
   background: var(--stock); border-top: 1px solid var(--rule); }
 .cardnav .btn { min-width: 84px; }
+.cardnav .btn[aria-disabled="true"] { opacity: 0.45; cursor: default; }
+/* the card's hidden heading has the focus: show it on the card */
+.pane h2.sr:focus-visible + .ix { outline: 2px solid var(--ink); outline-offset: 2px; }
 @media (max-width: 700px) { .cardnav .btn { height: 44px; } }
 .ix .diagram { margin: var(--s2) 0; max-width: 100%; overflow-x: auto; overflow-y: hidden; border: 1px solid var(--rule); border-radius: var(--r-ctl); background: var(--stock); padding: var(--s2); }
 .ix .diagram svg { display: block; max-width: none; height: auto; }
