@@ -12,14 +12,14 @@ of the codebases mapped onto them.
 
 from __future__ import annotations
 
-import json
 import re
-
-import yaml
+from datetime import date
 from pathlib import Path
 
 from . import frontmatter
+from .answers import read_json_answer
 from .cases import CASES_DIRNAME, write_case
+from .clippings import CLIPPINGS_DIRNAME
 from .codebases import Artefact, Codebase
 from .skeleton import Skeleton, load_skeleton
 
@@ -105,6 +105,34 @@ def triage_prompt(
     )
 
 
+def _place_reading(item: dict, where: str, skeleton: Skeleton, lens: str, taken: set[str], errors: list[str]) -> bool:
+    """What a `reading` item and a `case` item must both have: leaf nodes of the lens, a new slug, a title and a body.
+    Appends what is wrong to `errors`; True when the item got as far as the title and body check and passed it. A
+    slug that passed the checks is added to `taken`."""
+    nodes = item.get("nodes") or []
+    if not nodes:
+        errors.append(f"{where}: needs at least one node")
+        return False
+    for node in nodes:
+        if node not in skeleton.by_id:
+            errors.append(f"{where}: {lens} has no node {node!r}")
+        elif not skeleton.by_id[node].is_leaf:
+            errors.append(f"{where}: {node!r} is not a leaf")
+    slug = item.get("slug", "")
+    if not _SLUG_RE.match(slug):
+        errors.append(f"{where}: invalid slug {slug!r}")
+        return False
+    if slug in taken:
+        errors.append(f"{where}: slug {slug!r} already exists in the vault "
+                      "(note names must be unique — card links resolve by name)")
+        return False
+    taken.add(slug)
+    if not item.get("title") or not item.get("body"):
+        errors.append(f"{where}: needs a title and a body")
+        return False
+    return True
+
+
 def accept(
     proposal_path: str | Path,
     root: Path,
@@ -113,68 +141,36 @@ def accept(
 ) -> tuple[list[Path], list[str], list[dict]]:
     """Validate a proposal and write what it accepts. All-or-nothing:
     any error means nothing is written. Returns (written, errors, gaps)."""
-    raw = Path(proposal_path).read_text(encoding="utf-8")
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw)
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        return [], [f"{proposal_path}: invalid JSON: {exc}"], []
+    data, error = read_json_answer(proposal_path)
+    if error:
+        return [], [error], []
     codebase, ref = data.get("codebase", ""), data.get("ref", "")
     if not codebase or not ref:
         return [], [f"{proposal_path}: proposal must name its codebase and ref"], []
 
     errors: list[str] = []
     gaps: list[dict] = []
-    staged: list[tuple[Path, dict]] = []
+    staged: list[tuple[str, dict]] = []
     taken = set(existing_names)
-
     for i, item in enumerate(data.get("items") or []):
         where = f"item[{i}] {item.get('artefact', '?')}"
         verdict = item.get("verdict")
         if verdict not in VERDICTS:
             errors.append(f"{where}: verdict must be one of {VERDICTS}")
-            continue
-        if verdict == "skip":
-            continue
-        if verdict == "gap":
+        elif verdict == "gap":
             gaps.append(item)
-            continue
-
-        lens = item.get("lens")
-        skeleton = skeletons.get(lens)
-        if skeleton is None:
-            errors.append(f"{where}: unknown lens {lens!r}")
-            continue
-        nodes = item.get("nodes") or []
-        if not nodes:
-            errors.append(f"{where}: needs at least one node")
-            continue
-        for node in nodes:
-            if node not in skeleton.by_id:
-                errors.append(f"{where}: {lens} has no node {node!r}")
-            elif not skeleton.by_id[node].is_leaf:
-                errors.append(f"{where}: {node!r} is not a leaf")
-        slug = item.get("slug", "")
-        if not _SLUG_RE.match(slug):
-            errors.append(f"{where}: invalid slug {slug!r}")
-            continue
-        if slug in taken:
-            errors.append(f"{where}: slug {slug!r} already exists in the vault "
-                          "(note names must be unique — card links resolve by name)")
-            continue
-        taken.add(slug)
-        if not item.get("title") or not item.get("body"):
-            errors.append(f"{where}: needs a title and a body")
-            continue
-        if verdict == "case" and item.get("artefact") is None:
-            errors.append(f"{where}: a case must name the artefact it came from")
-            continue
-        if verdict == "reading" and not item.get("path"):
-            errors.append(f"{where}: a reading must name the artefact's path "
-                          "in the codebase, so its text can be clipped")
-            continue
-        staged.append((lens, item))
-
+        elif verdict != "skip":
+            lens = item.get("lens")
+            if skeletons.get(lens) is None:
+                errors.append(f"{where}: unknown lens {lens!r}")
+            elif _place_reading(item, where, skeletons[lens], lens, taken, errors):
+                if verdict == "case" and item.get("artefact") is None:
+                    errors.append(f"{where}: a case must name the artefact it came from")
+                elif verdict == "reading" and not item.get("path"):
+                    errors.append(f"{where}: a reading must name the artefact's path "
+                                  "in the codebase, so its text can be clipped")
+                else:
+                    staged.append((lens, item))
     if errors:
         return [], errors, gaps
 
@@ -194,32 +190,28 @@ def accept(
     return written, [], gaps
 
 
+def _write_note(path: Path, meta: dict, text: str) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(frontmatter.join(meta, text), encoding="utf-8")
+    return path
+
+
 def _write_reading_with_clipping(
     content: Path, root: Path, codebase: str, ref: str, item: dict
 ) -> list[Path]:
     """Subject matter from a codebase becomes a reading like any other,
     with the file itself clipped beside it — the same shape a clipped web
     article takes, so map notes and card footers need no special case."""
-    from .clippings import CLIPPINGS_DIRNAME
-
     slug, path_in_repo = item["slug"], item["path"]
     url = (f"https://github.com/{item.get('repo', codebase)}/blob/{ref}/"
            f"{path_in_repo}")
-
-    reading = content / "readings" / f"{slug}.md"
-    reading.parent.mkdir(parents=True, exist_ok=True)
     meta = {"nodes": item["nodes"], "title": item["title"], "url": url, "tags": item.get("tags") or ["codebase"]}
-    reading.write_text(frontmatter.join(meta, f"\n# {item['title']}\n\n{item['body'].strip()}\n"), encoding="utf-8")
-
-    written = [reading]
+    written = [_write_note(content / "readings" / f"{slug}.md", meta, f"\n# {item['title']}\n\n{item['body'].strip()}\n")]
     source = root / ".trellis" / "codebases" / codebase / path_in_repo
     if source.exists():
-        clip = content / CLIPPINGS_DIRNAME / f"{slug}-clip.md"
-        clip.parent.mkdir(parents=True, exist_ok=True)
         body = frontmatter.body(source.read_text(encoding="utf-8"))  # drop the source file's own frontmatter
         meta = {"title": item["title"], "source": url, "codebase": codebase, "clipped": ref[:12]}
-        clip.write_text(frontmatter.join(meta, f"\n{body.strip()}\n"), encoding="utf-8")
-        written.append(clip)
+        written.append(_write_note(content / CLIPPINGS_DIRNAME / f"{slug}-clip.md", meta, f"\n{body.strip()}\n"))
     return written
 
 
@@ -312,14 +304,9 @@ def accept_corpus(
     """Validate a corpus proposal and write the readings it accepts, with
     the section's text clipped beside each when the license allows.
     All-or-nothing. Returns (written, errors, gaps)."""
-    from .clippings import CLIPPINGS_DIRNAME
-
-    raw = Path(proposal_path).read_text(encoding="utf-8")
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw)
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        return [], [f"{proposal_path}: invalid JSON: {exc}"], []
+    data, error = read_json_answer(proposal_path)
+    if error:
+        return [], [error], []
     if data.get("corpus") != corpus.id:
         return [], [f"{proposal_path}: proposal is for {data.get('corpus')!r}, "
                     f"not {corpus.id!r}"], []
@@ -333,71 +320,42 @@ def accept_corpus(
         verdict = item.get("verdict")
         if verdict not in ("reading", "gap", "skip"):
             errors.append(f"{where}: verdict must be reading, gap or skip")
-            continue
-        if item.get("section") not in sections:
+        elif item.get("section") not in sections:
             errors.append(f"{where}: unknown section")
-            continue
-        if verdict == "skip":
-            continue
-        if verdict == "gap":
+        elif verdict == "gap":
             gaps.append(item)
-            continue
-        nodes = item.get("nodes") or []
-        if not nodes:
-            errors.append(f"{where}: needs at least one node")
-            continue
-        for node in nodes:
-            if node not in skeleton.by_id:
-                errors.append(f"{where}: {skeleton.domain} has no node {node!r}")
-            elif not skeleton.by_id[node].is_leaf:
-                errors.append(f"{where}: {node!r} is not a leaf")
-        slug = item.get("slug", "")
-        if not _SLUG_RE.match(slug):
-            errors.append(f"{where}: invalid slug {slug!r}")
-            continue
-        if slug in taken:
-            errors.append(f"{where}: slug {slug!r} already exists in the vault "
-                          "(note names must be unique — card links resolve by name)")
-            continue
-        taken.add(slug)
-        if not item.get("title") or not item.get("body"):
-            errors.append(f"{where}: needs a title and a body")
-            continue
-        staged.append(item)
+        elif verdict == "reading" and _place_reading(item, where, skeleton, skeleton.domain, taken, errors):
+            staged.append(item)
     if errors:
         return [], errors, gaps
 
     content = root / "vault" / skeleton.folder
-    text_dir = corpus.text_dir(root)
     written: list[Path] = []
     for item in staged:
-        section = sections[item["section"]]
-        slug = item["slug"]
-        # A free chapter fetched from the web keeps its own URL, so the
-        # existing clipping machinery matches the two; a book you own
-        # points at its home page and is tagged as the pointer it is.
-        url = section.locator if section.locator.startswith("http") else corpus.home
-        tags = ["canonical"] if corpus.is_free and url else ["book"]
-        reading = content / "readings" / f"{slug}.md"
-        reading.parent.mkdir(parents=True, exist_ok=True)
-        front = {"nodes": item["nodes"], "title": item["title"],
-                 "corpus": corpus.id, "section": section.id}
-        if url:
-            front["url"] = url
-        front["tags"] = tags
-        reading.write_text(frontmatter.join(front, f"\n# {item['title']}\n\n{item['body'].strip()}\n"), encoding="utf-8")
-        written.append(reading)
-        source = text_dir / f"{section.id}.md"
-        if corpus.is_free and url and source.exists():
-            clip = content / CLIPPINGS_DIRNAME / f"{slug}-clip.md"
-            clip.parent.mkdir(parents=True, exist_ok=True)
-            body = frontmatter.body(source.read_text(encoding="utf-8"))
-            from datetime import date
-            meta = {"title": section.title, "source": url, "corpus": corpus.id,
-                    "section": section.id, "clipped": date.today().isoformat()}
-            clip.write_text(frontmatter.join(meta, f"\n# {section.title}\n\n{body.strip()}\n"), encoding="utf-8")
-            written.append(clip)
+        written += _write_section_reading(content, corpus, sections[item["section"]], item, corpus.text_dir(root))
     return written, [], gaps
+
+
+def _write_section_reading(content: Path, corpus, section, item: dict, text_dir: Path) -> list[Path]:
+    """The reading for one accepted section, and its text clipped beside it when the corpus is free."""
+    slug = item["slug"]
+    # A free chapter fetched from the web keeps its own URL, so the
+    # existing clipping machinery matches the two; a book you own
+    # points at its home page and is tagged as the pointer it is.
+    url = section.locator if section.locator.startswith("http") else corpus.home
+    front = {"nodes": item["nodes"], "title": item["title"], "corpus": corpus.id, "section": section.id}
+    if url:
+        front["url"] = url
+    front["tags"] = ["canonical"] if corpus.is_free and url else ["book"]
+    written = [_write_note(content / "readings" / f"{slug}.md", front, f"\n# {item['title']}\n\n{item['body'].strip()}\n")]
+    source = text_dir / f"{section.id}.md"
+    if corpus.is_free and url and source.exists():
+        body = frontmatter.body(source.read_text(encoding="utf-8"))
+        meta = {"title": section.title, "source": url, "corpus": corpus.id,
+                "section": section.id, "clipped": date.today().isoformat()}
+        written.append(_write_note(content / CLIPPINGS_DIRNAME / f"{slug}-clip.md", meta,
+                                   f"\n# {section.title}\n\n{body.strip()}\n"))
+    return written
 
 
 def codebase_index(root: Path, name: str, domains: list[str]) -> str:

@@ -15,12 +15,11 @@ validated all-or-nothing before a file is written.
 
 from __future__ import annotations
 
-import json
-import re
 from pathlib import Path
 
 import yaml
 
+from .answers import read_json_answer
 from .corpus import Corpus, Outline
 from .skeleton import SkeletonError, load_skeleton
 
@@ -98,12 +97,9 @@ def accept_seed(proposal_path: str | Path, root: Path, corpus: Corpus,
                 ) -> tuple[Path | None, list[str], list[str]]:
     """Validate the drafted skeleton with the real loader and write it.
     Returns (path, errors, uncovered). All-or-nothing."""
-    raw = Path(proposal_path).read_text(encoding="utf-8")
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw)
-    try:
-        data = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        return None, [f"{proposal_path}: invalid JSON: {exc}"], []
+    data, error = read_json_answer(proposal_path)
+    if error:
+        return None, [error], []
     skeleton = data.get("skeleton")
     if not isinstance(skeleton, dict):
         return None, [f"{proposal_path}: no 'skeleton' object"], []

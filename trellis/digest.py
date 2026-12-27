@@ -15,11 +15,11 @@ book. The importer is `import_cards` with the provenance stamped on.
 from __future__ import annotations
 
 import json
-import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import frontmatter
+from .answers import read_json_answer
 from .cards import Card, leans_on_source
 from .corpus import Corpus, Outline, Section
 from .project import Project
@@ -192,12 +192,9 @@ def import_leaf(project: Project, leaf_id: str, json_path: str | Path,
     """Land an answer on one leaf: every card is forced onto it, given the
     provenance and tags asked for, and refused if it leans on its source.
     All-or-nothing."""
-    raw = Path(json_path).read_text(encoding="utf-8")
-    raw = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", raw)
-    try:
-        items = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        return [], [f"{json_path}: invalid JSON: {exc}"]
+    items, error = read_json_answer(json_path)
+    if error:
+        return [], [error]
     if not isinstance(items, list):
         return [], [f"{json_path}: expected a JSON array of cards"]
     errors = []

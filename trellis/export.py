@@ -233,86 +233,15 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
     index_rows = []
     counts = {"domains": 0, "nodes": 0, "cards": 0}
     for domain, pub in published.items():
-        sk = pub.skeleton
         pruned = published_skeleton(pub)
-        bear = bearing(pruned)
         snap = (latest or {}).get("domains", {}).get(domain)
-        snap_nodes = (snap or {}).get("nodes", {})
-        subtree: dict[str, int] = {}
-        own: dict[str, set[str]] = {}
-        for card in pub.cards:
-            own.setdefault(card.node, set()).add(card.id)
-        for card in pub.cards:
-            for n in sk.by_id[card.node].path():
-                subtree[n.id] = subtree.get(n.id, 0) + 1
-        readings: dict[str, list[dict]] = {}
-        for r in pub.readings:
-            row = {"title": r.title, **({"url": r.url} if r.url else {})}
-            for nid in r.nodes:
-                readings.setdefault(nid, []).append(row)
-        required_by: dict[str, list[str]] = {}
-        walk = [n for n in sk.walk() if n.id in pub.nodes]
-        for node in walk:
-            for req in node.requires:
-                if req in pub.nodes:
-                    required_by.setdefault(req, []).append(node.id)
-
-        nodes = []
-        holds: dict[str, float | None] = {}
-        for node in walk:
-            holds[node.id] = (snap_nodes.get(node.id, {}).get("hold")) if snap is not None else None
-        for order, node in enumerate(walk):
-            cards = subtree.get(node.id, 0)
-            entry = snap_nodes.get(node.id, {})
-            studied = reach = hold = judged = due = None
-            flags: list[str] = []
-            requires = [r for r in node.requires if r in pub.nodes]
-            sealed = ready = None
-            if snap is not None:
-                studied = min(entry.get("studied", 0), cards)
-                reach = round(studied / cards, 3) if cards else None
-                hold = entry.get("hold")
-                judged = entry.get("judged", 0)
-                due = entry.get("due", 0)
-                sealed = sealed_by(requires, holds)
-                ready = (node.is_leaf and cards > 0 and studied == 0 and not sealed
-                         and all(holds.get(r) is not None and holds[r] >= SEALS_AT for r in requires))
-                # `sealed` is decided here, from the exported holds; a flag the Snapshot carries is not read
-                on = set(entry.get("flags", [])) - {"sealed"}
-                if node.is_leaf and sealed:
-                    on.add("sealed")
-                flags = [f for f in FLAG_ORDER if f in on] + sorted(on - set(FLAG_ORDER))
-            lvl = level(studied, cards)
-            # the node's own cards studied by the Snapshot's date; null when the Snapshot does not say (ADR 0017)
-            seen = (sorted(i for i in entry.get("seen", []) if i in own.get(node.id, ()))
-                    if snap is not None and per_card else None)
-            nodes.append({
-                "id": node.id, "parent": node.parent.id if node.parent else None, "title": node.title,
-                "summary": node.summary, "core": node.core,
-                "requires": requires, "required_by": required_by.get(node.id, []),
-                "depth": len(node.path()) - 1, "order": order, "leaf": node.is_leaf,
-                "cards": cards, "studied": studied, "reach": reach, "level": lvl, "hold": hold,
-                "judged": judged, "due": due, "bearing": bear.get(node.id, 0), "ready": ready,
-                "sealed_by": sealed, "flags": flags, "readings": readings.get(node.id, []), "seen": seen,
-            })
-        for n in nodes:
-            if n["ready"] and ("sealed" in n["flags"] or n["sealed_by"]):
-                raise AssertionError(f"{domain}:{n['id']} would be both ready and sealed")
-        leaves = [n for n in nodes if n["leaf"]]
-        weak = [n["id"] for n in leaves if "weak" in n["flags"]]
-        uncovered = [n["id"] for n in leaves if n["cards"] == 0]
-        total = len(pub.cards)
-        done = None if snap is None else min((snap or {}).get("studied", 0), total)
-        row = {"id": domain, "title": sk.title, "lang": sk.lang, "nodes": len(nodes), "leaves": len(leaves),
-               "cards": total, "studied": done,
-               "reach": round(done / total, 3) if done is not None and total else None,
-               "level": level(done, total), "hold": (snap or {}).get("hold"),
-               "weak": weak, "uncovered": uncovered, "uncovered_count": len(uncovered),
-               "due": None, "weak_count": None, "ready_count": None, "sealed_count": None}
+        bear = bearing(pruned)
+        nodes = _export_nodes(pub, snap, bear, per_card)
+        row = _domain_row(domain, pub, nodes, snap)
         nxt = None
         if snap is not None:
-            nxt = _next(sk, pruned, nodes, bear)
-            row.update(due=sum(n["due"] for n in nodes if n["depth"] == 0), weak_count=len(weak),
+            nxt = _next(pruned, nodes, bear)
+            row.update(due=sum(n["due"] for n in nodes if n["depth"] == 0), weak_count=len(row["weak"]),
                        ready_count=nxt.pop("_ready_count"), sealed_count=nxt["sealed"])
         index_rows.append(row)
         card_files, card_where, card_find = _write_cards(files, domain, pub)
@@ -323,18 +252,13 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
         files[f"d/{domain}.md"] = _md_text(row, nodes)
         counts["domains"] += 1
         counts["nodes"] += len(nodes)
-        counts["cards"] += total
+        counts["cards"] += len(pub.cards)
 
-    history: dict[str, list[dict]] = {d: [] for d in published}
-    for s in snapshots:
-        for d, block in s["domains"].items():
-            if d in history:
-                history[d].append({"date": s["date"], **{k: block[k] for k in ("cards", "studied", "hold") if k in block}})
     files.put_json("site.json", site_block(site, snap_date, when))
     files.put_json("index.json", {"schema": "trellis.index/1", "generated_at": when,
                                   "snapshot_date": snap_date, "reach_definition": REACH_DEFINITION,
                                   "domains": index_rows})
-    files.put_json("history.json", {"schema": "trellis.history/1", "domains": history})
+    files.put_json("history.json", {"schema": "trellis.history/1", "domains": _history(published, snapshots)})
     files.put_json("daily.json", {"schema": "trellis.daily/1", "date": snap_date,
                                   "daily": last_days((latest or {}).get("daily", {}), snap_date)})
     for kind in SCHEMA_KINDS:
@@ -354,7 +278,92 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
     return counts
 
 
-def _next(sk: Skeleton, pruned: Skeleton, nodes: list[dict], bear: dict[str, int]) -> dict:
+def _history(published: dict[str, PublishedDomain], snapshots: list[dict]) -> dict[str, list[dict]]:
+    """Per domain, the cards, studied and hold of every dated Snapshot that has it."""
+    history: dict[str, list[dict]] = {d: [] for d in published}
+    for s in snapshots:
+        for d, block in s["domains"].items():
+            if d in history:
+                history[d].append({"date": s["date"], **{k: block[k] for k in ("cards", "studied", "hold") if k in block}})
+    return history
+
+
+def _domain_row(domain: str, pub: PublishedDomain, nodes: list[dict], snap: dict | None) -> dict:
+    """The line of `index.json` for one domain; the counts that need a Snapshot are filled in by the caller."""
+    leaves = [n for n in nodes if n["leaf"]]
+    weak = [n["id"] for n in leaves if "weak" in n["flags"]]
+    uncovered = [n["id"] for n in leaves if n["cards"] == 0]
+    total = len(pub.cards)
+    done = None if snap is None else min(snap.get("studied", 0), total)
+    return {"id": domain, "title": pub.skeleton.title, "lang": pub.skeleton.lang, "nodes": len(nodes), "leaves": len(leaves),
+            "cards": total, "studied": done,
+            "reach": round(done / total, 3) if done is not None and total else None,
+            "level": level(done, total), "hold": (snap or {}).get("hold"),
+            "weak": weak, "uncovered": uncovered, "uncovered_count": len(uncovered),
+            "due": None, "weak_count": None, "ready_count": None, "sealed_count": None}
+
+
+def _export_nodes(pub: PublishedDomain, snap: dict | None, bear: dict[str, int], per_card: bool) -> list[dict]:
+    """One entry per published node, in skeleton order: its counts, links, flags and (with a Snapshot) Reach and Hold."""
+    sk = pub.skeleton
+    snap_nodes = (snap or {}).get("nodes", {})
+    own: dict[str, set[str]] = {}
+    subtree: dict[str, int] = {}
+    for card in pub.cards:
+        own.setdefault(card.node, set()).add(card.id)
+        for n in sk.by_id[card.node].path():
+            subtree[n.id] = subtree.get(n.id, 0) + 1
+    readings: dict[str, list[dict]] = {}
+    for r in pub.readings:
+        row = {"title": r.title, **({"url": r.url} if r.url else {})}
+        for nid in r.nodes:
+            readings.setdefault(nid, []).append(row)
+    walk = [n for n in sk.walk() if n.id in pub.nodes]
+    required_by: dict[str, list[str]] = {}
+    for node in walk:
+        for req in node.requires:
+            if req in pub.nodes:
+                required_by.setdefault(req, []).append(node.id)
+    holds = {node.id: (snap_nodes.get(node.id, {}).get("hold") if snap is not None else None) for node in walk}
+
+    nodes = []
+    for order, node in enumerate(walk):
+        cards = subtree.get(node.id, 0)
+        entry = snap_nodes.get(node.id, {})
+        studied = reach = hold = judged = due = None
+        flags: list[str] = []
+        requires = [r for r in node.requires if r in pub.nodes]
+        sealed = ready = None
+        if snap is not None:
+            studied = min(entry.get("studied", 0), cards)
+            reach = round(studied / cards, 3) if cards else None
+            hold = entry.get("hold")
+            judged = entry.get("judged", 0)
+            due = entry.get("due", 0)
+            sealed = sealed_by(requires, holds)
+            ready = (node.is_leaf and cards > 0 and studied == 0 and not sealed
+                     and all(holds.get(r) is not None and holds[r] >= SEALS_AT for r in requires))
+            # `sealed` is decided here, from the exported holds; a flag the Snapshot carries is not read
+            on = set(entry.get("flags", [])) - {"sealed"}
+            if node.is_leaf and sealed:
+                on.add("sealed")
+            flags = [f for f in FLAG_ORDER if f in on] + sorted(on - set(FLAG_ORDER))
+        # the node's own cards studied by the Snapshot's date; null when the Snapshot does not say (ADR 0017)
+        seen = (sorted(i for i in entry.get("seen", []) if i in own.get(node.id, ()))
+                if snap is not None and per_card else None)
+        nodes.append({
+            "id": node.id, "parent": node.parent.id if node.parent else None, "title": node.title,
+            "summary": node.summary, "core": node.core,
+            "requires": requires, "required_by": required_by.get(node.id, []),
+            "depth": len(node.path()) - 1, "order": order, "leaf": node.is_leaf,
+            "cards": cards, "studied": studied, "reach": reach, "level": level(studied, cards), "hold": hold,
+            "judged": judged, "due": due, "bearing": bear.get(node.id, 0), "ready": ready,
+            "sealed_by": sealed, "flags": flags, "readings": readings.get(node.id, []), "seen": seen,
+        })
+    return nodes
+
+
+def _next(pruned: Skeleton, nodes: list[dict], bear: dict[str, int]) -> dict:
     """What to do next in one domain, from the exported nodes. The weak order is `Assessment.weaknesses()`'s: most
     urgent first, ties in skeleton order."""
     by_id = {n["id"]: n for n in nodes}

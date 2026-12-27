@@ -258,6 +258,9 @@ def _parse_node(raw: object, parent: Node | None, errors: list[str], free_ids: b
     return node
 
 
+_FOLDER_RE = r"^[a-z0-9_-]+(/[a-z0-9_-]+)*$"
+
+
 def load_skeleton(path: str | Path) -> Skeleton:
     """Load and fully validate a skeleton file. Raises SkeletonError with
     every problem found (not just the first)."""
@@ -267,6 +270,17 @@ def load_skeleton(path: str | Path) -> Skeleton:
         raise SkeletonError(f"{path}: top level must be a mapping")
 
     errors: list[str] = []
+    domain, title = _parse_identity(data, errors)
+    roots = _parse_roots(data, errors)
+    skeleton = Skeleton(domain=domain, title=title, roots=roots, by_id={}, **_parse_settings(data, domain, errors))
+    _check_links(skeleton, errors)
+    if errors:
+        raise SkeletonError(f"{path}:\n  " + "\n  ".join(errors))
+    return skeleton
+
+
+def _parse_identity(data: dict, errors: list[str]) -> tuple[str, str]:
+    """The domain slug and the title."""
     domain = data.get("domain")
     title = data.get("title")
     if not isinstance(domain, str) or not re.match(r"^[a-z0-9-]+$", domain or ""):
@@ -275,28 +289,33 @@ def load_skeleton(path: str | Path) -> Skeleton:
     if not isinstance(title, str) or not title.strip():
         errors.append("missing title")
         title = domain
+    return domain, title.strip()
 
-    roots: list[Node] = []
-    for raw in data.get("nodes", []) or []:
-        node = _parse_node(raw, None, errors, bool(data.get("include")))
-        if node is not None:
-            roots.append(node)
+
+def _parse_roots(data: dict, errors: list[str]) -> list[Node]:
+    """The top-level nodes with their subtrees; their `order` values must be all there or all absent, and distinct."""
+    roots = [n for n in (_parse_node(raw, None, errors, bool(data.get("include"))) for raw in data.get("nodes", []) or [])
+             if n is not None]
     if not roots:
         errors.append("skeleton has no nodes")
-
     orders = [n.order for n in roots if n.order is not None]
     if orders and len(orders) != len(roots):
         errors.append("either every top-level node has an order or none do")
     if len(set(orders)) != len(orders):
         errors.append("duplicate top-level order values")
+    return roots
 
+
+def _parse_settings(data: dict, domain: str, errors: list[str]) -> dict:
+    """The keyword arguments of `Skeleton` that are not the tree: language, vault folder, deck rules, study settings.
+    A bad value is reported and replaced by its default."""
     lang = data.get("lang", "zh") or "zh"
     if not isinstance(lang, str) or not re.match(r"^[a-z]{2}(-[a-z]{2})?$", lang):
         errors.append(f"invalid lang: {lang!r} (want a language code such as en or zh)")
         lang = "zh"
 
     folder = data.get("vault", domain)
-    if not isinstance(folder, str) or not re.match(r"^[a-z0-9_-]+(/[a-z0-9_-]+)*$", folder):
+    if not isinstance(folder, str) or not re.match(_FOLDER_RE, folder):
         errors.append(f"invalid vault folder: {folder!r} (want a relative path inside "
                       "vault/, e.g. domains/kafka)")
         folder = domain
@@ -311,9 +330,8 @@ def load_skeleton(path: str | Path) -> Skeleton:
         errors.append(f"invalid examples_from: {examples_from!r} (want relative paths inside vault/, comma-separated)")
         examples_from = ""
 
-    folder_re = r"^[a-z0-9_-]+(/[a-z0-9_-]+)*$"
     include = data.get("include", []) or []
-    if not isinstance(include, list) or not all(isinstance(x, str) and re.match(folder_re, x) for x in include):
+    if not isinstance(include, list) or not all(isinstance(x, str) and re.match(_FOLDER_RE, x) for x in include):
         errors.append(f"invalid include: {include!r} (want a list of folders inside vault/)")
         include = []
     deck_depth = data.get("deck_depth", 0) or 0
@@ -336,45 +354,38 @@ def load_skeleton(path: str | Path) -> Skeleton:
     if not isinstance(anki_via, str):
         errors.append(f"invalid anki_via: {anki_via!r}")
         anki_via = ""
+    return dict(
+        include=list(include), deck_depth=deck_depth, deck_moves=deck_moves, deck_move_depth=deck_move_depth,
+        own_decks=own_decks, anki_via=anki_via, lang=lang, show=str(data.get("show", "") or ""), folder=folder, deck=deck,
+        examples_from=examples_from,
+        fold=data.get("fold") if data.get("fold") == "bullets" else bool(data.get("fold", False)),
+        fold_code=int(data.get("fold_code", 0) or 0), study=_parse_study(data.get("study"), errors))
 
-    skeleton = Skeleton(domain=domain, title=title.strip(), roots=roots, by_id={},
-                        include=list(include), deck_depth=deck_depth, deck_moves=deck_moves, deck_move_depth=deck_move_depth, own_decks=own_decks, anki_via=anki_via,
-                        lang=lang, show=str(data.get("show", "") or ""), folder=folder, deck=deck, examples_from=examples_from, fold=data.get("fold") if data.get("fold") == "bullets" else bool(data.get("fold", False)), fold_code=int(data.get("fold_code", 0) or 0),
-                        study=_parse_study(data.get("study"), errors))
+
+def _check_links(skeleton: Skeleton, errors: list[str]) -> None:
+    """Fill `by_id`, then report duplicate ids, `requires` that point nowhere, at itself or in a cycle, an own deck for
+    no node, and a node studied before its prerequisite (the tree order is the study order)."""
     for node in skeleton.walk():
         if node.id in skeleton.by_id:
             errors.append(f"duplicate node id: {node.id!r}")
         skeleton.by_id[node.id] = node
-
     for node in skeleton.walk():
         for req in node.requires:
             if req not in skeleton.by_id:
                 errors.append(f"node {node.id!r}: requires unknown node {req!r}")
             elif req == node.id:
                 errors.append(f"node {node.id!r}: requires itself")
-
     for node_id in skeleton.own_decks:
         if node_id not in skeleton.by_id:
             errors.append(f"own_decks: unknown node {node_id!r}")
-
     cycle = _find_requires_cycle(skeleton)
     if cycle:
         errors.append("requires cycle: " + " -> ".join(cycle))
-
-    # Study order (tree order) must never contradict the requires edges:
-    # a prerequisite has to appear earlier in the walk.
     order = {n.id: i for i, n in enumerate(skeleton.walk())}
     for node in skeleton.walk():
         for req in node.requires:
             if req in order and req != node.id and order[req] >= order[node.id]:
-                errors.append(
-                    f"node {node.id!r} is ordered before its prerequisite {req!r} "
-                    "— move it later in the tree"
-                )
-
-    if errors:
-        raise SkeletonError(f"{path}:\n  " + "\n  ".join(errors))
-    return skeleton
+                errors.append(f"node {node.id!r} is ordered before its prerequisite {req!r} — move it later in the tree")
 
 
 def _find_requires_cycle(skeleton: Skeleton) -> list[str] | None:

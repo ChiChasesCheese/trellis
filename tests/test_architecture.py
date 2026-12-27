@@ -172,7 +172,6 @@ def test_DP_3_one_client_for_anki():
 # Known big modules, each with today's size as its ceiling. The list may only shrink: take a module off it when it is under BIGGEST.
 OVER_BIGGEST = {
     "trellis/ingest.py": 585,
-    "trellis/plan.py": 505,
 }
 
 
@@ -189,21 +188,12 @@ def test_CO_3_no_giant_modules():
 # Known long functions, each with today's length as its ceiling; the list may only shrink. `run` is one page of HTML as a template.
 OVER_LONGEST = {
     "scripts/lc_dashboard.py:collect_anki": 195,
-    "trellis/export.py:export": 140,
     "trellis/kit/build_report_html.py:run": 126,
     "scripts/plan_evidence.py:main": 125,
-    "trellis/skeleton.py:load_skeleton": 117,
     "scripts/check_card_format.py:main": 103,
-    "trellis/validate.py:validate": 98,
-    "trellis/plan.py:plan": 95,
-    "trellis/triage.py:accept_corpus": 93,
-    "trellis/build.py:build_package": 88,
     "scripts/check_lld_problems.py:check": 87,
-    "trellis/cli/loop.py:cmd_grow": 87,
-    "trellis/triage.py:accept": 87,
     "scripts/deck_audit.py:main": 86,
     "scripts/study_map.py:main": 83,
-    "trellis/scaffold.py:import_cards": 82,
 }
 
 
