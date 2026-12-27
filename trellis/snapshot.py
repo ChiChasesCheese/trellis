@@ -136,7 +136,7 @@ def review_log(call: Callable, url: str, anki_cards: Iterable[int]) -> tuple[dic
     ids = sorted(anki_cards)
     days: dict[str, int] = {}
     reviewed: set[int] = set()
-    for cid, entries in reviews_of(ids, call, url).items():
+    for cid, entries in reviews_of(ids, call, url):
         for e in entries:
             if e.get("type") not in REVIEW_TYPES:
                 continue

@@ -107,12 +107,11 @@ def notes_info(ids: list[int], call: Callable = invoke, url: str | None = None) 
     return [row for chunk in batches(ids) for row in call("notesInfo", *_at(url), notes=chunk)]
 
 
-def reviews_of(ids: list[int], call: Callable = invoke, url: str | None = None) -> dict:
-    """The review log of these cards: card id -> entries (AnkiConnect `getReviewsOfCards`; reads, writes nothing)."""
-    log: dict = {}
+def reviews_of(ids: list[int], call: Callable = invoke, url: str | None = None) -> Iterator[tuple[str, list[dict]]]:
+    """The review log of these cards, one batch at a time: (card id, entries) pairs (AnkiConnect `getReviewsOfCards`;
+    reads, writes nothing). A collection's whole log is never held at once."""
     for chunk in batches(ids):
-        log.update(call("getReviewsOfCards", *_at(url), cards=chunk) or {})
-    return log
+        yield from (call("getReviewsOfCards", *_at(url), cards=chunk) or {}).items()
 
 
 def _at(url: str | None) -> tuple[str, ...]:
@@ -419,9 +418,9 @@ def delete_notes(notes: list[int], call: Callable = invoke, url: str = DEFAULT_U
     cards = [cid for note in notes_info(notes, call, url) for cid in note.get("cards") or []]
     rows = cards_info(cards, call, url)
     reviewed = {int(r["note"]) for r in rows if _has_history(r)}
-    revlog = reviews_of(cards, call, url)         # a card reset with forgetCards keeps its revlog
     owner = {int(r["cardId"]): int(r["note"]) for r in rows}
-    reviewed |= {owner[int(c)] for c, log in revlog.items() if log and int(c) in owner}
+    # a card reset with forgetCards keeps its revlog
+    reviewed |= {owner[int(c)] for c, log in reviews_of(cards, call, url) if log and int(c) in owner}
     exported: list[str] = []
     if reviewed:
         if not (lose_history and backup):

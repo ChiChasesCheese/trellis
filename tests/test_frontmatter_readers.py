@@ -112,6 +112,18 @@ def test_the_move_scan_reads_the_nodes_of_a_reading(tmp_path):
     assert got == {"ok": ["a.b", "a.c"], "one": ["a.b"], "eof": ["a.b"], "empty": [], "none": [], "crlf": ["a.b"]}
 
 
+def test_a_reading_whose_block_never_closes_is_an_error_for_the_move_scan_and_the_section_reader(tmp_path):
+    """Before CO-5 these two treated such a file as having no block; now it is named, like in a card or a reading."""
+    from trellis.frontmatter import FrontMatterError
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    path = put(tmp_path, "vault/d/readings/open.md", "---\nnodes: [a.b]\nbody\n")
+    with pytest.raises(FrontMatterError, match="unterminated frontmatter"):
+        restructure.items_of(tmp_path, "reading", {"vault/d/readings/open.md"})
+    with pytest.raises(FrontMatterError, match="open.md: unterminated frontmatter"):
+        ingest._read_section_file(path)
+
+
 # --- readers that only want the body --------------------------------------------------------------------------------------
 
 @pytest.mark.parametrize("text, body", [
