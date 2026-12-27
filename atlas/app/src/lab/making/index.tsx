@@ -25,8 +25,8 @@ export default function Making({ atlas, shelf, recipe }: MakingProps) {
           <h1>{l("怎么做出来的", "How it is made")}</h1>
           <p>
             {l(
-              `这个网站的代码是编程智能体（Claude Opus 5.6）写的，不是 ${who} 手写的。${who} 定方向，否掉不行的做法，再从做好的零件里挑。一个主会话写合同、外壳和任务说明，每一份交付都在浏览器里打开检查。其他智能体做零件，各用各的工作树，同时最多三个。`,
-              `Coding agents (Claude Opus 5.6) wrote the code of this site; ${who} did not write it by hand. ${who} sets the direction, turns down what does not work, and chooses among the finished parts. One main session wrote the contract, the shell and the briefs, and opened every hand-in in a browser. Other agents built the parts, each in its own git worktree, at most three at a time.`,
+              `这个网站的代码是编程智能体（主要是 Claude Opus 5.6）写的，不是 ${who} 手写的。${who} 定方向，否掉不行的做法，最后用哪几种零件也由本人挑。一个主会话写合同、外壳和任务说明，每一份交付都在浏览器里打开检查。其他智能体做零件，各用各的工作树，同时三到四个。`,
+              `Coding agents (mostly Claude Opus 5.6) wrote the code of this site; ${who} did not write it by hand. ${who} sets the direction, turns down what does not work, and has the last word on which parts stay. One main session wrote the contract, the shell and the briefs, and opened every hand-in in a browser. Other agents built the parts, each in its own git worktree, three or four at a time.`,
             )}
           </p>
           {repo && (

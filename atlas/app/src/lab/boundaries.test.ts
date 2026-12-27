@@ -14,7 +14,8 @@ const SHARED = ["contract", "tree", "strip", "heat", "cards", "sanitize", "conte
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((f) => (statSync(join(dir, f)).isDirectory() ? files(join(dir, f)) : /\.tsx?$/.test(f) ? [join(dir, f)] : []));
 const importsOf = (file: string) => [...readFileSync(file, "utf8").matchAll(/(?:from|import)\s*\(?\s*["'](\.[^"']+)["']/g)].map((m) => relative(SRC, resolve(dirname(file), m[1]!)));
-const partOf = (rel: string) => rel.split("/").slice(0, 3).join("/").replace(/\.(tsx?|css)$/, "");
+// the page about the making is one unit, however many folders it has
+const partOf = (rel: string) => rel.startsWith("lab/making/") ? "lab/making" : rel.split("/").slice(0, 3).join("/").replace(/\.(tsx?|css)$/, "");
 
 describe("lab boundaries", () => {
   const all = files(LAB).filter((f) => !/\.test\.tsx?$/.test(f));
