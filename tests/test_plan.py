@@ -102,6 +102,7 @@ def test_a_card_counts_for_less_until_it_has_been_recalled_after_a_gap():
     assert card_mastery(first_sitting, now) == pytest.approx(card_mastery(recalled, now) / 2)
 
 
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="sum() of floats is exact from Python 3.12")
 def test_a_card_value_is_its_exact_share_of_the_topic_weight():
     # ten cards of weight 0.1: sum() gives exactly 1.0 for the topic, a running `+=` gives 0.9999999999999999
     cards = [CardInfo(f"c{i}", "l", "t", i, "必会", freq=0.1) for i in range(10)]

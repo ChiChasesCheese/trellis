@@ -36,9 +36,14 @@ def recorded_help() -> str:
     return "".join(f"===== {title} =====\n{text}\n" for title, text in blocks)
 
 
+def words(text: str) -> list[str]:
+    """What the help says, without what argparse changed: where a line breaks, and `-o OUTPUT, --output OUTPUT` (`-o, --output OUTPUT` from 3.13)."""
+    return re.sub(r"(-\w) (\S+), (--[\w-]+ \2)", r"\1, \3", " ".join(text.split())).split()
+
+
 def test_CO_1_the_same_command_line(monkeypatch):
     monkeypatch.setenv("COLUMNS", "100")
-    assert recorded_help() == FIXTURE.read_text(encoding="utf-8")
+    assert words(recorded_help()) == words(FIXTURE.read_text(encoding="utf-8"))
 
 
 def test_CO_2_a_command_lives_in_the_module_of_its_handler():

@@ -98,6 +98,7 @@ def run_evidence(monkeypatch, tmp_path, capsys, external: bool, aliases: bool) -
             "md": digest((out / "EVIDENCE.md").read_text(encoding="utf-8"))}
 
 
+@pytest.mark.skipif(sys.version_info < (3, 12), reason="sum() of floats is exact from Python 3.12; the recorded shares end in other digits before")
 @pytest.mark.parametrize("external, aliases, expected", [
     (True, True, {"stdout": "2ba0452df1c7a88e", "json": "1c25655758dade10", "md": "971622f0282f6a92"}),
     (False, False, {"stdout": "09d975dbaa280341", "json": "37bfe2a4f64abf99", "md": "0bb2c70606a4a2dc"}),
