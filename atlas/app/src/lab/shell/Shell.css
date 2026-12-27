@@ -1,6 +1,6 @@
 :root { --bar-h: 52px; }
 html, body { height: 100%; overscroll-behavior: none; }
-#app { height: 100dvh; display: grid; grid-template-rows: auto 1fr; }
+#app { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); }
 .stages { position: relative; min-height: 0; }
 .stage { position: absolute; inset: 0; overflow: auto; }
 .stage--map[inert] { visibility: hidden; }
