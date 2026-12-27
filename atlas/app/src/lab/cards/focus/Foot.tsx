@@ -1,10 +1,10 @@
+import { short } from "../../ui/short";
 import { useL, useKernel } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { Words } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
 
-/** One line for a neighbour's name: without its glosses, so that it is not cut inside a bracket. */
-const brief = (name: string | null) => name && (name.replace(/`|\*\*/g, "").replace(/（[^（）]*）|(?<=[\s\u3400-\u9fff])\([^()]*\)/g, "").replace(/\s+/g, " ").trim() || name);
+const brief = (name: string | null) => name && short(name);
 
 /** Three neighbouring keys, under the hand that already has J and K. */
 export const MARKS: { g: Grade; key: string; name: Words }[] = [

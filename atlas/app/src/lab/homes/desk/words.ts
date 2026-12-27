@@ -2,9 +2,8 @@
 import type { Leg } from "./planning";
 
 export type L = (zh: string, en: string) => string;
-/** A title without its glosses: 「日志（journal）」 is 「日志」. For places too narrow for the whole name, so that none is ever
- * cut inside a bracket. `f(x)` keeps its own. */
-export const short = (title: string): string => title.replace(/（[^（）]*）|(?<=[\s\u3400-\u9fff])\([^()]*\)/g, "").replace(/\s+/g, " ").trim() || title;
+export { short } from "../../ui/short";
+import { short } from "../../ui/short";
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 const many = (n: number, one: string, more = one + "s") => `${n} ${n === 1 ? one : more}`;

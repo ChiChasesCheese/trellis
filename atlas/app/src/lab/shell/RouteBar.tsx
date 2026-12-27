@@ -2,7 +2,7 @@ import { langTag } from "../../context";
 import { useCommands, useKernel, useL, useLog } from "../kernel/hooks";
 import { hrefOf } from "../kernel/place";
 import { underway } from "../kernel/route";
-import { Title } from "../ui/Title";
+import { short } from "../ui/short";
 import { Key } from "../ui/Key";
 import type { StageProps } from "./Stages";
 import "./RouteBar.css";
@@ -23,8 +23,11 @@ export function RouteBar({ place, going }: Pick<StageProps, "place" | "going">) 
     <nav class="route" aria-label={l("这次的路线", "This route")}>
       <ol>
         {r.stops.map((s, i) => (
-          <li key={i} class={r.opened[i] ? "is-open" : undefined}>
-            <a href={hrefOf({ at: "card", domain: s.domain, node: s.node, card: null })} aria-current={i === r.i ? "step" : undefined} lang={langTag(s.lang)} title={s.title}><Title of={s.title} /></a>
+          <li key={i} class={`${r.opened[i] ? "is-open" : ""}${i === r.i || s === next ? " is-named" : ""}`}>
+            <a href={hrefOf({ at: "card", domain: s.domain, node: s.node, card: null })} aria-current={i === r.i ? "step" : undefined} aria-label={`${i + 1}. ${s.title}`} title={s.title}>
+              <b>{i + 1}</b>
+              <span lang={langTag(s.lang)}>{short(s.title)}</span>
+            </a>
           </li>
         ))}
       </ol>

@@ -31,3 +31,5 @@ html, body { height: 100%; overscroll-behavior: none; }
 .stage--card { --stage-foot: 0px; }
 /* above the buttons a reader keeps at its foot */
 .stages--card ~ .toast-slot { bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+.toast-slot { align-items: center; max-width: calc(100vw - 24px); }
+.toast-slot .btn { white-space: nowrap; flex: none; }
