@@ -697,7 +697,7 @@
  {
   "source": "li-accelerators-gpu-gpu-hierarchy",
   "title": "生成每个 token 的速度被什么卡住",
-  "statement": "H100 的片上缓存（SRAM，极快）全卡合计约 80 MB；显存 HBM 80 GB，带宽约 3.35 TB/s。7B 模型的权重约 14 GB。",
+  "statement": "H100 的片上缓存（SRAM，极快）全卡合计约 116 MB；显存 HBM 80 GB，带宽约 3.35 TB/s。7B 模型的权重约 14 GB。",
   "question": "生成阶段每出一个 token（文字小片段），速度主要受什么限制？",
   "point": "权重在 HBM，受带宽限制",
   "options": [
@@ -706,7 +706,7 @@
    "寄存器数量不够，受 SM 个数限制"
   ],
   "correct": 0,
-  "why": "14 GB 远大于 80 MB 片上缓存，只能放在 HBM；每步读一遍权重，速度由带宽决定。",
+  "why": "14 GB 远大于 116 MB 片上缓存，只能放在 HBM；每步读一遍权重，速度由带宽决定。",
   "topic": "ai::li-accelerators-gpu-gpu-hierarchy"
  },
  {

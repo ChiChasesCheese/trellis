@@ -435,7 +435,7 @@
  {
   "source": "li-basics-language-model-logits-softmax",
   "title": "softmax 的数值陷阱",
-  "statement": "softmax 对每个 logit 取指数再归一化；logits 可能是 80 这样的数，e^80 超出 FP32 的范围。",
+  "statement": "softmax 对每个 logit 取指数再归一化；logits 可能是 90 这样的数，e^90 超出 FP32 的范围。",
   "question": "实现时怎样避免溢出而不改变结果？",
   "point": "先减去最大值",
   "options": [

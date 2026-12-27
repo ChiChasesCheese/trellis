@@ -51,7 +51,7 @@ Articles: `vault/domains/agentic-system-design/clippings/hi-agentic-NN-*.md`.
       orchestrator read every question (brief: `RECOG_AGENT.md`). A detail card only where a "New here" point does not fit its framework card.
 - [x] 4b. Four framework cards for what the course leaves thin (`safety`, `tools`, `capacity`, `operate`; Chi, 2026-12-27) and
       their 32 recognition questions, written, then checked by a fresh verifier. Their sub-decks are numbered 12–15, after
-      the articles, so that no deck in Anki is renamed. **Not in Anki yet**: run step 7 after the merge.
+      the articles, so that no deck in Anki is renamed. In Anki since 2026-12-27.
 - [ ] 5. Only if Chi misses it: a study route in `tracks/`. The 深挖 line already opens the existing cards in place, and
       `tracks/agent-engineer.yaml` (deck `0 Agent 面试`) deals them.
 - [x] 6. The `agents.*` branch (17 problems, 97 cards) moved here from `ml-system-design`; node names and card ids unchanged.
