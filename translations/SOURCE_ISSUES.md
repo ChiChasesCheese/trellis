@@ -43,6 +43,8 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-websocket-push-4-million-conn` | one restarted gateway drops 200,000 viewers, but each gateway holds about 50,000 connections | 2026-12-27 |
 | `bagu-degrade-1-tiers-switch` | the drawing says degrade from the bottom tier (最下面一级), the caption from the top down, with ordering and payment at the bottom | 2026-12-27 |
 | `bagu-spike-10x-4-scale-limits` | 2600 connections against a limit of 1000 is 2.6 times the limit, not 超了 2.6 倍 | 2026-12-27 |
+| `hi-c-sd-dealing-with-contention-x10-isolation-misconception` | lost updates under repeatable read: true of MySQL, but PostgreSQL detects them and returns 40001, as -b04-snapshot-isolation and hi-sdx-cont-rr-dialects say | 2026-12-27 |
+| `hi-c-sd-multi-step-processes-b05-airflow-rerunnable-task` | "logical date = data_interval_start" holds only for data-interval timetables; Airflow 3's plain cron defaults to a trigger timetable (check the docs) | 2026-12-27 |
 
 ## Settled
 

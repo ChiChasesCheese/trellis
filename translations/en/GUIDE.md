@@ -47,6 +47,7 @@ already exists and passes, skip it.
    讲明白 In detail; 可能问法 Likely questions; 跨题模式 Cross-problem pattern (共性 Common ground, 对比 Compare, 怎么选 How to
    choose, 易错 Pitfalls); 学习卡 Learning card; 缓存击穿 hot key stampede; 惊群 thundering herd; 剑指 Offer 09 is LCOF 09; 补充题
    Extra problem.
+   编排 orchestration; 编舞 / 协同式 choreography; 冻结 (money) hold; 资深加分 Senior bonus; 练习题 Exercise.
    In every LeetCode card: 一句话 In one sentence; 图解 Picture; 复杂度 Complexity; 易错点 Pitfalls; 追问 Follow-ups; 同模式 Same
    pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
