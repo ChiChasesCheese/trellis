@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import lcp_quick as lq  # noqa: E402
 from planner.quick import fields as quick_fields, templates as note_types  # noqa: E402

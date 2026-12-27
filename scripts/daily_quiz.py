@@ -62,6 +62,7 @@ STATEMENT = '<div style="font-size:.86em;opacity:.8;margin:.35em 0 .55em">{}</di
 LIMITS = {"question": 90, "option": 34, "why": 90, "title": 44, "statement": 100}   # characters; a test card is read in seconds
 
 
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "scripts"))
 from planner.model.backs import GRAPH_CSS, graph_block, length_tell, some  # noqa: E402
 from trellis.anki import invoke as anki  # noqa: E402
