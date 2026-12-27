@@ -5,10 +5,12 @@ import { Hands, type Seen, type Spot } from "./hands";
 import { Ink, tableInstances } from "./scene/instances";
 import type { Palette } from "./scene/palette";
 import { looseSet, type TableScene } from "./scene/scene";
-import { heightOf, SHEET, type Rect } from "./table/measure";
+import { footprint, SHEET } from "./table/measure";
 import type { Subject, Table } from "./table/table";
+import { ease } from "./view/flight";
 import { boxOf, type Box, type Point, type Viewport } from "./view/camera";
 import { placeLabels, type Label } from "./view/labels";
+import { riseOf } from "./view/optics";
 import { pick, type Hit } from "./view/pick";
 import { cardBox, type TrayPlan } from "./view/tray";
 
@@ -36,7 +38,7 @@ export class Engine {
   /** screen areas under controls: no names there */
   private taken: Box[] = [];
 
-  constructor(private scene: TableScene, private write: (labels: Label[]) => void) {
+  constructor(private scene: TableScene, private write: (labels: Label[], dealt: number) => void) {
     this.hands = new Hands(scene, () => this.ask());
   }
 
@@ -113,10 +115,13 @@ export class Engine {
     const whole = s ? null : this.subject(id);
     if (whole) return boxOf(camera, view, whole.rect);
     const up = this.hands.up;
-    if (up?.stack.id === id && up.plan.strips.length) return cardBox(up.plan, Math.min(up.plan.strips.length - 1, Math.max(0, card)), up.scroll);
+    if (up?.stack.id === id && up.plan.strips.length) {
+      const i = Math.min(up.plan.strips.length - 1, Math.max(0, card));
+      return up.over?.card === i ? up.over.box : cardBox(up.plan, i, up.scroll);
+    }
     const same = (x: { id: string }) => x.id === id;
     const k = s?.layout?.stacks.find(same);
-    if (k) return boxOf(camera, view, footprint(k), heightOf(k.cards));
+    if (k) return boxOf(camera, view, footprint(k), riseOf(k.cards, camera.ppu));
     const part = s?.layout?.sections.find(same) ?? s?.layout?.bands.find(same);
     return part ? boxOf(camera, view, part) : null;
   }
@@ -147,21 +152,20 @@ export class Engine {
 
   private draw(): void {
     const { loose, hands, table } = this;
-    const { camera, view, moving } = this.drive;
+    const { camera, view } = this.drive;
     loose.marks.n = loose.tray.n = loose.hand.n = 0;
     for (const h of hands.all) this.ring(h.stack, h.to ? 2 : 1);
     this.point(this.hover, 1.5);
     this.point(this.cursor, 2.5);
     hands.write(camera, view, this.seen, loose.tray, loose.hand);
-    const up = hands.up;
-    const list = up?.p === 1 && hands.all.length === 1 ? up.plan.list : null;
+    const list = hands.still?.plan.list;
     this.scene.draw({
       camera, view, loose,
       open: this.fade.now > 0 ? table.subjects.findIndex((s) => s.id === this.front) : -1,
-      fade: this.fade.now * FADE,
+      fade: ease(this.fade.now) * FADE,
       clip: list ? [list.y, list.y + list.h] : [0, view.h],
     });
-    this.write(placeLabels({ table, camera, view, moving, open: this.open, point: this.hover ?? this.cursor, taken: up ? [...this.taken, up.plan.tray] : this.taken, lifted: up?.stack.id ?? null }));
+    this.write(placeLabels({ table, camera, view, front: this.front, lean: ease(this.fade.now), open: this.open, point: this.hover ?? this.cursor, taken: [...this.taken, ...hands.covered(camera, view)], lifted: hands.all.map((h) => h.stack.id) }), hands.dealt);
   }
   private point(at: Spot | null, width: number): void {
     const s = at && this.subject(at.subject);
@@ -181,5 +185,3 @@ export class Engine {
     this.scene.dispose();
   }
 }
-
-export const footprint = (k: { x: number; z: number }): Rect => ({ x: k.x - SHEET.w / 2, z: k.z - SHEET.d / 2, w: SHEET.w, d: SHEET.d });

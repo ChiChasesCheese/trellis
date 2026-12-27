@@ -23,7 +23,12 @@ export function useStage(atlas: Atlas) {
     const c = canvas.current!;
     let made: Engine;
     try {
-      made = new Engine(createScene(c), createLabels(names.current!));
+      const label = createLabels(names.current!);
+      let had = -1;
+      made = new Engine(createScene(c), (labels, dealt) => {
+        label(labels);
+        if (dealt !== had) at.style.setProperty("--stacks-dealt", (had = dealt).toFixed(2));
+      });
     } catch {
       return setBlind(true); // refused although the test context worked: too many contexts, a blocked driver
     }

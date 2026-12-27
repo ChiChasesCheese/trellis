@@ -1,11 +1,12 @@
 // The only file that talks to the GPU. It knows sheets, flats and a camera; it knows nothing of subjects or readers.
 import { DynamicDrawUsage, GLSL3, InstancedBufferAttribute, InstancedBufferGeometry, Mesh, PerspectiveCamera, RawShaderMaterial, Scene, Vector2, Vector3, Vector4, WebGLRenderer, type BufferGeometry } from "three";
 import { FOV, poseOf, type Camera, type Viewport } from "../view/camera";
+import { thickOf } from "../view/optics";
 import { SHEET } from "../table/measure";
 import { flatGeometry, sheetGeometry } from "./geometry";
 import { Instances } from "./instances";
 import type { Palette, Rgba } from "./palette";
-import { FLAT_FRAG, FLAT_VERT, SHEET_FRAG, SHEET_VERT } from "./shaders";
+import { FLAT_FRAG, FLAT_VERT, SHADOW_FRAG, SHADOW_VERT, SHEET_FRAG, SHEET_VERT } from "./shaders";
 
 /** Things that change while the reader works: few, and rewritten each time. */
 export interface Loose {
@@ -72,6 +73,8 @@ class Batch {
   }
 }
 
+/** where the shadow of something one unit high ends: the light comes from the upper left, from behind the table */
+const CAST = new Vector2(0.95, 0.5);
 const vec3 = (c: Rgba) => new Vector3(c[0], c[1], c[2]);
 
 export function createScene(canvas: HTMLCanvasElement): TableScene {
@@ -84,19 +87,29 @@ export function createScene(canvas: HTMLCanvasElement): TableScene {
   const paint = { uFace: { value: new Vector3() }, uSide: { value: new Vector3() }, uSeam: { value: new Vector3() }, uDoneFace: { value: new Vector3() }, uDoneSide: { value: new Vector3() }, uDoneSeam: { value: new Vector3() }, uTab: { value: new Vector3() }, uInk: { value: new Vector3() }, uMat: { value: new Vector3() } };
   const pal = { uPal: { value: Array.from({ length: 7 }, () => new Vector4()) } };
   const clip = { value: new Vector2(0, 1e6) };
-  const paper = (clip: { value: Vector2 }) => new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, uniforms: { ...shared, ...paint, uClip: clip } });
-  const flat = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: FLAT_VERT, fragmentShader: FLAT_FRAG, uniforms: { ...shared, ...pal }, transparent: true, depthTest: false, depthWrite: false });
-  const materials = [flat, paper({ value: new Vector2(0, 1e6) }), paper(clip)] as const;
+  const lamp = { uLamp: { value: new Vector4(0, 0, 1, 1) }, uDim: { value: 0 } };
+  // what lies on the tray is in the reader's hand, not under the lamp, and as thick as paper is
+  const held = { uLamp: { value: new Vector4(0, 0, 1, 1) }, uDim: { value: 0 }, uThick: { value: 1 } };
+  const thick = { value: 1 };
+  let dim = 0;
+  const paper = (clip: { value: Vector2 }, light: object) => new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: SHEET_VERT, fragmentShader: SHEET_FRAG, uniforms: { ...shared, ...paint, ...light, uClip: clip } });
+  const wash = (vertexShader: string, fragmentShader: string, more: object) => new RawShaderMaterial({ glslVersion: GLSL3, vertexShader, fragmentShader, uniforms: { ...shared, ...pal, ...more }, depthTest: false, depthWrite: false });
+  const flat = wash(FLAT_VERT, FLAT_FRAG, lamp);
+  const flatHeld = wash(FLAT_VERT, FLAT_FRAG, held);
+  const shade = wash(SHADOW_VERT, SHADOW_FRAG, { uCast: { value: CAST }, uThick: thick });
+  const lying = paper({ value: new Vector2(0, 1e6) }, { ...lamp, uThick: thick });
+  const inHand = paper(clip, held);
+  const materials = [flat, flatHeld, shade, lying, inHand] as const;
   // the painter's order; everything goes through one list, so an opaque sheet is not drawn before the table under it
   for (const m of materials) m.transparent = true;
   // each batch has a shape of its own: a geometry that is disposed takes its buffers with it
   const sheetShape = () => sheetGeometry(SHEET.w / SHEET.d);
   const flats = new Batch(flatGeometry(), flat, 0, scene);
-  const shadows = new Batch(flatGeometry(), flat, 1, scene);
+  const shadows = new Batch(flatGeometry(), shade, 1, scene);
   const marks = new Batch(flatGeometry(), flat, 2, scene);
-  const sheets = new Batch(sheetShape(), materials[1], 3, scene);
-  const tray = new Batch(flatGeometry(), flat, 4, scene);
-  const hand = new Batch(sheetShape(), materials[2], 5, scene);
+  const sheets = new Batch(sheetShape(), lying, 3, scene);
+  const tray = new Batch(flatGeometry(), flatHeld, 4, scene);
+  const hand = new Batch(sheetShape(), inHand, 5, scene);
   hand.mesh.onBeforeRender = () => renderer.clearDepth();
   const all = [flats, shadows, marks, sheets, tray, hand];
   const kept: { [K in "sheets" | "shadows"]?: { live: Instances; b: Float32Array; batch: Batch } } = {};
@@ -120,6 +133,7 @@ export function createScene(canvas: HTMLCanvasElement): TableScene {
     },
     setColours(p) {
       p.flats.forEach((c, i) => pal.uPal.value[i]?.set(...c));
+      dim = p.dim;
       const to = { uFace: p.face, uSide: p.side, uSeam: p.seam, uDoneFace: p.studiedFace, uDoneSide: p.studiedSide, uDoneSeam: p.studiedSeam, uTab: p.tab, uInk: p.ink, uMat: p.flats[0]! };
       for (const k of Object.keys(to) as (keyof typeof to)[]) paint[k].value.copy(vec3(to[k]));
     },
@@ -139,6 +153,9 @@ export function createScene(canvas: HTMLCanvasElement): TableScene {
       lens.position.set(camera.x, p.dist * p.cos, camera.z + p.dist * p.sin);
       lens.rotation.set(-Math.atan2(p.cos, p.sin), 0, 0);
       lens.updateMatrixWorld();
+      thick.value = thickOf(camera.ppu);
+      lamp.uDim.value = dim;
+      lamp.uLamp.value.set(view.w * 0.5, view.h * 0.54, view.w * 0.62, view.h * 0.72).multiplyScalar(ratio);
       shared.uOpen.value = open;
       shared.uFade.value = fade;
       clip.value.set((view.h - bottom) * ratio, (view.h - top) * ratio);

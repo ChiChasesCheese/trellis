@@ -32,4 +32,4 @@ export const domains: IndexDomain[] = [...trees].map(([id, t]) => {
   const all = [...t.byId.values()];
   return { id, title: `学科 ${id}：说明`, lang: "zh", nodes: all.length, leaves: all.filter((n) => !n.kids.length).length, cards: t.roots.reduce((a, r) => a + r.cards, 0), studied: 3, reach: 0, level: 0, hold: null, weak: [], uncovered: [] };
 });
-export const lay = (aspect = 1.22): Table => layTable(domains, read, aspect);
+export const lay = (aspect = 1): Table => layTable(domains, read, aspect);

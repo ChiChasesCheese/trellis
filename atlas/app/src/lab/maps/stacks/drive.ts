@@ -1,15 +1,18 @@
 // Moves the camera: fits, flights, drags and steps. It knows what lies open, and asks for a frame when the view changes.
 import { SUBJECT_HEAD, type Rect } from "./table/measure";
 import type { Subject } from "./table/table";
-import { bring, clampCamera, dragBy, fit, reveal, zoomAt, type Box, type Camera, type Limits, type Point, type Viewport } from "./view/camera";
+import { bring, clampCamera, dragBy, fit, planeAt, project, reveal, zoomAt, type Box, type Camera, type Limits, type Point, type Viewport } from "./view/camera";
+import { PHONE_PPU } from "./table/gutters";
 import { flight, type Flight } from "./view/flight";
 import { isNarrow } from "./view/tray";
 
 const MAX_PPU = 150;
-/** the names of an open subject's parts have room from here */
-const NAMES_PPU = 25;
 /** a section fitted to the view grows no larger than this */
 const PART_PPU = 96;
+/** of the bare edge of a mat, this much may lie outside a fitted view */
+const MARGIN = 0.7;
+const MOST_MS = 300;
+const ACROSS_MS = 150;
 
 export class Drive {
   camera: Camera = { x: 0, z: 0, ppu: 1 };
@@ -25,20 +28,17 @@ export class Drive {
 
   constructor(private ask: () => void) {}
 
-  get moving(): boolean {
-    return !!this.trip;
-  }
-
   /** The table was laid again. The view stays with what the reader is looking at. */
   setGround(bounds: Rect, open: Subject | undefined): void {
     const had = this.open?.rect;
     const has = open?.rect;
     this.bounds = bounds;
     this.open = open;
-    if (this.home && !this.trip) return this.goHome(true);
+    if (this.home && !this.trip && !open) return this.goHome(true);
+    // what lies on the open subject has arrived, or it had to move: a fitted view follows without a jump
+    if (this.home) return this.goHome();
     if (!had || !has || (had.x === has.x && had.z === has.z)) return;
-    if (this.home) this.goHome();
-    else this.camera = { ...this.camera, x: this.camera.x + has.x - had.x, z: this.camera.z + has.z - had.z };
+     this.camera = { ...this.camera, x: this.camera.x + has.x - had.x, z: this.camera.z + has.z - had.z };
   }
   setView(v: Viewport): void {
     if (v.w === this.view.w && v.h === this.view.h) return;
@@ -54,20 +54,27 @@ export class Drive {
     this.goHome(snap);
   }
 
-  /** `whole`: all of it, however small; else, on a phone, no smaller than the names of its parts need */
+  /** `whole`: all of it, however small; else no smaller than the names of its parts need, from its beginning */
   goHome(snap = false, whole = false): void {
     const narrow = isNarrow(this.view);
     const s = this.open;
     if (!s) this.fly(this.fitTo(this.bounds, MAX_PPU, narrow && !whole), snap);
     else {
-      // an open subject is fitted by what lies on it: its name needs less room than from afar, its empty edge none
-      const above = SUBJECT_HEAD * 0.55;
-      const r: Rect = { x: s.rect.x, z: s.rect.z + above, w: Math.min(s.rect.w, s.layout?.span ?? s.rect.w), d: Math.min(s.rect.d, s.layout?.bottom ?? s.rect.d) - above };
+      // from its name to its last row: the name needs less room than from afar, and an empty edge none
+      const above = Math.max(0, (s.layout?.head ?? SUBJECT_HEAD) - 2);
+      const r: Rect = { x: s.rect.x + MARGIN, z: s.rect.z + above, w: s.rect.w - MARGIN * 2, d: Math.min(s.rect.d, s.layout?.bottom ?? s.rect.d) - above };
       const c = this.fitTo(r, MAX_PPU, narrow && !whole);
-      const near = narrow && !whole && c.ppu < NAMES_PPU;
-      this.fly(near ? bring({ ...c, ppu: NAMES_PPU }, this.view, s.rect.x, s.rect.z + SUBJECT_HEAD * 0.2, { x: 6, y: 4 }) : c, snap);
+      const least = s.layout?.least ?? (narrow ? PHONE_PPU : 0);
+      this.fly(!whole && c.ppu < least ? this.fromStart({ ...c, ppu: least }, r) : c, snap);
     }
     this.home = true;
+  }
+  /** The beginning of `r` in the top left corner; its left edge, which leans outwards further down, stays in sight. */
+  private fromStart(c: Camera, r: Rect): Camera {
+    const at = bring(c, this.view, r.x, r.z, { x: 6, y: 28 });
+    const low = Math.min(r.z + r.d, planeAt(at, this.view, 0, this.view.h).z);
+    const out = 6 - project(at, this.view, r.x, 0, low).x;
+    return out > 0 ? { ...at, x: at.x - out / (project(at, this.view, r.x + 1, 0, low).x - project(at, this.view, r.x, 0, low).x) } : at;
   }
   /** a section or a band: the whole of it, at a size its names can be read in */
   goTo(r: Rect, snap = false): void {
@@ -126,12 +133,17 @@ export class Drive {
   private goal(): Camera {
     return this.trip ? this.trip.flight.at(1) : this.camera;
   }
-  private fly(to: Camera, snap = false, most?: number): void {
+  private fly(to: Camera, snap = false, most = MOST_MS): void {
     this.home = false;
     if (!this.view.w) return;
     const goal = clampCamera(to, this.limits());
     if (snap || this.snap) ((this.camera = goal), (this.trip = null));
-    else this.trip = { flight: flight(this.camera, goal, this.view, most), from: 0 };
+    else {
+      // right across the table takes a little longer, or the eye loses the way
+      const across = Math.hypot(goal.x - this.camera.x, goal.z - this.camera.z) / Math.max(this.bounds.w, this.bounds.d);
+      const more = most === MOST_MS ? ACROSS_MS * Math.min(1, Math.max(0, across * 2 - 1)) : 0;
+      this.trip = { flight: flight(this.camera, goal, this.view, most + more), from: 0 };
+    }
     this.ask();
   }
   private zoomed(c: Camera, at: Point, factor: number): Camera {

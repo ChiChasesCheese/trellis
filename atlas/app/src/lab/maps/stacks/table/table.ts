@@ -21,10 +21,13 @@ export interface Table {
 export const shortTitle = (t: string): string => t.split(/[：:（(]/)[0]!.trim() || t;
 
 /** Table area a subject will need, from its counts. The factors were fitted to the 27 subjects of this library, over
- * aspect ratios from 0.7 to 2; a subject they misjudge is given more room by `layTable`. */
-export function areaOf(d: Pick<IndexDomain, "nodes" | "leaves">, slack = 1): number {
+ * both tables, wide and tall; a subject they misjudge is given more room by `layTable`. */
+export function areaOf(d: Pick<IndexDomain, "nodes" | "leaves" | "cards">, phone: boolean, slack = 1): number {
   const branches = Math.max(1, d.nodes - d.leaves);
-  const mat = (d.leaves * 5.8 + branches * 12 + 62) * 1.2 * slack;
+  // on a desk a large subject is shown smaller, so its names take more of the table
+  const [leaf, branch, card, grow, base] = phone ? [4.86, 20.1, 0.077, 0.0011, 235] : [5.6, 13.7, 0.465, 0.0082, 49];
+  const need = (d.leaves * leaf + branches * branch + d.cards * card) * (1 + grow * Math.sqrt(d.leaves + branches)) + base;
+  const mat = need * slack;
   const side = Math.sqrt(mat) + AISLE;
   return side * side;
 }
@@ -65,13 +68,13 @@ export function split(areas: readonly number[], r: Rect, shape = 1.25): Rect[] {
 
 /** `aspect`: width over depth of the whole table. `slack` widens single subjects that did not fit (see `layTable`). */
 export function placeSubjects(domains: readonly IndexDomain[], aspect: number, slack: ReadonlyMap<string, number> = new Map()): Table {
-  const areas = domains.map((d) => areaOf(d, slack.get(d.id)));
+  const areas = domains.map((d) => areaOf(d, aspect < 1, slack.get(d.id)));
   const total = areas.reduce((a, b) => a + b, 0) || 1;
   const w = Math.sqrt(total * aspect);
   const bounds: Rect = { x: 0, z: 0, w, d: total / w };
   const order = orderOf(domains);
   const rects: Rect[] = [];
-  split(order.map((i) => areas[i]!), bounds, aspect < 1 ? 0.55 : 1.25).forEach((r, k) => (rects[order[k]!] = r));
+  split(order.map((i) => areas[i]!), bounds, aspect < 1 ? 0.55 : 1.35).forEach((r, k) => (rects[order[k]!] = r));
   return {
     bounds,
     subjects: domains.map((d, i) => {
@@ -91,7 +94,7 @@ export function layTable(domains: readonly IndexDomain[], read: ReadonlyMap<stri
     for (const s of table.subjects) {
       const bands = read.get(s.id);
       if (!bands) continue;
-      s.layout = layoutSubject(bands, s.rect);
+      s.layout = layoutSubject(bands, s.rect, aspect < 1, s.title);
       const over = s.layout.used / s.rect.d;
       if (over > 1.0001) ((tight = true), slack.set(s.id, (slack.get(s.id) ?? 1) * Math.max(1.12, Math.min(2, over))));
     }

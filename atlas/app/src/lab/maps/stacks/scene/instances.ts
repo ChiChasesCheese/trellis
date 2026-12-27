@@ -1,6 +1,6 @@
-// What the GPU draws, as plain arrays: sheets (boxes) and flats (rounded rectangles lying down). Pure, so the counts can be
+// What the GPU draws, as plain arrays: sheets (boxes), flats (rounded rectangles lying down) and shadows. Pure, so the counts can be
 // tested: one sheet per card, no more, no fewer.
-import { AISLE, heightOf, SHEET } from "../table/measure";
+import { AISLE, SHEET } from "../table/measure";
 import type { Table } from "../table/table";
 
 /** A growing list of instances with three vec4 each; both shaders read this one shape. */
@@ -46,7 +46,7 @@ export interface TableInstances {
   shadows: Instances;
   /** the first sheet of a stack, by "subject/stack" index pair; its other sheets follow */
   first: Map<string, number>;
-  /** the first of its two shadows */
+  /** its shadow */
   shade: Map<string, number>;
 }
 export const stackKey = (subject: number, stack: number): string => `${subject}/${stack}`;
@@ -59,7 +59,7 @@ export function tableInstances(t: Table, seen: (subject: string, stack: string) 
   for (const s of t.subjects) for (const k of s.layout?.stacks ?? []) ((cards += k.cards + (k.weak ? 1 : 0)), stacks++);
   const sheets = new Instances(cards);
   const flats = new Instances(1 + t.subjects.length + stacks);
-  const shadows = new Instances(stacks * 2);
+  const shadows = new Instances(stacks);
   const first = new Map<string, number>();
   const shade = new Map<string, number>();
   const b = t.bounds;
@@ -68,10 +68,9 @@ export function tableInstances(t: Table, seen: (subject: string, stack: string) 
   t.subjects.forEach((s, i) =>
     s.layout?.stacks.forEach((k, j) => {
       if (!k.cards) return flats.add([k.x, 0, k.z, 0], [SHEET.w, SHEET.d, 0.07, -1], [Ink.none, Ink.rule, 1, i]);
-      const h = heightOf(k.cards);
+      const h = k.cards * SHEET.t;
       shade.set(stackKey(i, j), shadows.n);
-      shadows.add([k.x + 0.02, 0, k.z + 0.05, 0], [SHEET.w + 0.06, SHEET.d + 0.06, 0.1, 0.13], [Ink.shadow, Ink.none, 1, i]);
-      shadows.add([k.x + h * 0.3, 0, k.z + h * 0.24, 0], [SHEET.w + h * 0.5, SHEET.d + h * 0.36, 0.16, 0.2 + h * 0.32], [Ink.shadow, Ink.none, 0.62, i]);
+      shadows.add([k.x, h, k.z, 0], [SHEET.w, SHEET.d, 0.08, 0], [0, 0, 1, i]);
       first.set(stackKey(i, j), sheets.n);
       const known = seen(s.id, k.id);
       for (let c = 0; c < k.cards; c++) sheets.add(sheetAt(k.x, k.z, c, k.cards, sheets.n - c), DIMS, [(known ? known[c] : c < k.studied) ? Paper.studied : Paper.plain, i, 0, 0]);

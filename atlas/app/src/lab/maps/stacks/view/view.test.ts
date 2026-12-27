@@ -1,12 +1,15 @@
 import { PerspectiveCamera, Vector3 } from "three";
 import { describe, expect, it } from "vitest";
-import { lay } from "../testkit";
-import { heightOf, SHEET } from "../table/measure";
+import { domains, lay, read } from "../testkit";
+import { layTable } from "../table/table";
+import { footprint, SHEET } from "../table/measure";
+import { Drive } from "../drive";
 import { boxOf, bring, clampCamera, dragBy, fit, FOV, planeAt, poseOf, project, reveal, zoomAt, type Camera } from "./camera";
 import { flight } from "./flight";
 import { overlaps, placeLabels, type LabelInput } from "./labels";
+import { riseOf } from "./optics";
 import { pick } from "./pick";
-import { cardBox, planTray, scrollTo } from "./tray";
+import { cardBox, planTray, pullOut, scrollTo } from "./tray";
 import { walk } from "./walk";
 
 const v = { w: 1440, h: 850 };
@@ -67,7 +70,7 @@ describe("a flight", () => {
     near({ x: f.at(1e-6).x, y: f.at(1e-6).z }, { x: 12, y: 44 }, 0.1);
     near({ x: f.at(0.9999).x, y: f.at(0.9999).z }, { x: 180, y: 90 }, 0.1);
     expect(Math.min(...[0.1, 0.2, 0.3, 0.4, 0.5].map((t) => f.at(t).ppu))).toBeLessThan(20);
-    expect(f.ms).toBeLessThanOrEqual(480);
+    expect(f.ms).toBeLessThanOrEqual(300);
   });
   it("is finite for a zoom in place and for no move at all", () => {
     for (const to of [{ ...cams[1]!, ppu: 60 }, cams[1]!]) for (const t of [0.01, 0.5, 0.99]) expect(Object.values(flight(cams[1]!, to, v).at(t)).every(Number.isFinite)).toBe(true);
@@ -80,7 +83,7 @@ describe("pointing", () => {
     for (const s of t.subjects)
       s.layout!.stacks.forEach((k, i) => {
         const c = { x: k.x, z: k.z, ppu: 50 };
-        const hit = pick(t, c, v, project(c, v, k.x, heightOf(k.cards), k.z))!;
+        const hit = pick(t, c, v, project(c, v, k.x, riseOf(k.cards, 50), k.z))!;
         expect([hit.subject.id, hit.stack]).toEqual([s.id, i]);
       });
   });
@@ -100,7 +103,7 @@ describe("pointing", () => {
 
 describe("names", () => {
   const table = lay();
-  const put = (more: Partial<LabelInput>) => placeLabels({ table, camera: cams[0]!, view: v, open: null, point: null, moving: false, taken: [], lifted: null, ...more });
+  const put = (more: Partial<LabelInput>) => placeLabels({ table, camera: cams[0]!, view: v, open: null, point: null, taken: [], lifted: [], front: more.open ?? null, lean: more.open ? 1 : 0, ...more });
   const s = table.subjects[0]!;
   const views = [5, 12, 26, 48, 90].map((ppu) => ({ x: s.rect.x + s.rect.w / 2, z: s.rect.z + s.rect.d / 2, ppu }));
   it("never lie on one another, or under the controls", () => {
@@ -117,16 +120,50 @@ describe("names", () => {
     const camera = fit(v, table.bounds, { x: 16, y: 16, w: 1408, h: 780 }, 150);
     expect(put({ camera }).filter((l) => l.kind === "subject")).toHaveLength(table.subjects.length);
   });
+  it.each([[1440, 849, 1], [1100, 709, 1], [390, 780, 0.3]])("keeps the subjects' names off the paper at %i x %i, and in place when the stacks arrive", (w, h, aspect) => {
+    const view = { w, h };
+    const laid = layTable(domains, read, aspect);
+    const [full, bare] = [laid, { ...laid, subjects: laid.subjects.map((s) => ({ ...s, layout: null })) }].map((t) => {
+      const d = new Drive(() => {});
+      d.setGround(t.bounds, undefined);
+      d.setView(view);
+      return { t, c: d.camera, out: placeLabels({ table: t, camera: d.camera, view, open: null, front: null, lean: 0, point: null, taken: [], lifted: [] }) };
+    });
+    expect(full!.out.map((l) => [l.key, l.x, l.y])).toEqual(bare!.out.map((l) => [l.key, l.x, l.y]));
+    for (const s of full!.t.subjects)
+      for (const k of s.layout!.stacks) for (const l of full!.out) expect(overlaps(boxOf(full!.c, view, footprint(k), riseOf(k.cards, full!.c.ppu)), l, -2), `${l.text} ${k.id}`).toBe(false);
+  });
   it("keeps a part's name at the edge while the part is still in sight", () => {
     const x = s.layout!.sections.find((x) => x.d > 4)!;
     const out = put({ camera: { x: x.x + 2, z: x.z + 8, ppu: 90 }, open: s.id });
-    expect(out.filter((l) => l.pinned).map((l) => [l.kind, l.y])).toContainEqual(["band", 10]);
+    expect(out.filter((l) => l.pinned).map((l) => l.y)).toContain(10);
   });
-  it("writes on sheets only when they are wide enough and at rest", () => {
+  it("writes on sheets only when they are wide enough and close by", () => {
     const faces = (more: Partial<LabelInput>) => put({ open: s.id, ...more }).filter((l) => l.kind === "face").length;
-    expect([faces({ camera: views[2]! }), faces({ camera: views[3]!, moving: true })]).toEqual([0, 0]);
+    expect([faces({ camera: views[2]! }), faces({ camera: views[3]!, lean: 0 })]).toEqual([0, 0]);
     expect(faces({ camera: views[3]! })).toBeGreaterThan(5);
     expect(boxOf(views[3]!, v, { x: 0, z: 0, w: SHEET.w, d: 1 }).w).toBeGreaterThan(70);
+  });
+});
+
+describe("a subject opened", () => {
+  it.each([[1440, 849], [1920, 1029], [1280, 669], [1100, 709]])("names every part in sight at %i x %i, and no name lies on paper", (w, h) => {
+    const table = lay();
+    const view = { w, h };
+    for (const s of table.subjects) {
+      const d = new Drive(() => {});
+      d.setGround(table.bounds, undefined);
+      d.setView(view);
+      d.setOpen(s, true);
+      const c = d.camera;
+      const out = placeLabels({ table, camera: c, view, open: s.id, front: s.id, lean: 1, point: null, taken: [], lifted: [] });
+      for (const x of s.layout!.sections) {
+        const b = boxOf(c, view, x);
+        if (x.named && b.x > 0 && b.y > 0 && b.x + 60 < w && b.y + 40 < h) expect(out.some((l) => l.key === `s:${x.id}` || l.pinned), `${s.id} ${x.id}`).toBe(true);
+      }
+      const stacks = s.layout!.stacks.map((k) => boxOf(c, view, { x: k.x - SHEET.w / 2, z: k.z - SHEET.d / 2, w: SHEET.w, d: SHEET.d }, riseOf(k.cards, c.ppu)));
+      for (const l of out) if (l.kind === "section" || l.kind === "band") expect(stacks.some((b) => overlaps(b, l, -2)), `${s.id} ${l.text}`).toBe(false);
+    }
   });
 });
 
@@ -139,6 +176,16 @@ describe("the tray", () => {
     if (w < 720) for (const s of p.strips) expect(s.h).toBeGreaterThanOrEqual(44);
     const end = cardBox(p, n - 1, scrollTo(p, n - 1, 0));
     expect(end.y + end.h).toBeLessThanOrEqual(p.list.y + p.list.h + 1);
+  });
+  it("pulls a card out over its own strip, inside the list, wherever it lies", () => {
+    const p = planTray({ w: 1440, h: 850 }, 96, names(17), false);
+    for (let i = 0; i < 16; i++) {
+      const scroll = scrollTo(p, i, 0);
+      const { box, from, to } = pullOut(p, i, scroll, 6)!;
+      const own = cardBox(p, i, scroll).y;
+      expect(from <= i && i <= to && box.y <= own && box.y + box.h >= own + p.strips[i]!.h - 1).toBe(true);
+      expect(box.y >= p.list.y - 1 && box.y + box.h <= p.list.y + p.list.h + 1, String(i)).toBe(true);
+    }
   });
   it("holds a stack without cards", () => expect(planTray(v, 90, [], false).content).toBe(0));
 });
