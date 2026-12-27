@@ -7,6 +7,11 @@ export interface Pane {
   w: number;
   h: number;
 }
+/** The window onto the paper. It is laid over a frame that has no content of its own, by inline style: the paper takes its margins
+ * from the window's height, so the window must never take its height from the paper, not even before the stylesheet is in. */
+export const FRAME = { position: "relative", minWidth: 0, minHeight: 0, overflow: "hidden", contain: "size" } as const;
+export const WINDOW = { position: "absolute", inset: 0, overflow: "auto" } as const;
+
 /** What part of the map the window shows; updated once a frame while scrolling. */
 export function usePane(box: RefObject<HTMLElement | null>): [Pane, () => void] {
   const [pane, set] = useState<Pane>({ top: 0, left: 0, w: 0, h: 0 });

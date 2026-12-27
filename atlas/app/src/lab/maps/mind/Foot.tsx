@@ -38,8 +38,8 @@ export function Foot({ world, node, open, foldable, onFold, onAll, onLevel, onGo
         <div class="mind-tools">
           <button class="btn" disabled={!foldable} onClick={onFold}>{open ? l("收起", "Fold") : l("展开", "Unfold")}<Key of="e" /></button>
           <button class="btn" onClick={onAll}>{l("整枝", "Whole branch")}<Key of="shift+e" /></button>
-          <button class="btn" onClick={() => onLevel(-1)} aria-label={l("全图少展开一层", "One level less everywhere")}>−</button>
-          <button class="btn" onClick={() => onLevel(1)} aria-label={l("全图多展开一层", "One level more everywhere")}>+</button>
+          <button class="btn" onClick={() => onLevel(-1)} >{l("收起一层", "Level less")}</button>
+          <button class="btn" onClick={() => onLevel(1)} >{l("展开一层", "Level more")}</button>
         </div>
     </div>
   );

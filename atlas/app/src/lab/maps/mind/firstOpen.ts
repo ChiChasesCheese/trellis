@@ -48,3 +48,9 @@ export function firstOpen(root: Twig, m: Metrics, both: boolean, s: Stage): Set<
   }
   return open;
 }
+
+/** The title nearest to the middle of the window: what stays in place when much folds at once. */
+export function middle(pic: Picture, pad: { x: number; y: number }, s: { top: number; left: number; w: number; h: number }): string {
+  const far = (p: Picture["items"][number]) => Math.abs(p.x + p.w / 2 + pad.x - s.left - s.w / 2) + Math.abs(p.y + pad.y - s.top - s.h / 2) * 2;
+  return pic.items.reduce((a, b) => (far(b) < far(a) ? b : a)).t.key;
+}

@@ -2,6 +2,7 @@ import { ownCards } from "../../../cards";
 import type { IndexDomain } from "../../../contract";
 import type { TNode } from "../../../tree";
 import type { World } from "../../kernel/protocol";
+import { cardName } from "../../ui/names";
 import type { Twig } from "./layout";
 
 export const ROOT = "root";
@@ -23,7 +24,7 @@ export function subjectTwig(w: World): Twig {
       weight: under(n),
       count: n.kids.length + (names?.length ?? 0),
       kids: () => [
-        ...(names ?? []).map((c): Twig => ({ key: cardKey(c.id), kind: "card", title: c.label ?? c.id, cards: 1, seen: n.seenIds?.has(c.id) ? 1 : 0, count: 0, weight: 0, kids: () => [] })),
+        ...(names ?? []).map((c): Twig => ({ key: cardKey(c.id), kind: "card", title: cardName(c.label ?? c.id, w.title), cards: 1, seen: n.seenIds?.has(c.id) ? 1 : 0, count: 0, weight: 0, kids: () => [] })),
         ...n.kids.map(node),
       ],
     };

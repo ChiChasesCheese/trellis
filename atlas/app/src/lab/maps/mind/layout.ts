@@ -2,6 +2,8 @@
 // room for it the root stands in the middle: the first half of the branches reads down its right, the rest down its left.
 // Pure and cheap: a thousand open nodes take a few milliseconds, so it simply runs again on every fold.
 
+import { fitName } from "../../ui/names";
+
 /** Something with a name on the map: a subject, a node or a card. */
 export interface Twig {
   key: string;
@@ -23,7 +25,7 @@ export interface Twig {
 export type Side = 1 | -1;
 export interface Placed {
   t: Twig;
-  /** what it says: the title, or without what stands in brackets or after a colon where the whole is too wide */
+  /** what it says: the title, or as much of it as its column holds */
   said: string;
   parent: Placed | null;
   depth: number;
@@ -62,7 +64,6 @@ export const TALL: Record<Twig["kind"], number> = { root: 48, subject: 34, branc
 const BREAK = 10;
 /** no row is lower than this: a line of text and the line it stands on */
 const LEAST = 22;
-const short = (t: string) => t.replace(/[（(][^）)]*[）)]\s*$/, "").split(/[：:]/)[0]!.trim() || t;
 
 /** Where the branches part: as even as their order allows. It depends on the whole tree, not on what is open, so no branch
  * ever changes sides. */
@@ -88,7 +89,7 @@ export function layMind(root: Twig, isOpen: (key: string) => boolean, m: Metrics
   const put = (t: Twig, parent: Placed | null, side: Side, depth: number, pos: number, size: number): Placed => {
     // a second level has the width of the leaves' column, whether it unfolds or not
     const max = Math.floor(t.kind === "branch" && depth > 1 ? Math.max(m.max.branch, m.max.leaf) : m.max[t.kind]);
-    const said = m.width(t) <= max ? t.title : short(t.title);
+    const said = m.width(t) <= max ? t.title : fitName(t.title, (title) => m.width({ ...t, title }) <= max);
     const p: Placed = { t, said, parent, depth, side, open: t.count > 0 && isOpen(t.key), x: 0, y: 0, w: Math.min(max, m.width(said === t.title ? t : { ...t, title: said })), pos, size };
     items.push(p);
     if (parent) wide[side][depth] = Math.max(wide[side][depth] ?? 0, p.w);
@@ -136,14 +137,23 @@ export function layMind(root: Twig, isOpen: (key: string) => boolean, m: Metrics
   return { items, byKey: new Map(items.map((p) => [p.t.key, p])), w: shift + right.at(-1)! - m.gutter, h: Math.max(r.y + a.h - a.mid, r.y + b.h - b.mid), both: cut < kids.length };
 }
 
+/** more children than this hang from an upright line */
+export const MANY = 14;
+const ROUND = 6;
 type Spot = { x: number; y: number; w: number };
 /** From the outer end of a parent's line, along to the edge of its column, then in one bend to the child's line. */
-export function joint(p: Spot, c: Spot, side: Side, gutter: number): string {
+export function joint(p: Spot, c: Spot, side: Side, gutter: number, many = false): string {
   const from = side === 1 ? p.x + p.w : p.x;
   const to = side === 1 ? c.x : c.x + c.w;
   const turn = to - side * (gutter - 8);
   const edge = side === 1 ? Math.max(from, turn) : Math.min(from, turn);
   const mid = (edge + to) / 2;
+  // fifty bends beside each other are a grey slab: a long column hangs from one upright line
+  if (many && Math.abs(c.y - p.y) > 2 * ROUND) {
+    const trunk = Math.round(mid) + 0.5;
+    const down = Math.sign(c.y - p.y) * ROUND;
+    return `M${r1(from)} ${r1(p.y)}H${trunk}V${r1(c.y - down)}Q${trunk} ${r1(c.y)} ${trunk + side * ROUND} ${r1(c.y)}H${r1(to)}`;
+  }
   return `M${r1(from)} ${r1(p.y)}H${r1(edge)}C${r1(mid)} ${r1(p.y)} ${r1(mid)} ${r1(c.y)} ${r1(to)} ${r1(c.y)}`;
 }
 /** Between the inner ends of two titles, through the gutters beside them. */
