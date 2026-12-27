@@ -7,7 +7,7 @@ import tempfile
 from pathlib import Path
 
 from trellis.anki import invoke as call
-from trellis.build import _stable_id, note_fields
+from trellis.render.note_types import note_fields, stable_id
 
 from planner.apply import quick as dealing
 from planner.inputs import config
@@ -22,7 +22,7 @@ def package(cards: list[dict], path: Path) -> dict[str, dict]:
     import genanki
 
     models = genanki_models()
-    deck = genanki.Deck(_stable_id(f"trellis:deck:{DECK}"), DECK)
+    deck = genanki.Deck(stable_id(f"trellis:deck:{DECK}"), DECK)
     built = {}
     for c in cards:
         key, vals = fields(c, c["_point"])

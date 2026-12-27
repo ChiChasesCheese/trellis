@@ -81,7 +81,7 @@ snapshot's `daily` (dates only).
   tracked-file filter. Pure functions.
 - `trellis/snapshot.py`: build a snapshot from (published skeletons, cards, anki call). Pure except the call.
 - `trellis/export.py`: write the contract from (published skeletons, cards, snapshots dir).
-- `trellis/cli.py`: the two subcommands, following the file's existing style. `docs/reference/cli.md`: two rows.
+- `trellis/cli/`: the two subcommands, following the file's existing style. `docs/reference/cli.md`: two rows.
 - `.gitignore`: `atlas-data/`.
 - `tests/test_atlas.py`: fixtures in tmp dirs (two tiny skeletons, cards, an `atlas.yaml`, a fake Anki). Cover: a
   company node and its subtree left out; `allow` keeps one; a card with `tt` in its id left out; `公司::` tags stripped;

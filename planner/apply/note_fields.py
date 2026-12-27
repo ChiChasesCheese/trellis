@@ -1,12 +1,12 @@
 """Whether the collection has the Note fields yet: the note types are built with them only after it has.
-Sets the one switch trellis/build.py reads."""
+Sets the one switch trellis/render/note_types.py reads."""
 from __future__ import annotations
 
 import os
 from typing import Callable
 
 from trellis.anki import invoke
-from trellis.build import NOTE_FIELDS
+from trellis.render.note_types import NOTE_FIELDS
 
 
 def match_note_fields(call: Callable = invoke) -> None:

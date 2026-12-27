@@ -15,7 +15,7 @@ from planner.inputs.sources import source_notes
 from planner.model.backs import graph_block, some, source_block
 from planner.model.quick import KIND
 from planner.quick.cards import load_inputs
-from trellis.build import _html
+from trellis.render import card_html
 
 
 def mark(s: str) -> str:
@@ -86,7 +86,7 @@ def fields(c: dict, point: dict) -> tuple[str, list[str]]:
         answer = f"第 {c['bad'] + 1} 行 → <code>{html.escape(c['fix'])}</code>"
         return "bug", [mark(c["q"]), lines, str(c["bad"] + 1), answer, why, crumb, title]
     if f == "read":
-        return "read", [mark(c["title"]), _html(dedent_code(c["body"])), mark(c["key"]), crumb, title]
+        return "read", [mark(c["title"]), card_html(dedent_code(c["body"])), mark(c["key"]), crumb, title]
     if f == "judge":
         rows = "".join(f'<div class="jr" data-i="{i}"><div class="body">{mark(r[0])}</div>'
                        '<span class="jb tappable" data-v="T" onclick="qkTap(this)">✓</span>'

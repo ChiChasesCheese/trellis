@@ -4,7 +4,7 @@
     uv run python research/leetcode-unify/related_missing.py --write    # manifest + expand.json entries
 
 A 同模式 item unfolds into the named problem's own statement and code, read from its body
-(`trellis/build.py` load_related). This lists every such problem without a body, with its slug and Chinese title
+(`trellis/render/examples.py` load_related). This lists every such problem without a body, with its slug and Chinese title
 (0x3F's title list) and the leaf it should hang on: a leaf of 0x3F's lists that has it as a candidate, preferring the
 leaf of a problem that names it; else the leaf of the first problem that names it. `--write` saves the manifest to
 research/leetcode-unify/related_missing.json (batches for body agents; once it exists, to

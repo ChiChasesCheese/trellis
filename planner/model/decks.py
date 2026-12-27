@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DEEP_DECK = "5 系统设计高频题"  # one system-design question a day
-# Retired in November 2026 (ADR 0020): nothing is dealt into these any more. They stay in the list because a card an earlier
+# Retired in November 2026 (ADR 0023): nothing is dealt into these any more. They stay in the list because a card an earlier
 # run lent them is still sent home, and is still read as its own deck's card.
 RETIRED = ("1 今日计划", "2 今日算法", "3 今日低层设计")
 DAILY = (*RETIRED, DEEP_DECK)

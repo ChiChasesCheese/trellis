@@ -4,7 +4,7 @@ Every due card of every deck is ranked by
     deck weight x (0.3 + value) x urgency,   urgency = 1 + min(2, days overdue / interval)
 where value is the percentile, inside its deck, of the card's planner value (system design) or its problem's importance
 (LeetCode); cards with no value measure sit at 0.5. A deck takes its budget; one card per LeetCode problem. The rest wait in their
-decks. Nothing is dealt from this: the plan only reports it (the daily review deck went with 今日计划, ADR 0020).
+decks. Nothing is dealt from this: the plan only reports it (the daily review deck went with 今日计划, ADR 0023).
 """
 from __future__ import annotations
 

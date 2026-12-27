@@ -89,7 +89,7 @@ On top of `proposals/WRITING_RULES.md` and the deck rules in `AGENTS.md`:
 4. Options go from simple to strong, each with what it fixes and what it costs.
 5. Only claims the article or a primary source supports. Recompute every number. State assumed prices as assumptions.
 6. End with a line of links only: `**深挖。** [[card id|label]] · [[card id|label]]`, two to four existing cards. The build folds
-   each named card out in place, from any domain (`trellis/build.py`, `_deep_dive`); an unknown id stops the build.
+   each named card out in place, from any domain (`trellis/render/links.py`, `deep_dive`); an unknown id stops the build.
 7. No sources, process talk or filler on a card.
 
 The overview is one card per article (map, options and when-to-use together), not the three used in system-design; it runs

@@ -152,7 +152,7 @@ def gate(args: list[str]) -> int:
 
 def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str, dict]:
     import genanki
-    from trellis.build import _stable_id, note_fields
+    from trellis.render.note_types import note_fields, stable_id
 
     models = note_types.genanki_models()
     decks: dict[str, object] = {}
@@ -160,7 +160,7 @@ def package(cards: list[dict], deck_of: dict[str, str], path: Path) -> dict[str,
     for n, c in enumerate(cards):
         slug = c["kp"].split(".", 1)[0]
         name = deck_of[slug]
-        deck = decks.setdefault(name, genanki.Deck(_stable_id(f"trellis:deck:{name}"), name))
+        deck = decks.setdefault(name, genanki.Deck(stable_id(f"trellis:deck:{name}"), name))
         key, vals = quick_fields.fields(c, {"topic_title": name.rsplit("::", 1)[-1], "title": c["_point"]["title"]})
         ident = f"{TAG}.{c['kp']}"
         tags = [TAG, f"{TAG}::{slug}", "lcproject", f"kp::{c['kp']}", f"fmt::{c['fmt']}", f"id::{ident}",

@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from trellis import build as B  # noqa: E402
+from trellis.render.outline import _width, bullet_head  # noqa: E402
 
 ROOTS = ["vault/domains/python/cards", "vault/domains/bagu/cards", "vault/domains/system-design/cards", "vault/interviews/core/design-questions",
          "vault/domains/system-design/premium/bodies"]
@@ -26,8 +26,8 @@ def bullets(path: Path) -> list[str]:
     for line in answer.split("\n"):
         m = re.match(r"^(?:[-*+]|\d+\.)\s+(.*)$", line)
         if m:
-            head, rest = B._head(m.group(1))
-            if not rest and B._width(head) > 20:  # a split bullet is fine; a long one that could not split has no phrase
+            head, rest = bullet_head(m.group(1))
+            if not rest and _width(head) > 20:  # a split bullet is fine; a long one that could not split has no phrase
                 out.append(m.group(1))
     return out
 

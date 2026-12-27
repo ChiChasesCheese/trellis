@@ -1,6 +1,6 @@
 """The one place that knows where the planner's local files are, and the one reader of the plan config.
 
-Everything under sources/local/plan is personal study data, kept out of git (docs/adr/0019). The config is a plain dict that
+Everything under sources/local/plan is personal study data, kept out of git. The config is a plain dict that
 is passed to whoever needs it; nothing here keeps it.
 """
 from __future__ import annotations

@@ -20,7 +20,7 @@ The cards to review: every card file under your unit's nodes that is new since c
 4. **Depth and filler.** Flag a line that repeats the card, a section kept for its name, a vague sentence that names a
    thing without saying how it works, and a spoken-answer card that would not survive the obvious follow-up.
 5. **Rules.** General-domain cards carry no company talk; Vercel cards end with an 出处 fold naming the page and the date read; code is Python (except
-   `vercel:stack.reading-typescript`); mermaid renders (`trellis.build._mermaid_svg`); `plain_style.py` and
+   `vercel:stack.reading-typescript`); mermaid renders (`trellis.render.diagrams.mermaid_svg`); `plain_style.py` and
    `phone_diagrams.py` pass; `scripts/term_order.py <domain>` reports 0 where the domain has a terms.yaml; ≥ 30% of the unit's cards have a diagram.
 6. **Correctness of code.** Run every Python snippet that is meant to run (in a scratch file under your job's tmp dir).
 

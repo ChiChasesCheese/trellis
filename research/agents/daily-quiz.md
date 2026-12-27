@@ -11,7 +11,7 @@ uv run python scripts/daily_quiz.py settle --set recog   # 模式识别: record 
 uv run python scripts/daily_quiz.py full                 # 模式识别: backs follow the tree cards (new daily problems get theirs)
 ```
 
-The daily quiz itself (`pick`, the 考察题 decks, `score --weak`) was retired on 2026-11-22 (ADR 0020); only 模式识别 below is
+The daily quiz itself (`pick`, the 考察题 decks, `score --weak`) was retired on 2026-11-22 (ADR 0023); only 模式识别 below is
 still written. `import` lints every question and imports nothing if one fails: fix and run it again. No git, no other deck is
 touched; everything stays under `sources/local/quiz/` (system-design sources are private).
 

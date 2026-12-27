@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[4]
-EXTRA = ROOT / "research/decks/lc-extra-related.json"   # trellis/build.py EXTRA_RELATED
+EXTRA = ROOT / "research/decks/lc-extra-related.json"   # trellis/render/examples.py EXTRA_RELATED
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT))
 from planner.inputs.sources import tree_cards  # noqa: E402
@@ -464,7 +464,7 @@ def interleave(lc: list[dict], tree_order: list[str]) -> list[dict]:
 
 def mark() -> int:
     """Badges on the cards (Chi, 2026-12-02: 「millennium 题加个 tag 让我知道」). Tags `标记::` show under the crumb
-    (trellis/build.py MARKS): a problem Millennium asked (REPORTS or its company tag list) gets `Millennium 原题`, one a
+    (trellis/render/note_types.py MARKS): a problem Millennium asked (REPORTS or its company tag list) gets `Millennium 原题`, one a
     reported practical question maps to `Millennium 实用题`, on its tree card and its recognition questions; a pattern's
     learning card names them (`Millennium 原题：LC 2484`). Rerun after the lists change; it replaces its old tags."""
     import lc_tree

@@ -29,7 +29,7 @@ studies them in). Repo: `/Users/chiserver/sessions/trellis`.
      `viewBox`, `currentColor` and no fixed width. Write it bare, never in a ```svg fence: a blank line before and
      after, none inside. Obsidian draws bare svg but shows a fence as code.
 5. Render-check every mermaid diagram:
-   `uv run python -c "import sys; from trellis.build import _mermaid_svg; print(bool(_mermaid_svg(open(sys.argv[1]).read())))" /tmp/x.mmd`
+   `uv run python -c "import sys; from trellis.render.diagrams import mermaid_svg; print(bool(mermaid_svg(open(sys.argv[1]).read())))" /tmp/x.mmd`
    must print True. Fix it or drop it otherwise.
 6. The diagram must match the card's text exactly: same component names, same order of steps, same numbers. A
    diagram that contradicts the text is worse than none.

@@ -12,7 +12,7 @@ LAYERS = ("trellis", "planner", "scripts")          # a module may import its ow
 OUTSIDE_THE_PROJECT = {"scripts/reposition_new.py", "scripts/rename_decks.py"}  # run with Anki's own library, without this one
 BIGGEST = 500
 # planner/ is cut into layers; a module may import its own layer and the ones listed here (PL-1, changes/002-planner).
-# `quick` writes to Anki itself (push, the waiting deck), so it may use `apply`; `questions` is built later: its row is the strictest that can hold.
+# `quick` writes to Anki itself (push, the waiting deck), so it may use `apply`.
 PLANNER_MAY_IMPORT = {
     "model": set(),
     "inputs": {"model"},
@@ -173,9 +173,6 @@ def test_DP_3_one_client_for_anki():
 OVER_BIGGEST = {
     "trellis/ingest.py": 585,
     "trellis/plan.py": 505,
-    "scripts/study_plan.py": 1429,      # being split (changes/002-planner)
-    "scripts/quick_deck.py": 1227,
-    "scripts/daily_quiz.py": 624,
 }
 
 

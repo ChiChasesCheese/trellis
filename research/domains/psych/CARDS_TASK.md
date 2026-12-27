@@ -113,7 +113,7 @@ tags: [证据强]
   and fills, font-size 12, blank line before and after, none inside, never fenced). A table is not a figure. A figure
   must show something true: a curve's shape follows the data, not decoration. Check every mermaid block renders:
   write its body to `/tmp/psy_<G>.mmd`, then
-  `uv run python -c "import sys; from trellis.build import _mermaid_svg; print(bool(_mermaid_svg(open(sys.argv[1]).read())))" /tmp/psy_<G>.mmd`
+  `uv run python -c "import sys; from trellis.render.diagrams import mermaid_svg; print(bool(mermaid_svg(open(sys.argv[1]).read())))" /tmp/psy_<G>.mmd`
   must print `True`.
 
 ## Rules added after reviewing the first 78 cards

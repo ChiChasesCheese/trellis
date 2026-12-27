@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 from typing import Any, NamedTuple
 
-from trellis.build import CSS, NOTE_BLOCK, note_fields
+from trellis.render.note_types import CSS, NOTE_BLOCK, note_fields
 
 from planner.inputs import config
 from planner.model.backs import GRAPH_CSS, SOURCE_CSS
@@ -96,10 +96,10 @@ def css() -> str:
 def genanki_models() -> dict[str, Any]:
     """The note types as genanki builds them, for a package that is imported or only compared."""
     import genanki
-    from trellis.build import _stable_id
+    from trellis.render.note_types import stable_id
 
     sides = templates()
-    return {k: genanki.Model(_stable_id(f"trellis:model:{m.name}"), m.name, fields=[{"name": f} for f in (*m.fields, *note_fields())],
+    return {k: genanki.Model(stable_id(f"trellis:model:{m.name}"), m.name, fields=[{"name": f} for f in (*m.fields, *note_fields())],
                              templates=[{"name": m.name.split()[-1], "qfmt": sides[k][0], "afmt": sides[k][1]}], css=css(),
                              **({"model_type": genanki.Model.CLOZE} if m.cloze else {}))
             for k, m in MODELS.items()}

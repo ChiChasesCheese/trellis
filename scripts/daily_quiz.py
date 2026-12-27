@@ -13,7 +13,7 @@ answer, why, then the problem's whole tree card (statement, solution, pitfalls),
 Anki's own schedule brings it back. Its notes use the models Trellis Recog Choice / Multi: the quick-choice templates
 plus a field `Full`. New cards come in plan order (core problems first, one per leaf a round), shuffled within the day.
 
-The daily quiz (每日测验) was retired on 2026-11-22 (Chi): its picker, its deck and its 考察题 recap decks are gone (ADR 0020).
+The daily quiz (每日测验) was retired on 2026-11-22 (Chi): its picker, its deck and its 考察题 recap decks are gone (ADR 0023).
 The work is in planner/questions/; the two other test sets (低层设计测验, AI 测验) are scripts/card_tests.py.
 """
 from __future__ import annotations

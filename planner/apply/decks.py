@@ -1,7 +1,7 @@
 """Moving cards between decks: the deep dive's cards in and out, and the ledger of whose card is lent from where.
 
 A card moved into a daily deck is recorded with the deck it came from in sources/local/plan/homes.json and goes back there at the next
-run unless it is picked again. Nothing is dealt into the retired decks (ADR 0020); cards an earlier run lent them still go home.
+run unless it is picked again. Nothing is dealt into the retired decks (ADR 0023); cards an earlier run lent them still go home.
 """
 from __future__ import annotations
 

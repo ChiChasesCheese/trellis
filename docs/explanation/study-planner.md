@@ -123,7 +123,7 @@ concepts and technologies, whole questions.
 ## 6. The day's parts
 
 What the plan decides (`planner/decide/today.py`) it does not deal into a deck of its own: 今日计划, 今日算法 and 今日低层设计 are retired
-([ADR 0020](../adr/0020-the-planner-decides-before-it-writes.md)), and the daily quiz with them. Chi studies the decks themselves; the
+([ADR 0023](../adr/0023-the-planner-decides-before-it-writes.md)), and the daily quiz with them. Chi studies the decks themselves; the
 plan's picks are the report and the dashboard, and the numbers they show. Two things are still dealt:
 
 - **The deep dive** (`planner/decide/deep_dive.py`): one design question a day in the deck 5 系统设计高频题, its cards in teaching order.

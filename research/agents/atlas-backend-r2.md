@@ -40,5 +40,5 @@ Findings below are numbered as in the round-1 code review; each was reproduced.
 Checks: `uv run --extra dev python -m pytest -q`, `uv run trellis --all validate`, `uv run trellis export --check`,
 `uv run trellis export --out /tmp/atlas-r2 --require-scan` on the real repo; regenerate `tests/fixtures/atlas` with
 `scripts/atlas_fixture.py`. No git add/mv/rm/stash/commit; Anki read-only; do not edit `atlas/app/`, card files,
-or `trellis/cli.py` beyond the export flags (another agent adds `ids`, `retire`, `move` subcommands there — coordinate by
+or `trellis/cli/` beyond the export flags (another agent adds `ids`, `retire`, `move` subcommands there — coordinate by
 editing only your own functions). Do not spawn agents. Report per item, test count, and the three least certain points.

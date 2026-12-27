@@ -35,9 +35,9 @@ def ensure_models(call: Callable = invoke) -> None:
 
 
 def ensure_marks(call: Callable = invoke) -> None:
-    """The `标记::` badges of trellis/build.py (MARKS) under the crumb of both recognition note types, front and back.
+    """The `标记::` badges of trellis/render/note_types.py (MARKS) under the crumb of both recognition note types, front and back.
     Template text and CSS only, so it syncs normally; a template that already has them is left alone."""
-    from trellis.build import MARKS, MARKS_CSS
+    from trellis.render.note_types import MARKS, MARKS_CSS
     for name in RECOG_MODELS:
         new = {}
         for t, sides in call("modelTemplates", modelName=name).items():
