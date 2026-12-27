@@ -11,6 +11,7 @@
     "test": "vitest run",
     "size": "node scripts/size.mjs",
     "build:e2e": "vite build --outDir dist-e2e --emptyOutDir --logLevel warn",
+    "lab:shots": "node scripts/lab-shots.mjs",
     "e2e": "pnpm build:e2e && node scripts/e2e-data.mjs && playwright test"
   },
   "dependencies": {

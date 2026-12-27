@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Command } from "../kernel/commands";
 import { useKernel, useL, useLog } from "../kernel/hooks";
 import type { Move } from "../kernel/place";
-import { around } from "../kernel/trail";
+import { turnOf } from "../kernel/route";
 import { Key } from "../ui/Key";
 import type { OverlayProps } from "./Overlays";
 import { best, entry, split } from "./search";
@@ -34,7 +34,8 @@ export function Palette({ atlas, world, place, going, setLayer }: OverlayProps) 
   const { all, loading } = useNames(atlas, world, true);
   const only = query.startsWith(">");
 
-  useEffect(() => {
+  // before the next paint: a fast typist's first letters must land here, not on the shortcuts underneath
+  useLayoutEffect(() => {
     const d = box.current!;
     // jsdom and very old browsers have no showModal; the dialog then opens without the backdrop
     d.showModal ? d.showModal() : d.setAttribute("open", "");
@@ -56,7 +57,7 @@ export function Palette({ atlas, world, place, going, setLayer }: OverlayProps) 
     const q = only ? query.slice(1).trim() : query.trim();
     if (!q) {
       const node = "node" in place && place.node && world ? place.node : null;
-      const next = node ? around(world!.trail, node).next : null;
+      const next = node ? turnOf(world!, node, log).next : null;
       const back = log.recent.filter((r) => r.node !== node || r.domain !== world?.id).slice(0, 5);
       return [
         ...(only || !next ? [] : [{ id: "next", group: l("接着读", "Read on"), label: next.title, key: "]", run: () => go({ do: "read", domain: world!.id, node: next.id }) }]),
