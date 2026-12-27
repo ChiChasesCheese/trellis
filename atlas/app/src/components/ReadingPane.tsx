@@ -3,6 +3,7 @@ import type { Tree, TNode } from "../tree";
 import { summaryOf } from "../tree";
 import { ownCards } from "../cards";
 import { shortTitle } from "../catalogue";
+import { domainHref, hrefFor } from "../router";
 import { pct, ticks } from "../strip";
 import { safeHttpUrl } from "../sanitize";
 import { fill, useT, type Strings } from "../strings";
@@ -23,12 +24,9 @@ interface Props {
   retryCards: () => void;
   external: boolean;
   hasSnapshot: boolean;
-  go: (id: string | null) => void;
   /** the way back up to the map when the pane sits under it */
   toMap: () => void;
 }
-
-const nodeHref = (d: string, id: string) => `#/d/${encodeURIComponent(d)}/n/${encodeURIComponent(id)}`;
 
 function Links({ domain, tree, ids }: { domain: string; tree: Tree; ids: string[] }) {
   const items = ids.map((id) => tree.byId.get(id)).filter((x): x is TNode => !!x);
@@ -37,7 +35,7 @@ function Links({ domain, tree, ids }: { domain: string; tree: Tree; ids: string[
     <ul class="kids kids--plain">
       {items.map((n) => (
         <li key={n.id}>
-          <a href={nodeHref(domain, n.id)}>{n.title}</a>
+          <a href={domainHref(domain, { node: n.id })}>{n.title}</a>
         </li>
       ))}
     </ul>
@@ -63,7 +61,7 @@ function weakText(t: Strings, site: Site): string {
   return th ? fill(t.weakLineT, { min: th.min_seen, weak: Math.round(th.weak_below * 100) + "%" }) : t.weakLine;
 }
 
-export function ReadingPane({ domain, tree, site, node, cards, retryCards, external, hasSnapshot, go, toMap }: Props) {
+export function ReadingPane({ domain, tree, site, node, cards, retryCards, external, hasSnapshot, toMap }: Props) {
   const t = useT();
   if (!node) {
     const r = domain.studied ?? 0;
@@ -81,7 +79,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
         {site.show_next && domain.next && <NextPanel domain={domain} tree={tree} />}
         {/* no list of the branches here: they are the map's (and the table's) first ring, right beside this pane */}
         <p class="sec">
-          <a href={`#/present/${encodeURIComponent(domain.id)}`}>{t.presentWhole}</a>
+          <a href={hrefFor({ name: "present", id: domain.id })}>{t.presentWhole}</a>
         </p>
       </aside>
     );
@@ -123,7 +121,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
   return (
     <aside class="pane">
       <BackToMap onClick={toMap} label={t.backToMap} />
-      <Crumb domainId={domain.id} domainTitle={domain.title} tree={tree} node={node} go={go} />
+      <Crumb domainId={domain.id} domainTitle={domain.title} tree={tree} node={node} />
       <h2 data-heading>{node.title}</h2>
       <div class="figure">
         <b>{node.studied ?? 0}</b>
@@ -162,7 +160,7 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
           <ul class="kids">
             {node.kids.map((k) => (
               <li key={k.id}>
-                <a href={nodeHref(domain.id, k.id)}>{k.title}</a>
+                <a href={domainHref(domain.id, { node: k.id })}>{k.title}</a>
                 <span class="num">
                   {k.studied ?? 0}/{k.cards}
                 </span>

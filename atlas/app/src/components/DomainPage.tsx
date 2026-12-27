@@ -10,7 +10,7 @@ import { useOpenNodes } from "../domain/useOpenNodes";
 import { usePaneScroll } from "../domain/usePaneScroll";
 import { useSearch } from "../domain/useSearch";
 import { useAsync, useMedia, type Theme } from "../hooks";
-import { hrefFor } from "../router";
+import { domainHref } from "../router";
 import { fill, useT } from "../strings";
 import { buildTree, type CardLevel } from "../tree";
 import { DomainPane } from "./DomainPane";
@@ -79,13 +79,13 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
         <ErrorState error={dom.status === "error" ? dom.error : new Error(t.emptyData)} retry={retry} />
       </main>
     );
-  if (present) return <Present domain={doc} tree={tree} exit={() => (location.hash = hrefFor({ name: "domain", id, node: null, card: null }))} />;
+  if (present) return <Present domain={doc} tree={tree} exit={() => (location.hash = domainHref(id))} />;
 
   const go = (nodeId: string | null) => {
-    location.hash = hrefFor({ name: "domain", id, node: nodeId, card: null });
+    location.hash = domainHref(id, nodeId ? { node: nodeId } : {});
   };
   const goCard = (cardId: string) => {
-    location.hash = hrefFor({ name: "domain", id, node: null, card: cardId });
+    location.hash = domainHref(id, { card: cardId });
   };
   // under the map (<= 1100 px): from a card to its node with the map framed on it, from a node to the top of the page
   const toMap = () => {
@@ -102,7 +102,7 @@ export function DomainPage({ id, node, card, present, query, onQuery, theme, arr
   const chosen = { tree, open, selected, selectedCard: cardNode ? card : null, cl, onSelect: go, onSelectCard: goCard, onToggle: toggle, onRetryCards: store.retryRows };
 
   const paneFirst = stacked && !!card;
-  const pane = <DomainPane domainId={id} doc={doc} tree={tree} store={store} sel={sel} card={card} cardObj={cardObj} cardNode={cardNode} link={link} go={go} goCard={goCard} toMap={toMap} />;
+  const pane = <DomainPane domainId={id} doc={doc} tree={tree} store={store} sel={sel} card={card} cardObj={cardObj} cardNode={cardNode} link={link} goCard={goCard} toMap={toMap} />;
   return (
     <>
       {paneFirst && pane}

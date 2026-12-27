@@ -1,5 +1,5 @@
-import { cardLabel, ownCards, type CardIndex } from "./cards";
-import type { CardFind, CardLine, NodeDoc } from "./contract";
+import { ownCards, type CardIndex } from "./cards";
+import type { CardLine, NodeDoc } from "./contract";
 
 export interface TNode extends NodeDoc {
   kids: TNode[];
@@ -47,40 +47,10 @@ export function ancestors(tree: Tree, id: string): TNode[] {
 /** "Expand N layers" counts the domain as layer 1: N=2 shows the top-level branches only, N=3 their children. */
 export const openByDepth = (level: number, depth: number): boolean => level < depth - 2;
 
-export interface SearchResult {
-  hits: Set<string>;
-  open: Set<string>;
-}
-
-/** Node titles, and card titles once cards are loaded (`cards` is null while the card level is hidden). */
-/** Nodes by title; cards by label, from the cards loaded so far and from the domain's find index (every card). */
-export function search(tree: Tree, query: string, cards?: CardIndex | null, find?: CardFind[] | null): SearchResult {
-  const q = query.trim().toLowerCase();
-  const hits = new Set<string>();
-  const open = new Set<string>();
-  if (!q) return { hits, open };
-  for (const n of tree.byId.values()) {
-    if (n.title.toLowerCase().includes(q)) {
-      hits.add(n.id);
-      for (const a of ancestors(tree, n.id)) open.add(a.id);
-    }
-  }
-  const hitCard = (id: string, node: string) => {
-    hits.add(id);
-    open.add(node);
-    for (const a of ancestors(tree, node)) open.add(a.id);
-  };
-  if (cards)
-    for (const c of cards.byId.values()) if (tree.byId.has(c.node) && cardLabel(c).toLowerCase().includes(q)) hitCard(c.id, c.node);
-  if (find) for (const [id, node, label] of find) if (tree.byId.has(node) && label.toLowerCase().includes(q)) hitCard(id, node);
-  return { hits, open };
-}
-
-/** The ids shown open: by depth, plus the path to the selected node; a search replaces the depth rule. */
-export function openSet(tree: Tree, depth: number, selected: string | null, found: SearchResult | null): Set<string> {
+/** The ids shown open: by depth, plus the path to the selected node. */
+export function openSet(tree: Tree, depth: number, selected: string | null): Set<string> {
   const out = new Set<string>();
-  if (found && found.hits.size) found.open.forEach((id) => out.add(id));
-  else for (const n of tree.byId.values()) if (n.kids.length && openByDepth(n.level, depth)) out.add(n.id);
+  for (const n of tree.byId.values()) if (n.kids.length && openByDepth(n.level, depth)) out.add(n.id);
   if (selected) for (const a of ancestors(tree, selected)) out.add(a.id);
   return out;
 }

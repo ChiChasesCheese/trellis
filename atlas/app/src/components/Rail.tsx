@@ -1,6 +1,7 @@
 import type { IndexDomain, SortKey } from "../contract";
 import { shortTitle, sortDomains } from "../catalogue";
 import { fill, useT, type Strings } from "../strings";
+import { domainHref } from "../router";
 import { Strip } from "./Strip";
 import "./Rail.css";
 
@@ -28,7 +29,7 @@ export function Rail({ domains, current, sort, onSort }: { domains: IndexDomain[
       </div>
       <div class="rail-list">
         {sortDomains(domains, sort).map((d) => (
-          <a key={d.id} class="dom" href={`#/d/${encodeURIComponent(d.id)}`} aria-current={d.id === current ? "page" : undefined}>
+          <a key={d.id} class="dom" href={domainHref(d.id)} aria-current={d.id === current ? "page" : undefined}>
             <span class="n">{shortTitle(d.title)}</span>
             <span class="num">
               {d.studied ?? 0}/{d.cards}

@@ -110,7 +110,9 @@ signature: one tick per card), Heatmap (26-week SVG), TreeTable (treegrid, the a
 stop, ↑ ↓ Home End between rows, → ← open, close and step, Enter selects),
 MindMap (markmap, lazy chunk), ReadingPane, CardStack (front, "看背面"), CardView (one card whole; ← → move to its neighbours), NextPanel (先补 / 可以开始 / 等前置 · 待写),
 Present (full-screen walk, arrows or swipe, Esc), Results (the search list), States (skeleton of three ghost rows, loading line, error with retry, external-data banner),
-DomainPage and Overview (the two views). Logic without markup: `loader.ts` (fetch, retry, schema major),
+DomainPage and Overview (the two views; DomainPage composes
+DomainToolbar, MapStage and DomainPane, and its state lives in the hooks of `src/domain/`: open branches, card requests,
+search, the map chunk, pane scrolling, arrival). Logic without markup: `loader.ts` (fetch, retry, schema major),
 `strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `catalogue.ts` (sorting), `heat.ts`,
 `sanitize.ts` (marked then DOMPurify), `cards.ts`, `cardstore.ts`, `diagrams.ts`, `strings.ts`, `router.ts` (hash routes: `#/`, `#/d/<id>`, `#/d/<id>/n/<node>`, `#/d/<id>/c/<card>`, `#/present/<id>`).
 

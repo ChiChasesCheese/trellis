@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { cardLabel } from "../cards";
-import { hrefFor } from "../router";
+import { domainHref } from "../router";
 import { splitMatch, type Hit, type ResultList } from "../results";
 import { fill, rich, useT } from "../strings";
 import { cardSeen } from "../tree";
@@ -96,7 +96,7 @@ export function Results({ domainId, query, list, waiting, onNode, onCard, onClea
       <ol class="res-list" id={LIST_ID} role="listbox" aria-label={t.resultsAria}>
         {list.rows.map((h, i) => {
           const id = h.kind === "node" ? h.n.id : h.card.id;
-          const href = hrefFor({ name: "domain", id: domainId, node: h.kind === "node" ? id : null, card: h.kind === "card" ? id : null });
+          const href = domainHref(domainId, h.kind === "node" ? { node: id } : { card: id });
           return (
             <li key={`${h.kind}:${id}`} role="presentation">
               <a

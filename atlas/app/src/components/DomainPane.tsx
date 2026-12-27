@@ -2,7 +2,7 @@ import type { CardStore, LinkState } from "../cardstore";
 import { shortTitle } from "../catalogue";
 import { useApp } from "../context";
 import type { CardLine, DomainDoc } from "../contract";
-import { hrefFor } from "../router";
+import { domainHref } from "../router";
 import { useT } from "../strings";
 import type { TNode, Tree } from "../tree";
 import { CardView } from "./CardView";
@@ -20,13 +20,12 @@ interface Props {
   cardObj: CardLine | null;
   cardNode: string | null;
   link: LinkState | null;
-  go: (nodeId: string | null) => void;
   goCard: (cardId: string) => void;
   toMap: () => void;
 }
 
 /** The reading pane: the card in the link (or why it is not here), else the selected node, else the domain. */
-export function DomainPane({ domainId, doc, tree, store, sel, card, cardObj, cardNode, link, go, goCard, toMap }: Props) {
+export function DomainPane({ domainId, doc, tree, store, sel, card, cardObj, cardNode, link, goCard, toMap }: Props) {
   const { site, external } = useApp();
   const t = useT();
   if (card && cardObj && cardNode)
@@ -39,7 +38,6 @@ export function DomainPane({ domainId, doc, tree, store, sel, card, cardObj, car
         card={cardObj}
         siblings={store.bodies.byNode.get(cardNode) ?? [cardObj]}
         external={external}
-        go={go}
         toMap={toMap}
         goCard={goCard}
       />
@@ -50,7 +48,7 @@ export function DomainPane({ domainId, doc, tree, store, sel, card, cardObj, car
         {link?.status === "missing" ? (
           <>
             <p class="empty" data-heading>{t.cardMissing}</p>
-            <p class="sec sec--back"><a href={hrefFor({ name: "domain", id: domainId, node: null, card: null })}>{shortTitle(doc.title)}</a></p>
+            <p class="sec sec--back"><a href={domainHref(domainId)}>{shortTitle(doc.title)}</a></p>
           </>
         ) : link?.status === "error" ? (
           <ErrorState error={link.error} retry={() => store.retryCard(card)} />
@@ -69,7 +67,6 @@ export function DomainPane({ domainId, doc, tree, store, sel, card, cardObj, car
       retryCards={() => sel && store.retryNode(sel.id)}
       external={external}
       hasSnapshot={doc.snapshot_date != null}
-      go={go}
       toMap={toMap}
     />
   );

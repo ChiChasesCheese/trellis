@@ -10,7 +10,7 @@ export function useOpenNodes(domainId: string, tree: Tree | null, depth: number,
   const [over, setOver] = useState<Map<string, boolean>>(new Map());
   const base = useMemo(() => {
     if (!tree) return NONE;
-    const o = openSet(tree, depth, selected, null);
+    const o = openSet(tree, depth, selected);
     if (cardNode) o.add(cardNode); // a selected card is seen inside its node
     return o;
   }, [tree, depth, selected, cardNode]);
