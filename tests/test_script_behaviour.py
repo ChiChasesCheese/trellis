@@ -339,3 +339,68 @@ def test_CO_6_deck_audit_writes_the_same_files(monkeypatch, tmp_path, capsys):
     assert {"summary.md", "flags.tsv", "dups.tsv", "notes.jsonl", "leaves.tsv", "overlap.tsv"} <= set(files)
     assert digest(capsys.readouterr().out) == "939fce5ee6ecd131"
     assert digest(json.dumps(files, sort_keys=True)) == "85e69ecf569c7664"
+
+
+# ---- study_map.main --------------------------------------------------------------------------------------------------------------
+
+class MapNode:
+    def __init__(self, nid, title):
+        self.id, self.title = nid, title
+
+
+def map_fixture(tmp_path):
+    nodes = [MapNode("sd", "系统设计"), MapNode("sd.cache", "缓存"), MapNode("sd.cache.l1", "一级"), MapNode("qb.url", "短链"), MapNode("empty", "空")]
+    tree = SimpleNamespace(sk=SimpleNamespace(walk=lambda: nodes, roots=[nodes[3], nodes[0], nodes[4]]), node={n.id: n for n in nodes},
+                           title=lambda i: {n.id: n.title for n in nodes}.get(i, i), top=lambda t: t.split(".")[0],
+                           is_question=lambda t: t.startswith("qb"))
+
+    def card(cid, topic, leaf, order, level=1, length=10):
+        return SimpleNamespace(id=cid, topic=topic, leaf=leaf, order=order, level=level, length=length)
+
+    cards = [card("c2", "sd.cache", "sd.cache.l1", 2), card("c1", "sd.cache", "sd.cache", 1), card("c3", "qb.url", "qb.url", 1),
+             card("c4", "qb.url", "qb.url", 2), card("c5", "empty", "empty", 1)]
+    pts = SimpleNamespace(
+        meta={"k.ttl": {"title": "过期", "summary": "s", "core": True, "kind": "concept", "topic": "sd.cache"},
+              "k.evict": {"title": "淘汰", "topic": "sd.cache"}, "k.skip": {"title": "不教", "topic": "sd.cache"},
+              "dlv.rubric": {"title": "评分", "topic": "sd.cache"}},
+        card={"c1": ["k.ttl", "k.skip"], "c2": ["k.evict", "k.ttl"], "c3": ["k.ttl"]},
+        needs={"qb.url": [{"kp": "k.ttl", "role": "必讲", "why": "为什么"}, {"kp": "k.evict", "role": "加分"}, {"kp": "k.skip", "role": "追问"}]},
+        own={"qb.url": [{"id": "o1", "role": "r", "title": "t"}]})
+    model = SimpleNamespace(weight={"k.ttl": 3.0, "k.evict": 1.0}, mastery=lambda m: {"k.ttl": 0.5, "k.evict": 0.25},
+                            coverage=lambda m: 0.4)
+    ex = SimpleNamespace(points=pts, model=model, teach={"k.ttl", "k.evict", "dlv.rubric"}, q_freq={"qb.url": 0.5})
+    inputs = SimpleNamespace(tree=tree, cards=cards, titles={"c1": "一", "c2": "二"}, card_ids={c.id for c in cards}, exam=ex)
+    base = "https://map.example/"
+    fields = {"c1": ["问 <a href=\"https://map.example/#c/c2\">二</a> <a href=\"https://map.example/#c/zz\">外</a>", "答"],
+              "c2": ["{{c1::挖空::提示}} 与 {{c2::另一个}}"], "c3": ["题", "答三 <a href=\"https://map.example/#t/sd.cache\">缓存</a>"], "c4": ["题四", "答四"]}
+    traces = {"c1": SimpleNamespace(reps=3), "c3": SimpleNamespace(reps=0)}
+    return inputs, base, fields, traces
+
+
+@pytest.mark.parametrize("dag", [False, True])
+def test_CO_6_study_map_writes_the_same_site(monkeypatch, tmp_path, capsys, dag):
+    import study_map as sm
+    inputs, base, fields, traces = map_fixture(tmp_path)
+    out = tmp_path / "map"
+    dag_file = tmp_path / "dag.json"
+    if dag:
+        dag_file.write_text(json.dumps({"edges": {"k.evict": ["k.ttl", "k.gone"]}}), encoding="utf-8")
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts/study_map.html").write_text("<style>/*CARD_CSS*/</style><script>const D=/*DATA*/null</script>", encoding="utf-8")
+    monkeypatch.setattr(sm, "ROOT", tmp_path)
+    monkeypatch.setattr(sm, "OUT", out)
+    monkeypatch.setattr(sm, "CSS", ".card{}")
+    monkeypatch.setattr(sm, "call", lambda action: None)
+    monkeypatch.setattr(sm, "built_fields", lambda: fields)
+    monkeypatch.setattr(sm.config, "DAG", dag_file)
+    monkeypatch.setattr(sm.config, "load", lambda: {"map_url": base})
+    monkeypatch.setattr(sm.system_design, "build", lambda cfg: inputs)
+    monkeypatch.setattr(sm.sprint_decks, "names", lambda cfg: [])
+    monkeypatch.setattr(sm.collection, "read", lambda ids, decks: (traces, None, None))
+    monkeypatch.setattr(sm.time, "strftime", lambda fmt: "2026-12-27 12:00")
+    monkeypatch.setattr(sm, "card_mastery", lambda trace, now: 0.5 if trace else 0.0)
+    assert sm.main() == 0
+    files = {p.relative_to(out).as_posix(): digest(p.read_text(encoding="utf-8")) for p in sorted(out.rglob("*")) if p.is_file()}
+    assert sorted(files) == ["data/empty.json", "data/qb.url.json", "data/sd.cache.json", "index.html"]
+    size_line = capsys.readouterr().out
+    assert digest(size_line.rsplit(",", 1)[0] + json.dumps(files, sort_keys=True)) == {False: "375583436365c193", True: "72a3af741a5a37ac"}[dag]
