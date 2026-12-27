@@ -81,6 +81,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-sd-flink-b01-backends-modern` | "only two state backends left"; Flink 2.x adds ForSt (check the docs) | 2026-12-27 |
 | `hi-c-sd-flink-n07-watermarks` | 2026 highlight: fast partitions do not push the operator watermark ahead (it is the minimum over inputs); state grows because their data is buffered | 2026-12-27 |
 | `hi-c-sd-change-data-capture-b05-other-databases` | says MongoDB has no WAL; WiredTiger has a journal, change streams use the oplog | 2026-12-27 |
+| `lct-minimum-ascii-delete-sum-for-two-strings` | second follow-up: if only s1 may be deleted from, s2 must itself be a subsequence of s1, else no answer; "the same table" is loose | 2026-12-27 |
+| `lct-allocate-mailboxes` | last follow-up says a monotone split point gives O(k·n); divide and conquer gives O(k·n log n), O(k·n) needs SMAWK | 2026-12-27 |
+| `lct-extra-characters-in-a-string` | first pitfall's only example (leetcode / leet + code) is one where greedy works | 2026-12-27 |
 
 ## Settled
 
