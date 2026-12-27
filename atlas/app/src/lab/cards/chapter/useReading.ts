@@ -3,8 +3,8 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from "preact/hooks";
 import { cardAt, endsSeen, readShare, type Span } from "./reading";
 import { scrollerOf } from "../../ui/scroller";
 
-/** room above a heading that was jumped to */
-export const INSET = 28;
+/** room above a card that was jumped to: the band of progress, and a little air above the rule the card starts with */
+export const INSET = 58;
 const NATIVE_ANCHOR = typeof CSS !== "undefined" && !!CSS.supports?.("overflow-anchor", "auto");
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End"]);
 
@@ -18,7 +18,7 @@ interface Options {
 }
 
 /**
- * Two masters, one position. The URL moves the page (J, K, a link); the page moves the URL (scrolling). Whoever moved last
+ * Two masters, one position. The URL moves the page (a key, a segment, a link); the page moves the URL (scrolling). Whoever moved last
  * holds it: a jump *pins* its card, and until the reader scrolls by hand the page keeps that card in place, however much
  * the diagrams above it grow, and reports nothing. After that the page reports, and what it reported never moves it.
  */
@@ -123,7 +123,7 @@ export function useReading({ root, first, current, onCurrent, onShare }: Options
   /** Also when the URL already names this card: a contents line must always move the page. */
   const jump = useCallback((id: string) => ((said.current = pin.current = id), (titled.current = false), put(id, INSET)), [put]);
   const scrollBy = useCallback((dy: number) => ((pin.current = null), void (scrollerOf(root.current!).scrollTop += dy)), [root]);
-  /** The title is a step of its own: J leaves it for the first card, K on the first card returns to it. */
+  /** The title is a step of its own: "next" leaves it for the first card, "previous" on the first card returns to it. */
   const walk = useCallback(
     (dir: 1 | -1) => {
       if (current !== first || (dir === 1) !== titled.current) return false;

@@ -12,10 +12,7 @@
 .desk-ends p { grid-column: 1; font-size: 14px; }
 /* a card each: solid came back, half did so in part, struck through did not, an outline was not tried */
 .desk-sheets { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; max-width: 176px; }
-.desk-sheets i { width: 17px; height: 24px; border: 1px solid var(--faint); border-radius: 1px; }
-.desk-sheets .is-had { background: var(--graphite); border-color: var(--graphite); }
-.desk-sheets .is-part { border-color: var(--graphite); background: linear-gradient(transparent 50%, var(--graphite) 50%); }
-.desk-sheets .is-miss { border-color: var(--graphite); border-width: 1.5px; background: linear-gradient(to top right, transparent calc(50% - 1px), var(--graphite) calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 1px)); }
+.desk-sheets .sheetlet { width: 17px; height: 24px; }
 .desk-next { padding-top: 14px; }
 .desk-next > p { margin-top: var(--s2); font-size: 16px; }
 .desk-next .desk-main { display: block; margin-top: var(--s4); }

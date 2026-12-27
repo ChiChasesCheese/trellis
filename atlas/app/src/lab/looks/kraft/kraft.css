@@ -32,6 +32,13 @@
   --leaf-5: #062f16;
   --tick-empty: rgba(38, 35, 28, 0.3);
   --map-line: rgba(38, 35, 28, 0.7);
+  --text: #34322d;
+  --ask: #1c3f97;
+  --head: #672a69;
+  --code: #17494f;
+  --miss: #8a230c;
+  --half: #5f4100;
+  --had: #13502b;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look="kraft"]:not([data-theme="light"]) {
@@ -52,6 +59,13 @@
     --leaf-5: #c4edb2;
     --tick-empty: rgba(233, 228, 214, 0.24);
     --map-line: rgba(233, 228, 214, 0.54);
+    --text: #cac7bf;
+    --ask: #a6c1f5;
+    --head: #dcb3df;
+    --code: #a8cfd0;
+    --miss: #f59a7c;
+    --half: #e4bc63;
+    --had: #83c896;
   }
 }
 :root[data-look="kraft"][data-theme="dark"] {
@@ -72,6 +86,13 @@
   --leaf-5: #c4edb2;
   --tick-empty: rgba(233, 228, 214, 0.24);
   --map-line: rgba(233, 228, 214, 0.54);
+  --text: #cac7bf;
+  --ask: #a6c1f5;
+  --head: #dcb3df;
+  --code: #a8cfd0;
+  --miss: #f59a7c;
+  --half: #e4bc63;
+  --had: #83c896;
 }
 
 /* what names a thing is lettered, what explains it is set as a book */
@@ -88,3 +109,4 @@
 :root[data-look="kraft"] .ct pre { font-size: 14px; background: var(--card); border: 1px solid var(--rule); }
 :root[data-look="kraft"] .ct code { background: none; padding-inline: 0.1em; border-bottom: 1px solid var(--rule-strong); border-radius: 0; }
 :root[data-look="kraft"] .ct pre code { border: 0; }
+:root[data-look="kraft"] .ct th { font-family: var(--sans); }

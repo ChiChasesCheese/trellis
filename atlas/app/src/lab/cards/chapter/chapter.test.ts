@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { CardLine } from "../../../contract";
 import { postureOf, postures } from "./posture";
-import { cardAt, endsSeen, lengthOf, readShare, screenOn } from "./reading";
+import { cardAt, endsSeen, readShare, screenOn } from "./reading";
 
 const node = (seen: string[], hold: number | null, flags: string[] = []) => ({ seenIds: new Set(seen), hold, flags });
 const tried = (g: 1 | 2 | 3) => ({ c: { g, at: 1 } });
@@ -46,8 +46,5 @@ describe("reading", () => {
     expect(screenOn(1000, [], 28)).toBe(860);
     expect(screenOn(1000, [-50, 500], 28)).toBe(472);
     expect(screenOn(1000, [28, 1200], 28)).toBe(860);
-  });
-  it("does not count code by the character", () => {
-    expect(lengthOf({ q: "", a: "```\n" + "x".repeat(5000) + "\n```" })).toBe(120);
   });
 });

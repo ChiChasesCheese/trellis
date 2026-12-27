@@ -1,5 +1,6 @@
 import { useMemo } from "preact/hooks";
 import { cardSeen, type TNode } from "../../../tree";
+import type { Grade } from "../../kernel/journal";
 import type { World } from "../../kernel/protocol";
 import type { StopMark } from "../../ui/stops";
 import { hit, marks, way, type Mini, type Spot } from "./layout";
@@ -12,6 +13,8 @@ interface Props {
   /** place of the card being read among its leaf's */
   at: number;
   next: TNode | null;
+  /** what was said of this leaf's cards since it was opened */
+  graded: (Grade | null)[];
   walked: string[];
   over: string | null;
   stopOf: (id: string) => StopMark | null;
@@ -28,7 +31,7 @@ const seenIn = (world: World, s: Spot) => {
 
 /** For the eye and the pointer. The same places are reached from the buttons under it and from the map, so it is hidden from
  * a screen reader rather than read out mark by mark. */
-export function Picture({ world, mini, width, node, at, next, walked, over, stopOf, onOver, onGo }: Props) {
+export function Picture({ world, mini, width, node, at, next, graded, walked, over, stopOf, onOver, onGo }: Props) {
   const [seen, slots] = useMemo(() => {
     const of = mini.spots.map((s) => [s, seenIn(world, s)] as const);
     return [of.map(([s, on]) => marks(mini, s, on)).join(""), of.map(([s, on]) => marks(mini, s, (i) => !on(i))).join("")];
@@ -66,6 +69,7 @@ export function Picture({ world, mini, width, node, at, next, walked, over, stop
       {next && spot(next.id) && <rect class="locator-next" {...frame(spot(next.id)!, 1.5)} />}
       {hot && hot !== here && <rect class="locator-over" {...frame(hot, 1.5)} />}
       {here && <rect class="locator-here" {...frame(here, 2)} />}
+      {here && ([1, 2, 3] as const).map((g) => <path key={g} class={`locator-g${g}`} d={marks(mini, here, (i) => graded[i] === g)} />)}
       {here && <path class="locator-card" d={marks(mini, here, (i) => i === at)} />}
     </svg>
   );

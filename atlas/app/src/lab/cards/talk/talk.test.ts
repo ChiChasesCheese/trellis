@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { clock, paceAt, targetOf } from "./timing";
 import { readSession } from "./store";
-import { check, end, judge, note, pause, ready, reopen, resume, shortPlan, spoken, start, toTalk, total, turn } from "./session";
+import { check, end, judge, marksOf, note, pause, ready, reopen, resume, shortPlan, spoken, start, toTalk, total, turn } from "./session";
 
 describe("a rehearsal", () => {
   it("asks, times only the speaking, and ends in a summary", () => {
@@ -14,6 +14,13 @@ describe("a rehearsal", () => {
     expect(s.phase).toBe("sum");
     expect(total(s)).toBe(40_000);
     expect(toTalk(s, { node: "n", domain: "d", now: 5 }, (id) => id.toUpperCase())).toEqual({ node: "n", domain: "d", at: 5, ms: 40_000, asked: expect.any(Array), missed: ["a"], text: "B\n先说结论" });
+  });
+  it("colours a card once it was judged, not while its answer is being checked", () => {
+    let s = check(start(ready("a"), ["a", "b"], 0), 1000);
+    expect(marksOf(s)).toEqual({});
+    s = check(judge(s, true, 2000), 3000);
+    expect(marksOf(s)).toEqual({ a: 1 });
+    expect(marksOf(judge(s, false, 4000))).toEqual({ a: 1, b: 3 });
   });
   it("does not count a pause", () => {
     let s = pause(start(ready("a"), ["a"], 0), 10_000);

@@ -14,6 +14,9 @@
 .locator-picture path, .locator-picture rect { fill: none; }
 .locator-picture .locator-slot { fill: var(--tick-empty); }
 .locator-picture .locator-seen { fill: var(--leaf-4); }
+.locator-picture .locator-g1 { fill: var(--miss, var(--blight)); }
+.locator-picture .locator-g2 { fill: var(--half, var(--pencil)); }
+.locator-picture .locator-g3 { fill: var(--had, var(--leaf-4)); }
 .locator-picture .locator-card { fill: var(--ink); }
 .locator-here { stroke: var(--ink); stroke-width: 1.5; }
 .locator-next { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 2; }

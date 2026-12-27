@@ -3,6 +3,8 @@ import { fireEvent, render, waitFor } from "@testing-library/preact";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { fixtureCards, fixtureJson, fixtureLoader } from "../../../testkit";
 import type { CardLine, IndexDoc } from "../../../contract";
+import { Journal } from "../../kernel/journal";
+import { baseCommands } from "../../shell/base-commands";
 import { Shell } from "../../shell/Shell";
 
 const cards = fixtureJson<IndexDoc>("index.json").domains.flatMap((d) => (fixtureCards(d.id) as CardLine[]).map((c) => ({ d: d.id, c })));
@@ -10,6 +12,9 @@ const count = (x: { d: string; c: CardLine }) => cards.filter((y) => y.d === x.d
 const spot = cards.find((x) => count(x) >= 2)!;
 const size = count(spot);
 
+// which key means "next card" is the shell's to say
+const commands = baseCommands({ place: { at: "home" }, go: () => {}, world: null, map: { current: null }, card: { current: null }, layer: null, setLayer: () => {}, journal: new Journal(null), toast: () => {}, lang: "zh", toggleTheme: () => {}, chooseLang: () => {} });
+const NEXT = commands.find((c) => c.id === "next")!.keys![0]!;
 const press = (key: string) => fireEvent.keyDown(document.body, { key });
 const $ = (s: string) => document.querySelector(s);
 const all = (s: string) => document.querySelectorAll(s).length;
@@ -31,13 +36,13 @@ beforeAll(() => {
 beforeEach(() => localStorage.clear());
 
 describe("the readers", () => {
-  it("chapter: every card is on the page, E opens and closes, K moves the mark and the URL, Shift+E opens all", async () => {
+  it("chapter: every card is on the page, E opens and closes, the key for the next card moves the mark and the URL, Shift+E opens all", async () => {
     await open("chapter");
     expect(all("[data-card]")).toBe(size);
-    press("k");
-    if ($(".is-here") === $("[data-card]")) press("k"); // the title is a step of its own when the shell asks the part
-    await waitFor(() => expect($(".is-here")).toBe(document.querySelectorAll("[data-card]")[1]));
-    expect(decodeURIComponent(location.hash)).toContain($(".is-here")!.getAttribute("data-card")!);
+    press(NEXT);
+    if ($(".chapter .is-here") === $("[data-card]")) press(NEXT); // the title is a step of its own when the shell asks the part
+    await waitFor(() => expect($(".chapter .is-here")).toBe(document.querySelectorAll("[data-card]")[1]));
+    expect(decodeURIComponent(location.hash)).toContain($(".chapter .is-here")!.getAttribute("data-card")!);
     fireEvent.keyDown(document.body, { key: "E", shiftKey: true });
     await waitFor(() => expect(all(".chapter-gate")).toBe(0));
     expect(journal().prefs.open).toBe(true);

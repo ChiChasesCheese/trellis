@@ -10,7 +10,7 @@ import { Under } from "./Under";
 
 afterEach(cleanup);
 it("a sheet edge for each card left, and no more than a dozen", () => {
-  const edges = (left: number) => render(<Under left={left} />).container.querySelectorAll("i").length;
+  const edges = (left: number) => render(<Under left={Array.from({ length: left }, () => null)} />).container.querySelectorAll("i").length;
   expect([0, 1, 4, 40].map(edges)).toEqual([0, 1, 4, 12]);
 });
 

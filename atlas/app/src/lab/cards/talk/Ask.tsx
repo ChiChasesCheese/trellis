@@ -5,6 +5,7 @@ import { useL } from "../../kernel/hooks";
 import type { Atlas } from "../../kernel/protocol";
 import { CardText } from "../../ui/CardText";
 import { Key } from "../../ui/Key";
+import { Sheet } from "../../ui/Progress";
 import type { Face } from "../../ui/face";
 import { Pace } from "./Pace";
 import { targetOf } from "./timing";
@@ -17,6 +18,8 @@ interface Props {
   face: Face;
   name: string;
   lang: string;
+  /** only some of the leaf's cards are being asked: the band counts them all, so these are counted here */
+  part: boolean;
   s: Session;
   notes: RefObject<HTMLTextAreaElement | null>;
   onNote: (text: string) => void;
@@ -27,7 +30,7 @@ interface Props {
 }
 
 /** One question: said against the pace, then held against the answer. */
-export function Ask({ atlas, card, face, name, lang, s, notes, onNote, onToggle, onCheck, onJudge, onEnd }: Props) {
+export function Ask({ atlas, card, face, name, lang, part, s, notes, onNote, onToggle, onCheck, onJudge, onEnd }: Props) {
   const l = useL();
   const checking = s.phase === "check";
   const text = s.notes[card.id] ?? "";
@@ -36,7 +39,7 @@ export function Ask({ atlas, card, face, name, lang, s, notes, onNote, onToggle,
     <>
       <div class={`talk-ask${checking ? " is-check" : ""}`}>
         <header lang={langTag(lang)}>
-          <p class="talk-at" lang={atlas.lang}>{l(`第 ${at} 题，共 ${s.plan.length} 题`, `Question ${at} of ${s.plan.length}`)}</p>
+          {part && <p class="talk-at" lang={atlas.lang}>{l(`第 ${at} 题，共 ${s.plan.length} 题`, `Question ${at} of ${s.plan.length}`)}</p>}
           {face.title || !face.lead ? <h1 tabIndex={-1}><Title of={name} /></h1> : <h1 tabIndex={-1} class="talk-bare" aria-label={name}><CardText atlas={atlas} id={`${card.id}:h`} text={face.lead} contentLang={lang} /></h1>}
           {face.ask && <CardText atlas={atlas} id={`${card.id}:q`} text={face.ask} contentLang={lang} />}
         </header>
@@ -54,8 +57,8 @@ export function Ask({ atlas, card, face, name, lang, s, notes, onNote, onToggle,
       <footer class="talk-foot">
         {checking ? (
           <>
-            <button class="btn" onClick={() => onJudge(true)}>{l("卡住了", "Got stuck")}<Key of="u" /></button>
-            <button class="btn" onClick={() => onJudge(false)}>{l("讲顺了", "It flowed")}<Key of="o" /></button>
+            <button class="btn grade grade--1" onClick={() => onJudge(true)}><Sheet g={1} />{l("卡住了", "Got stuck")}<Key of="u" /></button>
+            <button class="btn grade grade--3" onClick={() => onJudge(false)}><Sheet g={3} />{l("讲顺了", "It flowed")}<Key of="o" /></button>
           </>
         ) : (
           <button class="btn talk-go" onClick={onCheck}>{l("讲完了，对答案", "Done, check the answer")}<Key of="space" /></button>

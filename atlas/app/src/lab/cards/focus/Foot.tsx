@@ -3,10 +3,11 @@ import { useL, useKernel } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { Words } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
+import { Sheet } from "../../ui/Progress";
 
 const brief = (name: string | null) => name && short(name);
 
-/** Three neighbouring keys, under the hand that already has J and K. */
+/** Three neighbouring keys, above J (the card before) and K (the card after). */
 export const MARKS: { g: Grade; key: string; name: Words }[] = [
   { g: 1, key: "u", name: { zh: "没想起来", en: "Missed" } },
   { g: 2, key: "i", name: { zh: "一部分", en: "Partly" } },
@@ -29,19 +30,19 @@ export function Foot({ open, grade, prev, next, onTurn, onShow, onMark }: Props)
   return (
     <footer class="focus-foot">
       <button class="focus-turn" aria-disabled={!prev} onClick={() => onTurn(-1)}>
-        <span class="focus-chev" aria-hidden="true">‹</span><span class="focus-word">{l("上一张", "Previous")}<Key of="k" /></span><span class="focus-name">{brief(prev)}</span>
+        <span class="focus-chev" aria-hidden="true">‹</span><span class="focus-word">{l("上一张", "Previous")}<Key of="j" /></span><span class="focus-name">{brief(prev)}</span>
       </button>
       {open ? (
         <div class="focus-marks" role="group" aria-label={l("刚才答得怎样", "How did you do")}>
           {MARKS.map(({ g, key, name }) => (
-            <button key={g} class="btn" aria-pressed={grade === g} onClick={() => onMark(g)}>{name[lang]}<Key of={key} /></button>
+            <button key={g} class={`btn grade grade--${g}`} aria-pressed={grade === g} onClick={() => onMark(g)}><Sheet g={g} />{name[lang]}<Key of={key} /></button>
           ))}
         </div>
       ) : (
         <button class="btn focus-show" onClick={onShow}>{l("看答案", "Show the answer")}<Key of="space" /></button>
       )}
       <button class="focus-turn focus-turn--next" aria-disabled={!next} onClick={() => onTurn(1)}>
-        <span class="focus-chev" aria-hidden="true">›</span><span class="focus-word">{l("下一张", "Next")}<Key of="j" /></span><span class="focus-name">{brief(next)}</span>
+        <span class="focus-chev" aria-hidden="true">›</span><span class="focus-word">{l("下一张", "Next")}<Key of="k" /></span><span class="focus-name">{brief(next)}</span>
       </button>
     </footer>
   );

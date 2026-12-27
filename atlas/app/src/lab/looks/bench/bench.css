@@ -1,7 +1,34 @@
-/* Bench: the site's own colours and type, and one thing of its own: the rule that divides is a graduated one. It hangs from the
+/* Bench: the site's own grounds and type, and one thing of its own: the rule that divides is a graduated one. It hangs from the
    bar on every page and carries the main divisions; the pace of an answer and the minutes of a route are read off the same marks. */
 :root[data-look="bench"] {
+  --text: #3b4148;
+  --ask: #28479f;
+  --head: #73327d;
+  --code: #1a5a66;
+  --miss: #a93a26;
+  --half: #7a5400;
+  --had: #1a6d43;
   --scale: linear-gradient(90deg, var(--map-line) 1px, transparent 1px) 0 0 / 50px 9px repeat-x, linear-gradient(90deg, var(--map-line) 1px, transparent 1px) 0 0 / 10px 5px repeat-x;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="bench"]:not([data-theme="light"]) {
+    --text: #c0c6cb;
+    --ask: #9db5f2;
+    --head: #d3aee2;
+    --code: #a0ccd4;
+    --miss: #f18f79;
+    --half: #e2b855;
+    --had: #66c18b;
+  }
+}
+:root[data-look="bench"][data-theme="dark"] {
+  --text: #c0c6cb;
+  --ask: #9db5f2;
+  --head: #d3aee2;
+  --code: #a0ccd4;
+  --miss: #f18f79;
+  --half: #e2b855;
+  --had: #66c18b;
 }
 :root[data-look="bench"] .bar { border-bottom-color: var(--map-line); }
 :root[data-look="bench"] :is(.bar, .desk-all, .desk-foot, .talk-parts)::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; background: var(--scale); pointer-events: none; }
