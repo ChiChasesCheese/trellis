@@ -1,0 +1,19 @@
+html, body, #app { height: 100%; }
+#app { display: grid; grid-template-rows: auto 1fr; }
+.bar { display: flex; justify-content: space-between; align-items: center; gap: var(--s4); min-height: var(--header-h); padding: 0 var(--s4); border-bottom: 1px solid var(--rule); background: var(--stock); z-index: 3; }
+.bar nav { display: flex; gap: var(--s3); min-width: 0; overflow: hidden; white-space: nowrap; }
+.bar-tools { display: flex; gap: var(--s2); flex: none; }
+.stages { position: relative; min-height: 0; }
+.stage { position: absolute; inset: 0; overflow: auto; }
+.stage--map[inert] { visibility: hidden; }
+.stage-note { padding: var(--s8); max-width: 40em; }
+.ghost { position: fixed; pointer-events: none; background: var(--card); border: 1px solid var(--rule-strong); border-radius: 3px; }
+.over { position: fixed; right: var(--s4); top: calc(var(--header-h) + var(--s2)); width: min(360px, calc(100vw - 32px)); max-height: calc(100dvh - var(--header-h) - 32px); overflow: auto; background: var(--card); border: 1px solid var(--rule-strong); border-radius: var(--r-sheet); padding: var(--s4); z-index: 5; }
+.toast-slot { position: fixed; left: 50%; bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px)); translate: -50%; display: flex; gap: var(--s2); z-index: 6; }
+.toast { background: var(--graphite); color: var(--stock); padding: var(--s2) var(--s4); border-radius: var(--r-ctl); margin: 0; }
+.single, .outline, .plainhome { padding: var(--s6); max-width: 760px; margin: 0 auto; }
+/* card and map trade places: the shared box moves on a spring, everything else gives way quickly */
+::view-transition-group(focus) { animation-duration: 300ms; animation-timing-function: linear(0, .184, .483, .724, .875, .955, .991, 1.004, 1.006, 1.005, 1.003, 1.002, 1); }
+::view-transition-old(focus), ::view-transition-new(focus) { height: 100%; width: 100%; object-fit: cover; object-position: top left; overflow: clip; animation-duration: 160ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 200ms; }
+@media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }

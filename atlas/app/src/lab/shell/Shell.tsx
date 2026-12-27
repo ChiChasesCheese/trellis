@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { DailyDoc, IndexDoc, Lang, Site } from "../../contract";
+import { useAsync, useChosenLang, useMedia, useTheme } from "../../hooks";
+import type { Loader } from "../../loader";
+import { getStrings } from "../../strings";
+import { Commands } from "../kernel/commands";
+import { KernelCtx, useWorld, type Kernel } from "../kernel/hooks";
+import { Journal } from "../kernel/journal";
+import type { Place } from "../kernel/place";
+import type { Atlas, CardHandle, MapHandle } from "../kernel/protocol";
+import { ErrorState } from "../../components/States";
+import { StringsCtx } from "../../strings";
+import { shelf } from "../shelf";
+import { Bar } from "./Bar";
+import { baseCommands } from "./base-commands";
+import { Overlays, type Layer } from "./Overlays";
+import { CardStage, HomeStage, MapStage } from "./Stages";
+import { Toast, type Note } from "./Toast";
+import { morph } from "./transition";
+import { useKeys } from "./useKeys";
+import { usePlace } from "./usePlace";
+import { useRecipe } from "./useRecipe";
+import "../../styles/tokens.css";
+import "../../styles/base.css";
+import "./Shell.css";
+
+interface Boot {
+  site: Site;
+  index: IndexDoc;
+  daily: DailyDoc;
+}
+
+export function Shell({ loader }: { loader: Loader }) {
+  const [boot, retry] = useAsync<Boot>(async () => {
+    const [site, index, daily] = await Promise.all([loader.site(), loader.index(), loader.daily()]);
+    return { site, index, daily };
+  }, [loader]);
+  if (boot.status === "error")
+    return (
+      <StringsCtx.Provider value={getStrings("zh")}>
+        <ErrorState error={boot.error} retry={retry} />
+      </StringsCtx.Provider>
+    );
+  return boot.status === "ok" ? <Ready loader={loader} boot={boot.data} /> : <div class="boot" aria-busy="true" />;
+}
+
+function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
+  const [theme, toggleTheme] = useTheme();
+  const [chosen, chooseLang] = useChosenLang();
+  const lang: Lang = chosen ?? (boot.site.lang === "en" ? "en" : "zh");
+  const still = useMedia("(prefers-reduced-motion: reduce)");
+  const wide = useMedia("(min-width: 1100px)");
+  const [recipe, setRecipe, skin] = useRecipe(shelf, theme);
+  const [note, setNote] = useState<Note | null>(null);
+  const [layer, setLayer] = useState<Layer>(null);
+  const [commands] = useState(() => new Commands());
+  const [journal] = useState(() => new Journal());
+  const map = useRef<MapHandle | null>(null);
+  const card = useRef<CardHandle | null>(null);
+
+  const apply = useCallback((from: Place, to: Place, change: () => void) => {
+    const cross = from.at !== to.at && (from.at === "card" || to.at === "card") && (from.at === "map" || to.at === "map");
+    if (!cross) return change();
+    const node = to.at === "card" ? to.node : from.at === "card" ? from.node : "";
+    const onMap = () => map.current?.rectOf(node) ?? null;
+    const onCard = () => card.current?.anchor() ?? null;
+    if (to.at === "card") morph(onMap(), change, onCard, stillRef.current);
+    else morph(onCard(), change, onMap, stillRef.current);
+  }, []);
+  const stillRef = useRef(still);
+  stillRef.current = still;
+  const going = usePlace(apply);
+  const { place, go } = going;
+
+  const atlas: Atlas = useMemo(
+    () => ({ ...boot, external: loader.source.external, lang, skin, dark: theme === "dark", still, wide }),
+    [boot, loader, lang, skin, theme, still, wide],
+  );
+  const domainId = place.at === "map" || place.at === "card" ? place.domain : null;
+  const remote = useWorld(loader, domainId);
+  const world = remote?.status === "ok" ? remote.data : null;
+
+  const kernel: Kernel = useMemo(() => ({ loader, commands, journal, lang, toast: (text, undo) => setNote({ text, undo: !!undo, key: Date.now() }) }), [loader, commands, journal, lang]);
+
+  // before the next paint, so two quick keys never act on the same old state
+  useLayoutEffect(
+    () => commands.add(baseCommands({ place, go, world, map, card, layer, setLayer, journal, toast: kernel.toast, lang, toggleTheme, chooseLang })),
+    [commands, place, go, world, layer, journal, kernel, lang, toggleTheme, chooseLang],
+  );
+  const log = useLogOf(journal);
+  const following = useKeys(commands, place, log.prefs.chars, () => layer === "palette");
+
+  useEffect(() => void (document.documentElement.lang = lang === "en" ? "en" : "zh-CN"), [lang]);
+  useEffect(() => {
+    const names = [place.at === "making" ? (lang === "en" ? "How it is made" : "怎么做出来的") : null, "node" in place && place.node ? world?.tree.byId.get(place.node)?.title : null, world?.title, boot.site.title];
+    document.title = names.filter(Boolean).join(" · ");
+  }, [place, world, boot, lang]);
+
+  const stage = { atlas, place, going, remote, world, recipe };
+  return (
+    <StringsCtx.Provider value={getStrings(lang)}>
+    <KernelCtx.Provider value={kernel}>
+      <Bar {...stage} onLang={chooseLang} onTheme={toggleTheme} setLayer={setLayer} layer={layer} />
+      <div class={`stages stages--${place.at}`}>
+        <HomeStage {...stage} />
+        <MapStage {...stage} handle={map} />
+        <CardStage {...stage} handle={card} />
+      </div>
+      <Overlays {...stage} layer={layer} setLayer={setLayer} setRecipe={setRecipe} following={following} />
+      <Toast note={note} onUndo={() => commands.run("undo")} onDone={() => setNote(null)} />
+    </KernelCtx.Provider>
+    </StringsCtx.Provider>
+  );
+}
+
+function useLogOf(journal: Journal) {
+  const [log, set] = useState(journal.get);
+  useEffect(() => journal.subscribe(() => set(journal.get())), [journal]);
+  return log;
+}

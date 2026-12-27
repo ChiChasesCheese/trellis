@@ -23,7 +23,7 @@ export default defineConfig({
   build: {
     target: "es2022",
     chunkSizeWarningLimit: 2000,
-    rollupOptions: { input: { index: "index.html", translate: "translate.html" } },
+    rollupOptions: { input: { index: "index.html", translate: "translate.html", lab: "lab.html" } },
   },
   test: { environment: "jsdom", globals: true, include: ["src/**/*.test.{ts,tsx}"], setupFiles: ["src/test-setup.ts"] },
 });
