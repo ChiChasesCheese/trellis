@@ -18,6 +18,7 @@ import json
 import re
 from pathlib import Path
 
+from . import frontmatter
 from .cards import Card
 from .project import Project
 
@@ -130,7 +131,10 @@ _ANCHOR = re.compile(r"^(type|node):.*\n", re.MULTILINE)
 def write_step(path: Path, step: int) -> bool:
     """Set the `step:` line of one card file. Returns whether it changed."""
     raw = path.read_text(encoding="utf-8")
-    _, front, body = raw.split("---\n", 2)
+    found = frontmatter.cut(raw)
+    if found is None:
+        raise frontmatter.FrontMatterError(f"{path}: missing YAML frontmatter")
+    front, body = found
     line = f"step: {step}\n"
     if _STEP_LINE.search(front):
         new_front = _STEP_LINE.sub(line, front, count=1)

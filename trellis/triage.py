@@ -18,6 +18,7 @@ import re
 import yaml
 from pathlib import Path
 
+from . import frontmatter
 from .cases import CASES_DIRNAME, write_case
 from .codebases import Artefact, Codebase
 from .skeleton import Skeleton, load_skeleton
@@ -207,29 +208,17 @@ def _write_reading_with_clipping(
 
     reading = content / "readings" / f"{slug}.md"
     reading.parent.mkdir(parents=True, exist_ok=True)
-    front = yaml.safe_dump(
-        {"nodes": item["nodes"], "title": item["title"], "url": url,
-         "tags": item.get("tags") or ["codebase"]},
-        allow_unicode=True, sort_keys=False,
-    )
-    reading.write_text(f"---\n{front}---\n\n# {item['title']}\n\n{item['body'].strip()}\n",
-                       encoding="utf-8")
+    meta = {"nodes": item["nodes"], "title": item["title"], "url": url, "tags": item.get("tags") or ["codebase"]}
+    reading.write_text(frontmatter.join(meta, f"\n# {item['title']}\n\n{item['body'].strip()}\n"), encoding="utf-8")
 
     written = [reading]
     source = root / ".trellis" / "codebases" / codebase / path_in_repo
     if source.exists():
         clip = content / CLIPPINGS_DIRNAME / f"{slug}-clip.md"
         clip.parent.mkdir(parents=True, exist_ok=True)
-        body = source.read_text(encoding="utf-8")
-        if body.startswith("---\n"):  # drop the source file's own frontmatter
-            parts = body.split("---\n", 2)
-            body = parts[2] if len(parts) == 3 else body
-        clip_front = yaml.safe_dump(
-            {"title": item["title"], "source": url, "codebase": codebase,
-             "clipped": ref[:12]},
-            allow_unicode=True, sort_keys=False,
-        )
-        clip.write_text(f"---\n{clip_front}---\n\n{body.strip()}\n", encoding="utf-8")
+        body = frontmatter.body(source.read_text(encoding="utf-8"))  # drop the source file's own frontmatter
+        meta = {"title": item["title"], "source": url, "codebase": codebase, "clipped": ref[:12]}
+        clip.write_text(frontmatter.join(meta, f"\n{body.strip()}\n"), encoding="utf-8")
         written.append(clip)
     return written
 
@@ -396,25 +385,17 @@ def accept_corpus(
         if url:
             front["url"] = url
         front["tags"] = tags
-        reading.write_text(
-            "---\n" + yaml.safe_dump(front, allow_unicode=True, sort_keys=False)
-            + f"---\n\n# {item['title']}\n\n{item['body'].strip()}\n", encoding="utf-8")
+        reading.write_text(frontmatter.join(front, f"\n# {item['title']}\n\n{item['body'].strip()}\n"), encoding="utf-8")
         written.append(reading)
         source = text_dir / f"{section.id}.md"
         if corpus.is_free and url and source.exists():
             clip = content / CLIPPINGS_DIRNAME / f"{slug}-clip.md"
             clip.parent.mkdir(parents=True, exist_ok=True)
-            body = source.read_text(encoding="utf-8")
-            if body.startswith("---\n"):
-                parts = body.split("---\n", 2)
-                body = parts[2] if len(parts) == 3 else body
+            body = frontmatter.body(source.read_text(encoding="utf-8"))
             from datetime import date
-            clip_front = yaml.safe_dump(
-                {"title": section.title, "source": url, "corpus": corpus.id,
-                 "section": section.id, "clipped": date.today().isoformat()},
-                allow_unicode=True, sort_keys=False)
-            clip.write_text(f"---\n{clip_front}---\n\n# {section.title}\n\n{body.strip()}\n",
-                            encoding="utf-8")
+            meta = {"title": section.title, "source": url, "corpus": corpus.id,
+                    "section": section.id, "clipped": date.today().isoformat()}
+            clip.write_text(frontmatter.join(meta, f"\n# {section.title}\n\n{body.strip()}\n"), encoding="utf-8")
             written.append(clip)
     return written, [], gaps
 

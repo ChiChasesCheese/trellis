@@ -48,14 +48,11 @@ def _frontmatter_nodes(path: Path) -> list[str]:
         raw = path.read_text(encoding="utf-8")
     except OSError:
         return []
-    if not raw.startswith("---\n"):
-        return []
     try:
-        _, fm, _ = raw.split("---\n", 2)
-        meta = yaml.safe_load(fm)
-    except (ValueError, yaml.YAMLError):
+        meta, _ = frontmatter.split(raw, path)
+    except frontmatter.FrontMatterError:
         return []
-    if not isinstance(meta, dict):
+    if not meta:
         return []
     out: list[str] = []
     if isinstance(meta.get("node"), str):
@@ -183,6 +180,7 @@ def derive_skeleton(
 import html as _html  # noqa: E402
 from dataclasses import field  # noqa: E402
 
+from . import frontmatter
 from .anki import ADOPTED_TAG  # noqa: E402
 
 CONCEPT_PREFIX = "concept::"

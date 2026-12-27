@@ -23,6 +23,8 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
+
 # What a declared path holds, and therefore what triage may propose from it.
 KINDS = {
     "contracts": "architecture rules with a stated rationale -> Case",
@@ -149,8 +151,6 @@ def excerpt_of(path: Path, chars: int = 240) -> str:
         raw = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return ""
-    if raw.startswith("---\n"):
-        parts = raw.split("---\n", 2)
-        raw = parts[2] if len(parts) == 3 else raw
+    raw = frontmatter.body(raw)
     text = " ".join(raw.split())
     return text[:chars] + ("…" if len(text) > chars else "")

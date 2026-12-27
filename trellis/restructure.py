@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import ledger
+from . import frontmatter, ledger
 from .anki import ARCHIVE_DECK, DEFAULT_URL, RETIRED_TAG, invoke
 from .atlas import tracked_files
 from .project import via_nodes
@@ -176,7 +176,6 @@ def retire(root: str | Path, patterns: list[str], reason: str, call: Callable | 
 KINDS = ("card", "reading", "drill")
 _FILE_PATH = {"reading": re.compile(r"^vault/(.+?)/readings/(.+\.md)$"),
               "drill": re.compile(r"^vault/(.+?)/drills/(.+\.md)$")}
-_FRONT = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.S)
 _NODE_LINE = re.compile(r"^node:[^\n]*$", re.M)
 _NODES_KEY = re.compile(r"^nodes:[^\n]*(?:\n(?:[ \t]+[^\n]*|-[ \t][^\n]*))*", re.M)
 
@@ -229,9 +228,8 @@ def items_of(root: Path, kind: str, tracked: set[str] | None = None) -> list[Ite
         m = _FILE_PATH[kind].match(rel)
         if not m or not (root / rel).is_file():
             continue
-        fm = _FRONT.match((root / rel).read_text(encoding="utf-8"))
-        meta = yaml.safe_load(fm.group(1)) if fm else None
-        nodes = meta.get("nodes") if isinstance(meta, dict) else None
+        meta, _ = frontmatter.split((root / rel).read_text(encoding="utf-8"), rel)
+        nodes = (meta or {}).get("nodes")
         nodes = [nodes] if isinstance(nodes, str) else [n for n in nodes or [] if isinstance(n, str)]
         out.append(Item(Path(rel).stem, rel, ledger.domain_of(m.group(1), mapping), nodes, m.group(2)))
     return out
@@ -275,17 +273,18 @@ def plan_move(root: Path, kind: str, patterns: list[str], to: str) -> tuple[list
 
 def rewrite_nodes(text: str, kind: str, nodes: list[str]) -> str:
     """The file's frontmatter with its node(s) replaced; everything else byte for byte."""
-    fm = _FRONT.match(text)
-    if not fm:
+    found = frontmatter.cut(text)
+    if not found:
         raise RestructureError("no frontmatter")
-    head = fm.group(1)
+    head = found[0].removesuffix("\n")
     if kind == "card":
         new = _NODE_LINE.sub(lambda _: f"node: {nodes[0]}", head, count=1)
     else:
         new = _NODES_KEY.sub(lambda _: "nodes: [" + ", ".join(nodes) + "]", head, count=1)
     if new == head and not _same(kind, head, nodes):
         raise RestructureError("could not find the node line to rewrite")
-    return text[:fm.start(1)] + new + text[fm.end(1):]
+    start = len("---\n")
+    return text[:start] + new + text[start + len(head):]
 
 
 def _same(kind: str, head: str, nodes: list[str]) -> bool:

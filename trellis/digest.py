@@ -19,6 +19,7 @@ import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import frontmatter
 from .cards import Card, leans_on_source
 from .corpus import Corpus, Outline, Section
 from .project import Project
@@ -173,9 +174,7 @@ def _body_text(path: Path) -> str:
     if not path.exists():
         return f"[text is not on this machine: {path.name}]"
     raw = path.read_text(encoding="utf-8")
-    if raw.startswith("---\n"):
-        parts = raw.split("---\n", 2)
-        raw = parts[2] if len(parts) == 3 else raw
+    raw = frontmatter.body(raw)
     return raw.strip()
 
 

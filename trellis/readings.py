@@ -25,6 +25,8 @@ from pathlib import Path
 
 import yaml
 
+from . import frontmatter
+
 _H1_RE = re.compile(r"^#\s+(.+)$", re.MULTILINE)
 
 # The same bar a clipped page has to clear (trellis/clippings.py): below it a
@@ -61,15 +63,12 @@ class Reading:
 def parse_reading(path: str | Path, allowed_extra: frozenset[str] = frozenset()) -> Reading:
     path = Path(path)
     raw = path.read_text(encoding="utf-8")
-    if not raw.startswith("---\n"):
-        raise ReadingError(f"{path}: missing YAML frontmatter")
     try:
-        _, fm, body = raw.split("---\n", 2)
-    except ValueError:
-        raise ReadingError(f"{path}: unterminated frontmatter") from None
-    meta = yaml.safe_load(fm)
-    if not isinstance(meta, dict):
-        raise ReadingError(f"{path}: frontmatter must be a mapping")
+        meta, body = frontmatter.split(raw, path)
+    except frontmatter.FrontMatterError as error:
+        raise ReadingError(str(error)) from None
+    if meta is None:
+        raise ReadingError(f"{path}: missing YAML frontmatter")
 
     nodes = meta.get("nodes")
     if isinstance(nodes, str):
