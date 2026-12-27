@@ -57,3 +57,16 @@ EXPECTED = [
     'requires cycle: a -> b -> a',
     "node 'a' is ordered before its prerequisite 'b' — move it later in the tree",
 ]
+
+
+def test_a_skeleton_title_loses_its_outer_spaces_and_top_level_orders_are_distinct(tmp_path):
+    def write(order_b: int) -> object:
+        path = tmp_path / "s.yaml"
+        path.write_text(f"domain: demo\ntitle: ' Demo '\nnodes:\n  - {{id: a, title: ' A ', order: 1}}\n"
+                        f"  - {{id: b, title: B, order: {order_b}}}\n", encoding="utf-8")
+        return path
+
+    skeleton = load_skeleton(write(2))
+    assert (skeleton.title, skeleton.by_id["a"].title) == ("Demo", "A")
+    with pytest.raises(SkeletonError, match="duplicate top-level order values"):
+        load_skeleton(write(1))

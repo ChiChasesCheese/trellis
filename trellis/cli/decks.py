@@ -52,7 +52,7 @@ def cmd_build(args, project: Project) -> int:
         cards = [c for c in cards if c.source == corpus.id]
         suffix = "." + corpus.id
         if not cards:
-            if getattr(args, "all", False):
+            if args.all:
                 print(f"{project.skeleton.domain}: no cards from {corpus.id}")
                 return 0
             fail(f"{project.skeleton.domain}: no cards carry source: {corpus.id}")
@@ -60,7 +60,7 @@ def cmd_build(args, project: Project) -> int:
         # A skeleton with no cards yet is the normal early state of a new
         # domain, not an error: the map and its sources are authored first
         # and cards are grown branch by branch.
-        if getattr(args, "all", False):
+        if args.all:
             print(f"{project.skeleton.domain}: skeleton only, no cards to build yet")
             return 0
         fail(f"{project.skeleton.domain}: no cards to build")

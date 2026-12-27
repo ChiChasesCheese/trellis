@@ -47,3 +47,15 @@ def test_CO_6_grow_listing_and_prompt_output(root, capsys):
     assert capsys.readouterr().out == f"demo:base.one (weakness, ungrounded): wrote {root / 'p.md'}\n"
     assert run(root, "grow", "--next") == 0
     assert capsys.readouterr().out == (root / "p.md").read_text(encoding="utf-8") + "\n"
+
+
+def test_CO_6_grow_lists_three_per_domain_unless_one_domain_is_named(tmp_path, capsys):
+    import yaml
+    leaves = [{"id": f"area.l{i}", "title": f"L{i}"} for i in range(5)]
+    skeleton = {"domain": "demo", "title": "Demo", "lang": "en", "nodes": [{"id": "area", "title": "Area", "children": leaves}]}
+    (tmp_path / "skeleton").mkdir()
+    (tmp_path / "skeleton" / "demo.yaml").write_text(yaml.safe_dump(skeleton), encoding="utf-8")
+    assert run(tmp_path, "grow") == 0
+    assert "0 weak leaf/leaves and 5 uncovered across 1 domain(s); showing 3:" in capsys.readouterr().out
+    assert run(tmp_path, "--domain", "demo", "grow") == 0
+    assert "showing 5:" in capsys.readouterr().out

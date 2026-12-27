@@ -23,7 +23,7 @@ NOTE_FIELDS = ("Note", "NoteAnswer")
 
 def note_fields() -> tuple[str, ...]:
     """The note fields only where the caller has checked the collection has them (TRELLIS_NOTE_FIELDS=1, set by
-    anki_refresh.match_note_fields). Off by default: importing a note type with fields the collection lacks changes its
+    planner.apply.note_fields.match_note_fields). Off by default: importing a note type with fields the collection lacks changes its
     schema, and Anki then demands a one-way full sync that only a click in the desktop app can answer."""
     return NOTE_FIELDS if os.environ.get("TRELLIS_NOTE_FIELDS") == "1" else ()
 

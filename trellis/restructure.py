@@ -179,6 +179,7 @@ class Item:
     domain: str
     nodes: list[str]
     rel: str          # the path below `<kind>s/`
+    error: frontmatter.FrontMatterError | None = None  # the file's block cannot be read: only a move that selects it fails
 
 
 @dataclass
@@ -220,10 +221,15 @@ def items_of(root: Path, kind: str, tracked: set[str] | None = None) -> list[Ite
         m = _FILE_PATH[kind].match(rel)
         if not m or not (root / rel).is_file():
             continue
-        meta, _ = frontmatter.split((root / rel).read_text(encoding="utf-8"), rel)
+        domain = ledger.domain_of(m.group(1), mapping)
+        try:
+            meta, _ = frontmatter.split((root / rel).read_text(encoding="utf-8"), rel)
+        except frontmatter.FrontMatterError as error:
+            out.append(Item(Path(rel).stem, rel, domain, [], m.group(2), error))
+            continue
         nodes = (meta or {}).get("nodes")
         nodes = [nodes] if isinstance(nodes, str) else [n for n in nodes or [] if isinstance(n, str)]
-        out.append(Item(Path(rel).stem, rel, ledger.domain_of(m.group(1), mapping), nodes, m.group(2)))
+        out.append(Item(Path(rel).stem, rel, domain, nodes, m.group(2)))
     return out
 
 
@@ -247,6 +253,8 @@ def plan_move(root: Path, kind: str, patterns: list[str], to: str) -> tuple[list
         picked += [h for h in hits if h not in picked]
     plans = []
     for item in picked:
+        if item.error:
+            raise item.error
         if sum(1 for i in items if i.id == item.id) > 1:
             raise RestructureError(f"{item.id} is not unique; resolve it first")
         nodes = [node] if node else item.nodes

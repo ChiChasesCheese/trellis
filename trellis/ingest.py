@@ -526,7 +526,10 @@ def extract_web(corpus: Corpus, root: Path, retry: bool = False,
 
 def _read_section_file(path: Path) -> tuple[str, str]:
     raw = path.read_text(encoding="utf-8")
-    meta, raw = frontmatter.split(raw, path)
+    try:
+        meta, raw = frontmatter.split(raw, path)
+    except frontmatter.FrontMatterError as exc:
+        raise IngestError(str(exc)) from exc
     return str((meta or {}).get("title") or path.stem), raw.strip()
 
 

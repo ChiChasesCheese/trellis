@@ -126,12 +126,15 @@ def test_CO_2_retire_dry_run_says_would_be_and_moves_nothing(two, capsys):
     assert (two / "vault/alpha/cards/a-1.md").is_file()
 
 
-def test_CO_5_move_names_a_reading_whose_block_never_closes(two, capsys):
-    reading = two / "vault/alpha/readings/open.md"
-    reading.parent.mkdir(parents=True)
-    reading.write_text("---\nnodes: [alpha.one]\nbody\n", encoding="utf-8")
+def test_CO_5_move_names_a_reading_whose_block_never_closes_only_when_it_is_selected(two, capsys):
+    folder = two / "vault/alpha/readings"
+    folder.mkdir(parents=True)
+    (folder / "open.md").write_text("---\nnodes: [alpha.one]\nbody\n", encoding="utf-8")
+    (folder / "fine.md").write_text("---\nnodes: [alpha.one]\n---\nbody\n", encoding="utf-8")
     subprocess.run(["git", "add", "-A"], cwd=two, check=True)
     fails(two, capsys, "move", "open", "--kind", "reading", "--to", "beta", saying="open.md: unterminated frontmatter")
+    assert run(two, "move", "fine", "--kind", "reading", "--to", "beta:alpha.one", "--dry-run") == 0
+    assert "would move reading fine" in capsys.readouterr().out
 
 
 # -- export --check -------------------------------------------------------------------------------

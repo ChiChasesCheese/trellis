@@ -23,7 +23,7 @@
 - **WHEN** a file with front matter is read
 - **THEN** `trellis/frontmatter.py` splits it; a broken block names the file. Edges that changed on purpose: broken YAML in a card is
   `error: <file>: frontmatter is not valid YAML` (it was a traceback); a closing `---` that ends the file is accepted; an empty block is
-  `{}`; a reading or section file whose block never closes is `unterminated frontmatter` (it was read as having no block)
+  `{}`; a reading or section file whose block never closes is `unterminated frontmatter` (it was read as having no block); `trellis move` does not stop for such a file unless the pattern selects it, and then it is an error
 
 ### CO-6 No function does everything
 - **WHEN** a function of `trellis/`, `planner/` or `scripts/` is over 80 lines

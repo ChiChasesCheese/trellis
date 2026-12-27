@@ -20,11 +20,15 @@ on a file that would otherwise not exist.
 
 from __future__ import annotations
 
+import html as _html
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import yaml
+
+from . import frontmatter
+from .anki import ADOPTED_TAG
 
 _HEADING_RE = re.compile(r"^#\s+(.+?)\s*$", re.MULTILINE)
 
@@ -175,12 +179,6 @@ def derive_skeleton(
 # write beside them — by mirroring every note as an *adopted* card: placed
 # on a leaf, tagged in Anki with the id and node Trellis knows it by, and
 # never built, pushed or moved. The other tool keeps owning the note.
-
-import html as _html  # noqa: E402
-from dataclasses import field  # noqa: E402
-
-from . import frontmatter
-from .anki import ADOPTED_TAG  # noqa: E402
 
 CONCEPT_PREFIX = "concept::"
 _FAMILY_RE = re.compile(r"^(endlesscheng-[a-z0-9]+)-(.+)$")

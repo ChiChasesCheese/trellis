@@ -1,5 +1,6 @@
 """The card ledger (cards.lock), `trellis retire`, `trellis move` and the one place notes are deleted (ADR 0016)."""
 
+import json
 import subprocess
 from pathlib import Path
 
@@ -516,3 +517,24 @@ def test_a_folder_belongs_to_its_domain_whatever_views_or_local_files_say(repo):
     (repo / "skeleton" / "aab-local.yaml").write_text(local, encoding="utf-8")  # never tracked
     m = folder_domains(repo)
     assert m["demo"] == "demo" and m["other"] == "other"
+
+
+def test_retire_archives_every_card_and_tags_every_note_it_retires(repo):
+    update(repo)
+    fake = FakeAnki()
+    fake.add_note("card-a", deck="Demo", reps=1)
+    fake.add_note("card-b", deck="Demo", reps=2)
+    restructure.retire(repo, ["card-a", "card-b"], "dup", call=client(fake), say=lambda _: None)
+    for name in ("card-a", "card-b"):
+        assert fake.card_of(name)["deckName"] == "📦 其他::归档" and fake.card_of(name)["queue"] == -1
+        assert "trellis::retired" in fake.note(name)["tags"]
+
+
+def test_archive_notes_takes_every_card_and_every_note_of_a_plan(tmp_path):
+    fake = FakeAnki()
+    first, second = fake.add_note("card-a", deck="Demo"), fake.add_note("card-b", deck="Demo")
+    plan = restructure.RetirePlan(card=None, dest="", notes=[first, second], cards=[first * 10, second * 10])
+    assert restructure.archive_notes(tmp_path, [plan], client(fake)) == 2
+    assert {c["deckName"] for c in fake.cards.values()} == {"📦 其他::归档"} and {c["queue"] for c in fake.cards.values()} == {-1}
+    assert all("trellis::retired" in n["tags"] for n in fake.notes.values())
+    assert len(json.loads((tmp_path / restructure.RECORD).read_text(encoding="utf-8"))["decks"]) == 2

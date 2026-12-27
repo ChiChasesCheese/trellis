@@ -17,7 +17,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KP = ROOT / "sources/local/plan/kp"
 ROLE = {"必讲": 1.0, "追问": 0.6, "加分": 0.3}  # how much a point counts in an answer, by its role there
-SECONDARY = 0.5  # what a card teaches besides its primary point counts half
 META = {"dlv.level-expectations", "dlv.prep-plan", "dlv.prep-practice", "dlv.problem-catalog", "dlv.variant-recognition",
         "dlv.oral-playbook", "dlv.rubric", "ld.scoring-dimensions"}  # about the interview itself, not something an answer states
 
