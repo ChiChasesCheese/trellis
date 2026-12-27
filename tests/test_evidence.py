@@ -84,7 +84,10 @@ def example(tmp_path) -> Path:
 
 
 def check(root: Path, capsys) -> tuple[int, str]:
-    code = cli.main(["--root", str(root), "--all", "validate"])
+    try:
+        code = cli.main(["--root", str(root), "--all", "validate"])
+    except SystemExit as stop:  # a skeleton that cannot be read stops the command at once
+        code = stop.code
     said = capsys.readouterr()
     return code, said.out + said.err
 
