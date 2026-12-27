@@ -24,12 +24,13 @@ def steps(monkeypatch):
         return step
 
     day = SimpleNamespace(sprint_built=None, dive=SimpleNamespace(items=[{"card": 5}]))
-    quick = SimpleNamespace(result={"per_day": 3}, write=record("quick.write"))
+    quick = SimpleNamespace(result={"per_day": 3})
     inputs = SimpleNamespace(exam=SimpleNamespace(model="model"))
     sp = study_plan
     monkeypatch.setattr(sp.config, "load", lambda: {})
     monkeypatch.setattr(sp.system_design, "build", record("build", inputs))
     monkeypatch.setattr(sp, "call", record("call"))
+    monkeypatch.setattr(sp.dealing, "write_day", record("quick.write"))
     monkeypatch.setattr(sp, "for_the_day", record("for_the_day", lambda *a: quick))
     monkeypatch.setattr(sp.lc_analysis, "main", record("lc_analysis"))
     monkeypatch.setattr(sp.lc_tree, "reviews_view", record("reviews_view", "lc"))

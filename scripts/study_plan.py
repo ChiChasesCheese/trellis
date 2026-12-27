@@ -23,7 +23,8 @@ import challenge  # noqa: E402
 import lc_analysis  # noqa: E402
 import lc_tree  # noqa: E402
 from planner.apply import decks, presets, saved, sprint_decks  # noqa: E402
-from planner.apply.quick import for_the_day  # noqa: E402
+from planner.apply import quick as dealing  # noqa: E402
+from planner.decide.quick_day import for_the_day  # noqa: E402
 from planner.decide.today import decide  # noqa: E402
 from planner.inputs import config, files, system_design, today  # noqa: E402
 from planner.model import sprint  # noqa: E402
@@ -48,7 +49,7 @@ def morning(apply: bool, deep_only: bool = False) -> None:
             not deep_only)
     day = decide(inputs, state, cfg, now, sprint_day, quick.result)
     if apply and not deep_only:  # the quick deck is dealt only now: a failure in the plan above leaves it as it was
-        quick.write(call)
+        dealing.write_day(call, quick)
     saved.sprint(day.sprint_built)
     report = page.build(day, cfg, state.logs, now, state.due_count, files.history(), line(quick.result) if quick.result else "",
                         challenge.line_for_report(dry=not apply))  # challenge cards wait until their leaf is learnt

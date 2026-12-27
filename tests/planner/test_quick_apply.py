@@ -5,6 +5,7 @@ from datetime import datetime
 import pytest
 
 from planner.apply import quick
+from planner.decide import quick_day
 from planner.inputs import config
 from planner.inputs import quick as read
 from planner.model.quick import Card
@@ -41,15 +42,15 @@ def deck(tmp_path, monkeypatch):
 
 def test_PL_6_deciding_the_quick_deck_writes_nothing_to_anki_and_nothing_in_its_home(deck):
     home, script = deck
-    day = quick.for_the_day(Model, NOW, script)
+    day = quick_day.for_the_day(Model, NOW, script)
     assert day.result["per_day"] and day.result["first"] and "moved" not in day.result
-    assert script.writes == [] and list((home / "home").iterdir()) == []
+    assert script.writes == [] and list((home / "home").iterdir()) == [] and list((home / "src").iterdir()) == []
 
 
 def test_PL_6_writing_the_quick_deck_deals_the_cut_sets_the_number_and_keeps_the_day(deck):
     home, script = deck
-    day = quick.for_the_day(Model, NOW, script)
-    day.write(script)
+    day = quick_day.for_the_day(Model, NOW, script)
+    quick.write(script, day)
     result = day.result
     cut = set(result["first"])
     # the cut stays in the deck (cards of a topic with a title in its sub-deck), every other unseen card waits
@@ -67,10 +68,10 @@ def test_PL_6_writing_the_quick_deck_deals_the_cut_sets_the_number_and_keeps_the
 def test_PL_6_a_deck_without_points_or_a_failing_plan_costs_the_quick_deck_its_day_and_no_more(deck, monkeypatch, capsys):
     home, script = deck
     monkeypatch.setattr(read, "has_points", lambda: False)
-    assert quick.for_the_day(Model, NOW, script).result == {}
-    assert quick.for_the_day(None, NOW, script).result == {}
+    assert quick_day.for_the_day(Model, NOW, script).result == {}
+    assert quick_day.for_the_day(None, NOW, script).result == {}
     monkeypatch.setattr(read, "has_points", lambda: True)
     monkeypatch.setattr(read, "load", lambda call: 1 / 0)
-    assert quick.for_the_day(Model, NOW, script).result == {} and "quick deck plan skipped: ZeroDivisionError" in capsys.readouterr().out
-    quick.Day({}, [], None).write(script)  # nothing decided, nothing written
+    assert quick_day.for_the_day(Model, NOW, script).result == {} and "quick deck plan skipped: ZeroDivisionError" in capsys.readouterr().out
+    quick.write_day(script, quick_day.Decision([], None))  # nothing decided, nothing written
     assert script.writes == []
