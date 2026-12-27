@@ -61,3 +61,16 @@ def test_CO_6_validate_flags_a_repeated_id(tmp_path):
     })
     report = validate(skeleton, cards, errors)
     assert [e.split(":")[0] for e in report.errors if e.startswith("duplicate")] == ["duplicate card id 'a'"]
+
+
+def test_a_reading_drill_or_case_on_a_missing_node_is_an_error_unless_the_merged_view_has_it(tmp_path):
+    from pathlib import Path
+
+    from trellis.readings import Reading
+    skeleton, cards, errors = make(tmp_path, {})
+    lost = [Reading(Path(f"{kind}.md"), kind, ["ghost"]) for kind in ("reading", "drill", "case")]
+    fine = Reading(Path("fine.md"), "fine", ["alpha.one"])
+    report = validate(skeleton, cards, errors, readings=[lost[0], fine], drills=[lost[1]], cases=[lost[2]])
+    assert report.errors == [f"{kind}.md: node 'ghost' not in skeleton" for kind in ("reading", "drill", "case")]
+    assert validate(skeleton, cards, errors, readings=[lost[0]], drills=[lost[1]], cases=[lost[2]],
+                    also_nodes={"ghost"}).errors == []
