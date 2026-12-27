@@ -12,7 +12,7 @@ export default defineConfig({
   reporter: [["list"]],
   outputDir: "test-results",
   // reduced motion: the app drops its 200 ms map transitions, so a slow CI runner never clicks a node mid-flight
-  use: { baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1440, height: 900 }, trace: "off", contextOptions: { reducedMotion: "reduce" } },
+  use: { locale: "zh-CN", baseURL: `http://127.0.0.1:${PORT}`, viewport: { width: 1440, height: 900 }, trace: "off", contextOptions: { reducedMotion: "reduce" } },
   projects: [
     { name: "chromium", use: { browserName: "chromium" } },
     { name: "webkit", use: { browserName: "webkit" } },

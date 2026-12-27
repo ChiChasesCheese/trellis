@@ -845,6 +845,23 @@ def cmd_serve(args) -> int:
     return 0
 
 
+def cmd_atlas_serve(args) -> int:
+    """The built Atlas on this machine, with the way to Anki."""
+    from functools import partial
+
+    from .anki import invoke
+    from .atlas_serve import serve
+    server = serve(args.dist or args.root / "atlas/app/dist", port=args.port, call=partial(invoke, url=args.anki_url))
+    print(f"Atlas → http://127.0.0.1:{server.server_address[1]}/lab.html   (Ctrl-C to stop)")
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+    return 0
+
+
 def cmd_kit(args) -> int:
     """`trellis kit <tool> --co <name>`: the shared interview-kit tools (trellis/kit/)."""
     from .kit import cli as kit_cli
@@ -977,7 +994,7 @@ CROSS_DOMAIN = {
     "export": cmd_export, "snapshot": cmd_snapshot,
     "ingest": cmd_ingest, "seed": cmd_seed, "triage": cmd_triage,
     "accept": cmd_accept, "digest": cmd_digest, "grow": cmd_grow,
-    "brief": cmd_brief, "adopt": cmd_adopt, "feed": cmd_feed, "serve": cmd_serve,
+    "brief": cmd_brief, "adopt": cmd_adopt, "feed": cmd_feed, "serve": cmd_serve, "atlas-serve": cmd_atlas_serve,
     "kit": cmd_kit,
 }
 
@@ -1173,6 +1190,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     p_serve.add_argument("--port", type=int, default=8777)
     p_serve.add_argument("--no-open", action="store_true", help="do not open the browser")
+    p_atlas = _subcommand(
+        "atlas-serve",
+        help="serve the built Atlas on this machine; what is marked there can be written into the running Anki",
+    )
+    p_atlas.add_argument("--port", type=int, default=4300)
+    p_atlas.add_argument("--dist", type=Path, help="the built site (default: atlas/app/dist)")
+    p_atlas.add_argument("--anki-url", default="http://127.0.0.1:8765")
     p_import = _subcommand("import", help="import LLM-generated JSON as cards")
     p_import.add_argument("file", type=Path)
     p_push = _subcommand(

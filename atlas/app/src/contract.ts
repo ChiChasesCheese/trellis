@@ -18,6 +18,8 @@ export interface Site {
   schema?: string;
   title: string;
   lang: string;
+  /** languages the content is also in, whole or in part (`<lang>/index.json` says how much) */
+  translations?: string[];
   expand_depth: number;
   /** "skeleton" is the export's name for the skeleton order; the page maps it to `order`. */
   sort: SortKey | "skeleton";

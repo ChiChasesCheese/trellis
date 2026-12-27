@@ -1,0 +1,66 @@
+/* A mind map drawn with one pen: titles stand on their lines, and a leaf's line is made of its cards. */
+.mind { height: 100%; max-width: 100vw; display: grid; grid-template-rows: minmax(0, 1fr); background: var(--stock); font-family: var(--sans); }
+.mind-box { overscroll-behavior: contain; cursor: grab; font-family: var(--sans); scrollbar-width: none; touch-action: pan-x pan-y; }
+.mind-box[data-held] { cursor: grabbing; user-select: none; }
+.mind-box::-webkit-scrollbar { display: none; }
+/* as large as the paper with its margins, whatever its scale */
+.mind-size { position: relative; }
+.mind-paper { position: absolute; left: 0; top: 0; transform-origin: 0 0; contain: layout style; }
+.mind-paper svg { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
+.mind-paper path { fill: none; }
+/* opaque, so lines that share a stem do not darken it */
+.mind-line { stroke: color-mix(in srgb, var(--graphite) 45%, var(--stock)); stroke-width: 1; opacity: 1; }
+.mind-slot { stroke: var(--tick-empty); stroke-width: 4; }
+.mind-seen { stroke: var(--leaf-4); stroke-width: 4; }
+.mind-tie { stroke: var(--ink); stroke-width: 1.5; }
+.mind-tie.is-after { stroke-dasharray: 5 4; }
+
+.mind-t { position: absolute; left: 0; top: 0; display: flex; align-items: flex-end; gap: 8px; white-space: nowrap; cursor: pointer; color: var(--graphite); font: 400 14px/20px var(--sans); outline: none; }
+.mind-t > span { width: var(--w); overflow: hidden; text-overflow: ellipsis; border-radius: 2px; background: var(--stock); }
+.mind-t.is-root { font: 600 24px/30px var(--sans); letter-spacing: -0.015em; cursor: default; text-align: center; }
+.mind-t.is-subject { font-weight: 500; font-size: 15px; }
+.mind-t.is-branch { font-weight: 600; font-size: 15px; }
+.mind-t > i { position: absolute; left: 100%; bottom: -4px; margin-left: 8px; font: 400 12px/18px var(--sans); color: var(--faint); background: var(--stock); font-variant-numeric: tabular-nums; }
+.mind-t.is-left > i { left: auto; right: 100%; margin: 0 8px 0 0; }
+.mind-t.is-root > i { left: 0; right: 0; bottom: -24px; margin: 0; text-align: center; letter-spacing: 0; }
+.mind-t:hover > span { color: var(--ink); }
+.mind-t[aria-selected="true"] > span { color: var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; }
+.mind-t.is-root[aria-selected="true"]:not(:focus-visible) > span { color: var(--graphite); outline: none; }
+.mind-t:focus-visible > span { outline-width: 2px; }
+
+/* a folded branch ends in a ring: there is more */
+.mind-t.is-more::before { content: ""; position: absolute; left: calc(100% + 1px); bottom: -3px; width: 7px; height: 7px; box-sizing: border-box; border: 1.5px solid var(--pencil); border-radius: 50%; background: var(--stock); }
+.mind-t.is-more.is-left::before { left: auto; right: calc(100% + 1px); }
+.mind-t.is-more:hover::before { border-color: var(--ink); background: var(--ink); }
+.mind-t.is-more > i { margin-left: 15px; } .mind-t.is-more.is-left > i { margin: 0 15px 0 0; }
+
+/* what is known of the chosen leaf, right under its name; it does not shrink with the paper */
+.mind-note { position: absolute; z-index: 2; box-sizing: border-box; padding: var(--s3) var(--s4); cursor: auto; font: 400 13.5px/1.6 var(--sans); color: var(--pencil); background: var(--card); border: 1px solid var(--ink); border-radius: 3px; box-shadow: 0 1px 2px rgb(0 0 0 / 0.14), 0 10px 28px rgb(0 0 0 / 0.2); }
+.mind-note p { margin: 0 0 var(--s3); text-wrap: pretty; }
+.mind-note .btn { background: var(--graphite); border-color: var(--graphite); color: var(--stock); }
+.mind-note .btn:hover { background: var(--ink); border-color: var(--ink); }
+.mind-note kbd { color: inherit; border-color: currentColor; }
+.mind-note summary { margin-top: var(--s2); padding: var(--s1) 0; cursor: pointer; }
+.mind-note summary:hover { color: var(--ink); }
+.mind-note ol { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow: auto; overscroll-behavior: contain; }
+.mind-note ol button { display: grid; grid-template-columns: 9px 1fr; gap: var(--s3); align-items: baseline; width: 100%; padding: 4px 0; border: 0; background: none; text-align: left; line-height: 20px; color: var(--graphite); cursor: pointer; }
+.mind-note ol button:hover { color: var(--ink); }
+.mind-note ol i { width: 9px; height: 6px; box-shadow: inset 0 0 0 1px var(--faint); }
+.mind-note ol i.is-on { background: var(--leaf-4); box-shadow: none; }
+.mind-ties { margin: var(--s2) 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px var(--s3); font-size: 13px; line-height: 20px; }
+.mind-ties dt { color: var(--faint); }
+.mind-ties dd { margin: 0; display: flex; flex-wrap: wrap; column-gap: var(--s3); }
+.mind-ties button { border: 0; background: none; padding: 0; color: var(--ink); text-align: left; cursor: pointer; }
+.mind-ties button:hover { text-decoration: underline; }
+
+/* under the root, where a map with two sides is empty */
+.mind-tools { position: absolute; left: 50%; translate: -50%; bottom: var(--s4); z-index: 3; display: flex; gap: var(--s1); }
+.mind-tools .btn { background: var(--stock); white-space: nowrap; }
+@media (pointer: coarse) { .mind-tools .btn, .mind-note .btn { height: 44px; min-width: 44px; } .mind-ties button, .mind-ties dt, .mind-note summary { padding: 12px 0; } .mind-note ol button { padding: 12px 0; } .mind-t::after { content: ""; position: absolute; inset: -8px 0 -3px; } }
+@media (max-width: 700px) { .mind-tools { left: auto; translate: none; right: var(--s4); bottom: max(var(--s4), env(safe-area-inset-bottom, 0px)); } }
+/* a stop of the route under way: its number at the outer end of the line */
+.mind-t > b { position: absolute; left: 100%; bottom: -3px; margin-left: 8px; }
+.mind-t.is-left > b { left: auto; right: 100%; margin: 0 8px 0 0; }
+.mind-t > i > b { margin-inline-start: 6px; }
+/* less motion is none at all: a paper that takes even a moment to grow cannot be scrolled to where it will be */
+@media (prefers-reduced-motion: reduce) { .mind, .mind * { transition: none !important; } }

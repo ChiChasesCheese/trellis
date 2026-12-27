@@ -1,0 +1,967 @@
+{"id": "#", "h": "eb96ac8d8063", "t": "System design"}
+{"id": "@a.agent", "h": "5b3eb0a9680f", "t": "Agents and RAG", "s": "The agent loop and tools, memory and context, harness, evals, safety; the RAG pipeline, vector indexes and LLM application engineering."}
+{"id": "@a.agent.loop-react-planning", "h": "74fb91239c07", "t": "Agent loop, ReAct and Plan-and-Execute", "s": "How the agent loop runs, and where ReAct, Plan-and-Execute and Reflection each fit."}
+{"id": "@a.agent.memory", "h": "7b11433b1f98", "t": "Agent memory: short-term, long-term, writing and retrieval", "s": "Agent memory: short-term and long-term, when to write, retrieval, conflicts and expiry, cold start."}
+{"id": "@a.agent.project-deepdive", "h": "17ff4073c89e", "t": "Presenting an agent project clearly: architecture, choices, bad case reviews", "s": "How to present an agent project clearly: the architecture behind one request, the reasons for each choice, stability, metrics and reviews of bad cases."}
+{"id": "@a.agent.rag-pipeline", "h": "06d73b854fdb", "t": "RAG pipeline: documents, chunks, retrieval, reranking, diagnosis", "s": "The RAG pipeline: document parsing, chunks, embeddings, retrieval, reranking, context assembly and the path for diagnosing problems."}
+{"id": "@a.agent.tool-calling-mcp", "h": "a23f05ffd6c6", "t": "Tool calls, MCP and Skills: validation, timeouts, retries, idempotency", "s": "The path of a tool call, parameter validation and permissions, timeouts, retries and idempotency, and the boundary between MCP and Skills."}
+{"id": "@a.cache.db-consistency", "h": "4d39218cbd99", "t": "Keeping cache and database consistent (cache-aside, delete order, eventual consistency)", "s": "The cache-aside read and write flow, why to update the database first and then delete the cache, retrying failed deletes and subscribing to the binlog, and the limits of strong consistency."}
+{"id": "@a.cache.hot-key", "h": "2fdc9ee7f564", "t": "Finding and handling hot keys", "s": "Finding hot keys (monitoring, sampling) and handling them (local cache, splitting a key into copies, reading from replicas)."}
+{"id": "@a.cache.penetration", "h": "97c8e8f629c2", "t": "Cache penetration: caching nulls and validating parameters", "s": "Queries for data that does not exist bypass the cache and hit the database; defend with cached null values, parameter validation and Bloom filters."}
+{"id": "@a.distributed.cap-base", "h": "00070ea961af", "t": "CAP and BASE: the consistency trade-off", "s": "CAP is not \"pick two of three\" but a choice between C and A when a partition happens; BASE and eventual consistency are the engineering compromise."}
+{"id": "@a.distributed.lock-redis-setnx", "h": "1cf1c4de063c", "t": "A distributed lock with Redis (SET NX PX + Lua)", "s": "Lock with SET key uuid NX PX, release with a Lua script that compares the value before deleting: the most basic Redis distributed lock."}
+{"id": "@a.distributed.lock-watchdog", "h": "2c0108b4753d", "t": "The lock expired but the work isn't done: watchdog renewal and reentrancy", "s": "When a TTL is hard to estimate, a watchdog renews it automatically, but renewal can't protect against GC pauses; the real cure is a fencing token."}
+{"id": "@a.distributed.redlock", "h": "7429a0dddc64", "t": "RedLock and the criticism of it (Kleppmann)", "s": "RedLock takes a lock on a majority of N independent primaries to try to solve locks lost in a failover; Kleppmann criticized its clock assumptions as not holding."}
+{"id": "@a.idem.idempotency-design", "h": "64b6f1dce6da", "t": "What idempotency is and how to implement it (keys, unique index, token)", "s": "What idempotency means, where duplicates come from and how to implement it: unique index, conditional state machine updates, deduplication table, optimistic lock, token."}
+{"id": "@a.idem.outbox", "h": "33ab36dbf7ff", "t": "Local message table / outbox and best-effort notification", "s": "Local message table/outbox: business data and message go in the same local transaction, an asynchronous relay sends the message, and at-least-once is guaranteed."}
+{"id": "@a.idem.payment-idempotency", "h": "091dc7da779c", "t": "Idempotent payment and charge APIs (including payment callbacks)", "s": "Idempotency keys for payment and charge APIs, writing them in the same transaction as the business data, replaying the response, and handling payment callbacks."}
+{"id": "@a.idem.selection-reconciliation", "h": "d55e8228e6ff", "t": "Choosing distributed transactions, eventual consistency and reconciliation", "s": "Choose by strength of consistency and by how far it intrudes on business code; eventual consistency relies on reconciliation as the fallback."}
+{"id": "@a.idem.tcc", "h": "8d56390f8060", "t": "TCC: Try / Confirm / Cancel, empty rollback and suspension", "s": "The three TCC interfaces, Try/Confirm/Cancel, and three pitfalls: empty rollback, suspension and idempotency."}
+{"id": "@a.idem.timeout-unknown", "h": "71114d9b10b6", "t": "The charge API timed out: was the money taken? (unknown outcome)", "s": "A timeout is not a failure: first query the final state, then retry with the same idempotency key, and finally rely on reconciliation as the fallback."}
+{"id": "@a.linux", "h": "843823366dda", "t": "Linux troubleshooting", "s": "A method for troubleshooting production failures, and the Linux / container tools for it."}
+{"id": "@a.linux.general-method", "h": "30cd5175e6c9", "t": "General approach to production issues, with a full \"service suddenly slow\" checklist", "s": "A general approach to production issues: confirm the scope and recent changes, the USE method, stop the bleeding first and find the root cause after; with a full checklist for a slow service."}
+{"id": "@a.linux.k8s-pod", "h": "827dc8fa8243", "t": "A Kubernetes pod won't start or keeps restarting", "s": "A pod won't start or restarts: describe, logs --previous, events, probes and resource limits."}
+{"id": "@a.linux.mem-oom", "h": "28b6a784b0e6", "t": "Diagnosing high memory use and OOM", "s": "High memory and OOM: tell RSS from cache, look for the OOM Killer in dmesg, and judge whether it is a leak or normal growth."}
+{"id": "@a.linux.shell-log", "h": "27954f75dd96", "t": "Shell one-liners for log analysis and scripts (grep, awk, sort, uniq)", "s": "Analyze logs in one line with grep, awk, sort and uniq, and count top IPs and PV/UV."}
+{"id": "@a.mq.backlog", "h": "2dc7f784ecc4", "t": "What to do about a message backlog", "s": "Stop the bleeding, find the root cause and scale out consumption of a message backlog (including temporary forwarding when there are too few partitions)."}
+{"id": "@a.mq.kafka-architecture", "h": "a4ba22bc2e49", "t": "Kafka's overall structure: topics, partitions, replicas, ISR, high watermark", "s": "The structure of Kafka: topic, partition, replica, consumer group, ISR and high watermark."}
+{"id": "@a.mq.no-loss", "h": "76b38a0b23c8", "t": "No message loss: producer, broker and consumer", "s": "No message loss needs all three ends at once: acks=all on the producer, replicas and min.insync on the broker, and a consumer that processes first and commits the offset afterwards."}
+{"id": "@a.mq.ordering", "h": "a4bbaea97cf8", "t": "How to guarantee message ordering", "s": "Routing the same key to the same partition guarantees local order; the consumer can't process concurrently at will."}
+{"id": "@a.mysql.bplus-tree", "h": "c9a62391ba86", "t": "Why MySQL indexes use B+ trees (vs Hash/BST/B Tree)", "s": "A B+ tree has high fan-out, and its linked leaves suit range queries, which is why InnoDB chose it for indexes."}
+{"id": "@a.mysql.gap-deadlock", "h": "55f42d4659af", "t": "Gap locks, next-key locks and diagnosing deadlocks", "s": "Gap locks and next-key locks prevent phantom reads under RR, and range updates easily deadlock; diagnosing and avoiding deadlocks."}
+{"id": "@a.mysql.isolation-levels", "h": "5eb01e8b0d03", "t": "The four transaction isolation levels and ACID", "s": "The four isolation levels solve dirty reads, non-repeatable reads and phantom reads to different degrees; InnoDB defaults to repeatable read."}
+{"id": "@a.mysql.leftmost-index-failure", "h": "d6fcd272c39d", "t": "Composite indexes, leftmost prefix and unusable indexes (with index design)", "s": "A composite index follows the leftmost prefix rule; functions, implicit conversions, leading wildcards, OR and the like make an index unusable; how to design the column order."}
+{"id": "@a.mysql.mvcc", "h": "56aaf3a24adb", "t": "MVCC: hidden columns, the undo chain and ReadView", "s": "MVCC uses hidden columns, the undo chain and ReadView for lock-free consistent reads; RC and RR create the ReadView at different moments."}
+{"id": "@a.mysql.redo-undo-binlog", "h": "a63138023271", "t": "redo log, undo log, binlog and two-phase commit (with the Buffer Pool)", "s": "The redo log guarantees crash recovery, the undo log supports rollback and MVCC, the binlog is for replication, and two-phase commit keeps the two consistent."}
+{"id": "@a.mysql.sharding", "h": "7a0c3085a7ee", "t": "Sharding databases and tables: timing, shard key, global ID, migration", "s": "When to split databases and tables, how to choose the shard key and algorithm, global IDs, cross-shard queries and smooth migration."}
+{"id": "@a.mysql.slow-sql-triage", "h": "d882761418d6", "t": "Diagnosing and optimizing a SQL query that got slow", "s": "The path for diagnosing slow SQL: the slow log, EXPLAIN, indexes and rewrites, data volume and lock waits."}
+{"id": "@a.net.epoll-io-models", "h": "0d733b5fd1c7", "t": "I/O multiplexing and epoll, Reactor, Java NIO", "s": "I/O multiplexing and epoll, the Reactor model, Java NIO."}
+{"id": "@a.net.tcp-handshake", "h": "39f2016573dc", "t": "TCP three-way handshake and four-way teardown", "s": "The three-way handshake synchronizes sequence numbers and confirms that both sides can send and receive; the teardown takes four steps because each direction closes independently."}
+{"id": "@a.net.time-wait-close-wait", "h": "ff2a2b537846", "t": "TIME_WAIT and CLOSE_WAIT: causes, harm and tuning", "s": "Why TIME_WAIT waits 2MSL and how to tune it; CLOSE_WAIT piles up because the application did not call close."}
+{"id": "@a.net.url-flow", "h": "985f010ddde0", "t": "What happens when you enter a URL in a browser", "s": "The full path from entering a URL to seeing the page: DNS, TCP, TLS, HTTP, server-side processing, rendering."}
+{"id": "@a.net.websocket-push", "h": "bef433e6ab8e", "t": "Pushing messages: long polling, WebSocket and SSE", "s": "Ways for a server to push messages: the trade-offs of short polling, long polling, SSE and WebSocket."}
+{"id": "@a.protect.rate-limit-algorithms", "h": "afe4a06a242e", "t": "Rate limiting algorithms: fixed window, sliding window, leaky bucket, token bucket; limit QPS or concurrency", "s": "How fixed window, sliding window, leaky bucket and token bucket work and their trade-offs, and whether to limit QPS or concurrency."}
+{"id": "@a.protect.retry", "h": "652dbaddd9fd", "t": "Retry principles, and why not to retry forever (backoff, budget)", "s": "Retry only transient errors on idempotent operations, use exponential backoff with jitter, set a total budget, and prevent retries from multiplying at every layer."}
+{"id": "@a.protect.spike-10x", "h": "200f0354c5d5", "t": "Handling a sudden 10x jump in QPS", "s": "QPS jumps tenfold: decide whether it is real, rate limit at the entry, protect the core, absorb the burst, scale out, hold a postmortem."}
+{"id": "@a.redis.expire-eviction", "h": "c82389c33166", "t": "Deleting expired keys and memory eviction (LRU/LFU)", "s": "Expired keys are deleted lazily and periodically; when memory is full, keys are evicted according to maxmemory-policy (LRU/LFU/TTL/random)."}
+{"id": "@a.redis.ha-overview", "h": "63a6e00702c5", "t": "How replication, Sentinel and Cluster give high availability", "s": "What each of the three layers, primary-replica replication, Sentinel and Cluster, does for high availability, and the risk of lost writes that asynchronous replication brings."}
+{"id": "@a.redis.rdb-aof", "h": "d691fc8aded7", "t": "RDB, AOF and hybrid persistence", "s": "How RDB snapshots and AOF logs work, write-back policies, rewriting and hybrid persistence, which decide how much data is lost in a crash."}
+{"id": "@a.redis.single-thread-fast", "h": "52c608c3baf2", "t": "Why single-threaded Redis is fast (I/O multiplexing), and why choose Redis", "s": "Redis runs commands on a single thread; it is fast because of memory, I/O multiplexing and simple data structures. Since 6.0, network I/O can be multi-threaded."}
+{"id": "@a.redis.zset-skiplist", "h": "4662771ed222", "t": "ZSet and the skip list", "s": "ZSet is implemented with a skip list plus a hash table, supports queries by score range and by rank, and is the basis of leaderboards."}
+{"id": "@a.runtime", "h": "050f6ba218f6", "t": "Language runtimes and concurrency", "s": "Collections, concurrency, GC and scheduling models in Java, Go and Python."}
+{"id": "@a.runtime.go-gmp", "h": "511f0a5cbb99", "t": "Go's GMP scheduling model (goroutine scheduler)", "s": "Go's G/M/P scheduling model, local queues and work stealing, and what happens on a system call."}
+{"id": "@a.runtime.java-chm", "h": "b31f9c42fbf2", "t": "How ConcurrentHashMap is thread-safe (JDK 7 vs 8)", "s": "ConcurrentHashMap uses CAS on an empty bucket, locks the head node of a non-empty one, and reads without locks; the evolution from segment locks in JDK 7 to 8."}
+{"id": "@a.runtime.java-gc-fullgc", "h": "bcdc96584344", "t": "JVM garbage collection: choosing a collector, GC algorithms, diagnosing Full GC", "s": "Garbage collection algorithms, choosing a collector (G1/ZGC), and the path for diagnosing frequent Full GCs."}
+{"id": "@a.runtime.java-hashmap-collections", "h": "0c62bf0cc1cc", "t": "Java HashMap structure, resizing and common collections (ArrayList, LinkedHashMap, TreeMap)", "s": "HashMap's structure of an array plus linked lists/red-black trees, resizing and its lack of thread safety; the trade-offs of ArrayList, LinkedList and TreeMap."}
+{"id": "@a.runtime.java-threadpool", "h": "d592df3d78f0", "t": "Thread pool parameters, execution flow and sizing (ThreadPoolExecutor)", "s": "ThreadPoolExecutor parameters, the task submission flow, rejection policies, estimating the number of threads and tuning it dynamically."}
+{"id": "@a.scenario.flash-sale", "h": "9bc677c4e0f4", "t": "Flash sale: deducting stock, no overselling, one order per person, protection", "s": "Flash sale: pre-deduct stock with Redis+Lua, place orders asynchronously through an MQ, a conditional database update as the fallback against overselling, layered rate limiting and returning stock."}
+{"id": "@a.scenario.like-leaderboard", "h": "3136741e3e64", "t": "Like counts and real-time leaderboards (Redis ZSet, Top N)", "s": "Like counts and real-time leaderboards: Redis counters plus ZSet, asynchronous writes to the database, sharding and merging the Top N."}
+{"id": "@a.scenario.live-comment", "h": "0555776ff4aa", "t": "Live room comments, on-screen comments and likes at high concurrency", "s": "Highly concurrent reads and writes of comments and on-screen comments in a live room: absorbing write bursts, sharding and merged pushes, isolating hot rooms."}
+{"id": "@a.scenario.payment-system", "h": "1800480f0d2d", "t": "Designing a payment system: double charges, reconciliation, QPS estimates", "s": "Designing a payment system: idempotency, state machine, connecting to payment channels, reconciliation, QPS estimates and safety of funds."}
+{"id": "@b.agent", "h": "5b3eb0a9680f", "t": "Agents and RAG", "s": "The agent loop and tools, memory and context, harness, evals, safety; the RAG pipeline, vector indexes and LLM application engineering."}
+{"id": "@b.agent.context-compression", "h": "e6285d23faf4", "t": "Context engineering and compaction: token budget, trimming, isolation", "s": "Context engineering: allocating the token budget, trimming, compaction by summary, isolation in subagents and structured notes."}
+{"id": "@b.agent.eval", "h": "ba29f529135a", "t": "Evals for agents and LLM apps: golden set, LLM-as-judge, regression", "s": "Evals for agents and LLM applications: the golden set, three kinds of grader, LLM-as-judge, regression and canary releases in production."}
+{"id": "@b.agent.harness", "h": "6d75916f4408", "t": "Harness engineering: Agent = Model + Harness, resuming from checkpoints", "s": "Harness engineering: task state, tool feedback, verification and error recovery, resuming from checkpoints."}
+{"id": "@b.agent.llm-api-gateway", "h": "decadd2e4f3a", "t": "LLM call engineering: streaming, rate limits (RPM/TPM), structured output, model gateway", "s": "LLM call engineering: SSE streaming, rate limits (RPM/TPM), retryable errors, structured output and the model gateway."}
+{"id": "@b.agent.llm-basics", "h": "9edb9c0237b0", "t": "How LLMs run: tokens, context window, sampling parameters, hallucination", "s": "Tokens, the context window, Temperature/Top-P, hallucination and Lost in the Middle."}
+{"id": "@b.agent.multi-agent-workflow", "h": "d66e876a4228", "t": "Multi-agent collaboration and workflow / graph orchestration", "s": "Orchestration patterns, shared state, conflicts and failure recovery in multi-agent collaboration, and how workflow, graph and loop relate."}
+{"id": "@b.agent.rag-eval-update", "h": "c57e73423642", "t": "RAG evals and updating the knowledge base", "s": "RAG evals (retrieval quality and generation quality kept separate) and updating the knowledge base (incremental, rebuild, versions)."}
+{"id": "@b.agent.rag-vector-index", "h": "da455fc616dd", "t": "Vector indexes and databases: embeddings, HNSW, IVF, 100 billion vectors", "s": "Embeddings and vector search, the trade-offs of ANN indexes such as HNSW and IVF, choosing a vector database, and 100 billion vectors."}
+{"id": "@b.agent.safety-sandbox", "h": "7ff32613e267", "t": "Agent safety: prompt injection, permissions and sandboxes", "s": "Agent safety: prompt injection, least privilege, sandbox isolation and auditing."}
+{"id": "@b.cache.avalanche", "h": "9c5c952f4f41", "t": "Cache avalanche", "s": "Many keys expire at once, or the whole cache fails, and requests pour into the database; add randomness to TTLs, use a multi-level cache, rate limiting and graceful degradation."}
+{"id": "@b.cache.big-key", "h": "154a71b40a59", "t": "Big keys: the harm and the handling", "s": "The harm big keys do (blocking, network, migration), and splitting, compressing and gradual deletion with UNLINK."}
+{"id": "@b.cache.bloom-filter", "h": "d0aebf5ddfac", "t": "How Bloom filters work and their false positives", "s": "A Bloom filter uses a bit array and several hashes; it has no false negatives but does have false positives, and it cannot delete."}
+{"id": "@b.cache.breakdown", "h": "98fa8bff5409", "t": "Hot key expiry (cache breakdown): mutex rebuild, logical expiry, singleflight", "s": "The moment a hot key expires, a flood of requests breaks through to the database; solve it with a mutex around the rebuild, logical expiry or no expiry."}
+{"id": "@b.cache.hit-rate", "h": "07adaefc82c7", "t": "Cache hit rate and capacity estimation", "s": "Estimating cache hit rate and capacity: database load = QPS × (1 − hit rate)."}
+{"id": "@b.cache.lru", "h": "25add32fcd8c", "t": "Implementing an LRU cache (LRU Cache, LinkedHashMap, TTL, LFU)", "s": "The data structures behind LRU (hash table plus doubly linked list) and Redis's approximate LRU / LFU; the hand-written coding problem is already covered by the LeetCode and LLD problem banks."}
+{"id": "@b.cache.multilevel", "h": "5843d5053780", "t": "Multi-level caching and cold start (local + Redis)", "s": "Designing a multi-level cache of local cache, Redis and database, short TTLs, invalidation broadcasts and cold start."}
+{"id": "@b.distributed.consensus", "h": "04920bec8587", "t": "Consensus algorithms: Raft, Paxos, ZAB, with Byzantine/Gossip in brief", "s": "Raft's leader election and log replication, how Paxos and ZAB compare; Byzantine fault tolerance and Gossip only need a passing knowledge."}
+{"id": "@b.distributed.consistent-hashing", "h": "d45c4138c4c2", "t": "Consistent hashing and virtual nodes", "s": "With a hash ring and virtual nodes, adding or removing a node moves only a small part of the data, which solves the mass invalidation of modulo hashing."}
+{"id": "@b.distributed.distributed-id", "h": "9a7c4f21e53a", "t": "Globally unique IDs: Snowflake, segments (Leaf), UUID", "s": "Ways to generate distributed IDs: database segments, the Snowflake algorithm and UUID, and the trade-offs around clock rollback and roughly increasing IDs."}
+{"id": "@b.distributed.fencing-token", "h": "118cce36620b", "t": "Fencing tokens, leases and split-brain protection", "s": "How leases, epochs and fencing tokens reject an expired executor: the general means of preventing split brain."}
+{"id": "@b.distributed.lock-choice", "h": "496eb4a138a7", "t": "Choosing between Redis, ZooKeeper and database locks", "s": "Choose among Redis locks, ZooKeeper/etcd locks and database locks by \"the cost of running twice\"."}
+{"id": "@b.distributed.lock-zookeeper", "h": "09028f5b3ffa", "t": "Distributed locks with ZooKeeper, and ZooKeeper basics (ephemeral sequential nodes, Watch)", "s": "ZooKeeper's ephemeral sequential nodes plus Watch give a fair lock that is released automatically when the session ends; ZooKeeper's roles and the essentials of ZAB."}
+{"id": "@b.distributed.microservice-governance", "h": "0b5ca1cde587", "t": "Splitting and governing microservices: granularity, discovery, config center, distributed sessions", "s": "How finely to split microservices, registration and discovery, the configuration center, distributed sessions and governance capabilities."}
+{"id": "@b.distributed.multi-region", "h": "d2fd63d08e98", "t": "Multi-region: data residency and home-region writes", "s": "Where to write in a cross-region deployment, and how to trade off latency against compliance."}
+{"id": "@b.distributed.rpc-gateway-lb", "h": "0dfcb5d98b6e", "t": "RPC (vs HTTP), API gateways and load balancing", "s": "How RPC and HTTP differ, service discovery, what an API gateway is responsible for, and load balancing algorithms."}
+{"id": "@b.idem.saga", "h": "908bc571f67e", "t": "Saga: a sequence of local transactions with compensation", "s": "A saga splits a long transaction into a sequence of local transactions and compensates in reverse order on failure; it lacks isolation."}
+{"id": "@b.idem.two-pc-at", "h": "e43cf2b45ac2", "t": "2PC / 3PC / XA and Seata AT mode", "s": "The blocking and single-point problems of 2PC/3PC/XA; Seata AT mode rolls back automatically with before and after images and a global lock."}
+{"id": "@b.idem.tx-message", "h": "ebda643a5435", "t": "How transactional messages (half messages) work", "s": "Transactional messages (half messages): send a half message first, commit or roll back after running the local transaction, and the broker checks back."}
+{"id": "@b.linux.cpu-load", "h": "7879567059bb", "t": "High CPU usage, and high load with low CPU", "s": "High CPU: find the thread with top -H, then locate the code; high load with low CPU is mostly waiting for IO or D state."}
+{"id": "@b.linux.disk-full", "h": "982867e931af", "t": "What to do when the disk is full (df, du, lsof, inode)", "s": "Disk full: df for space and inodes, du to locate the directory, lsof to find files deleted but not released."}
+{"id": "@b.linux.fd-zombie", "h": "2eb88cfb6b5d", "t": "Too many open files, zombie processes and D state", "s": "ulimit and leak diagnosis for Too many open files; zombie processes and processes in D state."}
+{"id": "@b.linux.jvm-diagnose", "h": "f4308ba3ca0a", "t": "JVM diagnosis tools and troubleshooting in production (jstack, jmap, jstat, MAT)", "s": "Diagnosing the JVM in production: jstack thread dumps, jmap heap dumps, jstat, MAT and parameter tuning."}
+{"id": "@b.linux.network-slow", "h": "169093456985", "t": "Slow or unreachable network: diagnose by layer (ss, tcpdump, curl, mtr)", "s": "Slow or broken network: go through the layers from the top down, DNS, connection, handshake, response; ss, tcpdump, curl -w, mtr."}
+{"id": "@b.mq.delay-message", "h": "ead241697fc4", "t": "How to implement delayed messages", "s": "Ways to implement delayed messages: RabbitMQ TTL+DLX, RocketMQ scheduled messages, timing wheels, tiered topics."}
+{"id": "@b.mq.dlq-retry", "h": "5535a05720ba", "t": "Dead letter queues and retry design", "s": "Tiered retry topics plus a dead letter topic; it must support alerts and replay, and prevent retry storms."}
+{"id": "@b.mq.kafka-throughput", "h": "2c79a76731ba", "t": "Why Kafka's throughput is so high (sequential writes, zero copy, batching, compression)", "s": "Sequential writes, the page cache, zero copy, batching and compression give Kafka extremely high throughput."}
+{"id": "@b.mq.no-duplicate", "h": "813d5a20c610", "t": "Duplicate consumption and exactly once", "s": "At-least-once delivery causes duplicates, so make the consumer idempotent; Kafka's exactly once covers only what happens inside Kafka."}
+{"id": "@b.mq.partition-count", "h": "41aadf46a91c", "t": "How to choose the partition count", "s": "Estimate the partition count as target throughput divided by per-partition throughput; it can only grow, and changing it disrupts the key mapping."}
+{"id": "@b.mq.rabbitmq", "h": "67d6a48f4662", "t": "RabbitMQ: model and reliability (Exchange, Confirm, Ack)", "s": "RabbitMQ's Exchange, Queue, Binding, ack and confirm, plus reliability and high availability."}
+{"id": "@b.mq.rebalance", "h": "464e48b22520", "t": "Why consumer group rebalances stall, and how to avoid them", "s": "What triggers a consumer group rebalance, why it causes stalls, and avoiding them with static members, cooperative assignment and control of processing time."}
+{"id": "@b.mq.selection", "h": "e9bd8dfaf02f", "t": "Choosing between Kafka, RabbitMQ and RocketMQ (with RocketMQ's architecture)", "s": "How Kafka, RabbitMQ and RocketMQ are positioned and how to choose, including RocketMQ's architecture and transactional messages."}
+{"id": "@b.mq.why-mq", "h": "39366d73ccd6", "t": "Why use a message queue: absorb bursts, decouple, go async, and the cost", "s": "The gains of an MQ (absorbing bursts, decoupling, async) and its costs (availability, consistency, complexity)."}
+{"id": "@b.mysql.clustered-covering", "h": "4344a2b06a6c", "t": "Clustered and secondary indexes, row lookups, covering indexes, auto-increment keys", "s": "The clustered index stores whole rows and a secondary index stores the primary key; row lookups, and how covering indexes and index condition pushdown reduce IO."}
+{"id": "@b.mysql.count-ddl", "h": "beadc802cb05", "t": "Why count(*) is slow, and adding a column to a big table (online DDL)", "s": "Why count(*) is slow and how to approximate or maintain a count; use online DDL tools to add a column to a big table."}
+{"id": "@b.mysql.deep-pagination", "h": "98d1143d23ac", "t": "Why deep pagination is slow and how to optimize it (keyset)", "s": "LIMIT with a large offset scans and throws away many rows; optimize with cursor pagination, a deferred join or a covering index."}
+{"id": "@b.mysql.exec-flow-engines", "h": "171f9b24d8d9", "t": "How a SQL statement executes, and storage engines (InnoDB vs MyISAM)", "s": "The path of a SQL statement from the connector to the executor, and how InnoDB and MyISAM differ."}
+{"id": "@b.mysql.explain", "h": "af57486d7a04", "t": "How to read an EXPLAIN plan", "s": "Use EXPLAIN's type, key, rows and Extra to judge whether a query is efficient."}
+{"id": "@b.mysql.lock-types", "h": "4e22fabdc61f", "t": "MySQL lock types: table, metadata, intention, row, optimistic/pessimistic", "s": "How global locks, table locks, metadata locks, intention locks, row locks and optimistic/pessimistic locks differ."}
+{"id": "@b.mysql.phantom-read", "h": "14e5f59009d9", "t": "Phantom reads and how RR solves them", "s": "Under RR, phantom reads are solved by MVCC (snapshot reads) plus next-key locks (current reads), but special cases remain."}
+{"id": "@b.mysql.replication-lag", "h": "091738e88fa4", "t": "Read/write splitting, replication lag and stale reads", "s": "What causes primary-replica replication lag, and how to deal with stale reads under read/write splitting."}
+{"id": "@b.mysql.schema-money-backup", "h": "40a501063472", "t": "Table design rules: money, time, normal forms, foreign keys; backup and hot/cold separation", "s": "Table design rules: DECIMAL or integer cents for money, time types, the trade-offs of foreign keys; backup and hot/cold data separation."}
+{"id": "@b.mysql.sql-handwrite", "h": "14a3e4c54ad1", "t": "Writing SQL by hand: grouping, joins, window functions", "s": "Common types of hand-written SQL question: grouping and filtering, multi-table joins, window functions, pivoting rows to columns."}
+{"id": "@b.net.cpu-cache-schedule", "h": "242f1782e7f5", "t": "CPU caches, false sharing and process scheduling", "s": "CPU caches, false sharing and cache coherence protocols, process scheduling algorithms."}
+{"id": "@b.net.dns", "h": "60acbb6e9f87", "t": "How DNS resolution works", "s": "Recursive and iterative DNS resolution, caching and common record types."}
+{"id": "@b.net.http-basics-cache", "h": "68bc403b7271", "t": "HTTP basics: GET/POST, status codes, caching with and without revalidation", "s": "GET and POST, common status codes, serving from cache without asking, and revalidating with the server."}
+{"id": "@b.net.http-versions", "h": "23311c845fbb", "t": "How HTTP/1.1, HTTP/2 and HTTP/3 differ", "s": "HTTP/1.1 has persistent connections, HTTP/2 multiplexes, HTTP/3 runs on QUIC and removes TCP head-of-line blocking."}
+{"id": "@b.net.io-pagecache-zerocopy", "h": "08231a4ac831", "t": "File I/O: page cache, zero copy and file systems", "s": "The page cache, zero copy (sendfile/mmap), file system inodes and the read and write paths."}
+{"id": "@b.net.memory-oom-swap", "h": "106ca6b4f600", "t": "Memory management: malloc, swap, page replacement, OOM", "s": "malloc and brk/mmap, swap, page replacement algorithms and the OOM Killer."}
+{"id": "@b.net.nagle-delayed-ack", "h": "772b7cf2da1c", "t": "Nagle's algorithm and delayed ACK (TCP_NODELAY)", "s": "Nagle combined with delayed ACK causes a 40ms delay; set TCP_NODELAY."}
+{"id": "@b.net.tcp-keepalive-sticky", "h": "0a89e7b70901", "t": "TCP keepalive, heartbeats, message framing and broken connections (cable pulled, process crash)", "s": "TCP keepalive and application heartbeats, messages merged or split in the byte stream, what a connection looks like after a cable is pulled or a process crashes."}
+{"id": "@b.net.tcp-queues-attacks", "h": "b5f6b1b3213f", "t": "SYN and accept queues, SYN floods, connection limit per machine", "s": "The SYN queue (half-open connections) and the accept queue (completed connections), protection against SYN floods, the maximum number of connections on one machine."}
+{"id": "@b.net.tcp-reliability", "h": "b28b1c7db2bc", "t": "TCP reliable delivery, sliding window, congestion control", "s": "Sequence numbers, acknowledgments and retransmission make it reliable; the sliding window does flow control; slow start and congestion avoidance do congestion control."}
+{"id": "@b.net.tcp-udp-quic", "h": "500ada77dd62", "t": "TCP vs UDP, and what QUIC is", "s": "How TCP and UDP differ; QUIC builds on UDP to solve head-of-line blocking and speed up the handshake."}
+{"id": "@b.net.tls-handshake", "h": "2eb4004c476c", "t": "TLS / HTTPS handshake (RSA vs ECDHE) and certificates", "s": "The TLS handshake: certificate validation, key agreement (RSA vs ECDHE), one round trip in TLS 1.3; security points for JWT and HTTPS."}
+{"id": "@b.net.vmem-process-thread", "h": "7af3dec41c24", "t": "Virtual memory, page tables, and processes vs threads vs coroutines", "s": "Page tables, the TLB and page faults in virtual memory; how processes, threads and coroutines differ."}
+{"id": "@b.protect.breaker", "h": "59e00403b28f", "t": "Circuit breaker: three states and what trips it", "s": "The closed, open and half-open states of a circuit breaker, the trip conditions (failure rate / slow calls) and recovery probing."}
+{"id": "@b.protect.bulkhead", "h": "7ee146febe68", "t": "Bulkheads: thread pool isolation and semaphores", "s": "Bulkhead isolation: a separate thread pool or semaphore for each dependency, so that one point of failure doesn't drag everything down."}
+{"id": "@b.protect.degrade", "h": "3b9a0c187b5e", "t": "How to degrade gracefully (degradation, fallback)", "s": "Graceful degradation: turn off secondary features by priority or return fallback data, with degradation switches and prepared plans."}
+{"id": "@b.protect.distributed-limit", "h": "54605882ed98", "t": "Implementing distributed rate limiting (Redis + Lua, local quotas)", "s": "Distributed rate limiting: Redis+Lua counting, splitting the quota across local instances, rate limiting at the gateway."}
+{"id": "@b.protect.ha-redundancy", "h": "57fcd10f99c1", "t": "High availability: redundancy, disaster recovery, active-active, failover (RTO/RPO)", "s": "High-availability architecture: redundancy, failover, active-active within a city or across regions, and RTO and RPO."}
+{"id": "@b.protect.limiter-handwrite", "h": "4db76c035b18", "t": "Writing a rate limiter by hand (token bucket / sliding window)", "s": "Details of hand-writing a token bucket or sliding window rate limiter; the full chain of follow-ups has been merged into the last layer of \"Rate limiting algorithms\"."}
+{"id": "@b.protect.observability-loadtest", "h": "15263632f43b", "t": "Observability and load testing: metrics / traces / logs, full-path load tests", "s": "The three pillars of metrics, logs and traces, how P99 is defined, full-path load testing and capacity levels."}
+{"id": "@b.protect.timeout", "h": "aed65cebcb29", "t": "How to set timeouts (deadline propagation)", "s": "Set timeouts from p99, make the upstream timeout larger than the sum of the downstream ones, and propagate the deadline."}
+{"id": "@b.protect.why-protect", "h": "604823d1edf8", "t": "Why protect services: cascading failure and retry amplification", "s": "Overload sets off cascading failure: slow requests fill up the threads and retries amplify the traffic. Service protection has to defend three layers: entry, dependencies and resources."}
+{"id": "@b.redis.bitmap-hll-geo", "h": "c3eaf42545f0", "t": "Bitmap, HyperLogLog, Geo: mass deduplication, counting and check-ins", "s": "Bitmap for check-ins and activity, HyperLogLog for approximate UV deduplication, Geo for people nearby."}
+{"id": "@b.redis.blocking-slow", "h": "69420d5a3627", "t": "Common reasons Redis slows down or blocks (including memory fragmentation)", "s": "Common reasons Redis gets slow: O(n) commands, big keys, AOF flushes, fork, swap, memory fragmentation, network."}
+{"id": "@b.redis.cluster-slots", "h": "20a73ca977bd", "t": "Hash slots and redirection in Redis Cluster (MOVED/ASK)", "s": "Cluster shards with 16384 hash slots, clients are redirected by MOVED/ASK, and multi-key operations require the same slot."}
+{"id": "@b.redis.encodings", "h": "7bee10103b60", "t": "The underlying encodings of the five basic types", "s": "The underlying encodings of the five basic types at different data sizes: SDS, listpack, hashtable, intset, quicklist, skiplist."}
+{"id": "@b.redis.hashtable-rehash", "h": "579280180ecc", "t": "The Redis hash table and incremental rehash", "s": "The Redis hash table resolves collisions by chaining and grows with incremental rehash, so that one big move doesn't stall the main thread."}
+{"id": "@b.redis.key-design", "h": "da657108c2f4", "t": "Designing Redis keys and cache structures", "s": "Design rules for naming Redis keys, choosing a structure (String vs Hash), expiry times and sizes."}
+{"id": "@b.redis.keys-scan", "h": "f45686bebb9d", "t": "KEYS and SCAN: why not to use KEYS in production", "s": "Ban KEYS in production and iterate incrementally with SCAN; SCAN may return duplicates and does not guarantee a consistent snapshot."}
+{"id": "@b.redis.listpack", "h": "5d2c0e02a802", "t": "ziplist and listpack: cascading updates", "s": "The compressed list (ziplist) was replaced by listpack because of cascading updates; understand the trade-offs of compact encodings."}
+{"id": "@b.redis.replication-sync", "h": "fdbbbc4a4f6d", "t": "Replication: full sync, incremental sync and buffers", "s": "Full sync and incremental sync in primary-replica replication, and the replication buffer / repl backlog buffer."}
+{"id": "@b.redis.sentinel-failover", "h": "9889fae3113c", "t": "Sentinel: electing a primary, failover and split brain", "s": "Sentinel's subjective and objective down states, how it elects a primary, failover, and how split brain loses data, with the min-slaves settings."}
+{"id": "@b.redis.stream-delay-queue", "h": "2bdbe9ebbe95", "t": "Redis as a message queue and for delayed tasks (List/Pub-Sub/Stream, Redisson)", "s": "Three generations of message queue on Redis (List, Pub/Sub, Stream), and delayed tasks (expiry listeners, Redisson)."}
+{"id": "@b.redis.tx-lua-pipeline", "h": "a6d1729e378a", "t": "Redis transactions, Lua scripts and pipelines", "s": "MULTI does not roll back, a Lua script runs atomically, a pipeline only cuts network round trips: the three guarantee different things."}
+{"id": "@b.runtime", "h": "050f6ba218f6", "t": "Language runtimes and concurrency", "s": "Collections, concurrency, GC and scheduling models in Java, Go and Python."}
+{"id": "@b.runtime.go-channel-map", "h": "d2ed7bb2ec76", "t": "Go channel internals, select and map concurrency safety", "s": "A channel's ring buffer and wait queues, select, why map is not safe for concurrent use, and sync.Map."}
+{"id": "@b.runtime.go-gc", "h": "4a04721bd10e", "t": "Go garbage collection (tri-color marking, write barrier, GOGC)", "s": "Go's GC uses concurrent tri-color marking plus a write barrier; GOGC controls when it is triggered."}
+{"id": "@b.runtime.go-language-pitfalls", "h": "925ffbc23348", "t": "Go pitfalls: slice, new vs make, escape to the heap, defer", "s": "Slice growth and shared backing arrays, new and make, escape to the heap, the order in which defer runs."}
+{"id": "@b.runtime.go-leak-mutex", "h": "c26b88771fbb", "t": "Goroutine leaks, Mutex and common concurrency problems", "s": "Typical cases of goroutine leaks, how Mutex implements locking, and common concurrency problems (WaitGroup, waiting with a timeout)."}
+{"id": "@b.runtime.java-aqs-juc", "h": "3ed3305db616", "t": "AQS and concurrency utilities (CountDownLatch, Semaphore, CompletableFuture, concurrent collections)", "s": "The AQS queued synchronizer, CountDownLatch, Semaphore, CompletableFuture and concurrent collections."}
+{"id": "@b.runtime.java-deadlock-threads", "h": "15807b71cfce", "t": "Thread basics and deadlock (thread lifecycle)", "s": "The thread lifecycle, thread safety, the four necessary conditions for deadlock, and how to diagnose and prevent it."}
+{"id": "@b.runtime.java-jvm-memory-classload", "h": "359765cf89ff", "t": "JVM memory areas, object layout and class loading (parent delegation)", "s": "Runtime data areas, object creation and layout, the class loading process and parent delegation."}
+{"id": "@b.runtime.java-language-basics", "h": "620074918728", "t": "Java basics: String, equals/hashCode, exceptions, generics, IO models", "s": "String immutability and the constant pool, the equals/hashCode contract, the exception hierarchy, generic type erasure and Java's IO models."}
+{"id": "@b.runtime.java-money-bigdecimal", "h": "df3df3dc871b", "t": "Computing money: why not double; BigDecimal and long", "s": "Money can't use double; use BigDecimal, or store a long in the smallest currency unit, and watch out for equals versus compareTo."}
+{"id": "@b.runtime.java-reflection-proxy-spi", "h": "2e3fb0f73661", "t": "Reflection, dynamic proxies, SPI and serialization", "s": "Reflection, JDK and CGLIB dynamic proxies, SPI and the trade-offs of serialization protocols."}
+{"id": "@b.runtime.java-sync-lock", "h": "539dbf124319", "t": "synchronized, ReentrantLock and lock escalation", "s": "The monitor behind synchronized and lock escalation; interruptible locking, fairness and condition variables in ReentrantLock."}
+{"id": "@b.runtime.java-threadlocal", "h": "0383478191b0", "t": "How ThreadLocal works, and memory leaks", "s": "ThreadLocal's ThreadLocalMap structure, the memory leaks caused by weakly referenced keys, and why you must call remove in a thread pool."}
+{"id": "@b.runtime.java-virtual-threads", "h": "bddd044b9b80", "t": "Virtual threads (JDK 21) and modern Java features", "s": "Scheduling, pinning and use cases of virtual threads in JDK 21, plus modern Java features."}
+{"id": "@b.runtime.java-volatile-cas-jmm", "h": "e191a3be046a", "t": "volatile, CAS and the Java memory model (JMM, happens-before)", "s": "volatile guarantees visibility and forbids reordering but does not guarantee atomicity; the ABA problem of CAS; the JMM and happens-before."}
+{"id": "@b.runtime.py-concurrency-choice", "h": "fc6fdcf04b9d", "t": "Choosing between asyncio, threads and processes", "s": "Choosing between asyncio, multithreading and multiprocessing: asyncio for IO-bound work, multiple processes for CPU-bound work."}
+{"id": "@b.runtime.py-gil", "h": "be5c4a8dff67", "t": "What Python's GIL is and how to get around it", "s": "The GIL ensures that only one thread executes bytecode at a time, so multithreading doesn't suit CPU-bound work; use multiple processes or C extensions."}
+{"id": "@b.scenario.api-security", "h": "84b37abbf812", "t": "API security and auth: JWT, SSO, password storage, anti-abuse, anti-sniffing", "s": "API security and auth: JWT, SSO, password storage (salted slow hashes), protection against abuse and packet capture."}
+{"id": "@b.scenario.card-tokenization-pci", "h": "fe39e52024fa", "t": "Card number tokenization and PCI scope (PCI DSS)", "s": "How to keep card numbers away from the vast majority of systems."}
+{"id": "@b.scenario.delayed-task", "h": "09bad7e2ab62", "t": "Scheduled jobs and auto-cancelling unpaid orders on timeout", "s": "Scheduled jobs and delayed tasks: timing wheels, delay queues, distributed scheduling, cancelling orders on timeout, and idempotency."}
+{"id": "@b.scenario.distributed-kv", "h": "0ecdb3f5243c", "t": "Designing a distributed KV store / cache / file store (sharding, replicas, failures)", "s": "Designing a distributed KV store / cache / file store: sharding, replicas, failover, range queries and the risk of data loss."}
+{"id": "@b.scenario.follow-feed", "h": "8ef80f94f81b", "t": "Follow relationships and feeds (the celebrity problem)", "s": "Storing follow relationships and building feeds: push, pull and hybrid models, and the celebrity problem."}
+{"id": "@b.scenario.im-delivery", "h": "8459f9ffea92", "t": "IM and reliable message delivery (reconnects, deduplication, group chat notices)", "s": "IM and reliable message delivery: message IDs, acks, offline storage, deduplication, ordering and group chat fan-out."}
+{"id": "@b.scenario.ledger-design", "h": "8744c1f020aa", "t": "Double-entry ledger: debit and credit postings, derived balances, immutability", "s": "How to model a ledger, and why a balance is computed."}
+{"id": "@b.scenario.massive-data-topk", "h": "e0dcef28f6bb", "t": "Massive data: Top K, deduplication, median and external sort", "s": "Massive data problems: divide and conquer, hash bucketing, heaps, bitmaps and external sort for Top K, deduplication and the median."}
+{"id": "@b.scenario.matchmaking-clock", "h": "10ddfbaf27ad", "t": "Matchmaking (Elo) and the server clock", "s": "How to match players in real-time games, and who has the final say on time."}
+{"id": "@b.scenario.oral-playbook", "h": "47ef7ecee026", "t": "Pacing a stock-question round, and what to say when stuck", "s": "How the hour of a stock-question round goes: give the order of your reasoning first, then expand on mechanisms, numbers and trade-offs; what to say when you can't answer."}
+{"id": "@b.scenario.request-signing-keys", "h": "6c8815a7ba70", "t": "Request signing and key rotation (HMAC, KMS, HSM)", "s": "How to protect APIs and callbacks from forgery and replay, and how to change keys."}
+{"id": "@b.scenario.short-link", "h": "1d8cece9744c", "t": "Designing a short link system (ID generation, redirects, hot links)", "s": "Short links: mapping long to short, ID generation and Base62, redirects, caching hot links and preventing enumeration."}
+{"id": "@b.scenario.timeseries-cardinality", "h": "de0aee22d69b", "t": "Time-series cardinality and downsampling", "s": "Why monitoring systems fear high cardinality, and how to aggregate percentiles."}
+{"id": "@b.scenario.waiting-room", "h": "f9968d5c7193", "t": "Waiting rooms and admission by lottery", "s": "In a flash sale, how to absorb the burst at the entry and let people in fairly."}
+{"id": "@b.scenario.webhook-ssrf", "h": "519bcb8f9639", "t": "SSRF protection for webhooks (merchant URLs)", "s": "Why a callback address filled in by a merchant is dangerous."}
+{"id": "@b.search.es-cluster-skew", "h": "052210636f48", "t": "ES cluster shards, data skew and production deployment", "s": "ES shards, replicas, the causes of data skew, and ways to manage it such as routing and rollover."}
+{"id": "@b.search.es-inverted-index", "h": "78f5cfa3749c", "t": "Elasticsearch: inverted index, mapping and query execution", "s": "Elasticsearch's inverted index, tokenization and mapping, and its write and query flows."}
+{"id": "@b.search.lsm-vs-btree", "h": "b5d6b53d004c", "t": "The essential difference between LSM-Tree and B+ Tree", "s": "The LSM-Tree writes sequentially, then merges and compacts; compared with the B+ tree on read and write amplification and on where each fits."}
+{"id": "@b.search.mysql-es-sync", "h": "1d6251799687", "t": "Syncing MySQL to ES: dual writes, scheduled jobs, CDC (Canal / Flink CDC)", "s": "Syncing MySQL to ES: dual writes in the application, scheduled sync, binlog CDC, and ordering, deletes and reconciliation."}
+{"id": "@b.search.nosql-selection", "h": "0292cabbd467", "t": "Choosing NoSQL and MongoDB; Hive / Doris / time-series databases in brief", "s": "NoSQL types and how to choose (KV, document, wide-column, graph), and the trade-offs of MongoDB, OLAP and time-series databases."}
+{"id": "@card-lifecycle", "h": "cc7942d47583", "t": "The card payment lifecycle", "s": "A card transaction from authorization to settlement: authorization, capture, clearing, settlement, refunds and voids, interchange and pricing, 3DS and strong customer authentication, tokenization."}
+{"id": "@card-lifecycle.3ds-sca", "h": "d99c7cdc1cc4", "t": "3DS and strong customer authentication", "s": "The 3-D Secure flow, liability shift, strong customer authentication (SCA) under Europe's PSD2 and its exemptions; the trade-off between friction and conversion rate."}
+{"id": "@card-lifecycle.authorization", "h": "75f2632543f8", "t": "Authorization", "s": "How an authorization request travels from the merchant to the issuer, response codes, holds on the credit limit (auth hold), pre-authorization and incremental authorization, authorization expiry."}
+{"id": "@card-lifecycle.capture-clearing-settlement", "h": "0bc1d7d7e079", "t": "Capture, clearing and settlement", "s": "Capture turns an authorization into a charge; clearing exchanges the transaction details, settlement actually moves the funds; where T+1 / T+2 come from."}
+{"id": "@card-lifecycle.fees", "h": "621d5c5d8689", "t": "Interchange, scheme fees and merchant pricing", "s": "Who collects interchange, and why it varies by card type and scenario; the scheme fee; the merchant discount rate (MDR), IC++ and blended pricing."}
+{"id": "@card-lifecycle.refunds-voids", "h": "e43940170be8", "t": "Voids, refunds and partial refunds", "s": "Use void when authorized but not captured, refund after capture; partial refunds, multiple refunds, failed refunds; why refunds must be idempotent too."}
+{"id": "@card-lifecycle.tokenization", "h": "dec4bff7b8ff", "t": "Tokenization and card data security", "s": "PSP vault tokens, card network tokens, and why tokenization can shrink PCI scope and raise the authorization rate."}
+{"id": "@correctness", "h": "520735998203", "t": "Correctness engineering", "s": "Money can be neither too much nor too little: representing amounts, idempotency, state machines, unknown outcomes, distributed transactions, deduplication and ordering of callbacks and events."}
+{"id": "@correctness.distributed-transactions", "h": "041ccb2f0ffa", "t": "Consistency across services: outbox, saga and TCC", "s": "A local transaction plus an outbox to publish events, compensation in a saga, reserve and confirm in TCC; where each one fits in payments."}
+{"id": "@correctness.idempotency", "h": "3c771c701082", "t": "Idempotency and idempotency keys", "s": "The client generates the idempotency key; how the server stores and expires \"same key, same result\"; concurrent requests with the same key; passing keys across services; how this relates to database unique constraints."}
+{"id": "@correctness.money-representation", "h": "8d502d55aa42", "t": "How to represent an amount", "s": "Integers in minor units, decimal places of different currencies, Decimal versus floating point, rounding rules (banker's rounding) and allocation errors."}
+{"id": "@correctness.state-machines", "h": "8a49a6860b43", "t": "Payment state machines", "s": "The states and legal transitions of payment, refund and payout orders; they only move forward; final states; conditional updates to prevent concurrent and out-of-order changes."}
+{"id": "@correctness.unknown-outcomes", "h": "1a1f01db0f2d", "t": "Timeouts and unknown outcomes", "s": "When a call to the PSP times out, was the money taken or not: resolve by querying, fall back on reconciliation, never blindly retry a charge; what to do about \"pending for an hour\"."}
+{"id": "@correctness.webhooks-events", "h": "08b6ce37c41a", "t": "Callbacks and events: deduplication, ordering, replay", "s": "Verifying the signature of PSP webhooks, deduplication under at-least-once delivery, handling out-of-order arrival, event sourcing and replay."}
+{"id": "@cross-border", "h": "9ae787949867", "t": "Cross-border and currency exchange", "s": "Where exchange rates come from, when to lock them, how to add a markup; multi-currency pricing and settlement; exchange rate risk."}
+{"id": "@cross-border.fx-rates", "h": "d0df571d73b2", "t": "Exchange rate sources and quote locks", "s": "Rate providers, mid-market rate and bid/ask prices, how long a quote is valid (quote lock), markup."}
+{"id": "@cross-border.fx-risk", "h": "8a51b69bb1da", "t": "Exchange rate risk and hedging", "s": "Exchange rate risk from the time gap between collecting and paying out, position management; why a platform should exchange currency centrally."}
+{"id": "@cross-border.multi-currency-pricing", "h": "41dd70e2e4d7", "t": "Multi-currency pricing and settlement currency", "s": "The difference between display currency, charge currency and settlement currency; dynamic currency conversion (DCC); the benefits of local acquiring."}
+{"id": "@landscape", "h": "aa284bd6df9d", "t": "The payments ecosystem and its roles", "s": "How money and information each flow: cardholder, merchant, acquirer, issuer, card network, payment service provider (PSP), payment institution; card payments and alternative payment methods; payment scenarios at TikTok and ByteDance."}
+{"id": "@landscape.business-scenarios", "h": "5bebcb2e757e", "t": "Payment scenarios at internet platforms", "s": "Virtual currency top-ups (TikTok Coins), advertiser payments, e-commerce settlement (TikTok Shop), creator and seller payouts, subscriptions; the direction of funds and the hard part in each."}
+{"id": "@landscape.methods", "h": "98aed095c072", "t": "A map of payment methods", "s": "Bank cards, digital wallets (Apple Pay / PayPal), bank transfers (ACH / SEPA / real-time payments), local payment methods, buy now pay later (BNPL); the confirmation delay, refund path and risk of each."}
+{"id": "@landscape.money-vs-info", "h": "762f68383174", "t": "Information flow and money flow", "s": "In a card payment the authorization message travels in real time, while the money moves only a day or two later; why \"payment succeeded\" is not \"money received\"."}
+{"id": "@landscape.parties", "h": "107386240365", "t": "Roles along the payment chain", "s": "What the cardholder, merchant, acquirer, issuer, card network (Visa / Mastercard), PSP, payment gateway, processor and payment facilitator (PayFac) each do, and what money each makes."}
+{"id": "@ledger", "h": "5ece8d075c50", "t": "Ledger and funds", "s": "The \"truth\" of a payment system: the double-entry ledger, accounts and postings, balances and holds, immutability and reversals, multi-currency accounting."}
+{"id": "@ledger.accounts-postings", "h": "76b6e9c6f660", "t": "The data model of accounts, journals and postings", "s": "The three-layer model of account, transaction (journal) and posting (entry); how to design accounts such as user balance, merchant payable, platform revenue and funds in transit."}
+{"id": "@ledger.balances-holds", "h": "7c5847d797b8", "t": "Balance, available balance and holds", "s": "Book balance and available balance, placing and releasing a hold; whether a balance is computed or stored; hot accounts under highly concurrent deductions."}
+{"id": "@ledger.double-entry", "h": "17329a214986", "t": "Double-entry bookkeeping", "s": "Every movement of funds is one debit and one credit, and debits equal credits; why a payment system must use a double-entry ledger instead of changing a balance field."}
+{"id": "@ledger.immutability", "h": "6f40f59ad971", "t": "Immutable ledgers and reversals", "s": "A ledger is append-only and never modified; correct mistakes with a reversal posting; audits and point-in-time queries (as-of)."}
+{"id": "@ledger.multi-currency-ledger", "h": "75ceb6f5f6d3", "t": "Multi-currency accounting", "s": "Separate books for each currency, the postings that a currency exchange creates, exchange gains and losses; why amounts in different currencies can't be added."}
+{"id": "@links.ad-click-aggregator", "h": "d30129147ccc", "t": "Ad click aggregation", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.book-seller-platform", "h": "290c5ab0bcbe", "t": "Book price comparison and purchasing platform (Book Seller Platform)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.camelcamelcamel", "h": "bd736f5cf71e", "t": "Price tracking (CamelCamelCamel)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.coding-contest-platform", "h": "c22f7e05de24", "t": "Online judge and coding contest platform (LeetCode)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.distributed-cache", "h": "905f782712f9", "t": "Distributed cache (Redis)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.distributed-rate-limiter", "h": "e06ae452ea47", "t": "Distributed rate limiter", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.donations-website-charities", "h": "a2924db9819d", "t": "Time-limited donation site", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.dropbox", "h": "90765ea34385", "t": "File storage (Dropbox)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.fb-live-comments", "h": "a3e5343f28d8", "t": "Facebook live comments", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.fb-post-search", "h": "bd844fffee96", "t": "Facebook post search", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.food-item-reviews", "h": "d656584e972c", "t": "Dish review system with rewards (reviews + votes + payment at a threshold)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.github-cicd-workflow", "h": "4d0fb5e8a786", "t": "CI/CD platform (like GitHub Actions)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.global-ip-blocking", "h": "0a847fa41e2e", "t": "Globally distributed blocking (blocklist) system", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.hotel-booking-system", "h": "2d9cf57d6ab3", "t": "Hotel booking system (Expedia-style aggregation and own inventory)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.instagram", "h": "dad57ec8e7de", "t": "Photo sharing (Instagram)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.job-scheduler-cron-history", "h": "2726b3e4d5df", "t": "Distributed job scheduler (with cron and one year of execution history)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.messenger-chat-system", "h": "589acbb45fd4", "t": "Chat/instant messaging system (WhatsApp / Messenger)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.metrics-aggregator", "h": "2c8602f413a9", "t": "Metrics aggregation system (counters + histogram dashboards)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.metrics-monitoring-alerts", "h": "5cdd0c714146", "t": "Metrics monitoring and alerting platform", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.news-aggregator-feed", "h": "2658c2c48af1", "t": "News aggregation system (Google News)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.notification-system-scale", "h": "c39579148404", "t": "Notification system (single and bulk sends, on the order of a million per second)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.online-auction", "h": "4e3bb4cfb801", "t": "Online auction (eBay)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.online-chess-platform", "h": "d4e53e3b23e5", "t": "Online chess platform", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.payment-batch-processing", "h": "14787434e0cf", "t": "Payment processing system (authorization holds + daily batch settlement)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.realtime-game-leaderboard", "h": "7c1d84a33dbc", "t": "Online game leaderboard (global board + my rank + friends board)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.ticketmaster", "h": "ce51e3546ecb", "t": "Ticket booking (Ticketmaster)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.top-k-counts", "h": "4f84ff235a23", "t": "Top-K popularity list (video views, songs, hashtags)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.url-shortener-design", "h": "06a0d6692008", "t": "URL shortener (TinyURL)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.video-moderation-system", "h": "afb90567cc28", "t": "Video content moderation system", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.web-crawler-restricted-communication", "h": "5c9d4f1b0904", "t": "Distributed web crawler with no central coordinator (restricted node communication)", "s": "The stock questions this design problem drills down into."}
+{"id": "@links.youtube", "h": "8e359330bd65", "t": "Video platform (YouTube)", "s": "The stock questions this design problem drills down into."}
+{"id": "@more.ai-systems", "h": "a7df1974a692", "t": "AI systems: LLMs, RAG, inference serving, evals", "s": "More: AI systems: LLMs, RAG, inference serving, evals."}
+{"id": "@more.analytics", "h": "0edc29e39aed", "t": "Analytical systems: OLAP, data warehouses, batch processing", "s": "More: analytical systems: OLAP, data warehouses, batch processing."}
+{"id": "@more.api-grpc-webhook", "h": "e2332a0db381", "t": "gRPC streaming modes, and webhooks vs polling", "s": "More: gRPC streaming modes, and webhooks vs polling."}
+{"id": "@more.architecture", "h": "9b16d52f7e5d", "t": "Service architecture: microservices, service discovery, serverless", "s": "More: service architecture: microservices, service discovery, serverless."}
+{"id": "@more.auth-service", "h": "e47617fc5127", "t": "Authentication and identity service", "s": "More: authentication and identity service."}
+{"id": "@more.batch-join-vectorized", "h": "5de8def0c7c5", "t": "Batch join strategies and vectorized execution", "s": "More: batch join strategies and vectorized execution."}
+{"id": "@more.calendar", "h": "199e71155e59", "t": "Calendar and scheduling (Google Calendar)", "s": "More: calendar and scheduling (Google Calendar)."}
+{"id": "@more.cdn-design", "h": "74ab87c8472b", "t": "Designing a content delivery network (CDN)", "s": "More: designing a content delivery network (CDN)."}
+{"id": "@more.clocks", "h": "60d0bad75a36", "t": "Clocks, ordering and failure detection", "s": "More: clocks, ordering and failure detection."}
+{"id": "@more.consistency-ladder", "h": "79858521262e", "t": "The consistency ladder and the idea of the CAP proof", "s": "More: the consistency ladder and the idea of the CAP proof."}
+{"id": "@more.doc-vs-kv", "h": "1bcbc7383d1f", "t": "Document vs key-value, and colliding state vocabularies (locality cost)", "s": "More: document vs key-value trade-offs, and colliding state vocabularies (locality cost, vocabulary collision)."}
+{"id": "@more.e-commerce", "h": "36593285d1f7", "t": "E-commerce platform (Amazon)", "s": "More: e-commerce platform (Amazon)."}
+{"id": "@more.email-service", "h": "8b5c8ac95329", "t": "Email service (Gmail)", "s": "More: email service (Gmail)."}
+{"id": "@more.encoding", "h": "fb43b5552f96", "t": "Encoding and schema evolution", "s": "More: encoding and schema evolution."}
+{"id": "@more.error-tracking", "h": "9ed9b8683aa0", "t": "Error tracking and exception grouping (Bugsnag, Sentry)", "s": "More: error tracking and exception grouping (Bugsnag, Sentry)."}
+{"id": "@more.failure-detection-pauses", "h": "34d6593c0957", "t": "A timeout can't prove death: network queueing and process pauses", "s": "More: a timeout can't prove death: network queueing and process pauses (failure detection)."}
+{"id": "@more.fu-auction", "h": "ff97f23f0a67", "t": "Online auction: scale and trade-off follow-ups", "s": "More: online auction: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-calendar", "h": "3252755bd813", "t": "Calendar and scheduling: scale and trade-off follow-ups", "s": "More: calendar and scheduling: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-chat", "h": "10f294df7687", "t": "Instant messaging: scale and trade-off follow-ups", "s": "More: instant messaging: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-chatgpt", "h": "79e0198df2ed", "t": "ChatGPT: scale and trade-off follow-ups", "s": "More: ChatGPT: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-distributed-cache", "h": "409bf8bf4e67", "t": "Distributed cache: scale and trade-off follow-ups", "s": "More: distributed cache: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-e-commerce", "h": "2a8cc23a8234", "t": "E-commerce platform: scale and trade-off follow-ups", "s": "More: e-commerce platform: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-flash-sale", "h": "7a77c9a2ede7", "t": "Flash sale system: scale and trade-off follow-ups", "s": "More: flash sale system: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-food-delivery", "h": "964f39f5af3c", "t": "Food delivery platform: scale and trade-off follow-ups", "s": "More: food delivery platform: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-job-scheduler", "h": "ecbfc2fceb9b", "t": "Distributed job scheduling: scale and trade-off follow-ups", "s": "More: distributed job scheduling: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-lock-service", "h": "a13b313c7858", "t": "ZooKeeper and consensus: scale and trade-off follow-ups", "s": "More: ZooKeeper and consensus: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-news-feed", "h": "f396ebbfa45e", "t": "News feed: scale and trade-off follow-ups", "s": "More: news feed: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-notification", "h": "0c3589a2e5f6", "t": "Notification system: scale and trade-off follow-ups", "s": "More: notification system: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-object-storage", "h": "4d5a84955b2e", "t": "Object storage: scale and trade-off follow-ups", "s": "More: object storage: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-online-judge", "h": "96d22596889d", "t": "Online judge: scale and trade-off follow-ups", "s": "More: online judge: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-pastebin", "h": "f2593dd4cab6", "t": "Text sharing: scale and trade-off follow-ups", "s": "More: text sharing: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-payment", "h": "6e4682d24260", "t": "Payment system: scale and trade-off follow-ups", "s": "More: payment system: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-post-search", "h": "e97d157e6dd1", "t": "Post search: scale and trade-off follow-ups", "s": "More: post search: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-rate-limiter", "h": "7bafe9073551", "t": "Distributed rate limiter: scale and trade-off follow-ups", "s": "More: distributed rate limiter: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-reddit", "h": "5dca3e4897fb", "t": "Forum with nested comments: scale and trade-off follow-ups", "s": "More: forum with nested comments: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-ticketmaster", "h": "e959b8064270", "t": "Ticket booking: scale and trade-off follow-ups", "s": "More: ticket booking: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-uber", "h": "e8d39b6b5b7f", "t": "Ride hailing: scale and trade-off follow-ups", "s": "More: ride hailing: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-web-crawler", "h": "cc7aa3863412", "t": "Web crawler: scale and trade-off follow-ups", "s": "More: web crawler: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-yelp", "h": "5fdb27142c36", "t": "Business reviews: scale and trade-off follow-ups", "s": "More: business reviews: follow-ups on growing scale and trade-offs."}
+{"id": "@more.fu-youtube", "h": "ec28c7e22c22", "t": "Video platform: scale and trade-off follow-ups", "s": "More: video platform: follow-ups on growing scale and trade-offs."}
+{"id": "@more.google-maps", "h": "9b8018fbadbe", "t": "Maps and navigation (Google Maps)", "s": "More: maps and navigation (Google Maps)."}
+{"id": "@more.infra", "h": "a71485b517f3", "t": "Platform infrastructure: containers, service mesh, releases", "s": "More: platform infrastructure: containers, service mesh, releases."}
+{"id": "@more.llm-evals-tracing", "h": "d11420cde9d8", "t": "LLM eval sets and pipeline tracing", "s": "More: LLM eval sets and pipeline tracing."}
+{"id": "@more.multi-leader-topologies", "h": "3d16a774bae2", "t": "Multi-leader replication: topologies and use cases", "s": "More: topologies and use cases of multi-leader replication."}
+{"id": "@more.multi-region", "h": "f8aef0279829", "t": "Multi-region deployment", "s": "More: multi-region deployment."}
+{"id": "@more.network-details", "h": "c45d22008589", "t": "Connection pools, TLS session resumption and DNS record details", "s": "More: connection pools, TLS session resumption and DNS record details."}
+{"id": "@more.nfr-pillars", "h": "f3a3eb171b1d", "t": "Three pillars of non-functional requirements and describing load (reliability, scalability, maintainability)", "s": "More: the three pillars of non-functional requirements and describing load (reliability, scalability, maintainability)."}
+{"id": "@more.object-storage", "h": "35180fa717dc", "t": "Object storage (S3)", "s": "More: object storage (S3)."}
+{"id": "@more.object-vs-file", "h": "479a5a8d7012", "t": "Object storage vs file systems, and storage-compute separation", "s": "More: object storage vs file systems, and storage-compute separation."}
+{"id": "@more.observability", "h": "25dcb12724d7", "t": "Observability", "s": "More: observability."}
+{"id": "@more.online-migration-ladder", "h": "844cc755f67a", "t": "Zero-downtime online migration and the single-database scaling ladder", "s": "More: zero-downtime online migration and the single-database scaling ladder."}
+{"id": "@more.outbox-ops-2pc", "h": "6d11ba56f915", "t": "Outbox operations and Spanner-style two-phase commit", "s": "More: outbox operations and Spanner-style two-phase commit (2PC)."}
+{"id": "@more.pastebin", "h": "95a8aceb9740", "t": "Text sharing (Pastebin)", "s": "More: text sharing (Pastebin)."}
+{"id": "@more.queue-vs-log", "h": "fa5e5351c31b", "t": "Queue or log, and when not to go async", "s": "More: queue or log, and when not to go async."}
+{"id": "@more.rag-grounding", "h": "ab0b35d4d588", "t": "The two RAG pipelines and grounding in citations", "s": "More: the two RAG pipelines and grounding in citations."}
+{"id": "@more.reddit", "h": "8c5a55392fac", "t": "Forum with nested comments (Reddit)", "s": "More: forum with nested comments (Reddit)."}
+{"id": "@more.reliability", "h": "78d3a3641027", "t": "Reliability: availability, timeouts and retries, fault isolation, SLO", "s": "More: reliability: availability, timeouts and retries, fault isolation, SLO."}
+{"id": "@more.replication", "h": "2300556f16c2", "t": "Replication", "s": "More: replication."}
+{"id": "@more.replication-lag-anomalies", "h": "2ec80cbb7683", "t": "Read anomalies from replication lag, and bootstrapping a follower", "s": "More: read anomalies from replication lag, and bootstrapping a new follower."}
+{"id": "@more.security", "h": "d6f8dd16640e", "t": "Security: authentication, OAuth, passwords, authorization", "s": "More: security: authentication, OAuth, passwords, authorization."}
+{"id": "@more.skew-types", "h": "1f84c93ce950", "t": "Data skew vs access skew", "s": "More: data skew vs access skew."}
+{"id": "@more.sli-symptom-alerts", "h": "957e84c519e8", "t": "Ratio SLIs and symptom alerts", "s": "More: ratio SLIs and symptom alerts."}
+{"id": "@more.social-graph", "h": "6b5a8299e78b", "t": "Social graph and friend search", "s": "More: social graph and friend search."}
+{"id": "@more.storage-engine-internals", "h": "1d13437f4a98", "t": "Storage engines: WAL, the amplification triangle, SSTable order", "s": "More: the write-ahead log, the amplification triangle and SSTable ordering in storage engines."}
+{"id": "@more.test-platform", "h": "a3414f7f7256", "t": "Test execution platform (large-scale testing on scarce hardware)", "s": "More: test execution platform (large-scale testing on scarce hardware)."}
+{"id": "@more.unique-id-generator", "h": "5466f0d7f61f", "t": "Unique ID generator", "s": "More: unique ID generator."}
+{"id": "@more.video-conferencing", "h": "9c1d01c8d844", "t": "Video conferencing (Zoom)", "s": "More: video conferencing (Zoom)."}
+{"id": "@ov.dlock", "h": "a07ed56e0629", "t": "Overview · Distributed locks", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.estimation", "h": "35984ea0bee2", "t": "Overview · Scope and estimation", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.idempotency", "h": "6b7c245e5394", "t": "Overview · Idempotency and unknown outcomes", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.pay-card-lifecycle", "h": "c6070e2558b0", "t": "Overview · The card payment lifecycle", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.pay-correctness", "h": "e20453afb757", "t": "Overview · Correctness engineering", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.pay-ledger", "h": "83880e1023ea", "t": "Overview · Ledger and funds", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.pay-platform", "h": "e80ec7b0e0d8", "t": "Overview · Payment platform architecture", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.pay-reconciliation", "h": "55b84d12f35f", "t": "Overview · Reconciliation, settlement and treasury", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.pay-risk-compliance", "h": "8940c2d2d5a4", "t": "Overview · Risk control and compliance", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.ranking", "h": "6084cb30f969", "t": "Overview · Ranking and search", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@ov.reliability", "h": "093cf9b4e12e", "t": "Overview · Reliability and service protection", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@payouts", "h": "27e9761ca604", "t": "Payouts and distributing funds", "s": "Paying money out: creator and seller payouts, payee onboarding and KYC, payout channels, batching, failures and returns, split payments."}
+{"id": "@payouts.failures-returns", "h": "fbe6b8c907d3", "t": "Payout failures, returns and retries", "s": "Wrong account details, returns that come back only days later, the risk of paying out twice; why payouts fear duplicates more than collections do."}
+{"id": "@payouts.marketplace-split", "h": "fd8b2a1ec808", "t": "Marketplace splits and holding funds", "s": "Splitting the transaction amount to sellers, platform commission, delayed settlement and reserves; why a platform should avoid holding funds as an unlicensed \"second settlement\" layer."}
+{"id": "@payouts.payout-flow", "h": "3622b226498d", "t": "The payout flow", "s": "Calculating the balance, the withdrawable amount, the payout order, submitting to the channel, confirming arrival; the pull model (user withdraws) and the push model (periodic settlement)."}
+{"id": "@payouts.rails", "h": "a7245b21e6c1", "t": "Payout rails", "s": "ACH, wire transfer, real-time payments (RTP / FedNow), SEPA, local wallets; time to arrive, fees, whether they can be recalled."}
+{"id": "@platform", "h": "cc2889995158", "t": "Payment platform architecture", "s": "Putting all of the above together as a platform: payment gateway and routing, failover across channels, managing payment methods, subscription billing, availability, observability and testing."}
+{"id": "@platform.availability", "h": "075944447e2f", "t": "High availability in payment systems", "s": "Separating core paths from non-core paths, graceful degradation, going async, rate limiting; why a payment would rather be slow than wrong."}
+{"id": "@platform.gateway-orchestration", "h": "a05af8f4cf6e", "t": "Payment gateway and orchestration", "s": "A unified order API, the channel adapter layer, payment orchestration; what has to change to add a channel."}
+{"id": "@platform.observability", "h": "c5914b6ce3be", "t": "Payment metrics and observability", "s": "Payment success rate, authorization rate, latency per channel, reconciliation discrepancy rate; alerts split by channel and error code; monitoring for anomalies in funds."}
+{"id": "@platform.routing-failover", "h": "1a38c03ed861", "t": "Channel routing and failover", "s": "Choosing a channel by cost, success rate, currency and card BIN; smart routing; switching when a channel fails without charging twice."}
+{"id": "@platform.subscriptions", "h": "efbd2bc112e7", "t": "Subscriptions and recurring billing", "s": "Billing cycles, renewal retries (dunning), proration on upgrades and downgrades, updating expired cards (account updater)."}
+{"id": "@platform.testing", "h": "0a35937dd1f0", "t": "How to test a payment system", "s": "Channel sandboxes, record and replay, shadow traffic, canary releases with reconciliation checks for changes that touch money; why payment tests must cover unknown outcomes."}
+{"id": "@q.ad-click", "h": "3e3d682fdd91", "t": "Ad click aggregation", "s": "Ad click aggregation"}
+{"id": "@q.auth-service", "h": "81fd76be0488", "t": "Authentication and identity service", "s": "Authentication and identity service"}
+{"id": "@q.bitly", "h": "e5db79f3c567", "t": "Short links", "s": "Short links"}
+{"id": "@q.book-seller-platform", "h": "06f8e4ed6133", "t": "Book price comparison and purchasing platform", "s": "Book price comparison and purchasing platform"}
+{"id": "@q.calendar", "h": "8d782644c421", "t": "Calendar and scheduling (Google Calendar)", "s": "Calendar and scheduling (Google Calendar)"}
+{"id": "@q.camelcamelcamel", "h": "75fb7895e049", "t": "Price tracking", "s": "Price tracking"}
+{"id": "@q.cdn-design", "h": "90c96be9258d", "t": "Designing a content delivery network (CDN)", "s": "Designing a content delivery network (CDN)"}
+{"id": "@q.chat", "h": "91d060dd69f3", "t": "Instant messaging (WhatsApp)", "s": "Instant messaging (WhatsApp)"}
+{"id": "@q.chess", "h": "003eaca3eae5", "t": "Online chess", "s": "Online chess"}
+{"id": "@q.crowdfunding-share-purchase", "h": "407a2f124d1c", "t": "Time-limited crowdfunding share purchase system", "s": "Time-limited crowdfunding share purchase system"}
+{"id": "@q.delayed-payment-scheduler", "h": "5261d5a37bf0", "t": "Delayed payment scheduling service", "s": "Delayed payment scheduling service"}
+{"id": "@q.disposable-email", "h": "d2be4c7ff17a", "t": "Disposable email service", "s": "Disposable email service"}
+{"id": "@q.distributed-cache", "h": "2edfdd7c43d1", "t": "Distributed cache", "s": "Distributed cache"}
+{"id": "@q.distributed-file-system", "h": "8d9b021d6deb", "t": "Distributed file system", "s": "Distributed file system"}
+{"id": "@q.donations-website-charities", "h": "06d1650ae4f7", "t": "Time-limited charity donation site", "s": "Time-limited charity donation site"}
+{"id": "@q.driver-heatmap-backend", "h": "95699d550b4a", "t": "Real-time driver heatmap", "s": "Real-time driver heatmap"}
+{"id": "@q.dropbox", "h": "ad27c5b13d94", "t": "File storage and sync (Dropbox)", "s": "File storage and sync (Dropbox)"}
+{"id": "@q.e-commerce", "h": "37b04a532dca", "t": "E-commerce platform (Amazon)", "s": "E-commerce platform (Amazon)"}
+{"id": "@q.email-service", "h": "163e4271dd55", "t": "Email service (Gmail)", "s": "Email service (Gmail)"}
+{"id": "@q.error-tracking", "h": "88db41fea675", "t": "Error tracking and exception grouping (Bugsnag, Sentry)", "s": "Error tracking and exception grouping (Bugsnag, Sentry)"}
+{"id": "@q.fb-post-search", "h": "c16e290e167e", "t": "Post search", "s": "Post search"}
+{"id": "@q.feature-flags", "h": "b19ecc3126b0", "t": "Feature flags", "s": "Feature flags"}
+{"id": "@q.flash-sale", "h": "8fa00d3875c2", "t": "Flash sale system", "s": "Flash sale system"}
+{"id": "@q.flight-search-system", "h": "c57e1379b07d", "t": "Flight search system (aggregating suppliers billed per call)", "s": "Flight search system (aggregating suppliers billed per call)"}
+{"id": "@q.food-item-reviews", "h": "6df1fee8fda2", "t": "Dish review system with rewards", "s": "Dish review system with rewards"}
+{"id": "@q.github-cicd-workflow", "h": "b653f80c5bae", "t": "CI/CD pipeline platform (GitHub Actions)", "s": "CI/CD pipeline platform (GitHub Actions)"}
+{"id": "@q.global-ip-blocking", "h": "b2a38a4ac8a0", "t": "Distributed blocklist system", "s": "Distributed blocklist system"}
+{"id": "@q.google-docs", "h": "1724bcc6f23b", "t": "Collaborative documents (Google Docs)", "s": "Collaborative documents (Google Docs)"}
+{"id": "@q.google-maps", "h": "c03bd028c157", "t": "Maps and navigation (Google Maps)", "s": "Maps and navigation (Google Maps)"}
+{"id": "@q.gopuff", "h": "e00b2c764420", "t": "Local delivery (Gopuff)", "s": "Local delivery (Gopuff)"}
+{"id": "@q.hotel-booking-system", "h": "2710c3fa4c2f", "t": "Hotel booking system (Expedia-style aggregation and own inventory)", "s": "Hotel booking system (Expedia-style aggregation and own inventory)"}
+{"id": "@q.in-the-wild", "h": "871e4e81c7c7", "t": "Real-world system cases", "s": "Real-world system cases"}
+{"id": "@q.instagram", "h": "138580ebda1f", "t": "Photo sharing (Instagram)", "s": "Photo sharing (Instagram)"}
+{"id": "@q.job-scheduler", "h": "f9e827d3f036", "t": "Distributed job scheduling", "s": "Distributed job scheduling"}
+{"id": "@q.kv", "h": "459514533a67", "t": "Distributed key-value store", "s": "Distributed key-value store"}
+{"id": "@q.leaderboard", "h": "e4fd6ed426b8", "t": "Game leaderboard", "s": "Game leaderboard"}
+{"id": "@q.leetcode", "h": "b51c6cdbbd76", "t": "Online judge (LeetCode)", "s": "Online judge (LeetCode)"}
+{"id": "@q.like-unlike-system", "h": "fc1b56f68a1c", "t": "Like and unlike system", "s": "Like and unlike system"}
+{"id": "@q.live-comments", "h": "72fe0f530153", "t": "Live comments", "s": "Live comments"}
+{"id": "@q.merchant-product-listings", "h": "a21ff051d1c0", "t": "Merchant product listing and update system", "s": "Merchant product listing and update system"}
+{"id": "@q.metrics", "h": "bf21bf870cb6", "t": "Metrics monitoring and aggregation", "s": "Metrics monitoring and aggregation"}
+{"id": "@q.nearby-restaurants-app", "h": "4ef4b2eb36cf", "t": "Food delivery platform (Uber Eats)", "s": "Food delivery platform (Uber Eats)"}
+{"id": "@q.news", "h": "e98d74eebe39", "t": "News aggregator (Google News)", "s": "News aggregator (Google News)"}
+{"id": "@q.news-feed", "h": "bcc2a6017446", "t": "News feed", "s": "News feed"}
+{"id": "@q.notification", "h": "feb72a58c512", "t": "Notification system", "s": "Notification system"}
+{"id": "@q.object-storage", "h": "5a3292444d7d", "t": "Object storage (S3)", "s": "Object storage (S3)"}
+{"id": "@q.online-auction", "h": "2dd8e4c7ef96", "t": "Online auction (eBay)", "s": "Online auction (eBay)"}
+{"id": "@q.pastebin", "h": "4f36cc1c020c", "t": "Text sharing (Pastebin)", "s": "Text sharing (Pastebin)"}
+{"id": "@q.payment", "h": "7d3d7a8286be", "t": "Payment system (Stripe)", "s": "Payment system (Stripe)"}
+{"id": "@q.photo-storage-sharing", "h": "54d0757d21ad", "t": "Photo storage and sharing system (Google Photos)", "s": "Photo storage and sharing system (Google Photos)"}
+{"id": "@q.rate-limiter", "h": "7de2fa3b9948", "t": "Distributed rate limiter", "s": "Distributed rate limiter"}
+{"id": "@q.reddit", "h": "cb15679b518b", "t": "Forum with nested comments (Reddit)", "s": "Forum with nested comments (Reddit)"}
+{"id": "@q.robinhood", "h": "64035cb655f3", "t": "Stock trading (Robinhood)", "s": "Stock trading (Robinhood)"}
+{"id": "@q.social-graph", "h": "f94c886c2836", "t": "Social graph and friend search", "s": "Social graph and friend search"}
+{"id": "@q.stock-price-alerts", "h": "79b52b653dc8", "t": "Stock price alert system", "s": "Stock price alert system"}
+{"id": "@q.strava", "h": "ff07144c380f", "t": "Activity tracking (Strava)", "s": "Activity tracking (Strava)"}
+{"id": "@q.test-platform", "h": "04f7a9f05dfc", "t": "Test execution platform (large-scale testing on scarce hardware)", "s": "Test execution platform (large-scale testing on scarce hardware)"}
+{"id": "@q.ticketmaster", "h": "6dad9e87f760", "t": "Ticket booking (Ticketmaster)", "s": "Ticket booking (Ticketmaster)"}
+{"id": "@q.tinder", "h": "41374bb0a01c", "t": "Dating app (Tinder)", "s": "Dating app (Tinder)"}
+{"id": "@q.top-k", "h": "da8b2d2cdffd", "t": "Top-K popularity list", "s": "Top-K popularity list"}
+{"id": "@q.typeahead-search-system", "h": "f1380c64e5b8", "t": "Search typeahead", "s": "Search typeahead"}
+{"id": "@q.uber", "h": "c90acb7bf0a0", "t": "Ride hailing (Uber)", "s": "Ride hailing (Uber)"}
+{"id": "@q.uid", "h": "3533f0c02e40", "t": "Unique ID generator", "s": "Unique ID generator"}
+{"id": "@q.video-conferencing", "h": "0631aa46c940", "t": "Video conferencing (Zoom)", "s": "Video conferencing (Zoom)"}
+{"id": "@q.video-moderation-system", "h": "f688659713f6", "t": "Video content moderation system", "s": "Video content moderation system"}
+{"id": "@q.web-crawler", "h": "f74942e7c98b", "t": "Web crawler", "s": "Web crawler"}
+{"id": "@q.yelp", "h": "e4dbfdca6142", "t": "Business reviews (Yelp)", "s": "Business reviews (Yelp)"}
+{"id": "@q.youtube", "h": "ee63065b9291", "t": "Video platform (YouTube)", "s": "Video platform (YouTube)"}
+{"id": "@qb.sd.book-seller-platform.answer", "h": "5723acd6e8eb", "t": "Solution · Book price comparison and purchasing platform", "s": "Reported 105 times."}
+{"id": "@qb.sd.book-seller-platform.points", "h": "214d25daa318", "t": "Key points · Book price comparison and purchasing platform", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.book-seller-platform.pre-sd-core-concepts-api-design", "h": "b47d60a44356", "t": "Prerequisite · API design", "s": "Concepts used in the book price comparison and purchasing platform."}
+{"id": "@qb.sd.chatbot-design.answer", "h": "aa7851208abe", "t": "Solution · Conversational AI chat service", "s": "Reported 9 times."}
+{"id": "@qb.sd.chatbot-design.points", "h": "8b6b8086dc26", "t": "Key points · Conversational AI chat service", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.chatbot-design.pre-sd-deep-dives-vector-databases", "h": "1b85c41c6feb", "t": "Prerequisite · Vector databases", "s": "Concepts used in the conversational AI chat service."}
+{"id": "@qb.sd.coding-contest-platform.answer", "h": "0813796653f0", "t": "Solution · Online judge and coding contest platform (LeetCode)", "s": "Reported 11 times."}
+{"id": "@qb.sd.coding-contest-platform.points", "h": "e71aca1313dd", "t": "Key points · Online judge and coding contest platform (LeetCode)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.crowdfunding-share-purchase.answer", "h": "53f1a99b6ce6", "t": "Solution · Time-limited crowdfunding share purchase system", "s": "Reported 8 times."}
+{"id": "@qb.sd.crowdfunding-share-purchase.points", "h": "2f7d9093e37e", "t": "Key points · Time-limited crowdfunding share purchase system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.delayed-payment-scheduler.answer", "h": "cd78333818a4", "t": "Solution · Delayed payment scheduling service", "s": "Delayed payment scheduling service: the full solution."}
+{"id": "@qb.sd.delayed-payment-scheduler.points", "h": "4ba3885043c2", "t": "Key points · Delayed payment scheduling service", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.disposable-email.answer", "h": "a0a8b2c48ef2", "t": "Solution · Disposable email service", "s": "Reported 10 times."}
+{"id": "@qb.sd.disposable-email.points", "h": "5dce05b8f41a", "t": "Key points · Disposable email service", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.distributed-file-system.answer", "h": "c222d2d45b74", "t": "Solution · Distributed file system", "s": "Distributed file system: the full solution."}
+{"id": "@qb.sd.distributed-file-system.points", "h": "2727fa209240", "t": "Key points · Distributed file system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.distributed-rate-limiter.answer", "h": "206c8817d78c", "t": "Solution · Distributed rate limiter", "s": "Reported 63 times."}
+{"id": "@qb.sd.distributed-rate-limiter.points", "h": "e74892b3618c", "t": "Key points · Distributed rate limiter", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.distributed-rate-limiter.pre-sd-core-concepts-cap-theorem", "h": "2cbf198da2b1", "t": "Prerequisite · CAP theorem", "s": "Concepts used in the distributed rate limiter."}
+{"id": "@qb.sd.distributed-rate-limiter.pre-sd-deep-dives-api-gateway", "h": "9f491daaad19", "t": "Prerequisite · API gateway", "s": "Concepts used in the distributed rate limiter."}
+{"id": "@qb.sd.donations-website-charities.answer", "h": "6682dd5f70a0", "t": "Solution · Time-limited charity donation site", "s": "Reported 70 times."}
+{"id": "@qb.sd.donations-website-charities.mock", "h": "b9b9223b9316", "t": "Mock interview · Time-limited charity donation site", "s": "Question and answer in the order of a real interview: what to say at each step, and how far the whiteboard has got."}
+{"id": "@qb.sd.donations-website-charities.points", "h": "6f0d9afefbea", "t": "Key points · Time-limited charity donation site", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.driver-heatmap-backend.answer", "h": "aa8d39cef38c", "t": "Solution · Real-time driver heatmap", "s": "Real-time driver heatmap: the full solution."}
+{"id": "@qb.sd.driver-heatmap-backend.points", "h": "20c3cabf23c6", "t": "Key points · Real-time driver heatmap", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.driver-heatmap-backend.pre-sd-deep-dives-proximity-search", "h": "a06bf3cd99c9", "t": "Prerequisite · Proximity search", "s": "Concepts used in the real-time driver heatmap."}
+{"id": "@qb.sd.feature-flag-service.answer", "h": "361c9d7b9af6", "t": "Solution · Feature flag service", "s": "Reported 39 times."}
+{"id": "@qb.sd.feature-flag-service.points", "h": "51c8c2a58421", "t": "Key points · Feature flag service", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.feature-flags-service.answer", "h": "86cb1436ed72", "t": "Solution · Feature flag service", "s": "Reported 3 times."}
+{"id": "@qb.sd.feature-flags-service.points", "h": "1bbf2fcd8265", "t": "Key points · Feature flag service", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.file-sync-system.answer", "h": "a0870020114a", "t": "Solution · Cloud drive and file sync system", "s": "Reported 43 times."}
+{"id": "@qb.sd.file-sync-system.points", "h": "b53e9a09fa4b", "t": "Key points · Cloud drive and file sync system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.flight-search-system.answer", "h": "db8a29970d78", "t": "Solution · Flight search system (aggregating suppliers billed per call)", "s": "Reported 4 times."}
+{"id": "@qb.sd.flight-search-system.points", "h": "621e5ab0f9ae", "t": "Key points · Flight search system (aggregating suppliers billed per call)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.food-item-reviews.answer", "h": "6b515c7d94db", "t": "Solution · Dish review system with rewards", "s": "Reported 55 times."}
+{"id": "@qb.sd.food-item-reviews.points", "h": "6a8420ea78de", "t": "Key points · Dish review system with rewards", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.github-cicd-workflow.answer", "h": "2ef9ada7609c", "t": "Solution · CI/CD pipeline platform (GitHub Actions)", "s": "CI/CD pipeline platform (GitHub Actions): the full solution."}
+{"id": "@qb.sd.github-cicd-workflow.points", "h": "bd9b68e4449c", "t": "Key points · CI/CD pipeline platform (GitHub Actions)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.global-ip-blocking.answer", "h": "5f7043ec2ba8", "t": "Solution · Distributed blocklist system", "s": "Distributed blocklist system: the full solution."}
+{"id": "@qb.sd.global-ip-blocking.points", "h": "0dbd74332a07", "t": "Key points · Distributed blocklist system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.hotel-booking-system.answer", "h": "6f3db88b2729", "t": "Solution · Hotel booking system (Expedia-style aggregation and own inventory)", "s": "Reported 45 times."}
+{"id": "@qb.sd.hotel-booking-system.more", "h": "176bf97bcb83", "t": "More · Hotel booking system (Expedia-style aggregation and own inventory)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@qb.sd.hotel-booking-system.points", "h": "f597943c0798", "t": "Key points · Hotel booking system (Expedia-style aggregation and own inventory)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.hotel-booking-system.pre-sd-deep-dives-elasticsearch", "h": "2d7a11fd6282", "t": "Prerequisite · Elasticsearch", "s": "Concepts used in the hotel booking system (Expedia-style aggregation and own inventory)."}
+{"id": "@qb.sd.job-scheduler-cron-history.answer", "h": "b2038eeaa7c7", "t": "Solution · Distributed job scheduler (with cron and one year of execution history)", "s": "Reported 180 times."}
+{"id": "@qb.sd.job-scheduler-cron-history.points", "h": "b497798b65a5", "t": "Key points · Distributed job scheduler (with cron and one year of execution history)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-kafka", "h": "be2dcf323d31", "t": "Prerequisite · Kafka", "s": "Concepts used in the distributed job scheduler (with cron and one year of execution history)."}
+{"id": "@qb.sd.job-scheduler-cron-history.pre-sd-deep-dives-temporal", "h": "42334e924dd9", "t": "Prerequisite · Temporal", "s": "Concepts used in the distributed job scheduler (with cron and one year of execution history)."}
+{"id": "@qb.sd.key-value-store.answer", "h": "fa65ad65d87a", "t": "Solution · Distributed key-value store", "s": "Distributed key-value store: the full solution."}
+{"id": "@qb.sd.key-value-store.more", "h": "21dc814681c4", "t": "More · Distributed key-value store", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@qb.sd.key-value-store.points", "h": "e65f4b217737", "t": "Key points · Distributed key-value store", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.like-unlike-system.answer", "h": "c477af700717", "t": "Solution · Like and unlike system", "s": "Reported 30 times."}
+{"id": "@qb.sd.like-unlike-system.points", "h": "9c664a76fe2f", "t": "Key points · Like and unlike system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.merchant-product-listings.answer", "h": "b2115fbf56fd", "t": "Solution · Merchant product listing and update system", "s": "Reported 11 times."}
+{"id": "@qb.sd.merchant-product-listings.points", "h": "4a9772737e39", "t": "Key points · Merchant product listing and update system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.messenger-chat-system.answer", "h": "dd877b69e6d9", "t": "Solution · Chat and instant messaging system", "s": "Reported 190 times."}
+{"id": "@qb.sd.messenger-chat-system.points", "h": "d75ff68f643a", "t": "Key points · Chat and instant messaging system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.messenger-chat-system.pre-sd-core-concepts-data-modeling", "h": "ff048b071e3b", "t": "Prerequisite · Data modeling", "s": "Concepts used in the chat and instant messaging system."}
+{"id": "@qb.sd.messenger-chat-system.pre-sd-core-concepts-networking-essentials", "h": "a2fd270488f0", "t": "Prerequisite · Networking essentials", "s": "Concepts used in the chat and instant messaging system."}
+{"id": "@qb.sd.messenger-chat-system.pre-sd-core-concepts-sharding", "h": "db9a99e1fe8b", "t": "Prerequisite · Sharding", "s": "Concepts used in the chat and instant messaging system."}
+{"id": "@qb.sd.messenger-chat-system.pre-sd-deep-dives-dynamodb", "h": "055ef11699d7", "t": "Prerequisite · DynamoDB", "s": "Concepts used in the chat and instant messaging system."}
+{"id": "@qb.sd.messenger-chat-system.pre-sd-deep-dives-redis", "h": "457fd9367ff6", "t": "Prerequisite · Redis", "s": "Concepts used in the chat and instant messaging system."}
+{"id": "@qb.sd.metrics-aggregator.answer", "h": "508ebaafb5b1", "t": "Solution · Metrics aggregation system", "s": "Metrics aggregation system: the full solution."}
+{"id": "@qb.sd.metrics-aggregator.points", "h": "9c340906cc23", "t": "Key points · Metrics aggregation system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.metrics-monitoring-alerts.answer", "h": "41891a7a8036", "t": "Solution · Metrics monitoring and alerting platform", "s": "Reported 44 times."}
+{"id": "@qb.sd.metrics-monitoring-alerts.points", "h": "3c8898486137", "t": "Key points · Metrics monitoring and alerting platform", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.nearby-restaurants-app.answer", "h": "7a9c66e9664d", "t": "Solution · Food delivery platform (Uber Eats)", "s": "Food delivery platform (Uber Eats): the full solution."}
+{"id": "@qb.sd.nearby-restaurants-app.more", "h": "1bde389f7cf6", "t": "More · Food delivery platform (Uber Eats)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@qb.sd.nearby-restaurants-app.points", "h": "ac55a9957dfe", "t": "Key points · Food delivery platform (Uber Eats)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.news-aggregator-feed.answer", "h": "63430ddd3617", "t": "Solution · News aggregator feed", "s": "Reported 109 times."}
+{"id": "@qb.sd.news-aggregator-feed.points", "h": "0e4138714a42", "t": "Key points · News aggregator feed", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.news-aggregator-feed.pre-sd-core-concepts-caching", "h": "5fec443aa92f", "t": "Prerequisite · Caching", "s": "Concepts used in the news aggregator feed."}
+{"id": "@qb.sd.notification-system-scale.answer", "h": "b0335569b99c", "t": "Solution · Notification system (single and bulk sends, on the order of a million per second)", "s": "Reported 78 times."}
+{"id": "@qb.sd.notification-system-scale.points", "h": "f4d33cc59048", "t": "Key points · Notification system (single and bulk sends, on the order of a million per second)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.notification-system-scale.pre-sd-deep-dives-cassandra", "h": "1340fc89d7d0", "t": "Prerequisite · Cassandra", "s": "Concepts used in the notification system (single and bulk sends, on the order of a million per second)."}
+{"id": "@qb.sd.online-chess-platform.answer", "h": "7ea518c8b1db", "t": "Solution · Online chess platform", "s": "Reported 155 times."}
+{"id": "@qb.sd.online-chess-platform.points", "h": "df7c9b5112e3", "t": "Key points · Online chess platform", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.online-chess-platform.pre-sd-core-concepts-consistent-hashing", "h": "d59823c31fa0", "t": "Prerequisite · Consistent hashing", "s": "Concepts used in the online chess platform."}
+{"id": "@qb.sd.payment-batch-processing.answer", "h": "6096cf45e0a8", "t": "Solution · Payment processing system (holds plus daily batch settlement)", "s": "Reported 93 times."}
+{"id": "@qb.sd.payment-batch-processing.points", "h": "fb2f9ad45b1a", "t": "Key points · Payment processing system (holds plus daily batch settlement)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.photo-storage-sharing.answer", "h": "1479b20cb2e7", "t": "Solution · Photo storage and sharing system (Google Photos)", "s": "Reported 3 times."}
+{"id": "@qb.sd.photo-storage-sharing.points", "h": "57c6c2570914", "t": "Key points · Photo storage and sharing system (Google Photos)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.realtime-game-leaderboard.answer", "h": "f70e9aded079", "t": "Solution · Online game leaderboard", "s": "Online game leaderboard: the full solution."}
+{"id": "@qb.sd.realtime-game-leaderboard.more", "h": "35419ff69bef", "t": "More · Online game leaderboard", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@qb.sd.realtime-game-leaderboard.points", "h": "1b32b70d8f98", "t": "Key points · Online game leaderboard", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.social-feed-generation.answer", "h": "020cad48c791", "t": "Solution · Social feed generation system (news feed)", "s": "Reported 7 times."}
+{"id": "@qb.sd.social-feed-generation.points", "h": "f6a1b2ee49a2", "t": "Key points · Social feed generation system (news feed)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.stock-price-alerts.answer", "h": "9a27aac28f37", "t": "Solution · Stock price alert system", "s": "Reported 9 times."}
+{"id": "@qb.sd.stock-price-alerts.points", "h": "9cc9da34cf77", "t": "Key points · Stock price alert system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.stock-trading-platform.answer", "h": "249a5b0852f6", "t": "Solution · Simplified stock trading platform", "s": "Reported 13 times."}
+{"id": "@qb.sd.stock-trading-platform.points", "h": "0074ef9eaaf7", "t": "Key points · Simplified stock trading platform", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.top-k-counts.answer", "h": "dc51c950fd1d", "t": "Solution · Top-K popularity list (video views, songs, hashtags)", "s": "Reported 106 times."}
+{"id": "@qb.sd.top-k-counts.points", "h": "832dd99896dc", "t": "Key points · Top-K popularity list (video views, songs, hashtags)", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.top-k-counts.pre-sd-deep-dives-time-series-databases", "h": "5d1bdc530865", "t": "Prerequisite · Time-series databases", "s": "Concepts used in the Top-K popularity list (video views, songs, hashtags)."}
+{"id": "@qb.sd.typeahead-search-system.answer", "h": "3bbb02a7a469", "t": "Solution · Search typeahead", "s": "Search typeahead: the full solution."}
+{"id": "@qb.sd.typeahead-search-system.more", "h": "5d1450b1f54e", "t": "More · Search typeahead", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@qb.sd.typeahead-search-system.points", "h": "41cf89a7b144", "t": "Key points · Search typeahead", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.url-shortener-design.answer", "h": "965c1ecfec48", "t": "Solution · URL shortener", "s": "Reported 76 times."}
+{"id": "@qb.sd.url-shortener-design.points", "h": "007e37662844", "t": "Key points · URL shortener", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.video-moderation-system.answer", "h": "37d2c73d5dcf", "t": "Solution · Video content moderation system", "s": "Reported 4 times."}
+{"id": "@qb.sd.video-moderation-system.points", "h": "683451cec403", "t": "Key points · Video content moderation system", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.web-crawler-design.answer", "h": "2881dcf9de9a", "t": "Solution · Web crawler", "s": "Reported 64 times."}
+{"id": "@qb.sd.web-crawler-design.points", "h": "51eba77953f3", "t": "Key points · Web crawler", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@qb.sd.web-crawler-restricted-communication.answer", "h": "3ee70529c749", "t": "Solution · Web crawler whose nodes can't communicate", "s": "A web crawler whose nodes can't communicate: the full solution."}
+{"id": "@qb.sd.web-crawler-restricted-communication.points", "h": "5859363d0d2a", "t": "Key points · Web crawler whose nodes can't communicate", "s": "Single points taken from the full solution, each marked with the part it comes from; they can be reviewed on their own in random order."}
+{"id": "@reconciliation", "h": "a4839748daef", "t": "Reconciliation, settlement and treasury", "s": "Make sure every cent matches: reconciliation between internal records and channels, settlement files, matching algorithms, handling discrepancies, funds in transit and cash positions."}
+{"id": "@reconciliation.matching", "h": "2840bc17ebfa", "t": "Matching and handling discrepancies", "s": "Exact match by order number, fuzzy match, one-to-many and many-to-one; overages, shortages, mismatched states; the process for handling discrepancy tickets, and automating it."}
+{"id": "@reconciliation.settlement-cash", "h": "5b7d2ecded14", "t": "Settlement cycles and cash positions", "s": "T+N settlement, funds in transit, prefunding and reserves, channel fund pools; why treasury affects the product experience."}
+{"id": "@reconciliation.three-way", "h": "bdcd7fc5ec01", "t": "Three-way reconciliation: internal, channel, bank", "s": "The internal ledger against the PSP's transaction report, the PSP's settlement against bank deposits; what problems each layer finds."}
+{"id": "@reconciliation.why-reconcile", "h": "3b0b934e58ab", "t": "Why reconciliation is a must", "s": "Records in different systems naturally drift apart: timeouts, missed callbacks, channel adjustments, fee differences; reconciliation is the last line of defense."}
+{"id": "@risk-compliance", "h": "56f72189447f", "t": "Risk control and compliance", "s": "Transaction risk control and fraud, chargebacks and disputes, anti-money laundering and sanctions screening, PCI DSS, data residency."}
+{"id": "@risk-compliance.aml-kyc", "h": "28bdd5228c42", "t": "Anti-money laundering, KYC and sanctions screening", "s": "Customer identification, transaction monitoring and suspicious activity reports, sanctions list screening; why payouts and virtual currency are the focus."}
+{"id": "@risk-compliance.chargebacks", "h": "9840104743bb", "t": "Chargebacks and dispute handling", "s": "The cardholder opens a dispute, chargeback reason codes, evidence from the merchant (representment), time windows; the consequences of too high a chargeback rate."}
+{"id": "@risk-compliance.fraud", "h": "13126a2920a8", "t": "Transaction fraud and risk control", "s": "Rule engines, velocity checks, device fingerprints, machine learning scores; the trade-off between false declines and missed fraud; whether risk control sits on the synchronous or the asynchronous path."}
+{"id": "@risk-compliance.pci-data", "h": "d250fc1f8d5c", "t": "PCI DSS and payment data security", "s": "Where card data is stored, reducing the scope (tokenization, hosted pages), key management, masking logs; data residency requirements."}
+{"id": "@s00", "h": "0a06cf55d2f8", "t": "Weak spots", "s": "Weak spots"}
+{"id": "@s01", "h": "3faa383e35f5", "t": "Answer framework and estimation", "s": "Answer framework and estimation"}
+{"id": "@s02", "h": "505406f87089", "t": "Core concepts", "s": "Core concepts"}
+{"id": "@s03", "h": "b89fcc4fbde1", "t": "Common patterns", "s": "Common patterns"}
+{"id": "@s04", "h": "ba057d144c2c", "t": "Key technologies", "s": "Key technologies"}
+{"id": "@s05", "h": "be55fa6ec817", "t": "Design problems", "s": "Design problems"}
+{"id": "@s06", "h": "3cf357bac145", "t": "Payment systems", "s": "Payment systems"}
+{"id": "@s09", "h": "60d097cb1463", "t": "Language runtimes and operating systems", "s": "Language runtimes and operating systems"}
+{"id": "@s10", "h": "b48398b5c509", "t": "AI systems", "s": "AI systems"}
+{"id": "@sd.core-concepts.api-design", "h": "1f332b1344e4", "t": "Overview · API design", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.api-design.beyond", "h": "eba04c52d4c3", "t": "Beyond · API design", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.api-design.exam", "h": "d0d8bcbf73dd", "t": "What is tested · API design", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.api-design.notes", "h": "439a73eaf10f", "t": "Summary · API design", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.caching", "h": "58482f415d12", "t": "Overview · Caching", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.caching.beyond", "h": "ccf28cbc55ae", "t": "Beyond · Caching", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.caching.exam", "h": "74f5486bac4a", "t": "What is tested · Caching", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.caching.more", "h": "ba566a8e7c08", "t": "More · Caching", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.caching.notes", "h": "f535c7dd4a78", "t": "Summary · Caching", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.cap-theorem", "h": "1e30dd4e58d8", "t": "Overview · CAP theorem", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.cap-theorem.beyond", "h": "e46ed0f9f5ce", "t": "Beyond · CAP theorem", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.cap-theorem.exam", "h": "05cf248ac5e8", "t": "What is tested · CAP theorem", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.cap-theorem.more", "h": "f972966a0338", "t": "More · CAP theorem", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.cap-theorem.notes", "h": "61a82df9823d", "t": "Summary · CAP theorem", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.consistent-hashing", "h": "f26e35be02e3", "t": "Overview · Consistent hashing", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.consistent-hashing.beyond", "h": "0b608eaff4d6", "t": "Beyond · Consistent hashing", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.consistent-hashing.exam", "h": "69b9a4cfdb09", "t": "What is tested · Consistent hashing", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.consistent-hashing.more", "h": "e9084ee7bbef", "t": "More · Consistent hashing", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.consistent-hashing.notes", "h": "41aba8a9fbd3", "t": "Summary · Consistent hashing", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.data-modeling", "h": "93f6881f0d40", "t": "Overview · Data modeling", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.data-modeling.beyond", "h": "f4a370d5a044", "t": "Beyond · Data modeling", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.data-modeling.exam", "h": "7d76f2b0d7c1", "t": "What is tested · Data modeling", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.data-modeling.more", "h": "cca9cfe825f8", "t": "More · Data modeling", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.data-modeling.notes", "h": "fd5c3ccfee0d", "t": "Summary · Data modeling", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.db-indexing", "h": "a2bb93b3f3ce", "t": "Overview · Database indexing", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.db-indexing.beyond", "h": "d8375ab03e0b", "t": "Beyond · Database indexing", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.db-indexing.exam", "h": "688261bdbea4", "t": "What is tested · Database indexing", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.db-indexing.more", "h": "956d543af3df", "t": "More · Database indexing", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.db-indexing.notes", "h": "645d469fa8ff", "t": "Summary · Database indexing", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.networking-essentials", "h": "3188b4767a05", "t": "Overview · Networking essentials", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.networking-essentials.beyond", "h": "0bade6a5a376", "t": "Beyond · Networking essentials", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.networking-essentials.exam", "h": "d04d6b8caff8", "t": "What is tested · Networking essentials", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.networking-essentials.more", "h": "2d7a7dd61db1", "t": "More · Networking essentials", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.networking-essentials.notes", "h": "0e126b41cafd", "t": "Summary · Networking essentials", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.numbers-to-know", "h": "e9086fa79d51", "t": "Overview · Numbers to know", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.numbers-to-know.beyond", "h": "921e3ef028d5", "t": "Beyond · Numbers to know", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.numbers-to-know.exam", "h": "be7afdbc27f9", "t": "What is tested · Numbers to know", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.numbers-to-know.more", "h": "396b7b6646c3", "t": "More · Numbers to know", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.numbers-to-know.notes", "h": "4cb84d898af0", "t": "Summary · Numbers to know", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.core-concepts.sharding", "h": "0c729f415f39", "t": "Overview · Sharding", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.core-concepts.sharding.beyond", "h": "77888746bf0d", "t": "Beyond · Sharding", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.core-concepts.sharding.exam", "h": "2d074ba4c818", "t": "What is tested · Sharding", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.core-concepts.sharding.more", "h": "4b3a969b70c7", "t": "More · Sharding", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.core-concepts.sharding.notes", "h": "953dc3f7c4b4", "t": "Summary · Sharding", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.cross.admission-control-queue", "h": "c8c05b6c3078", "t": "Admission control, queueing and absorbing bursts", "s": "Faced with a spike far above capacity, don't try to process every request: reject cheaply layer by layer, put what must be processed into a queue and consume it smoothly, and warm up and scale out in advance. (Touches 8 problems)"}
+{"id": "@sd.cross.append-only-ledger", "h": "11bb8f912264", "t": "Append-only ledger and derived balances (double-entry)", "s": "Treat balanced, append-only debit and credit postings as the only facts; balances and historical balances are just derived projections updated in the same transaction, and corrections are made only with new reversal postings. (Touches 7 problems)"}
+{"id": "@sd.cross.async-pipeline-backpressure", "h": "9db831d063b6", "t": "Async pipelines, backpressure and batching", "s": "Use a bounded queue to separate the caller's low latency from slow downstream processing; handle backpressure, batching, acknowledging only after a successful write, and graceful shutdown, so that stages can scale and replay independently. (Touches 9 problems)"}
+{"id": "@sd.cross.atomic-conditional-update", "h": "6faff84ef8ea", "t": "Atomic conditional updates against overselling (optimistic concurrency)", "s": "Use one atomic conditional update (0 affected rows means failure) or an optimistic version number to do \"check there is enough\" and \"claim it\" together, avoiding overselling and over-allocation without holding a long lock. (Touches 8 problems)"}
+{"id": "@sd.cross.blob-metadata-split", "h": "2e41f35317f8", "t": "Separating bytes from metadata (blob vs metadata)", "s": "Large immutable bytes go into object storage, served through a CDN or uploaded directly; small, often-changing metadata goes into a sharded database. The two differ completely in consistency and in how they scale. (Touches 5 problems)"}
+{"id": "@sd.cross.caching-invalidation", "h": "40b6f3e20858", "t": "Caching, invalidation and the inconsistency window", "s": "A cache turns one correct database into two copies that can diverge, so keep the inconsistency window small and have a fallback, and also stop cache invalidation from crushing the database. (Touches 8 problems)"}
+{"id": "@sd.cross.consistency-tradeoffs", "h": "116a10705eef", "t": "Strong vs eventual consistency", "s": "Grade data by what it means: money and inventory must be strongly consistent and exactly once; like counts, search results and displayed balances can be eventually consistent; and state the tolerable window for each layer. (Touches 8 problems)"}
+{"id": "@sd.cross.downstream-protection", "h": "0c8dcd9a3132", "t": "Protecting downstreams: circuit breaker, bulkhead, fan-out budget", "s": "For downstreams that are slow, broken or billed per call, use circuit breakers to fail fast, isolate concurrency quotas per downstream, cache and merge duplicate requests, and set call budgets, protecting both them and yourself. (Touches 7 problems)"}
+{"id": "@sd.cross.entity-state-machine", "h": "80804b1fefa8", "t": "Entity state machines and legal transitions", "s": "Model a business entity as a finite state machine, declare the legal moves in a transition table, and perform transitions with conditional updates or a single thread, so that retries, expiry and concurrency can only take legal paths. (Touches 8 problems)"}
+{"id": "@sd.cross.facts-vs-derived-views", "h": "abe3c1134402", "t": "Facts vs derived views (source of truth, CQRS)", "s": "Store the facts of \"what happened\" as a replayable source of truth, and make read-optimized views such as counts, search indexes, leaderboards and timelines derived data, updated by event streams or batch jobs and rebuildable when needed. (Touches 8 problems)"}
+{"id": "@sd.cross.fan-out-write-vs-read", "h": "5c4ec7d8a0fa", "t": "Fan-out on write vs on read", "s": "When one piece of content has to reach many receivers, push it to everyone's inbox at write time (fast reads, expensive writes) or aggregate at read time (cheap writes, expensive reads); hot objects with a large fan-out get a separate hybrid approach. (Touches 7 problems)"}
+{"id": "@sd.cross.hot-key-contention", "h": "ba0f9197e2a1", "t": "Hot keys and contention (sharded counters)", "s": "When a single counter, account, auction item or cache key takes concentrated reads and writes, split it into sub-counters or merge in batches, or let a single writer process it serially, and accept a little delay on the read side. (Touches 8 problems)"}
+{"id": "@sd.cross.idempotency-keys", "h": "349af8da88f9", "t": "Idempotency keys and exactly-once effect", "s": "Use a unique constraint to first claim, atomically, a key determined by business intent, then put the business action and the saved result in the same transaction, so that retries and concurrent duplicates merge into one effect. (Touches 9 problems)"}
+{"id": "@sd.cross.observer-pubsub", "h": "223eb3531a39", "t": "Observer and publish/subscribe", "s": "Decouple \"what happened\" from \"who cares\": a state change publishes an event and each subscriber responds on its own (restocking, reminders, notifications); the main flow does not depend on subscribers. (Touches 6 problems)"}
+{"id": "@sd.cross.ranking-and-leaderboards", "h": "3ae58ca7a04e", "t": "Ranking, leaderboards and Top-K", "s": "Either rank a small set of candidates at read time (a funnel), or precompute after writes into sorted sets or sliding-window aggregates; the choice depends on cardinality, freshness, and exact or approximate. (Touches 7 problems)"}
+{"id": "@sd.cross.rate-limiting", "h": "d9aa602e11e5", "t": "Rate limiting algorithms and atomic counting", "s": "Rate limiting is a low-latency atomic read-modify-write on a huge number of counters. The core trade-offs are the algorithm (token bucket/sliding window), where the state lives and how it is sharded, and whether to allow or reject when the limiter itself fails. (Touches 7 problems)"}
+{"id": "@sd.cross.realtime-push-connections", "h": "aee456038524", "t": "Real-time push and stateful connections (WebSocket)", "s": "Stateful long-lived connections need routing (which gateway the other side is on), catching up from a cursor after a reconnect, and pull as a fallback when push is unreliable. (Touches 7 problems)"}
+{"id": "@sd.cross.reserve-confirm-saga", "h": "2b3617562849", "t": "Reserve, then confirm or compensate (saga instead of 2PC)", "s": "Across two systems, first make a reservation that can be undone, then take the irreversible action, and finally confirm; a failure at any step has a definite release or compensation, with no dependence on distributed transactions. (Touches 8 problems)"}
+{"id": "@sd.cross.retry-backoff-dead-letter", "h": "61ebe87c205a", "t": "At-least-once, retry backoff and dead letters (DLQ)", "s": "With an unreliable downstream you can only guarantee at-least-once; exponential backoff with jitter, a retry cap, a dead letter queue and deduplication at the receiver buy you no loss, while avoiding retry storms. (Touches 8 problems)"}
+{"id": "@sd.cross.search-index-filtering", "h": "c8d04daafaf4", "t": "Search: inverted index, pre-aggregated search and filtering", "s": "Search uses a derived index that is optimized for reads and may be slightly stale, filters by combined conditions, and goes back to the source of truth to verify when placing an order or viewing details. (Touches 6 problems)"}
+{"id": "@sd.cross.single-writer-ordering", "h": "649326564d06", "t": "Single writer, sequence numbers and versioning", "s": "Events of the same entity need one definite order: use a partition key to guarantee a single writer, and increasing sequence or version numbers so that out-of-order, duplicate and late messages can be recognized and dropped. (Touches 9 problems)"}
+{"id": "@sd.cross.timers-scheduling-time", "h": "620e20790375", "t": "Timers, finding what is due and time semantics (cron)", "s": "Find the small handful that is due now among a huge number of pending tasks, using time-ordered structures in tiers, and handle time semantics such as cron, time zones, daylight saving time and month ends. (Touches 7 problems)"}
+{"id": "@sd.cross.transactional-outbox", "h": "d57e105d5598", "t": "Transactional outbox and reliable event publishing", "s": "Put the business state change and the event to publish in the same local transaction, then have a relay process deliver events to the queue at least once, removing the dual-write problem of \"the database changed but the message was not sent\". (Touches 8 problems)"}
+{"id": "@sd.cross.unknown-outcome-and-reconciliation", "h": "b508bed96288", "t": "Unknown outcomes and repair by reconciliation", "s": "When a cross-system call times out you don't know whether the other side succeeded, so write a local record first, keep an UNKNOWN state, check back with a query, and regularly compare records from independent sources to find and repair differences. (Touches 8 problems)"}
+{"id": "@sd.cross.versioned-rules-config", "h": "7964729c44ed", "t": "Versioned rules and config distribution (control plane vs data plane)", "s": "Make rules or configuration into data with a version number and an effective time: the control plane manages it centrally, and the data plane evaluates locally and can roll back and reproduce results, instead of a remote decision on every request. (Touches 6 problems)"}
+{"id": "@sd.deep-dives.api-gateway", "h": "35a3027400bf", "t": "Overview · API gateway", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.api-gateway.beyond", "h": "c6418c4ab9fa", "t": "Beyond · API gateway", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.api-gateway.exam", "h": "019c895b942c", "t": "What is tested · API gateway", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.api-gateway.more", "h": "6da423ad5b78", "t": "More · API gateway", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.deep-dives.api-gateway.notes", "h": "cec0bc627a6b", "t": "Summary · API gateway", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.cassandra", "h": "35240614ff1e", "t": "Overview · Cassandra", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.cassandra.beyond", "h": "8f93fcd37d35", "t": "Beyond · Cassandra", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.cassandra.exam", "h": "3e90f739c714", "t": "What is tested · Cassandra", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.cassandra.notes", "h": "705c6e025d6a", "t": "Summary · Cassandra", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.change-data-capture", "h": "c041372ad17d", "t": "Overview · Change data capture (CDC)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.change-data-capture.beyond", "h": "16fbe782f340", "t": "Beyond · Change data capture (CDC)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.change-data-capture.exam", "h": "a65d3c15f1bd", "t": "What is tested · Change data capture (CDC)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.change-data-capture.more", "h": "e236550ac941", "t": "More · Change data capture (CDC)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.deep-dives.change-data-capture.notes", "h": "5f6bc599026a", "t": "Summary · Change data capture (CDC)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.data-structures-for-big-data", "h": "b902d34ceb77", "t": "Overview · Data structures for big data", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.data-structures-for-big-data.beyond", "h": "26d1ab14332c", "t": "Beyond · Data structures for big data", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.data-structures-for-big-data.exam", "h": "9b7c1ce5b582", "t": "What is tested · Data structures for big data", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.data-structures-for-big-data.notes", "h": "76c737d5798e", "t": "Summary · Data structures for big data", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.dynamodb", "h": "9b55e4a5a074", "t": "Overview · DynamoDB", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.dynamodb.beyond", "h": "d32a2a0c50eb", "t": "Beyond · DynamoDB", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.dynamodb.exam", "h": "18b253cbf692", "t": "What is tested · DynamoDB", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.dynamodb.notes", "h": "8f3929d4dc9a", "t": "Summary · DynamoDB", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.elasticsearch", "h": "2d4a0b71f058", "t": "Overview · Elasticsearch", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.elasticsearch.beyond", "h": "169bf76b66d6", "t": "Beyond · Elasticsearch", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.elasticsearch.exam", "h": "14e30a609d04", "t": "What is tested · Elasticsearch", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.elasticsearch.notes", "h": "acc375698f0f", "t": "Summary · Elasticsearch", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.flink", "h": "854be48719b0", "t": "Overview · Flink", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.flink.beyond", "h": "c5576fafcea8", "t": "Beyond · Flink", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.flink.exam", "h": "75a6bf994a6c", "t": "What is tested · Flink", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.flink.more", "h": "11b70f21e554", "t": "More · Flink", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.deep-dives.flink.notes", "h": "8bf33c3dbcd4", "t": "Summary · Flink", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.kafka", "h": "ad243cb93132", "t": "Overview · Kafka", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.kafka.beyond", "h": "6ba2a38b029d", "t": "Beyond · Kafka", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.kafka.exam", "h": "db4fdf600bf8", "t": "What is tested · Kafka", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.kafka.more", "h": "2a64d02002ab", "t": "More · Kafka", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.deep-dives.kafka.notes", "h": "9c82cad5735b", "t": "Summary · Kafka", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.postgres", "h": "c17ea8547233", "t": "Overview · PostgreSQL", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.postgres.beyond", "h": "bae99ad99c93", "t": "Beyond · PostgreSQL", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.postgres.exam", "h": "ba042199817f", "t": "What is tested · PostgreSQL", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.postgres.more", "h": "9134d2526cc3", "t": "More · PostgreSQL", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.deep-dives.postgres.notes", "h": "37fcbe7da5c0", "t": "Summary · PostgreSQL", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.proximity-search", "h": "67a87542d842", "t": "Overview · Proximity search", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.proximity-search.beyond", "h": "accb177e8bac", "t": "Beyond · Proximity search", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.proximity-search.exam", "h": "754ad9f93e24", "t": "What is tested · Proximity search", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.proximity-search.notes", "h": "67eae05542ea", "t": "Summary · Proximity search", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.redis", "h": "7f7c68ce7b59", "t": "Overview · Redis", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.redis.beyond", "h": "98ffee640559", "t": "Beyond · Redis", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.redis.exam", "h": "a7c2de20d2e5", "t": "What is tested · Redis", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.redis.notes", "h": "6f9e2659fb1c", "t": "Summary · Redis", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.temporal", "h": "ee719c535a9d", "t": "Overview · Temporal", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.temporal.beyond", "h": "1d1dd580421e", "t": "Beyond · Temporal", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.temporal.exam", "h": "20da110e2c04", "t": "What is tested · Temporal", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.temporal.notes", "h": "383eb081422b", "t": "Summary · Temporal", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.time-series-databases", "h": "ba61fe86733b", "t": "Overview · Time-series databases", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.time-series-databases.beyond", "h": "dfec0d9f7d96", "t": "Beyond · Time-series databases", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.time-series-databases.exam", "h": "bf3f666c2c27", "t": "What is tested · Time-series databases", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.time-series-databases.notes", "h": "8c6ca9c90a01", "t": "Summary · Time-series databases", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.vector-databases", "h": "6a2272b4d357", "t": "Overview · Vector databases", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.vector-databases.beyond", "h": "ada97e66fc50", "t": "Beyond · Vector databases", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.vector-databases.exam", "h": "9c1d73decbec", "t": "What is tested · Vector databases", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.vector-databases.notes", "h": "fc22168f4d34", "t": "Summary · Vector databases", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.deep-dives.zookeeper", "h": "8285a2779264", "t": "Overview · ZooKeeper", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.deep-dives.zookeeper.beyond", "h": "1065f21097d9", "t": "Beyond · ZooKeeper", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.deep-dives.zookeeper.exam", "h": "2aab39fc0c1e", "t": "What is tested · ZooKeeper", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.deep-dives.zookeeper.more", "h": "2ba8b5814283", "t": "More · ZooKeeper", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.deep-dives.zookeeper.notes", "h": "f8b59aeafc6e", "t": "Summary · ZooKeeper", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.core-concepts", "h": "82b04e3bb4a3", "t": "Quick tour of core concepts", "s": "Hello Interview: Core Concepts for System Design Interviews."}
+{"id": "@sd.in-a-hurry.core-concepts.beyond", "h": "3254213cbbd6", "t": "Beyond · Quick tour of core concepts", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.core-concepts.exam", "h": "108298164b80", "t": "What is tested · Quick tour of core concepts", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.core-concepts.more", "h": "d24e0acdeeef", "t": "More · Quick tour of core concepts", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.in-a-hurry.core-concepts.notes", "h": "cf9696858712", "t": "Summary · Quick tour of core concepts", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.delivery", "h": "c5c32a3602d4", "t": "Delivery framework", "s": "Hello Interview: System Design Delivery Framework."}
+{"id": "@sd.in-a-hurry.delivery.beyond", "h": "da2b8e1088db", "t": "Beyond · Delivery framework", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.delivery.exam", "h": "663acc09c404", "t": "What is tested · Delivery framework", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.delivery.more", "h": "cbab11b66306", "t": "More · Delivery framework", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.in-a-hurry.delivery.notes", "h": "12eafbb0c21a", "t": "Summary · Delivery framework", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.how-to-prepare", "h": "e225061154d7", "t": "How to prepare for system design interviews", "s": "Hello Interview: How to Prepare for System Design Interviews."}
+{"id": "@sd.in-a-hurry.how-to-prepare.beyond", "h": "352d098e001e", "t": "Beyond · How to prepare for system design interviews", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.how-to-prepare.exam", "h": "76df2ecc15a4", "t": "What is tested · How to prepare for system design interviews", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.how-to-prepare.notes", "h": "4341ad695056", "t": "Summary · How to prepare for system design interviews", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.introduction", "h": "fbf079fad2f5", "t": "System design in a hurry: the big picture", "s": "Hello Interview: System Design in a Hurry."}
+{"id": "@sd.in-a-hurry.introduction.beyond", "h": "ff8815a6bca9", "t": "Beyond · System design in a hurry: the big picture", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.introduction.exam", "h": "5867bf3ddde7", "t": "What is tested · System design in a hurry: the big picture", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.introduction.notes", "h": "4fb8e9acc147", "t": "Summary · System design in a hurry: the big picture", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.key-technologies", "h": "ef275053e446", "t": "Quick tour of key technologies", "s": "Hello Interview: System Design Key Technologies."}
+{"id": "@sd.in-a-hurry.key-technologies.beyond", "h": "51baa2ead008", "t": "Beyond · Quick tour of key technologies", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.key-technologies.exam", "h": "83b945c608ae", "t": "What is tested · Quick tour of key technologies", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.key-technologies.notes", "h": "8c5a789f4ead", "t": "Summary · Quick tour of key technologies", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.patterns", "h": "3b82d6df3b05", "t": "Quick tour of common patterns", "s": "Hello Interview: System Design Interview Patterns."}
+{"id": "@sd.in-a-hurry.patterns.beyond", "h": "b72abc989fdb", "t": "Beyond · Quick tour of common patterns", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.patterns.exam", "h": "4dd30879d9d3", "t": "What is tested · Quick tour of common patterns", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.patterns.notes", "h": "4f41e11f8a42", "t": "Summary · Quick tour of common patterns", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-a-hurry.problem-breakdowns", "h": "a2c5899a0925", "t": "How to use the classic problem breakdowns", "s": "Hello Interview: Bitly."}
+{"id": "@sd.in-a-hurry.problem-breakdowns.beyond", "h": "3a5301be5add", "t": "Beyond · How to use the classic problem breakdowns", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-a-hurry.problem-breakdowns.exam", "h": "f08cb224e8cf", "t": "What is tested · How to use the classic problem breakdowns", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-a-hurry.problem-breakdowns.notes", "h": "7dc10580ab95", "t": "Summary · How to use the classic problem breakdowns", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild", "h": "3c3929dd059a", "t": "Real-world system cases (In the Wild)", "s": "System design · real-world system cases (In the Wild), in Hello Interview's order."}
+{"id": "@sd.in-the-wild.discord-messages-scylladb", "h": "7cf94fc8a165", "t": "Discord moves trillions of messages to ScyllaDB", "s": "Hello Interview: How Discord Moved Trillions of Messages to ScyllaDB."}
+{"id": "@sd.in-the-wild.discord-messages-scylladb.beyond", "h": "63e88b4d51f4", "t": "Beyond · Discord moves trillions of messages to ScyllaDB", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.discord-messages-scylladb.exam", "h": "af8d287346b9", "t": "What is tested · Discord moves trillions of messages to ScyllaDB", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.discord-messages-scylladb.notes", "h": "4d8787f9daa4", "t": "Summary · Discord moves trillions of messages to ScyllaDB", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild.figma-multiplayer", "h": "8965269adc5b", "t": "Figma multiplayer editing and simplified CRDTs", "s": "Hello Interview: How Figma Built Multiplayer Editing on Simplified CRDTs."}
+{"id": "@sd.in-the-wild.figma-multiplayer.beyond", "h": "6c11645caae1", "t": "Beyond · Figma multiplayer editing and simplified CRDTs", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.figma-multiplayer.exam", "h": "0b4279751e3b", "t": "What is tested · Figma multiplayer editing and simplified CRDTs", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.figma-multiplayer.notes", "h": "64c068abf2cd", "t": "Summary · Figma multiplayer editing and simplified CRDTs", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild.in-the-wild", "h": "b2fc2fc2b959", "t": "Real-world system cases: the big picture", "s": "Hello Interview: In the Wild - Real-World System Design from Engineering Blogs."}
+{"id": "@sd.in-the-wild.in-the-wild.beyond", "h": "ee1f7e83c2fb", "t": "Beyond · Real-world system cases: the big picture", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.in-the-wild.exam", "h": "53374985ef37", "t": "What is tested · Real-world system cases: the big picture", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.in-the-wild.notes", "h": "1057f3893cec", "t": "Summary · Real-world system cases: the big picture", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild.meta-zgateway-zippydb", "h": "5dbbc53fe85e", "t": "5 techniques Meta uses to scale a database to millions of clients", "s": "Hello Interview: 5 Techniques Meta Uses to Scale a Database to Millions of Clients."}
+{"id": "@sd.in-the-wild.meta-zgateway-zippydb.beyond", "h": "dd8a4bd9fc29", "t": "Beyond · 5 techniques Meta uses to scale a database to millions of clients", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.meta-zgateway-zippydb.exam", "h": "fdcb2df027c4", "t": "What is tested · 5 techniques Meta uses to scale a database to millions of clients", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.meta-zgateway-zippydb.notes", "h": "fb9cea113b49", "t": "Summary · 5 techniques Meta uses to scale a database to millions of clients", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild.shopify-inventory-reservations", "h": "76dfe9e22124", "t": "Shopify inventory reservations: from Redis to MySQL", "s": "Hello Interview: How Shopify Moved Inventory Reservations from Redis to MySQL."}
+{"id": "@sd.in-the-wild.shopify-inventory-reservations.beyond", "h": "b92ae5d33e60", "t": "Beyond · Shopify inventory reservations: from Redis to MySQL", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.shopify-inventory-reservations.exam", "h": "fd246c036101", "t": "What is tested · Shopify inventory reservations: from Redis to MySQL", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.shopify-inventory-reservations.notes", "h": "dc10f411ca0e", "t": "Summary · Shopify inventory reservations: from Redis to MySQL", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild.slack-job-queue", "h": "3345ed9cb07f", "t": "Slack puts Kafka in front of its Redis job queue", "s": "Hello Interview: How Slack Put Kafka in Front of Its Redis Job Queue."}
+{"id": "@sd.in-the-wild.slack-job-queue.beyond", "h": "b1565bd06b27", "t": "Beyond · Slack puts Kafka in front of its Redis job queue", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.slack-job-queue.exam", "h": "5c9b35634087", "t": "What is tested · Slack puts Kafka in front of its Redis job queue", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.slack-job-queue.notes", "h": "16bdbc571e3e", "t": "Summary · Slack puts Kafka in front of its Redis job queue", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.in-the-wild.spotify-data-lake-point-queries", "h": "13de1ede2685", "t": "Spotify serves point queries from an exabyte data lake", "s": "Hello Interview: How Spotify Serves Point Queries from an Exabyte Data Lake."}
+{"id": "@sd.in-the-wild.spotify-data-lake-point-queries.beyond", "h": "79cc713cbbaf", "t": "Beyond · Spotify serves point queries from an exabyte data lake", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.in-the-wild.spotify-data-lake-point-queries.exam", "h": "8d1524a1993e", "t": "What is tested · Spotify serves point queries from an exabyte data lake", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.in-the-wild.spotify-data-lake-point-queries.notes", "h": "3a059216e366", "t": "Summary · Spotify serves point queries from an exabyte data lake", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.dealing-with-contention", "h": "c2c0252ddcb0", "t": "Overview · Dealing with contention", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.dealing-with-contention.beyond", "h": "248f4f5690e3", "t": "Beyond · Dealing with contention", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.dealing-with-contention.exam", "h": "0f69d9494660", "t": "What is tested · Dealing with contention", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.dealing-with-contention.more", "h": "b40b170d4180", "t": "More · Dealing with contention", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.patterns.dealing-with-contention.notes", "h": "e4c761ea54b9", "t": "Summary · Dealing with contention", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.large-blobs", "h": "9dfe10834ca8", "t": "Overview · Handling large files (blobs)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.large-blobs.beyond", "h": "aaf2f38a58a4", "t": "Beyond · Handling large files (blobs)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.large-blobs.exam", "h": "9fb1bff3f352", "t": "What is tested · Handling large files (blobs)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.large-blobs.more", "h": "517769b9c367", "t": "More · Handling large files (blobs)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.patterns.large-blobs.notes", "h": "aedb3c14fe49", "t": "Summary · Handling large files (blobs)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.long-running-tasks", "h": "82f06433fe8d", "t": "Overview · Long-running tasks", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.long-running-tasks.beyond", "h": "521b981cf276", "t": "Beyond · Long-running tasks", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.long-running-tasks.exam", "h": "6f15cbeba911", "t": "What is tested · Long-running tasks", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.long-running-tasks.notes", "h": "ca0426862e52", "t": "Summary · Long-running tasks", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.multi-step-processes", "h": "a04c37ff2d07", "t": "Overview · Multi-step processes", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.multi-step-processes.beyond", "h": "c03ce6a69f52", "t": "Beyond · Multi-step processes", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.multi-step-processes.exam", "h": "c8fa98458d83", "t": "What is tested · Multi-step processes", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.multi-step-processes.more", "h": "dcc14df051d2", "t": "More · Multi-step processes", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.patterns.multi-step-processes.notes", "h": "934d37bff219", "t": "Summary · Multi-step processes", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.realtime-updates", "h": "8de18d18d457", "t": "Overview · Real-time updates", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.realtime-updates.beyond", "h": "6ef8a383595e", "t": "Beyond · Real-time updates", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.realtime-updates.exam", "h": "00b36512a8fe", "t": "What is tested · Real-time updates", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.realtime-updates.notes", "h": "1a70ef3d29ee", "t": "Summary · Real-time updates", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.scaling-reads", "h": "5abc25c33340", "t": "Overview · Scaling reads", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.scaling-reads.beyond", "h": "d9bfb797c470", "t": "Beyond · Scaling reads", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.scaling-reads.exam", "h": "562dc2941f40", "t": "What is tested · Scaling reads", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.scaling-reads.more", "h": "cb951015f13c", "t": "More · Scaling reads", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.patterns.scaling-reads.notes", "h": "f44f495b3a10", "t": "Summary · Scaling reads", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.patterns.scaling-writes", "h": "d31546b1c5a9", "t": "Overview · Scaling writes", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.patterns.scaling-writes.beyond", "h": "e79525b5b323", "t": "Beyond · Scaling writes", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.patterns.scaling-writes.exam", "h": "ec7f0330c0d6", "t": "What is tested · Scaling writes", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.patterns.scaling-writes.notes", "h": "e27e3b5e883d", "t": "Summary · Scaling writes", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.ad-click-aggregator", "h": "41f11aa18ae6", "t": "Overview · Ad click aggregation", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.ad-click-aggregator.beyond", "h": "b59326f9412a", "t": "Beyond · Ad click aggregation", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.ad-click-aggregator.exam", "h": "085a571e496a", "t": "What is tested · Ad click aggregation", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.ad-click-aggregator.more", "h": "3e63df4e40b5", "t": "More · Ad click aggregation", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.ad-click-aggregator.notes", "h": "01e9fe6a19cc", "t": "Summary · Ad click aggregation", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.bitly", "h": "670f1d5397c9", "t": "Overview · URL shortener (Bitly)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.bitly.beyond", "h": "b119b75f657a", "t": "Beyond · URL shortener (Bitly)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.bitly.exam", "h": "e8aa57358c86", "t": "What is tested · URL shortener (Bitly)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.bitly.more", "h": "43463bbe8452", "t": "More · URL shortener (Bitly)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.bitly.notes", "h": "5109db7ee0d6", "t": "Summary · URL shortener (Bitly)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.camelcamelcamel", "h": "1ea4e0ef12de", "t": "Overview · Price tracking (CamelCamelCamel)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.camelcamelcamel.beyond", "h": "79d802258089", "t": "Beyond · Price tracking (CamelCamelCamel)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.camelcamelcamel.exam", "h": "c1634c5bab9c", "t": "What is tested · Price tracking (CamelCamelCamel)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.camelcamelcamel.notes", "h": "b92a6926f3bd", "t": "Summary · Price tracking (CamelCamelCamel)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.chatgpt", "h": "56b01e9b6ddb", "t": "Overview · ChatGPT", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.chatgpt.beyond", "h": "0eaf05600c1a", "t": "Beyond · ChatGPT", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.chatgpt.exam", "h": "63302088c02c", "t": "What is tested · ChatGPT", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.chatgpt.more", "h": "266560742ff9", "t": "More · ChatGPT", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.chatgpt.notes", "h": "7c17bde89251", "t": "Summary · ChatGPT", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.distributed-cache", "h": "88688b6ea611", "t": "Overview · Distributed cache (Redis)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.distributed-cache.beyond", "h": "6aef4f737a27", "t": "Beyond · Distributed cache (Redis)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.distributed-cache.exam", "h": "18832ece0ff2", "t": "What is tested · Distributed cache (Redis)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.distributed-cache.more", "h": "213c4789d1a3", "t": "More · Distributed cache (Redis)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.distributed-cache.notes", "h": "b3284bbcd8df", "t": "Summary · Distributed cache (Redis)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.distributed-rate-limiter", "h": "0b5baba722b8", "t": "Overview · Distributed rate limiter", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.distributed-rate-limiter.answer", "h": "7d4889a2373e", "t": "Full answer · Distributed rate limiter", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.distributed-rate-limiter.beyond", "h": "f8fa6ce07ea7", "t": "Beyond · Distributed rate limiter", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.distributed-rate-limiter.exam", "h": "0e0ac90dfb09", "t": "What is tested · Distributed rate limiter", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.distributed-rate-limiter.more", "h": "8c9aeb268bac", "t": "More · Distributed rate limiter", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.distributed-rate-limiter.notes", "h": "18e9a162c740", "t": "Summary · Distributed rate limiter", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.dropbox", "h": "c32192a5b970", "t": "Overview · File storage (Dropbox)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.dropbox.beyond", "h": "db1d2d1d9182", "t": "Beyond · File storage (Dropbox)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.dropbox.exam", "h": "dfeaebc8411f", "t": "What is tested · File storage (Dropbox)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.dropbox.more", "h": "297042272871", "t": "More · File storage (Dropbox)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.dropbox.notes", "h": "ceea2239d415", "t": "Summary · File storage (Dropbox)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.fb-live-comments", "h": "367e976b0f4f", "t": "Overview · Facebook live comments", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.fb-live-comments.beyond", "h": "9c9db9f4b846", "t": "Beyond · Facebook live comments", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.fb-live-comments.exam", "h": "6cf80e769896", "t": "What is tested · Facebook live comments", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.fb-live-comments.more", "h": "e03f57482051", "t": "More · Facebook live comments", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.fb-live-comments.notes", "h": "aca91448dbbc", "t": "Summary · Facebook live comments", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.fb-news-feed", "h": "6b6528905173", "t": "Overview · Facebook news feed", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.fb-news-feed.answer", "h": "5c76128cf06c", "t": "Full answer · Facebook news feed", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.fb-news-feed.beyond", "h": "f12d1d9bd426", "t": "Beyond · Facebook news feed", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.fb-news-feed.exam", "h": "f5732a7e3339", "t": "What is tested · Facebook news feed", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.fb-news-feed.more", "h": "41644d7b9820", "t": "More · Facebook news feed", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.fb-news-feed.notes", "h": "1e45b3de6356", "t": "Summary · Facebook news feed", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.fb-post-search", "h": "a02e02f235b1", "t": "Overview · Facebook post search", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.fb-post-search.beyond", "h": "513085710e00", "t": "Beyond · Facebook post search", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.fb-post-search.exam", "h": "68a4ad749dba", "t": "What is tested · Facebook post search", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.fb-post-search.more", "h": "872b7ffbf6cf", "t": "More · Facebook post search", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.fb-post-search.notes", "h": "b2b195d1119e", "t": "Summary · Facebook post search", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.flash-sale", "h": "8aa70667fdf3", "t": "Overview · Flash sale system", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.flash-sale.beyond", "h": "dd09ca701369", "t": "Beyond · Flash sale system", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.flash-sale.exam", "h": "3ea43c588aa2", "t": "What is tested · Flash sale system", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.flash-sale.more", "h": "281aa1d6ff3f", "t": "More · Flash sale system", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.flash-sale.notes", "h": "6ae50a1483df", "t": "Summary · Flash sale system", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.google-docs", "h": "277c820b6d82", "t": "Overview · Collaborative documents (Google Docs)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.google-docs.beyond", "h": "30f4ecbe96a2", "t": "Beyond · Collaborative documents (Google Docs)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.google-docs.exam", "h": "2bab5a8c8dfb", "t": "What is tested · Collaborative documents (Google Docs)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.google-docs.more", "h": "170e1057761c", "t": "More · Collaborative documents (Google Docs)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.google-docs.notes", "h": "667bc3e40337", "t": "Summary · Collaborative documents (Google Docs)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.google-news", "h": "44f66f0fcb24", "t": "Overview · News aggregator (Google News)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.google-news.beyond", "h": "5dbfe8d27527", "t": "Beyond · News aggregator (Google News)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.google-news.exam", "h": "f06cf956a099", "t": "What is tested · News aggregator (Google News)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.google-news.more", "h": "f8416e899d87", "t": "More · News aggregator (Google News)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.google-news.notes", "h": "37e1fd146b72", "t": "Summary · News aggregator (Google News)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.gopuff", "h": "dfbe84fdc539", "t": "Overview · Local delivery (Gopuff)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.gopuff.beyond", "h": "ed53e9854b6e", "t": "Beyond · Local delivery (Gopuff)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.gopuff.exam", "h": "936f5121670a", "t": "What is tested · Local delivery (Gopuff)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.gopuff.notes", "h": "fffc5bc446b5", "t": "Summary · Local delivery (Gopuff)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.instagram", "h": "49a9ab158310", "t": "Overview · Photo sharing (Instagram)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.instagram.beyond", "h": "3e59c1e48af8", "t": "Beyond · Photo sharing (Instagram)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.instagram.exam", "h": "ef5358f7a855", "t": "What is tested · Photo sharing (Instagram)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.instagram.more", "h": "66b5db4cf018", "t": "More · Photo sharing (Instagram)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.instagram.notes", "h": "f5cdd748ac34", "t": "Summary · Photo sharing (Instagram)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.job-scheduler", "h": "b2102a13469e", "t": "Overview · Distributed job scheduling (Airflow)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.job-scheduler.answer", "h": "9ab0f309603a", "t": "Full answer · Distributed job scheduling (Airflow)", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.job-scheduler.beyond", "h": "a65186f02c59", "t": "Beyond · Distributed job scheduling (Airflow)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.job-scheduler.exam", "h": "0428a58bc3ae", "t": "What is tested · Distributed job scheduling (Airflow)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.job-scheduler.notes", "h": "6aae9e06567c", "t": "Summary · Distributed job scheduling (Airflow)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.leetcode", "h": "2a42700484b2", "t": "Overview · Online judge platform (LeetCode)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.leetcode.beyond", "h": "e38755067c18", "t": "Beyond · Online judge platform (LeetCode)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.leetcode.exam", "h": "eeea017b8eb4", "t": "What is tested · Online judge platform (LeetCode)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.leetcode.more", "h": "b3e11dbd988c", "t": "More · Online judge platform (LeetCode)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.leetcode.notes", "h": "c4cd76b8d749", "t": "Summary · Online judge platform (LeetCode)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.metrics-monitoring", "h": "9199e270b033", "t": "Overview · Metrics monitoring (Datadog)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.metrics-monitoring.answer", "h": "984894f75ce0", "t": "Full answer · Metrics monitoring (Datadog)", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.metrics-monitoring.beyond", "h": "bee0636ecda1", "t": "Beyond · Metrics monitoring (Datadog)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.metrics-monitoring.exam", "h": "d293dbf326ab", "t": "What is tested · Metrics monitoring (Datadog)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.metrics-monitoring.more", "h": "cf5e5322afb9", "t": "More · Metrics monitoring (Datadog)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.metrics-monitoring.notes", "h": "2df8dc446e4f", "t": "Summary · Metrics monitoring (Datadog)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.notification-system", "h": "74983509e0d9", "t": "Overview · Notification system", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.notification-system.beyond", "h": "b2ff28ba93ac", "t": "Beyond · Notification system", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.notification-system.exam", "h": "1b9b14763ece", "t": "What is tested · Notification system", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.notification-system.more", "h": "209968207d10", "t": "More · Notification system", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.notification-system.notes", "h": "c452885f7215", "t": "Summary · Notification system", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.online-auction", "h": "ceab3a87da8c", "t": "Overview · Online auction (eBay)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.online-auction.answer", "h": "90f7d9112605", "t": "Full answer · Online auction (eBay)", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.online-auction.beyond", "h": "ff6ffd877769", "t": "Beyond · Online auction (eBay)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.online-auction.exam", "h": "2f1b90acc2da", "t": "What is tested · Online auction (eBay)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.online-auction.notes", "h": "f0003ece49e4", "t": "Summary · Online auction (eBay)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.online-chess", "h": "8086fbb4ef4b", "t": "Overview · Online chess", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.online-chess.beyond", "h": "4bbd7562194d", "t": "Beyond · Online chess", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.online-chess.exam", "h": "a2695ab3b098", "t": "What is tested · Online chess", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.online-chess.more", "h": "056ad80536fb", "t": "More · Online chess", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.online-chess.notes", "h": "8f61ec0c7a30", "t": "Summary · Online chess", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.payment-system", "h": "09777deba63e", "t": "Overview · Payment system (Stripe)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.payment-system.beyond", "h": "f70c07149271", "t": "Beyond · Payment system (Stripe)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.payment-system.exam", "h": "1ea2eacd4dac", "t": "What is tested · Payment system (Stripe)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.payment-system.notes", "h": "80871668691b", "t": "Summary · Payment system (Stripe)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.robinhood", "h": "c60774475c49", "t": "Overview · Stock trading (Robinhood)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.robinhood.answer", "h": "8f599a0557c9", "t": "Full answer · Stock trading (Robinhood)", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.robinhood.beyond", "h": "62de6c8b1ead", "t": "Beyond · Stock trading (Robinhood)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.robinhood.exam", "h": "295adede7170", "t": "What is tested · Stock trading (Robinhood)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.robinhood.more", "h": "217e0371a8bc", "t": "More · Stock trading (Robinhood)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.robinhood.notes", "h": "38d448cdf1f6", "t": "Summary · Stock trading (Robinhood)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.strava", "h": "0873c7ca503d", "t": "Overview · Activity tracking (Strava)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.strava.beyond", "h": "8468281f3e52", "t": "Beyond · Activity tracking (Strava)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.strava.exam", "h": "9f9e0055d02c", "t": "What is tested · Activity tracking (Strava)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.strava.notes", "h": "5c59df3f6a1b", "t": "Summary · Activity tracking (Strava)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.ticketmaster", "h": "4a3b6af2bd7d", "t": "Overview · Ticket booking (Ticketmaster)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.ticketmaster.beyond", "h": "a19c3f249921", "t": "Beyond · Ticket booking (Ticketmaster)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.ticketmaster.exam", "h": "52d4bd3afc14", "t": "What is tested · Ticket booking (Ticketmaster)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.ticketmaster.notes", "h": "83070d482c96", "t": "Summary · Ticket booking (Ticketmaster)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.tinder", "h": "06ca8c9baea9", "t": "Overview · Dating app (Tinder)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.tinder.beyond", "h": "20995f35fa5b", "t": "Beyond · Dating app (Tinder)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.tinder.exam", "h": "58316f185636", "t": "What is tested · Dating app (Tinder)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.tinder.more", "h": "5c59877c352a", "t": "More · Dating app (Tinder)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.tinder.notes", "h": "52d9fab2419d", "t": "Summary · Dating app (Tinder)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.top-k", "h": "722c0cc32f63", "t": "Overview · YouTube popular Top K", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.top-k.beyond", "h": "24d2415a29ae", "t": "Beyond · YouTube popular Top K", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.top-k.exam", "h": "dff39fbe5d6b", "t": "What is tested · YouTube popular Top K", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.top-k.more", "h": "18c19eca1482", "t": "More · YouTube popular Top K", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.top-k.notes", "h": "43ba6945a3dd", "t": "Summary · YouTube popular Top K", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.uber", "h": "2c62e4bd958e", "t": "Overview · Ride hailing (Uber)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.uber.beyond", "h": "98526a251c6e", "t": "Beyond · Ride hailing (Uber)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.uber.exam", "h": "d8a9fb425ec6", "t": "What is tested · Ride hailing (Uber)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.uber.mock", "h": "065e19adbf83", "t": "Mock interview · Ride hailing (Uber)", "s": "Question and answer in the order of a real interview: what to say at each step, and how far the whiteboard has got."}
+{"id": "@sd.problem-breakdowns.uber.more", "h": "89a208b41a1e", "t": "More · Ride hailing (Uber)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.uber.notes", "h": "f17c2c9cfaf1", "t": "Summary · Ride hailing (Uber)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.web-crawler", "h": "3c998f06d4e3", "t": "Overview · Web crawler", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.web-crawler.beyond", "h": "055b571a24ef", "t": "Beyond · Web crawler", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.web-crawler.exam", "h": "6f05b5617670", "t": "What is tested · Web crawler", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.web-crawler.more", "h": "6daa42d1083e", "t": "More · Web crawler", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.web-crawler.notes", "h": "e8572a6586c3", "t": "Summary · Web crawler", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.whatsapp", "h": "e8282a9cbb9d", "t": "Overview · Instant messaging (WhatsApp)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.whatsapp.answer", "h": "1782e21eb689", "t": "Full answer · Instant messaging (WhatsApp)", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.whatsapp.beyond", "h": "5498863c6bc7", "t": "Beyond · Instant messaging (WhatsApp)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.whatsapp.exam", "h": "9b09fc68de6f", "t": "What is tested · Instant messaging (WhatsApp)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.whatsapp.more", "h": "d614b1e4cfb2", "t": "More · Instant messaging (WhatsApp)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.whatsapp.notes", "h": "97d2136b45f1", "t": "Summary · Instant messaging (WhatsApp)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.yelp", "h": "fd2a37d8b00c", "t": "Overview · Business reviews (Yelp)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.yelp.beyond", "h": "54044feb4e64", "t": "Beyond · Business reviews (Yelp)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.yelp.exam", "h": "93dd6db22d02", "t": "What is tested · Business reviews (Yelp)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.yelp.more", "h": "09fd5bd19edc", "t": "More · Business reviews (Yelp)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.yelp.notes", "h": "7e5ee7c7104b", "t": "Summary · Business reviews (Yelp)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@sd.problem-breakdowns.youtube", "h": "b0ec1a9ca92e", "t": "Overview · Video platform (YouTube)", "s": "The overall frame of this article: its parts, the common approaches, when to use them."}
+{"id": "@sd.problem-breakdowns.youtube.answer", "h": "7e44943bb000", "t": "Full answer · Video platform (YouTube)", "s": "The full best-practice answer: an architecture diagram, a flow diagram for each path, and the mechanism and failure handling of each deep dive."}
+{"id": "@sd.problem-breakdowns.youtube.beyond", "h": "e64a503e914b", "t": "Beyond · Video platform (YouTube)", "s": "What this chapter leaves out but senior interviews follow up on."}
+{"id": "@sd.problem-breakdowns.youtube.exam", "h": "fd9421000aa5", "t": "What is tested · Video platform (YouTube)", "s": "How the content of this chapter gets asked."}
+{"id": "@sd.problem-breakdowns.youtube.more", "h": "ec1019ecfec8", "t": "More · Video platform (YouTube)", "s": "Details, failure scenarios and follow-ups that this page does not cover."}
+{"id": "@sd.problem-breakdowns.youtube.notes", "h": "fc44f7797298", "t": "Summary · Video platform (YouTube)", "s": "The core of this chapter, summed up section by section."}
+{"id": "@t.agent", "h": "013421930d94", "t": "Agents and RAG", "s": "Agents and RAG"}
+{"id": "@t.ai-systems", "h": "d2be93d19c36", "t": "More on AI system design", "s": "More on AI system design"}
+{"id": "@t.analytics", "h": "836252f8da0d", "t": "Analytical systems: OLAP, data warehouses, batch processing", "s": "Analytical systems: OLAP, data warehouses, batch processing"}
+{"id": "@t.api", "h": "de557e48f6d9", "t": "API design", "s": "API design"}
+{"id": "@t.architecture", "h": "849447cb0394", "t": "Service architecture", "s": "Service architecture"}
+{"id": "@t.bigdata", "h": "67b57c330cec", "t": "Data structures for big data", "s": "Data structures for big data"}
+{"id": "@t.blobs", "h": "0d41437e8972", "t": "Large files", "s": "Large files"}
+{"id": "@t.caching", "h": "45ca621373c6", "t": "Caching", "s": "Caching"}
+{"id": "@t.cap", "h": "81050d4d1a22", "t": "CAP, consistency and replication", "s": "CAP, consistency and replication"}
+{"id": "@t.cdc", "h": "3235f697c595", "t": "Change data capture (CDC)", "s": "Change data capture (CDC)"}
+{"id": "@t.clocks", "h": "1f1326bc223a", "t": "Clocks, ordering and failure detection", "s": "Clocks, ordering and failure detection"}
+{"id": "@t.consistent-hashing", "h": "c3e559b5a441", "t": "Consistent hashing", "s": "Consistent hashing"}
+{"id": "@t.contention", "h": "35f4c2c78719", "t": "Dealing with contention", "s": "Dealing with contention"}
+{"id": "@t.data-modeling", "h": "b2fbfde400c1", "t": "Data modeling", "s": "Data modeling"}
+{"id": "@t.dlock", "h": "847d2449c453", "t": "Distributed locks", "s": "Distributed locks"}
+{"id": "@t.encoding", "h": "8edd10372ae4", "t": "Encoding and schema evolution", "s": "Encoding and schema evolution"}
+{"id": "@t.gateway", "h": "d6b125b75086", "t": "API gateway", "s": "API gateway"}
+{"id": "@t.idempotency", "h": "a6e7494e4322", "t": "Idempotency and unknown outcomes", "s": "Idempotency and unknown outcomes"}
+{"id": "@t.indexing", "h": "c01d8f2ac667", "t": "Database indexing", "s": "Database indexing"}
+{"id": "@t.infra", "h": "e6acfc68fe9e", "t": "Platform infrastructure: containers, service mesh, releases", "s": "Platform infrastructure: containers, service mesh, releases"}
+{"id": "@t.kafka", "h": "d2bef583a38a", "t": "Kafka and message queues", "s": "Kafka and message queues"}
+{"id": "@t.linux", "h": "0bf4120ba112", "t": "Linux troubleshooting", "s": "Linux troubleshooting"}
+{"id": "@t.long-tasks", "h": "34e9c81f1570", "t": "Long-running tasks and scheduling", "s": "Long-running tasks and scheduling"}
+{"id": "@t.multi-region", "h": "a300facb7853", "t": "Multi-region deployment", "s": "Multi-region deployment"}
+{"id": "@t.multi-step", "h": "18e1ef31aac3", "t": "Multi-step processes and distributed transactions", "s": "Multi-step processes and distributed transactions"}
+{"id": "@t.network", "h": "d7ad4c64c85a", "t": "Networking", "s": "Networking"}
+{"id": "@t.numbers", "h": "24bf2603866b", "t": "Estimation and numbers to know", "s": "Estimation and numbers to know"}
+{"id": "@t.observability", "h": "bd244e0a5986", "t": "Observability", "s": "Observability"}
+{"id": "@t.os", "h": "b7f975329cdf", "t": "Operating systems", "s": "Operating systems"}
+{"id": "@t.pay-card-lifecycle", "h": "28a429f663f8", "t": "The card payment lifecycle", "s": "The card payment lifecycle"}
+{"id": "@t.pay-correctness", "h": "da27c50d061a", "t": "Correctness engineering", "s": "Correctness engineering"}
+{"id": "@t.pay-cross-border", "h": "2214cbcaa951", "t": "Cross-border and currency exchange", "s": "Cross-border and currency exchange"}
+{"id": "@t.pay-landscape", "h": "00a8a0389762", "t": "The payments ecosystem and its roles", "s": "The payments ecosystem and its roles"}
+{"id": "@t.pay-ledger", "h": "e577572b72f6", "t": "Ledger and funds", "s": "Ledger and funds"}
+{"id": "@t.pay-payouts", "h": "76580b6ba66e", "t": "Payouts and distributing funds", "s": "Payouts and distributing funds"}
+{"id": "@t.pay-platform", "h": "317cc4786b77", "t": "Payment platform architecture", "s": "Payment platform architecture"}
+{"id": "@t.pay-reconciliation", "h": "74421befb414", "t": "Reconciliation, settlement and treasury", "s": "Reconciliation, settlement and treasury"}
+{"id": "@t.pay-risk-compliance", "h": "b18dee0496a8", "t": "Risk control and compliance", "s": "Risk control and compliance"}
+{"id": "@t.proximity", "h": "4f7a966b19b1", "t": "Proximity search", "s": "Proximity search"}
+{"id": "@t.ranking", "h": "f7f0df323fdd", "t": "Ranking and search", "s": "Ranking and search"}
+{"id": "@t.rdbms", "h": "4d148f3866b7", "t": "Relational databases: MySQL and PostgreSQL", "s": "Relational databases: MySQL and PostgreSQL"}
+{"id": "@t.realtime", "h": "88586a3bef99", "t": "Real-time updates", "s": "Real-time updates"}
+{"id": "@t.reliability", "h": "271049574020", "t": "Reliability and service protection", "s": "Reliability and service protection"}
+{"id": "@t.runtime", "h": "aaac32878f9a", "t": "Language runtimes and concurrency", "s": "Language runtimes and concurrency"}
+{"id": "@t.scaling-reads", "h": "9a6654f95408", "t": "Scaling reads", "s": "Scaling reads"}
+{"id": "@t.scaling-writes", "h": "526be378747c", "t": "Scaling writes", "s": "Scaling writes"}
+{"id": "@t.sd-delivery", "h": "4f02c2ce0460", "t": "System design answer framework", "s": "System design answer framework"}
+{"id": "@t.sd-overview", "h": "cba2553e7a2b", "t": "Quick tour: concepts, technologies, patterns", "s": "Quick tour: concepts, technologies, patterns"}
+{"id": "@t.security", "h": "0889ee7f176a", "t": "Security: authentication, authorization and API security", "s": "Security: authentication, authorization and API security"}
+{"id": "@t.sharding", "h": "08c16ae3b4d2", "t": "Sharding", "s": "Sharding"}
+{"id": "@t.tsdb", "h": "fc4ad8353137", "t": "Time-series databases", "s": "Time-series databases"}
+{"id": "@t.vector", "h": "259172df4435", "t": "Vector databases", "s": "Vector databases"}
+{"id": "@t.zookeeper", "h": "c144945479f6", "t": "ZooKeeper and consensus", "s": "ZooKeeper and consensus"}

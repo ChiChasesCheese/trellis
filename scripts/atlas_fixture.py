@@ -23,6 +23,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
+from trellis import english  # noqa: E402
 from trellis.atlas import Scope, company_words, load_config, load_published  # noqa: E402
 from trellis.export import export  # noqa: E402
 from trellis.snapshot import domain_standing, dumps, load_snapshots  # noqa: E402
@@ -164,7 +165,16 @@ def build(out: Path) -> None:
             "daily": dict(sorted(daily.items()))}
     (src / "snapshots").mkdir()
     (src / "snapshots" / f"{TODAY}.json").write_text(dumps(snap), encoding="utf-8")
-    export(published, load_snapshots(src), data, generated_at=GENERATED_AT, site=config.site, private=None)
+    def write():
+        export(published, load_snapshots(src), data, generated_at=GENERATED_AT, site=config.site, private=None, root=src)
+    write()
+    # alpha is in English too: all its names, and the cards of its first leaf but the last
+    words = english.sources({p.relative_to(data).as_posix(): p.read_text(encoding="utf-8") for p in data.rglob("*.json*")}, "alpha")
+    rows = {"#": {"t": "Alpha"}, "@basics": {"t": "Basics", "s": ""}, "@basics.one": {"t": "Lesson one", "s": "Start here"},
+            **{f"alpha-one-{n}": {"q": f"Lesson one, question {n}", "a": f"Answer {n}"} for n in (1, 2, 3)}}
+    rows |= {k: {"t": k.rsplit(".", 1)[-1].capitalize(), "s": "In short" if s["s"] else ""} for k, s in words.items() if k[0] == "@" and k not in rows}
+    english.save(src, "alpha", {k: {"id": k, "h": english.digest(words[k]), **v} for k, v in rows.items()})
+    write()
 
 
 def main() -> int:

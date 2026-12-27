@@ -11,16 +11,22 @@
     "test": "vitest run",
     "size": "node scripts/size.mjs",
     "build:e2e": "vite build --outDir dist-e2e --emptyOutDir --logLevel warn",
+    "lab:shots": "node scripts/lab-shots.mjs",
     "e2e": "pnpm build:e2e && node scripts/e2e-data.mjs && playwright test"
   },
   "dependencies": {
+    "@fontsource/archivo": "^6.0.0",
+    "@fontsource/barlow": "^6.0.0",
+    "@fontsource/ibm-plex-mono": "^6.0.0",
     "@fontsource/ibm-plex-sans": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/literata": "^6.0.0",
     "dompurify": "^3.5.0",
     "marked": "^18.3.0",
     "markmap-view": "^0.18.13",
     "mermaid": "^11.17.2",
-    "preact": "^11.2.0"
+    "preact": "^11.2.0",
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -28,6 +34,7 @@
     "@preact/preset-vite": "^2.10.6",
     "@testing-library/preact": "^3.2.6",
     "@types/node": "^26.6.11",
+    "@types/three": "0.188.0",
     "ajv": "^8.20.0",
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2",

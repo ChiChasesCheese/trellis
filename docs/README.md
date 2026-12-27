@@ -45,5 +45,8 @@ overview: [../README.md](../README.md); the full user guide: [guide.md](guide.md
 | [0016](adr/0016-a-cards-history-outlives-any-restructure.md) | A card's history outlives any restructure |
 | [0017](adr/0017-a-snapshot-names-the-cards-studied.md) | A Snapshot names the cards studied |
 | [0018](adr/0018-progress-travels-on-its-own-branch.md) | Progress travels on its own branch, four times a day |
+| [0019](adr/0019-the-page-is-assembled-from-parts-that-only-know-a-contract.md) | The page is assembled from parts that only know a contract |
+| [0020](adr/0020-marks-made-on-the-page-become-reviews-in-anki.md) | Marks made on the page become reviews in Anki |
+| [0021](adr/0021-the-english-is-written-ahead-and-shipped-with-the-data.md) | The English is written ahead and shipped with the data |
 
 - [The study system (Trellis 1.0)](explanation/study-system.md): one source per thing, daily decks, sprint decks, scheduled tasks, Anki full-sync rules, privacy.

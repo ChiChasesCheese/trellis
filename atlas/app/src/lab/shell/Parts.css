@@ -1,0 +1,26 @@
+.dirs { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+.dir { display: grid; gap: 2px; text-align: left; align-content: start; background: none; border: 1px solid var(--rule); border-radius: var(--r-ctl); padding: var(--s2); cursor: pointer; }
+.dir:hover { border-color: var(--rule-strong); }
+.dir[aria-pressed="true"] { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+.dir img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; object-position: top left; border-radius: 2px; margin-bottom: var(--s1); }
+.dir img[hidden] { display: none; }
+.dir b { font-weight: 600; }
+.dir span { font-size: 12.5px; color: var(--pencil); line-height: 1.45; }
+.slot { border: 0; border-top: 1px solid var(--rule); margin: var(--s4) 0 0; padding: var(--s3) 0 0; min-width: 0; }
+.slot legend { float: left; width: 100%; font-weight: 500; margin-bottom: var(--s2); padding: 0; }
+.slot > div { clear: both; display: flex; flex-wrap: wrap; gap: var(--s1); }
+.slot label { cursor: pointer; }
+.slot label input { position: absolute; opacity: 0; }
+.slot label span { display: grid; place-items: center; min-height: 32px; padding: 0 var(--s3); border: 1px solid var(--rule); border-radius: var(--r-ctl); color: var(--pencil); }
+.slot label:hover span { border-color: var(--rule-strong); }
+.slot label input:checked + span { color: var(--card); background: var(--ink); border-color: var(--ink); }
+.slot label input:focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.slot p { margin: var(--s2) 0 0; font-size: 13px; }
+.kept { border-top: 1px solid var(--rule); margin-top: var(--s6); padding-top: var(--s4); }
+.kept h3 { margin-top: 0; }
+.kept-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s2); align-items: center; padding: var(--s1) 0; }
+.kept-name { background: none; border: 0; padding: 0; min-height: 32px; cursor: pointer; color: var(--ink); text-align: left; max-width: 13em; }
+.kept-name[aria-pressed="true"] { font-weight: 600; }
+.kept-row input { height: 32px; min-width: 0; border: 0; border-bottom: 1px solid var(--rule-strong); background: none; }
+.kept-do { display: flex; gap: var(--s2); padding-top: var(--s2); }
+@media (max-width: 700px) { .slot label span, .kept-name { min-height: 44px; } .kept-row input { font-size: 16px; } }

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useLayoutEffect, useState } from "preact/hooks";
 import type { Lang } from "./contract";
 import { parseHash, type Route } from "./router";
 
@@ -82,7 +82,8 @@ export function useTheme(): [Theme, () => void] {
   const sysDark = useMedia("(prefers-color-scheme: dark)");
   const [chosen, setChosen] = useState<Theme | null>(read);
   const theme: Theme = chosen ?? (sysDark ? "dark" : "light");
-  useEffect(() => {
+  // before any effect that reads the tokens: a canvas asks for its colours as soon as the theme changes
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
   const toggle = useCallback(() => {

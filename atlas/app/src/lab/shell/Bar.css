@@ -1,0 +1,50 @@
+.bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--s4); height: var(--bar-h); padding: 0 var(--s4); border-bottom: 1px solid var(--rule); background: var(--stock); z-index: 4; }
+/* the path gives way from the middle: the ends (home, here) keep their room longest */
+.path { display: flex; align-items: center; min-width: 0; white-space: nowrap; font-size: 13px; }
+.path > * { overflow: hidden; text-overflow: ellipsis; padding: var(--s1) 0; color: var(--pencil); }
+/* three things, told apart: the way home and to all subjects, the subject (which can be changed here), the way inside it */
+.path-all { flex: none; margin-left: var(--s4); padding: var(--s1) 0; }
+.path-all[aria-current] { color: var(--graphite); font-weight: 500; }
+.subject { display: flex; flex: none; max-width: 15em; align-items: stretch; min-width: 0; height: 30px; margin-left: var(--s4); padding: 0; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); }
+.subject a { display: block; min-width: 0; padding: 0 var(--s3); overflow: hidden; text-overflow: ellipsis; line-height: 28px; color: var(--ink); font-weight: 500; }
+.path-mid, .path-here { position: relative; padding-left: var(--s4) !important; }
+.path-mid::before, .path-here::before { content: ""; position: absolute; left: 4px; top: 50%; width: 5px; height: 5px; border: solid var(--faint); border-width: 1px 1px 0 0; transform: translateY(-50%) rotate(45deg); }
+.path-all + .path-here { margin-left: var(--s2); }
+.path-home { flex: none; font-weight: 600; font-size: 15px; color: var(--graphite) !important; }
+.path-mid { flex: 0 20 auto; min-width: 3em; }
+.path-here { flex: 0 1 auto; min-width: 4em; color: var(--graphite) !important; font-weight: 500; }
+.path a:hover { color: var(--ink); }
+.flip { display: flex; align-items: center; }
+.flip button { height: 32px; padding: 0 var(--s4); border: 1px solid var(--rule-strong); background: none; color: var(--pencil); cursor: pointer; font-size: 13px; }
+.flip button:first-child { border-radius: var(--r-ctl) 0 0 var(--r-ctl); }
+.flip button + button { border-left: 0; border-radius: 0 var(--r-ctl) var(--r-ctl) 0; }
+.flip button[aria-pressed="true"] { background: var(--graphite); border-color: var(--graphite); color: var(--stock); }
+.flip button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
+.bar-tools { display: flex; gap: var(--s2); }
+.following { position: fixed; left: var(--s4); bottom: var(--s4); z-index: 6; list-style: none; margin: 0; padding: var(--s2) var(--s4); background: var(--card); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); animation: following 1ms 350ms both; }
+.following li { display: flex; justify-content: space-between; gap: var(--s4); min-height: 28px; align-items: center; }
+@keyframes following { from { visibility: hidden; } to { visibility: visible; } }
+.btn--more { display: none; }
+@media (max-width: 1240px) { .path-mid { display: none; } }
+@media (max-width: 700px) {
+  .bar { gap: var(--s2); padding: 0 var(--s2) 0 var(--s3); }
+  /* a phone: the subject on the map, the topic while reading; the rest is under "more" */
+  .path-all { margin-left: var(--s3); }
+  .path:has(.subject) :is(.path-home, .path-all) { display: none; }
+  .path:has(.path-here) .subject a { display: none; }
+  .subject { flex: 0 1 auto; margin-left: 0; height: 44px; min-width: 0; }
+  .subject a { line-height: 42px; }
+  .path:has(.path-here) .subject { flex: none; margin-right: var(--s2); }
+  .path-here { padding-left: 0 !important; }
+  .path-here::before { display: none; }
+  .btn--late { display: none; }
+  .btn--more { display: inline-flex; align-items: center; justify-content: center; }
+  .btn--find .keys { display: none; }
+  .bar .btn, .flip button { height: 44px; }
+  .flip button { padding: 0 var(--s3); }
+  .flip .keys { display: none; }
+}
+@media (pointer: coarse) {
+  .bar .btn, .flip button { min-height: 44px; min-width: 44px; }
+  .path a { line-height: 36px; }
+}

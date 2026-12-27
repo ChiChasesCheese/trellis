@@ -1,0 +1,63 @@
+{"id": "#", "h": "fb0d675e334e", "t": "Technical communication: explaining complex things clearly (Chinese and English)"}
+{"id": "@t01.answer-first", "h": "f4a528fcb8df", "t": "Answer first", "s": "Give the conclusion in the first sentence, then the reasons; the first-sentence rule for interviews and meetings"}
+{"id": "@t01.answering-under-uncertainty", "h": "bea1180d7ba4", "t": "Answering under uncertainty", "s": "State your assumptions and your confidence"}
+{"id": "@t01.deductive-vs-inductive-reasoning", "h": "01ac03cc0b7e", "t": "Deductive vs inductive reasoning", "s": "Decide which kind of reasoning a group of parallel reasons should use; a tool for checking whether your \"three points\" hold up"}
+{"id": "@t01.key-line-complex-introductions", "h": "cedff59600ab", "t": "Key Line & complex introductions", "s": "SCQA gives only the skeleton; how to write complex openings and introduce the key points is here"}
+{"id": "@t01.logic-trees-issue-analysis", "h": "d7b5dea309c9", "t": "Logic trees & issue analysis", "s": "How to do structured analysis before troubleshooting or drafting a proposal"}
+{"id": "@t01.ordering-logic-time-structural-degree-order", "h": "686807247855", "t": "Ordering logic: time, structural, degree order", "s": "Three kinds of ordering, and when to use which"}
+{"id": "@t01.problem-definition-framework", "h": "3f0d3aa35167", "t": "Problem definition framework", "s": "Starting point, triggering event, desired result, question; the thinking step before SCQA"}
+{"id": "@t01.pyramid-principle", "h": "e0bee7f1219e", "t": "Pyramid principle", "s": "One conclusion, no more than three grouped reasons, evidence underneath"}
+{"id": "@t01.recovering-mid-answer", "h": "7b6f5a8de0bc", "t": "Recovering mid-answer", "s": "Sentence patterns for correcting yourself"}
+{"id": "@t01.restate-clarify", "h": "25041225b212", "t": "Restate & clarify", "s": "Keeps you from answering the wrong question"}
+{"id": "@t01.rule-of-three", "h": "936020277768", "t": "Rule of three", "s": "The upper limit on parallel items, and what to order them by"}
+{"id": "@t01.scqa-situation-complication-question-answer", "h": "9599b5693843", "t": "SCQA (Situation, Complication, Question, Answer)", "s": "An opening framework for presentations and design reviews"}
+{"id": "@t01.seconds-then-layers", "h": "0aa59af9aff8", "t": "90 seconds, then layers", "s": "Give a short answer first, and go deeper when they ask a follow-up (→ narrative.delivery)"}
+{"id": "@t01.signposting", "h": "db968c6aa62e", "t": "Signposting", "s": "\"I'll cover three points. First...\"; lets listeners know where they are"}
+{"id": "@t01.summarizing-grouped-ideas", "h": "f18ad69b0fc6", "t": "Summarizing grouped ideas", "s": "You should be able to sum up a group of points in one informative sentence and avoid empty assertions"}
+{"id": "@t01.talking-about-numbers", "h": "ec3d14306b67", "t": "Talking about numbers", "s": "Order of magnitude, comparison, rounding, giving a baseline"}
+{"id": "@t01.top-down-vs-bottom-up-pyramid-building", "h": "423808d67893", "t": "Top-down vs bottom-up pyramid building", "s": "Settle the topic and the reader's question first, or list points first and then generalize; supplies the how-to-build part missing from \"Pyramid principle\""}
+{"id": "@t02.diagram-anti-patterns", "h": "0d8ef00294db", "t": "Diagram anti-patterns", "s": "Arrows with no meaning, too many boxes, no boundaries"}
+{"id": "@t02.illustrations-captions-focus-simplification", "h": "fb07975dfb17", "t": "Illustrations: captions, focus, simplification", "s": "Supplies the rules behind \"Diagram anti-patterns\""}
+{"id": "@t02.narrating-a-diagram", "h": "5dee181f3db4", "t": "Narrating a diagram", "s": "The whole picture first, then the data flow, then the exceptions"}
+{"id": "@t02.slides-storyboards", "h": "bf1d6037306b", "t": "Slides & storyboards", "s": "How to write text slides and chart slides, for review and presentation material"}
+{"id": "@t02.talk-while-drawing", "h": "33099df2d38a", "t": "Talk while drawing", "s": "Don't go silent, don't turn your back, name what each box is responsible for"}
+{"id": "@t02.walk-a-concrete-example", "h": "a5ab5f6af8e7", "t": "Walk a concrete example", "s": "One request from start to finish"}
+{"id": "@t02.whiteboard-layout", "h": "7ab7b7a4e165", "t": "Whiteboard layout", "s": "Left to right, numbering, white space, legend"}
+{"id": "@t02.zoom-in-zoom-out", "h": "e5ffd8085973", "t": "Zoom in, zoom out", "s": "When to zoom in, and how to tell your listeners"}
+{"id": "@t03.common-opening-templates", "h": "eda6b813bb70", "t": "Common opening templates", "s": "Giving directions, asking for resources, choosing between options; can serve as concrete templates under \"Executives\""}
+{"id": "@t03.delivering-bad-news", "h": "1b9aabe90571", "t": "Delivering bad news", "s": "Facts, impact, plan, request"}
+{"id": "@t03.executives", "h": "d148296aa824", "t": "Executives: impact and decisions", "s": "One page, with risks and requests at the front"}
+{"id": "@t03.explaining-complexity", "h": "c3da8a459aff", "t": "Explaining complexity", "s": "From concrete to abstract, leaving out the exceptions"}
+{"id": "@t03.know-your-audience", "h": "c6fecd52353b", "t": "Know your audience", "s": "What they already know, what they have to decide, what they care about"}
+{"id": "@t03.newcomers", "h": "b5ac2e65c441", "t": "Newcomers: give the map first", "s": "Order concepts by what depends on what"}
+{"id": "@t03.non-technical-audiences", "h": "321accbd8ae1", "t": "Non-technical audiences: analogies and consequences", "s": "Use results, not mechanisms"}
+{"id": "@t03.peers", "h": "21c150ac1074", "t": "Peers: details and trade-offs", "s": "Peers: details and trade-offs"}
+{"id": "@t03.saying-no", "h": "2c0c531db89f", "t": "Saying no", "s": "Give a reason and an alternative"}
+{"id": "@t04.active-voice-clear-sentences", "h": "7d8f9132c7b6", "t": "Active voice, clear sentences", "s": "The core rules of Google Tech Writing"}
+{"id": "@t04.clear-sentence-techniques", "h": "5c60aeda0146", "t": "Clear-sentence techniques", "s": "Strong verbs, fewer there is/are, fewer vague adjectives and adverbs"}
+{"id": "@t04.completing-a-draft", "h": "bb708258c6f1", "t": "Completing a draft", "s": "Skeleton first, then fill in, with several rounds of self-checking; the process that comes before \"Editing checklist\""}
+{"id": "@t04.document-structure", "h": "7f8a77973971", "t": "Document structure", "s": "State the purpose and the reader first, then the scope"}
+{"id": "@t04.editing-checklist", "h": "22a29b89b4e1", "t": "Editing checklist", "s": "Cut wordiness, look for ambiguity, read it aloud"}
+{"id": "@t04.email-slack-messages", "h": "8bc3ce9452ac", "t": "Email & Slack messages", "s": "Put the action in the subject line; one request per message"}
+{"id": "@t04.lists-tables", "h": "5acaf8c82e55", "t": "Lists & tables", "s": "When to use numbered lists, bullets and tables"}
+{"id": "@t04.made-to-stick-success", "h": "f7b3b3df66d0", "t": "Made to Stick: SUCCESs", "s": "Simple, unexpected, concrete, credible, emotional, stories"}
+{"id": "@t04.organizing-large-documents", "h": "f32400095dd1", "t": "Organizing large documents", "s": "Sections and navigation in long documents"}
+{"id": "@t04.paragraphs-topic-sentences", "h": "19ab6e4d8ba2", "t": "Paragraphs: topic sentences", "s": "Topic sentences, and one topic per paragraph"}
+{"id": "@t04.precise-words", "h": "ad3d53b240d1", "t": "Precise words", "s": "One word, one meaning; consistent terms; go easy on \"maybe/some\""}
+{"id": "@t04.punctuation-markdown", "h": "03b68970e17b", "t": "Punctuation & Markdown", "s": "Hard rules for commas, semicolons and the like, and formatting conventions for documents"}
+{"id": "@t04.reflecting-the-pyramid-on-the-page", "h": "8cea6d145304", "t": "Reflecting the pyramid on the page", "s": "Headings by level, transitions, conclusions, next steps; can be merged into \"Document structure\""}
+{"id": "@t04.the-opening-paragraph", "h": "6b47c9e108c8", "t": "The opening paragraph", "s": "Within three sentences, say what it is, why, and what the reader will get"}
+{"id": "@t04.words-acronyms-pronoun-ambiguity", "h": "5ee32ec358c7", "t": "Words, acronyms & pronoun ambiguity", "s": "Define at first use, spell out acronyms, unclear \"this/that\""}
+{"id": "@t04.writing-out-a-visual-as-prose", "h": "781f962412b8", "t": "Writing out a visual as prose", "s": "Turning a structure into connected prose; sits next to \"The opening paragraph\""}
+{"id": "@t05.facilitating-summarizing", "h": "9a44bb6d7eb8", "t": "Facilitating & summarizing", "s": "Restate the decisions and who owns them"}
+{"id": "@t05.follow-up-notes", "h": "70caba729e02", "t": "Follow-up notes", "s": "Within 24 hours of the meeting"}
+{"id": "@t05.getting-into-the-conversation", "h": "5a63954acaee", "t": "Getting into the conversation", "s": "How to get in when native speakers are talking fast"}
+{"id": "@t05.purpose-outcome", "h": "85b5cc287ed3", "t": "Purpose & outcome", "s": "What decision the meeting has to produce"}
+{"id": "@t06.common-chinglish-fixes", "h": "40673ff48090", "t": "Common Chinglish fixes", "s": "Articles, tenses, literal translation"}
+{"id": "@t06.describing-your-contribution", "h": "34b45409982a", "t": "Describing your contribution", "s": "I vs we, strength of verbs (→ narrative.story.i-vs-we)"}
+{"id": "@t06.email-chat-phrasing", "h": "7a67df04ed7c", "t": "Email & chat phrasing", "s": "Requesting, following up, declining"}
+{"id": "@t06.numbers-in-english", "h": "058b08476076", "t": "Numbers in English", "s": "How to read thousands/millions aloud, \"roughly\", \"on the order of\", percentages and multiples"}
+{"id": "@t06.opening-introduction", "h": "a6f222f9c82c", "t": "Opening & introduction", "s": "English sentence patterns for a thirty-second self-introduction"}
+{"id": "@t06.pace-clarity-accent", "h": "b6e84b160188", "t": "Pace, clarity, accent", "s": "Slow down, stress the key words, pause"}
+{"id": "@t06.small-talk", "h": "d8edf5504f0b", "t": "Small talk", "s": "Topics for the thirty seconds before a meeting"}
+{"id": "@t06.when-you-didn-t-catch-it", "h": "9a4eda9085c5", "t": "When you didn't catch it", "s": "Politely ask them to repeat; don't pretend you understood"}

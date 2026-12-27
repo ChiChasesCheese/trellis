@@ -22,6 +22,7 @@ agent instructions: `CLAUDE.md` just imports it (`@AGENTS.md`). Contributor docs
 | `proposals/` | trellis pipeline outputs (triage / seed JSON and their prompts, `trellis accept` reads them), the domain-bank agent instructions (`design-problems/AGENT.md`, `lld/`, `ood/`, `coding/`, `narrative/`, `steps/` …) and `WRITING_RULES.md` |
 | `corpora/`, `sources/`, `pipeline/` | one ingest pipeline: `corpora/<id>.yaml` declares a corpus → `trellis ingest` writes archived sections to `sources/archive/<id>/` and an outline to `sources/outlines/<id>.yaml` → `pipeline/state/ingest-<id>.json` is the run state (resume / `--retry`) |
 | `traces/<domain>.json` | review history pulled out of Anki by `trellis pull`; read by `brief`, `feed`, `grow` (ADR 0004) |
+| `translations/en/<domain>.jsonl` | the public Atlas in English, per text with the hash of its Chinese (ADR 0021); work on it with `scripts/atlas_english.py`, rules in `research/atlas-en/TRANSLATOR.md` |
 | `codebases/<name>.yaml` | declared employer / personal codebases to study as cases (ADR 0003) |
 | `skeleton/*.yaml` | one mind map per domain; the only source of truth for what exists; `vault:` says where its content lives |
 | `trellis/` | the CLI package (`uv run trellis --domain <d> validate/build/...`); reference in `docs/reference/cli.md` |

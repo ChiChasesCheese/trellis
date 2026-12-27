@@ -405,9 +405,12 @@ describe("round 5", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />);
     await screen.findByRole("dialog");
-    await new Promise((r) => setTimeout(r, 20));
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(7));
+    const kids = () => document.querySelectorAll(".pres-slide .kids li").length;
+    // as below: the first press can come before the keys are bound
+    await waitFor(() => {
+      if (kids() !== 7) fireEvent.keyDown(window, { key: "ArrowRight" });
+      expect(kids()).toBe(7);
+    });
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+62 个");
   });
 
@@ -416,9 +419,12 @@ describe("round 5", () => {
     go("#/present/alpha");
     render(<App loader={fixtureLoader({ "d/alpha.json": manyKids(66) })} />); // 3 + 66 = 69 under 基础
     await screen.findByRole("dialog");
-    await new Promise((r) => setTimeout(r, 20));
-    fireEvent.keyDown(window, { key: "ArrowRight" });
-    await waitFor(() => expect(document.querySelectorAll(".pres-slide .kids li").length).toBe(20));
+    const kids = () => document.querySelectorAll(".pres-slide .kids li").length;
+    // the keys are bound after the first paint: on a busy machine the first press can come too early
+    await waitFor(() => {
+      if (kids() === 3) fireEvent.keyDown(window, { key: "ArrowRight" });
+      expect(kids()).toBe(20);
+    });
     expect(document.querySelector(".pres-slide .more")!.textContent).toBe("+49 个");
     media(true);
   });

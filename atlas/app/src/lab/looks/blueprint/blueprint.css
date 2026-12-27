@@ -1,0 +1,112 @@
+/* Blueprint: a drawing made to a standard. GB/T 14691 letters Chinese drawings in FangSong, so the headings are; the
+   double line is the frame of a title block; a yellow pencil corrects a blue sheet (ochre on the tracing film by day). */
+@import "@fontsource/barlow/latin-400.css";
+@import "@fontsource/barlow/latin-500.css";
+@import "@fontsource/barlow/latin-600.css";
+
+/* the regular cut under the 500 that headings ask for, so Latin words weigh the same as the FangSong beside them */
+@font-face { font-family: "Barlow Drawn"; font-weight: 500; font-display: swap; src: url("@fontsource/barlow/files/barlow-latin-400-normal.woff2") format("woff2"); unicode-range: U+20-7E, U+A0-FF; }
+
+:root[data-look="blueprint"] {
+  --sans: Barlow, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --fang: "Barlow Drawn", STFangsong, FangSong, "FangSong_GB2312", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --read-face: var(--sans);
+  --read-size: 17px;
+  --read-leading: 1.85;
+  --measure: 612px;
+  --r-ctl: 0px;
+  --r-card: 0px;
+  --r-sheet: 0px;
+  --stock: #dfe9f0;
+  --card: #ecf3f7;
+  --graphite: #0c2a4a;
+  --pencil: #38546f;
+  --faint: #46607a;
+  --rule: rgba(12, 52, 96, 0.18);
+  --rule-strong: rgba(12, 52, 96, 0.5);
+  --well: rgba(12, 52, 96, 0.06);
+  --ink: #6d5000;
+  --blight: #a8123a;
+  --leaf-1: #b5dcc0;
+  --leaf-2: #7fbf95;
+  --leaf-3: #2c8153;
+  --leaf-4: #0c5e37;
+  --leaf-5: #033a20;
+  --tick-empty: #8295a7;
+  --map-line: rgba(12, 52, 96, 0.62);
+  --text: #22405f;
+  --ask: #6d4c00;
+  --head: #0a5a80;
+  --code: #4a3f7c;
+  --miss: #a8123a;
+  --half: #8a3e00;
+  --had: #0c5e37;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="blueprint"]:not([data-theme="light"]) {
+    --stock: #0d3557;
+    --card: #123e64;
+    --graphite: #edf5fb;
+    --pencil: #b6cfe2;
+    --faint: #a1bfd6;
+    --rule: rgba(214, 235, 250, 0.2);
+    --rule-strong: rgba(214, 235, 250, 0.5);
+    --well: rgba(3, 22, 42, 0.34);
+    --ink: #ffd27a;
+    --blight: #ff9da0;
+    --leaf-1: #1d5a58;
+    --leaf-2: #2d7d66;
+    --leaf-3: #4aa67a;
+    --leaf-4: #7fd19a;
+    --leaf-5: #c6f5cf;
+    --tick-empty: #70899f;
+    --map-line: rgba(214, 235, 250, 0.6);
+    --text: #cfdfeb;
+    --ask: #ffd98a;
+    --head: #93e1f3;
+    --code: #d0c8ff;
+    --miss: #ffa6a8;
+    --half: #ffb46e;
+    --had: #90dea9;
+  }
+}
+:root[data-look="blueprint"][data-theme="dark"] {
+  --stock: #0d3557;
+  --card: #123e64;
+  --graphite: #edf5fb;
+  --pencil: #b6cfe2;
+  --faint: #a1bfd6;
+  --rule: rgba(214, 235, 250, 0.2);
+  --rule-strong: rgba(214, 235, 250, 0.5);
+  --well: rgba(3, 22, 42, 0.34);
+  --ink: #ffd27a;
+  --blight: #ff9da0;
+  --leaf-1: #1d5a58;
+  --leaf-2: #2d7d66;
+  --leaf-3: #4aa67a;
+  --leaf-4: #7fd19a;
+  --leaf-5: #c6f5cf;
+  --tick-empty: #70899f;
+  --map-line: rgba(214, 235, 250, 0.6);
+  --text: #cfdfeb;
+  --ask: #ffd98a;
+  --head: #93e1f3;
+  --code: #d0c8ff;
+  --miss: #ffa6a8;
+  --half: #ffb46e;
+  --had: #90dea9;
+}
+
+/* FangSong comes in one weight. A hairline stroke, not a synthesised bold, gives it the body to lead a page; where the face
+   is missing (phones, Linux) the 500 asked for here is what the sans fallback uses, and the stroke hardly shows. */
+:root[data-look="blueprint"] :is(h1, h2, h1 .ct, h2 .ct, .chapter-lead .ct) { font-family: var(--fang); font-weight: 500; letter-spacing: 0.015em; font-synthesis: none; -webkit-text-stroke: 0.022em; }
+:root[data-look="blueprint"] :is(h1, h2, .chapter-lead) :is(strong, code) { font-weight: 500; }
+:root[data-look="blueprint"] .chapter-card .chapter-lead .ct { font-size: 23px; font-weight: 500; }
+:root[data-look="blueprint"] .desk h2 { font-size: 26px; }
+:root[data-look="blueprint"] .bar { border-bottom: 4px double var(--rule-strong); }
+:root[data-look="blueprint"] .path-home { font-family: var(--fang); font-weight: 500; font-size: 17px; letter-spacing: 0.04em; }
+:root[data-look="blueprint"] :is(.bar-tools, .sheet) .btn { border-color: var(--rule-strong); }
+:root[data-look="blueprint"] ::selection { background: var(--ink); color: var(--stock); }
+:root[data-look="blueprint"] .ct pre { border: 1px solid var(--rule-strong); }
+:root[data-look="blueprint"] .ct code { border-radius: 0; }
+:root[data-look="blueprint"] .ct th { border-bottom: 4px double var(--rule-strong); }

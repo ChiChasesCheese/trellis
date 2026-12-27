@@ -127,6 +127,21 @@ the hooks of `src/domain/`: open branches, card requests, search, the map chunk,
 `strip.ts` (levels, tick budget), `tree.ts` (build, fold, open set), `results.ts` (the search list, the match split), `framing.ts` (what the map shows for a selection), `mapnav.ts` (the map's keys), `catalogue.ts` (sorting), `heat.ts`,
 `sanitize.ts` (marked then DOMPurify), `cards.ts`, `cardstore.ts`, `diagrams.ts`, `strings.ts`, `router.ts` (hash routes: `#/`, `#/d/<id>`, `#/d/<id>/n/<node>`, `#/d/<id>/c/<card>`, `#/present/<id>`).
 
+## The lab (`lab.html`, `src/lab/`)
+
+A second entry where the page is assembled from swappable parts; the reasons and the layout are in ADR 0019. Open
+`lab.html`, press `X` to change a direction or one part, `?` for the keys. `lab.html?d=study` names a direction,
+`lab.html?map=stacks&card=focus` single parts; the place is in the hash. The main page does not load any of it.
+
+`e2e/lab.spec.ts` walks each direction on the fixture; `pnpm lab:shots <base url>` redraws the picker's pictures from a
+build with real data.
+
+### Marks into Anki, and music
+
+`uv run trellis atlas-serve` serves the built page on 127.0.0.1:4300; there "同步" (`G A`) writes the marks into Anki after showing
+what it will do ([ADR 0020](../../docs/adr/0020-marks-made-on-the-page-become-reviews-in-anki.md)). `src/lab/music/` plays the
+pieces found in `public/lab-music/` (four CC0, one CC BY 4.0, credited in the player); without files there is no button.
+
 ## Dependencies
 
 `preact`, `markmap-view` (lazy, map only), `mermaid` (lazy, only for a card that has a diagram), `marked`, `dompurify`, `@fontsource/ibm-plex-sans`,

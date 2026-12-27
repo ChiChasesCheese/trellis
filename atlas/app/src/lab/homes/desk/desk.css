@@ -1,0 +1,111 @@
+/* The desk: large words, one ruler, and rules. The only drawn thing is time, so the eye goes there first. */
+.desk { container: desk / inline-size; --pad: clamp(20px, 5cqi, 64px); padding: 0 clamp(20px, 5vw, 64px); }
+.desk > * { max-width: 1200px; margin-inline: auto; }
+.desk :is(h1, h2, h3, p, ul, ol, figure, blockquote) { margin: 0; padding: 0; }
+.desk ul, .desk ol { list-style: none; }
+.desk p { color: var(--pencil); line-height: 1.65; }
+.desk h1 { font: 600 clamp(32px, 3.6cqi + 16px, 60px) / 1.18 var(--read-face, var(--sans)); letter-spacing: -0.02em; word-break: normal; }
+.desk h2 { font: 600 21px / 1.4 var(--read-face, var(--sans)); }
+.desk :is(h1, h3) a, .desk li > a { color: var(--graphite); }
+.desk :is(h1, h3) a:hover, .desk li > a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+/* inside a sentence colour alone does not say "link" */
+.desk-when a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.desk .btn { height: auto; min-height: 36px; font-size: 14px; padding-inline: var(--s4); }
+.desk .desk-main { min-height: 44px; padding-inline: var(--s6); font-size: 15px; color: var(--stock); background: var(--ink); border-color: var(--ink); }
+.desk .desk-main:hover { border-color: var(--graphite); }
+.desk-main kbd { color: inherit; border-color: currentColor; }
+
+.desk-top { display: grid; gap: 0 clamp(40px, 7cqi, 104px); }
+.desk-resume { padding: clamp(36px, 8vh, 88px) 0 clamp(36px, 7vh, 72px); }
+.desk-plain { padding: clamp(36px, 8vh, 88px) 0 clamp(28px, 5vh, 48px); }
+.desk-when { font-size: 15px; margin-bottom: var(--s3) !important; }
+.desk-about { font-size: 18px; max-width: 34em; margin-top: var(--s4) !important; }
+.desk-resume .btn { margin-top: var(--s6); }
+
+.desk-route { padding-bottom: clamp(48px, 9vh, 88px); --gutter: 64px; --minute: 7px; }
+.desk-top--lead .desk-route { padding-top: clamp(36px, 8vh, 88px); }
+.desk-route > header h1:focus { outline: none; }
+.desk-route > header { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s3) var(--s6); margin-bottom: var(--s6); }
+.desk-go { margin-left: auto; }
+.desk-time { display: flex; align-items: baseline; gap: var(--s1); }
+.desk-time label { cursor: pointer; position: relative; }
+.desk-time input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.desk-time label span { display: grid; place-items: center; min-width: 48px; min-height: 44px; font: 400 21px/1 var(--sans); color: var(--pencil); border-bottom: 3px solid transparent; }
+.desk-time label:hover span { color: var(--graphite); }
+.desk-time :checked + span { color: var(--graphite); font-weight: 600; border-color: var(--graphite); }
+.desk-time :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.desk-unit { font-size: 14px; color: var(--pencil); }
+.desk-route li, .desk-wait { min-height: calc(var(--m) * var(--minute)); }
+.desk-route li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: var(--s4); padding: 14px 0 20px var(--gutter); }
+.desk-route li > div, .desk-route li > :is(.btn, .desk-did) { position: relative; }
+/* a tick a minute, a full line where a leaf ends */
+.desk-route li::before { content: ""; position: absolute; inset: 0 auto 0 28px; width: 20px; border-left: 1px solid var(--rule-strong);
+  background: linear-gradient(var(--rule-strong) 1px, transparent 1px) 0 0 / 8px calc(100% / var(--m)) repeat-y; }
+.desk-route li::after { content: ""; position: absolute; inset: 0 0 auto 28px; border-top: 1px solid var(--rule-strong); }
+.desk-route li.is-done::before { border-left: 5px solid var(--graphite); }
+.desk-mark { position: absolute; left: 0; top: -0.7em; width: 22px; text-align: right; font-size: 14px; line-height: 1.4; color: var(--pencil); font-variant-numeric: tabular-nums; }
+.desk h3 { font: 600 19px / 1.45 var(--read-face, var(--sans)); text-wrap: pretty; }
+.desk-reason { font-size: 15px; margin-top: 2px !important; color: var(--graphite) !important; }
+.desk-reason b { font-weight: 600; }
+.desk-size, .desk-did { font-size: 13.5px; color: var(--pencil); }
+/* the button stands with the time it answers to; the list below is what it starts */
+.desk-go { display: flex; flex-wrap: wrap; gap: var(--s3); }
+.desk-total { position: relative; margin-left: 28px !important; width: 20px; border-top: 1px solid var(--rule-strong); }
+.desk-total .desk-mark { left: -28px; }
+
+.desk-kept { padding-top: clamp(36px, 8vh, 88px); font-size: 15px; }
+.desk-kept h2 { padding-bottom: var(--s2); border-bottom: 1px solid var(--rule-strong); }
+.desk-kept > p { padding-top: var(--s3); }
+.desk-kept ul + h2 { margin-top: var(--s8); }
+.desk-kept li { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); line-height: 1.5; }
+.desk-kept li p { font-size: 13.5px; }
+.desk-kept blockquote { margin-top: var(--s1); color: var(--graphite); font: 400 15px/1.65 var(--read-face, var(--sans)); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.desk-hello { padding: clamp(28px, 6vh, 64px) 0 clamp(28px, 5vh, 52px); }
+.desk-hello h1 { font-size: 21px; line-height: 1.4; letter-spacing: 0; }
+.desk-lead { font: 600 clamp(24px, 1.7cqi + 13px, 36px) / 1.45 var(--read-face, var(--sans)); letter-spacing: -0.01em; color: var(--graphite) !important; max-width: 22em; margin-top: var(--s2) !important; }
+.desk-try { padding-top: clamp(28px, 6vh, 64px); }
+.desk-try li { position: relative; }
+.desk-try li:hover a { text-decoration: underline; text-decoration-thickness: 1px; }
+.desk-try h3 { font-size: 16px; }
+.desk-try a::after { content: ""; position: absolute; inset: 0; }
+
+.desk-all { padding: clamp(32px, 6vh, 56px) 0 clamp(48px, 9vh, 88px); border-top: 1px solid var(--rule-strong); }
+.desk-all > header { margin-bottom: var(--s4); }
+.desk .desk-all h3 { font: 500 15px / 1.5 var(--sans); color: var(--pencil); margin: var(--s8) 0 0; }
+.desk-all ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); column-gap: clamp(24px, 4cqi, 56px); }
+.desk-all li > a { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s4); min-height: 48px; padding: 14px 0 9px; font-size: 16px; line-height: 1.45; border-bottom: 1px solid var(--rule-strong); position: relative; }
+.desk-all .is-going::after { content: ""; position: absolute; left: 0; bottom: -2px; height: 4px; width: max(4px, calc(var(--p) * 100%)); background: var(--leaf-4); }
+/* a long name takes a second line, its gloss going down whole */
+.desk-all li > a > span { min-width: 0; }
+.desk-gloss { display: inline-block; }
+.desk-all small { flex: none; font-size: 13px; color: var(--pencil); }
+.desk-kept .desk-heat { margin-top: var(--s8); }
+.desk-heat svg { display: block; max-width: 100%; height: auto; }
+.desk-heat text { font: 400 10.5px var(--sans); fill: var(--pencil); }
+.desk-heat rect { fill: var(--well); stroke: var(--rule); }
+.desk-heat .l1 { fill: var(--leaf-1); } .desk-heat .l2 { fill: var(--leaf-2); } .desk-heat .l3 { fill: var(--leaf-3); } .desk-heat .l4 { fill: var(--leaf-4); } .desk-heat .l5 { fill: var(--leaf-5); }
+.desk-heat figcaption { font-size: 13px; color: var(--pencil); margin-top: var(--s2); }
+
+.desk-foot { display: grid; gap: var(--s4); padding: var(--s8) 0 clamp(48px, 9vh, 88px); border-top: 1px solid var(--rule-strong); }
+.desk-foot p { max-width: 52em; font-size: 14px; line-height: 1.8; }
+.desk-foot ul { display: flex; flex-wrap: wrap; gap: 0 var(--s6); font-size: 14px; }
+.desk-foot a { color: var(--ink); display: inline-flex; align-items: center; min-height: 32px; }
+
+@container desk (min-width: 940px) {
+  .desk-top { grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); }
+}
+@container desk (max-width: 560px) {
+  .desk-route { --gutter: 44px; }
+  .desk-route li { grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
+  .desk-route li > .btn { justify-self: start; }
+  .desk-go { width: 100%; }
+  .desk-main { flex: 1; }
+  .desk-time { margin-left: auto; }
+}
+@media (pointer: coarse) {
+  .desk .btn, .desk-foot a, .desk-when a, .desk-kept li > a { min-height: 44px; }
+  .desk-when a, .desk-kept li > a { display: inline-flex; align-items: center; }
+  /* a title's link takes in the air around it; the page does not move */
+  .desk h3 a { display: block; padding-block: 9px; margin-block: -9px; }
+}

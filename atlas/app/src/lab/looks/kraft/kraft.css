@@ -1,0 +1,112 @@
+/* Kraft: index cards in a grey box. The ground is uncoated board, nearly without a hue; titles are lettered in a heavy sans,
+   as on a divider; only the prose, which is read at length, keeps the book face. In the dark the same board, unlit. */
+@import "@fontsource/literata/latin-400.css";
+@import "@fontsource/literata/latin-600.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+
+:root[data-look="kraft"] {
+  --song: Literata, "Songti SC", "Noto Serif SC", "Noto Serif CJK SC", "Source Han Serif SC", STSong, SimSun, serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --read-face: var(--song);
+  --read-size: 18.5px;
+  --read-leading: 1.9;
+  --measure: 612px;
+  --r-ctl: 2px;
+  --r-card: 2px;
+  --r-sheet: 3px;
+  --stock: #d3d1cb;
+  --card: #e7e5e0;
+  --graphite: #1f1e1b;
+  --pencil: #45423c;
+  --faint: #524f48;
+  --rule: rgba(38, 35, 28, 0.24);
+  --rule-strong: rgba(38, 35, 28, 0.52);
+  --well: rgba(48, 44, 34, 0.08);
+  --ink: #1d3d80;
+  --blight: #92280f;
+  --leaf-1: #b1cba0;
+  --leaf-2: #7ba56c;
+  --leaf-3: #3a7340;
+  --leaf-4: #1e522a;
+  --leaf-5: #062f16;
+  --tick-empty: #84827e;
+  --map-line: rgba(38, 35, 28, 0.7);
+  --text: #34322d;
+  --ask: #1c3f97;
+  --head: #672a69;
+  --code: #17494f;
+  --miss: #8a230c;
+  --half: #5f4100;
+  --had: #13502b;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-look="kraft"]:not([data-theme="light"]) {
+    --stock: #201f1d;
+    --card: #2c2b28;
+    --graphite: #e9e6df;
+    --pencil: #b8b4aa;
+    --faint: #9d998f;
+    --rule: rgba(233, 228, 214, 0.16);
+    --rule-strong: rgba(233, 228, 214, 0.36);
+    --well: rgba(8, 8, 6, 0.3);
+    --ink: #a3c0ee;
+    --blight: #f0906c;
+    --leaf-1: #2f4c2d;
+    --leaf-2: #42703d;
+    --leaf-3: #5d9a56;
+    --leaf-4: #88c576;
+    --leaf-5: #c4edb2;
+    --tick-empty: #767570;
+    --map-line: rgba(233, 228, 214, 0.54);
+    --text: #cac7bf;
+    --ask: #a6c1f5;
+    --head: #dcb3df;
+    --code: #a8cfd0;
+    --miss: #f59a7c;
+    --half: #e4bc63;
+    --had: #83c896;
+  }
+}
+:root[data-look="kraft"][data-theme="dark"] {
+  --stock: #201f1d;
+  --card: #2c2b28;
+  --graphite: #e9e6df;
+  --pencil: #b8b4aa;
+  --faint: #9d998f;
+  --rule: rgba(233, 228, 214, 0.16);
+  --rule-strong: rgba(233, 228, 214, 0.36);
+  --well: rgba(8, 8, 6, 0.3);
+  --ink: #a3c0ee;
+  --blight: #f0906c;
+  --leaf-1: #2f4c2d;
+  --leaf-2: #42703d;
+  --leaf-3: #5d9a56;
+  --leaf-4: #88c576;
+  --leaf-5: #c4edb2;
+  --tick-empty: #767570;
+  --map-line: rgba(233, 228, 214, 0.54);
+  --text: #cac7bf;
+  --ask: #a6c1f5;
+  --head: #dcb3df;
+  --code: #a8cfd0;
+  --miss: #f59a7c;
+  --half: #e4bc63;
+  --had: #83c896;
+}
+
+/* what names a thing is lettered, what explains it is set as a book */
+:root[data-look="kraft"] :is(h1, h2, h3, h1 .ct, h2 .ct, .chapter-lead .ct, .desk-lead) { font-family: var(--sans); font-weight: 700; letter-spacing: 0; }
+:root[data-look="kraft"] .desk .desk-lead { font-weight: 600; }
+:root[data-look="kraft"] .chapter .chapter-lead .ct { font-weight: 700; }
+/* Songti's Bold barely differs from its Regular on screen: whatever must stand out in prose takes the Black */
+:root[data-look="kraft"] .ct strong { font-weight: 900; }
+:root[data-look="kraft"] :is(h1, h2) .ct strong { font-weight: inherit; }
+:root[data-look="kraft"] :is([class$="-about"], .link-sum, .ct blockquote) { font-family: var(--song); }
+:root[data-look="kraft"] .link-sum { font-size: 14.5px; }
+:root[data-look="kraft"] :is(.bar-tools, .sheet) .btn { border-color: var(--rule-strong); }
+:root[data-look="kraft"] ::selection { background: var(--ink); color: var(--stock); }
+:root[data-look="kraft"] .ct pre { font-size: 14px; background: var(--card); border: 1px solid var(--rule); }
+:root[data-look="kraft"] .ct code { background: none; padding-inline: 0.1em; border-bottom: 1px solid var(--rule-strong); border-radius: 0; }
+:root[data-look="kraft"] .ct pre code { border: 0; }
+:root[data-look="kraft"] .ct th { font-family: var(--sans); }

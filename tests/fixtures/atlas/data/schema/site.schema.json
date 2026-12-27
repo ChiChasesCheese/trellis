@@ -33,6 +33,11 @@
   "lang": {
    "type": "string"
   },
+  "translations": {
+   "description": "languages the content is also in, whole or in part: `<lang>/index.json` says how much",
+   "type": "array",
+   "items": {"enum": ["en"]}
+  },
   "expand_depth": {
    "type": "integer",
    "minimum": 0

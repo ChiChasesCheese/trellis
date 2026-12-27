@@ -21,6 +21,12 @@ h1, h2, h3 { text-wrap: balance; }
 /* a title that mixes Chinese and English keeps each English word whole; only a word longer than the line still breaks */
 h1, h2 { word-break: keep-all; line-break: strict; overflow-wrap: break-word; }
 p { text-wrap: pretty; }
+/* a diagram's boxes are measured on labels that do not wrap: the rule above would wrap them and hide the second line */
+.diagram foreignObject p { text-wrap: inherit; }
+.diagram foreignObject { overflow: visible; }
+/* the line passes behind its label, not through it */
+.diagram .edgeLabel :is(.labelBkg, p) { background: var(--stock) !important; } /* the library styles both by id, half transparent */
+.diagram .edgeLabel rect { fill: var(--stock) !important; opacity: 1 !important; }
 .num { font-family: var(--mono); font-size: 12px; color: var(--pencil); letter-spacing: -0.01em; white-space: nowrap; }
 .r { text-align: right; }
 .meta { font-size: var(--t-meta); color: var(--faint); font-weight: 500; }

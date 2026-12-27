@@ -1,0 +1,310 @@
+{"id": "#", "h": "2dcc5bb058a6", "t": "Algorithm knowledge tree (EndlessCheng's problem lists)"}
+{"id": "@binary-search", "h": "0745efaa4bba", "t": "Binary search algorithms", "s": "Binary search algorithms"}
+{"id": "@binary-search.1", "h": "9e906dee9ee3", "t": "Binary search", "s": "Binary search algorithms › Binary search"}
+{"id": "@binary-search.1.1", "h": "d89642e100b6", "t": "Basics", "s": "Binary search algorithms › Binary search › Basics"}
+{"id": "@binary-search.1.2", "h": "05da07bdb3cb", "t": "Advanced", "s": "Binary search algorithms › Binary search › Advanced"}
+{"id": "@binary-search.2", "h": "27a4df42ca8a", "t": "Binary search on the answer", "s": "Binary search algorithms › Binary search on the answer"}
+{"id": "@binary-search.2.1", "h": "2ced644f98ec", "t": "Find the minimum", "s": "Binary search algorithms › Binary search on the answer › Find the minimum"}
+{"id": "@binary-search.2.2", "h": "f9dc434caacd", "t": "Find the maximum", "s": "Binary search algorithms › Binary search on the answer › Find the maximum"}
+{"id": "@binary-search.2.3", "h": "5348ce2f2c9b", "t": "Binary search on an indirect value", "s": "Binary search algorithms › Binary search on the answer › Binary search on an indirect value"}
+{"id": "@binary-search.2.4", "h": "cc428237998d", "t": "Minimize the maximum", "s": "Binary search algorithms › Binary search on the answer › Minimize the maximum"}
+{"id": "@binary-search.2.5", "h": "84b3f2e0ee0e", "t": "Maximize the minimum", "s": "Binary search algorithms › Binary search on the answer › Maximize the minimum"}
+{"id": "@binary-search.2.6", "h": "9eb68bada49d", "t": "K-th smallest/largest", "s": "Binary search algorithms › Binary search on the answer › K-th smallest/largest"}
+{"id": "@binary-search.4", "h": "28a3835c3b44", "t": "Other", "s": "Binary search algorithms › Other"}
+{"id": "@bits", "h": "fdfa2526c82a", "t": "Bit manipulation", "s": "Bit manipulation"}
+{"id": "@bits.1", "h": "32d455c406d6", "t": "Basic problems", "s": "Bit manipulation › Basic problems"}
+{"id": "@bits.2", "h": "9828845ab771", "t": "Properties of XOR", "s": "Bit manipulation › Properties of XOR"}
+{"id": "@bits.5", "h": "f628e82c45b2", "t": "Build the answer bit by bit", "s": "Bit manipulation › Build the answer bit by bit"}
+{"id": "@bits.8", "h": "e33d7b207cf6", "t": "Insight problems", "s": "Bit manipulation › Insight problems"}
+{"id": "@bits.9", "h": "f869ebc5e45c", "t": "Other", "s": "Bit manipulation › Other"}
+{"id": "@data-structures", "h": "9a41c81f8645", "t": "Common data structures", "s": "Common data structures"}
+{"id": "@data-structures.0", "h": "869c40d77376", "t": "Common enumeration techniques", "s": "Common data structures › Common enumeration techniques"}
+{"id": "@data-structures.0.1", "h": "97e888029a21", "t": "Enumerate the right, maintain the left", "s": "Common data structures › Common enumeration techniques › Enumerate the right, maintain the left"}
+{"id": "@data-structures.0.1.1", "h": "29bd32c5f916", "t": "Basics", "s": "Common data structures › Common enumeration techniques › Enumerate the right, maintain the left › Basics"}
+{"id": "@data-structures.0.1.2", "h": "15bfe6d006ab", "t": "Advanced", "s": "Common data structures › Common enumeration techniques › Enumerate the right, maintain the left › Advanced"}
+{"id": "@data-structures.0.2", "h": "da635b6558a4", "t": "Enumerate the middle", "s": "Common data structures › Common enumeration techniques › Enumerate the middle"}
+{"id": "@data-structures.0.2.1", "h": "152fe9d8ebca", "t": "Basics", "s": "Common data structures › Common enumeration techniques › Enumerate the middle › Basics"}
+{"id": "@data-structures.0.2.2", "h": "0eea1cb5dc94", "t": "Advanced", "s": "Common data structures › Common enumeration techniques › Enumerate the middle › Advanced"}
+{"id": "@data-structures.0.3", "h": "e941c86ab0a5", "t": "Traverse diagonals", "s": "Common data structures › Common enumeration techniques › Traverse diagonals"}
+{"id": "@data-structures.0.our-scan", "h": "c25a82df6257", "t": "Single pass and direct simulation", "s": "Common data structures › Common enumeration techniques › Single pass and direct simulation"}
+{"id": "@data-structures.1", "h": "7b9dfc7d3123", "t": "Prefix sums", "s": "Common data structures › Prefix sums"}
+{"id": "@data-structures.1.1", "h": "db9279808582", "t": "Basics", "s": "Common data structures › Prefix sums › Basics"}
+{"id": "@data-structures.1.2", "h": "0aa120704acb", "t": "Prefix sums with a hash table", "s": "Common data structures › Prefix sums › Prefix sums with a hash table"}
+{"id": "@data-structures.1.3", "h": "fa6050c756a2", "t": "Sum of distances", "s": "Common data structures › Prefix sums › Sum of distances"}
+{"id": "@data-structures.1.4", "h": "4d659ffad0f8", "t": "Bitmask prefix sums", "s": "Common data structures › Prefix sums › Bitmask prefix sums"}
+{"id": "@data-structures.1.5", "h": "e0c0619a8a8d", "t": "Advanced", "s": "Common data structures › Prefix sums › Advanced"}
+{"id": "@data-structures.1.6", "h": "23bed7d9d2c6", "t": "2D prefix sums", "s": "Common data structures › Prefix sums › 2D prefix sums"}
+{"id": "@data-structures.2", "h": "bfe13cd21ef0", "t": "Difference arrays", "s": "Common data structures › Difference arrays"}
+{"id": "@data-structures.2.1", "h": "82f7d2b2df71", "t": "1D difference arrays", "s": "Common data structures › Difference arrays › 1D difference arrays"}
+{"id": "@data-structures.2.1.1", "h": "418efab07170", "t": "Basics", "s": "Common data structures › Difference arrays › 1D difference arrays › Basics"}
+{"id": "@data-structures.2.1.2", "h": "ac4abe3ddcde", "t": "Advanced", "s": "Common data structures › Difference arrays › 1D difference arrays › Advanced"}
+{"id": "@data-structures.2.2", "h": "96c45ba9b8e7", "t": "2D difference arrays", "s": "Common data structures › Difference arrays › 2D difference arrays"}
+{"id": "@data-structures.3", "h": "8ac70309b5da", "t": "Stacks", "s": "Common data structures › Stacks"}
+{"id": "@data-structures.3.1", "h": "b2731f69363b", "t": "Basics", "s": "Common data structures › Stacks › Basics"}
+{"id": "@data-structures.3.2", "h": "d430738bf972", "t": "Advanced", "s": "Common data structures › Stacks › Advanced"}
+{"id": "@data-structures.3.3", "h": "06ca684e6092", "t": "Cancel adjacent items", "s": "Common data structures › Stacks › Cancel adjacent items"}
+{"id": "@data-structures.3.4", "h": "aa72d7a4dd83", "t": "Valid parentheses strings (RBS)", "s": "Common data structures › Stacks › Valid parentheses strings (RBS)"}
+{"id": "@data-structures.3.5", "h": "c88f8a686d89", "t": "Expression parsing", "s": "Common data structures › Stacks › Expression parsing"}
+{"id": "@data-structures.4", "h": "0a5540d4c4f4", "t": "Queues", "s": "Common data structures › Queues"}
+{"id": "@data-structures.4.1", "h": "a4efd47eb646", "t": "Basics", "s": "Common data structures › Queues › Basics"}
+{"id": "@data-structures.4.2", "h": "690130d46b81", "t": "Design", "s": "Common data structures › Queues › Design"}
+{"id": "@data-structures.4.4", "h": "b9eedfff0027", "t": "Monotonic queue", "s": "Common data structures › Queues › Monotonic queue"}
+{"id": "@data-structures.5", "h": "f2379b50cdd1", "t": "Heaps (priority queues)", "s": "Common data structures › Heaps (priority queues)"}
+{"id": "@data-structures.5.1", "h": "56267829eaf6", "t": "Basics", "s": "Common data structures › Heaps (priority queues) › Basics"}
+{"id": "@data-structures.5.2", "h": "2b273fd029af", "t": "Advanced", "s": "Common data structures › Heaps (priority queues) › Advanced"}
+{"id": "@data-structures.5.3", "h": "1fe74a8de924", "t": "K-th smallest/largest", "s": "Common data structures › Heaps (priority queues) › K-th smallest/largest"}
+{"id": "@data-structures.5.4", "h": "5e372ad00633", "t": "Rearrange elements", "s": "Common data structures › Heaps (priority queues) › Rearrange elements"}
+{"id": "@data-structures.5.5", "h": "19d9004fde50", "t": "Regret heap (greedy with undo)", "s": "Common data structures › Heaps (priority queues) › Regret heap (greedy with undo)"}
+{"id": "@data-structures.5.6", "h": "03052e8612c1", "t": "Lazy-deletion heap", "s": "Common data structures › Heaps (priority queues) › Lazy-deletion heap"}
+{"id": "@data-structures.5.7", "h": "33fcf9405c1c", "t": "Two heaps (dynamic K-th smallest/largest)", "s": "Common data structures › Heaps (priority queues) › Two heaps (dynamic K-th smallest/largest)"}
+{"id": "@data-structures.6", "h": "6faacd8860f1", "t": "Trie", "s": "Common data structures › Trie"}
+{"id": "@data-structures.6.1", "h": "927ca280ff6c", "t": "Basics", "s": "Common data structures › Trie › Basics"}
+{"id": "@data-structures.6.2", "h": "abeedd72e1ff", "t": "Advanced", "s": "Common data structures › Trie › Advanced"}
+{"id": "@data-structures.6.3", "h": "a794a9c6868e", "t": "DP optimized with a trie", "s": "Common data structures › Trie › DP optimized with a trie"}
+{"id": "@data-structures.6.4", "h": "dccb3fd3af79", "t": "0-1 trie (XOR trie)", "s": "Common data structures › Trie › 0-1 trie (XOR trie)"}
+{"id": "@data-structures.7", "h": "4bee64a60124", "t": "Union-find", "s": "Common data structures › Union-find"}
+{"id": "@data-structures.7.1", "h": "a15eb1892b25", "t": "Basics", "s": "Common data structures › Union-find › Basics"}
+{"id": "@data-structures.7.2", "h": "3e12ab0c7550", "t": "Advanced", "s": "Common data structures › Union-find › Advanced"}
+{"id": "@data-structures.7.3", "h": "86539cd1d153", "t": "Union-find through intermediary nodes", "s": "Common data structures › Union-find › Union-find through intermediary nodes"}
+{"id": "@data-structures.7.6", "h": "ac499bcd4f20", "t": "Weighted union-find (edge weights)", "s": "Common data structures › Union-find › Weighted union-find (edge weights)"}
+{"id": "@data-structures.8", "h": "4908e0eaa1e1", "t": "Fenwick trees and segment trees", "s": "Common data structures › Fenwick trees and segment trees"}
+{"id": "@data-structures.8.1", "h": "d922ff72a762", "t": "Fenwick tree", "s": "Common data structures › Fenwick trees and segment trees › Fenwick tree"}
+{"id": "@data-structures.8.2", "h": "f65e176f9b7a", "t": "Inversions", "s": "Common data structures › Fenwick trees and segment trees › Inversions"}
+{"id": "@data-structures.8.3", "h": "96fd1e347243", "t": "Segment tree (no range updates)", "s": "Common data structures › Fenwick trees and segment trees › Segment tree (no range updates)"}
+{"id": "@data-structures.8.4", "h": "4bacca84e1c7", "t": "Lazy segment tree (range updates)", "s": "Common data structures › Fenwick trees and segment trees › Lazy segment tree (range updates)"}
+{"id": "@data-structures.8.5", "h": "6363ea592893", "t": "Dynamic segment tree (nodes on demand)", "s": "Common data structures › Fenwick trees and segment trees › Dynamic segment tree (nodes on demand)"}
+{"id": "@data-structures.our-design", "h": "10a757fb9d27", "t": "Design: hash tables and incremental counts", "s": "Common data structures › Design: hash tables and incremental counts"}
+{"id": "@data-structures.our-engineering", "h": "ceb8b795e7ef", "t": "Building engineering components (companies' own problems)", "s": "Common data structures › Building engineering components (companies' own problems)"}
+{"id": "@data-structures.our-hashing", "h": "2ce217f5077e", "t": "Hash tables: counting, duplicates, mapping", "s": "Common data structures › Hash tables: counting, duplicates, mapping"}
+{"id": "@dp", "h": "9b06df2bc556", "t": "Dynamic programming", "s": "Dynamic programming"}
+{"id": "@dp.1", "h": "779fcd8ffd86", "t": "Introductory DP", "s": "Dynamic programming › Introductory DP"}
+{"id": "@dp.1.1", "h": "72c4a480301d", "t": "Climbing Stairs", "s": "Dynamic programming › Introductory DP › Climbing Stairs"}
+{"id": "@dp.1.2", "h": "9be46cfee1e8", "t": "House Robber", "s": "Dynamic programming › Introductory DP › House Robber"}
+{"id": "@dp.1.3", "h": "dffe933ca49f", "t": "Maximum Subarray", "s": "Dynamic programming › Introductory DP › Maximum Subarray"}
+{"id": "@dp.10", "h": "e4f08c7249ef", "t": "Digit DP", "s": "Dynamic programming › Digit DP"}
+{"id": "@dp.10.1", "h": "79d3303c2409", "t": "Count valid elements", "s": "Dynamic programming › Digit DP › Count valid elements"}
+{"id": "@dp.10.2", "h": "b0465097e6bb", "t": "Sum the values of valid elements", "s": "Dynamic programming › Digit DP › Sum the values of valid elements"}
+{"id": "@dp.11", "h": "05418198b624", "t": "Optimizing DP", "s": "Dynamic programming › Optimizing DP"}
+{"id": "@dp.11.1", "h": "0101809fd6fa", "t": "DP optimized with prefix sums", "s": "Dynamic programming › Optimizing DP › DP optimized with prefix sums"}
+{"id": "@dp.11.3", "h": "70e10f06534f", "t": "DP optimized with a monotonic queue", "s": "Dynamic programming › Optimizing DP › DP optimized with a monotonic queue"}
+{"id": "@dp.11.5", "h": "dfde908d796c", "t": "DP optimized with a trie", "s": "Dynamic programming › Optimizing DP › DP optimized with a trie"}
+{"id": "@dp.11.6", "h": "dbde8ff1e2a0", "t": "DP optimized with matrix exponentiation", "s": "Dynamic programming › Optimizing DP › DP optimized with matrix exponentiation"}
+{"id": "@dp.11.7", "h": "cf9f421b9802", "t": "DP optimized with the convex hull trick", "s": "Dynamic programming › Optimizing DP › DP optimized with the convex hull trick"}
+{"id": "@dp.12", "h": "357a6222caee", "t": "Tree DP", "s": "Dynamic programming › Tree DP"}
+{"id": "@dp.12.4", "h": "ac24720465a1", "t": "Rerooting DP", "s": "Dynamic programming › Tree DP › Rerooting DP"}
+{"id": "@dp.14", "h": "96aeffbf1758", "t": "Game DP", "s": "Dynamic programming › Game DP"}
+{"id": "@dp.15", "h": "e5360e8d0680", "t": "Probability DP, expectation DP", "s": "Dynamic programming › Probability DP, expectation DP"}
+{"id": "@dp.2", "h": "922b9adabfa6", "t": "Grid DP", "s": "Dynamic programming › Grid DP"}
+{"id": "@dp.2.1", "h": "798cbe9317b6", "t": "Basics", "s": "Dynamic programming › Grid DP › Basics"}
+{"id": "@dp.2.2", "h": "80b14973301c", "t": "Advanced", "s": "Dynamic programming › Grid DP › Advanced"}
+{"id": "@dp.3", "h": "95b2338daaa1", "t": "Knapsack", "s": "Dynamic programming › Knapsack"}
+{"id": "@dp.3.1", "h": "f775830cdde8", "t": "0-1 knapsack", "s": "Dynamic programming › Knapsack › 0-1 knapsack"}
+{"id": "@dp.3.2", "h": "3e88f43ec80c", "t": "Unbounded knapsack", "s": "Dynamic programming › Knapsack › Unbounded knapsack"}
+{"id": "@dp.3.4", "h": "abe5154908b5", "t": "Grouped knapsack", "s": "Dynamic programming › Knapsack › Grouped knapsack"}
+{"id": "@dp.4", "h": "ca6740a19c77", "t": "Classic linear DP", "s": "Dynamic programming › Classic linear DP"}
+{"id": "@dp.4.1", "h": "f4dc87ac5041", "t": "Longest Common Subsequence (LCS)", "s": "Dynamic programming › Classic linear DP › Longest Common Subsequence (LCS)"}
+{"id": "@dp.4.1.1", "h": "a4a788a0758f", "t": "Basics", "s": "Dynamic programming › Classic linear DP › Longest Common Subsequence (LCS) › Basics"}
+{"id": "@dp.4.1.2", "h": "da869fb21f4a", "t": "Advanced", "s": "Dynamic programming › Classic linear DP › Longest Common Subsequence (LCS) › Advanced"}
+{"id": "@dp.4.2", "h": "ad7b5d33368e", "t": "Longest Increasing Subsequence (LIS)", "s": "Dynamic programming › Classic linear DP › Longest Increasing Subsequence (LIS)"}
+{"id": "@dp.4.2.1", "h": "514c96b56115", "t": "Basics", "s": "Dynamic programming › Classic linear DP › Longest Increasing Subsequence (LIS) › Basics"}
+{"id": "@dp.4.2.2", "h": "bafa6543fd1e", "t": "Advanced", "s": "Dynamic programming › Classic linear DP › Longest Increasing Subsequence (LIS) › Advanced"}
+{"id": "@dp.5", "h": "7ff01d38db2f", "t": "Partition DP", "s": "Dynamic programming › Partition DP"}
+{"id": "@dp.5.1", "h": "fe551c9b28ac", "t": "Decide whether a partition exists", "s": "Dynamic programming › Partition DP › Decide whether a partition exists"}
+{"id": "@dp.5.2", "h": "d9a848dc7ead", "t": "Optimal partition", "s": "Dynamic programming › Partition DP › Optimal partition"}
+{"id": "@dp.5.3", "h": "6c0fa8e18466", "t": "Constrained number of parts", "s": "Dynamic programming › Partition DP › Constrained number of parts"}
+{"id": "@dp.6", "h": "fd827d6fe2fb", "t": "State machine DP", "s": "Dynamic programming › State machine DP"}
+{"id": "@dp.6.1", "h": "eb0104bc8ff5", "t": "Best Time to Buy and Sell Stock", "s": "Dynamic programming › State machine DP › Best Time to Buy and Sell Stock"}
+{"id": "@dp.6.2", "h": "2c10337fc00e", "t": "Basics", "s": "Dynamic programming › State machine DP › Basics"}
+{"id": "@dp.6.3", "h": "daeefe09a0b9", "t": "Advanced", "s": "Dynamic programming › State machine DP › Advanced"}
+{"id": "@dp.7", "h": "db0f44db8ccc", "t": "Other linear DP", "s": "Dynamic programming › Other linear DP"}
+{"id": "@dp.7.1", "h": "8820256f0bbf", "t": "1D DP", "s": "Dynamic programming › Other linear DP › 1D DP"}
+{"id": "@dp.7.2", "h": "a1705118ba69", "t": "Disjoint intervals", "s": "Dynamic programming › Other linear DP › Disjoint intervals"}
+{"id": "@dp.7.3", "h": "b02b9a6cb7ae", "t": "Subarray DP", "s": "Dynamic programming › Other linear DP › Subarray DP"}
+{"id": "@dp.7.4", "h": "8846abe0c7e2", "t": "Valid subsequence DP", "s": "Dynamic programming › Other linear DP › Valid subsequence DP"}
+{"id": "@dp.7.5", "h": "569e62c984c2", "t": "Submatrix DP", "s": "Dynamic programming › Other linear DP › Submatrix DP"}
+{"id": "@dp.7.6", "h": "b3ed941af62b", "t": "Multidimensional DP", "s": "Dynamic programming › Other linear DP › Multidimensional DP"}
+{"id": "@dp.8", "h": "c08b59848f95", "t": "Interval DP", "s": "Dynamic programming › Interval DP"}
+{"id": "@dp.8.1", "h": "274c5fc44970", "t": "Longest Palindromic Subsequence", "s": "Dynamic programming › Interval DP › Longest Palindromic Subsequence"}
+{"id": "@dp.8.2", "h": "3c7ace447de5", "t": "Interval DP", "s": "Dynamic programming › Interval DP › Interval DP"}
+{"id": "@dp.9", "h": "4eb09d661302", "t": "Bitmask DP", "s": "Dynamic programming › Bitmask DP"}
+{"id": "@dp.9.1", "h": "2dc174161bb2", "t": "Permutation bitmask DP ① neighbors don't matter", "s": "Dynamic programming › Bitmask DP › Permutation bitmask DP ① neighbors don't matter"}
+{"id": "@dp.9.3", "h": "0ad82cc0c3f8", "t": "Traveling salesman problem (TSP)", "s": "Dynamic programming › Bitmask DP › Traveling salesman problem (TSP)"}
+{"id": "@dp.9.4", "h": "d364cd20cb12", "t": "Subset bitmask DP", "s": "Dynamic programming › Bitmask DP › Subset bitmask DP"}
+{"id": "@dp.9.5", "h": "c91c29677c2c", "t": "Broken profile DP", "s": "Dynamic programming › Bitmask DP › Broken profile DP"}
+{"id": "@dp.9.6", "h": "121b9e1cc487", "t": "SOS DP", "s": "Dynamic programming › Bitmask DP › SOS DP"}
+{"id": "@dp.9.7", "h": "3c4b2d6f7d05", "t": "Other bitmask DP", "s": "Dynamic programming › Bitmask DP › Other bitmask DP"}
+{"id": "@graph", "h": "b135f3b1f45a", "t": "Graph algorithms", "s": "Graph algorithms"}
+{"id": "@graph.1", "h": "674f11064c5a", "t": "Graph traversal", "s": "Graph algorithms › Graph traversal"}
+{"id": "@graph.1.1", "h": "8df63e217432", "t": "Depth-first search (DFS)", "s": "Graph algorithms › Graph traversal › Depth-first search (DFS)"}
+{"id": "@graph.1.2", "h": "b08c3214f937", "t": "Breadth-first search (BFS)", "s": "Graph algorithms › Graph traversal › Breadth-first search (BFS)"}
+{"id": "@graph.1.3", "h": "7f489150c916", "t": "Model as a graph + BFS shortest path", "s": "Graph algorithms › Graph traversal › Model as a graph + BFS shortest path"}
+{"id": "@graph.2", "h": "a0ca58910e30", "t": "Topological sort", "s": "Graph algorithms › Topological sort"}
+{"id": "@graph.2.1", "h": "b5490ffbb59d", "t": "Topological sort", "s": "Graph algorithms › Topological sort › Topological sort"}
+{"id": "@graph.2.2", "h": "e8e87a5e55b7", "t": "DP in topological order", "s": "Graph algorithms › Topological sort › DP in topological order"}
+{"id": "@graph.3", "h": "3921545aa362", "t": "Shortest paths", "s": "Graph algorithms › Shortest paths"}
+{"id": "@graph.3.1", "h": "264906f684a9", "t": "Single-source shortest paths: Dijkstra", "s": "Graph algorithms › Shortest paths › Single-source shortest paths: Dijkstra"}
+{"id": "@graph.3.2", "h": "bd98b6876a11", "t": "All-pairs shortest paths: Floyd", "s": "Graph algorithms › Shortest paths › All-pairs shortest paths: Floyd"}
+{"id": "@graph.4", "h": "94943c722e0b", "t": "Minimum spanning tree", "s": "Graph algorithms › Minimum spanning tree"}
+{"id": "@graph.5", "h": "1c1af8255177", "t": "Eulerian path/Eulerian circuit", "s": "Graph algorithms › Eulerian path/Eulerian circuit"}
+{"id": "@graph.7", "h": "a0cda1fb356c", "t": "Bipartite coloring", "s": "Graph algorithms › Bipartite coloring"}
+{"id": "@graph.9", "h": "bafd1aeac385", "t": "Other", "s": "Graph algorithms › Other"}
+{"id": "@greedy", "h": "95ccd1839b9e", "t": "Greedy algorithms", "s": "Greedy algorithms"}
+{"id": "@greedy.1", "h": "5c564f1d2b2e", "t": "Greedy strategies", "s": "Greedy algorithms › Greedy strategies"}
+{"id": "@greedy.1.1", "h": "140b6b3931d1", "t": "Greedy from the smallest/largest", "s": "Greedy algorithms › Greedy strategies › Greedy from the smallest/largest"}
+{"id": "@greedy.1.2", "h": "4955dc57c2cc", "t": "Pairing within one sequence", "s": "Greedy algorithms › Greedy strategies › Pairing within one sequence"}
+{"id": "@greedy.1.3", "h": "5a1b7bbfe7c2", "t": "Pairing across two sequences", "s": "Greedy algorithms › Greedy strategies › Pairing across two sequences"}
+{"id": "@greedy.1.4", "h": "abc2a315fb49", "t": "Greedy from the leftmost/rightmost", "s": "Greedy algorithms › Greedy strategies › Greedy from the leftmost/rightmost"}
+{"id": "@greedy.1.6", "h": "921835645fb3", "t": "Enumerate first, then greedy", "s": "Greedy algorithms › Greedy strategies › Enumerate first, then greedy"}
+{"id": "@greedy.1.7", "h": "94763cc7ddc6", "t": "Exchange argument", "s": "Greedy algorithms › Greedy strategies › Exchange argument"}
+{"id": "@greedy.1.8", "h": "a32bb8e6b8e4", "t": "Adjacent items differ", "s": "Greedy algorithms › Greedy strategies › Adjacent items differ"}
+{"id": "@greedy.2", "h": "9d5e5eeb8190", "t": "Interval greedy", "s": "Greedy algorithms › Interval greedy"}
+{"id": "@greedy.2.1", "h": "71858b7afc44", "t": "Interval covering", "s": "Greedy algorithms › Interval greedy › Interval covering"}
+{"id": "@greedy.2.3", "h": "3e88e82dce3b", "t": "Choosing points to hit intervals", "s": "Greedy algorithms › Interval greedy › Choosing points to hit intervals"}
+{"id": "@greedy.2.4", "h": "b614758f0314", "t": "Disjoint intervals", "s": "Greedy algorithms › Interval greedy › Disjoint intervals"}
+{"id": "@greedy.2.5", "h": "0af99e1ccf22", "t": "Merge Intervals", "s": "Greedy algorithms › Interval greedy › Merge Intervals"}
+{"id": "@greedy.2.6", "h": "46f1f5b97d5c", "t": "Other interval greedy", "s": "Greedy algorithms › Interval greedy › Other interval greedy"}
+{"id": "@greedy.3", "h": "d8f31e3a4b42", "t": "String greedy", "s": "Greedy algorithms › String greedy"}
+{"id": "@greedy.3.1", "h": "f3b31ff05395", "t": "Lexicographically smallest/largest", "s": "Greedy algorithms › String greedy › Lexicographically smallest/largest"}
+{"id": "@greedy.3.2", "h": "5e6de7661b18", "t": "Palindrome greedy", "s": "Greedy algorithms › String greedy › Palindrome greedy"}
+{"id": "@greedy.4", "h": "d6e114c4efbf", "t": "Math greedy", "s": "Greedy algorithms › Math greedy"}
+{"id": "@greedy.4.1", "h": "4d5ada505671", "t": "Basics", "s": "Greedy algorithms › Math greedy › Basics"}
+{"id": "@greedy.4.2", "h": "4a5e404c111b", "t": "Product greedy", "s": "Greedy algorithms › Math greedy › Product greedy"}
+{"id": "@greedy.4.3", "h": "03eb368a7496", "t": "Rearrangement inequality", "s": "Greedy algorithms › Math greedy › Rearrangement inequality"}
+{"id": "@greedy.4.5", "h": "3f16b5fca4cc", "t": "Median greedy", "s": "Greedy algorithms › Math greedy › Median greedy"}
+{"id": "@greedy.5", "h": "a3199f3b33d7", "t": "Insight problems", "s": "Greedy algorithms › Insight problems"}
+{"id": "@greedy.5.1", "h": "d71d2f6dd1d0", "t": "From special to general", "s": "Greedy algorithms › Insight problems › From special to general"}
+{"id": "@greedy.5.2", "h": "252dd532e5aa", "t": "Brainteasers", "s": "Greedy algorithms › Insight problems › Brainteasers"}
+{"id": "@greedy.5.3", "h": "942096eaf455", "t": "Equivalent transformation", "s": "Greedy algorithms › Insight problems › Equivalent transformation"}
+{"id": "@greedy.5.4", "h": "660e233362d9", "t": "Think in reverse", "s": "Greedy algorithms › Insight problems › Think in reverse"}
+{"id": "@greedy.5.5", "h": "243464c7b6d0", "t": "Contribution technique", "s": "Greedy algorithms › Insight problems › Contribution technique"}
+{"id": "@greedy.5.6", "h": "5fd6794eaf23", "t": "Two passes", "s": "Greedy algorithms › Insight problems › Two passes"}
+{"id": "@greedy.5.8", "h": "f361a226c898", "t": "Case analysis", "s": "Greedy algorithms › Insight problems › Case analysis"}
+{"id": "@greedy.6", "h": "d767a25ecaa6", "t": "Constructive problems", "s": "Greedy algorithms › Constructive problems"}
+{"id": "@greedy.7", "h": "55306fb8db07", "t": "Interactive problems", "s": "Greedy algorithms › Interactive problems"}
+{"id": "@greedy.8", "h": "d22e61bbaa5a", "t": "Other", "s": "Greedy algorithms › Other"}
+{"id": "@grid", "h": "2ad806fffd3f", "t": "Grids", "s": "Grids"}
+{"id": "@grid.1", "h": "56932ad5bbe4", "t": "Grid DFS", "s": "Grids › Grid DFS"}
+{"id": "@grid.2", "h": "b18039be24e9", "t": "Grid BFS", "s": "Grids › Grid BFS"}
+{"id": "@grid.3", "h": "97111d899591", "t": "Grid 0-1 BFS", "s": "Grids › Grid 0-1 BFS"}
+{"id": "@grid.5", "h": "86253d38afe8", "t": "Combined applications", "s": "Grids › Combined applications"}
+{"id": "@grid.our-matrix-sim", "h": "08b1cd066286", "t": "Matrix simulation (spiral, transpose, in-place marks, row/column counts)", "s": "Grids › Matrix simulation (spiral, transpose, in-place marks, row/column counts)"}
+{"id": "@list-tree-backtracking", "h": "f39616f3903f", "t": "Linked lists, binary trees and backtracking", "s": "Linked lists, binary trees and backtracking"}
+{"id": "@list-tree-backtracking.1", "h": "bf296395857d", "t": "Linked lists", "s": "Linked lists, binary trees and backtracking › Linked lists"}
+{"id": "@list-tree-backtracking.1.1", "h": "62e371d3de43", "t": "Traverse a list", "s": "Linked lists, binary trees and backtracking › Linked lists › Traverse a list"}
+{"id": "@list-tree-backtracking.1.10", "h": "7474d961316b", "t": "Combined applications", "s": "Linked lists, binary trees and backtracking › Linked lists › Combined applications"}
+{"id": "@list-tree-backtracking.1.11", "h": "2f2939fd702d", "t": "Other", "s": "Linked lists, binary trees and backtracking › Linked lists › Other"}
+{"id": "@list-tree-backtracking.1.2", "h": "bddb7201fb6e", "t": "Delete nodes", "s": "Linked lists, binary trees and backtracking › Linked lists › Delete nodes"}
+{"id": "@list-tree-backtracking.1.3", "h": "4bde00d71095", "t": "Insert nodes", "s": "Linked lists, binary trees and backtracking › Linked lists › Insert nodes"}
+{"id": "@list-tree-backtracking.1.4", "h": "a17a8fb72415", "t": "Reverse a list", "s": "Linked lists, binary trees and backtracking › Linked lists › Reverse a list"}
+{"id": "@list-tree-backtracking.1.5", "h": "d938c2ec336f", "t": "Leading and trailing pointers", "s": "Linked lists, binary trees and backtracking › Linked lists › Leading and trailing pointers"}
+{"id": "@list-tree-backtracking.1.6", "h": "20b764e1430f", "t": "Fast and slow pointers", "s": "Linked lists, binary trees and backtracking › Linked lists › Fast and slow pointers"}
+{"id": "@list-tree-backtracking.1.7", "h": "4343772bcb3a", "t": "Two pointers", "s": "Linked lists, binary trees and backtracking › Linked lists › Two pointers"}
+{"id": "@list-tree-backtracking.1.8", "h": "dd19f12e7feb", "t": "Merge lists", "s": "Linked lists, binary trees and backtracking › Linked lists › Merge lists"}
+{"id": "@list-tree-backtracking.1.9", "h": "6480d563616c", "t": "Divide and conquer", "s": "Linked lists, binary trees and backtracking › Linked lists › Divide and conquer"}
+{"id": "@list-tree-backtracking.2", "h": "a37b4a76ef26", "t": "Binary trees", "s": "Linked lists, binary trees and backtracking › Binary trees"}
+{"id": "@list-tree-backtracking.2.1", "h": "3ff089b0e730", "t": "Traverse a binary tree", "s": "Linked lists, binary trees and backtracking › Binary trees › Traverse a binary tree"}
+{"id": "@list-tree-backtracking.2.10", "h": "d9adcade9253", "t": "Construct a binary tree", "s": "Linked lists, binary trees and backtracking › Binary trees › Construct a binary tree"}
+{"id": "@list-tree-backtracking.2.11", "h": "74ab4d5b47a3", "t": "Insert/delete nodes", "s": "Linked lists, binary trees and backtracking › Binary trees › Insert/delete nodes"}
+{"id": "@list-tree-backtracking.2.12", "h": "392bf134b6ed", "t": "Tree DP", "s": "Linked lists, binary trees and backtracking › Binary trees › Tree DP"}
+{"id": "@list-tree-backtracking.2.13", "h": "14b3fa558cb8", "t": "Binary tree BFS", "s": "Linked lists, binary trees and backtracking › Binary trees › Binary tree BFS"}
+{"id": "@list-tree-backtracking.2.14", "h": "c4d6f3bc0d3b", "t": "Linked list + binary tree", "s": "Linked lists, binary trees and backtracking › Binary trees › Linked list + binary tree"}
+{"id": "@list-tree-backtracking.2.15", "h": "0f18f63a607f", "t": "N-ary trees", "s": "Linked lists, binary trees and backtracking › Binary trees › N-ary trees"}
+{"id": "@list-tree-backtracking.2.16", "h": "79fc6da470c6", "t": "Other", "s": "Linked lists, binary trees and backtracking › Binary trees › Other"}
+{"id": "@list-tree-backtracking.2.2", "h": "8e28f65ef346", "t": "Top-down DFS (preorder)", "s": "Linked lists, binary trees and backtracking › Binary trees › Top-down DFS (preorder)"}
+{"id": "@list-tree-backtracking.2.3", "h": "c92f4daf1a3f", "t": "Bottom-up DFS (postorder)", "s": "Linked lists, binary trees and backtracking › Binary trees › Bottom-up DFS (postorder)"}
+{"id": "@list-tree-backtracking.2.4", "h": "b112e484b04d", "t": "Bottom-up DFS: delete nodes", "s": "Linked lists, binary trees and backtracking › Binary trees › Bottom-up DFS: delete nodes"}
+{"id": "@list-tree-backtracking.2.5", "h": "0065970c24a6", "t": "Pass values down and return them up", "s": "Linked lists, binary trees and backtracking › Binary trees › Pass values down and return them up"}
+{"id": "@list-tree-backtracking.2.6", "h": "eff540129622", "t": "Diameter of a binary tree", "s": "Linked lists, binary trees and backtracking › Binary trees › Diameter of a binary tree"}
+{"id": "@list-tree-backtracking.2.7", "h": "6a865185f01c", "t": "Backtracking", "s": "Linked lists, binary trees and backtracking › Binary trees › Backtracking"}
+{"id": "@list-tree-backtracking.2.8", "h": "062a078ebca5", "t": "Lowest common ancestor", "s": "Linked lists, binary trees and backtracking › Binary trees › Lowest common ancestor"}
+{"id": "@list-tree-backtracking.2.9", "h": "2b94e68cb723", "t": "Binary search trees", "s": "Linked lists, binary trees and backtracking › Binary trees › Binary search trees"}
+{"id": "@list-tree-backtracking.3", "h": "6ffd005d83b6", "t": "General trees", "s": "Linked lists, binary trees and backtracking › General trees"}
+{"id": "@list-tree-backtracking.3.1", "h": "5978a1204942", "t": "Traversal", "s": "Linked lists, binary trees and backtracking › General trees › Traversal"}
+{"id": "@list-tree-backtracking.3.2", "h": "e2911465c15a", "t": "Top-down DFS", "s": "Linked lists, binary trees and backtracking › General trees › Top-down DFS"}
+{"id": "@list-tree-backtracking.3.3", "h": "78bcc83d94ef", "t": "Bottom-up DFS", "s": "Linked lists, binary trees and backtracking › General trees › Bottom-up DFS"}
+{"id": "@list-tree-backtracking.3.4", "h": "b121651260ab", "t": "Pass values down and return them up", "s": "Linked lists, binary trees and backtracking › General trees › Pass values down and return them up"}
+{"id": "@list-tree-backtracking.3.5", "h": "209b354a83c2", "t": "Tree diameter", "s": "Linked lists, binary trees and backtracking › General trees › Tree diameter"}
+{"id": "@list-tree-backtracking.3.8", "h": "c7a84cff2c2b", "t": "Lowest common ancestor (LCA), binary lifting", "s": "Linked lists, binary trees and backtracking › General trees › Lowest common ancestor (LCA), binary lifting"}
+{"id": "@list-tree-backtracking.3.our-nested", "h": "0b7dbadd4111", "t": "Recursion on nested structures (nested lists, JSON, comment trees)", "s": "Linked lists, binary trees and backtracking › General trees › Recursion on nested structures (nested lists, JSON, comment trees)"}
+{"id": "@list-tree-backtracking.4", "h": "fc3eb53556ba", "t": "Backtracking", "s": "Linked lists, binary trees and backtracking › Backtracking"}
+{"id": "@list-tree-backtracking.4.1", "h": "a7cf554e354a", "t": "Subset backtracking", "s": "Linked lists, binary trees and backtracking › Backtracking › Subset backtracking"}
+{"id": "@list-tree-backtracking.4.2", "h": "becc67cbfed7", "t": "Partition backtracking", "s": "Linked lists, binary trees and backtracking › Backtracking › Partition backtracking"}
+{"id": "@list-tree-backtracking.4.3", "h": "51e23192d6db", "t": "Combination backtracking", "s": "Linked lists, binary trees and backtracking › Backtracking › Combination backtracking"}
+{"id": "@list-tree-backtracking.4.4", "h": "fade01f8b5e4", "t": "Permutation backtracking", "s": "Linked lists, binary trees and backtracking › Backtracking › Permutation backtracking"}
+{"id": "@list-tree-backtracking.4.5", "h": "b37ee1b592e2", "t": "Backtracking with duplicate elements", "s": "Linked lists, binary trees and backtracking › Backtracking › Backtracking with duplicate elements"}
+{"id": "@list-tree-backtracking.4.6", "h": "e6903dc56157", "t": "Search", "s": "Linked lists, binary trees and backtracking › Backtracking › Search"}
+{"id": "@list-tree-backtracking.4.7", "h": "f58ed9a50b64", "t": "Meet in the middle", "s": "Linked lists, binary trees and backtracking › Backtracking › Meet in the middle"}
+{"id": "@list-tree-backtracking.5", "h": "d9c296271645", "t": "Other recursion/divide and conquer", "s": "Linked lists, binary trees and backtracking › Other recursion/divide and conquer"}
+{"id": "@math", "h": "afa341aa3f34", "t": "Math algorithms", "s": "Math algorithms"}
+{"id": "@math.1", "h": "4ea32b4b07d9", "t": "Number theory", "s": "Math algorithms › Number theory"}
+{"id": "@math.1.1", "h": "128242cbd4ed", "t": "Primality test", "s": "Math algorithms › Number theory › Primality test"}
+{"id": "@math.1.12", "h": "f5ed9390b2a1", "t": "Other", "s": "Math algorithms › Number theory › Other"}
+{"id": "@math.1.2", "h": "0e43f7d3a6e8", "t": "Precompute primes (sieve)", "s": "Math algorithms › Number theory › Precompute primes (sieve)"}
+{"id": "@math.1.3", "h": "8684bc06add5", "t": "Prime factorization", "s": "Math algorithms › Number theory › Prime factorization"}
+{"id": "@math.1.4", "h": "d4c4ca621c64", "t": "Factorizing factorials", "s": "Math algorithms › Number theory › Factorizing factorials"}
+{"id": "@math.1.5", "h": "b2587cfe0abd", "t": "Divisors", "s": "Math algorithms › Number theory › Divisors"}
+{"id": "@math.1.6", "h": "4e672e865d37", "t": "Greatest common divisor (GCD)", "s": "Math algorithms › Number theory › Greatest common divisor (GCD)"}
+{"id": "@math.1.7", "h": "de635663db45", "t": "Least common multiple (LCM)", "s": "Math algorithms › Number theory › Least common multiple (LCM)"}
+{"id": "@math.1.8", "h": "f5173832151e", "t": "Coprimality", "s": "Math algorithms › Number theory › Coprimality"}
+{"id": "@math.1.9", "h": "617c719212dc", "t": "Congruence", "s": "Math algorithms › Number theory › Congruence"}
+{"id": "@math.2", "h": "7e8a83efa3cb", "t": "Combinatorics", "s": "Math algorithms › Combinatorics"}
+{"id": "@math.2.1", "h": "136f95552752", "t": "Multiplication principle", "s": "Math algorithms › Combinatorics › Multiplication principle"}
+{"id": "@math.2.2", "h": "9796acd1ef3e", "t": "Counting combinations", "s": "Math algorithms › Combinatorics › Counting combinations"}
+{"id": "@math.4", "h": "3f81f6455270", "t": "Game theory", "s": "Math algorithms › Game theory"}
+{"id": "@math.5", "h": "37362405ec12", "t": "Computational geometry", "s": "Math algorithms › Computational geometry"}
+{"id": "@math.5.1", "h": "88ae0aefa9dc", "t": "Points, lines", "s": "Math algorithms › Computational geometry › Points, lines"}
+{"id": "@math.5.3", "h": "18fffa4c12a3", "t": "Rectangles, polygons", "s": "Math algorithms › Computational geometry › Rectangles, polygons"}
+{"id": "@math.5.4", "h": "ef00bf8764ec", "t": "Convex hull", "s": "Math algorithms › Computational geometry › Convex hull"}
+{"id": "@math.6", "h": "7565d0752dae", "t": "Randomized algorithms", "s": "Math algorithms › Randomized algorithms"}
+{"id": "@math.6.1", "h": "43e94623a903", "t": "Random numbers", "s": "Math algorithms › Randomized algorithms › Random numbers"}
+{"id": "@math.7", "h": "61a1629ab1ef", "t": "Miscellaneous", "s": "Math algorithms › Miscellaneous"}
+{"id": "@math.7.1", "h": "ee3d7073162a", "t": "Palindrome numbers", "s": "Math algorithms › Miscellaneous › Palindrome numbers"}
+{"id": "@math.7.10", "h": "c1fc7662d233", "t": "Other", "s": "Math algorithms › Miscellaneous › Other"}
+{"id": "@math.7.2", "h": "8d3da2d9ddc5", "t": "Integer partition", "s": "Math algorithms › Miscellaneous › Integer partition"}
+{"id": "@math.7.3", "h": "4a6feb18a8eb", "t": "Manhattan and Chebyshev distance", "s": "Math algorithms › Miscellaneous › Manhattan and Chebyshev distance"}
+{"id": "@math.7.5", "h": "145960a13373", "t": "Fast Walsh transform (FWT)", "s": "Math algorithms › Miscellaneous › Fast Walsh transform (FWT)"}
+{"id": "@math.7.8", "h": "2849b987bcfb", "t": "Boyer-Moore voting", "s": "Math algorithms › Miscellaneous › Boyer-Moore voting"}
+{"id": "@math.7.9", "h": "bcb4b1dca290", "t": "Determine a digit", "s": "Math algorithms › Miscellaneous › Determine a digit"}
+{"id": "@math.7.our-carry", "h": "83d9ae4c462b", "t": "Column arithmetic (big-number addition, multiplication, carries)", "s": "Math algorithms › Miscellaneous › Column arithmetic (big-number addition, multiplication, carries)"}
+{"id": "@math.7.our-date-time", "h": "7442caaea33e", "t": "Date and time conversion", "s": "Math algorithms › Miscellaneous › Date and time conversion"}
+{"id": "@monotonic-stack", "h": "b39641eb2528", "t": "Monotonic stack", "s": "Monotonic stack"}
+{"id": "@monotonic-stack.1", "h": "57540c129d50", "t": "Monotonic stack", "s": "Monotonic stack › Monotonic stack"}
+{"id": "@monotonic-stack.1.1", "h": "602cf21dbaef", "t": "Basics", "s": "Monotonic stack › Monotonic stack › Basics"}
+{"id": "@monotonic-stack.1.2", "h": "5cf2e161b457", "t": "Advanced", "s": "Monotonic stack › Monotonic stack › Advanced"}
+{"id": "@monotonic-stack.2", "h": "1eff1848a8fa", "t": "Rectangles", "s": "Monotonic stack › Rectangles"}
+{"id": "@monotonic-stack.3", "h": "d3d603c9398e", "t": "Contribution technique", "s": "Monotonic stack › Contribution technique"}
+{"id": "@monotonic-stack.4", "h": "da9a3e5940ba", "t": "Lexicographically smallest", "s": "Monotonic stack › Lexicographically smallest"}
+{"id": "@sliding-window", "h": "1d534a3cf128", "t": "Sliding window and two pointers", "s": "Sliding window and two pointers"}
+{"id": "@sliding-window.1", "h": "dbc01821d425", "t": "Fixed-length sliding window", "s": "Sliding window and two pointers › Fixed-length sliding window"}
+{"id": "@sliding-window.1.1", "h": "5b2eb11a1b73", "t": "Basics", "s": "Sliding window and two pointers › Fixed-length sliding window › Basics"}
+{"id": "@sliding-window.1.2", "h": "036e9b3a8a2f", "t": "Advanced (optional)", "s": "Sliding window and two pointers › Fixed-length sliding window › Advanced (optional)"}
+{"id": "@sliding-window.2", "h": "796c1ed97c22", "t": "Variable-length sliding window", "s": "Sliding window and two pointers › Variable-length sliding window"}
+{"id": "@sliding-window.2.1", "h": "772de5083b5f", "t": "Shorter stays valid/find the longest/maximum", "s": "Sliding window and two pointers › Variable-length sliding window › Shorter stays valid/find the longest/maximum"}
+{"id": "@sliding-window.2.1.1", "h": "c59ba4d8f054", "t": "Basics", "s": "Sliding window and two pointers › Variable-length sliding window › Shorter stays valid/find the longest/maximum › Basics"}
+{"id": "@sliding-window.2.1.2", "h": "c82a4516a33c", "t": "Advanced (optional)", "s": "Sliding window and two pointers › Variable-length sliding window › Shorter stays valid/find the longest/maximum › Advanced (optional)"}
+{"id": "@sliding-window.2.2", "h": "efe2b5783a85", "t": "Longer stays valid/find the shortest/minimum", "s": "Sliding window and two pointers › Variable-length sliding window › Longer stays valid/find the shortest/minimum"}
+{"id": "@sliding-window.2.3", "h": "dfb2b6b05fc5", "t": "Count subarrays", "s": "Sliding window and two pointers › Variable-length sliding window › Count subarrays"}
+{"id": "@sliding-window.2.3.1", "h": "a3051da80eea", "t": "Shorter stays valid", "s": "Sliding window and two pointers › Variable-length sliding window › Count subarrays › Shorter stays valid"}
+{"id": "@sliding-window.2.3.2", "h": "d5d97fb4c8da", "t": "Longer stays valid", "s": "Sliding window and two pointers › Variable-length sliding window › Count subarrays › Longer stays valid"}
+{"id": "@sliding-window.2.3.3", "h": "40c16e8aac81", "t": "\"Exactly K\" sliding window", "s": "Sliding window and two pointers › Variable-length sliding window › Count subarrays › \"Exactly K\" sliding window"}
+{"id": "@sliding-window.2.4", "h": "cc5a9b95ce40", "t": "Other (optional)", "s": "Sliding window and two pointers › Variable-length sliding window › Other (optional)"}
+{"id": "@sliding-window.3", "h": "848900ebf73e", "t": "Two pointers on one sequence", "s": "Sliding window and two pointers › Two pointers on one sequence"}
+{"id": "@sliding-window.3.1", "h": "356c4c139f57", "t": "Reverse a string", "s": "Sliding window and two pointers › Two pointers on one sequence › Reverse a string"}
+{"id": "@sliding-window.3.2", "h": "f02883f12223", "t": "Pointers moving toward each other", "s": "Sliding window and two pointers › Two pointers on one sequence › Pointers moving toward each other"}
+{"id": "@sliding-window.3.3", "h": "9664491b6a24", "t": "Pointers moving the same way", "s": "Sliding window and two pointers › Two pointers on one sequence › Pointers moving the same way"}
+{"id": "@sliding-window.3.5", "h": "116b1c1d5b79", "t": "In-place modification", "s": "Sliding window and two pointers › Two pointers on one sequence › In-place modification"}
+{"id": "@sliding-window.3.6", "h": "7e62d4c9e586", "t": "Two pointers on a matrix", "s": "Sliding window and two pointers › Two pointers on one sequence › Two pointers on a matrix"}
+{"id": "@sliding-window.4", "h": "e3c7256138cd", "t": "Two pointers on two sequences", "s": "Sliding window and two pointers › Two pointers on two sequences"}
+{"id": "@sliding-window.4.1", "h": "301bab154131", "t": "Two pointers", "s": "Sliding window and two pointers › Two pointers on two sequences › Two pointers"}
+{"id": "@sliding-window.4.2", "h": "b8fa065bbcff", "t": "Is Subsequence", "s": "Sliding window and two pointers › Two pointers on two sequences › Is Subsequence"}
+{"id": "@sliding-window.5", "h": "5dd31f65e3e4", "t": "Three pointers", "s": "Sliding window and two pointers › Three pointers"}
+{"id": "@sliding-window.6", "h": "f920d4bc83b1", "t": "Loop by group", "s": "Sliding window and two pointers › Loop by group"}
+{"id": "@string", "h": "f0142709b8bc", "t": "Strings", "s": "Strings"}
+{"id": "@string.1", "h": "5e0412b828b0", "t": "KMP (suffixes of prefixes)", "s": "Strings › KMP (suffixes of prefixes)"}
+{"id": "@string.10", "h": "584aea62d2a1", "t": "Other", "s": "Strings › Other"}
+{"id": "@string.3", "h": "325cc7e2a160", "t": "Manacher's algorithm (palindromes)", "s": "Strings › Manacher's algorithm (palindromes)"}
+{"id": "@string.4", "h": "1c31419b3a03", "t": "String hashing", "s": "Strings › String hashing"}
+{"id": "@string.7", "h": "2834e4553e1f", "t": "Aho-Corasick automaton", "s": "Strings › Aho-Corasick automaton"}
+{"id": "@string.9", "h": "a680c2d21710", "t": "Subsequence automaton", "s": "Strings › Subsequence automaton"}
+{"id": "@string.our-number-text", "h": "ac3c8621031d", "t": "Converting numbers to and from text (Roman, English, Chinese numerals)", "s": "Strings › Converting numbers to and from text (Roman, English, Chinese numerals)"}
+{"id": "@string.our-string-parse", "h": "79f05cedca62", "t": "Splitting, scanning and validating strings", "s": "Strings › Splitting, scanning and validating strings"}

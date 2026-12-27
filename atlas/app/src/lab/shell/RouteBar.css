@@ -1,0 +1,16 @@
+.route { display: flex; align-items: center; gap: var(--s2); height: 40px; padding: 0 var(--s4); border-bottom: 1px solid var(--rule); background: var(--stock); font-size: 13px; }
+.route ol { display: flex; flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; gap: var(--s1); }
+.route li { flex: none; min-width: 0; }
+.route li a { display: flex; align-items: center; gap: var(--s2); height: 39px; min-width: 28px; padding: 0 var(--s2); justify-content: center; color: var(--pencil); border-bottom: 2px solid transparent; text-decoration: none; }
+.route li b { font-weight: 500; font-variant-numeric: tabular-nums; }
+.route li.is-open b { color: var(--faint); text-decoration: line-through; }
+/* every stop has its number; only this one and the next need their names */
+.route li span { display: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.route li.is-named { flex: 0 1 auto; }
+.route li.is-named span { display: block; }
+.route li a:hover { color: var(--ink); }
+.route li a[aria-current] { color: var(--graphite); font-weight: 500; border-color: var(--ink); }
+.route li a[aria-current] b { color: inherit; text-decoration: none; }
+.route .btn { flex: none; height: 28px; }
+.route-off { min-width: 28px; padding: 0; border-color: transparent; }
+@media (max-width: 700px) { .route { height: 48px; padding: 0 var(--s3); } .route li:not(:has([aria-current])) { display: none; } .route li a { height: 47px; } .route .btn { height: 44px; } .route-off { min-width: 44px; } }

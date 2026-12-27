@@ -1,0 +1,66 @@
+/* A sheet on its stack. The question never moves; only what is under it changes. The edges below are the cards left. */
+.focus { container: focus / inline-size; min-height: calc(100% - var(--stage-foot, 0px) - var(--progress-h, 38px)); display: flex; flex-direction: column; outline: none; overflow-x: clip; }
+.focus h1:focus { outline: none; }
+.focus-table { flex: 1; padding: clamp(16px, 5vh, 56px) clamp(14px, 5cqi, 56px) 0; }
+.focus-stack { --edge: 6px; position: relative; isolation: isolate; max-width: 820px; margin: 0 auto; padding-bottom: calc(var(--edge) * 12 + 28px); }
+.focus-sheet, .focus-under i { background: var(--card); border: 1px solid var(--rule-strong); border-radius: var(--r-card); }
+.focus-sheet { position: relative; z-index: 1; padding: clamp(22px, 4.5vh, 44px) clamp(20px, 6cqi, 64px) clamp(24px, 5vh, 48px); touch-action: pan-y pinch-zoom; }
+/* the sheets underneath are as large as this one; only their lower edges show */
+.focus-under { position: absolute; inset: 0 0 calc(var(--edge) * 12 + 28px); isolation: isolate; }
+.focus-under i { position: absolute; inset: 0; }
+.focus-under .is-1 { border-bottom: 3px solid var(--miss, var(--blight)); }
+.focus-under .is-2 { border-bottom: 3px solid var(--half, var(--pencil)); }
+.focus-under .is-3 { border-bottom: 3px solid var(--had, var(--leaf-4)); }
+.focus-sheet :is(pre, table, .diagram) { touch-action: auto; }
+.focus-q { min-width: 0; padding-bottom: clamp(20px, 3.5vh, 32px); }
+.focus h1 { font: 600 clamp(23px, 1.4cqi + 14px, 32px) / 1.35 var(--read-face, var(--sans)); letter-spacing: -0.015em; margin: 0; max-width: 24em; }
+.focus h1.focus-bare .ct { font: inherit; font-size: 22px; line-height: 1.6; letter-spacing: 0; max-width: 28em; word-break: normal; text-wrap: pretty; }
+.focus-q h1, .focus h1.focus-bare .ct { color: var(--ask, var(--graphite)); }
+.focus-q code { color: inherit; }
+.focus-q > .ct { color: var(--graphite); }
+.focus code { font-weight: inherit; }
+.focus h1 > code { font-family: var(--mono); font-size: 0.88em; }
+.focus-q > .ct { margin-top: var(--s4); font-size: 18px; }
+.focus-a { min-width: 0; padding-top: clamp(20px, 3.5vh, 32px); border-top: 1px solid var(--rule-strong); }
+.focus-a:focus-visible { outline: none; border-color: var(--ink); }
+.focus-blank { height: 164px; background: repeating-linear-gradient(transparent 0 40px, var(--rule-strong) 40px 41px); }
+.focus-blank p { margin: 0; line-height: 40px; font-size: 14px; color: var(--pencil); }
+.focus .ct a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.focus details { font-size: 15px; }
+
+.focus-foot { position: sticky; bottom: var(--stage-foot, 0px); z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: var(--s4); min-height: 64px; padding: var(--s2) clamp(12px, 5cqi, 56px); background: var(--stock); border-top: 1px solid var(--rule-strong); }
+.focus-turn { display: grid; grid-template-columns: minmax(0, auto); justify-content: start; text-align: left; gap: 1px; min-height: 44px; align-content: center; background: none; border: 0; padding: 0; cursor: pointer; color: var(--pencil); font-size: 13px; }
+.focus-turn--next { justify-content: end; text-align: right; }
+.focus-turn[aria-disabled="true"] { visibility: hidden; }
+.focus-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.focus-turn:hover .focus-name { color: var(--graphite); }
+.focus-word { color: var(--graphite); }
+.focus-chev { display: none; }
+.focus-show { height: 40px; padding: 0 var(--s6); font-size: 14px; color: var(--stock); background: var(--ink); border-color: var(--ink); }
+.focus-show:hover { color: var(--stock); border-color: var(--graphite); }
+.focus-show kbd { color: inherit; border-color: currentColor; }
+.focus-marks { display: flex; gap: var(--s2); }
+.focus-marks .btn { height: 40px; }
+
+.focus-result { padding: clamp(40px, 14vh, 140px) clamp(20px, 5cqi, 56px); width: 100%; max-width: 760px; margin: 0 auto; }
+.focus-result ul { list-style: none; padding: 0; margin: var(--s6) 0 0; border-top: 1px solid var(--rule); }
+.focus-result li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s4); border-bottom: 1px solid var(--rule); font-size: 13px; color: var(--pencil); }
+.focus-how { flex: none; display: inline-flex; align-items: center; gap: 7px; }
+.focus-how.is-1 { color: var(--miss, var(--blight)); }
+.focus-how.is-2 { color: var(--half, var(--pencil)); }
+.focus-link { background: none; border: 0; padding: 10px 0; text-align: left; font-size: 16px; line-height: 1.5; cursor: pointer; color: var(--graphite); min-height: 44px; }
+.focus-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.focus-after { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s6); }
+.focus-after .btn { height: auto; min-height: 40px; font-size: 14px; color: var(--graphite); border-color: var(--rule-strong); text-align: left; }
+
+@container focus (max-width: 640px) {
+  .focus-stack { --edge: 4px; }
+  .focus-foot { gap: var(--s2); }
+  .focus-word, .focus-name { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .focus-chev { display: block; width: 44px; font-size: 26px; line-height: 40px; text-align: center; color: var(--graphite); }
+  .focus-foot { grid-template-columns: 44px minmax(0, 1fr) 44px; }
+  .focus-show, .focus-marks .btn { height: 46px; }
+  .focus-marks { gap: 6px; }
+  .focus-marks .btn { flex: 1; padding: 0 4px; justify-content: center; }
+}
+@media (pointer: coarse) { .focus .btn, .focus summary { min-height: 44px; } }

@@ -1,0 +1,101 @@
+{"id": "#", "h": "bca67b4d8dc9", "t": "Senior craft: how senior engineers work"}
+{"id": "@t01.being-the-strongest", "h": "fca649a5ebae", "t": "Being the strongest", "s": "Don't be the bottleneck: multiply others instead of doing it all yourself"}
+{"id": "@t01.glue-work", "h": "8441aaa99c64", "t": "Glue work", "s": "Invisible coordination work: when to do it, how to make it visible, when to stop"}
+{"id": "@t01.owning-outcomes", "h": "cdc2d0931c03", "t": "Owning outcomes", "s": "Stay responsible for the result past launch; look at metrics, not closed tickets"}
+{"id": "@t01.picking-battles", "h": "b9cf1a5381d0", "t": "Picking battles", "s": "What is worth holding out for, and what is worth giving way on"}
+{"id": "@t01.scope-autonomy-impact", "h": "c9deca46c4bb", "t": "Scope, Autonomy, Impact: what senior really means", "s": "The dimensions company ladders share, and the essential difference between Senior and Mid: not writing faster, but handling vaguer and bigger problems"}
+{"id": "@t01.staff-archetypes", "h": "c10fe90b42b9", "t": "Staff archetypes", "s": "Larson's four types, Tech Lead / Architect / Solver / Right Hand, and how each works"}
+{"id": "@t01.taming-ambiguity", "h": "f0d20cc2e657", "t": "Taming ambiguity", "s": "Clarify the goal, list assumptions, run the smallest experiment, decide \"how much is enough\""}
+{"id": "@t02.adr-architecture-decision-record", "h": "c4e89b4be80c", "t": "ADR (Architecture Decision Record)", "s": "One page: context, decision, consequences; record only decisions that are hard to reverse; history can't be edited, only superseded"}
+{"id": "@t02.alternatives-considered", "h": "6c5222f33109", "t": "Alternatives considered", "s": "At least one serious alternative, with a clear reason why it wasn't chosen"}
+{"id": "@t02.design-doc", "h": "9c861d91375b", "t": "Design doc", "s": "Purpose: find mistakes cheaply before writing code; structure: background, goals/non-goals, proposal, alternatives, risks"}
+{"id": "@t02.doc-review-lifecycle", "h": "8961d101e10d", "t": "Doc review & lifecycle", "s": "Who reviews, when to close, how to keep it up to date, archiving"}
+{"id": "@t02.goals-non-goals", "h": "e404a004746f", "t": "Goals & non-goals", "s": "Write non-goals as things \"others might reasonably expect but we won't do\""}
+{"id": "@t02.one-pager-for-leadership", "h": "628f1f70c620", "t": "One-pager for leadership", "s": "Problem, recommendation, cost, decision needed"}
+{"id": "@t02.rfc-process", "h": "be2609df83cc", "t": "RFC process", "s": "Proposal, comment period, resolution, status; the skeleton shared by Rust RFC / Python PEP / K8s KEP"}
+{"id": "@t02.status-updates", "h": "e2855c5f4e27", "t": "Status updates", "s": "Conclusion first, what red/yellow/green mean, risks and requests at the very front"}
+{"id": "@t02.when-not-to-write-a-design-doc", "h": "2536dc715692", "t": "When not to write a design doc", "s": "When the solution is obvious, reversible and cheap"}
+{"id": "@t02.working-backwards-pr-faq", "h": "9d555764ae52", "t": "Working backwards: PR/FAQ", "s": "Write the press release and FAQ before starting work"}
+{"id": "@t03.dependencies", "h": "f83b5ed49a15", "t": "Dependencies", "s": "Raise requests early, write down interfaces and dates, set checkpoints"}
+{"id": "@t03.estimation", "h": "b721d63be8fa", "t": "Estimation", "s": "A range, not a point; knowns/unknowns; multipliers; an estimate is a communication tool, not a promise"}
+{"id": "@t03.estimation-failure-modes", "h": "87bb3a29c920", "t": "Estimation failure modes", "s": "The planning fallacy, forgetting review/release/integration, simply nodding when pushed to a lower number"}
+{"id": "@t03.kickoff-closeout", "h": "15911d7688cd", "t": "Kickoff & closeout", "s": "Kickoff checklist, success criteria, closing retrospective"}
+{"id": "@t03.milestones-visible-progress", "h": "7bbe90b7a625", "t": "Milestones & visible progress", "s": "Get the thinnest end-to-end path working first, then thicken it"}
+{"id": "@t03.prioritization-frameworks", "h": "50cd719d3259", "t": "Prioritization frameworks", "s": "Impact/cost, and what RICE is good for and where it falls short"}
+{"id": "@t03.prototyping-proof-of-concept", "h": "fbae455f4eb2", "t": "Prototyping & proof of concept", "s": "When to do one, how rough to make it, how to throw it away"}
+{"id": "@t03.risk-first", "h": "176d7e89a2b8", "t": "Risk first", "s": "Move the most uncertain part to the front as a spike"}
+{"id": "@t03.scope-negotiation", "h": "7e94c60aeeec", "t": "Scope negotiation", "s": "The iron triangle of time, scope and quality: choose what to cut instead of working overtime"}
+{"id": "@t03.software-project-physics", "h": "56056ae13f99", "t": "Software project physics", "s": "The hard constraints of scope, time and people; ties in with estimation and scope negotiation"}
+{"id": "@t03.technical-roadmapping", "h": "fa0a8aa03749", "t": "Technical roadmapping", "s": "Put technical debt and platform work into business language"}
+{"id": "@t03.work-breakdown", "h": "870b1bbc5564", "t": "Work breakdown", "s": "Split into verifiable vertical slices, not by layer; each piece deliverable in 1–3 days"}
+{"id": "@t04.architecture-debt-vs-tech-debt", "h": "e64c4915ebb7", "t": "Architecture debt vs tech debt", "s": "Tell code debt from architecture debt; their interest and the way to pay them back differ"}
+{"id": "@t04.articulating-trade-offs", "h": "98c7b0467a32", "t": "Articulating trade-offs", "s": "Say clearly what was given up, not only what was chosen"}
+{"id": "@t04.blast-radius-of-decisions", "h": "4783bbf8ec87", "t": "Blast radius of decisions", "s": "Complements one-way doors: besides irreversibility, how much is affected also decides how heavy the review should be"}
+{"id": "@t04.build-vs-buy", "h": "f22565b52fe0", "t": "Build vs buy", "s": "Build what is your core differentiator; total cost of ownership; exit cost"}
+{"id": "@t04.choose-boring-technology", "h": "36c06b4d2685", "t": "Choose boring technology", "s": "An innovation budget; good technology is what the team can operate"}
+{"id": "@t04.llm-adoption-strategy", "h": "0d15fbda431c", "t": "LLM adoption strategy", "s": "How to set a team's strategy for bringing in LLMs"}
+{"id": "@t04.migrations", "h": "eaeaa450b453", "t": "Migrations", "s": "Dual writes/shadowing first, then a canary release, and retire the old one last; you can't cut everything over at once"}
+{"id": "@t04.one-way-vs-two-way-doors", "h": "399db710e8a0", "t": "One-way vs two-way doors", "s": "Reversibility decides how fast to decide and how heavy the review should be"}
+{"id": "@t04.over-engineering", "h": "981d0a3eb1c5", "t": "Over-engineering", "s": "The cost of designing for future requirements"}
+{"id": "@t04.platform-economics", "h": "df7a9b4df429", "t": "Platform economics", "s": "When to abstract into a shared component, and when to copy"}
+{"id": "@t04.readable-strategy-docs", "h": "271d76be3e79", "t": "Readable strategy docs", "s": "How to write a strategy document people will finish: conclusion first, policy and diagnosis kept apart"}
+{"id": "@t04.rewrite-vs-refactor", "h": "e506e97a3eff", "t": "Rewrite vs refactor", "s": "Why rewrites often fail, and when one is reasonable"}
+{"id": "@t04.simplicity", "h": "4091dc6e842d", "t": "Simplicity", "s": "Why simplicity is a precondition of reliability and maintainability; supports \"Choose boring technology\" and \"Over-engineering\""}
+{"id": "@t04.strategy-testing", "h": "b3c2ff81bb9e", "t": "Strategy testing", "s": "Try a strategy at small scale first, then roll it out"}
+{"id": "@t04.systems-modeling", "h": "0e22aaf7b1e3", "t": "Systems modeling", "s": "Use a model of stocks and flows to work out the consequences of a decision"}
+{"id": "@t04.technical-debt", "h": "e3e943bc703d", "t": "Technical debt", "s": "Deliberate and accidental; the \"interest\" is what matters; when to pay it back and when not to"}
+{"id": "@t04.technical-strategy", "h": "796623a8087b", "t": "Technical strategy", "s": "Diagnosis, guiding policy, coherent actions (Rumelt's framework; Larson's application)"}
+{"id": "@t04.wardley-maps", "h": "02985aaf2083", "t": "Wardley maps", "s": "Draw the value chain by stage of evolution to judge whether to build or buy"}
+{"id": "@t05.alert-quality", "h": "8624eba1c8a1", "t": "Alert quality", "s": "Actionable, symptom-based, less noise"}
+{"id": "@t05.blameless-postmortem", "h": "7a35c3663133", "t": "Blameless postmortem", "s": "Structure, timeline, contributing factors, action items; avoid \"human error\" as the root cause"}
+{"id": "@t05.change-risk", "h": "d03e88be20ff", "t": "Change risk", "s": "Most incidents come from changes; canary releases, feature flags, rollback"}
+{"id": "@t05.effective-troubleshooting", "h": "78a17560ea87", "t": "Effective troubleshooting", "s": "A hypothesis-driven method for troubleshooting on your own"}
+{"id": "@t05.eliminating-toil", "h": "3561f952b00a", "t": "Eliminating toil", "s": "Identifying, measuring and automating repetitive operations work is a source of leverage for senior engineers"}
+{"id": "@t05.embracing-risk", "h": "f1f45188f975", "t": "Embracing risk", "s": "Why the reliability target isn't 100%; related to SLOs and error budgets but not the same thing"}
+{"id": "@t05.emergency-response", "h": "cb82390df412", "t": "Emergency response", "s": "Lessons from outage cases: stop the bleeding first, don't panic, rehearse beforehand"}
+{"id": "@t05.incident-command", "h": "7299fd834ba1", "t": "Incident command", "s": "Roles: command, communications, operations; stop the bleeding first, find the cause later"}
+{"id": "@t05.incident-communication", "h": "7eabab3d268b", "t": "Incident communication", "s": "How often to update internally and externally, wording, what to say when you're not sure"}
+{"id": "@t05.incident-pattern-casebook", "h": "2dfa22bfbf16", "t": "Incident pattern casebook: symptoms, first check, cause class and prevention", "s": "Shared storage filling up, a flag taking effect for the whole organization, accepted but never started, a base record missing after a migration, one tenant's backlog mistaken for a platform failure; each case gives the first check and the practice that removes this class of incident."}
+{"id": "@t05.investigation-report", "h": "affdeb957717", "t": "Investigation reports", "s": "What goes in an investigation report: impact, timeline, root cause and the evidence for it, confidence, what is still unknown, next steps; the evidence must open with one click"}
+{"id": "@t05.on-call-automation", "h": "fb0f84a376a5", "t": "On-call automation: a ladder from alert dedup to automatic action", "s": "Deduplicate and group, add context, diagnose read-only, propose a fix, execute after approval, execute automatically within a narrow scope; the guardrails and metrics at each rung; severity decides who is notified and which alerts deserve automatic investigation."}
+{"id": "@t05.on-call-practice", "h": "6c37327759da", "t": "On-call practice", "s": "Handover, runbooks, load limits, managing fatigue"}
+{"id": "@t05.postmortem-action-items", "h": "ce299ab7356b", "t": "Postmortem action items", "s": "Why most postmortems have no effect: action items without an owner or a due date"}
+{"id": "@t05.pre-mortems", "h": "121732499eee", "t": "Pre-mortems", "s": "An autopsy in advance: assume failure and work back to the causes"}
+{"id": "@t05.release-engineering", "h": "643056619c2b", "t": "Release engineering", "s": "Complements change management, leaning toward process and tools"}
+{"id": "@t05.release-spectrum", "h": "517dd26e0323", "t": "Release spectrum", "s": "Two extremes, from shipping directly to gate after gate; choose the way to release by risk"}
+{"id": "@t05.slos-error-budgets", "h": "591ad37aa8de", "t": "SLOs & error budgets", "s": "Use the budget to decide the trade-off between releases and reliability work"}
+{"id": "@t05.testing-for-reliability", "h": "ea0582675e8f", "t": "Testing for reliability", "s": "Next to test strategy, aimed at production reliability"}
+{"id": "@t05.tie-regression-to-change", "h": "61aa3d83655e", "t": "Tie a regression to a change", "s": "Line up the moment the anomaly began with changes in deployments, configuration, flags and dependencies; rule out traffic and upstreams one by one; bisect between two deployments"}
+{"id": "@t05.tracking-outages", "h": "ce44d3605161", "t": "Tracking outages", "s": "Turn incidents into data you can count, to drive improvement"}
+{"id": "@t06.alignment-disagreement", "h": "99c17c2051ae", "t": "Alignment & disagreement", "s": "First find out where the real disagreement is; use data and experiments; when to escalate"}
+{"id": "@t06.async-remote", "h": "f3a43e06b5db", "t": "Async & remote", "s": "Writing by default; time zone agreements"}
+{"id": "@t06.cross-team-work", "h": "a4d29b86d1a2", "t": "Cross-team work", "s": "The other team's goals and constraints; write agreements down; don't go around people"}
+{"id": "@t06.difficult-conversations", "h": "434f4fe09911", "t": "Difficult conversations", "s": "Facts, feelings, request; talk in private first"}
+{"id": "@t06.disagree-and-commit", "h": "ff716d031d62", "t": "Disagree and commit", "s": "Say it, record it, carry it out; no passive resistance"}
+{"id": "@t06.feedback", "h": "6f1b754c99fc", "t": "Feedback", "s": "Specific, behavior, impact; when receiving it, restate it first"}
+{"id": "@t06.influence-without-authority", "h": "f5ae228bae00", "t": "Influence without authority", "s": "Build credibility first, align motives, let the other side win"}
+{"id": "@t06.internal-politics", "h": "eb50361fe99e", "t": "Internal politics", "s": "How to read organizational politics and how not to get dragged in (beyond \"Picking battles\")"}
+{"id": "@t06.managing-up", "h": "45cf2031a8ce", "t": "Managing up", "s": "Fewer surprises for your manager: cadence, aligned expectations, questions that come with a proposal"}
+{"id": "@t06.meeting-hygiene", "h": "ef4362c21d79", "t": "Meeting hygiene", "s": "Purpose, agenda, conclusions, owners"}
+{"id": "@t06.sponsorship-vs-mentorship", "h": "0011daa29442", "t": "Sponsorship vs mentorship", "s": "Who speaks for you in the room"}
+{"id": "@t06.stakeholder-management", "h": "160e9f0bf75c", "t": "Stakeholder management", "s": "Types of stakeholder, identifying them, keeping them informed, difficult ones; the main thread beyond managing up and status updates"}
+{"id": "@t06.team-health-dynamics", "h": "6c8a2cef4985", "t": "Team health & dynamics", "s": "Signs of a healthy/unhealthy team, growing pains, team processes; Senior engineers are often asked to diagnose a team"}
+{"id": "@t07.code-review-goals", "h": "c858c1355440", "t": "Code review goals", "s": "Correctness, design, readability, style; speed is quality too (→ see low-level-design review)"}
+{"id": "@t07.compliance-privacy-secure-development", "h": "033aeae5eae7", "t": "Compliance, privacy & secure development", "s": "The compliance, privacy and secure development that senior engineers are assumed to know"}
+{"id": "@t07.cost-of-quality", "h": "34c653bd2188", "t": "Cost of quality", "s": "The earlier it's found, the cheaper it is; shift left"}
+{"id": "@t07.design-review-as-reviewer", "h": "b65893b8ea5b", "t": "Design review as reviewer", "s": "A list of questions: failure modes, scale, rollback"}
+{"id": "@t07.giving-receiving-review", "h": "7c5c869dafa5", "t": "Giving & receiving review", "s": "Phrase it as questions, separate must-fix from suggestion, small PRs"}
+{"id": "@t07.quality-metrics", "h": "aaca99d6d8c5", "t": "Quality metrics", "s": "The four DORA metrics, change failure rate, recovery time"}
+{"id": "@t07.test-strategy", "h": "1df274cb07ff", "t": "Test strategy", "s": "The test pyramid, risk-driven testing, what not to test"}
+{"id": "@t07.testing-in-production-specialised-testing", "h": "c117ef0a86d5", "t": "Testing in production & specialized testing", "s": "Canary releases, shadow traffic, chaos-style tests"}
+{"id": "@t08.delegation", "h": "e8824fcd5ada", "t": "Delegation", "s": "Hand over outcomes, not steps; checkpoints; accept that others will do it differently"}
+{"id": "@t08.hard-feedback", "h": "86aac3a1c44a", "t": "Hard feedback", "s": "Early, specific, about something that can change"}
+{"id": "@t08.interviewing-others", "h": "a93af83221f5", "t": "Interviewing others", "s": "Designing structured questions, scorecards, avoiding bias, writing feedback"}
+{"id": "@t08.mentoring", "h": "a8c1b54ed354", "t": "Mentoring", "s": "Ask more than you answer; delegate instead of taking over; set growth goals"}
+{"id": "@t08.onboarding", "h": "0cee2089fac9", "t": "Onboarding", "s": "A first-week checklist, the first PR, writing down tacit knowledge"}
+{"id": "@t08.raising-the-bar", "h": "10c85655c789", "t": "Raising the bar", "s": "Templates, tools, review standards"}
+{"id": "@t09.business-value-framing", "h": "c3f80f2c54f7", "t": "Business value framing", "s": "Revenue, cost, risk, speed"}
+{"id": "@t09.cloud-cost-awareness", "h": "fde71776b25b", "t": "Cloud cost awareness", "s": "Unit economics, cost attribution, when optimizing is worth it"}
+{"id": "@t09.how-the-company-makes-money", "h": "d3bf785aabd8", "t": "How the company makes money", "s": "Revenue model, gross margin, the effect on engineering priorities"}
+{"id": "@t09.metrics-experiments", "h": "79ed9d35374a", "t": "Metrics & experiments", "s": "Set the success metric first; the traps of A/B tests"}
+{"id": "@t09.problem-before-solution", "h": "826ba8ae07e3", "t": "Problem before solution", "s": "Validate the need first, then design"}

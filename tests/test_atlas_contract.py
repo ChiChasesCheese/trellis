@@ -49,7 +49,7 @@ def published():
 def run_export(published, out: Path, snapshots=None, **kw):
     pub, config = published
     export(pub, load_snapshots(SRC) if snapshots is None else snapshots, out, generated_at=fx.GENERATED_AT,
-           site=config.site, private=kw.pop("private", None), **kw)
+           site=config.site, private=kw.pop("private", None), **{"root": SRC, **kw})
     return out
 
 
