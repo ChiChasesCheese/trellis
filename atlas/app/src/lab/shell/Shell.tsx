@@ -15,7 +15,7 @@ import { Bar } from "./Bar";
 import { baseCommands } from "./base-commands";
 import { RouteBar } from "./RouteBar";
 import { Overlays, type Layer } from "./Overlays";
-import { CardStage, HomeStage, MapStage } from "./Stages";
+import { CardStage, HomeStage, MakingStage, MapStage } from "./Stages";
 import { Toast, type Note } from "./Toast";
 import { morph } from "./transition";
 import { useKeys } from "./useKeys";
@@ -105,6 +105,7 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
       <RouteBar place={place} going={going} />
       <div class={`stages stages--${place.at}`}>
         <HomeStage {...stage} />
+        <MakingStage {...stage} />
         <MapStage {...stage} handle={map} />
         <CardStage {...stage} handle={card} />
       </div>

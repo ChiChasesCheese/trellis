@@ -1,0 +1,59 @@
+.making-bench { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: var(--s4) var(--s8); align-items: start; }
+.making-picks { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4) var(--s8); border-top: 1px solid var(--rule-strong); padding-top: var(--s4); }
+.making-pick { border: 0; margin: 0; padding: 0; min-width: 0; }
+.making-pick legend { float: left; padding: 0; margin-right: var(--s4); font-weight: 600; line-height: 32px; }
+.making-pick > div { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.making-pick label { position: relative; cursor: pointer; }
+.making-pick input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+.making-pick label span { display: grid; place-items: center; min-height: 32px; padding: 0 var(--s3); border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); color: var(--pencil); }
+.making-pick label:hover :not(:checked) + span { color: var(--graphite); border-color: var(--pencil); }
+.making-pick :checked + span { background: var(--ink); border-color: var(--ink); color: var(--card); }
+.making-pick :focus-visible + span { outline: 2px solid var(--ink); outline-offset: 2px; }
+.making-pick p { clear: left; margin: var(--s2) 0 0; font-size: 13px; line-height: 1.6; color: var(--pencil); max-width: 46em; }
+
+.making-run { min-width: 0; }
+/* `contain` makes this box the window for whatever a part fixes to the screen */
+.making-stage { position: relative; height: min(480px, 64dvh); contain: strict; border: 1px solid var(--rule-strong); border-radius: var(--r-ctl); background: var(--stock); }
+.making-run:focus-within .making-stage { border-color: var(--ink); }
+.making-pane { position: absolute; inset: 0; overflow: auto; overscroll-behavior: contain; outline: none; --stage-foot: 0px; }
+.making-pane[inert] { visibility: hidden; }
+.making-pane:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.making-enter { position: absolute; inset: 0; display: grid; place-items: start end; padding: var(--s3); border: 0; background: none; cursor: pointer; }
+.making-enter:focus-visible { outline-offset: -4px; }
+.making-enter span { padding: var(--s3) var(--s4); background: var(--graphite); color: var(--stock); border-radius: var(--r-ctl); font-weight: 500; }
+.making-trouble { position: absolute; inset: auto 0 0; margin: 0; padding: var(--s4); background: var(--card); border-top: 1px solid var(--rule-strong); }
+.making-carry { position: absolute; left: 0; top: 0; transform-origin: 0 0; background: color-mix(in srgb, var(--ink) 30%, transparent); pointer-events: none; }
+
+.making-keys { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); margin-top: var(--s2); }
+.making-keys > span { font-size: 13px; line-height: 32px; color: var(--pencil); }
+.making-keys > div { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.making-keys .btn { border-color: var(--rule-strong); color: var(--graphite); }
+.making-keys .btn[aria-disabled="true"] { color: var(--faint); border-color: transparent; cursor: default; transform: none; }
+
+.making-step { margin: var(--s3) 0; border-bottom: 1px solid var(--rule); padding-bottom: var(--s2); }
+.making-step p { display: flex; justify-content: space-between; margin: 0 0 var(--s2); font-size: 13px; color: var(--pencil); }
+.making-step pre { white-space: pre-wrap; overflow-wrap: anywhere; min-height: 80px; color: var(--pencil); }
+.making-step b { font-weight: 500; color: var(--ink); }
+.making-run > p { margin: var(--s4) 0 0; }
+
+.making-contract { min-width: 0; border-left: 1px solid var(--rule-strong); padding-left: var(--s6); font: var(--code); }
+.making-contract > p { margin: 0 0 var(--s2); }
+.making-contract > div + div { margin-top: var(--s4); }
+.making-line { display: block; }
+.making-note { padding-left: 2ch; color: var(--faint); }
+.making-member { display: flex; flex-wrap: wrap; column-gap: 2ch; padding-left: 2ch; position: relative; }
+.making-member code { overflow-wrap: anywhere; min-width: 0; }
+.making-member .making-value { color: var(--ink); font-weight: 500; margin-left: auto; text-align: right; }
+.making-member.is-last { background: var(--well); }
+.making-member.is-last::before { content: ""; position: absolute; left: 0; top: 2px; bottom: 2px; width: 3px; background: var(--ink); }
+
+@media (max-width: 1099.98px) {
+  .making-bench { grid-template-columns: minmax(0, 1fr); }
+  .making-contract { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule-strong); padding-top: var(--s4); }
+}
+@media (max-width: 700px) {
+  .making-picks { grid-template-columns: minmax(0, 1fr); }
+  .making-pick label span, .making-keys .btn { min-height: 44px; }
+  .making-stage { height: min(520px, 68dvh); }
+  .making-keys { grid-template-columns: minmax(0, 1fr); }
+}
