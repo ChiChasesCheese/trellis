@@ -29,7 +29,7 @@ def resolve_domains(root: Path, args) -> list[str]:
     available = domains(root)
     if not available:
         fail(f"no skeleton files in {root / 'skeleton'}")
-    if getattr(args, "all", False):
+    if args.all:
         return available
     if args.domain:
         if args.domain not in available:

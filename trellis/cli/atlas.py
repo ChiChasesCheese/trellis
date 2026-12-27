@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import subprocess
 from pathlib import Path
 
 from . import common
@@ -22,7 +23,7 @@ def published_files(args, count_untracked: bool = False):
     try:
         config = load_config(args.root)
         tracked = tracked_files(args.root)
-    except (AtlasError, OSError, __import__("subprocess").CalledProcessError) as exc:
+    except (AtlasError, OSError, subprocess.CalledProcessError) as exc:
         fail(str(exc))
     scope = Scope(config, company_words(config, tracked))
     published, notes = load_published(args.root, scope, tracked, count_untracked=count_untracked)
@@ -42,8 +43,6 @@ def _export_options(p: argparse.ArgumentParser) -> None:
 
 def cmd_export(args) -> int:
     """Write the Atlas data contract from tracked files and the Snapshots."""
-    import subprocess
-
     from ..atlas import (
         AtlasError,
         check_report,

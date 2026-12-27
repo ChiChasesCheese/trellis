@@ -12,7 +12,6 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 from . import exam_points
-from .exam_points import ROLE
 
 ROOT = Path(__file__).resolve().parents[1]
 DOMAIN = "sysdesign"
@@ -37,7 +36,7 @@ def asked_in(points: list[str], needs: dict[str, list[dict]], own: dict[str, lis
     want = set(points)
     best: dict[str, str] = {}
     def see(q: str, role: str) -> None:
-        if known(q) and (q not in best or ROLE.get(role, 0.6) > ROLE.get(best[q], 0.6)):
+        if known(q) and (q not in best or exam_points.ROLE.get(role, 0.6) > exam_points.ROLE.get(best[q], 0.6)):
             best[q] = role
     for q, ns in needs.items():
         for n in ns:
@@ -47,7 +46,7 @@ def asked_in(points: list[str], needs: dict[str, list[dict]], own: dict[str, lis
         for o in os:
             if o["id"] in want:
                 see(q, o.get("role", "追问"))
-    ranked = sorted(best.items(), key=lambda kv: (-ROLE.get(kv[1], 0.6) * freq.get(kv[0], 0.0), kv[0]))
+    ranked = sorted(best.items(), key=lambda kv: (-exam_points.ROLE.get(kv[1], 0.6) * freq.get(kv[0], 0.0), kv[0]))
     return ranked[:MAX_QUESTIONS]
 
 

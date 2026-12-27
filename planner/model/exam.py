@@ -22,7 +22,8 @@ from collections import defaultdict
 from dataclasses import dataclass, replace
 from typing import Callable
 
-from trellis.exam_points import META, ROLE, SECONDARY, Points
+from trellis.exam_points import META, ROLE, Points
+from trellis.points import SECONDARY_POINT
 from trellis.plan import CardInfo, Edge, PointModel
 
 ORAL_SHARE = 0.05  # the weight of points asked in oral rounds, against the question mass (which sums to about 1)
@@ -111,7 +112,7 @@ def teaching(pts: Points, topic_of: dict[str, str]) -> dict[str, dict[str, float
     teach: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
     for cid, ks in pts.card.items():
         for i, k in enumerate(ks):
-            teach[k][topic_of[cid]] += 1.0 if i == 0 else SECONDARY
+            teach[k][topic_of[cid]] += 1.0 if i == 0 else SECONDARY_POINT
     return teach
 
 
