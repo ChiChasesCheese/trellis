@@ -649,3 +649,22 @@ def test_site_profile_is_optional_and_checked(published, tmp_path):
                 {"links": [{**link, "kind": "other"}]}):
         with pytest.raises(ValueError):
             export(pub, [], tmp_path / "bad", site=bad, private=None)
+
+
+def test_a_drawing_keeps_the_colours_its_style_names():
+    out = clean_markdown('<svg viewBox="0 0 9 9"><rect x="1" fill="red" style="fill:var(--chip,rgba(59,111,212,0.12)); stroke: var(--accent,#3b6fd4)"/></svg>')
+    assert 'fill="var(--chip,rgba(59,111,212,0.12))"' in out and 'stroke="var(--accent,#3b6fd4)"' in out
+    assert "red" not in out and "style" not in out          # a style outranks its attribute, and never passes itself
+
+
+@pytest.mark.parametrize("style", [
+    "fill:url(https://x/y.svg#a)", "position:fixed;inset:0", "fill:expression(alert(1))", "fill:var(--a,url(//x))",
+    "background:red", 'fill:red&quot; onload=&quot;alert(1)', "marker-end:url(//x#a)",
+])
+def test_only_plain_values_leave_an_svg_style(style):
+    out = clean_markdown(f'<svg viewBox="0 0 9 9"><rect x="1" style="{style}"/></svg>')
+    assert out == '<svg viewBox="0 0 9 9"><rect x="1"></rect></svg>'
+
+
+def test_a_style_outside_a_drawing_is_dropped_whole():
+    assert clean_markdown('<span style="color:red">a</span>') == "<span>a</span>"

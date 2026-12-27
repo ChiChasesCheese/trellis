@@ -124,7 +124,33 @@ def outside_code(text: str, fn) -> str:
     return restore(fn(shielded), held)
 
 
+# A card's drawings colour themselves with `style="fill:var(--chip,…)"`, which works in Anki. `style` never passes, so on
+# an SVG tag the declarations that name a presentation attribute and hold a plain value become that attribute.
+_SVG_STYLED = re.compile(r"<(" + "|".join(sorted(SVG_TAGS)) + r""")\b((?:[^<>"']|"[^"]*"|'[^']*')*)>""", re.I)
+_STYLE_ATTR = re.compile(r"""\sstyle\s*=\s*("[^"]*"|'[^']*')""", re.I)
+_COLOR = r"(?:[a-z]+|#[0-9a-f]{3,8}|rgba?\([\d., %]+\))"
+_SVG_VALUE = re.compile(rf"(?:{_COLOR}|[\d.]+(?:px|em|%)?(?:[ ,]+[\d.]+(?:px)?)*|var\(--[a-z-]+(?:, ?{_COLOR})?\))", re.I)
+
+
+def _svg_styles(text: str) -> str:
+    def fix(m: re.Match) -> str:
+        tag, attrs = m.group(1), m.group(2)
+        style = _STYLE_ATTR.search(attrs)
+        if not style:
+            return m.group(0)
+        attrs = attrs[:style.start()] + attrs[style.end():]
+        add = ""
+        for name, colon, value in (d.partition(":") for d in style.group(1)[1:-1].split(";")):
+            name, value = name.strip().lower(), value.strip()
+            if colon and name in SVG_PRESENTATION and _SVG_VALUE.fullmatch(value):
+                attrs = re.sub(rf"""\s{name}\s*=\s*("[^"]*"|'[^']*')""", "", attrs)      # a style outranks its attribute
+                add += f' {name}="{value}"'
+        return f"<{tag}{add}{attrs}>"
+    return _SVG_STYLED.sub(fix, text)
+
+
 def _nh3(html: str) -> str:
+    html = _svg_styles(html)
     return nh3.clean(html, tags=set(ALLOWED_TAGS), attributes={k: set(v) for k, v in ALLOWED_ATTRIBUTES.items()},
                      url_schemes=set(URL_SCHEMES), clean_content_tags=set(DROP_WITH_CONTENT), strip_comments=True)
 

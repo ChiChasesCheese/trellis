@@ -69,8 +69,8 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
       <aside class="pane">
         <h2>{shortTitle(domain.title)}</h2>
         <div class="figure">
-          <b>{r}</b>
-          <span>{fill(t.figureStudied, { n: domain.cards })}</span>
+          {domain.cards ? <b>{r}</b> : null}
+          <span>{domain.cards ? fill(t.figureStudied, { n: domain.cards }) : t.noCardsYet}</span>
         </div>
         <PaneStrip studied={domain.studied} cards={domain.cards} />
         {hasSnapshot && domain.studied ? <p class="line">{fill(t.holdLine, { pct: pct(domain.hold) })}</p> : null}
@@ -124,8 +124,8 @@ export function ReadingPane({ domain, tree, site, node, cards, retryCards, exter
       <Crumb domainId={domain.id} domainTitle={domain.title} tree={tree} node={node} />
       <h2 data-heading>{node.title}</h2>
       <div class="figure">
-        <b>{node.studied ?? 0}</b>
-        <span>{fill(t.figureStudied, { n: node.cards })}</span>
+        {node.cards ? <b>{node.studied ?? 0}</b> : null}
+        <span>{node.cards ? fill(t.figureStudied, { n: node.cards }) : t.noCardsYet}</span>
       </div>
       <PaneStrip studied={node.studied} cards={node.cards} />
       {hasSnapshot && node.studied ? <p class="line">{fill(t.holdLine, { pct: pct(node.hold) })}</p> : null}

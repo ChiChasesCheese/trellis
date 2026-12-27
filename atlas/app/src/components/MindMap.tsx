@@ -410,6 +410,28 @@ export default function MindMap(p: MapProps) {
     };
   }, []);
 
+  // the stage changes width (a window, a turned tablet, the pane beside an open card): keep in view what was in view
+  useEffect(() => {
+    const el = svg.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    let width = el.clientWidth;
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      if (!el.clientWidth || el.clientWidth === width) return; // a phone's address bar only changes the height
+      width = el.clientWidth;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const m = mm.current;
+        if (!m || !alive.current) return;
+        const { selected, selectedCard } = latest.current;
+        if (selected) show(m, el, [selectedCard ? `c:${selectedCard}` : `n:${selected}`]);
+        else fitAll(m, el);
+      }, 120);
+    });
+    ro.observe(el);
+    return () => (clearTimeout(timer), ro.disconnect());
+  }, []);
+
   /** What a click or Enter on a label does. */
   const activate = (el: Element) => {
     const card = el.closest?.(".nc[data-card]");

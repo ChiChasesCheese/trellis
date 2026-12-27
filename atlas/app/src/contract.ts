@@ -91,6 +91,7 @@ export interface DomainDoc {
   level?: number | null;
   hold?: number | null;
   weak?: string[];
+  ready_count?: number | null;
   uncovered?: string[];
   snapshot_date: string | null;
   nodes: NodeDoc[];

@@ -7,10 +7,13 @@
 .ix p { margin: 0 0 var(--s2); }
 .ix p:last-child { margin-bottom: 0; }
 .ix table { border-collapse: collapse; font-size: 12.5px; display: block; overflow-x: auto; }
-.ix td, .ix th { border-bottom: 1px solid var(--rule); padding: 3px 6px; text-align: left; }
+.ix td, .ix th { border-bottom: 1px solid var(--rule); padding: 3px 6px; text-align: left; overflow-wrap: break-word; min-width: 4.5em; } /* a word stays whole: the table scrolls sideways instead */
 .ix pre { overflow-x: auto; font-size: 12px; background: var(--well); padding: var(--s2); border-radius: var(--r-ctl); }
 .ix code { font-family: var(--mono); font-size: 0.92em; }
 .ix svg, .ix img { max-width: 100%; height: auto; }
+/* a card's drawing names its colours --accent, --dim and --chip (the Anki theme); here they are the page's, in both themes */
+.ix { --accent: var(--ink); --dim: var(--pencil); --chip: color-mix(in srgb, var(--ink) 12%, transparent); }
+.ix svg:not([fill]) { fill: var(--graphite); } /* what names no colour is black by default: unreadable on the dark stock */
 .ix ul, .ix ol { padding-left: 1.3em; margin: 0 0 var(--s2); }
 .ix-foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s2); }
 .ix-open { font-size: 12.5px; color: var(--faint); }

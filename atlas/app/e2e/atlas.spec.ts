@@ -946,3 +946,32 @@ test("present: Space presses the focused button, Tab stays inside, and ↑ ↓ r
   await page.keyboard.press("ArrowRight");
   await expect(h1).toHaveText("难点");
 });
+
+test("a card's drawing takes the page's colours in both themes: no black boxes, text that reads", async ({ page }) => {
+  await page.goto("/#/d/alpha/c/alpha-svg-1");
+  await page.getByRole("button", { name: "看背面" }).click();
+  const colour = (sel: string, prop: string) => page.locator(`.ix-a svg ${sel}`).first().evaluate((e, p) => getComputedStyle(e).getPropertyValue(p), prop);
+  const seen: string[] = [];
+  for (const theme of ["light", "dark"]) {
+    await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
+    expect(await colour("rect", "fill")).not.toBe("rgb(0, 0, 0)");
+    const pencil = await page.evaluate(() => {
+      const probe = document.body.appendChild(Object.assign(document.createElement("i"), { style: "color:var(--pencil)" }));
+      return getComputedStyle(probe).color;
+    });
+    await expect.poll(() => colour("text", "fill")).toBe(pencil); // colours may ease into a theme
+    seen.push(await colour("rect", "stroke"));
+  }
+  expect(seen[0]).not.toBe(seen[1]);
+});
+
+test("the map keeps its labels inside when the stage gets narrower", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/#/d/alpha");
+  await expect(node(page, "basics")).toBeVisible();
+  await page.setViewportSize({ width: 1130, height: 800 });
+  await expect.poll(() => page.evaluate(() => {
+    const s = document.querySelector(".stage")!.getBoundingClientRect();
+    return [...document.querySelectorAll(".mm .nn")].filter((e) => e.getBoundingClientRect().right > s.right).length;
+  })).toBe(0);
+});

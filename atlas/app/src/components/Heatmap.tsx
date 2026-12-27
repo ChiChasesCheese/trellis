@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "preact/hooks";
 import { heatCells, heatLevel, heatMonths } from "../heat";
 import { fill, useT } from "../strings";
 import "./Heatmap.css";
@@ -12,8 +13,13 @@ export function Heatmap({ daily, end }: { daily: Record<string, number>; end: st
   const h = TOP + 7 * (CELL + GAP);
   const total = cells.reduce((a, c) => a + c.value, 0);
   const months = heatMonths(cells);
+  // narrower than the 26 weeks: open on the newest ones
+  const box = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    if (box.current) box.current.scrollLeft = box.current.scrollWidth;
+  }, [end]);
   return (
-    <figure class="heat" style="margin:0">
+    <figure ref={box} class="heat" style="margin:0">
       <svg width={w} height={h} role="img" aria-label={fill(t.heatAria, { n: total })}>
         {months.map((m) => (
           <text key={m.col} x={LEFT + m.col * (CELL + GAP)} y={10}>

@@ -37,7 +37,7 @@
   .crumb li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; display: flex; align-items: center; }
   .crumb li > a { display: block; min-height: 44px; line-height: 44px; padding: 0 var(--s1); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .crumb .crumb-first { flex: 0 0 auto; max-width: 36%; }
-  .crumb .crumb-mid { flex: 0 100 auto; min-width: 0; }
+  .crumb .crumb-mid { flex: 0 100 auto; min-width: 36px; } /* never squeezed to nothing: a stop that is there shows */
   .crumb .crumb-last { flex: 0 1 auto; }
   .crumb li:not(:last-child)::after { margin: 0; flex: none; }
   /* every link and button in the pane is a 44 px target (card prose keeps its inline links) */

@@ -11,6 +11,8 @@ export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
   const n = domain.next;
   if (!n) return null;
   const title = (id: string) => tree.byId.get(id)?.title ?? id;
+  // the export lists the first few; the first page counts them all
+  const more = (domain.ready_count ?? 0) - n.ready.length;
   const empty = !n.weak.length && !n.ready.length && !n.sealed && !n.uncovered;
   return (
     <section class="next" aria-label={t.nextAria}>
@@ -38,6 +40,7 @@ export function NextPanel({ domain, tree }: { domain: DomainDoc; tree: Tree }) {
               </li>
             ))}
           </ol>
+          {more > 0 && <p>{fill(t.nextMore, { n: more })}</p>}
         </>
       )}
       {(n.sealed > 0 || n.uncovered > 0) && (

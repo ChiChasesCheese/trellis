@@ -61,7 +61,7 @@ test("an open card gets a wider pane at 1440, and the text a capped measure", as
   await page.goto("/#/d/alpha/c/alpha-one-1");
   await expect(page.locator(".pane--card .ix-q")).toBeVisible();
   await expect.poll(async () => Math.round(await width())).toBe(490); // 34vw
-  expect(await page.locator(".pane--card .ix-q").evaluate((e) => getComputedStyle(e).maxWidth)).not.toBe("none");
+  expect(await page.locator(".pane--card .ix-q > *").first().evaluate((e) => getComputedStyle(e).maxWidth)).not.toBe("none");
 });
 
 test.describe("phone", () => {
