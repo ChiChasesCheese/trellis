@@ -110,7 +110,8 @@ def overlay(files: Mapping[str, str], root: Path, clean=lambda s: s) -> dict[str
         rows = load(root, domain)
         src = sources(files, domain)
         good = {k: rows[k] for k, s in src.items() if current(s, rows.get(k))}
-        if not good:
+        named = all(k in good or not needs(s) for k, s in src.items() if kind(k) != "card")
+        if not good and not named:              # names written in English from the start count as they are
             continue
         names = {k[1:]: [r["t"], r["s"]] for k, r in good.items() if k[0] == "@"}
         cards = {k: r for k, r in good.items() if kind(k) == "card"}
@@ -125,7 +126,7 @@ def overlay(files: Mapping[str, str], root: Path, clean=lambda s: s) -> dict[str
         out[f"en/{domain}.json"] = json.dumps({"names": names, "labels": labels}, ensure_ascii=False, separators=(",", ":")) + "\n"
         words = [k for k, s in src.items() if kind(k) == "card"]
         there[domain] = {"title": good["#"]["t"] if "#" in good else row["title"],
-                         "named": all(k in good or not needs(s) for k, s in src.items() if kind(k) != "card"),
+                         "named": named,
                          "cards": sum(k in good or not needs(src[k]) for k in words), "of": len(words),
                          "branches": sorted(branches)}
     if there:
