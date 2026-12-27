@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 // End-to-end checks run against the production build (CSP included) on the committed fixture data:
 // `pnpm e2e` builds into dist-e2e, copies tests/fixtures/atlas/data into dist-e2e/atlas-data, then runs these.
-const PORT = 4183;
+const PORT = Number(process.env.E2E_PORT ?? 4183); // set it to run two checkouts side by side
 
 export default defineConfig({
   testDir: "e2e",

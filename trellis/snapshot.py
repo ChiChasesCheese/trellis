@@ -133,20 +133,23 @@ ROLLOVER_HOURS = 4          # Anki's day starts at 4 a.m.
 REVIEW_TYPES = (0, 1, 2, 3)  # learn, review, relearn, cram; 4 and 5 are manual and rescheduled, not reviews
 
 
-def reviews_by_day(call: Callable, url: str, anki_cards: Iterable[int]) -> dict[str, int]:
-    """Reviews per day of exactly these Anki cards (AnkiConnect `getReviewsOfCards`: reads the review log, writes
-    nothing). A count per day and nothing finer leaves the machine."""
+def review_log(call: Callable, url: str, anki_cards: Iterable[int]) -> tuple[dict[str, int], set[int]]:
+    """(reviews per day, the cards reviewed at least once) of exactly these Anki cards (AnkiConnect
+    `getReviewsOfCards`: reads the review log, writes nothing). A count per day and nothing finer leaves the machine.
+    The log keeps the reviews of a card that was reset to new, whose own counter is back at 0."""
     ids = sorted(anki_cards)
     days: dict[str, int] = {}
+    reviewed: set[int] = set()
     for i in range(0, len(ids), BATCH):
         got = call("getReviewsOfCards", url, cards=ids[i:i + BATCH]) or {}
-        for entries in got.values():
+        for cid, entries in got.items():
             for e in entries:
                 if e.get("type") not in REVIEW_TYPES:
                     continue
                 day = _datetime.fromtimestamp(e["id"] / 1000 - ROLLOVER_HOURS * 3600).date().isoformat()
                 days[day] = days.get(day, 0) + 1
-    return dict(sorted(days.items()))
+                reviewed.add(int(cid))
+    return dict(sorted(days.items())), reviewed
 
 
 def card_traces(cards, own: dict[str, Trace], tests: dict[str, dict[str, Trace]]) -> dict[str, Trace]:
@@ -198,8 +201,10 @@ def due_card_ids(cards, due: set[str]) -> set[str]:
     return out
 
 
-def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str] = frozenset()) -> dict:
-    """One domain's block of a Snapshot. `due`: ids of the cards due today or overdue."""
+def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str] = frozenset(),
+                    reviewed: set[str] = frozenset()) -> dict:
+    """One domain's block of a Snapshot. `due`: ids of the cards due today or overdue. `reviewed`: ids of the cards the
+    review log knows, so that a card reset to new keeps its Reach (CONTEXT.md: Reach only grows)."""
     sk = pub.skeleton
     a = assess(sk, pub.cards, traces)
     leaf = {s.node.id: s for s in a.leaves}
@@ -209,7 +214,7 @@ def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str
     due_n: dict[str, int] = {}
     seen: dict[str, list[str]] = {}          # a node's own cards studied at least once (ADR 0017)
     for card in pub.cards:
-        reached = card.id in traces and traces[card.id].reps > 0
+        reached = card.id in reviewed or (card.id in traces and traces[card.id].reps > 0)
         if reached:
             seen.setdefault(card.node, []).append(card.id)
         has_verdict = verdict(traces.get(card.id)) in (TAKEN, SLIPPED)
@@ -248,7 +253,7 @@ def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str
         if entry:
             nodes[node.id] = entry
     block: dict = {"cards": len(pub.cards)}
-    done = sum(1 for c in pub.cards if c.id in traces and traces[c.id].reps > 0)
+    done = sum(map(len, seen.values()))
     if done:
         block["studied"] = done
     if a.hold is not None:
@@ -260,13 +265,14 @@ def domain_standing(pub: PublishedDomain, traces: dict[str, Trace], due: set[str
 def build_snapshot(published: dict[str, PublishedDomain], call: Callable, date: str | None = None,
                    url: str = DEFAULT_URL) -> dict:
     own, tests, due, ids = read_anki(call, url)
+    # reviews per day of the published cards only: what is studied outside the Atlas does not show on it
+    daily, logged = review_log(call, url, anki_cards_of([c for pub in published.values() for c in pub.cards], ids))
     domains = {}
     for domain, pub in published.items():
-        domains[domain] = domain_standing(pub, card_traces(pub.cards, own, tests), due_card_ids(pub.cards, due))
-    # reviews per day of the published cards only: what is studied outside the Atlas does not show on it
-    behind = anki_cards_of([c for pub in published.values() for c in pub.cards], ids)
+        reviewed = {c.id for c in pub.cards if not logged.isdisjoint(anki_cards_of([c], ids))}
+        domains[domain] = domain_standing(pub, card_traces(pub.cards, own, tests), due_card_ids(pub.cards, due), reviewed)
     return {"schema": SCHEMA, "date": date or _date.today().isoformat(), "per_card": True,
-            "domains": domains, "daily": reviews_by_day(call, url, behind)}
+            "domains": domains, "daily": daily}
 
 
 def dumps(snapshot: dict) -> str:

@@ -534,6 +534,18 @@ def test_projection_keeps_a_node_with_no_cards_at_all():
 
 # -- reviews per day, replaced cards -------------------------------------------------------------
 
+def test_a_card_reset_to_new_keeps_its_reach(repo):
+    """Moving cards into a sprint deck resets their counters; the review log still knows they were studied."""
+    _, published, _ = published_of(repo)
+    anki = AnkiStub(own={"a-one-1": 0, "a-one-2": 0}, froms={"a-button-1": 0},
+                    reviews={"a-one-1": ["2026-11-20 10:00"], "from:a-button-1": ["2026-11-20 10:00"]})
+    ms = 1_763_000_000_000
+    anki.reviews[20] = [(ms, 4)]                                    # a-one-2: rescheduled by hand, never reviewed
+    alpha = build_snapshot({"alpha": published["alpha"]}, anki, date="2026-11-28")["domains"]["alpha"]
+    assert alpha["studied"] == 2
+    assert sorted(i for n in alpha["nodes"].values() for i in n.get("seen", [])) == ["a-button-1", "a-one-1"]
+
+
 def test_daily_counts_reviews_of_published_cards_including_their_derived_notes(repo):
     _, published, _ = published_of(repo)
     qid = question_id("tlld", "a-two-1")
