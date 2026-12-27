@@ -124,7 +124,7 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
 
 # What a translator never touches: code blocks and drawings. In a piece each stands as ⟦n⟧, with only its words inside.
 _PART = re.compile(r"^(?P<f>```|~~~).*?^(?P=f)[ \t]*$|<svg\b.*?</svg>", re.M | re.S)
-_WORDS = re.compile(r"(?<=>)[^<>]+(?=</)")        # the words of a drawing
+_WORDS = re.compile(r"(?<=>)(?:(?!</?[a-zA-Z]).)+(?=</?[a-zA-Z])", re.S)     # the words of a drawing, bare < and > too
 _SLOT = re.compile(r"⟦(\d+)⟧(?:\n(.*?)\n?⟦/\1⟧)?", re.S)
 _LINE = re.compile(r"^(\d+)> ?(.*)$", re.M)
 

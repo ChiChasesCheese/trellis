@@ -60,6 +60,9 @@ def test_code_and_drawings_are_marks_and_come_back_whole():
     text, bad = tr.unmasked(src, done)
     assert bad == [] and text == (src.replace("看代码：", "Look at the code:").replace("次数", "count")
                                   .replace("写入", "write").replace("读取", "read"))
+    bare = "<svg><text>甲 < 乙</text><text>丙 > 0）</text></svg>"
+    assert tr.masked(bare) == "⟦1⟧\n1> 甲 < 乙\n2> 丙 > 0）\n⟦/1⟧"
+    assert tr.unmasked(bare, "⟦1⟧\n1> a < b\n2> c > 0\n⟦/1⟧") == ("<svg><text>a &lt; b</text><text>c &gt; 0</text></svg>", [])
     assert tr.unmasked(src, "all written out") == ("all written out", [])
     _, bad = tr.unmasked(src, "⟦1⟧\n⟦3⟧\n1> really much too long for so small a box\n2> r\n⟦/3⟧")
     said = " ".join(bad)

@@ -39,6 +39,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-learn-list-tree-backtracking-1-10` | says remove(x) and push_front(x) each change four pointers; remove changes two | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-1-8` | says CPython's x_add allocates an extra digit only when the highest may carry; probably always size_a + 1, then normalizes (check the source) | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-1-6` | c is two things in one card: meeting point to entry in the drawing, cycle length in the key points | 2026-12-27 |
+| `bagu-timeout-1-layered-deadline` | the drawing has text-anchor="acc" and "dim", which are not valid values | 2026-12-27 |
+| `bagu-websocket-push-4-million-conn` | one restarted gateway drops 200,000 viewers, but each gateway holds about 50,000 connections | 2026-12-27 |
+| `bagu-degrade-1-tiers-switch` | the drawing says degrade from the bottom tier (最下面一级), the caption from the top down, with ordering and payment at the bottom | 2026-12-27 |
+| `bagu-spike-10x-4-scale-limits` | 2600 connections against a limit of 1000 is 2.6 times the limit, not 超了 2.6 倍 | 2026-12-27 |
 
 ## Settled
 
