@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 import { between, fitBox, hold, reveal, toScreen, toSheet, zoomAt, type View } from "./camera";
 import { headTop, markHeight, placeLabels } from "./labels";
 import { LEAF, nearestStop, nextStop, stopsFor, TITLES, viewSubject } from "./levels";
-import { layPlate } from "./plate";
+import { HEAD, layPlate } from "./plate";
 import { besides, walk } from "./useNav";
 import { setSheet } from "./flow";
-import { buildTree } from "../../../tree";
+import { lineOf } from "./Line";
+import { noteOf } from "./lens";
+import { buildTree, type TNode } from "../../../tree";
 import { fixtureJson } from "../../../testkit";
 import type { DomainDoc, IndexDoc } from "../../../contract";
 
@@ -69,6 +71,22 @@ describe("levels", () => {
   });
 });
 
+describe("marks without colour", () => {
+  const node = (over: Partial<TNode>): TNode => ({ id: "n", parent: null, title: "n", summary: "", core: false, requires: [], depth: 0, order: 0, cards: 4, studied: 2, reach: null, level: 0, hold: null, flags: [], readings: [], seen: ["b", "d"], seenIds: new Set(["b", "d"]), kids: [], ...over });
+  const names = ["a", "b", "c", "d"].map((id) => ({ id }));
+  it("fills a phone row where the studied cards are, or counts from the left until their names are in", () => {
+    expect(lineOf("studied", node({}), names).marks).toEqual([false, true, false, true]);
+    expect(lineOf("studied", node({}), null).marks).toEqual([true, true, false, false]);
+    expect(lineOf("repair", node({}), names).marks).toEqual([false, false, false, false]);
+  });
+  it("says retention and repair in words, and nothing where nothing is known", () => {
+    expect(noteOf("hold", node({ hold: 0.724 }), "zh")).toBe("72%");
+    expect(noteOf("hold", node({}), "zh")).toBe("");
+    expect(noteOf("repair", node({ flags: ["weak"] }), "en")).toBe("repair");
+    expect(noteOf("studied", node({ flags: ["weak"], hold: 0.5 }), "en")).toBe("");
+  });
+});
+
 describe("words", () => {
   const index = fixtureJson<IndexDoc>("index.json");
   const p = layPlate(index.domains, 1.75);
@@ -91,9 +109,20 @@ describe("words", () => {
     expect(kinds(9).has("top")).toBe(true);
     expect(kinds(TITLES).has("leaf")).toBe(true);
   });
+  it("name every top-level branch wherever a subject rests, and say which branch a column goes on with", () => {
+    for (const s of [size, { w: 1000, h: 560 }, { w: 1880, h: 960 }]) {
+      const v = viewSubject(p.byId.get(d.id)!, s);
+      const said = placeLabels(p, sheets, { ...v, x: v.x }, { w: 9000, h: 9000 }).filter((l) => l.domain === d.id);
+      const tops = sheet.cells.filter((c) => c.n.level === 0);
+      expect(said.filter((l) => l.kind === "top").map((l) => l.key)).toEqual(tops.map((c) => c.n.id));
+      const starts = new Set(tops.filter((c) => c.y === p.byId.get(d.id)!.y + HEAD).map((c) => c.x));
+      const columns = new Set(sheet.cells.map((c) => c.x));
+      expect(starts.size + sheet.goesOn.length).toBe(columns.size);
+    }
+  });
   it("leaves room for the title above the entries", () => {
     const b = p.byId.get(d.id)!;
-    expect(headTop(b, viewSubject(b, size))).toBeLessThan(200);
+    expect(headTop(b, viewSubject(b, size))).toBeLessThan(size.h / 3);
     let last = Infinity;
     for (const k of [9, 11, 13, TITLES]) {
       const h = markHeight(k, { head: 0, h: 1 });

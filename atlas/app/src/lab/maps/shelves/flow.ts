@@ -2,7 +2,7 @@
 // of the same size, and its cards are marks along the bottom of the cell, in the order they are read.
 import { ownCards } from "../../../cards";
 import type { TNode, Tree } from "../../../tree";
-import { CELL, COL, HEAD, type Block } from "./plate";
+import { CELL, COL, emsOf, HEAD, shortTitle, TOP, type Block } from "./plate";
 
 /** a leaf's cards share the width of its cell from here on; fewer keep the same pitch everywhere */
 export const SLOTS = 10;
@@ -16,7 +16,7 @@ export interface Cell {
   /** cards of its own, and how many of them are studied (null: not known) */
   cards: number;
   seen: number | null;
-  /** 0 a leaf, 1 a branch inside a branch, 2 a top-level branch */
+  /** 0 a leaf, 1 a branch inside a branch, 2 top-level */
   head: 0 | 1 | 2;
   /** position in teaching order */
   i: number;
@@ -27,28 +27,31 @@ export interface Sheet {
   byId: Map<string, Cell>;
   /** where the columns begin */
   top: number;
+  /** columns that begin in the middle of a top-level branch: which one goes on there, and where */
+  goesOn: { n: TNode; x: number; y: number }[];
 }
 
 const SETTINGS = [
-  { gap: 1.2, head: 2, keep: true },
-  { gap: 0.6, head: 2, keep: true },
-  { gap: 0, head: 1.6, keep: true },
-  { gap: 0, head: 1, keep: false },
+  { gap: 1.2, head: 2, top: 1, keep: true },
+  { gap: 0.6, head: 2, top: 1, keep: true },
+  { gap: 0, head: 1.6, top: 1, keep: true },
+  { gap: 0, head: 1, top: 0, keep: false },
 ];
 
 type Slot = { col: number; y: number; h: number };
 /** Runs heights down columns of `rows`; null when they do not fit. */
-function run(ns: { top: boolean; branch: boolean; own: boolean }[], cols: number, rows: number, s: (typeof SETTINGS)[number]): Slot[] | null {
+function run(ns: { top: boolean; branch: boolean; own: boolean; lines: number }[], cols: number, rows: number, s: (typeof SETTINGS)[number]): Slot[] | null {
   const out: Slot[] = [];
   let col = 0;
   let y = 0;
   for (const [i, n] of ns.entries()) {
-    const h = n.branch ? s.head + (n.own && s.head > 1 ? 0.7 : 0) : 1;
+    const words = n.top && s.top ? TOP + (n.lines - 1) * 2.35 : s.head;
+    const h = n.top || n.branch ? words + (n.own && s.head > 1 ? 0.7 : 0) : 1;
     const gap = n.top && y > 0 ? s.gap : 0;
     // a head stays with its first entry
     const next = ns[i + 1];
     const tail = s.keep && n.branch && next && !next.top ? (next.branch ? s.head + 1 : 1) : 0;
-    if (y > 0 && y + gap + h + tail > rows + 1e-6) (col++, (y = 0));
+    if (y > 0 && y + gap + h + tail > rows + 1e-6) (col++, (y = n.top ? 0 : TOP * s.top));
     else y += gap;
     if (col >= cols || y + h > rows + 1e-6) return null;
     out.push({ col, y, h });
@@ -67,11 +70,13 @@ const order = (tree: Tree): TNode[] => {
 /** Sets a tree in a block. The columns end level: the least height that still fits is used. */
 export function setSheet(id: string, tree: Tree, b: Block): Sheet {
   const ns = order(tree);
-  const kinds = ns.map((n) => ({ top: !n.parent || !tree.byId.has(n.parent), branch: n.kids.length > 0, own: ownCards(n) > 0 }));
+  // where a row is a few pixels high, a column holds few letters: a long name gets a second line
+  const line = 600 / b.used;
+  const kinds = ns.map((n) => ({ top: n.level === 0, branch: n.kids.length > 0, own: ownCards(n) > 0, lines: emsOf(shortTitle(n.title)) > line ? 2 : 1 }));
   // the index and the tree come from the same export; should they disagree, rows beyond the block are better than no map
-  const rows = Math.max(b.rows, Math.ceil(ns.length / b.cols));
+  const most = Math.max(b.rows, Math.ceil(ns.length / b.cols));
   let slots: Slot[] | null = null;
-  for (const s of SETTINGS) {
+  for (const [s, rows] of SETTINGS.flatMap((s) => [[s, Math.min(b.used, most)] as const, [s, most] as const])) {
     slots = run(kinds, b.cols, rows, s);
     if (!slots) continue;
     let lo = 1;
@@ -88,9 +93,15 @@ export function setSheet(id: string, tree: Tree, b: Block): Sheet {
     const s = slots![i]!;
     const cards = ownCards(n);
     const seen = n.seen ? Math.min(cards, n.seen.length) : cards === n.cards ? n.studied : null;
-    return { n, x: b.x + s.col * COL, y: b.y + HEAD + s.y, h: s.h, cards, seen, head: kinds[i]!.branch ? (kinds[i]!.top ? 2 : 1) : 0, i };
+    return { n, x: b.x + s.col * COL, y: b.y + HEAD + s.y, h: s.h, cards, seen, head: kinds[i]!.top ? 2 : kinds[i]!.branch ? 1 : 0, i };
   });
-  return { id, top: b.y + HEAD, cells, byId: new Map(cells.map((c) => [c.n.id, c])) };
+  const goesOn: Sheet["goesOn"] = [];
+  let root = ns[0];
+  cells.forEach((c, i) => {
+    if (c.head === 2) root = c.n;
+    else if (root && c.x !== cells[i - 1]?.x && c.y >= b.y + HEAD + TOP - 1e-6) goesOn.push({ n: root, x: c.x, y: b.y + HEAD });
+  });
+  return { id, top: b.y + HEAD, goesOn, cells, byId: new Map(cells.map((c) => [c.n.id, c])) };
 }
 
 /** Distance between two marks of a cell. */

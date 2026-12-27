@@ -7,10 +7,17 @@ import { useL } from "../../kernel/hooks";
 import { Tick } from "./Tick";
 
 /** A leaf opened where it stands: what it is about, what it rests on and unlocks, and its cards by name. */
-export function FoldOut({ box, atlas, world, node, onSelect, onRead }: { box: RefObject<HTMLDivElement | null>; atlas: Atlas; world: World; node: TNode; onSelect: (id: string) => void; onRead: (id: string, card?: string) => void }) {
+export function FoldOut({ box, atlas, world, node, next, onSelect, onRead }: { box: RefObject<HTMLDivElement | null>; next: TNode | null; atlas: Atlas; world: World; node: TNode; onSelect: (id: string) => void; onRead: (id: string, card?: string) => void }) {
+  const l = useL();
   return (
     <div class="shelves-fold" ref={box}>
       <LeafBody atlas={atlas} world={world} node={node} onSelect={onSelect} onRead={onRead} />
+      {next && (
+        <button class="shelves-next" data-next onClick={() => onSelect(next.id)}>
+          <span>{l("下一组", "Next")}</span>
+          <span lang={langTag(world.doc.lang)}>{next.title}</span>
+        </button>
+      )}
     </div>
   );
 }

@@ -4,7 +4,7 @@ import { useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import type { MapProps } from "../../kernel/protocol";
 import { hold, reveal, toSheet, zoomAt, type View } from "./camera";
 import type { Cell, Sheet } from "./flow";
-import { blockAt, cellAt, LEAF, nearestStop, nextStop, PAD, stopsFor, TITLES, viewAll, viewBranch, viewLeaf, viewSubject } from "./levels";
+import { blockAt, cellAt, fits, LEAF, nearestStop, nextStop, PAD, stopsFor, TITLES, viewAll, viewBranch, viewLeaf, viewSubject } from "./levels";
 import { HEAD, CELL, type Plate } from "./plate";
 import type { Stage } from "./stage";
 
@@ -40,8 +40,6 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
   /** set by a click: the next place is something to go up to, not a step along the way */
   const closer = useRef<string | null>(null);
   const slept = useRef(false);
-  /** a node picked in a subject that is not open yet */
-  const later = useRef<{ domain: string; node: string } | null>(null);
 
   const api = useMemo(() => {
     const p = () => now.current;
@@ -51,9 +49,7 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
     const place = (domain: string | null, node: string | null) => (shown.current = { domain, node, sized: p().sized });
     const goNode = (domain: string, node: string) => {
       closer.current = node;
-      if (domain === p().domainId) return p().onSelect(node);
-      later.current = { domain, node };
-      p().onSubject(domain);
+      p().onSelect(node, domain === p().domainId ? undefined : domain);
     };
     const api: Pilot = {
       push: (dx, dy) => {
@@ -76,7 +72,9 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
           if (p().domainId) place(null, null), p().onSubject(null);
           return;
         }
-        const v = stop.level === "subject" ? viewSubject(b, s.size) : bound(zoomAt(s.view, stop.k, x, y));
+        const whole = viewSubject(b, s.size);
+        // a subject larger than the window rests where it was zoomed, not back at its beginning
+        const v = stop.level === "subject" && fits(b, whole.k, s.size) ? whole : bound(zoomAt(s.view, stop.k, x, y));
         const sheet = p().sheets.get(b.id);
         const c = stop.level === "leaf" && sheet ? cellAt(sheet, at.x, at.y) : null;
         if (c && c.n.id !== p().selected) return goNode(b.id, c.n.id);
@@ -133,7 +131,7 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
     return api;
   }, [stage]);
 
-  const { domainId, selected, active, plate, sheets, still, sized, onSelect } = asked;
+  const { domainId, selected, active, plate, sheets, still, sized } = asked;
   const sheet = domainId ? sheets.get(domainId) : undefined;
   useLayoutEffect(() => {
     const s = stage.current;
@@ -142,11 +140,6 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
     if (!active) return void (slept.current = true);
     const woke = slept.current;
     slept.current = false;
-    const wait = later.current;
-    if (wait && wait.domain === domainId && sheet) {
-      later.current = null;
-      return onSelect(wait.node);
-    }
     if (was && was.domain === domainId && was.node === selected && was.sized === sized) return;
     const glide = was && !woke && !still && was.sized === sized ? FLIGHT : 0;
     const done = () => void (shown.current = { domain: domainId, node: selected, sized });
@@ -154,8 +147,7 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
     if (!b) return s.fly(viewAll(plate, s.size), glide), done();
     const c = selected ? sheet?.byId.get(selected) : undefined;
     if (!c) {
-      // on the way to a node picked elsewhere: hold still until its tree is in
-      if (!(wait && wait.domain === domainId)) s.fly(viewSubject(b, s.size), glide);
+      s.fly(viewSubject(b, s.size), glide);
       // a link to a node whose tree is still loading: go up to it once it is in
       if (selected && !sheet) (closer.current = selected), (shown.current = { domain: domainId, node: null, sized });
       else done();
@@ -168,15 +160,15 @@ export function usePilot(stage: { current: Stage | null }, asked: Asked): Pilot 
     if (walking && !up) {
       const from = s.goal ?? s.view;
       if (near(from.k)) s.look(viewLeaf(c, s.size, from.k));
-      else s.look(reveal(from, { x: c.x, y: c.y, w: CELL, h: c.h }, s.size, { l: 40, t: 56, r: 40, b: 56 }));
+      else s.look(reveal(from, { x: c.x, y: c.y, w: CELL, h: c.h }, s.size, { ...PAD, t: 56, b: 56 }));
     } else if (was?.domain === domainId && !was.node && !want) {
       // the first step of a walk begins where the eye is
-      s.look(reveal(s.goal ?? s.view, { x: c.x, y: c.y, w: CELL, h: c.h }, s.size, { l: 40, t: 56, r: 40, b: 56 }));
+      s.look(reveal(s.goal ?? s.view, { x: c.x, y: c.y, w: CELL, h: c.h }, s.size, { ...PAD, t: 56, b: 56 }));
     } else s.fly(c.n.kids.length && c.head ? viewBranch(sheet!, c.n.id, s.size)! : viewLeaf(c, s.size), glide);
     done();
     // the card is about to fall back onto the map: it must be drawn before anyone looks
     if (woke) s.draw();
-  }, [domainId, selected, active, plate, sheet, sized, still, onSelect, stage]);
+  }, [domainId, selected, active, plate, sheet, sized, still, stage]);
 
   return api;
 }
@@ -191,7 +183,7 @@ function aim(from: View, k: number, c: Cell | undefined, s: Stage): View {
   const y = c ? (c.y - from.y) * from.k : -1;
   if (c && k >= TITLES && x > 0 && y > 0 && x < s.size.w && y < s.size.h) {
     const v = zoomAt(from, k, x, y);
-    return reveal(v, { x: c.x, y: c.y, w: CELL, h: c.h }, s.size, { l: 40, t: 56, r: 40, b: 56 });
+    return reveal(v, { x: c.x, y: c.y, w: CELL, h: c.h }, s.size, { ...PAD, t: 56, b: 56 });
   }
   return zoomAt(from, k, s.size.w / 2, s.size.h / 2);
 }

@@ -1,19 +1,19 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { langTag } from "../../../context";
+import type { TNode } from "../../../tree";
 import { pick, useCommands, useKernel, useL } from "../../kernel/hooks";
 import type { MapProps } from "../../kernel/protocol";
+import { around } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
 import { FoldOut } from "./FoldOut";
-import { listen } from "./gestures";
 import { Legend } from "./Legend";
-import { tally, type LensId } from "./lens";
-import { cellAt, blockAt } from "./levels";
-import { toSheet } from "./camera";
-import { COL, layPlate, shortTitle } from "./plate";
-import { Stage } from "./stage";
+import { noteOf, tally, type LensId } from "./lens";
+import { layPlate, shortTitle } from "./plate";
+import { aboutPlace } from "./about";
 import { Branches, optionId, Subjects } from "./Tree";
-import { besides, walk, type Dir } from "./useNav";
+import { useHandle } from "./useHandle";
 import { near, usePilot } from "./usePilot";
+import { usePointer, useStage } from "./useStage";
 import { useSubjects } from "./useSubjects";
 
 const NO_NAMES = () => null;
@@ -27,10 +27,8 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
   const words = useRef<HTMLDivElement>(null);
   const tree = useRef<HTMLDivElement>(null);
   const fold = useRef<HTMLDivElement>(null);
-  const stage = useRef<Stage | null>(null);
   const [cursor, setCursor] = useState<string | null>(null);
   const [close, setClose] = useState(false);
-  const [sized, setSized] = useState(0);
   const [tallSheet, setTall] = useState(() => innerWidth < innerHeight);
   const { domains } = atlas.index;
   const index = useMemo(() => new Map(domains.map((d) => [d.id, d])), [domains]);
@@ -42,6 +40,8 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
 
   const text = useMemo(
     () => ({
+      about: (domain: string, id: string | null) => aboutPlace(index.get(domain)!, id ? (sheets.get(domain) ?? null) : null, id, !domainId, atlas.lang),
+      note: (n: TNode) => noteOf(lens, n, atlas.lang),
       langOf: (id: string) => langTag(index.get(id)?.lang ?? "zh"),
       subject: (id: string) => {
         const d = index.get(id)!;
@@ -49,34 +49,11 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
         return { title: id === domainId ? d.title : short, note: pick(tally(lens, d), atlas.lang), lang: d.lang };
       },
     }),
-    [index, domainId, lens, atlas.lang],
+    [index, sheets, domainId, lens, atlas.lang],
   );
-  const scene = { plate, sheets, index, open: domainId, names: world?.names ?? NO_NAMES, lens, selected, cursor: domainId ? null : cursor };
+  const scene = { plate, sheets, index, open: domainId, names: world?.names ?? NO_NAMES, lens, selected, cursor: domainId ? null : cursor, opened };
 
-  // the stage lives as long as its canvas
-  useLayoutEffect(() => {
-    const s = new Stage(canvas.current!, words.current!, { ...scene, hover: null }, text);
-    stage.current = s;
-    s.measure();
-    const box = canvas.current!;
-    const ro = new ResizeObserver(() => {
-      if (!s.measure()) return;
-      setTall(s.size.w < s.size.h);
-      setSized((n) => n + 1);
-    });
-    ro.observe(box);
-    setSized((n) => n + 1);
-    return () => (ro.disconnect(), s.dispose(), (stage.current = null));
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => {
-    if (active) stage.current?.set(scene, text);
-  });
-  useEffect(() => void (active ? stage.current?.recolour() : stage.current?.sleep()), [active, atlas.skin]);
-  useEffect(() => {
-    // labels measured with a fallback face are measured again
-    void document.fonts?.ready.then(() => stage.current?.ask());
-  }, []);
-
+  const { stage, sized } = useStage(canvas, words, scene, text, active, atlas.skin, setTall);
   const pilot = usePilot(stage, { domainId, selected, active, onSelect, onSubject, onRead, plate, sheets, still: atlas.still, sized });
 
   // the opened leaf hangs from its cell and moves with it
@@ -90,36 +67,13 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
       if (!el || !r) return;
       el.style.transform = `translate(${Math.round(r.x)}px,${Math.round(r.y + r.h)}px)`;
       el.style.width = `${Math.round(r.w)}px`;
-      el.style.maxHeight = `${Math.max(120, Math.round(s.size.h - Math.max(0, r.y + r.h) - 12))}px`;
+      el.style.maxHeight = `${Math.max(120, Math.round(s.size.h - Math.max(0, r.y + r.h) - 28))}px`;
     };
     s.onView = follow;
     follow();
   }, [domainId, selected, opened]);
 
-  useEffect(() => {
-    const el = tree.current!;
-    return listen(el, {
-      move: pilot.push,
-      zoom: pilot.zoomBy,
-      rest: pilot.settle,
-      tap: (x, y) => (el.focus({ preventScroll: true }), pilot.pick(x, y)),
-      hover: (x, y) => {
-        const s = stage.current!;
-        const at = toSheet(s.view, x, y);
-        const { sheets } = live.current;
-        const b = s.view.k < 4.5 ? null : blockAt(plate, at.x, at.y);
-        const c = b && sheets.get(b.id) ? cellAt(sheets.get(b.id)!, at.x, at.y) : null;
-        el.style.cursor = c || (s.view.k < 6 && blockAt(plate, at.x, at.y)) ? "pointer" : "";
-        const id = c?.n.id ?? null;
-        if (id === (live.current.hover ?? null)) return;
-        live.current.hover = id;
-        s.set({ hover: b && id ? { domain: b.id, id } : null });
-      },
-      leave: () => ((live.current.hover = null), stage.current?.set({ hover: null })),
-    });
-  }, [pilot, plate]);
-  const live = useRef<{ sheets: typeof sheets; hover: string | null }>({ sheets, hover: null });
-  live.current.sheets = sheets;
+  usePointer(tree, stage, pilot, { plate, sheets });
 
   // coming back from a card: the keyboard is on the map again
   const slept = useRef(false);
@@ -128,59 +82,10 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
     if (slept.current && (!document.activeElement || document.activeElement === document.body)) tree.current?.focus({ preventScroll: true });
   }, [active]);
 
-  const arrow = useCallback(
-    (dir: Dir, pan: boolean): boolean => {
-      if (pan) {
-        const by = 140;
-        pilot.push(dir === "left" ? by : dir === "right" ? -by : 0, dir === "up" ? by : dir === "down" ? -by : 0);
-        return true;
-      }
-      const cards = [...(fold.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
-      const on = cards.findIndex((b) => b === document.activeElement);
-      if (on >= 0) {
-        if (dir === "left") tree.current?.focus({ preventScroll: true });
-        else if (dir !== "right") cards[on + (dir === "down" ? 1 : -1)]?.focus();
-        return true;
-      }
-      tree.current?.focus({ preventScroll: true });
-      if (!domainId) return setCursor((c) => besides(plate, c, dir)?.id ?? c), true;
-      const go = sheet && walk(sheet, selected, dir, opened);
-      if (!go) return true;
-      if ("open" in go) pilot.open(go.open);
-      else if ("close" in go) pilot.step(-1);
-      else if ("enter" in go) fold.current?.querySelector<HTMLButtonElement>("[data-card]")?.focus();
-      else if (go.node === null && !selected) onSubject(null);
-      else onSelect(go.node);
-      return true;
-    },
-    [pilot, domainId, plate, sheet, selected, opened, onSelect, onSubject],
-  );
+  useHandle(stage, tree, fold, pilot, { world, domainId, selected, onSelect, onSubject, expose, plate, sheet, opened, setCursor });
   useEffect(() => {
     if (domainId) setCursor(domainId);
   }, [domainId]);
-
-  const picked = useRef<string | null>(null);
-  useLayoutEffect(() => {
-    expose({
-      arrow,
-      zoom: pilot.step,
-      fit: pilot.fit,
-      rectOf: (id) => {
-        const s = stage.current;
-        const at = canvas.current?.getBoundingClientRect();
-        if (!s || !at) return null;
-        const row = id === selected && picked.current ? fold.current?.querySelector(`[data-card="${CSS.escape(picked.current)}"]`) : null;
-        if (row) return row.getBoundingClientRect();
-        if (!domainId) {
-          const b = plate.byId.get(id);
-          return b ? new DOMRect(at.x + (b.x - s.view.x) * s.view.k, at.y + (b.y - s.view.y) * s.view.k, b.cols * COL * s.view.k, b.rows * s.view.k) : null;
-        }
-        const r = s.rect(domainId, id);
-        return r && r.x < s.size.w && r.y < s.size.h && r.x + r.w > 0 && r.y + r.h > 0 ? new DOMRect(at.x + r.x, at.y + r.y, r.w, r.h) : null;
-      },
-    });
-    return () => expose(null);
-  }, [expose, arrow, pilot, domainId, plate, selected]);
 
   useCommands(
     () => [{ id: "shelves-enter", group: "map", name: { zh: "打开这个学科", en: "Open this subject" }, keys: ["enter"], when: (q) => q.at === "map" && !q.domain && !!cursor, run: () => onSubject(cursor) }],
@@ -217,8 +122,9 @@ export function Sheet({ lens, onLens, ...p }: MapProps & { lens: LensId; onLens:
             atlas={atlas}
             world={world}
             node={world.tree.byId.get(selected!) ?? cell.n}
+            next={around(world.trail, selected!).next}
             onSelect={pilot.open}
-            onRead={(n, c) => ((picked.current = c ?? null), onRead(n, c))}
+            onRead={onRead}
           />
         )}
       </div>

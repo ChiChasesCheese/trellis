@@ -1,6 +1,6 @@
 // One question at a time, asked of the same picture. A lens says how each card's mark is drawn; nothing ever moves.
-import { cardSeen } from "../../../tree";
-import type { IndexDomain } from "../../../contract";
+import { cardSeen, type TNode } from "../../../tree";
+import type { IndexDomain, Lang } from "../../../contract";
 import type { Words } from "../../kernel/protocol";
 import type { Cell } from "./flow";
 
@@ -49,6 +49,13 @@ export function markOf(lens: LensId, c: Cell): Mark {
     case "core":
       return n.core ? "solid" : "slot";
   }
+}
+
+/** The same in words, beside a name: retention and repair are read, not guessed from a height or a colour. */
+export function noteOf(lens: LensId, n: TNode, lang: Lang): string {
+  if (lens === "hold" && n.hold !== null && n.studied) return `${Math.round(n.hold * 100)}%`;
+  if (lens === "repair" && n.flags.includes("weak")) return lang === "en" ? "repair" : "要补";
+  return "";
 }
 
 /** Which of a cell's cards are studied, in reading order. Before the card names are in, only how many: filled from the left. */

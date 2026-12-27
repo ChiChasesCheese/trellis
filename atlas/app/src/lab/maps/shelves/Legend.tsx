@@ -3,10 +3,10 @@ import { pick, useL } from "../../kernel/hooks";
 import type { Atlas } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
 import { LENSES, lensOf, type LensId, type Mark } from "./lens";
-import { TALL } from "./skin";
+import { heightOf } from "./skin";
 
-export const Sample = ({ mark }: { mark: Mark }) => (
-  <i class={`shelves-sample m-${mark}`} style={{ height: `${Math.round(10 * TALL[mark])}px` }} aria-hidden="true" />
+export const Sample = ({ mark, lens }: { mark: Mark; lens: LensId }) => (
+  <i class={`shelves-sample m-${mark}`} style={{ height: `${Math.round(10 * heightOf(mark, lens))}px` }} aria-hidden="true" />
 );
 
 /** Switches the question the marks answer, and says in words what they mean. */
@@ -31,7 +31,7 @@ export function Legend({ atlas, lens, onLens, about }: { atlas: Atlas; lens: Len
         ) : (
           lensOf(lens).key.map((k) => (
             <span key={k.mark}>
-              <Sample mark={k.mark} />
+              <Sample mark={k.mark} lens={lens} />
               {pick(k.means, atlas.lang)}
             </span>
           ))
