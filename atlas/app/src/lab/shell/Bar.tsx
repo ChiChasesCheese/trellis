@@ -44,11 +44,12 @@ export function Bar({ atlas, place, world, going, onLang, onTheme, layer, setLay
         </div>
       )}
       <div class="bar-tools">
-        <button class="btn" onClick={() => setLayer("palette")}>{l("搜索", "Search")}<Key of="mod+k" /></button>
+        <button class="btn btn--find" onClick={() => setLayer("palette")}>{l("搜索", "Search")}<Key of="mod+k" /></button>
         <button class="btn btn--late" aria-expanded={layer === "parts"} onClick={() => toggle("parts")}>{l("换一种", "Change")}<Key of="x" /></button>
         <button class="btn btn--late" onClick={() => onLang(atlas.lang === "en" ? "zh" : "en")} lang={atlas.lang === "en" ? "zh-CN" : "en"}>{atlas.lang === "en" ? "中文" : "EN"}</button>
         <button class="btn btn--late" onClick={onTheme} aria-label={commands.find("theme")?.name[atlas.lang] ?? l("深色 / 浅色", "Dark / light")}>◐</button>
         <button class="btn btn--late btn--keys" aria-expanded={layer === "keys"} onClick={() => toggle("keys")} aria-label={l("快捷键一览", "Keyboard shortcuts")}>?</button>
+        <button class="btn btn--more" aria-expanded={layer === "more"} onClick={() => toggle("more")}>{l("更多", "More")}</button>
       </div>
     </header>
   );

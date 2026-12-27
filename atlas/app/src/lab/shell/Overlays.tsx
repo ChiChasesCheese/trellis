@@ -4,18 +4,19 @@ import type { Recipe } from "../kernel/recipe";
 import { Key } from "../ui/Key";
 import { Keys } from "./Keys";
 import { Links } from "./Links";
+import { More } from "./More";
 import { Palette } from "./Palette";
 import { Parts } from "./Parts";
 import type { StageProps } from "./Stages";
 
 /** what lies over the page; one at a time, Esc closes it */
-export type Layer = "palette" | "keys" | "parts" | "links" | null;
+export type Layer = "palette" | "keys" | "parts" | "links" | "more" | null;
 
 export interface OverlayProps extends StageProps {
   setLayer: (l: Layer) => void;
   setRecipe: (r: Recipe) => void;
 }
-const LAYERS = { palette: Palette, keys: Keys, parts: Parts, links: Links };
+const LAYERS = { palette: Palette, keys: Keys, parts: Parts, links: Links, more: More };
 
 export function Overlays({ layer, following, ...p }: OverlayProps & { layer: Layer; following: Command[] | null }) {
   const Open = layer && LAYERS[layer];

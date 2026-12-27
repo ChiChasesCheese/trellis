@@ -47,8 +47,11 @@ export function useCommands(make: () => Command[], deps: unknown[]): void {
   useLayoutEffect(() => commands.add(make()), [commands, ...deps]);
 }
 
-export function useWorld(loader: Loader, domainId: string | null): Remote<World> | null {
-  const [doc] = useAsync(() => (domainId ? loader.domain(domainId) : new Promise<never>(() => {})), [loader, domainId]);
+/** The subject in view; a failed one can be asked for again. */
+export type Subject = Remote<World> & { again?: () => void };
+
+export function useWorld(loader: Loader, domainId: string | null): Subject | null {
+  const [doc, again] = useAsync(() => (domainId ? loader.domain(domainId) : new Promise<never>(() => {})), [loader, domainId]);
   const tree = useMemo(() => (doc.status === "ok" && doc.data.id === domainId ? buildTree(doc.data.nodes) : null), [doc, domainId]);
   const d = doc.status === "ok" && doc.data.id === domainId ? doc.data : null;
   const store = useCardStore(loader, domainId ?? "", tree, d?.card_files, d?.card_where, d?.card_find);
@@ -57,7 +60,7 @@ export function useWorld(loader: Loader, domainId: string | null): Remote<World>
   useEffect(() => void (root && store.requestRows(root)), [root, store.requestRows]);
   return useMemo(() => {
     if (!domainId) return null;
-    if (doc.status === "error") return doc;
+    if (doc.status === "error") return { ...doc, again };
     if (!d || !tree) return { status: "loading" };
     return {
       status: "ok",
@@ -73,5 +76,5 @@ export function useWorld(loader: Loader, domainId: string | null): Remote<World>
         retry: store.retryNode,
       },
     };
-  }, [domainId, doc, d, tree, store.index, store.bodies, store.state, store.bodyState, store.bodyError, store.requestNode, store.retryNode]);
+  }, [domainId, doc, again, d, tree, store.index, store.bodies, store.state, store.bodyState, store.bodyError, store.requestNode, store.retryNode]);
 }

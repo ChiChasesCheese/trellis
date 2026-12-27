@@ -15,7 +15,7 @@ interface Kept {
 const readKept = (): Kept[] => {
   try {
     const v: unknown = JSON.parse(localStorage.getItem(KEEP) ?? "[]");
-    return Array.isArray(v) ? (v as Kept[]) : [];
+    return Array.isArray(v) ? (v as Partial<Kept>[]).filter((k) => k?.recipe && typeof k.recipe === "object").map((k) => ({ recipe: k.recipe!, note: String(k.note ?? "") })) : [];
   } catch {
     return [];
   }

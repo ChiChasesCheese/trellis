@@ -39,6 +39,7 @@ export function baseCommands({ place, go, world, map, card, layer, setLayer, jou
       const to = world.trail[i < 0 ? 0 : i + dir];
       return to ? void go({ do: "map", domain: world.id, node: to.id }, true) : undefined;
     }
+    if (card.current?.walk?.(dir)) return;
     const cards = world.cards(at.node!);
     if (!Array.isArray(cards) || !cards.length) return;
     const i = Math.max(0, cards.findIndex((c) => c.id === at.card));

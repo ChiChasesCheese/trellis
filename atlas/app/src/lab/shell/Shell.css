@@ -7,6 +7,9 @@ html, body { height: 100%; overscroll-behavior: none; }
 .stages { grid-row: 3; position: relative; min-height: 0; }
 .stage { position: absolute; inset: 0; overflow: auto; }
 .stage--map[inert] { visibility: hidden; }
+/* said only when it takes long enough to be noticed */
+.stage-wait { padding: var(--s8); color: var(--pencil); text-align: center; animation: following 1ms 400ms both; }
+.stage-note a.btn { text-decoration: none; }
 .stage-note { padding: var(--s8); max-width: 40em; }
 .ghost { position: fixed; pointer-events: none; background: var(--card); border: 1px solid var(--rule-strong); border-radius: 3px; }
 .toast-slot { position: fixed; left: 50%; bottom: calc(var(--s6) + env(safe-area-inset-bottom, 0px)); translate: -50%; display: flex; gap: var(--s2); z-index: 6; }

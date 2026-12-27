@@ -1,7 +1,9 @@
 import { lazy, Suspense } from "preact/compat";
 import { useCallback, useEffect, useState } from "preact/hooks";
-import type { Remote } from "../../hooks";
-import { useKernel, useL, useLog } from "../kernel/hooks";
+import { ownCards } from "../../cards";
+import { describeError } from "../../loader";
+import { getStrings } from "../../strings";
+import { useKernel, useL, useLog, type Subject } from "../kernel/hooks";
 import type { Place } from "../kernel/place";
 import type { Atlas, CardHandle, MapHandle, World } from "../kernel/protocol";
 import type { Recipe } from "../kernel/recipe";
@@ -10,13 +12,14 @@ import { firstReadable } from "../kernel/trail";
 import { hrefOf } from "../kernel/place";
 import { shelf } from "../shelf";
 import type { Going } from "./usePlace";
+import { Boundary } from "./Boundary";
 import { usePart } from "./usePart";
 
 export interface StageProps {
   atlas: Atlas;
   place: Place;
   going: Going;
-  remote: Remote<World> | null;
+  remote: Subject | null;
   world: World | null;
   recipe: Recipe;
 }
@@ -26,7 +29,7 @@ export function HomeStage({ atlas, place, going, recipe }: StageProps) {
   if (place.at !== "home" || !Part) return null;
   return (
     <div class="stage stage--home">
-      <Part atlas={atlas} go={going.go} href={(m) => hrefOf(going.peek(m))} />
+      <Boundary of={recipe.home}><Part atlas={atlas} go={going.go} href={(m) => hrefOf(going.peek(m))} /></Boundary>
     </div>
   );
 }
@@ -54,6 +57,7 @@ export function MapStage({ atlas, place, going, remote, world, recipe, handle }:
   const { go } = going;
   const at = place.at === "map" || place.at === "card" ? place : null;
   if (!wanted && !active) return null;
+  const broken = remote?.status === "error" ? remote.error : null;
   const read = (nodeId: string, cardId?: string | null) => {
     const n = world?.tree.byId.get(nodeId);
     const hit = n && firstReadable(world!.trail, n);
@@ -62,9 +66,9 @@ export function MapStage({ atlas, place, going, remote, world, recipe, handle }:
   return (
     <main class="stage stage--map" inert={!active} aria-hidden={!active} aria-label={l("地图", "Map")}>
       {failed && <p class="stage-note">{l("这个模块没有加载成功，换一个试试。", "This part did not load. Try another one.")}</p>}
-      {remote?.status === "error" && active && <p class="stage-note" role="alert">{remote.error.message}</p>}
-      {Part && (
-        <Part
+      {broken && active && <Broken error={broken} retry={remote!.again} />}
+      {Part && !broken && (
+        <Boundary of={`${recipe.map}/${at?.domain}`}><Part
           atlas={atlas}
           world={world}
           domainId={at?.domain ?? null}
@@ -74,7 +78,7 @@ export function MapStage({ atlas, place, going, remote, world, recipe, handle }:
           onRead={read}
           onSubject={(d) => go({ do: "map", domain: d })}
           expose={expose}
-        />
+        /></Boundary>
       )}
     </main>
   );
@@ -98,11 +102,15 @@ export function CardStage({ atlas, place, going, remote, world, recipe, handle }
     if (turn?.next) world.warm(turn.next.id);
     journal.visit(world.id, node.id, node.title);
   }, [node?.id, world?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // a branch without cards of its own (a link, M on the map): what is meant is its first leaf
+  const deeper = node && world && !ownCards(node) ? firstReadable(world.trail, node) : null;
+  useEffect(() => void (deeper && world && go({ do: "read", domain: world.id, node: deeper.id }, true)), [deeper?.id, world?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!at) return null;
+  if (remote?.status === "error") return <main class="stage stage--card"><Broken error={remote.error} retry={remote.again} /></main>;
   const cards = Array.isArray(text) ? text : null;
   const current = cards?.find((c) => c.id === at.card)?.id ?? cards?.[0]?.id ?? null;
   const read = (n: string, card?: string | null) => go({ do: "read", domain: at.domain, node: n, card });
-  const missing = remote?.status === "error" ? remote.error.message : world && (!node || cards?.length === 0) ? l("这里没有卡片。", "There are no cards here.") : text instanceof Error ? text.message : null;
+  const missing = world && !deeper && (!node || cards?.length === 0) ? l("这里没有卡片。", "There are no cards here.") : text instanceof Error ? describeError(text, getStrings(atlas.lang)) : null;
   return (
     <main class="stage stage--card" aria-label={l("阅读", "Reading")}>
       {missing ? (
@@ -112,13 +120,27 @@ export function CardStage({ atlas, place, going, remote, world, recipe, handle }
           <button class="btn" onClick={() => go({ do: "map", domain: world ? at.domain : null })}>{l("回到地图", "Back to the map")}</button>
         </div>
       ) : (
-        Part && world && node && cards && current && (
+        !(Part && world && node && cards && current) ? (
+          <p class="stage-wait" role="status">{l("正在读取…", "Loading…")}</p>
+        ) : (
           <>
-            <Part key={node.id} atlas={atlas} world={world} node={node} cards={cards} current={current} active onCurrent={(c) => go({ do: "read", domain: at.domain, node: node.id, card: c }, true)} onLeaf={read} prev={turn!.prev} next={turn!.next} onMap={() => go({ do: "flip" })} expose={expose} />
-            {Companion && <Companion atlas={atlas} world={world} node={node} cards={cards} current={current} next={turn!.next} onRead={read} onMap={() => go({ do: "flip" })} />}
+            <Boundary of={`${recipe.card}/${node.id}`}><Part key={node.id} atlas={atlas} world={world} node={node} cards={cards} current={current} active onCurrent={(c) => go({ do: "read", domain: at.domain, node: node.id, card: c }, true)} onLeaf={read} prev={turn!.prev} next={turn!.next} onMap={() => go({ do: "flip" })} expose={expose} /></Boundary>
+            {Companion && <Boundary of={`${recipe.companion}/${node.id}`}><Companion atlas={atlas} world={world} node={node} cards={cards} current={current} next={turn!.next} onRead={read} onMap={() => go({ do: "flip" })} /></Boundary>}
           </>
         )
       )}
     </main>
+  );
+}
+
+function Broken({ error, retry }: { error: Error; retry?: () => void }) {
+  const l = useL();
+  const { lang } = useKernel();
+  return (
+    <div class="stage-note" role="alert">
+      <p>{describeError(error, getStrings(lang))}</p>
+      {retry && <button class="btn" onClick={retry}>{l("重试", "Retry")}</button>}{" "}
+      <a class="btn" href="#/map">{l("全部学科", "All subjects")}</a>
+    </div>
   );
 }

@@ -23,3 +23,7 @@
 .pref { display: flex; gap: var(--s3); align-items: baseline; padding: var(--s2) 0; cursor: pointer; }
 /* where there is room the page makes way, so a part can be swapped and judged at the same time */
 @media (min-width: 1100px) { #app:has(> .sheet) .stages { margin-right: 380px; } #app:has(> .sheet--wide) .stages { margin-right: 440px; } }
+.sheet:focus { outline: none; }
+.more { list-style: none; margin: 0; padding: 0; }
+.more button { width: 100%; min-height: 48px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--rule); cursor: pointer; font-size: 16px; }
+@media (pointer: coarse) { .sheet .btn, .keylist li, .pref { min-height: 44px; } .slot label span, .kept-name { min-height: 44px; } .route .btn, .route li a { min-height: 44px; } }

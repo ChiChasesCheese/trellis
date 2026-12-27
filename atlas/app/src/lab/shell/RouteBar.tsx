@@ -10,7 +10,7 @@ import "./RouteBar.css";
 /** While a route is under way: its stops, which one this is, and the way to the next. */
 export function RouteBar({ place, going }: Pick<StageProps, "place" | "going">) {
   const l = useL();
-  const { journal } = useKernel();
+  const { journal, toast } = useKernel();
   const log = useLog();
   const here = place.at === "card" ? place : null;
   const r = here && underway(log, here);
@@ -29,7 +29,7 @@ export function RouteBar({ place, going }: Pick<StageProps, "place" | "going">) 
         ))}
       </ol>
       <button class="btn" onClick={forward}>{last || !next ? l("走完了", "Finish") : r.i < 0 ? l("回到路线", "Back to the route") : l("下一站", "Next stop")}<Key of="g n" /></button>
-      <button class="btn route-off" onClick={() => journal.set(() => ({ route: null }), "route")} aria-label={l("收起这条路线", "Put this route away")}>×</button>
+      <button class="btn route-off" onClick={() => (journal.set(() => ({ route: null }), "route"), toast(l("路线收起来了。", "Route put away."), true))} aria-label={l("收起这条路线", "Put this route away")}>×</button>
     </nav>
   );
 }

@@ -103,3 +103,43 @@ describe("route", () => {
     expect(underway(log, null, 100 + 13 * 3600_000)).toBeNull();
   });
 });
+
+describe("journal, kept safe", () => {
+  const box = (raw: string | null = null) => ({ raw, getItem() { return this.raw; }, setItem(_: string, v: string) { this.raw = v; } });
+  it("two tabs add to one journal", () => {
+    const store = box();
+    const [a, b] = [new Journal(store), new Journal(store)];
+    a.grade("one", 3);
+    b.grade("two", 1);
+    a.pref("open", true);
+    expect(Object.keys(new Journal(store).get().tries)).toEqual(["one", "two"]);
+    expect(a.get().tries.two!.g).toBe(1);
+  });
+  it("undo takes back one thing and leaves what came after", () => {
+    const j = new Journal(null);
+    j.grade("one", 1);
+    j.grade("one", 3, "grade");
+    j.set(() => ({ route: { at: 1, stops: [{ domain: "d", node: "n", title: "N", lang: "zh" }] } }));
+    j.pref("open", true);
+    j.grade("two", 2);
+    expect(j.undo()).toBe("grade");
+    expect(j.get().tries.one!.g).toBe(1);
+    expect(j.get()).toMatchObject({ prefs: { open: true }, route: { at: 1 }, tries: { two: { g: 2 } } });
+  });
+  it("undo takes back a rehearsal and a bookmark", () => {
+    const j = new Journal(null);
+    const t = { node: "n", domain: "d", at: 5, ms: 1, asked: [], missed: [] };
+    j.talk(t, "talk");
+    j.talk({ ...t, at: 6 });
+    j.undo();
+    expect(j.get().talks.map((x) => x.at)).toEqual([6]);
+    j.mark("c", { domain: "d", node: "n", label: "C" }, "mark");
+    j.undo();
+    expect(j.get().marks).toEqual({});
+  });
+  it("damaged entries are dropped, the rest is kept", () => {
+    const raw = JSON.stringify({ v: 1, talks: null, recent: [null, { domain: "d", node: "n", title: "N", at: 1 }], tries: { a: { g: 9, at: 1 }, b: { g: 2, at: 1 } }, route: { at: 1, stops: [{ domain: "d" }] }, prefs: 3 });
+    expect(new Journal(box(raw)).get()).toEqual({ ...EMPTY_LOG, recent: [{ domain: "d", node: "n", title: "N", at: 1 }], tries: { b: { g: 2, at: 1 } } });
+    for (const bad of ["{", "7", "null", "[]"]) expect(new Journal(box(bad)).get()).toEqual(EMPTY_LOG);
+  });
+});

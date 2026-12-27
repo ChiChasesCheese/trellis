@@ -57,3 +57,49 @@ test("search finds a leaf and opens it; a wrong address says so", async ({ page 
   await page.goto("/lab.html?d=study#/read/alpha/no.such.leaf");
   await expect(page.locator(".stage--card")).toContainText("这里没有卡片");
 });
+
+test("a panel opened from the search stays open, a choice in it leaves the keys alive, Back closes it", async ({ page }) => {
+  await page.goto(`/lab.html?d=study#/read/${LEAF}`);
+  await expect(page.locator(".stage--card")).toContainText("第一课问题 1");
+  await page.keyboard.press("ControlOrMeta+k");
+  await page.keyboard.type("换方向");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".sheet")).toBeVisible();
+  await page.waitForTimeout(200); // the palette's own close event comes late
+  await page.locator(".sheet").getByText("单页", { exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator(".sheet")).toHaveCount(0);
+  await page.keyboard.press("m");
+  await page.keyboard.press("x");
+  await expect(page.locator(".sheet")).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".sheet")).toHaveCount(0);
+});
+
+test("M on a branch reads its first leaf; a subject that fails can be asked for again", async ({ page, bad }) => {
+  await page.goto("/lab.html?d=study#/map/alpha/basics");
+  await expect(page.locator(".stage--map")).toBeVisible();
+  await expect(page).toHaveTitle(/甲 Alpha/);
+  await page.keyboard.press("m");
+  await expect(page.locator(".stage--card")).toContainText("第一课问题 1");
+  await page.route("**/d/gamma.json", (r) => r.fulfill({ status: 503, body: "" }));
+  await page.goto("/lab.html?d=study#/map/gamma");
+  const again = page.locator(".stage--map").getByRole("button", { name: "重试" });
+  await expect(again).toBeVisible({ timeout: 15_000 });
+  await page.unroute("**/d/gamma.json");
+  await again.click();
+  await expect(page).toHaveTitle(/Gamma/);
+  bad.length = 0; // the failures above were meant
+});
+
+test("a phone reaches the parts, the language and home", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(`/lab.html?d=study#/read/${LEAF}`);
+  await page.getByRole("button", { name: "更多" }).click();
+  await page.locator(".sheet").getByRole("button", { name: "换方向、换模块" }).click();
+  await expect(page.locator(".sheet .dir")).toHaveCount(5);
+  await page.locator(".sheet > header button").click();
+  await page.getByRole("button", { name: "更多" }).click();
+  await page.locator(".sheet").getByRole("button", { name: "首页" }).click();
+  await expect.poll(() => hash(page)).toBe("#/");
+});

@@ -35,13 +35,18 @@ export const EMPTY_LOG: Log = { v: 1, tries: {}, read: {}, marks: {}, talks: [],
 
 const KEY = "trellis-lab-journal";
 const UNDO = 20;
+type Store = Pick<Storage, "getItem" | "setItem">;
 
 export class Journal {
   private log: Log;
-  private past: { log: Log; what: string }[] = [];
+  private raw: string | null = null;
+  private past: { back: (l: Log) => Partial<Log>; what: string }[] = [];
   private subs = new Set<() => void>();
-  constructor(private store: Pick<Storage, "getItem" | "setItem"> | null = safeStorage()) {
-    this.log = load(this.store);
+  constructor(private store: Store | null = safeStorage()) {
+    this.log = EMPTY_LOG;
+    this.sync();
+    // another tab wrote: show it here too
+    if (store && typeof addEventListener === "function") addEventListener("storage", (e) => e.key === KEY && this.sync() && this.tell());
   }
   get = (): Log => this.log;
   subscribe = (f: () => void): (() => void) => {
@@ -50,15 +55,17 @@ export class Journal {
   };
   /** `what` (a sentence) makes it undoable; without it the change is bookkeeping */
   set(change: (l: Log) => Partial<Log>, what?: string): void {
-    if (what) this.past = [...this.past.slice(1 - UNDO), { log: this.log, what }];
-    this.write({ ...this.log, ...change(this.log) });
+    this.sync(); // two tabs, one journal: every change is made on what is stored, not on what this tab last saw
+    const patch = change(this.log);
+    if (what) this.past = [...this.past.slice(1 - UNDO), { back: inverse(this.log, patch), what }];
+    this.write({ ...this.log, ...patch });
   }
-  /** returns what was undone, or null */
+  /** Takes back the last undoable change and nothing done since. Returns what was undone, or null. */
   undo(): string | null {
     const last = this.past.pop();
     if (!last) return null;
-    // places seen since then are not part of the change being undone
-    this.write({ ...last.log, read: this.log.read, recent: this.log.recent });
+    this.sync();
+    this.write({ ...this.log, ...last.back(this.log) });
     return last.what;
   }
   grade = (card: string, g: Grade, what?: string) => this.set((l) => ({ tries: { ...l.tries, [card]: { g, at: Date.now() } } }), what);
@@ -74,29 +81,91 @@ export class Journal {
   }
   pref = <K extends keyof Prefs>(k: K, v: Prefs[K]) => this.set((l) => ({ prefs: { ...l.prefs, [k]: v } }));
 
+  /** true when the store held something newer */
+  private sync(): boolean {
+    try {
+      const raw = this.store?.getItem(KEY) ?? null;
+      if (raw === null || raw === this.raw) return false;
+      this.raw = raw;
+      this.log = parseLog(raw);
+      return true;
+    } catch {
+      return false;
+    }
+  }
   private write(next: Log) {
     this.log = next;
     try {
-      this.store?.setItem(KEY, JSON.stringify(next));
+      const raw = JSON.stringify(next);
+      this.store?.setItem(KEY, raw);
+      this.raw = raw;
     } catch {
-      /* full or refused: kept for this page only */
+      this.store = null; // full or refused: kept for this page only, and the stored copy is no longer the truth
     }
+    this.tell();
+  }
+  private tell() {
     this.subs.forEach((f) => f());
   }
 }
 
-function safeStorage() {
+/** What puts `before` back, touching only what `patch` changed. */
+function inverse(before: Log, patch: Partial<Log>): (l: Log) => Partial<Log> {
+  const backs: ((l: Log) => Partial<Log>)[] = [];
+  for (const k of ["tries", "read", "marks"] as const) {
+    const [was, now] = [before[k] as Record<string, unknown>, patch[k] as Record<string, unknown> | undefined];
+    if (!now) continue;
+    const ids = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter((id) => was[id] !== now[id]);
+    backs.push((l) => {
+      const to: Record<string, unknown> = { ...l[k] };
+      for (const id of ids) id in was ? (to[id] = was[id]) : delete to[id];
+      return { [k]: to };
+    });
+  }
+  if (patch.talks) {
+    const same = (a: Talk) => (b: Talk) => a.at === b.at && a.node === b.node && a.domain === b.domain;
+    const added = patch.talks.filter((t) => !before.talks.some(same(t)));
+    backs.push((l) => ({ talks: l.talks.filter((t) => !added.some(same(t))) }));
+  }
+  if ("route" in patch) backs.push(() => ({ route: before.route }));
+  if (patch.prefs) backs.push(() => ({ prefs: before.prefs }));
+  return (l) => backs.reduce<Partial<Log>>((out, f) => ({ ...out, ...f(l) }), {});
+}
+
+function safeStorage(): Store | null {
   try {
     return localStorage;
   } catch {
     return null;
   }
 }
-function load(store: Pick<Storage, "getItem"> | null): Log {
+
+const isObj = (x: unknown): x is Record<string, unknown> => !!x && typeof x === "object" && !Array.isArray(x);
+const records = <T>(x: unknown, ok: (v: Record<string, unknown>) => boolean): Record<string, T> =>
+  Object.fromEntries(Object.entries(isObj(x) ? x : {}).filter(([, v]) => isObj(v) && ok(v))) as Record<string, T>;
+const list = <T>(x: unknown, ok: (v: Record<string, unknown>) => boolean): T[] => (Array.isArray(x) ? x.filter((v) => isObj(v) && ok(v)) : []) as T[];
+const strings = (v: Record<string, unknown>, ...ks: string[]) => ks.every((k) => typeof v[k] === "string");
+
+/** Whatever is stored, a journal comes out: a damaged entry is dropped, the rest is kept. */
+export function parseLog(raw: string | null): Log {
+  let v: unknown;
   try {
-    const v = JSON.parse(store?.getItem(KEY) ?? "null") as Partial<Log> | null;
-    return v?.v === 1 ? { ...EMPTY_LOG, ...v, prefs: { ...EMPTY_LOG.prefs, ...v.prefs } } : EMPTY_LOG;
+    v = JSON.parse(raw ?? "null");
   } catch {
     return EMPTY_LOG;
   }
+  if (!isObj(v) || v.v !== 1) return EMPTY_LOG;
+  const at = (x: Record<string, unknown>) => typeof x.at === "number";
+  const prefs = isObj(v.prefs) ? v.prefs : {};
+  const stops = isObj(v.route) && at(v.route) ? list<Route["stops"][number]>(v.route.stops, (s) => strings(s, "domain", "node", "title", "lang")) : [];
+  return {
+    v: 1,
+    tries: records(v.tries, (x) => at(x) && [1, 2, 3].includes(x.g as number)),
+    read: Object.fromEntries(Object.entries(isObj(v.read) ? v.read : {}).filter(([, t]) => typeof t === "number")) as Log["read"],
+    marks: records(v.marks, (x) => at(x) && strings(x, "domain", "node", "label")),
+    talks: list(v.talks, (x) => at(x) && typeof x.ms === "number" && strings(x, "domain", "node") && Array.isArray(x.asked) && Array.isArray(x.missed)),
+    recent: list(v.recent, (x) => at(x) && strings(x, "domain", "node", "title")),
+    route: stops.length ? { at: (v.route as unknown as Route).at, stops } : null,
+    prefs: { chars: prefs.chars !== false, open: prefs.open === true },
+  };
 }

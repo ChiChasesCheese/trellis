@@ -81,7 +81,8 @@ purify.addHook("afterSanitizeAttributes", (node) => {
 });
 
 export function renderCard(text: string, opts: SanitizeOptions = {}): string {
-  const html = md.parse(text || "") as string;
+  // Markdown right under a drawing: without a blank line the parser takes it for more of the drawing's HTML
+  const html = md.parse((text || "").replace(/(<\/svg>[ \t]*)\n(?=[^\s<])/g, "$1\n\n")) as string;
   scope = { external: !!opts.external, prefix: `ix${++uid}-` };
   return purify.sanitize(html, {
     ALLOWED_TAGS: [...TEXT_TAGS, ...SVG_TAGS],

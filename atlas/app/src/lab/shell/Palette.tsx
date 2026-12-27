@@ -35,11 +35,14 @@ export function Palette({ atlas, world, place, going, setLayer }: OverlayProps) 
   const only = query.startsWith(">");
 
   // before the next paint: a fast typist's first letters must land here, not on the shortcuts underneath
+  const open = useRef(true);
   useLayoutEffect(() => {
     const d = box.current!;
+    open.current = true;
     // jsdom and very old browsers have no showModal; the dialog then opens without the backdrop
     d.showModal ? d.showModal() : d.setAttribute("open", "");
-    return () => d.close?.();
+    // the `close` event arrives after this palette is gone: it must not close the panel a command has just opened
+    return () => ((open.current = false), d.close?.());
   }, []);
 
   const close = () => setLayer(null);
@@ -65,8 +68,10 @@ export function Palette({ atlas, world, place, going, setLayer }: OverlayProps) 
         ...doing.map((e) => asRow(e.data, l("可以做的", "Actions"))),
       ];
     }
+    // a command called by its whole name is what was meant
+    const named = only ? [] : doing.filter((e) => [e.data.name.zh, e.data.name.en].some((n) => n.toLowerCase() === q.toLowerCase()));
     const names = only ? [] : best(all, q, 9).map((e): Row => ({ id: `${e.data.kind}:${e.data.domain}/${"card" in e.data ? e.data.card : "node" in e.data ? e.data.node : ""}`, label: e.data.label, where: "where" in e.data ? e.data.where : l("学科", "Subject"), group: l("找到的", "Found"), ...goHit(e.data) }));
-    return [...names, ...best(doing, q, only ? 12 : 4).map((e) => asRow(e.data, l("可以做的", "Actions")))];
+    return [...named.map((e) => asRow(e.data, l("可以做的", "Actions"))), ...names, ...best(doing, q, only ? 12 : 4).filter((e) => !named.includes(e)).map((e) => asRow(e.data, l("可以做的", "Actions")))];
   }, [query, all, doing, log.recent, world, place, lang]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => setAt(0), [query]);
@@ -88,7 +93,7 @@ export function Palette({ atlas, world, place, going, setLayer }: OverlayProps) 
   };
 
   return (
-    <dialog ref={box} class="pal" aria-label={l("搜索或执行命令", "Search or run a command")} onClose={close} onClick={(e) => e.target === box.current && close()}>
+    <dialog ref={box} class="pal" aria-label={l("搜索或执行命令", "Search or run a command")} onClose={() => open.current && close()} onClick={(e) => e.target === box.current && close()}>
       <div class="pal-in" onKeyDown={onKey}>
         <input
           autofocus

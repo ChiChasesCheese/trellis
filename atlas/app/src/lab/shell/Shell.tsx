@@ -97,6 +97,13 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
     document.title = names.filter(Boolean).join(" · ");
   }, [place, world, boot, lang]);
 
+  // Back means "undo that step": a panel that was open over it does not outlive it
+  useEffect(() => {
+    const on = () => setLayer(null);
+    addEventListener("popstate", on);
+    return () => removeEventListener("popstate", on);
+  }, []);
+
   const stage = { atlas, place, going, remote, world, recipe };
   return (
     <StringsCtx.Provider value={getStrings(lang)}>

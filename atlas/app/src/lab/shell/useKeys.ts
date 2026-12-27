@@ -3,7 +3,9 @@ import { nameOf, resolve, type Command, type Commands } from "../kernel/commands
 import type { Place } from "../kernel/place";
 import { skipMorph } from "./transition";
 
-const TYPING = "input, textarea, select, [contenteditable]:not([contenteditable=false])";
+/** a tick or a choice is not typing: only the keys that work it are its own */
+const CHOICE = "input:is([type=radio], [type=checkbox])";
+const TYPING = "input:not([type=radio], [type=checkbox]), textarea, select, [contenteditable]:not([contenteditable=false])";
 /** keys a focused control uses itself */
 const NATIVE = new Set(["space", "enter"]);
 const SEQUENCE_MS = 1500;
@@ -23,6 +25,7 @@ export function useKeys(commands: Commands, place: Place, chars: boolean, blocke
       const { place, chars, blocked } = live.current;
       const el = e.target instanceof Element ? e.target : null;
       if (el?.closest(TYPING) && !combo.startsWith("mod+k")) return;
+      if (/^(space|arrow\w+)$/.test(combo) && el?.matches(CHOICE)) return;
       if (blocked() && !combo.startsWith("mod+k")) return;
       if (NATIVE.has(combo) && el?.closest("button, a, summary, [role=button], [role=treeitem]")) return;
       if (/^(shift\+)?arrow(left|right)$/.test(combo) && el?.closest("pre, table, .diagram")) return;
