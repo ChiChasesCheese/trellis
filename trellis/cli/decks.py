@@ -6,7 +6,6 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..anki import DEFAULT_URL
 from ..build import build_package
 from ..obsidian import vault_name
 from ..project import Project
@@ -119,7 +118,7 @@ def cmd_import(args, project: Project) -> int:
 def _anki_push_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--lang", default="", help="publish this language's build")
     p.add_argument("--apkg", type=Path, help="override the package path")
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_anki_push(args, project: Project) -> int:
@@ -165,7 +164,7 @@ def cmd_anki_push(args, project: Project) -> int:
 
 
 def _anki_align_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_anki_align(args, project: Project) -> int:
@@ -200,10 +199,6 @@ def cmd_anki_align(args, project: Project) -> int:
     print(f"  sequenced {moved} new card(s)")
     print(f"  {options}")
     return 0
-
-
-# --------------------------------------------------------------------------
-# Cross-domain commands: a corpus or a codebase names its own domain.
 
 
 def register(add) -> None:

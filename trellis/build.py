@@ -84,7 +84,15 @@ def build_package(
         if card.type == "qa":
             note = genanki.Note(
                 model=qa,
-                fields=[card_html(question), card_html(answer, related, own, fold=skeleton.fold, fold_code=skeleton.fold_code, links=links, node=card.node) + extra_related_html(extra.get(card.id, []), related or {}, own) + index.get(card.id, "") + footer, crumb, *[""] * len(note_fields())],
+                fields=[
+                    card_html(question),
+                    card_html(answer, related, own, fold=skeleton.fold, fold_code=skeleton.fold_code, links=links, node=card.node)
+                    + extra_related_html(extra.get(card.id, []), related or {}, own)
+                    + index.get(card.id, "")
+                    + footer,
+                    crumb,
+                    *[""] * len(note_fields()),
+                ],
                 guid=genanki.guid_for(f"trellis:{card.id}"),
                 tags=tags,
                 due=position,

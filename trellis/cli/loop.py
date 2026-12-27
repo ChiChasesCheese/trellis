@@ -6,7 +6,6 @@ import argparse
 import sys
 from pathlib import Path
 
-from ..anki import DEFAULT_URL
 from ..project import Project, domains
 from ..skeleton import SkeletonError
 from ..sync import write_managed
@@ -15,7 +14,7 @@ from .common import fail
 
 
 def _pull_options(p: argparse.ArgumentParser) -> None:
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_pull(args, project: Project) -> int:
@@ -121,7 +120,7 @@ def _adopt_options(p: argparse.ArgumentParser) -> None:
                         "exists) its notes mirrored onto the leaves as "
                         "adopted cards and tagged in Anki")
     p.add_argument("--prefix", help="card id prefix for --anki (default: the slug)")
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_adopt(args) -> int:

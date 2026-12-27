@@ -16,7 +16,8 @@ _OPEN = {"（": "）", "(": ")", "「": "」", "《": "》", "`": "`", "<": ">",
 
 
 def _width(text: str) -> int:
-    return len(re.sub(r"【[^】]*】", "", _TAG.sub("", text)).replace("*", "").replace("`", ""))  # a priority tag is not part of the phrase
+    # a priority tag is not part of the phrase
+    return len(re.sub(r"【[^】]*】", "", _TAG.sub("", text)).replace("*", "").replace("`", ""))
 
 
 def _split_at(text: str, seps: str) -> tuple[str, str] | None:

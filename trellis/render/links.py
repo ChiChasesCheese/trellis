@@ -31,7 +31,8 @@ def link_index(skeleton: Skeleton, cards: list[Card], readings: list, lang: str 
         if card is None:
             return
         m = _BASIC_ANSWER.search(card.render(lang)[1])
-        index.setdefault(name, {"node": node_id, "tag": f"{skeleton.domain}::{node_id.replace('.', '::')}", "answer": m.group(1).strip() if m else ""})
+        index.setdefault(name, {"node": node_id, "tag": f"{skeleton.domain}::{node_id.replace('.', '::')}",
+                                "answer": m.group(1).strip() if m else ""})
 
     for node_id in skeleton.by_id:
         add(node_id, node_id)

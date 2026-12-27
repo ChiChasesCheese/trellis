@@ -5,7 +5,6 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from ..anki import DEFAULT_URL
 from . import common
 from .common import fail
 
@@ -83,7 +82,7 @@ def cmd_export(args) -> int:
 
 def _snapshot_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--date", help="YYYY-MM-DD (default: today)")
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_snapshot(args) -> int:
@@ -106,16 +105,13 @@ def cmd_snapshot(args) -> int:
 def _atlas_serve_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--port", type=int, default=4300)
     p.add_argument("--dist", type=Path, help="the built site (default: atlas/app/dist)")
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_atlas_serve(args) -> int:
     """The built Atlas on this machine, with the way to Anki."""
-    from functools import partial
-
-    from ..anki import invoke
     from ..atlas_serve import serve
-    server = serve(args.dist or args.root / "atlas/app/dist", port=args.port, call=partial(invoke, url=args.anki_url))
+    server = serve(args.dist or args.root / "atlas/app/dist", port=args.port, call=common.anki_call(args.anki_url))
     print(f"Atlas → http://127.0.0.1:{server.server_address[1]}/lab.html   (Ctrl-C to stop)")
     try:
         server.serve_forever()

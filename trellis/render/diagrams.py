@@ -72,7 +72,8 @@ def mermaid_svg(src: str) -> str | None:
         if not svg.is_file():
             return None
         out = re.sub(r"<\?xml[^>]*>", "", svg.read_text(encoding="utf-8"))
-        out = re.sub(r'(<svg[^>]*?) style="max-width:[^"]*"', r'\1 style="max-width:100%;height:auto;background:#fff;border-radius:8px;padding:6px"', out, count=1)
+        out = re.sub(r'(<svg[^>]*?) style="max-width:[^"]*"',
+                     r'\1 style="max-width:100%;height:auto;background:#fff;border-radius:8px;padding:6px"', out, count=1)
         out = CJK_BREAK_HYPHEN.sub(r"\1", out)
     _MERMAID_CACHE.mkdir(parents=True, exist_ok=True)
     cached.write_text(out, encoding="utf-8")

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 
-from ..anki import DEFAULT_URL
 from . import common
 from .common import fail
 
@@ -56,7 +55,7 @@ def _retire_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--reason", required=True)
     p.add_argument("--dry-run", action="store_true")
     p.add_argument("--no-anki", action="store_true", help="the cards were never pushed: skip Anki")
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_retire(args) -> int:
@@ -78,7 +77,7 @@ def _move_options(p: argparse.ArgumentParser) -> None:
     p.add_argument("--kind", choices=("card", "reading", "drill"), default="card")
     p.add_argument("--anki", action="store_true")
     p.add_argument("--dry-run", action="store_true")
-    p.add_argument("--anki-url", default=DEFAULT_URL)
+    common.add_anki_url(p)
 
 
 def cmd_move(args) -> int:

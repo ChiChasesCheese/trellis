@@ -1,11 +1,15 @@
-"""CO-1: the help of every command is the one recorded before trellis/cli.py was split."""
+"""CO-1: the help of every command is the one recorded before trellis/cli.py was split (record it again when a command is added)."""
 
 from __future__ import annotations
 
 import contextlib
 import io
 import re
+import subprocess
+import sys
 from pathlib import Path
+
+import pytest
 
 from trellis.cli import main
 from trellis.kit.cli import TOOLS as KIT_TOOLS
@@ -39,16 +43,35 @@ def test_CO_1_the_same_command_line(monkeypatch):
 
 def test_CO_2_a_command_lives_in_the_module_of_its_handler():
     from trellis import cli
-    from trellis.cli import common
+    from trellis.cli import command
 
     for module in cli.MODULES:
-        for command in common.collect([module]):
-            assert command.handler.__module__ == module.__name__, command.name
-    names = [c.name for c in common.collect(cli.MODULES)]
-    assert len(names) == len(set(names)) == 29
-    for shared in ("__init__", "common"):          # the entry point and the helpers name no command
+        for found in command.collect([module]):
+            assert found.handler.__module__ == module.__name__, found.name
+    names = [c.name for c in command.collect(cli.MODULES)]       # collect refuses a name or a place in --help used twice
+    for shared in ("__init__", "common", "command"):             # the entry point and the helpers name no command
         source = (Path(cli.__file__).parent / f"{shared}.py").read_text(encoding="utf-8")
         assert not [n for n in names if f'"{n}"' in source], shared
+
+
+def test_CO_2_two_commands_cannot_share_a_name_or_a_place_in_help():
+    import types
+
+    from trellis.cli import command
+
+    def module(*declared):
+        return types.SimpleNamespace(register=lambda add: [add(name, print, help="", order=order) for name, order in declared])
+
+    with pytest.raises(ValueError, match="name"):
+        command.collect([module(("a", 1), ("a", 2))])
+    with pytest.raises(ValueError, match="order"):
+        command.collect([module(("a", 1), ("b", 1))])
+
+
+def test_CO_2_help_does_not_load_the_anki_client():
+    code = "import sys, trellis.cli; trellis.cli.build_parser(); print('trellis.anki' in sys.modules)"
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True).stdout
+    assert out.strip() == "False"
 
 
 if __name__ == "__main__":  # python tests/test_cli_help.py: record the fixture (done once, before the split)

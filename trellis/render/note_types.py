@@ -28,7 +28,8 @@ def note_fields() -> tuple[str, ...]:
     return NOTE_FIELDS if os.environ.get("TRELLIS_NOTE_FIELDS") == "1" else ()
 
 
-NOTE_BLOCK = ('{{#NoteAnswer}}<div class="qnote">{{#Note}}<div class="qn"><b class="qk">疑问</b>{{Note}}</div>{{/Note}}'
+NOTE_BLOCK = ('{{#NoteAnswer}}<div class="qnote">'
+              '{{#Note}}<div class="qn"><b class="qk">疑问</b>{{Note}}</div>{{/Note}}'
               '<div class="qn-a"><b class="qk">{{#Note}}解答{{/Note}}{{^Note}}讲解{{/Note}}</b>{{NoteAnswer}}</div></div>{{/NoteAnswer}}'
               '{{^NoteAnswer}}{{#Note}}<div class="qnote"><div class="qn"><b class="qk">疑问</b>{{Note}}</div>'
               '<div class="qn-wait">解答待生成</div></div>{{/Note}}{{/NoteAnswer}}')
@@ -37,8 +38,10 @@ NOTE_BLOCK = ('{{#NoteAnswer}}<div class="qnote">{{#Note}}<div class="qn"><b cla
 # company asked without touching card text. Filled by script, so a card with no such tag shows nothing.
 MARKS = ('<div class="marks" data-t="{{Tags}}"></div><script>(function(){var d=document.querySelectorAll(".marks");'
          'for(var i=0;i<d.length;i++){if(d[i].getAttribute("data-done"))continue;d[i].setAttribute("data-done","1");'
-         'var t=(d[i].getAttribute("data-t")||"").split(" ");for(var j=0;j<t.length;j++){if(t[j].indexOf("标记::")!==0)continue;'
-         'var b=document.createElement("span");b.className="mk";b.textContent=t[j].slice(4).replace(/_/g," ");d[i].appendChild(b);}}})();</script>')
+         'var t=(d[i].getAttribute("data-t")||"").split(" ");'
+         'for(var j=0;j<t.length;j++){if(t[j].indexOf("标记::")!==0)continue;'
+         'var b=document.createElement("span");b.className="mk";b.textContent=t[j].slice(4).replace(/_/g," ");'
+         'd[i].appendChild(b);}}})();</script>')
 MARKS_CSS = """
 .marks { margin: -6px 0 12px; }
 .marks:empty { display: none; }

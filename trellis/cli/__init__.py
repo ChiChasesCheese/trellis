@@ -21,7 +21,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from . import atlas, common, content, corpora, decks, history, loop
+from . import atlas, command, content, corpora, decks, history, loop
 
 MODULES = (content, decks, corpora, loop, atlas, history)
 
@@ -49,10 +49,10 @@ def build_parser() -> argparse.ArgumentParser:
     after_command.add_argument("--domain", default=argparse.SUPPRESS)
     after_command.add_argument("--all", action="store_true", default=argparse.SUPPRESS)
 
-    for command in common.collect(MODULES):
-        common.add_command(sub, after_command, command)
+    for spec in command.collect(MODULES):
+        command.add_command(sub, after_command, spec)
     return parser
 
 
 def main(argv: list[str] | None = None) -> int:
-    return common.run(build_parser().parse_args(argv))
+    return command.run(build_parser().parse_args(argv))
