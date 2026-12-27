@@ -101,6 +101,8 @@ export interface CompanionProps {
   node: TNode;
   cards: CardLine[] | null;
   current: string | null;
+  /** where `]` goes: the next stop of a route under way, else the next leaf in teaching order */
+  next: TNode | null;
   onRead: (nodeId: string, cardId?: string | null) => void;
   onMap: () => void;
 }

@@ -5,13 +5,13 @@ import { cardSeen, type TNode } from "../../../tree";
 import { useCommands, useL } from "../../kernel/hooks";
 import { hrefOf } from "../../kernel/place";
 import type { CompanionProps } from "../../kernel/protocol";
-import { around, minutesOf } from "../../kernel/trail";
+import { minutesOf } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
 import { branchAround } from "./where";
 import "./rail.css";
 
 /** Where am I in this leaf, in this branch, what comes next, how much is left. */
-export default function Rail({ atlas, world, node, cards, current, onMap }: CompanionProps) {
+export default function Rail({ atlas, world, node, cards, current, next, onMap }: CompanionProps) {
   const l = useL();
   const [open, setOpen] = useState(false); // narrow screens only: the line at the bottom unfolds
   const list = useMemo(() => cards ?? [], [cards]);
@@ -23,7 +23,6 @@ export default function Rail({ atlas, world, node, cards, current, onMap }: Comp
   }, [list]);
   const left = useMemo(() => (list.length ? minutesOf(list.slice(at)) : null), [list, at]);
   const branch = useMemo(() => branchAround(world.tree, node), [world.tree, node]);
-  const next = around(world.trail, node.id).next;
   const lang = langTag(world.doc.lang);
   const toLeaf = (n: TNode) => hrefOf({ at: "card", domain: world.id, node: n.id, card: null });
   const box = useRef<HTMLElement>(null);

@@ -3,7 +3,8 @@ import type { Command } from "../kernel/commands";
 import type { Journal } from "../kernel/journal";
 import { hrefOf, type Move, type Place } from "../kernel/place";
 import type { CardHandle, MapHandle, Words, World } from "../kernel/protocol";
-import { around, firstReadable } from "../kernel/trail";
+import { turnOf } from "../kernel/route";
+import { firstReadable } from "../kernel/trail";
 import type { Layer } from "./Overlays";
 
 interface Deps {
@@ -47,7 +48,7 @@ export function baseCommands({ place, go, world, map, card, layer, setLayer, jou
   };
   const leaf = (dir: 1 | -1) => () => {
     if (!world || !at) return;
-    const t = around(world.trail, at.node ?? "");
+    const t = turnOf(world, at.node ?? "", journal.get());
     const to = dir === 1 ? (t.next ?? (at.node ? null : world.trail[0])) : t.prev;
     if (!to) return toast(say(dir === 1 ? w("这是最后一组了。", "This is the last leaf.") : w("这是第一组。", "This is the first leaf.")));
     at.at === "map" ? go({ do: "map", domain: world.id, node: to.id }, true) : read(to.id);

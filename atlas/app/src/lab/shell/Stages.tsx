@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from "preact/hooks";
 import type { Remote } from "../../hooks";
-import { useKernel, useL } from "../kernel/hooks";
+import { useKernel, useL, useLog } from "../kernel/hooks";
 import type { Place } from "../kernel/place";
 import type { Atlas, CardHandle, MapHandle, World } from "../kernel/protocol";
 import type { Recipe } from "../kernel/recipe";
-import { around, firstReadable } from "../kernel/trail";
+import { turnOf } from "../kernel/route";
+import { firstReadable } from "../kernel/trail";
 import { hrefOf } from "../kernel/place";
 import { shelf } from "../shelf";
 import type { Going } from "./usePlace";
@@ -69,6 +70,7 @@ export function MapStage({ atlas, place, going, remote, world, recipe, handle }:
 export function CardStage({ atlas, place, going, remote, world, recipe, handle }: StageProps & { handle: { current: CardHandle | null } }) {
   const l = useL();
   const { journal } = useKernel();
+  const log = useLog();
   const { Part } = usePart(shelf.parts.card, recipe.card);
   const { Part: Companion } = usePart(shelf.parts.companion, recipe.companion);
   const expose = useCallback((h: CardHandle | null) => void (handle.current = h), [handle]);
@@ -76,7 +78,7 @@ export function CardStage({ atlas, place, going, remote, world, recipe, handle }
   const at = place.at === "card" ? place : null;
   const node = at && world ? (world.tree.byId.get(at.node) ?? null) : null;
   const text = node && world ? world.cards(node.id) : null;
-  const turn = node && world ? around(world.trail, node.id) : null;
+  const turn = node && world ? turnOf(world, node.id, log) : null;
   useEffect(() => {
     if (!node || !world) return;
     world.warm(node.id);
@@ -100,7 +102,7 @@ export function CardStage({ atlas, place, going, remote, world, recipe, handle }
         Part && world && node && cards && current && (
           <>
             <Part key={node.id} atlas={atlas} world={world} node={node} cards={cards} current={current} active onCurrent={(c) => go({ do: "read", domain: at.domain, node: node.id, card: c }, true)} onLeaf={read} prev={turn!.prev} next={turn!.next} onMap={() => go({ do: "flip" })} expose={expose} />
-            {Companion && <Companion atlas={atlas} world={world} node={node} cards={cards} current={current} onRead={read} onMap={() => go({ do: "flip" })} />}
+            {Companion && <Companion atlas={atlas} world={world} node={node} cards={cards} current={current} next={turn!.next} onRead={read} onMap={() => go({ do: "flip" })} />}
           </>
         )
       )}

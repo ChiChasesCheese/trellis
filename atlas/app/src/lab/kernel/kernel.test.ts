@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { Commands, keycaps, nameOf, resolve, type Command } from "./commands";
 import { Journal } from "./journal";
+import { underway } from "./route";
+import { EMPTY_LOG } from "./journal";
 import { hrefOf, NO_MEMORY, parsePlace, remember, step, type Place } from "./place";
 import { directionOf, readRecipe, writeRecipe, type Shelf } from "./recipe";
 
@@ -86,5 +88,18 @@ describe("recipe", () => {
     expect(readRecipe(shelf, "", { map: "m2" }).map).toBe("m2");
     expect(readRecipe(shelf, "?d=one", { map: "m2" })).toEqual(r);
     expect(directionOf(shelf, r)?.id).toBe("one");
+  });
+});
+
+describe("route", () => {
+  const stops = ["a", "b"].map((node) => ({ domain: "k", node, title: node, lang: "zh" }));
+  const log = { ...EMPTY_LOG, route: { at: 100, stops }, recent: [{ domain: "k", node: "a", title: "a", at: 150 }] };
+  it("knows this stop, the next, and what has been opened since it began", () => {
+    expect(underway(log, { domain: "k", node: "a" }, 200)).toMatchObject({ i: 0, next: { node: "b" }, opened: [true, false] });
+    expect(underway(log, { domain: "k", node: "b" }, 200)).toMatchObject({ i: 1, next: null });
+  });
+  it("away from it, next is the first stop not opened; after half a day there is no route", () => {
+    expect(underway(log, { domain: "z", node: "q" }, 200)).toMatchObject({ i: -1, next: { node: "b" } });
+    expect(underway(log, null, 100 + 13 * 3600_000)).toBeNull();
   });
 });

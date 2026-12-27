@@ -1,0 +1,35 @@
+import { langTag } from "../../context";
+import { useCommands, useKernel, useL, useLog } from "../kernel/hooks";
+import { hrefOf } from "../kernel/place";
+import { underway } from "../kernel/route";
+import { Title } from "../ui/Title";
+import { Key } from "../ui/Key";
+import type { StageProps } from "./Stages";
+import "./RouteBar.css";
+
+/** While a route is under way: its stops, which one this is, and the way to the next. */
+export function RouteBar({ place, going }: Pick<StageProps, "place" | "going">) {
+  const l = useL();
+  const { journal } = useKernel();
+  const log = useLog();
+  const here = place.at === "card" ? place : null;
+  const r = here && underway(log, here);
+  const next = r?.next ?? null;
+  const last = !!r && r.i === r.stops.length - 1;
+  const forward = () => (next ? going.go({ do: "read", domain: next.domain, node: next.node }) : going.go({ do: "home" }));
+  useCommands(() => (r ? [{ id: "route-next", group: "go", name: last ? { zh: "走完了，回首页", en: "Finish the route" } : { zh: "路线的下一站", en: "Next stop on the route" }, keys: ["g n"], run: forward }] : []), [r?.at, r?.i, next?.node, place]);
+  if (!r) return null;
+  return (
+    <nav class="route" aria-label={l("这次的路线", "This route")}>
+      <ol>
+        {r.stops.map((s, i) => (
+          <li key={i} class={r.opened[i] ? "is-open" : undefined}>
+            <a href={hrefOf({ at: "card", domain: s.domain, node: s.node, card: null })} aria-current={i === r.i ? "step" : undefined} lang={langTag(s.lang)} title={s.title}><Title of={s.title} /></a>
+          </li>
+        ))}
+      </ol>
+      <button class="btn" onClick={forward}>{last || !next ? l("走完了", "Finish") : r.i < 0 ? l("回到路线", "Back to the route") : l("下一站", "Next stop")}<Key of="g n" /></button>
+      <button class="btn route-off" onClick={() => journal.set(() => ({ route: null }), "route")} aria-label={l("收起这条路线", "Put this route away")}>×</button>
+    </nav>
+  );
+}

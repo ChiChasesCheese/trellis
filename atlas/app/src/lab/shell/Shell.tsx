@@ -13,6 +13,7 @@ import { StringsCtx } from "../../strings";
 import { shelf } from "../shelf";
 import { Bar } from "./Bar";
 import { baseCommands } from "./base-commands";
+import { RouteBar } from "./RouteBar";
 import { Overlays, type Layer } from "./Overlays";
 import { CardStage, HomeStage, MapStage } from "./Stages";
 import { Toast, type Note } from "./Toast";
@@ -101,6 +102,7 @@ function Ready({ loader, boot }: { loader: Loader; boot: Boot }) {
     <StringsCtx.Provider value={getStrings(lang)}>
     <KernelCtx.Provider value={kernel}>
       <Bar {...stage} onLang={chooseLang} onTheme={toggleTheme} setLayer={setLayer} layer={layer} />
+      <RouteBar place={place} going={going} />
       <div class={`stages stages--${place.at}`}>
         <HomeStage {...stage} />
         <MapStage {...stage} handle={map} />

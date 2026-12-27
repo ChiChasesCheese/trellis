@@ -15,7 +15,8 @@ const names = (legs: { node: string }[]) => legs.map((l) => l.node);
 const plan = (d: DomainDoc[], l: Log, b: Budget) => propose(choicesFrom(d, l), b);
 
 describe("route", () => {
-  const k = doc("k", [node("a", { studied: 5, hold: 0.7 }), node("b"), node("c"), node("d", { ready: true, core: true, bearing: 3 })]);
+  const ten = { cards: 10 };
+  const k = doc("k", [node("a", { ...ten, studied: 5, hold: 0.7 }), node("b", ten), node("c", ten), node("d", { ...ten, ready: true, core: true, bearing: 3 })]);
 
   it("repairs what the reader stumbled on, then goes on from the last leaf read", () => {
     const l = log({ recent: [visit("a")], talks: [{ node: "a", domain: "k", at: 5, ms: 1, asked: [], missed: ["x", "y"] }] });

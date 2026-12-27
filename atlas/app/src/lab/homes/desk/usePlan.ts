@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import type { DomainDoc } from "../../../contract";
-import { useLog } from "../../kernel/hooks";
+import { useKernel, useLog } from "../../kernel/hooks";
 import { choicesFrom, keyOf, propose, swap, type Budget, type Leg } from "./planning";
 import { doneSince, loadDesk, saveDesk, upNext, type Desk, type Done } from "./sitting";
 
@@ -20,6 +20,7 @@ export interface Plan {
 
 export function usePlan(docs: DomainDoc[]): Plan {
   const log = useLog();
+  const { journal } = useKernel();
   const [desk, setDesk] = useState<Desk>(loadDesk);
   const [edited, setEdited] = useState<Leg[] | null>(null);
   const [refused, setRefused] = useState<ReadonlySet<string>>(new Set());
@@ -44,9 +45,10 @@ export function usePlan(docs: DomainDoc[]): Plan {
       const to = { ...desk, begun: { at: Date.now(), legs } };
       saveDesk(to); // now: opening the leaf unmounts this page before effects run
       setDesk(to);
+      journal.set(() => ({ route: { at: to.begun.at, stops: legs.map(({ domain, node, title, lang }) => ({ domain, node, title, lang })) } }));
     }
     return leg;
   };
-  const drop = () => (setEdited(null), setRefused(new Set()), setDesk({ ...desk, begun: null }));
+  const drop = () => (journal.set(() => ({ route: null })), setEdited(null), setRefused(new Set()), setDesk({ ...desk, begun: null }));
   return { budget: desk.budget, legs, done, next, setBudget, change, begin, drop };
 }

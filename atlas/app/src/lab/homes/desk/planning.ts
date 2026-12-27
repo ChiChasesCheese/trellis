@@ -1,4 +1,4 @@
-// A route is one to three leaves for the time there is: something to repair, then something to go forward with. Pure: the same
+// A route is one to five leaves for the time there is: something to repair, then something to go forward with. Pure: the same
 // subjects, journal and minutes always give the same route. It never says what is due; Anki does that.
 import { ownCards } from "../../../cards";
 import type { DomainDoc } from "../../../contract";
@@ -33,14 +33,14 @@ export interface Choices {
   forward: Leg[];
 }
 
-const MOST = 3;
+const MOST = 5;
 /** below this a leaf counts as thinly kept when nothing is really weak */
 const THIN = 0.9;
 /** how many leaves after the last one read are offered before the core ones that are ready */
 const AHEAD = 2;
 
-/** Per card: about 800 characters at 350 a minute, plus an attempt; less for cards met before. Then three to say it back and check. */
-export const minutesFor = (kind: Leg["kind"], cards: number): number => Math.round(cards * (kind === "repair" ? 2.2 : 2.8)) + 3;
+/** From the number of cards alone; the chapter measures its own text once it is open. */
+export const minutesFor = (kind: Leg["kind"], cards: number): number => Math.max(2, Math.round(cards * (kind === "repair" ? 1.4 : 1.8))); // 1.8: the mean of `minutesOf` over all 15,186 cards; a second reading is quicker
 
 export const keyOf = (x: { domain: string; node: string }): string => `${x.domain}/${x.node}`;
 

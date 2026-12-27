@@ -1,6 +1,8 @@
 // What the reader does here, kept in this browser only. It is not a second scheduler: Anki decides when to review. It
 // remembers attempts (to offer a repair), places (to come back to) and explanations (to compare with the next one).
 
+import type { Route } from "./route";
+
 export type Grade = 1 | 2 | 3; // missed, partly, had it
 export interface Talk {
   node: string;
@@ -26,9 +28,10 @@ export interface Log {
   marks: Record<string, { domain: string; node: string; label: string; at: number }>;
   talks: Talk[];
   recent: { domain: string; node: string; title: string; at: number }[];
+  route: Route | null;
   prefs: Prefs;
 }
-export const EMPTY_LOG: Log = { v: 1, tries: {}, read: {}, marks: {}, talks: [], recent: [], prefs: { chars: true, open: false } };
+export const EMPTY_LOG: Log = { v: 1, tries: {}, read: {}, marks: {}, talks: [], recent: [], route: null, prefs: { chars: true, open: false } };
 
 const KEY = "trellis-lab-journal";
 const UNDO = 20;
