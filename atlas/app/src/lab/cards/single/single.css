@@ -1,1 +1,2 @@
 @media (pointer: coarse) { .single .btn { min-height: 44px; } }
+.single .single-q { color: var(--ask, var(--graphite)); font-weight: 600; margin-bottom: var(--s4); }

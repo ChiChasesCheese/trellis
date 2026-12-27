@@ -34,6 +34,13 @@
   --leaf-5: #033a20;
   --tick-empty: rgba(12, 52, 96, 0.24);
   --map-line: rgba(12, 52, 96, 0.62);
+  --text: #22405f;
+  --ask: #6d4c00;
+  --head: #0a5a80;
+  --code: #4a3f7c;
+  --miss: #a8123a;
+  --half: #8a3e00;
+  --had: #0c5e37;
 }
 @media (prefers-color-scheme: dark) {
   :root[data-look="blueprint"]:not([data-theme="light"]) {
@@ -54,6 +61,13 @@
     --leaf-5: #c6f5cf;
     --tick-empty: rgba(214, 235, 250, 0.28);
     --map-line: rgba(214, 235, 250, 0.6);
+    --text: #cfdfeb;
+    --ask: #ffd98a;
+    --head: #93e1f3;
+    --code: #d0c8ff;
+    --miss: #ffa6a8;
+    --half: #ffb46e;
+    --had: #90dea9;
   }
 }
 :root[data-look="blueprint"][data-theme="dark"] {
@@ -74,6 +88,13 @@
   --leaf-5: #c6f5cf;
   --tick-empty: rgba(214, 235, 250, 0.28);
   --map-line: rgba(214, 235, 250, 0.6);
+  --text: #cfdfeb;
+  --ask: #ffd98a;
+  --head: #93e1f3;
+  --code: #d0c8ff;
+  --miss: #ffa6a8;
+  --half: #ffb46e;
+  --had: #90dea9;
 }
 
 /* FangSong comes in one weight. A hairline stroke, not a synthesised bold, gives it the body to lead a page; where the face
@@ -88,4 +109,4 @@
 :root[data-look="blueprint"] ::selection { background: var(--ink); color: var(--stock); }
 :root[data-look="blueprint"] .ct pre { border: 1px solid var(--rule-strong); }
 :root[data-look="blueprint"] .ct code { border-radius: 0; }
-:root[data-look="blueprint"] .ct th { color: var(--graphite); border-bottom: 4px double var(--rule-strong); }
+:root[data-look="blueprint"] .ct th { border-bottom: 4px double var(--rule-strong); }

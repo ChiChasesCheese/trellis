@@ -4,6 +4,7 @@ import type { TNode } from "../../../tree";
 import { useL, useLog } from "../../kernel/hooks";
 import type { CompanionProps } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
+import { marksHere } from "../../ui/ProgressCount";
 import { stopKey, stopMarks } from "../../ui/stops";
 import { layMini, leavesOf, windowed } from "./layout";
 import { Picture } from "./Picture";
@@ -22,6 +23,10 @@ export default function Locator({ world, node, cards, current, next, onRead, onM
   const walked = useWalked(world.id, node.id);
   const log = useLog();
   const stops = useMemo(() => stopMarks(log), [log]);
+  const graded = useMemo(() => {
+    const m = marksHere(log, world.id, node.id, (cards ?? []).map((c) => c.id));
+    return (cards ?? []).map((c) => m[c.id] ?? null);
+  }, [log, world.id, node.id, cards]);
   const [over, setOver] = useState<TNode | null>(null);
   const mini = useMemo(() => layMini(world.tree, node, WIDTH, Math.max(120, Math.min(520, tall - WORDS))), [world.tree, node, tall]);
   const all = useMemo(() => leavesOf(mini.of), [mini]);
@@ -38,7 +43,7 @@ export default function Locator({ world, node, cards, current, next, onRead, onM
           <small>{mini.spots.length < all.length ? l("这一支里，你附近的几组", "Around you in this branch") : l("你在这一支里", "You are in this branch")}</small>
           <span lang={lang}>{plain(mini.of)}</span>
         </p>
-        <Picture world={world} mini={mini} width={WIDTH + 6} node={node} at={at} next={next} walked={walked} over={over?.id ?? null} onOver={setOver} onGo={go} stopOf={(id) => stops.get(stopKey(world.id, id)) ?? null} />
+        <Picture world={world} mini={mini} width={WIDTH + 6} node={node} at={at} next={next} graded={graded} walked={walked} over={over?.id ?? null} onOver={setOver} onGo={go} stopOf={(id) => stops.get(stopKey(world.id, id)) ?? null} />
         <p class="locator-name">{over && over !== node ? <span lang={lang}>{plain(over)}</span> : place}</p>
         {next && (
           <button class="locator-on" onClick={() => onRead(next.id)}>

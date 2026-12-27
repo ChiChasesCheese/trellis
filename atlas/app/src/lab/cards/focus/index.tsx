@@ -4,6 +4,7 @@ import { useCommands, useKernel, useLog } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
 import { faceOf } from "../../ui/face";
+import { Progress } from "../../ui/Progress";
 import { Foot, MARKS } from "./Foot";
 import { elsewhere, openedAt } from "../../kernel/since";
 import { after, again, freshPass, marksOf, nextRound, type Pass } from "./pass";
@@ -54,6 +55,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
   useLayoutEffect(() => void (scrollerOf(root.current!).scrollTop = 0), [card.id, done]);
 
   const show = useCallback(() => {
+    journal.sawCard(card.id);
     keep({ ...pass, opened: { ...pass.opened, [card.id]: true } });
     // stacked pages: when the question fills the screen, bring the start of the answer up to where the eye is
     requestAnimationFrame(() => {
@@ -64,7 +66,7 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
       const y = a.getBoundingClientRect().top - s.getBoundingClientRect().top;
       if (y > s.clientHeight * 0.55) s.scrollBy({ top: y - s.clientHeight * 0.25, behavior: atlas.still ? "instant" : "smooth" });
     });
-  }, [keep, pass, card.id, atlas.still]);
+  }, [keep, pass, card.id, atlas.still, journal]);
 
   const mark = useCallback(
     (g: Grade) => {
@@ -120,19 +122,27 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
     [open, done, mark],
   );
 
+  // also for the card already named in the address, which the result covers
+  const go = (id: string) => (pass.done && keep({ ...pass, done: false }), onCurrent(id));
+  const progress = <Progress world={world} node={node} cards={cards} current={current} marks={marks} onGo={go} />;
   if (done)
     return (
+      <>
+      {progress}
       <article class="focus" ref={root} tabIndex={-1} aria-label={node.title}>
-        <Result world={world} ids={ids} names={names} marks={marks} next={next} onCard={onCurrent} onAgain={restart} onLeaf={onLeaf} />
+        <Result world={world} ids={ids} names={names} marks={marks} next={next} onCard={go} onAgain={restart} onLeaf={onLeaf} />
       </article>
+      </>
     );
   return (
+    <>
+    {progress}
     <article class="focus" ref={root} tabIndex={-1} aria-label={node.title}>
       <div class="focus-table">
         <div class="focus-stack">
-          <Under left={cards.length - 1 - i} />
+          <Under left={ids.slice(i + 1).map((id) => marks[id] ?? null)} />
           <div class="focus-sheet" ref={sheet}>
-            <Question key={card.id} atlas={atlas} card={card} face={face} name={names[i]!} lang={world.doc.lang} at={i + 1} of={cards.length} />
+            <Question key={card.id} atlas={atlas} card={card} face={face} name={names[i]!} lang={world.doc.lang} />
             <Answer key={`${card.id}:a`} atlas={atlas} id={card.id} text={face.answer} lang={world.doc.lang} open={open} />
           </div>
         </div>
@@ -147,5 +157,6 @@ export default function Focus({ atlas, world, node, cards, current, onCurrent, o
         onMark={(g) => ((land.current = "question"), mark(g))}
       />
     </article>
+    </>
   );
 }

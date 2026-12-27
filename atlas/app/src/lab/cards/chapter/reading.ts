@@ -27,7 +27,3 @@ export function screenOn(height: number, waiting: number[], inset: number): numb
   const stop = waiting.find((top) => top > inset + 8 && top - inset <= step);
   return stop === undefined ? step : Math.round(stop - inset);
 }
-
-/** A card's length for the reading line: text as it is, code and drawings at a flat rate (they are looked at, not read). */
-export const lengthOf = (c: { q: string; a: string }): number =>
-  Math.max(60, (c.q + c.a).replace(/```[\s\S]*?```|<svg[\s\S]*?<\/svg>/g, "x".repeat(120)).replace(/<details[\s\S]*?<\/details>/g, "").length);

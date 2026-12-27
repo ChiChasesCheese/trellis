@@ -67,3 +67,7 @@ export function shortPlan(ids: string[], size: number, last: readonly string[], 
   const chosen = new Set(ids.map((id, i) => ({ id, i })).sort((a, b) => rank(a.id) - rank(b.id) || a.i - b.i).slice(0, size).map((x) => x.id));
   return ids.filter((id) => chosen.has(id));
 }
+
+/** Got stuck, or it flowed: the colours of a mark, without the one between. A card on the table has no verdict yet. */
+export const marksOf = (s: Session): Readonly<Record<string, 1 | 3>> =>
+  s.phase === "ready" ? {} : Object.fromEntries(Object.keys(s.laps).filter((id) => s.phase !== "check" || id !== s.card).map((id) => [id, s.stuck.includes(id) ? 1 : 3]));

@@ -11,7 +11,8 @@
 /* inside a sentence colour alone does not say "link" */
 .desk-when a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 .desk .btn { height: auto; min-height: 36px; font-size: 14px; padding-inline: var(--s4); }
-.desk .desk-main { min-height: 44px; padding-inline: var(--s6); font-size: 15px; color: var(--stock); background: var(--graphite); border-color: var(--graphite); }
+.desk .desk-main { min-height: 44px; padding-inline: var(--s6); font-size: 15px; color: var(--stock); background: var(--ink); border-color: var(--ink); }
+.desk .desk-main:hover { border-color: var(--graphite); }
 .desk-main kbd { color: inherit; border-color: currentColor; }
 
 .desk-top { display: grid; gap: 0 clamp(40px, 7cqi, 104px); }

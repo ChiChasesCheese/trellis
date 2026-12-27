@@ -4,6 +4,7 @@ import type { TNode } from "../../../tree";
 import { useL } from "../../kernel/hooks";
 import type { World } from "../../kernel/protocol";
 import { Key } from "../../ui/Key";
+import { Sheet, useGradeWords } from "../../ui/Progress";
 import { tally, type Marks } from "./pass";
 import { Title } from "../../ui/Title";
 
@@ -21,6 +22,7 @@ interface Props {
 /** Every card has a mark: what came back, what did not, and the two things worth doing now. */
 export function Result({ world, ids, names, marks, next, onCard, onAgain, onLeaf }: Props) {
   const l = useL();
+  const words = useGradeWords();
   const t = tally(ids, marks);
   const weak = [...t[1], ...t[2]];
   const head = useRef<HTMLHeadingElement>(null);
@@ -33,7 +35,7 @@ export function Result({ world, ids, names, marks, next, onCard, onAgain, onLeaf
           {weak.map((id) => (
             <li key={id}>
               <button class="focus-link" lang={langTag(world.doc.lang)} onClick={() => onCard(id)}><Title of={names[ids.indexOf(id)]!} /></button>
-              <span>{marks[id] === 1 ? l("没想起来", "Missed") : l("一部分", "Partly")}</span>
+              <span class={`focus-how is-${marks[id]}`}><Sheet g={marks[id]!} />{words[marks[id]!]}</span>
             </li>
           ))}
         </ul>

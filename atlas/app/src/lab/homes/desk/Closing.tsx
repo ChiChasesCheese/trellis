@@ -8,6 +8,7 @@ import type { Grade, Log } from "../../kernel/journal";
 import type { HomeProps } from "../../kernel/protocol";
 import type { Route } from "../../kernel/route";
 import { Key } from "../../ui/Key";
+import { Sheet } from "../../ui/Progress";
 import { Title } from "../../ui/Title";
 import { endOf, holds, weakestOf, type StopEnd } from "./ends";
 import { openedBy } from "./opens";
@@ -16,7 +17,6 @@ import type { Texts } from "./useTexts";
 import { short } from "./words";
 import "./closing.css";
 
-const HOW: Record<string, string> = { 3: "had", 2: "part", 1: "miss" };
 /** beyond this many the list is a catalogue */
 const NAMED = 5;
 
@@ -79,7 +79,7 @@ export function Closing({ go, href, log, docs, route, texts, ready, onAway }: Pr
         {ends.map((e, i) => (
           <li key={i}>
             <h2 lang={langTag(e.stop.lang)}><a href={href({ do: "read", domain: e.stop.domain, node: e.stop.node, card: e.first })}><Title of={e.stop.title} /></a></h2>
-            <span class="desk-sheets" aria-hidden="true">{e.marks.map((g: Grade | null, k) => <i key={k} class={g ? `is-${HOW[g]}` : undefined} />)}</span>
+            <span class="desk-sheets" aria-hidden="true">{e.marks.map((g: Grade | null, k) => <Sheet key={k} g={g} />)}</span>
             <p>{word(e)}</p>
           </li>
         ))}

@@ -5,9 +5,10 @@ import type { CardProps } from "../../kernel/protocol";
 import { minutesOf } from "../../kernel/trail";
 import { Ask } from "./Ask";
 import { faceOf } from "../../ui/face";
+import { Progress } from "../../ui/Progress";
 import { targetOf } from "./timing";
 import { Ready, SHORT } from "./Ready";
-import { check, end, judge, note, ready, reopen, shortPlan, start, toTalk, type Session } from "./session";
+import { check, end, judge, marksOf, note, ready, reopen, shortPlan, start, toTalk, type Session } from "./session";
 import { Summary } from "./Summary";
 import { useSession } from "./useSession";
 import "./talk.css";
@@ -53,7 +54,7 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
   useEffect(() => {
     if (s.phase === "sum" && !journal.get().talks.some((t) => t.at === s.saved && t.node === node.id && t.domain === world.id)) update(reopen);
   }, [s.phase, s.saved, log.talks, journal, node.id, world.id, update]);
-  const onCheck = useCallback(() => update(check), [update]);
+  const onCheck = useCallback(() => (journal.sawCard(s.card), void update(check)), [update, journal, s.card]);
   const onJudge = useCallback((stuck: boolean) => finish((x, now) => judge(x, stuck, now)), [finish]);
 
   useLayoutEffect(() => void (scrollerOf(root.current!).scrollTop = 0), [s.card, s.phase === "sum"]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -91,15 +92,19 @@ export default function TalkStage({ atlas, world, node, cards, current, onCurren
     [s.phase, onJudge, toggle],
   );
 
+  const marks = useMemo(() => marksOf(s), [s]);
   return (
+    <>
+    <Progress world={world} node={node} cards={cards} current={s.phase === "ready" ? current : s.card} marks={marks} onGo={(id) => (s.phase === "sum" && update(() => ready(id)), onCurrent(id))} />
     <article class={`talk talk--${s.phase}`} ref={root} tabIndex={-1} aria-label={node.title}>
       {s.phase === "ready" ? (
         <Ready node={node} lang={world.doc.lang} count={cards.length} each={faces.reduce((a, f) => a + targetOf(f.answer), 0) / faces.length} reading={minutesOf(cards)} last={talks.at(-1) ?? null} nameOf={(id) => names[ids.indexOf(id)] ?? null} onStart={(short) => begin(short ? shortPlan(ids, SHORT, talks.at(-1)?.missed ?? [], (id) => (log.tries[id]?.g ?? 1) < 3) : ids)} />
       ) : s.phase === "sum" ? (
         <Summary s={s} ids={ids} names={names} lang={world.doc.lang} before={talks.filter((t) => t.at !== s.saved)} next={next} onAgain={(plan) => plan ? begin(ids.filter((id) => plan.includes(id))) : update(() => ready(ids[0]!))} onLeaf={onLeaf} />
       ) : (
-        <Ask key={s.card} atlas={atlas} card={cards[i]!} face={faces[i]!} name={names[i]!} lang={world.doc.lang} s={s} notes={notes} onNote={(t) => update((x) => note(x, t))} onToggle={toggle} onCheck={onCheck} onJudge={onJudge} onEnd={() => finish(end)} />
+        <Ask key={s.card} atlas={atlas} card={cards[i]!} face={faces[i]!} name={names[i]!} lang={world.doc.lang} part={s.plan.length < cards.length} s={s} notes={notes} onNote={(t) => update((x) => note(x, t))} onToggle={toggle} onCheck={onCheck} onJudge={onJudge} onEnd={() => finish(end)} />
       )}
     </article>
+    </>
   );
 }

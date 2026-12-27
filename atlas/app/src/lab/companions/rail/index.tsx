@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { cardLabel, ownCards, rowLabel, sharedLead } from "../../../cards";
+import { ownCards } from "../../../cards";
 import { langTag } from "../../../context";
 import { cardSeen, type TNode } from "../../../tree";
-import { useCommands, useL } from "../../kernel/hooks";
+import { useCommands, useL, useLog } from "../../kernel/hooks";
 import { hrefOf } from "../../kernel/place";
 import type { CompanionProps } from "../../kernel/protocol";
 import { minutesOf } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
-import { short } from "../../ui/short";
+import { Sheet, useGradeWords } from "../../ui/Progress";
+import { cardNames, marksHere } from "../../ui/ProgressCount";
 import { branchAround } from "./where";
 import "./rail.css";
 
@@ -15,14 +16,13 @@ import "./rail.css";
 /** Where am I in this leaf, in this branch, what comes next, how much is left. */
 export default function Rail({ atlas, world, node, cards, current, next, onMap }: CompanionProps) {
   const l = useL();
+  const log = useLog();
+  const words = useGradeWords();
   const [open, setOpen] = useState(false); // narrow screens only: the line at the bottom unfolds
   const list = useMemo(() => cards ?? [], [cards]);
   const at = Math.max(0, list.findIndex((c) => c.id === current));
-  const names = useMemo(() => {
-    const whole = list.map(cardLabel);
-    const lead = sharedLead(whole);
-    return whole.map((w) => short(rowLabel(w, lead)));
-  }, [list]);
+  const names = useMemo(() => cardNames(list), [list]);
+  const marks = useMemo(() => marksHere(log, world.id, node.id, list.map((c) => c.id)), [log, world.id, node.id, list]);
   const left = useMemo(() => (list.length ? minutesOf(list.slice(at)) : null), [list, at]);
   const branch = useMemo(() => branchAround(world.tree, node), [world.tree, node]);
   const lang = langTag(world.doc.lang);
@@ -43,8 +43,7 @@ export default function Rail({ atlas, world, node, cards, current, next, onMap }
   return (
     <aside ref={box} class={`rail${open ? " is-open" : ""}`} aria-label={l("读到哪里", "Where you are")} onKeyDown={(e) => open && e.key === "Escape" && (e.stopPropagation(), setOpen(false))}>
       <button class="rail-line" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span class="rail-count">{at + 1}/{list.length}</span>
-        <span class="rail-ticks" aria-hidden="true">{list.map((c, i) => <i key={c.id} class={i === at ? "is-here" : i < at ? "is-past" : ""} />)}</span>
+        <span class="rail-count">{l("这一组的目录", "Contents of this leaf")}</span>
         <span>{time}</span>
       </button>
       <nav class="rail-body" aria-label={l("这一支", "This branch")}>
@@ -63,8 +62,9 @@ export default function Rail({ atlas, world, node, cards, current, next, onMap }
                     return (
                       <li key={c.id}>
                         <a lang={lang} href={hrefOf({ at: "card", domain: world.id, node: node.id, card: c.id })} aria-current={i === at ? "step" : undefined} onClick={() => setOpen(false)}>
-                          {seen !== null && <i class={seen ? "is-seen" : ""} />}
+                          {marks[c.id] ? <Sheet g={marks[c.id]!} /> : seen !== null && <i class={seen ? "is-seen" : ""} />}
                           <span>{names[i]}</span>
+                          {marks[c.id] && <span class="sr" lang={atlas.lang}>{words[marks[c.id]!]}</span>}
                           {seen && <span class="sr" lang={atlas.lang}>{l("学过", "learnt")}</span>}
                         </a>
                       </li>

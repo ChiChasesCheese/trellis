@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "preact/hooks";
 import { cardLabel, rowLabel, sharedLead } from "../../../cards";
-import { useCommands, useKernel, useL, useLog } from "../../kernel/hooks";
+import { useCommands, useKernel, useLog } from "../../kernel/hooks";
 import type { Grade } from "../../kernel/journal";
 import type { CardProps } from "../../kernel/protocol";
 import { minutesOf } from "../../kernel/trail";
 import { faceOf, ownLabels } from "../../ui/face";
+import { Progress } from "../../ui/Progress";
 import { Ending } from "./Ending";
 import { MARK_KEYS } from "./Marks";
 import { Opening } from "./Opening";
-import { lengthOf, screenOn } from "./reading";
+import { screenOn } from "./reading";
 import { Section } from "./Section";
 import { useAnswers } from "./useAnswers";
 import { INSET, useReading } from "./useReading";
@@ -17,11 +18,10 @@ import "./chapter.css";
 
 /** The leaf as one text: an opening, every card in teaching order, an ending. */
 export default function Chapter({ atlas, world, node, cards, current, onCurrent, next, onMap, expose }: CardProps) {
-  const l = useL();
   const { journal } = useKernel();
   const log = useLog();
   const root = useRef<HTMLElement>(null);
-  const bar = useRef<HTMLDivElement>(null);
+  const bar = useRef<HTMLOListElement>(null);
 
   const faces = useMemo(() => cards.map(faceOf), [cards]);
   const labels = useMemo(() => ownLabels(faces), [faces]);
@@ -36,8 +36,8 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
     (shares: number[], ended: boolean[]) => {
       const fills = bar.current?.children;
       shares.forEach((s, i) => {
-        const el = fills?.[i]?.firstElementChild as HTMLElement | null | undefined;
-        if (el) el.style.transform = `scaleX(${s.toFixed(3)})`;
+        const el = fills?.[i];
+        if (el instanceof HTMLElement) el.style.setProperty("--share", s.toFixed(3));
         if (ended[i] && isOpenRef.current(i)) journal.sawCard(cards[i]!.id);
       });
     },
@@ -86,15 +86,15 @@ export default function Chapter({ atlas, world, node, cards, current, onCurrent,
 
   const items = cards.map((c, i) => ({ id: c.id, name: names[i]!, posture: stance[i]! }));
   return (
+    <>
+    <Progress world={world} node={node} cards={cards} current={current} marks={marks} onGo={(id) => (jump(id), onCurrent(id))} bar={bar} />
     <article class="chapter" ref={root} tabIndex={-1} aria-label={node.title}>
-      <div class="chapter-bar" ref={bar} role="img" aria-label={l(`第 ${at + 1} 张，共 ${cards.length} 张`, `Card ${at + 1} of ${cards.length}`)}>
-        {cards.map((c) => <i key={c.id} style={{ flexGrow: lengthOf(c) }}><b /></i>)}
-      </div>
       <Opening world={world} node={node} minutes={minutesOf(cards)} items={items} asking={asking} setAsking={setWays} onJump={jump} />
       {cards.map((c, i) => (
         <Section key={c.id} atlas={atlas} card={c} face={faces[i]!} name={names[i]!} labels={labels[i]!} posture={stance[i]!} open={isOpen(i)} here={i === at} grade={marks[c.id] ?? null} lang={world.doc.lang} onOpen={flip} onGrade={grade} />
       ))}
       <Ending world={world} node={node} items={items} marks={marks} next={next} onMap={onMap} onJump={jump} />
     </article>
+    </>
   );
 }

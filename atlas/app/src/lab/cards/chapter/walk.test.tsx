@@ -1,4 +1,4 @@
-// J and K inside the chapter: its title is a step before the first card. The shell asks `walk` first and moves on when it
+// Next and previous inside the chapter: its title is a step before the first card. The shell asks `walk` first and moves on when it
 // answers false.
 import { act, cleanup, render } from "@testing-library/preact";
 import { useState } from "preact/hooks";

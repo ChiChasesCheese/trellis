@@ -1,0 +1,45 @@
+/* The band at the top of every reader. Its height is a token, so that a page that fills the stage leaves room for it. */
+:root { --progress-h: 38px; }
+.progress { container: progress / inline-size; position: sticky; top: 0; z-index: 3; height: var(--progress-h); box-sizing: border-box; display: flex; align-items: center; gap: var(--s4); padding: 0 clamp(14px, 2.5vw, 28px); background: var(--stock); border-bottom: 1px solid var(--rule); font: 400 13px/1 var(--sans); color: var(--pencil); }
+.progress p { margin: 0; flex: none; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.progress ol { flex: 1; min-width: 0; display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.progress ol.is-many { gap: 2px; }
+.progress li { flex: 1 1 0; min-width: 0; }
+.progress a { display: flex; align-items: center; height: calc(var(--progress-h) - 1px); }
+.progress a:focus-visible { outline-offset: -3px; }
+.progress-at { font-size: 15px; font-weight: 600; color: var(--graphite); }
+.progress-short { display: none; }
+/* the segment: an empty box that fills. Read is a grey fill; a result fills it in its colour and its shape. */
+.progress b { --c: var(--faint); position: relative; display: block; width: 100%; height: 10px; box-shadow: inset 0 0 0 1px var(--faint); overflow: hidden; }
+.progress b::before { content: ""; position: absolute; inset: 0; background: var(--c); transform: scaleX(0); transform-origin: 0 0; }
+/* only the card being read fills as it goes by: one that was jumped over was not read */
+.progress .is-now b::before { transform: scaleX(var(--share, 0)); }
+.progress a:hover b { box-shadow: inset 0 0 0 1px var(--graphite); }
+.progress li:is(.is-read, .is-1, .is-2, .is-3) b::before { transform: none; }
+.progress .is-1 b { --c: repeating-linear-gradient(-55deg, var(--miss, var(--blight)) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1.5px var(--miss, var(--blight)); }
+.progress .is-2 b { --c: linear-gradient(transparent 50%, var(--half, var(--pencil)) 50%); box-shadow: inset 0 0 0 1.5px var(--half, var(--pencil)); }
+.progress .is-3 b { --c: var(--had, var(--leaf-4)); box-shadow: none; }
+/* where you are: taller, and underlined in the colour of everything that is current */
+.progress .is-now b { height: 16px; }
+.progress .is-now a { box-shadow: inset 0 -3px var(--ink); }
+
+.sheetlet { flex: none; display: inline-block; box-sizing: border-box; width: 11px; height: 15px; border: 1px solid var(--faint); border-radius: 1px; }
+.sheetlet.is-3 { background: var(--had, var(--leaf-4)); border-color: var(--had, var(--leaf-4)); }
+.sheetlet.is-2 { border-color: var(--half, var(--pencil)); background: linear-gradient(transparent 50%, var(--half, var(--pencil)) 50%); }
+.sheetlet.is-1 { border: 1.5px solid var(--miss, var(--blight)); background: linear-gradient(to top right, transparent calc(50% - 1px), var(--miss, var(--blight)) calc(50% - 0.7px) calc(50% + 0.7px), transparent calc(50% + 1px)); }
+
+/* the buttons that say how it went: the colour is there at rest, stronger under the pointer, and fills the chosen one */
+.btn.grade { --c: var(--graphite); display: inline-flex; align-items: center; gap: 7px; color: var(--c); border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.btn.grade--1 { --c: var(--miss, var(--blight)); }
+.btn.grade--2 { --c: var(--half, var(--pencil)); }
+.btn.grade--3 { --c: var(--had, var(--leaf-4)); }
+.btn.grade .keys { margin-left: 1px; }
+.btn.grade kbd { color: inherit; border-color: color-mix(in srgb, var(--c) 55%, transparent); }
+.btn.grade:hover { color: var(--c); border-color: var(--c); box-shadow: inset 0 0 0 1px var(--c); }
+.btn.grade[aria-pressed="true"] { color: var(--stock); background: var(--c); border-color: var(--c); font-weight: 600; }
+.btn.grade[aria-pressed="true"] kbd { border-color: currentColor; }
+.btn.grade[aria-pressed="true"] .sheetlet { --miss: var(--stock); --half: var(--stock); --had: var(--stock); }
+
+@container progress (max-width: 620px) { .progress-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .progress-short { display: inline; } }
+@media (max-width: 700px) { .progress { gap: var(--s3); } }
+@media (pointer: coarse) { :root { --progress-h: 45px; } .btn.grade { min-height: 44px; } }
