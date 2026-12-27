@@ -52,3 +52,32 @@
 - 72 commands replayed on the merged branch and all decks built: 31,886 fingerprints equal; the commands differ as in run 5, and `company-deal` too. The recorded config already
   names a company branch, which the old committed code ignored and the new code deals (the port in 002). Without that entry the three sprint deck commands are byte for byte the same.
 - Known and kept: `plan.essence_cards` breaks ties between equal weights by hash order, so a tie can pick another card on another run.
+
+### T7 findings and outcomes
+
+Review of the library (`review-backend.json`, key `library`). Every finding was checked first; all were right.
+
+1. Plan card value (no points) differed in the last bit. FIXED: one `sum()` per topic again (`_topic_card_values`); test
+   `test_a_card_value_is_its_exact_share_of_the_topic_weight` (ten cards of 0.1, compared unrounded) failed before.
+2. `trellis move` stopped for an unrelated file with an unclosed block. FIXED: `items_of` keeps such a file with its error
+   (`Item.error`); only a move that selects it fails. CO-5 says so. Tests: the CLI test and the `items_of` test, both red before.
+3. `ingest` showed a traceback for an unclosed section file. FIXED: `_read_section_file` raises `IngestError`; the test runs the
+   command line and expects exactly one `error:` line (red before).
+4. No test that `export` scans with the term list. FIXED: a test points `private_terms.TERMS` at a temporary file (hit, no file,
+   `require_scan` without the file). Mutation `return None` in `load_private_pattern`: killed.
+5. Surviving mutations. Each got a test, then the mutation was repeated (pycache cleared) and was killed:
+   (1) leaf order in `_leaf_queues`; (2) several cards and notes in `archive_notes` (three mutations); (3) `weakest` in `_traces`;
+   (4) both `studied` clamps, `if d in history`, `node.is_leaf and sealed`; (5) cases in the node check, the `also_nodes` exemption;
+   (6) duplicate top-level order, both `.strip()` of titles; (7) `cap = 8 if args.domain`; (8) topic curve by weight per card;
+   (10) closing fence followed by blank lines; (11) bare `<obsidian://...>`; (12) `_teachers` by primary point.
+   (9) The coverage boundary `>=` got a test (exactly 70%, killed). SKIPPED as pure display caps: the `[:6]` and `[:8]` caps of the
+   validate warnings and `suspect[:5]` in build.
+6. Nits. FIXED: docstring of `export()`; one constant for a card's later points (`points.SECONDARY_POINT`; `exam_points.SECONDARY`
+   is gone, `planner/model/exam.py` imports the other); the comment in `render/note_types.py` names
+   `planner.apply.note_fields.match_note_fields`; trim list (a) `args.all` instead of `getattr`, (b) one `import subprocess` in
+   `cli/atlas.py`, (c) imports of `adopt.py` at the top, (e) `kp_footer.py` imports `exam_points` only.
+   NOT DONE: the `load_extra_related` nit (a separate feature, listed in the report: CO-4 holds only without the local file), the
+   trim items (d) (kept on purpose, seven tests patch it) and (f) (the constant, done above).
+
+Proof: 766 tests, ruff and `check_spec_ids.py` pass. `same.sh` on the 15 scenarios: only `cli-push.files` (the apkg hash) and
+`report` (PL-5's announced line) differ; `decks.py` 31,886 fingerprints equal to `decks-old.json`.
