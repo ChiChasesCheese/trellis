@@ -13,7 +13,6 @@ import { placeLabels, type Label, type RouteStop } from "./view/labels";
 import { riseOf } from "./view/optics";
 import { pick, type Hit } from "./view/pick";
 import { Fade, Names } from "./names";
-import { beyond, type Beyond } from "./view/beyond";
 import { cardBox, isNarrow, type TrayPlan } from "./view/tray";
 
 /** how long the other subjects take to step back when one is opened */
@@ -40,9 +39,7 @@ export class Engine {
   private lost = false;
   private still = false;
   /** screen areas under controls: no names there */
-  private taken = new Map<string, Box[]>();
-  /** told whenever the view is at rest */
-  onRest: ((b: Beyond | null) => void) | null = null;
+  private taken: Box[] = [];
 
   constructor(private scene: TableScene, private write: (labels: Label[], dealt: number, tray: Box | null) => void) {
     this.hands = new Hands(scene, () => this.ask());
@@ -66,9 +63,8 @@ export class Engine {
   setView(v: Viewport): void {
     this.drive.setView(v);
   }
-  setTaken(by: string, b: Box[]): void {
-    if (!b.length && !this.taken.get(by)?.length) return;
-    this.taken.set(by, b);
+  setTaken(b: Box[]): void {
+    this.taken = b;
     this.ask();
   }
   setStill(on: boolean): void {
@@ -89,12 +85,13 @@ export class Engine {
     this.lost = on;
     if (!on) this.ask();
   }
-  setOpen(id: string | null, snap: boolean): void {
+  setOpen(id: string | null, snap: boolean, stay = false): void {
     this.open = id;
+    if (id) this.names.inner = id;
     if (id) this.front = id;
     this.fade.to = id ? 1 : 0;
     if (snap || this.drive.snap) this.fade.now = this.fade.to;
-    this.drive.setOpen(id, snap);
+    this.drive.setOpen(id, snap, stay);
   }
   setHover(s: Spot | null): void {
     if (s?.subject === this.hover?.subject && s?.stack === this.hover?.stack) return;
@@ -150,7 +147,10 @@ export class Engine {
     this.raf = 0;
     const dt = this.last && t - this.last < 100 ? t - this.last : 1000 / 60;
     const { snap } = this.drive;
-    const busy = [this.drive.step(dt), this.hands.step(dt), this.fade.step(dt, snap), this.names.step(dt, snap, this.open, this.table, this.drive.camera)].includes(true);
+    const drive = this.drive.step(dt);
+    // looking round in another subject, the reader sees it as clearly as the open one
+    this.fade.to = this.open && this.names.inner === this.open ? 1 : 0;
+    const busy = [drive, this.hands.step(dt), this.fade.step(dt, snap), this.names.step(dt, snap, this.open, this.table, this.drive.camera, this.drive.moving)].includes(true);
     if (this.drive.view.w) this.draw();
     this.last = busy ? t : 0;
     if (busy) this.ask();
@@ -159,11 +159,6 @@ export class Engine {
   private beside(tray: Box | null): Viewport {
     const { view } = this.drive;
     return !tray ? view : isNarrow(view) ? { w: view.w, h: tray.y } : { w: tray.x, h: view.h };
-  }
-  /** how many parts of the open subject lie out of sight, on each side */
-  beyond(): Beyond | null {
-    const layout = this.subject(this.open)?.layout;
-    return layout && !this.hands.up && !this.drive.moving && this.drive.view.w ? beyond(layout.sections, this.drive.camera, this.drive.view) : null;
   }
 
   private draw(): void {
@@ -182,8 +177,7 @@ export class Engine {
       clip: list ? [list.y, list.y + list.h] : [0, view.h],
     });
     const tray = hands.up?.plan.tray ?? null;
-    this.write(placeLabels({ table, camera, view, beside: this.beside(tray), inner: this.names.inner, parts: this.names.parts.now, faces: this.names.faces.now, stops: this.stops, front: this.front, lean: ease(this.fade.now), open: this.open, point: this.hover ?? this.cursor, taken: [...this.taken.values()].flat(), flown: hands.covered(camera, view), lifted: hands.all.map((h) => h.stack.id) }), hands.dealt, tray);
-    if (!this.drive.moving) this.onRest?.(this.beyond());
+    this.write(placeLabels({ table, camera, view, beside: this.beside(tray), inner: this.names.inner, parts: this.names.parts.now, faces: this.names.faces.now, stops: this.stops, front: this.front, lean: ease(this.fade.now), open: this.open, point: this.hover ?? this.cursor, taken: this.taken, flown: hands.covered(camera, view), lifted: hands.all.map((h) => h.stack.id) }), hands.dealt, tray);
   }
   private point(at: Spot | null, width: number): void {
     const s = at && this.subject(at.subject);

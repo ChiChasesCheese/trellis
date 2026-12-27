@@ -13,8 +13,9 @@ const LETTERS = 5.6;
 /** the view the strips are cut for: a laptop's window, or a phone, which never shows an open subject smaller than this */
 const DESK = { w: 1330, h: 740 };
 export const PHONE_PPU = 25;
-/** below this, wider strips would only make the mat larger and the view smaller again; there is that much to spare */
-const DESK_PPU = 12.8;
+/** A large subject is read in parts: its strips are cut for this scale, not for the whole of it, or the table between the
+ * stacks would be mostly bare. Seen whole it shows its shape, and names come in on the way closer. */
+const DESK_PPU = 20;
 
 export interface Gutters {
   /** pixels per table unit when the open subject is in view as a whole */
@@ -46,9 +47,9 @@ export function nameDepth(phone: boolean): number {
   const ppu = phone ? ALL_PPU.phone : ALL_PPU.desk;
   return (SUBJECT_PX * 1.3 + 4) / (ppu * Math.cos(pitchOf(ppu)));
 }
-/** Depth above the first shelf, whose own strip is `strip` deep. `cards`: the tallest stack right below the name. */
-export const headOf = (strip: number, cards: number, phone: boolean): number =>
-  Math.max(SUBJECT_HEAD, nameDepth(phone) + reachOf([cards], phone ? ALL_PPU.phone : ALL_PPU.desk) - strip);
+/** Depth above the first shelf. `below`: the tallest stack of each shelf right below the name, and how far down it stands. */
+export const headOf = (below: readonly { cards: number; down: number }[], phone: boolean): number =>
+  Math.max(SUBJECT_HEAD, ...below.map((b) => nameDepth(phone) + reachOf([b.cards], phone ? ALL_PPU.phone : ALL_PPU.desk) - b.down));
 /** table width of a subject's name from afar */
 export const nameSpan = (name: string, phone: boolean): number => (textWidth(name, SUBJECT_PX) * 1.05 + 50) / (phone ? ALL_PPU.phone : ALL_PPU.desk);
 /** Table width a name needs, whole if it is short, else the part that still says something. */

@@ -1,5 +1,5 @@
 // Which names are written where. Pure: camera and layout in, boxes out, no two of them overlapping. Order is priority.
-import { BAND_PX, nameDepth, SECTION_PX, SUBJECT_PX } from "../table/gutters";
+import { BAND_PX, nameDepth, reachOf, SECTION_PX, SUBJECT_PX } from "../table/gutters";
 import { CELL, HEAD, SHEET, SUBJECT_HEAD } from "../table/measure";
 import type { PlacedBand, PlacedSection } from "../table/subject";
 import type { Subject, Table } from "../table/table";
@@ -156,7 +156,7 @@ function inside(s: Subject, i: LabelInput, put: (l: Label, air?: number) => bool
     const lines = !pinned && want > room && free > px * 2.6 ? 2 : 1;
     const h = lines * px * 1.3;
     // no room for the name, or only for a letter or two: closer up there will be, and the name under the pointer tells
-    if (!pinned && (free < h - 2 || room < Math.min(want, px * 4) * 0.9)) return;
+    if (!pinned && (free < h - 2 || room < (kind === "band" ? want * 0.5 : Math.min(want, px * 4) * 0.9))) return;
     put({ key: `${kind[0]}:${part.id}`, kind, text: part.title, px, lines, alpha: i.parts, x, y: pinned ? top : line - h - Math.min(4, (free - h) / 2), w: Math.min(room, want) + (pinned ? 12 : 0), h: h + (pinned ? 6 : 0), pinned });
   };
   const line = pose.cos * camera.ppu;
@@ -168,7 +168,10 @@ function inside(s: Subject, i: LabelInput, put: (l: Label, air?: number) => bool
     if (project(camera, view, b.x, 0, b.z, pose).y < EDGE) pinnedBands.add(k);
     heading("band", b, b.from, b.room, big, 0);
   });
-  for (const x of layout.sections) if (x.named) heading("section", x, x.x, x.w, layout.bands[x.band]!.deep ? small : Math.max(small, Math.min(16, small * 1.12)), pinnedBands.has(x.band) ? big * 1.3 + 12 : 0);
+  // a handful of names among many parts without one say nothing: from further off none is written, wherever the view is
+  const named = layout.sections.filter((x) => x.named);
+  const roomy = named.filter((x) => (x.strip - reachOf(x.tops, camera.ppu)) * line >= SECTION_PX * 1.3 - 2).length;
+  if (roomy * 2 >= named.length) for (const x of named) heading("section", x, x.x, x.w, layout.bands[x.band]!.deep ? small : Math.max(small, Math.min(16, small * 1.12)), pinnedBands.has(x.band) ? big * 1.3 + 12 : 0);
   if (!i.faces) return;
   const px = Math.min(15, Math.max(12, camera.ppu * 0.17));
   layout.stacks.forEach((k) => {
@@ -194,7 +197,9 @@ function stopLabel(r: RouteStop, i: LabelInput, put: (l: Label, air?: number) =>
   if (!k) return;
   const p = project(i.camera, i.view, k.x + SHEET.w / 2, riseOf(k.cards, i.camera.ppu), k.z - SHEET.d / 2);
   const w = r.n > 9 ? 22 : 16;
-  put({ key: `r:${r.subject}/${r.stack}`, kind: "stop", text: String(r.n), px: 11, lines: 1, aside: r.done, x: p.x - w + 3, y: p.y - 13, w, h: 16 }, 0);
+  const tab = (y: number) => put({ key: `r:${r.subject}/${r.stack}`, kind: "stop", text: String(r.n), px: 11, lines: 1, aside: r.done, x: p.x - w + 3, y, w, h: 16 }, 0);
+  // where a name stands above the stack, the tab hangs at its foot
+  if (!tab(p.y - 13)) tab(project(i.camera, i.view, k.x, 0, k.z + SHEET.d / 2).y - 3);
 }
 
 /** The name of the stack under the pointer, above it, inside the view. */

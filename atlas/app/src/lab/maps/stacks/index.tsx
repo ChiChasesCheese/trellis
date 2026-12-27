@@ -5,7 +5,7 @@ import type { MapProps } from "../../kernel/protocol";
 import type { Seen, Spot } from "./hands";
 import { layTable } from "./table/table";
 import { Controls } from "./ui/Controls";
-import { More } from "./ui/More";
+import { Hint } from "./ui/Hint";
 import { optionId, Places } from "./ui/Places";
 import { Tray } from "./ui/Tray";
 import { usePointer } from "./usePointer";
@@ -66,7 +66,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
   useLayoutEffect(() => engine?.setTable(table, seen), [engine, table, seen]);
   useLayoutEffect(() => {
     if (!engine || !view.w) return;
-    engine.setOpen(domainId, opened.current === undefined);
+    engine.setOpen(domainId, opened.current === undefined, opened.current !== undefined && !!selected);
     opened.current = domainId;
     // back among the subjects, the keyboard stands on the one just left
     place.current = domainId ? null : (left.current ?? null);
@@ -74,6 +74,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     setCursor(null);
   }, [engine, domainId, view.w > 0]);
   const wasOn = useRef<string | null>(null);
+  const went = useRef<string | null>(null);
   useLayoutEffect(() => {
     if (!engine || !view.w) return;
     if (stack < 0) {
@@ -85,7 +86,9 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
       if (document.activeElement === document.body) list.current?.focus({ preventScroll: true });
     }
     const part = selected && stack < 0 ? (layout?.sections.find((x) => x.id === selected) ?? layout?.bands.find((x) => x.id === selected)) : null;
-    if (part) engine.drive.goTo(part, quick);
+    // once: the table may be laid again while the reader looks round in it
+    if (part && went.current !== selected) engine.drive.goTo(part, quick);
+    if (part || !selected) went.current = selected;
     // a node of a subject that is still being read is not "on" yet
     wasOn.current = selected && !layout ? null : selected;
   }, [engine, selected, stack, layout, view.w > 0]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -127,6 +130,8 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
       next?.querySelector("button")?.focus();
       return true;
     }
+    const first = dir === "down" && document.activeElement?.closest(".stacks-tray header")?.parentElement?.querySelector<HTMLElement>('[data-card][tabindex="0"]');
+    if (first) return first.focus(), true;
     list.current?.focus({ preventScroll: true });
     step(dir);
     return true;
@@ -138,7 +143,7 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
     if (here) choose(here);
   };
 
-  usePointer(surface, { engine, open: domainId, layout, selected, onStart: () => setCursor(null), onSelect, onSubject });
+  const stuck = usePointer(surface, { engine, open: domainId, layout, selected, onStart: () => setCursor(null), onSelect, onRead, onSubject });
 
   // ---- what the shell may ask
   const live = useRef({ arrow, rect: (_id: string, _card?: string | null): DOMRect | null => null });
@@ -186,10 +191,10 @@ export default function Stacks({ atlas, world, domainId, selected, active, onSel
         <Places subject={subject} subjects={table.subjects} selected={selected} stopOf={stopOf} onPick={choose} />
       </div>
       {engine && world && node && !blind && view.w > 0 && (
-        <Tray key={node.id} world={world} node={node} count={layout!.stacks[stack]!.cards} view={view} touch={touch} engine={engine} last={lastCard.current} reveal={tray} onPlan={onPlan} onRead={(c) => ((lastCard.current = c), onRead(node.id, c))} onClose={() => onSelect(null)} />
+        <Tray key={node.id} world={world} node={node} count={layout!.stacks[stack]!.cards} view={view} touch={touch} engine={engine} last={lastCard.current} reveal={tray} onPlan={onPlan} onRead={(c) => ((lastCard.current = c ?? lastCard.current), onRead(node.id, c))} onClose={() => onSelect(null)} />
       )}
-      {engine && !blind && <Controls engine={engine} view={view} table={table} folded={!!node && narrow} tight={!!node && view.w < 900} />}
-      {engine && !blind && <More engine={engine} />}
+      {engine && !blind && <Controls engine={engine} view={view} table={table} touch={touch} folded={!!node && narrow} tight={!!node && view.w < 900} />}
+      {!blind && <Hint asked={stuck} />}
     </div>
   );
 }
