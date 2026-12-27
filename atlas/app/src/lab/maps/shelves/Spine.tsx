@@ -31,7 +31,7 @@ export function Spine({ tree, lens, skin, list, lang }: { tree: Tree; lens: Lens
       const step = h / rows.length;
       rows.forEach(({ n }, i) => {
         const cards = ownCards(n);
-        const mark = markOf(lens, { n, x: 0, y: 0, h: 1, cards, seen: n.seen?.length ?? n.studied, head: 0, i });
+        const mark = markOf(lens, { n, x: 0, y: 0, h: 1, cards, seen: n.seen?.length ?? n.studied, head: 0, echo: false, i });
         const lit = mark !== "slot" && (lens !== "studied" || !!n.studied);
         g.fillStyle = n.level === 0 ? s.rule : lit ? s.marks[mark] : s.marks.slot;
         const wide = n.level === 0 ? 16 : Math.min(16, 3 + cards * 1.3);

@@ -3,7 +3,6 @@ import { langTag } from "../../../context";
 import type { TNode } from "../../../tree";
 import { useL } from "../../kernel/hooks";
 import type { CompanionProps } from "../../kernel/protocol";
-import { around } from "../../kernel/trail";
 import { Key } from "../../ui/Key";
 import { layMini, leavesOf, windowed } from "./layout";
 import { Picture } from "./Picture";
@@ -16,14 +15,13 @@ const WORDS = 330;
 const plain = (n: TNode) => n.title.replace(/`/g, "");
 
 /** Where am I, the way I came, what is next: a corner of the plate beside the text, or one line under it. */
-export default function Locator({ world, node, cards, current, onRead, onMap }: CompanionProps) {
+export default function Locator({ world, node, cards, current, next, onRead, onMap }: CompanionProps) {
   const l = useL();
   const tall = useHeight();
   const walked = useWalked(world.id, node.id);
   const [over, setOver] = useState<TNode | null>(null);
   const mini = useMemo(() => layMini(world.tree, node, WIDTH, Math.max(120, Math.min(520, tall - WORDS))), [world.tree, node, tall]);
   const all = useMemo(() => leavesOf(mini.of), [mini]);
-  const next = around(world.trail, node.id).next;
   const at = Math.max(0, cards?.findIndex((c) => c.id === current) ?? 0);
   const lang = langTag(world.doc.lang);
   const nth = all.indexOf(node);

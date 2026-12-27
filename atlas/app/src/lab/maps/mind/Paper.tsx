@@ -1,35 +1,16 @@
+import { useL } from "../../kernel/hooks";
 import { langTag } from "../../../context";
 import type { TNode, Tree } from "../../../tree";
 import type { At } from "./useMotion";
-import { joint, TALL, tie, type Picture, type Placed } from "./layout";
+import { joint, tie, type Picture, type Placed } from "./layout";
+import { GUTTER } from "./rows";
+import { Rule } from "./Rule";
 import type { Pane } from "./useScroll";
 
-export const GUTTER = 52;
-/** a leaf's cards are drawn one by one along its line */
-const MARK = 16;
 const itemId = (key: string) => `mind-${key.replace(/[^\w-]/g, "_")}`;
-
-/** The rule a title stands on: a leaf's is made of its cards, a subject's shows its studied share, a branch's is plain. */
-function Rule({ p, x, y }: { p: Placed; x: number; y: number }) {
-  const { t } = p;
-  if (t.kind === "card" || t.kind === "root") return null;
-  if (t.kind !== "leaf" || !t.cards)
-    return (
-      <>
-        <path class="mind-line" d={`M${x} ${y}h${p.w}`} stroke-dasharray={t.kind === "leaf" ? "3 3" : undefined} />
-        {t.kind === "subject" && t.seen > 0 && <path class="mind-seen" d={`M${x} ${y}h${Math.max(2, (p.w * t.seen) / t.cards)}`} />}
-      </>
-    );
-  const step = Math.min(MARK, p.w / t.cards);
-  const run = (from: number, to: number) => Array.from({ length: to - from }, (_, i) => `M${x + (from + i) * step} ${y}h${step - 2}`).join("");
-  return (
-    <>
-      <path class="mind-line" d={`M${x + t.cards * step} ${y}H${x + p.w}`} />
-      {t.seen < t.cards && <path class="mind-slot" d={run(t.seen, t.cards)} />}
-      {t.seen > 0 && <path class="mind-seen" d={run(0, t.seen)} />}
-    </>
-  );
-}
+/** height of the words of each kind, whatever the rows */
+const WORDS: Record<Placed["t"]["kind"], number> = { root: 34, subject: 21, branch: 21, leaf: 20, card: 21 };
+const n = (v: number) => v.toLocaleString("en-US");
 
 interface Props {
   pic: Picture;
@@ -47,6 +28,7 @@ interface Props {
 
 /** What is in the window, and nothing else: titles as elements, lines as one drawing behind them. */
 export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey }: Props) {
+  const l = useL();
   const MARGIN = 160;
   const seen = (y: number) => y > pane.top - MARGIN && y < pane.top + pane.h + MARGIN;
   const spots = pic.items.map((p) => ({ p, ...at(p) }));
@@ -94,6 +76,7 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey
       </svg>
       {shown.map(({ p, x, y }) => {
         const { t } = p;
+        const share = t.kind !== "card" && t.cards > 0 ? l(`学过 ${n(t.seen)} / ${n(t.cards)}`, `${n(t.seen)} of ${n(t.cards)} studied`) : "";
         return (
           <div
             key={t.key}
@@ -108,16 +91,19 @@ export function Paper({ pic, at, pane, pad, cur, node, tree, lang, onPick, onKey
             aria-expanded={t.count ? p.open : undefined}
             aria-selected={t.key === cur}
             lang={t.key === "root" ? undefined : langTag(lang)}
-            title={t.title}
-            style={{ transform: `translate(${(x + (p.side === -1 ? p.w : 0)).toFixed(1)}px,${(y - TALL[t.kind] + 6).toFixed(1)}px)${p.side === -1 ? " translateX(-100%)" : ""}`, height: `${TALL[t.kind] - 7}px`, "--w": `${p.w}px` }}
+            title={share ? `${t.title}
+${share}` : t.title}
+            aria-label={share ? `${t.title}, ${share}` : t.title}
+            style={{ transform: `translate(${round(x)}px,${round(y - 1 - WORDS[t.kind])}px)`, height: `${WORDS[t.kind]}px`, "--w": `${p.w}px` }}
             onClick={() => onPick(p)}
             onKeyDown={onKey}
           >
-            <span>{t.title}</span>
-            {((t.count > 0 && !p.open) || t.kind === "subject") && <i aria-hidden="true">{t.count || t.cards.toLocaleString("en-US")}</i>}
+            <span>{p.said}</span>
+            {t.cards > 0 && (t.kind === "root" ? <i>{share}</i> : (t.kind === "subject" || (t.kind === "branch" && !p.open)) && <i aria-hidden="true">{n(t.seen)} / {n(t.cards)}</i>)}
           </div>
         );
       })}
     </div>
   );
 }
+const round = (v: number) => Math.round(v * 10) / 10;

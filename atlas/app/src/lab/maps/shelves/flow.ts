@@ -18,6 +18,8 @@ export interface Cell {
   seen: number | null;
   /** 0 a leaf, 1 a branch inside a branch, 2 top-level */
   head: 0 | 1 | 2;
+  /** a branch that only repeats its parent's name: kept to be pointed at, not printed */
+  echo: boolean;
   /** position in teaching order */
   i: number;
 }
@@ -38,19 +40,28 @@ const SETTINGS = [
   { gap: 0, head: 1, top: 0, keep: false },
 ];
 
+/** rows a repeated name keeps: a little air where its cards begin */
+const ECHO = 0.5;
+/** a title without its translation in brackets: two nodes that read the same are one name to a reader */
+export const plainName = (t: string): string => t.replace(/[（(][^）)]*[）)]\s*$/, "").trim() || t;
+const echoes = (n: TNode, tree: Tree): boolean => {
+  const p = n.parent ? tree.byId.get(n.parent) : null;
+  return !!p && n.kids.length > 0 && !ownCards(n) && plainName(p.title) === plainName(n.title);
+};
+
 type Slot = { col: number; y: number; h: number };
 /** Runs heights down columns of `rows`; null when they do not fit. */
-function run(ns: { top: boolean; branch: boolean; own: boolean; lines: number }[], cols: number, rows: number, s: (typeof SETTINGS)[number]): Slot[] | null {
+function run(ns: { top: boolean; branch: boolean; own: boolean; echo: boolean; lines: number }[], cols: number, rows: number, s: (typeof SETTINGS)[number]): Slot[] | null {
   const out: Slot[] = [];
   let col = 0;
   let y = 0;
   for (const [i, n] of ns.entries()) {
     const words = n.top && s.top ? TOP + (n.lines - 1) * 2.35 : s.head;
-    const h = n.top || n.branch ? words + (n.own && s.head > 1 ? 0.7 : 0) : 1;
+    const h = n.echo ? ECHO : n.top || n.branch ? words + (n.own && s.head > 1 ? 0.7 : 0) : 1;
     const gap = n.top && y > 0 ? s.gap : 0;
-    // a head stays with its first entry
-    const next = ns[i + 1];
-    const tail = s.keep && n.branch && next && !next.top ? (next.branch ? s.head + 1 : 1) : 0;
+    // a head stays with its first entry, through the heads between them
+    let tail = 0;
+    for (let j = i; s.keep && ns[j]!.branch && ns[j + 1] && !ns[j + 1]!.top; j++) tail += ns[j + 1]!.echo ? ECHO : ns[j + 1]!.branch ? s.head : 1;
     if (y > 0 && y + gap + h + tail > rows + 1e-6) (col++, (y = n.top ? 0 : TOP * s.top));
     else y += gap;
     if (col >= cols || y + h > rows + 1e-6) return null;
@@ -72,7 +83,7 @@ export function setSheet(id: string, tree: Tree, b: Block): Sheet {
   const ns = order(tree);
   // where a row is a few pixels high, a column holds few letters: a long name gets a second line
   const line = 600 / b.used;
-  const kinds = ns.map((n) => ({ top: n.level === 0, branch: n.kids.length > 0, own: ownCards(n) > 0, lines: emsOf(shortTitle(n.title)) > line ? 2 : 1 }));
+  const kinds = ns.map((n) => ({ top: n.level === 0, branch: n.kids.length > 0, own: ownCards(n) > 0, echo: echoes(n, tree), lines: emsOf(shortTitle(n.title)) > line ? 2 : 1 }));
   // the index and the tree come from the same export; should they disagree, rows beyond the block are better than no map
   const most = Math.max(b.rows, Math.ceil(ns.length / b.cols));
   let slots: Slot[] | null = null;
@@ -93,7 +104,7 @@ export function setSheet(id: string, tree: Tree, b: Block): Sheet {
     const s = slots![i]!;
     const cards = ownCards(n);
     const seen = n.seen ? Math.min(cards, n.seen.length) : cards === n.cards ? n.studied : null;
-    return { n, x: b.x + s.col * COL, y: b.y + HEAD + s.y, h: s.h, cards, seen, head: kinds[i]!.top ? 2 : kinds[i]!.branch ? 1 : 0, i };
+    return { n, x: b.x + s.col * COL, y: b.y + HEAD + s.y, h: s.h, cards, seen, head: kinds[i]!.top ? 2 : kinds[i]!.branch ? 1 : 0, echo: kinds[i]!.echo, i };
   });
   const goesOn: Sheet["goesOn"] = [];
   let root = ns[0];

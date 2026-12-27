@@ -1,7 +1,7 @@
 // Which words stand on the map. Pure: candidates in, placed labels out. A label keeps one of a few fixed sizes and is never
 // scaled; more of them appear as rows grow tall enough, the important ones first, and none covers another.
 import type { Size, View } from "./camera";
-import type { Cell, Sheet } from "./flow";
+import { plainName, type Cell, type Sheet } from "./flow";
 import type { TNode } from "../../../tree";
 import { TITLES } from "./levels";
 import { CELL, COL, emsOf, HEAD, shortTitle, TOP, type Block, type Plate } from "./plate";
@@ -63,8 +63,15 @@ export function placeLabels(plate: Plate, sheets: ReadonlyMap<string, Sheet>, v:
       const line = LINE.on[big]!;
       if (on(x, y, CELL * k, TOP * k)) out.push({ key: `${g.n.id}@${g.x}`, kind: "on", domain: b.id, cell: null, ...topText(g.n, CELL * k, big, 1), x, y: y + TOP * k - line - 1, w: CELL * k, h: line, size: big });
     }
+    // a name is printed once per run: the next of the same name, in the same column, goes on under it
+    let last = "";
     for (const c of sheet.cells) {
-      if (!c.head && !leaves) continue;
+      if (c.echo || (!c.head && !leaves)) continue;
+      const name = `${c.x}/${plainName(c.n.title)}`;
+      const again = name === last;
+      // "X：总览" right under "X" says only what is new
+      const title = c.head === 1 && last && name.startsWith(`${last}：`) ? name.slice(last.length + 1) : c.n.title;
+      last = name;
       const kind: Kind = c.head === 2 ? "top" : c.head === 1 ? "branch" : "leaf";
       const box = c.h * k;
       // all names of a level come in together, not first those that happen to have room
@@ -75,13 +82,13 @@ export function placeLabels(plate: Plate, sheets: ReadonlyMap<string, Sheet>, v:
       if (!on(x, y, w, box)) continue;
       // the words stand on their cards: bottom aligned, just above the marks
       const under = c.cards || !c.head ? markHeight(k, c) + (big ? 3 : 1) : 1;
-      const said = kind === "top" ? topText(c.n, w, big, box - under >= LINE.top[big]! * 2 ? 2 : 1) : { text: c.n.title, lines: 1 as const };
+      const said = kind === "top" ? topText(c.n, w, big, box - under >= LINE.top[big]! * 2 ? 2 : 1) : { text: title, lines: 1 as const };
       const line = LINE[kind][big]! * said.lines;
       const top = y + Math.max(0, box - line - under);
       const note = c.cards && leaves ? noteOf(c.n) : "";
       const room = note ? NOTE[big]! : 0;
       if (note) out.push({ key: `${c.n.id}#`, kind: "note", domain: b.id, cell: null, text: note, lines: 1, x: x + w - room, y: top + line - LINE.note[big]!, w: room, h: LINE.note[big]!, size: big });
-      out.push({ key: c.n.id, kind, domain: b.id, cell: c, ...said, x, y: top, w: w - room, h: line, size: big });
+      if (!again) out.push({ key: c.n.id, kind, domain: b.id, cell: c, ...said, x, y: top, w: w - room, h: line, size: big });
     }
   }
   return out;

@@ -120,6 +120,20 @@ describe("words", () => {
       expect(starts.size + sheet.goesOn.length).toBe(columns.size);
     }
   });
+  it("print a name once per run, however many nested branches repeat it", () => {
+    const base = fixtureJson<DomainDoc>(`d/${d.id}.json`).nodes[0]!;
+    const n = (id: string, parent: string | null, title: string, cards: number, leaf = false) => ({ ...base, id, parent, title, cards, leaf, seen: null });
+    const tree = buildTree([
+      n("a", null, "支付", 6), n("b", "a", "账务", 3), n("c", "b", "账务（Ledger）", 3), n("c1", "c", "摘要", 3, true),
+      n("d", "a", "案例", 3), n("e", "d", "案例：总览", 3), n("e1", "e", "摘要", 3, true),
+    ]);
+    const block = { id: "s", x: 0, y: 0, cols: 2, rows: 30, used: 30 };
+    const own = setSheet("s", tree, block);
+    const one = { ...p, blocks: [block], byId: new Map([["s", block]]) };
+    const said = placeLabels(one, new Map([["s", own]]), { x: 0, y: 0, k: 9 }, { w: 9000, h: 9000 }).filter((l) => l.cell).map((l) => l.text);
+    expect(said).toEqual(["支付", "账务", "案例", "总览"]);
+    expect(own.byId.has("c")).toBe(true);
+  });
   it("leaves room for the title above the entries", () => {
     const b = p.byId.get(d.id)!;
     expect(headTop(b, viewSubject(b, size))).toBeLessThan(size.h / 3);
