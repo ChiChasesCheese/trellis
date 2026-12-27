@@ -20,8 +20,8 @@ step: 6
 大模型在多片晶圆上的流水线：
 
 ```mermaid
-flowchart LR
-    T["token"] --> W1["晶圆 1<br/>一段层的权重 + KV 缓存"]
-    W1 -->|"激活向量，约 16 KB<br/>以太网 RDMA"| W2["晶圆 2<br/>下一段层的权重 + KV 缓存"]
+flowchart TB
+    T["token"] --> W1["晶圆 1<br/>前几层权重<br/>加 KV 缓存"]
+    W1 -->|"激活向量，约 16 KB<br/>以太网 RDMA"| W2["晶圆 2<br/>后几层权重<br/>加 KV 缓存"]
     W2 --> O["输出 token"]
 ```
