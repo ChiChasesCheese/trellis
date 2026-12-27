@@ -23,6 +23,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from .hold import card_hold
+from .points import HELD_CARDS, SECONDARY_POINT, PointModel
 from .traces import Trace
 
 LEVEL_WEIGHT = {"必会": 1.0, "追问": 0.6, "加分": 0.3}
@@ -31,11 +32,9 @@ READY_AT = 0.4  # prerequisite mastery at which a dependant counts as fully read
 DIMINISH = 0.8  # each further card from the same topic in one round is worth this much less
 DIMINISH_POINT = 0.6  # and from the same exam point, much less: a second card on a point adds little the same day
 UNPROVEN = 0.5  # what a card counts for until it has passed one review after a real gap
-HELD_CARDS = 3  # a point is held once about this many of its cards are; a point taught by ten cards does not need all ten
 READ_UNIT = 400  # characters: a card this long costs twice the attention of a very short one
 FIRST_PASS_MAX = 2000  # characters: a card longer than this waits until it has been split or the basics are held
 LOOKAHEAD = 3  # a leaf is taken in order, but its next cards count: a valuable card must not wait behind a cheap intro
-SECONDARY_POINT = 0.5  # a card's points after its primary one count this much
 
 
 @dataclass
@@ -66,47 +65,6 @@ class CardInfo:
     def cost(self) -> float:
         """Relative time to learn: a hard card is worth as much but takes longer, so it pays less per minute."""
         return 1.0 + 0.6 * self.difficulty
-
-
-@dataclass
-class PointModel:
-    """Exam points: what each is worth, and which cards teach it (primary first). With this the plan measures coverage
-    on points, not topics: a point is covered when it is held, however many other cards its topic has."""
-    weight: dict[str, float]
-    cards: dict[str, list[str]]
-    prereq: dict[str, list[str]] = field(default_factory=dict)  # point -> the points to learn before it
-
-    def teaching(self) -> dict[str, float]:
-        out: dict[str, float] = defaultdict(float)
-        for ks in self.cards.values():
-            for i, k in enumerate(ks):
-                out[k] += 1.0 if i == 0 else SECONDARY_POINT
-        return out
-
-    def mastery(self, card_mastery: dict[str, float]) -> dict[str, float]:
-        """Point -> the mean of its best `HELD_CARDS` cards, so an unseen extra card does not count against it."""
-        held: dict[str, list[float]] = defaultdict(list)
-        for cid, ks in self.cards.items():
-            for k in ks:
-                held[k].append(card_mastery.get(cid, 0.0))
-        return {k: sum(sorted(v, reverse=True)[:HELD_CARDS]) / min(HELD_CARDS, len(v)) for k, v in held.items()}
-
-    def coverage(self, card_mastery: dict[str, float]) -> float:
-        """The share of all point weight that is held."""
-        held = self.mastery(card_mastery)
-        total = sum(self.weight.get(k, 0.0) for k in held) or 1.0
-        return sum(self.weight.get(k, 0.0) * m for k, m in held.items()) / total
-
-    def card_value(self, cid: str) -> float:
-        """What learning this card is worth with nothing held: its points' weight, shared among the cards needed."""
-        n = self.teaching_cached()
-        return sum(self.weight.get(k, 0.0) * (1.0 if i == 0 else SECONDARY_POINT) / max(1.0, min(HELD_CARDS, n[k]))
-                   for i, k in enumerate(self.cards.get(cid, [])))
-
-    def teaching_cached(self) -> dict[str, float]:
-        if not hasattr(self, "_teaching"):
-            self._teaching = self.teaching()
-        return self._teaching
 
 
 @dataclass
@@ -188,14 +146,29 @@ def topic_weights(base: dict[str, float], edges: list[Edge], boost: dict[str, fl
 def plan(cards: list[CardInfo], traces: dict[str, Trace], base: dict[str, float], edges: list[Edge],
          boost: dict[str, float], now_ms: int, budget: int, exclude: set[str] = frozenset(), spread: float = 0.5,
          points: PointModel | None = None) -> Plan:
+    mastery = {c.id: card_mastery(traces.get(c.id), now_ms) for c in cards}
+    topics = _topic_scores(cards, traces, base, edges, boost, mastery, spread)
+    point_held = _weigh_by_points(topics, cards, points, boost, mastery) if points else {}
+    prereqs = _score_readiness(topics, edges)
+    if points:
+        card_value = _point_card_values(cards, points, boost, mastery, point_held, topics)
+        held, curve = points.coverage(mastery), _point_pareto(points)
+    else:
+        card_value = _topic_card_values(cards, topics, mastery)
+        held, curve = _topic_pareto(topics)
+    return Plan(topics=topics, card_value=card_value, card_mastery=mastery,
+                picked=pick(cards, traces, card_value, prereqs, budget, exclude), held=held, pareto=curve)
+
+
+def _topic_scores(cards: list[CardInfo], traces: dict[str, Trace], base: dict[str, float], edges: list[Edge],
+                  boost: dict[str, float], mastery: dict[str, float], spread: float) -> dict[str, TopicScore]:
+    """Each topic's weight (from the questions that lean on it), card count, progress and weighted mastery."""
     by_topic: dict[str, list[CardInfo]] = defaultdict(list)
     for c in cards:
         by_topic[c.topic].append(c)
     # every topic gets a floor so a topic no question names still counts a little
     floor = {t: 0.1 * (sum(base.values()) / max(len(base), 1)) for t in by_topic}
     weights = topic_weights({t: base.get(t, 0.0) + floor[t] for t in by_topic}, edges, boost, spread)
-
-    mastery = {c.id: card_mastery(traces.get(c.id), now_ms) for c in cards}
     topics: dict[str, TopicScore] = {}
     for t, cs in by_topic.items():
         wsum = sum(c.weight for c in cs)
@@ -203,29 +176,36 @@ def plan(cards: list[CardInfo], traces: dict[str, Trace], base: dict[str, float]
                                seen=sum(1 for c in cs if traces.get(c.id) and traces[c.id].reps),
                                mastery=sum(c.weight * mastery[c.id] for c in cs) / wsum if wsum else 0.0)
         topics[t].progress = topics[t].seen / len(cs)
+    return topics
 
-    point_held: dict[str, float] = {}
-    if points:  # weight and mastery of a topic are what its exam points add up to
-        point_held = points.mastery(mastery)
-        topic_of = {c.id: c.topic for c in cards}
-        where: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
-        for cid, ks in points.cards.items():
-            if cid in topic_of:
-                for i, k in enumerate(ks):
-                    where[k][topic_of[cid]] += 1.0 if i == 0 else SECONDARY_POINT
-        raw, held_w = defaultdict(float), defaultdict(float)
-        for k, by in where.items():
-            z = sum(by.values())
-            for t, v in by.items():
-                w = points.weight.get(k, 0.0) * v / z
-                raw[t] += w * boost.get(t, 1.0)
-                held_w[t] += w * point_held.get(k, 0.0)
-        norm = sum(raw.values()) or 1.0
-        for t, s in topics.items():
-            plain = raw[t] / (boost.get(t, 1.0) or 1.0)
-            s.weight = raw[t] / norm
-            s.mastery = held_w[t] / plain if plain else 0.0
 
+def _weigh_by_points(topics: dict[str, TopicScore], cards: list[CardInfo], points: PointModel,
+                     boost: dict[str, float], mastery: dict[str, float]) -> dict[str, float]:
+    """Weight and mastery of a topic are what its exam points add up to (written into `topics`). Returns point -> held."""
+    point_held = points.mastery(mastery)
+    topic_of = {c.id: c.topic for c in cards}
+    where: dict[str, dict[str, float]] = defaultdict(lambda: defaultdict(float))
+    for cid, ks in points.cards.items():
+        if cid in topic_of:
+            for i, k in enumerate(ks):
+                where[k][topic_of[cid]] += 1.0 if i == 0 else SECONDARY_POINT
+    raw, held_w = defaultdict(float), defaultdict(float)
+    for k, by in where.items():
+        z = sum(by.values())
+        for t, v in by.items():
+            w = points.weight.get(k, 0.0) * v / z
+            raw[t] += w * boost.get(t, 1.0)
+            held_w[t] += w * point_held.get(k, 0.0)
+    norm = sum(raw.values()) or 1.0
+    for t, s in topics.items():
+        plain = raw[t] / (boost.get(t, 1.0) or 1.0)
+        s.weight = raw[t] / norm
+        s.mastery = held_w[t] / plain if plain else 0.0
+    return point_held
+
+
+def _score_readiness(topics: dict[str, TopicScore], edges: list[Edge]) -> dict[str, list[str]]:
+    """Readiness and value of each topic (written into `topics`). Returns topic -> the topics it requires."""
     prereqs = defaultdict(list)
     for e in edges:
         if e.kind == "requires" and e.src in topics and e.dst in topics:
@@ -236,50 +216,69 @@ def plan(cards: list[CardInfo], traces: dict[str, Trace], base: dict[str, float]
             r = sum(min(1.0, topics[p].mastery / READY_AT) for p in ps) / len(ps)
             s.readiness = 0.35 + 0.65 * r  # never fully blocked: a question can be read before its concepts settle
         s.value = s.weight * (1 - s.mastery) * s.readiness
+    return prereqs
 
-    # a card's value: its share of its topic's weight, what is not held, the topic's readiness
+
+def _point_card_values(cards: list[CardInfo], points: PointModel, boost: dict[str, float], mastery: dict[str, float],
+                       point_held: dict[str, float], topics: dict[str, TopicScore]) -> dict[str, float]:
+    """A card's value: its points' weight shared among the cards needed, on what is not held, per unit of cost."""
+    known = [points.card_value(c.id) for c in cards if points.cards.get(c.id)]
+    typical = sorted(known)[len(known) // 2] if known else 0.0
     card_value = {}
-    if points:
-        n = points.teaching_cached()
-        known = [points.card_value(c.id) for c in cards if points.cards.get(c.id)]
-        typical = sorted(known)[len(known) // 2] if known else 0.0
-        for c in cards:
-            ks = points.cards.get(c.id)
-            if ks is None:  # not annotated yet: still learnable, at a typical value
-                worth = typical
-            else:  # what it adds: each point's weight, shared among the cards needed, on what is not held
-                worth = sum(points.weight.get(k, 0.0) * (1.0 if i == 0 else SECONDARY_POINT) / max(1.0, min(HELD_CARDS, n[k]))
-                            * (1 - point_held.get(k, 0.0)) for i, k in enumerate(ks))
-            card_value[c.id] = worth * boost.get(c.topic, 1.0) * (1 - mastery[c.id]) * topics[c.topic].readiness / c.cost
-    else:
-        for t, cs in by_topic.items():
-            wsum = sum(c.weight for c in cs) or 1.0
-            for c in cs:
-                card_value[c.id] = topics[t].weight * c.weight / wsum * (1 - mastery[c.id]) * topics[t].readiness / c.cost
+    for c in cards:
+        ks = points.cards.get(c.id)
+        if ks is None:  # not annotated yet: still learnable, at a typical value
+            worth = typical
+        else:
+            worth = points.card_value(c.id, point_held)
+        card_value[c.id] = worth * boost.get(c.topic, 1.0) * (1 - mastery[c.id]) * topics[c.topic].readiness / c.cost
+    return card_value
 
-    picked = pick(cards, traces, card_value, prereqs, budget, exclude)
-    if points:
-        held = points.coverage(mastery)
-        n = points.teaching_cached()
-        ranked_points = sorted(n, key=lambda k: -points.weight.get(k, 0.0) / max(1.0, min(HELD_CARDS, n[k])))
-        total_w = sum(points.weight.get(k, 0.0) for k in ranked_points) or 1.0
-        n_cards = sum(min(HELD_CARDS, n[k]) for k in ranked_points) or 1
-        curve, cc, cw = [], 0.0, 0.0
-        for k in ranked_points:  # learning the cards a point needs, most valuable point first
-            cc += min(HELD_CARDS, n[k])
-            cw += points.weight.get(k, 0.0)
-            curve.append((cc / n_cards, cw / total_w))
-        return Plan(topics=topics, card_value=card_value, card_mastery=mastery, picked=picked, held=held, pareto=curve)
+
+def _topic_card_values(cards: list[CardInfo], topics: dict[str, TopicScore], mastery: dict[str, float]) -> dict[str, float]:
+    """A card's value: its share of its topic's weight, what is not held, the topic's readiness, per unit of cost."""
+    wsum: dict[str, float] = defaultdict(float)
+    for c in cards:
+        wsum[c.topic] += c.weight
+    return {c.id: topics[c.topic].weight * c.weight / (wsum[c.topic] or 1.0) * (1 - mastery[c.id]) * topics[c.topic].readiness / c.cost
+            for c in cards}
+
+
+def _pareto(ranked: list[tuple[float, float]], total_w: float) -> list[tuple[float, float]]:
+    """(cumulative card share, cumulative weight share) over (cards, weight) pairs, most valuable per card first."""
+    n_cards = sum(n for n, _ in ranked) or 1
+    curve, cc, cw = [], 0, 0.0
+    for n, w in ranked:
+        cc += n
+        cw += w
+        curve.append((cc / n_cards, cw / total_w))
+    return curve
+
+
+def _point_pareto(points: PointModel) -> list[tuple[float, float]]:
+    """Learning the cards a point needs, most valuable point first."""
+    n = points.teaching_cached()
+    ranked = sorted(n, key=lambda k: -points.weight.get(k, 0.0) / max(1.0, min(HELD_CARDS, n[k])))
+    return _pareto([(min(HELD_CARDS, n[k]), points.weight.get(k, 0.0)) for k in ranked],
+                   sum(points.weight.get(k, 0.0) for k in ranked) or 1.0)
+
+
+def _topic_pareto(topics: dict[str, TopicScore]) -> tuple[float, list[tuple[float, float]]]:
+    """The weight-averaged mastery over the tree, and the curve with topics ranked by weight per card."""
     total_w = sum(s.weight for s in topics.values()) or 1.0
     held = sum(s.weight * s.mastery for s in topics.values()) / total_w
     ranked = sorted(topics.values(), key=lambda s: -s.weight / max(s.cards, 1))
-    n_cards = sum(s.cards for s in ranked) or 1
-    curve, cc, cw = [], 0, 0.0
-    for s in ranked:
-        cc += s.cards
-        cw += s.weight
-        curve.append((cc / n_cards, cw / total_w))
-    return Plan(topics=topics, card_value=card_value, card_mastery=mastery, picked=picked, held=held, pareto=curve)
+    return held, _pareto([(s.cards, s.weight) for s in ranked], total_w)
+
+
+def _leaf_queues(cards) -> dict[str, list[CardInfo]]:
+    """Leaf -> its cards in the leaf's teaching order."""
+    leaves: dict[str, list[CardInfo]] = defaultdict(list)
+    for c in cards:
+        leaves[c.leaf].append(c)
+    for cs in leaves.values():
+        cs.sort(key=lambda c: c.order)
+    return leaves
 
 
 def coverage_order(cards: list[CardInfo], mastery: dict[str, float], points: PointModel, budget: int,
@@ -308,12 +307,7 @@ def coverage_order(cards: list[CardInfo], mastery: dict[str, float], points: Poi
                 total += points.weight.get(k, 0.0) * (sum(better) - sum(have)) / min(HELD_CARDS, counts[k])
         return total
 
-    leaves: dict[str, list[CardInfo]] = defaultdict(list)
-    for c in cards:
-        if c.length <= FIRST_PASS_MAX:
-            leaves[c.leaf].append(c)
-    for cs in leaves.values():
-        cs.sort(key=lambda c: c.order)
+    leaves = _leaf_queues(c for c in cards if c.length <= FIRST_PASS_MAX)
     heads = {leaf: 0 for leaf in leaves}
 
     def per_reading(c: CardInfo) -> float:
@@ -343,13 +337,7 @@ def pick(cards: list[CardInfo], traces: dict[str, Trace], value: dict[str, float
          budget: int, exclude: set[str]) -> list[str]:
     """The `budget` most valuable unseen cards, taken in each leaf's teaching order (a leaf's third card never comes
     before its first), then ordered so a prerequisite topic's cards come before its dependants'."""
-    leaves: dict[str, list[CardInfo]] = defaultdict(list)
-    for c in cards:
-        if c.id in exclude or (traces.get(c.id) and traces[c.id].reps):
-            continue
-        leaves[c.leaf].append(c)
-    for cs in leaves.values():
-        cs.sort(key=lambda c: c.order)
+    leaves = _leaf_queues(c for c in cards if c.id not in exclude and not (traces.get(c.id) and traces[c.id].reps))
     heads = {leaf: 0 for leaf in leaves}
     taken: dict[str, int] = defaultdict(int)  # cards already taken from each topic this round
     taken_point: dict[str, int] = defaultdict(int)  # and from each exam point
@@ -456,13 +444,18 @@ def essence_cards(cards: list[CardInfo], mastery: dict[str, float], points: Poin
     return [best[k] for k in wanted]
 
 
-def order_by_prereq(ids: list[str], points: PointModel) -> list[str]:
-    """Reorder as little as possible so a card comes after the cards here that teach its primary point's prerequisites."""
+def _teachers(ids: list[str], points: PointModel) -> dict[str, list[str]]:
+    """Primary point -> the cards here that teach it."""
     teachers: dict[str, list[str]] = defaultdict(list)
     for i in ids:
-        ks = points.cards.get(i)
-        if ks:
-            teachers[ks[0]].append(i)
+        if points.cards.get(i):
+            teachers[points.cards[i][0]].append(i)
+    return teachers
+
+
+def order_by_prereq(ids: list[str], points: PointModel) -> list[str]:
+    """Reorder as little as possible so a card comes after the cards here that teach its primary point's prerequisites."""
+    teachers = _teachers(ids, points)
     done: set[str] = set()
     out: list[str] = []
 
@@ -483,11 +476,7 @@ def order_by_prereq(ids: list[str], points: PointModel) -> list[str]:
 
 def prereq_layers(ids: list[str], points: PointModel) -> dict[str, int]:
     """Card -> its layer (0 first) among these cards: one more than the deepest card here that teaches a prerequisite."""
-    teachers: dict[str, list[str]] = defaultdict(list)
-    for i in ids:
-        ks = points.cards.get(i)
-        if ks:
-            teachers[ks[0]].append(i)
+    teachers = _teachers(ids, points)
     layer: dict[str, int] = {}
 
     def go(i: str, path: tuple = ()) -> int:
