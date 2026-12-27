@@ -209,6 +209,32 @@ def test_the_snapshot_writes_no_sealed_flag_and_the_export_ignores_one(published
     assert n["hard.sealed"]["flags"] == ["sealed"] and n["hard.sealed"]["ready"] is False
 
 
+def test_a_snapshot_that_overstates_or_names_an_unpublished_domain_is_clamped_and_ignored(published, tmp_path):
+    snaps = copy.deepcopy(load_snapshots(SRC))
+    block = snaps[-1]["domains"]["alpha"]
+    cards = len([c for c in published[0]["alpha"].cards])
+    block["studied"] = cards + 50
+    block["nodes"]["basics.one"]["studied"] = 999
+    snaps[-1]["domains"]["ghost"] = copy.deepcopy(block)           # a domain nobody publishes
+    run_export(published, tmp_path / "o", snapshots=snaps)
+    row = {r["id"]: r for r in load(tmp_path / "o/index.json")["domains"]}["alpha"]
+    assert row["studied"] == row["cards"] == cards and row["reach"] == 1.0
+    node = {n["id"]: n for n in load(tmp_path / "o/d/alpha.json")["nodes"]}["basics.one"]
+    assert node["studied"] == node["cards"] and node["reach"] == 1.0
+    history = load(tmp_path / "o/history.json")["domains"]
+    assert "ghost" not in history and not (tmp_path / "o/d/ghost.json").exists()
+
+
+def test_only_a_leaf_carries_the_sealed_flag_though_its_parent_names_the_same_prerequisite(published, tmp_path):
+    pub, config = published
+    pub = copy.deepcopy(pub)
+    pub["alpha"].skeleton.by_id["hard"].requires = ["hard.weak"]    # a branch, not a leaf
+    export(pub, load_snapshots(SRC), tmp_path / "o", generated_at=fx.GENERATED_AT, site=config.site, private=None, root=SRC)
+    n = {x["id"]: x for x in load(tmp_path / "o/d/alpha.json")["nodes"]}
+    assert n["hard"]["sealed_by"] == ["hard.weak"] and "sealed" not in n["hard"]["flags"]
+    assert "sealed" in n["hard.sealed"]["flags"]
+
+
 def test_a_domain_the_snapshot_lacks_has_no_snapshot_date():
     assert load(DATA / "d" / "beta.json")["snapshot_date"] is None
     assert load(DATA / "d" / "alpha.json")["snapshot_date"] == fx.TODAY == load(DATA / "index.json")["snapshot_date"]

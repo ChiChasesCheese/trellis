@@ -586,3 +586,14 @@ def test_a_replacing_card_inherits_the_old_ids_test_questions_and_due_state():
     assert due_card_ids([new, FakeCard("other-1")], {f"ai:{old_q}"}) == {"new-1"}
     ids = {"own": {"old-1": [1]}, "from": {"old-1": [2], "new-1": [3]}, "ai": {old_q: [4]}, "lld": {}}
     assert anki_cards_of([new], ids) == {1, 2, 3, 4}
+
+
+def test_read_anki_folds_the_two_cards_of_a_note_into_the_weaker():
+    from trellis.snapshot import _traces
+    cards = {10: {"cardId": 10, "reps": 3, "lapses": 0, "interval": 40, "factor": 2500, "type": 2},
+             20: {"cardId": 20, "reps": 2, "lapses": 1, "interval": 5, "factor": 2300, "type": 2}}
+    answers = {"findNotes": [1], "notesInfo": [{"noteId": 1, "tags": ["id::pair"], "cards": [10, 20]}],
+               "cardsInfo": list(cards.values())}
+    traces, _, _ = _traces(lambda action, url, **params: answers[action], "u", "tag:id::*", lambda tags: "pair")
+    trace = traces["pair"]
+    assert (trace.reps, trace.lapses, trace.interval, trace.ease) == (5, 1, 5, 2.3)  # summed, shortest, lowest
