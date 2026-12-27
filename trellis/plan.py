@@ -237,9 +237,11 @@ def _point_card_values(cards: list[CardInfo], points: PointModel, boost: dict[st
 
 def _topic_card_values(cards: list[CardInfo], topics: dict[str, TopicScore], mastery: dict[str, float]) -> dict[str, float]:
     """A card's value: its share of its topic's weight, what is not held, the topic's readiness, per unit of cost."""
-    wsum: dict[str, float] = defaultdict(float)
+    by_topic: dict[str, list[CardInfo]] = defaultdict(list)
     for c in cards:
-        wsum[c.topic] += c.weight
+        by_topic[c.topic].append(c)
+    # one sum() per topic: it adds with compensation, a running += does not (the last bit of the value differs)
+    wsum = {t: sum(c.weight for c in cs) for t, cs in by_topic.items()}
     return {c.id: topics[c.topic].weight * c.weight / (wsum[c.topic] or 1.0) * (1 - mastery[c.id]) * topics[c.topic].readiness / c.cost
             for c in cards}
 

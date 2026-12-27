@@ -137,3 +137,21 @@ def test_declaration_is_checked(tmp_path):
                              chapters=["https://x"]))
     with pytest.raises(CorpusError, match="license"):
         load_corpus(_declare(tmp_path, "lic", title="x", license="stolen", domain="d", file="a.epub"))
+
+
+def test_a_fetched_section_whose_block_never_closes_is_one_error_line_on_the_command_line(tmp_path, capsys):
+    from trellis.cli import main
+
+    url = "https://ex.org/b/one.html"
+    _declare(tmp_path, "free", title="Free", license="free-online", domain="demo", chapters=[url])
+    section = tmp_path / "sources" / "archive" / "free" / "01-one.md"
+    section.parent.mkdir(parents=True)
+    section.write_text("---\ntitle: X\nno closing line\n", encoding="utf-8")
+    state = tmp_path / "pipeline" / "state" / "ingest-free.json"
+    state.parent.mkdir(parents=True)
+    state.write_text(json.dumps({"corpus": "free", "chapters": {url: {"status": "done"}}}), encoding="utf-8")
+    with pytest.raises(SystemExit) as exc:
+        main(["--root", str(tmp_path), "ingest", "free"])
+    assert exc.value.code == 1
+    err = capsys.readouterr().err
+    assert err.splitlines() == [f"error: {section}: unterminated frontmatter"]
