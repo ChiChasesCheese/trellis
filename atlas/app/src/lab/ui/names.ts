@@ -1,5 +1,6 @@
 // Names that have to be short. A card's name comes cut from the export ("在 Kafka 里，跟随者副本（follower replica，不直…"), a
 // title may be wider than its place: what is left must still read as a name, so nothing is ever cut inside a bracket.
+import { short } from "./short";
 
 const PAIR: Record<string, string> = { "（": "）", "(": ")", "「": "」", "『": "』", "《": "》", "“": "”" };
 const ROUND = "（(";
@@ -43,7 +44,7 @@ export function cardName(label: string, subject = ""): string {
 
 /** The longest way to say a title that fits: whole, without its last bracket, before its colon, without any bracket, or cut. */
 export function fitName(title: string, fits: (s: string) => boolean): string {
-  const plain = title.replace(/[（(][^（()）]*[）)]/g, "").replace(/\s{2,}/g, " ").trim();
+  const plain = short(title);
   const ways = [title, bare(title), shortName(title), plain, shortName(plain)].filter(Boolean);
   const hit = ways.find(fits);
   if (hit) return hit;
