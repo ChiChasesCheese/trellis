@@ -337,6 +337,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `tlc-python-idioms-4-walrus` | while (node := stack.pop()) as a classic use: pop() on an empty list raises IndexError | 2026-12-27 |
 | `tlc-python-idioms-7-strings` | gives LC 165 as the contrast of split() and split(" "); 165 splits on "." | 2026-12-27 |
 | `uth-python-dunder-protocols-4-lt-tuple` | implies max uses only <; CPython's max compares with > and works through reflection (minor) | 2026-12-27 |
+| `uth-java-sort-3-timsort-contract` | BROKEN: bare p<q cuts the text off (read as a tag); write p < q, then translate again | 2026-12-27 |
+| `tlc-python-dp-space-compression-5-diagonal` | says left and top-left are 相邻的两格; they are the same slot dp[j-1], new value against old | 2026-12-27 |
+| `uth-java-arraylist-arraydeque-1-arraylist` | says the next 5 adds need no move after the 11th; 4, as its drawing says | 2026-12-27 |
+| `uth-go-rust-go-scheduler-2-steal` | the drawing shows the back half (g4-g6) stolen; runqgrab takes the oldest half from the head (check) | 2026-12-27 |
+| `uth-redis-zset-2-span-rank` | the span sum is a 1-based rank (4); ZRANK returns it minus 1 (3) | 2026-12-27 |
+| `tlc-python-itertools-functools-6-cache` | "fastest when maxsize is a power of 2" is no longer in the docs (check) | 2026-12-27 |
 
 ## Settled
 
