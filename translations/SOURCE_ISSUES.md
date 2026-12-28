@@ -288,6 +288,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-functional-iterators-laziness-foundation-go-range-over-func` | iter.Seq is a defined type, not an alias | 2026-12-27 |
 | `pl-functional-recursion-tco-foundation-call-stack` | cites the JVM security manager, disabled for good since JDK 24 | 2026-12-27 |
 | `pl-functional-iterators-laziness-mechanism, pl-functional-iterators-laziness-table` | the same measurement is "about 3 times" in one and "about 2.7 times" in the other | 2026-12-27 |
+| `aie-hybrid-search-rrf` | A and C are both rank 1 in the keyword list; with C at rank 2 its score is 1/62, the order stays | 2026-12-27 |
+| `aie-model-select-build-vs-buy` | Zoom's terms: the change came earlier in 2023, the outcry in August (check) | 2026-12-27 |
+| `aie-model-licenses-checklist` | Llama's license on training with its output: 3.1 and later allow it with conditions (check) | 2026-12-27 |
+| `aie-tool-idempotency-retry` | the key refund:{order_id}:{amount} blocks a legitimate second refund of the same amount, as aie-tool-unknown-outcome-reconcile and aie-tool-side-effect-answer warn | 2026-12-27 |
+| `aie-embedding-dedup-cluster` | the opening paragraph says the same thing twice | 2026-12-27 |
+| `aie-reuse-past-session` | lists SWE-ContextBench as a source, but never uses it | 2026-12-27 |
 
 ## Settled
 
