@@ -34,7 +34,7 @@ step: 4
 <line x1="70" y1="244" x2="270" y2="268" stroke-width="1.2" stroke="currentColor"/>
 <polygon points="270.0,268.0 262.7,270.3 263.4,264.0" fill="currentColor" stroke="currentColor" stroke-width="0.5"/>
 </svg>
-① FIN ② ACK 之间被动方还能继续发数据（半关闭）；③ FIN ④ ACK 后才彻底结束。
+② ACK 之后、③ FIN 之前被动方还能继续发数据（半关闭）；③ FIN ④ ACK 后才彻底结束。
 **细节。** 优雅关闭用 `shutdown(SHUT_WR)` 只关写方向；直接 `close()` 时若接收缓冲区有未读数据，会发 RST 而不是 FIN，对端看到连接被重置。
 **业务场景。** 聊天网关发布重启：先停接新连接，通知客户端稍后重连，再分批关旧连接走完四次挥手；直接杀进程会让所有连接收到 RST，客户端同时重连，形成重连风暴。
 **容易错。**

@@ -10,7 +10,7 @@ step: 1
 面试官：「哨兵怎么判断主库挂了、怎么选新主？机房网络分区时旧主还在接收写入，会怎样？」
 
 ## A
-**基本回答。** 哨兵每秒 PING，超过 `down-after-milliseconds`（默认 30 秒）没有有效回复，该哨兵先标记主观下线（SDOWN）；达到 `quorum` 个哨兵同意，升为客观下线（ODOWN），多哨兵投票是为了避免单个哨兵网络问题造成误判。再选出一个哨兵 leader（要哨兵总数过半数授权）执行转移，挑新主：先排除掉线过久的从库，再比 `replica-priority` 小者优先、复制偏移量大者优先、`runid` 字典序小者优先；选定者执行 `REPLICAOF NO ONE`，其余从库改复制它。
+**基本回答。** 哨兵每秒 PING，超过 `down-after-milliseconds`（默认 30 秒）没有有效回复，该哨兵先标记主观下线（SDOWN）；达到 `quorum` 个哨兵同意，升为客观下线（ODOWN），多哨兵投票是为了避免单个哨兵网络问题造成误判。再选出一个哨兵 leader（要哨兵总数过半数授权，且不少于 `quorum`）执行转移，挑新主：先排除掉线过久的从库，再比 `replica-priority` 小者优先、复制偏移量大者优先、`runid` 字典序小者优先；选定者执行 `REPLICAOF NO ONE`，其余从库改复制它。
 **先看图。**
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 290">
 <rect x="10" y="8" width="320" height="24" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
@@ -42,6 +42,6 @@ step: 1
 上半部分是哨兵从发现主库没回话到选出新主的四步，高亮的是「多个哨兵都同意」这一步；下半部分是网络分区时的脑裂：旧主被隔离但还在接收写入，另一边已经升出了新主。
 **业务场景。** 机房网络分区，旧主 M 被隔离但还活着，继续收了几秒写入；哨兵那边 3 个里 2 个同意（`quorum` 为 2），选 leader 拿到 2 票，从库 R1 偏移量更大被升主。网络恢复后 M 降为 R1 的从库，这几秒的写入被丢弃。配 `min-replicas-to-write 1` 加 `min-replicas-max-lag 10`（旧名 `min-slaves-*`），M 联系不上从库超过 10 秒就拒写，丢失窗口最多 10 秒。
 **容易错。**
-- **以为 quorum 就是选 leader 的票数：** `quorum` 只管判客观下线，选 leader 要过半数。
+- **以为选 leader 只要 quorum 票：** `quorum` 先管判客观下线；选 leader 要过半数，`quorum` 更大时按 `quorum`。
 - **以为配了 min-replicas 就消除了脑裂：** 只缩小窗口，复制仍是异步，窗口内的写入仍可能丢。
 - **以为切换后数据一定完整：** 新主可能还没收到旧主最后几条写入；基于 Redis 的锁在切换时可能丢，要靠 fencing token（单调递增令牌）兜底。

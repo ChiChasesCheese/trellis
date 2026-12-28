@@ -18,65 +18,31 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aid-ctxfile-prune` | "六行剩两行", but line 6 is marked 改, not deleted | 2026-12-27 |
 | `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
 | `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
-| `hi-c-sd-core-concepts-n02-networking` | gives about 80 ms as the one-way fiber lower bound New York–London; about 28 ms one way, 56 ms round trip, as hi-c-sd-networking-essentials-n21-latency says | 2026-12-27 |
-| `bagu-tcp-handshake-3-handshake-loss` | SYN retransmission "doubling each time, gives up after about two minutes": since Linux 6.5 tcp_syn_linear_timeouts (4) makes the first retries 1 s apart, about 67 s in all | 2026-12-27 |
-| `bagu-tcp-handshake-4-four-way` | the note says the passive side can still send "between ① FIN and ② ACK"; it is after ② | 2026-12-27 |
 | `lct-design-circular-deque` | pitfall: without % k, front - 1 "writes to a wrong position beyond the end"; in Python a[-1] is the right cell, the fault is an IndexError once front goes below -k | 2026-12-27 |
 | `lct-valid-number` | the state diagram has no path for `.5` (start or sign to point) or `4.e5` (point to e), though text and regex accept both | 2026-12-27 |
-| `bagu-db-consistency-4-double-delete` | the basic answer puts the first delete after the database update; diagram, 讲明白 and example put it before | 2026-12-27 |
-| `hi-sd-data-modeling-8-sharding-key` | "近期数据读多，但写入分散" as the reason time ranges suit archiving conflicts with the sentence before: all writes land in the newest range | 2026-12-27 |
-| `hi-c-sd-data-modeling-b01-mvcc-isolation` | calls it a lost update yet stock becomes -1; a lost update leaves 0 with two sold, -1 comes from two relative decrements | 2026-12-27 |
 | `lct-learn-data-structures-our-hashing` | the pitfall "字母异位词不比长度" uses s="a", t="ab", which returns false correctly; should be s="ab", t="a" | 2026-12-27 |
 | `lct-redundant-connection` | the picture shows fa[2]=3, root 3; the code attaches the smaller set to the larger: fa[3]=2, root 2 | 2026-12-27 |
 | `lct-learn-data-structures-6-2` | LC 440 pitfall says cut off with min(n, hi); lct-k-th-smallest-in-lexicographical-order calls that the bug and uses min(n + 1, hi) | 2026-12-27 |
 | `lct-range-sum-query-mutable` | picture says 改下标 3（树状数组里是 3）; with the 0-based update index 3 is tree position 4, the path 3→4→8 belongs to index 2 | 2026-12-27 |
 | `lct-redundant-connection-ii` | last follow-up says O(n) 次检查 with two candidates; it is at most two checks of O(n) each | 2026-12-27 |
-| `hi-sd-sharding-6-cross-shard-ops` | says calls and latency are both 64 times; the queries fan out in parallel, latency is that of the slowest shard (hi-c-sd-sharding-x04-cross-shard-decide) | 2026-12-27 |
-| `hi-sdx-repl-siblings` | merging sibling counters by maximum loses concurrent increments; maximum is per replica, then summed (G-counter) | 2026-12-27 |
-| `hi-sdx-sec-passkeys-phishing` | "the private key never leaves the device" is not so for synced passkeys, which hi-sdx-sec-webauthn mentions | 2026-12-27 |
-| `hi-c-sd-cap-theorem-x03-ap-conflict` | 版本向量 and vector clock are treated as one thing (minor) | 2026-12-27 |
 | `lct-count-good-nodes-in-binary-tree` | with the card's code (mx = root.val) `>` on [3,3,null,4,2] gives 1, not 2; 2 only if mx starts at -inf | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-1-10` | says remove(x) and push_front(x) each change four pointers; remove changes two | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-1-8` | says CPython's x_add allocates an extra digit only when the highest may carry; probably always size_a + 1, then normalizes (check the source) | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-1-6` | c is two things in one card: meeting point to entry in the drawing, cycle length in the key points | 2026-12-27 |
-| `bagu-timeout-1-layered-deadline` | the drawing has text-anchor="acc" and "dim", which are not valid values | 2026-12-27 |
-| `bagu-websocket-push-4-million-conn` | one restarted gateway drops 200,000 viewers, but each gateway holds about 50,000 connections | 2026-12-27 |
-| `bagu-degrade-1-tiers-switch` | the drawing says degrade from the bottom tier (最下面一级), the caption from the top down, with ordering and payment at the bottom | 2026-12-27 |
-| `bagu-spike-10x-4-scale-limits` | 2600 connections against a limit of 1000 is 2.6 times the limit, not 超了 2.6 倍 | 2026-12-27 |
-| `hi-c-sd-dealing-with-contention-x10-isolation-misconception` | lost updates under repeatable read: true of MySQL, but PostgreSQL detects them and returns 40001, as -b04-snapshot-isolation and hi-sdx-cont-rr-dialects say | 2026-12-27 |
-| `hi-c-sd-multi-step-processes-b05-airflow-rerunnable-task` | "logical date = data_interval_start" holds only for data-interval timetables; Airflow 3's plain cron defaults to a trigger timetable (check the docs) | 2026-12-27 |
 | `lct-two-sum-iv-input-is-a-bst` | pitfall 1 says a node matches itself when 2k = val; should be k = 2·val | 2026-12-27 |
 | `lct-largest-bst-subtree` | pitfall 2 says without (-inf, inf) an ancestor is judged valid; the code also checks lok and rok, so it is not | 2026-12-27 |
 | `lct-smallest-subtree-with-all-the-deepest-nodes` | pitfall 3 says an empty depth of -1 or 1 breaks the comparison; any constant used consistently works | 2026-12-27 |
 | `lct-find-bottom-left-tree-value` | pitfall 2 is headed "the deepest leaf", its reason is about left children | 2026-12-27 |
 | `lct-learn-list-tree-backtracking-2-15` | says names may hold any character without delimiter, but the code splits on spaces and parses ints | 2026-12-27 |
 | `lct-serialize-and-deserialize-n-ary-tree` | pitfall 2 says next(tokens); the variable is `it` | 2026-12-27 |
-| `hi-c-sd-long-running-tasks-y06-process-vs-task` | the answer ends with a bare 数字 heading and nothing under it | 2026-12-27 |
-| `hi-ov-large-blobs-2-options` | 签名不能限制 HTTP 动词和头 reads as a fact; it is a precondition (the signed URL must not restrict the verbs and headers needed), as n13 and x10 say | 2026-12-27 |
-| `hi-sdx-obj-compute-storage-separation, hi-sdx-obj-vs-filesystem` | object storage's first byte as 十几毫秒; y06-throughput and hi-sdx-small-objects-cost say 100–200 ms | 2026-12-27 |
-| `hi-c-sd-long-running-tasks-x03-queue-pick` | says Kafka has no per-message retry; share groups (4.2) have it, so "ordinary consumer groups" | 2026-12-27 |
-| `hi-c-sd-scaling-reads-b03-xfetch` | "only one or two requests trigger first" does not hold for a hot key at thousands of requests a second with the card's own 14% | 2026-12-27 |
 | `lct-longest-substring-with-at-most-two-distinct-characters` | without deleting the key "eceba" is said to give 2; the card's code raises IndexError | 2026-12-27 |
 | `lct-count-complete-subarrays-in-an-array` | without deleting the key [1,3,1,2,2] is said to give 10; the code raises IndexError | 2026-12-27 |
 | `lct-expression-add-operators` | the follow-up says drop `expr`; the variable is `path` | 2026-12-27 |
 | `lct-count-the-number-of-good-subarrays` | the second pitfall's heading (先减计数再减对数) states the correct order, not the mistake | 2026-12-27 |
-| `bagu-encodings-1-object-encoding` | says List is always a quicklist; since Redis 7.2 a small list is a plain listpack (check the docs) | 2026-12-27 |
-| `bagu-expire-eviction-3-evict-policy` | says 7 policies besides noeviction; Redis 8.6 may have added allkeys-lrm and volatile-lrm (check the docs) | 2026-12-27 |
-| `bagu-ha-overview-3-sentinel, bagu-sentinel-failover-1-sentinel-split-brain` | say the leader needs a majority, "not the quorum"; it needs the larger of the two | 2026-12-27 |
-| `bagu-ordering-3-producer-retry` | idempotence on with max.in.flight above 5: with idempotence set explicitly the Java client refuses the configuration | 2026-12-27 |
-| `bagu-kafka-architecture-4-hw` | high watermark is the minimum LEO of the ISR replicas, not of "the replicas" | 2026-12-27 |
-| `bagu-kafka-architecture-3-isr, bagu-partition-count-1-how-many` | the same passage (ELR; Pulsar 5.0) appears twice in the card | 2026-12-27 |
-| `bagu-phantom-read-1-phantom-rr` | says an RR snapshot is from 事务开始时 (twice); it is created at the first snapshot read, as bagu-mvcc-4-rc-rr-view says | 2026-12-27 |
-| `bagu-replication-lag-1-lag-read-your-write` | advises binlog_transaction_dependency_tracking = WRITESET; the variable was probably removed in MySQL 8.4 (check the docs) | 2026-12-27 |
-| `hi-c-sd-elasticsearch-n10-pagination, hi-c-sd-elasticsearch-x03-deep-page` | _id as the search_after tiebreaker; the docs discourage sorting on _id, use PIT's _shard_doc or a unique keyword field (check the docs) | 2026-12-27 |
-| `bagu-bplus-tree-4-auto-inc, bagu-gap-deadlock-6-avoid, bagu-leftmost-index-failure-1-leftmost` | the same thing is said twice in the card (UUIDv7; insert directly; skip scan) | 2026-12-27 |
 | `lct-rotate-array` | the rotate-left follow-up says to split at k; the code already does, rotating left needs n - k | 2026-12-27 |
 | `lct-learn-dp-2-2` | says health 不能掉到 0 以下; in LC 174 it must stay at least 1, as the card's code says | 2026-12-27 |
 | `lct-count-negative-numbers-in-a-sorted-matrix` | the drawing gives j as 3, 3, 2, 0 (first negative column); the code's j is the last non-negative one: 2, 2, 1, -1 | 2026-12-27 |
 | `lct-learn-sliding-window-4-1, lct-learn-dp-1-2` | a stray 的 in "LC 1570：的稀疏向量" and "LC 213：的位置围成一圈" | 2026-12-27 |
-| `hi-c-sd-cassandra-x09-ring-math` | a new vnode takes its range from the next node clockwise (the successor); the text calls those nodes 前驱 | 2026-12-27 |
-| `hi-sdx-zk-multi-region` | "with two regions a cut makes the ensemble unwritable" holds only for an even split; with 3+2 the side with 3 still writes | 2026-12-27 |
-| `hi-c-sd-zookeeper-n07-watches` | a watch on /chat-app/users does not fire when a child's data changes; needs a watch per child or a persistent recursive one (3.6+) | 2026-12-27 |
 | `lct-minimum-ascii-delete-sum-for-two-strings` | second follow-up: if only s1 may be deleted from, s2 must itself be a subsequence of s1, else no answer; "the same table" is loose | 2026-12-27 |
 | `lct-allocate-mailboxes` | last follow-up says a monotone split point gives O(k·n); divide and conquer gives O(k·n log n), O(k·n) needs SMAWK | 2026-12-27 |
 | `lct-extra-characters-in-a-string` | first pitfall's only example (leetcode / leet + code) is one where greedy works | 2026-12-27 |

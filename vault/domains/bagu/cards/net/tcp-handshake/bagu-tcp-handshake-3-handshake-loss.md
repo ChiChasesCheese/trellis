@@ -10,7 +10,7 @@ step: 3
 面试官：「三次握手的三个报文，分别丢了会怎样？客户端连接超时一般是哪一步出的问题？」
 
 ## A
-**基本回答。** ① SYN 丢：客户端超时重传 SYN，初始 1 秒、每次翻倍（0、1、3、7 秒），次数由 `tcp_syn_retries` 控制（当前内核默认 6），约两分钟后放弃，应用报连接超时。② SYN+ACK 丢：客户端继续重传 SYN，服务端也重传 SYN+ACK（`tcp_synack_retries`，默认 5）。③ ACK 丢：TCP 只重传带数据或 SYN、FIN 的报文，纯 ACK 不重传，服务端仍在半连接状态，重传 SYN+ACK；客户端已认为连上，先发的数据带 ACK，到达后服务端连接就建立。
+**基本回答。** ① SYN 丢：客户端超时重传 SYN，初始 1 秒、每次翻倍（0、1、3、7 秒；Linux 6.5 起前几次先每隔 1 秒重传，再翻倍），次数由 `tcp_syn_retries` 控制（当前内核默认 6），约两分钟后放弃，应用报连接超时。② SYN+ACK 丢：客户端继续重传 SYN，服务端也重传 SYN+ACK（`tcp_synack_retries`，默认 5）。③ ACK 丢：TCP 只重传带数据或 SYN、FIN 的报文，纯 ACK 不重传，服务端仍在半连接状态，重传 SYN+ACK；客户端已认为连上，先发的数据带 ACK，到达后服务端连接就建立。
 **先看图。**
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 268">
 <rect x="8" y="6" width="110" height="36" rx="3" stroke-width="1.2" style="fill:var(--chip,rgba(59,111,212,0.12));stroke:var(--accent,#3b6fd4)"/>
@@ -27,7 +27,7 @@ step: 3
 <rect x="126" y="94" width="206" height="36" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
 <text x="229.0" y="108.5" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">纯 ACK 不重传，</text>
 <text x="229.0" y="123.5" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">服务端重传 SYN+ACK</text>
-<text x="8" y="158" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">SYN 重传间隔：初始 1 秒，每次翻倍</text>
+<text x="8" y="158" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">SYN 重传间隔：初始 1 秒，每次翻倍（6.5 之前）</text>
 <line x1="14" y1="186" x2="326" y2="186" stroke-width="1.2" stroke="currentColor"/>
 <line x1="20" y1="178" x2="20" y2="194" stroke-width="1.2" stroke="currentColor"/>
 <text x="20" y="172" text-anchor="middle" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">SYN</text>
