@@ -32,7 +32,7 @@ sequenceDiagram
   K-->>R: 已确认
   R-->>A: 200
   A->>D: 删除已发事件
-  R-->>A: 超额时 429 加 Retry-After
+  R-->>A: 超额时回 429
 ```
 
 **步骤。**

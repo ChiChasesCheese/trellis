@@ -221,10 +221,10 @@ def cast_vote(self, voter_id, post, direction, at):
 真上生产规模，`_votes`/`_accepts` 正好就是一张可以按用户或按帖子分区归档的事实表，见
 「扩展与追问 · 持久化与规模」。
 
-### 三、权限门槛：一张表，拒绝建 `PrivilegePolicy` 类层级
+### 三、权限门槛：一张表，拒绝建 `PrivilegyPolicy` 类层级
 
 评论、降票、编辑都需要声望门槛。图书馆题解里按 (读者类型，介质) 查政策的做法已经证明
-"表优于分支"；这里的诱惑是反过来走极端——给每一种权限建一个 `PrivilegePolicy` 接口、
+"表优于分支"；这里的诱惑是反过来走极端——给每一种权限建一个 `PrivilegyPolicy` 接口、
 三个实现类各判断"够不够格"。
 
 停下来看这三个实现体：`CommentPolicy.allows(rep) -> rep >= 50`、

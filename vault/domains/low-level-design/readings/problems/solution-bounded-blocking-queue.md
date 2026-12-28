@@ -129,8 +129,8 @@ class NaiveQueue:
 都要付一次的常规开销，不是偶发的。
 
 方案三（两个条件变量，本题的选择）：`_not_full` 和 `_not_empty` 共享同一把 `_lock`
-构造（`threading.Condition(lock)`），`put` 结束后精确调用 `self._not_empty.notify()`，`take`
-结束后精确调用 `self._not_full.notify()`。`notify()` 唤醒的目标集合天然就是"正在等这件事"的
+构造（`threading.Condition(lock)`），`put` 结束后精确 `notify(self._not_empty)`，`take`
+结束后精确 `notify(self._not_full)`。`notify()` 唤醒的目标集合天然就是"正在等这件事"的
 那些线程，既不丢信号（每个条件变量各自维护自己的等待队列，不会被无关的等待者截胡），
 也不惊群（一次状态变化只唤醒真正可能被满足的那一类）。代价是要多维护一个 `Condition`
 对象，但因为两者共享同一把锁，判断谓词、修改队列、精确唤醒这三步依然发生在同一次加锁

@@ -23,4 +23,4 @@ The reported number-one failure in scoring problems is applying a group rule per
 - **每条符合条件的行各一次**：第 3、4、5 笔各加一次 → 三次。
 - **每组一次**：该组合符合条件，奖励只加一次，与行数无关。
 
-计分类题目里被报告最多的头号失败，就是把"每组一次"的规则按行应用。先决定，再让结构说出这个决定：每组一次的规则就写 `for key, rows in groups.items()`，按行的规则就遍历行。两种形状混用，正是这个 bug 能挺过 review 的原因。
+计分类题目里最常见的失败，就是把"每组一次"的规则按行应用。先决定，再让结构说出这个决定：每组一次的规则就写 `for key, rows in groups.items()`，按行的规则就遍历行。两种形状混用，正是这个 bug 能挺过 review 的原因。

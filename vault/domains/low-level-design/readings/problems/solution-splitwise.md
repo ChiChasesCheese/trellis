@@ -1072,7 +1072,7 @@ if __name__ == "__main__":
   本文优先可读与可扩展。
 - <https://docs.python.org/3/library/fractions.html> — `Fraction` 的精确有理数运算，是本文
   最大余数法不引入任何浮点误差的底座。
-- <https://docs.python.org/3/library/heapq.html> — `heapq` 在 Python 3.14 之前只有小顶堆，本文对债权人存负值来
+- <https://docs.python.org/3/library/heapq.html> — `heapq` 只有小顶堆，本文对债权人存负值来
   模拟大顶堆；文档里"如何做大顶堆"和"如何稳定地处理并列元素"（元组里加一个递增序号）两个
   惯用法在 `simplify_debts` 里都用上了。
 - [[patterns.strategy|策略模式与可替换算法（Strategy）]] — 同一个模式在停车场那题落成普通
