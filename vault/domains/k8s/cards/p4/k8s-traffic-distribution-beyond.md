@@ -24,7 +24,7 @@ spec:
 
 - **用哪个：** 想省跨 zone 流量用 `PreferSameZone`；想让流量优先落在本机（如本机缓存、本机代理）用 `PreferSameNode`。都是**偏好**，本地没有健康后端就回退，不会失败。
 - **和 `internalTrafficPolicy: Local` 分开：** 后者是硬规则。
-- **迁移：** 全文搜 `PreferClose`、`topology-aware-hints`，换成新写法。字段没设置时由实现使用默认策略。
+- **迁移：** 全文搜 `PreferClose`、`topology-aware-hints` 和它 v1.27 起的新名 `topology-mode`，换成新写法。字段没设置时由实现使用默认策略。
 - **相关：** 同一版本里 `Endpoints` API 已弃用（v1.33），要读 EndpointSlice。
 
 <details class="pt" markdown="1"><summary>出处</summary>

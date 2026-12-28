@@ -25,6 +25,8 @@ class Cache:
             if key in self.data:
                 return self.data[key]
             with self.mu:
+                if key in self.data:        # 再查一次：等锁时可能刚写好
+                    return self.data[key]
                 waiter = self.inflight.get(key)
                 leader = waiter is None
                 if leader:

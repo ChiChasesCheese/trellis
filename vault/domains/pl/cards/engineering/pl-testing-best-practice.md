@@ -23,6 +23,6 @@ flowchart LR
     Q -->|"业务规则"| C["表驱动或参数化的示例测试"]
 ```
 
-**各语言的具体做法**：Go 用表驱动加 `t.Parallel()`，CI 里始终带 `-race`；Java 用 JUnit 5 加 AssertJ，克制使用整个应用上下文的测试（如 `@SpringBootTest`），因为慢；Rust 单元测试与实现同文件，公开 API 用 `tests/`；Python 用 pytest，fixture 保持最小作用域，测试里不要写逻辑。
+**各语言的具体做法**：Go 用表驱动加 `t.Parallel()`，CI 里始终带 `-race`；Java 用 JUnit 加 AssertJ，克制使用整个应用上下文的测试（如 `@SpringBootTest`），因为慢；Rust 单元测试与实现同文件，公开 API 用 `tests/`；Python 用 pytest，fixture 保持最小作用域，测试里不要写逻辑。
 
 **何时破例**：探索性的原型和一次性脚本不值得补测试；遗留代码没有任何测试时，先写覆盖当前行为的特征测试（characterization test，用快照最方便），再重构。

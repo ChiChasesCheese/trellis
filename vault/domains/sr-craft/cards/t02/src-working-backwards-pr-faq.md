@@ -45,6 +45,6 @@ flowchart TD
 
 **适合配哪类故事：** 你在动手前通过写文档（新闻稿、FAQ、一页方案）发现了需求或范围的问题，避免了大量返工的经历。
 
-**出处：** Amazon Leadership Principles, Customer Obsession（atoz.amazon/en-us/discover/leadership-principles，2026-11-21 读取）；PR/FAQ 的具体做法是公开的通用实践（Bryar 与 Carr《Working Backwards》，未入库），卡上不含数字；Orosz《The Software Engineer's Guidebook》ch15 §1（RFC 与同步评审，Amazon 偏好会议式评审）
+**出处：** Amazon Leadership Principles, Customer Obsession（atoz.amazon/en-us/discover/leadership-principles，2026-11-21 读取）；Bryar 与 Carr《Working Backwards》（PR/FAQ 的写法）；Orosz《The Software Engineer's Guidebook》ch15 §1（RFC 与同步评审，Amazon 偏好会议式评审）
 
 </details>

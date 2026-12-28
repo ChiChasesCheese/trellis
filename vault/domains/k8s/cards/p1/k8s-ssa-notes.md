@@ -16,7 +16,7 @@ HPA 在改 Deployment 的 `replicas`，你的 CI 又在 `kubectl apply` 同一�
 ```mermaid
 flowchart TD
   CI["CI：apply"] --> S["API server"]
-  H["HPA：apply"] --> S
+  H["HPA：改 replicas"] --> S
   S --> M["managedFields"]
   S --> O["合并后的对象"]
 ```

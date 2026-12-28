@@ -5,10 +5,10 @@ type: qa
 step: 4
 ---
 ## Q
-Java 的 JUnit 5 和 Rust 内置的测试框架在组织方式上有什么不同？Rust 的单元测试、集成测试、文档测试怎样分工？
+Java 的 JUnit 和 Rust 内置的测试框架在组织方式上有什么不同？Rust 的单元测试、集成测试、文档测试怎样分工？
 
 ## A
-**Java**：JUnit 5 是外部库，由 Maven 或 Gradle 引入。测试类放在单独的源集 `src/test/java`，目录与生产代码镜像，不会进入发布产物。用注解驱动：`@Test` 标记用例，`@ParameterizedTest` 做参数化，`@BeforeEach` 做准备，`@ExtendWith` 挂扩展（Spring、Mockito 等都用这个机制）。测试由构建工具触发。
+**Java**：JUnit 是外部库，由 Maven 或 Gradle 引入；当前大版本是 6，要求 Java 17 以上，下面的注解和 5 一样。测试类放在单独的源集 `src/test/java`，目录与生产代码镜像，不会进入发布产物。用注解驱动：`@Test` 标记用例，`@ParameterizedTest` 做参数化，`@BeforeEach` 做准备，`@ExtendWith` 挂扩展（Spring、Mockito 等都用这个机制）。测试由构建工具触发。
 
 **Rust**：测试是语言加 Cargo 的内置能力，不需要任何依赖，分三类：
 1. **单元测试**：写在被测文件里的 `#[cfg(test)] mod tests`，用 `#[test]` 标记。因为在同一模块内，能测试私有函数；`cfg(test)` 保证它不进入发布构建。

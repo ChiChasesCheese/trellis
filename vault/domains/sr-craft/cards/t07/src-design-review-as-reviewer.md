@@ -49,6 +49,6 @@ flowchart TD
 
 **适合配哪类故事：** 你在评审别人的设计时问出了一个关键失败场景，使方案在上线前被修正的经历。
 
-**出处：** Orosz《The Software Engineer's Guidebook》ch15 §1（RFC 的目标与评审方式）；ch15 §4（rollout 计划、rollback、pre-mortem）；ch24 §7（Planning phase、Simulate failures）。提问清单是对这些章节的整理，该书没有单列的 "reviewer checklist"
+**出处：** Orosz《The Software Engineer's Guidebook》ch15 §1（RFC 的目标与评审方式）；ch15 §4（rollout 计划、rollback、pre-mortem）；ch24 §7（Planning phase、Simulate failures）
 
 </details>

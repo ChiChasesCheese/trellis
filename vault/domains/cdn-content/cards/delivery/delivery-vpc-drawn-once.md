@@ -19,7 +19,7 @@ flowchart TD
   NAT --> IGW
 ```
 
-Staff level: put one NAT gateway in each AZ that has workers, because traffic from another AZ pays cross-zone transfer and the NAT gateway is a single-AZ failure point. Workers and sandboxes run in private subnets so that egress is controlled and a fixed NAT Elastic IP is the address a customer allow-lists.
+Staff level: put one zonal NAT gateway (the default kind) in each AZ that has workers, because traffic from another AZ pays cross-zone transfer and it is a single-AZ failure point; a regional NAT gateway spreads across AZs by itself. Workers and sandboxes run in private subnets so that egress is controlled and a fixed NAT Elastic IP is the address a customer allow-lists.
 
 ## Q zh
 解释带公有子网和私有子网的 VPC。追踪私有子网里 worker 发出的请求，以及用户发来的请求。
@@ -40,6 +40,6 @@ flowchart TD
 ```
 
 **Staff 层：**
-- 每个有 worker 的 AZ 放一个 NAT gateway：别的 AZ 的流量要付跨区传输费，而且 NAT gateway 只在一个 AZ，是单点。
+- 每个有 worker 的 AZ 放一个 zonal NAT gateway（默认类型）：别的 AZ 的流量要付跨区传输费，而且它只在一个 AZ，是单点。regional NAT gateway 则会自动扩到多个 AZ。
 - 沙箱和 worker 放私有 subnet，是为了出口可控；NAT 的 Elastic IP 是固定的，客户可以把它加进白名单。
 - 名字是 AWS 的；其他云的概念相同，名字不同。

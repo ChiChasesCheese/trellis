@@ -29,7 +29,7 @@ tags: [惯用说法]
 - "That's about a 3x increase."（三倍）
 
 **别这么说：**
-- "Three hundred fifty ten thousand" （按中文万来读）：英文没有"万"，用 thousand、million。
+- "Three thousand five hundred ten thousand" （按中文万来读）：英文没有"万"，用 thousand、million。
 - "increased 200%" 与 "increased by 3x" 混用：先说清起点和终点再说比例。
 
 **语气：** 大数用 roughly、about、on the order of 表示量级，不必精确；重要的数字说明单位和起点（from … to …）。
