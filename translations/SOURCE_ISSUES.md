@@ -279,6 +279,15 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-conc-green-threads-evolution` | says the early green threads of Java and Rust were N:1; Rust's libgreen was M:N | 2026-12-27 |
 | `pl-conc-async-await-best-practice` | says tokio's JoinSet cancels the others when one fails; it aborts only when dropped or told to | 2026-12-27 |
 | `pl-memory-memory-safety-foundation-bounds-ub, pl-memory-memory-safety-principle` | 第 5 个元素 where index 5 is meant (minor) | 2026-12-27 |
+| `pl-conc-iomodels-pitfall-writable-spin` | 只读不收的客户端 makes no sense; probably 只发不收 | 2026-12-27 |
+| `pl-conc-iomodels-evolution` | 连接数增长得比线程便宜得多的速度更快 is garbled | 2026-12-27 |
+| `pl-conc-iomodels-best-practice` | HttpClient.timeout does not exist: HttpRequest.Builder.timeout, and the client's connectTimeout | 2026-12-27 |
+| `pl-conc-channels-csp-found-queues, pl-conc-channels-csp-table, pl-conc-channels-csp-best-practice` | say Python queues have no close; queue.Queue.shutdown() exists since 3.13 | 2026-12-27 |
+| `pl-conc-iomodels-table, pl-conc-ioruntimes-found-rust` | async-std is offered as a choice; discontinued in 2025 (check) | 2026-12-27 |
+| `pl-functional-first-class-functions-unique-rust-closure-per-type` | Function and UnaryOperator called incompatible, but UnaryOperator<T> extends Function<T,T> | 2026-12-27 |
+| `pl-functional-iterators-laziness-foundation-go-range-over-func` | iter.Seq is a defined type, not an alias | 2026-12-27 |
+| `pl-functional-recursion-tco-foundation-call-stack` | cites the JVM security manager, disabled for good since JDK 24 | 2026-12-27 |
+| `pl-functional-iterators-laziness-mechanism, pl-functional-iterators-laziness-table` | the same measurement is "about 3 times" in one and "about 2.7 times" in the other | 2026-12-27 |
 
 ## Settled
 
