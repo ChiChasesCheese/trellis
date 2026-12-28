@@ -364,6 +364,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hft-measurement-budget-method-use` | 空转比 is given as the share of polls that find data; it is the share that find nothing | 2026-12-27 |
 | `hft-measurement-timestamps-overhead-and-skew` | 200-300 ns on 6 µs is 3.3%-5%, not 4%-5% | 2026-12-27 |
 | `hft-measurement-benchmarking-warmup-fork, hft-java-jit-tiered` | C2 threshold about 10,000 calls vs about 5000 after C1: say which mode each means | 2026-12-27 |
+| `car-bands-geo-adjustments` | step 3 seems reversed: raises depend on promotion near the top of the band, not the bottom | 2026-12-27 |
+| `car-pivoting-specialties` | the second common mistake calls giving up the title a mistake, then says the title often has to give way | 2026-12-27 |
+| `car-in-convex-ladder` | says the percentage steps are about equal, Meta +52-62%; its table gives E6→E7 +85% | 2026-12-27 |
+| `car-in-level-value-by-company` | Microsoft 63 以下每级 8-14% should be 64 | 2026-12-27 |
+| `car-in-google-front-loaded` | 衰减到 10%-22% mixes two schedules; under 38/32/20/10 it is 10-20% | 2026-12-27 |
+| `car-in-google-signon-to-equity` | 第 3、4 年股权前段更少 is garbled (less equity vests in years 3 and 4) | 2026-12-27 |
 
 ## Settled
 
