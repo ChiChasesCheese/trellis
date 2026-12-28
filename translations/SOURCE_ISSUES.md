@@ -84,6 +84,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-minimum-ascii-delete-sum-for-two-strings` | second follow-up: if only s1 may be deleted from, s2 must itself be a subsequence of s1, else no answer; "the same table" is loose | 2026-12-27 |
 | `lct-allocate-mailboxes` | last follow-up says a monotone split point gives O(k·n); divide and conquer gives O(k·n log n), O(k·n) needs SMAWK | 2026-12-27 |
 | `lct-extra-characters-in-a-string` | first pitfall's only example (leetcode / leet + code) is one where greedy works | 2026-12-27 |
+| `hi-sdx-url-scale-evolution` | calls 5,800 QPS the redirect peak; hi-pt-url-shortener-design-1-scale and hi-sdx-url-async-clicks call it the average, with a peak near 60,000 | 2026-12-27 |
+| `hi-ov-dropbox-1-map` | 50 GB in 5 MiB parts exceeds 10,000 parts only for 50 GiB (10,240); 50 GB is about 9,537 (minor) | 2026-12-27 |
+| `hi-sdx-fu-ticket-hold-vs-decrement` | the question spreads 1 million buyers over a minute, the answer divides by 10 seconds without saying why | 2026-12-27 |
+| `hi-ans-fb-news-feed-04-hybrid` | the threshold steps are numbered 1, 2, 4; step 3 is missing | 2026-12-27 |
 
 ## Settled
 
