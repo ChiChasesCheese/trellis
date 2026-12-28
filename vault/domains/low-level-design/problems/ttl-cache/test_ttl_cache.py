@@ -230,6 +230,27 @@ def test_single_flight_loads_a_hot_key_only_once() -> None:
     assert cache.inflight_count == 0
 
 
+def test_a_late_miss_does_not_load_again() -> None:
+    """未命中之后、拿到锁之前，领跑者刚好写完：拿到锁要再查一次，不能当成新的领跑者。"""
+
+    class LateMiss(impl.TTLCache):
+        late = True
+
+        def get(self, key):
+            try:
+                return super().get(key)
+            except KeyError:
+                if self.late:
+                    self.late = False
+                    self.put(key, "value")   # 领跑者正好在这一刻写完
+                raise
+
+    cache = LateMiss(capacity=4, clock=FakeClock())
+    calls = []
+    assert cache.get_or_load("hot", lambda: calls.append(1) or "again") == "value"
+    assert calls == []
+
+
 def test_a_failing_loader_releases_the_key() -> None:
     """回源抛异常时也必须把在途标记摘掉，否则后来者会永远等下去。"""
     cache = impl.TTLCache(capacity=4, clock=FakeClock())
