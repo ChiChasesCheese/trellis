@@ -120,6 +120,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-ans-metrics-monitoring-06-cardinality` | the step list jumps from 4 to 6 | 2026-12-27 |
 | `hi-c-sd-metrics-monitoring-x08-alert-state-machine` | for: 3m with 1-minute evaluation fires at minute 7, not at the third evaluation at minute 6 (check, minor) | 2026-12-27 |
 | `hi-c-sd-leetcode-n05-code-execution-options` | 提交量波动不大 contradicts the contest spikes of n10 and n11 | 2026-12-27 |
+| `lct-candy-crush` | space given as O(mn); the code marks in place, O(1) extra | 2026-12-27 |
+| `lct-keys-and-rooms` | the picture text is backwards: a room can't be opened when none of its keys are in reachable rooms | 2026-12-27 |
+| `lct-learn-graph-3-1` | LC 1631's key given as the maximum height on the path; that is LC 778, 1631 uses the maximum adjacent difference | 2026-12-27 |
+| `lct-detonate-the-maximum-bombs` | says reachable sets in a directed graph don't contain one another; if i reaches j, i's contains j's | 2026-12-27 |
+| `lct-minimum-jumps-to-reach-home` | "past max(x, largest forbidden) another forward jump can't come back": one backward jump is still allowed, so the reason for the bound is wrong | 2026-12-27 |
+| `lct-all-paths-from-source-lead-to-destination` | "meeting any visited vertex in an undirected graph is a cycle": the parent must be excluded | 2026-12-27 |
 
 ## Settled
 
