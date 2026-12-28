@@ -263,6 +263,8 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-binding-evaluation-order-philosophy-determinism` | Java's floating-point semantics were fully fixed only from Java 17 | 2026-12-27 |
 | `pl-binding-calling-convention-philosophy-no-tail-calls` | "deep recursion does not overflow" in Go contradicts the 1 GB stack limit of the sibling cards | 2026-12-27 |
 | `pl-types-null-safety-history-evolution` | typo: 向 `Option` 那样 should be 像 | 2026-12-27 |
+| `craft-error-boundaries-and-failure-taxonomy-4-name-every-outcome` | the code has six members incl. DUPLICATE, the text says cut to five and the output has no duplicate line; the last print's line is missing too | 2026-12-27 |
+| `craft-source-of-truth-and-derived-caches-4-two-authorities` | the key point leaves the remote half until last, but the order given has the bank in the middle | 2026-12-27 |
 
 ## Settled
 
