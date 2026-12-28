@@ -423,6 +423,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `src-pf-autonomy-metric` | "about three more weeks at the current pace" doesn't fit 20 cases in two weeks: 100 cases take about 8 more weeks, and a 90% lower bound at 95% needs about 200 (compute) | 2026-12-27 |
 | `src-software-project-physics` | option B says the date is unchanged and also a week later | 2026-12-27 |
 | `src-async-remote, src-working-backwards-pr-faq, src-one-pager-for-leadership, src-design-review-as-reviewer` | the Sources section talks about how the card was made (a 404, "not in the library", how the list was put together): keep only the citation | 2026-12-27 |
+| `psy-evidence-power-pose` | 站得到的 is a typo for 站得住的 (the English is right) | 2026-12-27 |
+| `psy-self-habit` | the drawing says 平均 66 天, the text 中位数 66 天; the median is right | 2026-12-27 |
+| `psy-career-interview-validity` | 各项下调 0.10 到 0.20 doesn't match its table: structured interviews 0.09, work samples 0.21 | 2026-12-27 |
+| `psy-judge-simpson` | calls A a 新药; in the 1986 kidney stone data treatment A was open surgery | 2026-12-27 |
 
 ## Settled
 
