@@ -136,6 +136,16 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-sd-strava-x09-shard-key` | friends' activities are "on a few shards", then the list visits every friend's shard | 2026-12-27 |
 | `bagu-link-instagram-1-map` | opens with 读多写多; the rest of the topic says read-heavy, write-light | 2026-12-27 |
 | `hi-c-sd-camelcamelcamel-x07-chart-granularity` | 720 hourly points for 30 days, but the data has one point every 3 hours (240) | 2026-12-27 |
+| `lct-minimum-time-to-complete-all-deliveries` | without the total check [1,3],[2,2] gives 5, not 6 (run); T - T//r1 - T//r2 + T//lcm counts hours when both are free, not at least one | 2026-12-27 |
+| `lct-find-minimum-in-rotated-sorted-array-ii` | left += 1 on [1,3,3] gives 1 in the card's open-interval code; 3 needs the closed interval (run) | 2026-12-27 |
+| `lct-closest-prime-numbers-in-range` | leaving 0 and 1 uncleared still gives [2,3]: the loop starts at 2 (run) | 2026-12-27 |
+| `lct-prime-number-of-set-bits-in-binary-representation` | 10⁶ needs exactly 20 bits, not under 20 | 2026-12-27 |
+| `lct-elimination-game` | the g(n) formula is wrong (n=2 gives 2, should be 1): the right side is f(n), g(n) = n + 1 - f(n) | 2026-12-27 |
+| `lct-learn-math-7-10` | [1,1,5] behaves the same with > and >=, so it shows nothing | 2026-12-27 |
+| `lct-learn-math-7-8` | k=3, [1,2,3] leaves no candidates, so >= returns [], not all three | 2026-12-27 |
+| `lct-random-pick-index` | in the wrong order randrange(0) raises an error; not "never chosen" | 2026-12-27 |
+| `lct-minimize-the-maximum-value-of-gcd-connected-array` | 公倍数 should be a number sharing a factor | 2026-12-27 |
+| `lct-find-the-winner-of-an-array-game` | 最大值赢不了就是它不败 is garbled (the English says "the maximum never loses") | 2026-12-27 |
 
 ## Settled
 
