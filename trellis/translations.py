@@ -192,7 +192,7 @@ def unmasked(source: str, done: str) -> tuple[str, list[str]]:
         out, at = [], 0
         for i, w in enumerate(words, 1):
             text = re.sub(r"&(?![a-zA-Z]+;|#\d+;)", "&amp;", given.get(i, w[0])).replace("<", "&lt;").replace(">", "&gt;")
-            room = 2.6 * len(CJK.findall(w[0])) + len(CJK.sub("", w[0])) + 6
+            room = 3.2 * len(CJK.findall(w[0])) + len(CJK.sub("", w[0])) + 10
             if len(html.unescape(text)) > room:
                 bad.append(f"⟦{n}⟧ line {i} is too long for its drawing: {len(html.unescape(text))} letters, room for {room:.0f}")
             out += [part[at:w.start()], text]

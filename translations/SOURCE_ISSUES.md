@@ -92,6 +92,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-maximum-length-of-subarray-with-positive-product` | ③ says 四个数组压成两个变量, but ② has two arrays, pos and neg | 2026-12-27 |
 | `lct-maximize-score-after-n-operations` | says passing the operation number doubles the states; mask determines it, so it is only redundant | 2026-12-27 |
 | `lct-learn-dp-8-1, lct-longest-palindromic-subsequence, lct-valid-palindrome-iii, lct-minimum-insertion-steps-to-make-a-string-palindrome` | ③ calls f[i+1][j-1] 左上角; the picture has it at the lower left (the English says "diagonal cell") | 2026-12-27 |
+| `hi-sdx-fu-chat-sync-vs-async-fanout` | the limit is about 40 targets, yet the switch point is "lower, on the order of a hundred" | 2026-12-27 |
+| `hi-sdx-fu-chat-group-storage-model` | "about 8 times" leaves out the one stored body (2.25 billion × 200 B ≈ 450 GB/day); with it the saving is about 4 times | 2026-12-27 |
+| `hi-ans-distributed-rate-limiter-04-scale-hot, hi-ans-distributed-rate-limiter-05-failure-region` | a 故障。 heading with nothing under it | 2026-12-27 |
+| `hi-qb-top-k-counts, hi-pt-top-k-counts-2-first-questions` | 滚动窗口 means sliding here (against 对齐窗口), tumbling elsewhere | 2026-12-27 |
+| `hi-c-sd-payment-system-n02-requirements` | 顾客不用商户自建支付基础设施 is garbled | 2026-12-27 |
 
 ## Settled
 
