@@ -114,7 +114,7 @@ def take(files: Folder, path: Path, keep: bool) -> int:
     asked, via = parse(piece), head[1] if head else None
     base = {k: tr.words(r) for k, r in tr.current(src, ROOT, domain, via).items()} if via else src
     put = {k: {f: tr.unmasked(src.get(k, {}).get(f, ""), t) for f, t in v.items()} for k, v in raw.items()}
-    got = {k: {f: t for f, (t, _) in v.items()} for k, v in put.items()}
+    got = {k: {f: t if lang in tr.HAN else tr.narrow(t) for f, (t, _) in v.items()} for k, v in put.items()}
     wrong = {k: ["not translated"] for k in asked if k not in got} | {k: ["not asked for"] for k in got if k not in asked}
     wrong |= {k: ["its source has changed: cut again"] for k in asked if k in got and k not in base}
     wrong |= {k: f for k in asked if k in got and k in base

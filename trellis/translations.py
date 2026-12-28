@@ -209,6 +209,24 @@ def unmasked(source: str, done: str) -> tuple[str, list[str]]:
     return text, bad
 
 
+_WIDE = {"，": ", ", "、": ", ", "；": "; ", "：": ": ", "（": " (", "）": ") ", "。": ". ", "！": "! ", "？": "? ", "｜": " | "}
+
+
+def narrow(text: str) -> str:
+    """Chinese punctuation in lines of code and drawings that hold no Chinese word: a translator never sees those lines."""
+    def line(m: re.Match) -> str:
+        if CJK.search(m[0]):
+            return m[0]
+        said = re.sub(f" ?([{''.join(_WIDE)}]) ?", lambda w: _WIDE[w[1]].replace(" ", "\0"), m[0])   # \0: a space of ours
+        said = re.sub(r"(?<=[\"'\[({>])\0|\0(?=[\0,;.)\"'\]}<]|$)", "", said)
+        return said.lstrip("\0").replace("\0", " ")
+
+    def part(m: re.Match) -> str:
+        at = _WORDS if m[0].startswith("<svg") else re.compile(r"^.*$", re.M)
+        return at.sub(lambda x: line(x) if re.search(f"[{''.join(_WIDE)}]", x[0]) else x[0], m[0])
+    return _PART.sub(part, text)
+
+
 def overlay(files: Mapping[str, str], root: Path, lang: str, clean=lambda s: s) -> dict[str, str]:
     """One language's files of an export: `<lang>/index.json` says what there is; names and cards are read when needed."""
     from .export import card_label

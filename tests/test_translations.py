@@ -86,3 +86,9 @@ def test_a_language_made_from_another_stands_only_while_that_one_does(tmp_path):
     assert tr.current(changed, tmp_path, "d", "es") == {}
     tr.save(tmp_path, "d", "en", {"c": {**en_row, "from": "es"}})      # each from the other: neither stands
     assert tr.current(src, tmp_path, "d", "es") == {}
+
+
+def test_chinese_marks_in_lines_without_chinese_words():
+    en = "A，b\n```mermaid\n  C1[\"Pod、Service（svc）\"] --> N[\"zone-b：2\"]\n  x = 1    # （ok），y；\n  甲：乙\n```\n<svg><text x=\"1\">a、b</text></svg>"
+    assert tr.narrow(en) == ("A，b\n```mermaid\n  C1[\"Pod, Service (svc)\"] --> N[\"zone-b: 2\"]\n  x = 1    # (ok), y;\n  甲：乙\n```\n"
+                             "<svg><text x=\"1\">a, b</text></svg>")
