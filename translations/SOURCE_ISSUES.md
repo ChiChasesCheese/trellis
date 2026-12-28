@@ -193,6 +193,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `fluency-time-monotonic-vs-wall` | says // 1_000_000 truncates toward 0; Python's // rounds down | 2026-12-27 |
 | `data-invariants-conservation, data-invariants-concurrency` | transfer debits src before it touches dst: an unknown dst raises KeyError after the debit and the money is lost; check dst first (run) | 2026-12-27 |
 | `api-error-contract-retryable` | the heading "4xx: don't retry" is too broad: 429 is retriable two bullets later, 408 usually too | 2026-12-27 |
+| `problems-thread-pool-future-two-state` | concurrent.futures.Future has five states (PENDING, RUNNING, CANCELLED, CANCELLED_AND_NOTIFIED, FINISHED), there is no DONE | 2026-12-27 |
+| `problems-bounded-blocking-queue-two-conditions-vs-one` | notify(self._not_empty) is not a valid call: self._not_empty.notify(), the same for _not_full | 2026-12-27 |
+| `problems-stack-overflow-privilege-table` | PrivilegyPolicy is a typo for PrivilegePolicy | 2026-12-27 |
+| `problems-ride-sharing-match-policy-is-a-function` | 市中心那位永远抢不到单 looks reversed: with nearest first, the driver far from the center starves | 2026-12-27 |
+| `problems-social-network-fanout-write-vs-read` | 远超写扩散省下来的那部分 is unclear (the English gives the likely meaning) | 2026-12-27 |
+| `problems-thread-pool-cpu-vs-io` | the GIL claim holds for the default build only; free-threaded CPython since 3.13 | 2026-12-27 |
 
 ## Settled
 
