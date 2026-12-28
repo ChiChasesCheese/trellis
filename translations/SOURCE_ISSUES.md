@@ -97,6 +97,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-ans-distributed-rate-limiter-04-scale-hot, hi-ans-distributed-rate-limiter-05-failure-region` | a 故障。 heading with nothing under it | 2026-12-27 |
 | `hi-qb-top-k-counts, hi-pt-top-k-counts-2-first-questions` | 滚动窗口 means sliding here (against 对齐窗口), tumbling elsewhere | 2026-12-27 |
 | `hi-c-sd-payment-system-n02-requirements` | 顾客不用商户自建支付基础设施 is garbled | 2026-12-27 |
+| `hi-c-sd-uber-n08-location-problem, hi-sd-uber-4-location-store, hi-c-sd-uber-b01-cost-shards, hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
+| `hi-c-sd-payment-system-b04-token-vault` | a token has no relation to the card number "or uses format-preserving encryption": FPE output is derived from the card number with a key | 2026-12-27 |
+| `hi-pt-payment-batch-processing-4-unknown-timeout` | tells the merchant "failed, please retry" on an unknown timeout, against its own title and hi-c-sd-payment-system-x03 | 2026-12-27 |
+| `hi-sdx-fu-flash-redis-vs-db-roles` | 100,000/s is "approaching" the database ceiling, given as a few thousand/s | 2026-12-27 |
 
 ## Settled
 

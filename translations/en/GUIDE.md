@@ -52,6 +52,7 @@ already exists and passes, skip it.
    DP versions ①②③: Memoization, Bottom-up, Space optimization. 剑指 Offer N: LCOF N; 面试题 N: LCCI N.
    0-1 背包 0-1 knapsack; 划分型 DP Partition DP; 对应题目 Problems.
    The path in a card's header uses the titles of the tree as they stand in `translations/en/leetcode-tree.jsonl`.
+   Mock interviews: 你说 What you say; 白板 Whiteboard; 白板上新增 New on the whiteboard; 为什么这样说 Why say it this way; 面试官可能接着问 What the interviewer may ask next; 常见失分 Common ways to lose points.
    In every LeetCode card: 一句话 In one sentence; 图解 Picture; 复杂度 Complexity; 易错点 Pitfalls; 追问 Follow-ups; 同模式 Same
    pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
