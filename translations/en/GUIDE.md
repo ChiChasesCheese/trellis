@@ -50,7 +50,8 @@ already exists and passes, skip it.
    编排 orchestration; 编舞 / 协同式 choreography; 冻结 (money) hold; 资深加分 Senior bonus; 练习题 Exercise.
    Backtracking: 【核心】 [core]; 【剪枝】 [prune]; 收答案 collect; 选 choose; 往下走 go down; 撤销 undo.
    DP versions ①②③: Memoization, Bottom-up, Space optimization. 剑指 Offer N: LCOF N; 面试题 N: LCCI N.
-   0-1 背包 0-1 knapsack; 划分型 DP Partition DP; 约束划分个数 Fixed number of segments; 对应题目 Problems.
+   0-1 背包 0-1 knapsack; 划分型 DP Partition DP; 对应题目 Problems.
+   The path in a card's header uses the titles of the tree as they stand in `translations/en/leetcode-tree.jsonl`.
    In every LeetCode card: 一句话 In one sentence; 图解 Picture; 复杂度 Complexity; 易错点 Pitfalls; 追问 Follow-ups; 同模式 Same
    pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
