@@ -370,6 +370,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `car-in-level-value-by-company` | Microsoft 63 以下每级 8-14% should be 64 | 2026-12-27 |
 | `car-in-google-front-loaded` | 衰减到 10%-22% mixes two schedules; under 38/32/20/10 it is 10-20% | 2026-12-27 |
 | `car-in-google-signon-to-equity` | 第 3、4 年股权前段更少 is garbled (less equity vests in years 3 and 4) | 2026-12-27 |
+| `car-in-rsu-withholding-gap` | says withholding may exceed the tax owed if the stock falls below the grant price; income and withholding both use the vesting-day price | 2026-12-27 |
+| `car-rl-roy-lee-cluely` | dates the LinkedIn post about the Amazon interview to early 2024; it was early 2025 (check) | 2026-12-27 |
+| `car-rl-levandowski-waymo` | 「$1.79 亿照付」 overstates: bankruptcy, later settled with Uber paying a large part (check; the English says "was still owed") | 2026-12-27 |
+| `car-in-private-rsu-double-trigger` | ties tax on the exercise spread to AMT for all options; ISOs only, NSO spread is ordinary income | 2026-12-27 |
+| `car-rl-meta-gag-arbitration` | 9 U.S.C. §402 covers only sexual assault and harassment disputes; the shortened name reads as a general ban | 2026-12-27 |
 
 ## Settled
 
