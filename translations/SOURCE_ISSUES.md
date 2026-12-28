@@ -397,6 +397,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `k8s-traffic-routing-notes, k8s-traffic-distribution-beyond` | topology-aware-hints was replaced by service.kubernetes.io/topology-mode in v1.27 (check) | 2026-12-27 |
 | `k8s-pod-container-exam` | asks "can they scale independently?" but wants the answer "must" (the English is right already) | 2026-12-27 |
 | `mk-carry-rates-fx-5` | 抛补利率平价(UIP) should be 非抛补 | 2026-12-27 |
+| `anki-1787522043912` | 低账面市值比 is glossed as low price-to-book; low P/B is a high book-to-market ratio | 2026-12-27 |
+| `qi-execution-microstructure-book-5` | a repriced peg order normally does lose queue priority | 2026-12-27 |
+| `qi-execution-impact-3` | under a square-root law cost is concave in inverse time, not convex (check) | 2026-12-27 |
+| `qi-backtest-overfitting-multiple-testing-2` | the prop team screens 200 signals, the answer says 5000 | 2026-12-27 |
+| `anki-1787522037708` | the -55% Nasdaq figure is from Shumway and Warther (1999), not Shumway (1997) | 2026-12-27 |
+| `anki-1787522037768` | Tokyo closes at 15:30 since November 2024; it closes before New York opens, not 进行到一半时 (which quant card: check the domain) | 2026-12-27 |
 
 ## Settled
 
