@@ -99,6 +99,7 @@ def _numbers(text: str) -> set[str]:
 def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> list[str]:
     """What a machine can tell is wrong with a translation. It says nothing about whether it reads well."""
     out = []
+    big = {n.replace(",", "") for n in re.findall(r"(\d[\d,.]*)\s*[万亿]", "\n".join(source.values()))}  # 1050 亿 is $105 billion, in a formula too
     for k, zh in source.items():
         en = done.get(k, "")
         if zh.strip() and not en.strip():
@@ -119,7 +120,6 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
             out.append(f"{k}: code lost or changed: {lost[:5]}")
         # up to twelve may be spelled out
         spaced = _numbers(re.sub(r"(?<=\d) (?=\d{3}\b)", "", bare_zh))  # 50 000 is 50,000 in English
-        big = {n.replace(",", "") for n in re.findall(r"(\d[\d,.]*)\s*[万亿]", bare_zh)}  # 1050 亿 is $105 billion, in a formula too
         gone = sorted(n for n in min(_numbers(bare_zh) - _numbers(en), spaced - _numbers(en), key=len) - big if not (n.isdigit() and int(n) <= 12))
         if gone:
             out.append(f"{k}: numbers lost: {gone[:8]}")
