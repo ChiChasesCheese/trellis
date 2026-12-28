@@ -312,6 +312,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-eco-tooling-intro-java` | JUnit 6 is out (2025) (check) | 2026-12-27 |
 | `pl-eco-modules-evolution-boundaries` | Go modules became the default everywhere in 1.16, not 1.13 (check) | 2026-12-27 |
 | `pl-trends-convergence-pitfall-weak-guarantee` | newer Go may allow type parameters on methods (check) | 2026-12-27 |
+| `aie-regression-noise` | says 200 examples tell apart a gap of 10% or more; by its own table 100 give 10%, so 200 give about 7% | 2026-12-27 |
+| `aie-sandbox-iso-linux-primitives` | says both escapes have nothing to do with configuration; the runc one (CVE-2019-5736) is blocked by user namespaces, and runc is a user-space runtime | 2026-12-27 |
+| `aie-mcp-server-bounded-tested, aie-mcp-python-server-two-tools` | says to page with a cursor, not an offset; the server it tests uses a plain list offset as its cursor | 2026-12-27 |
+| `aie-investigation-eval-scoring` | "unsupported" is defined as cited evidence that doesn't support the cause; the code counts only hypotheses with no evidence | 2026-12-27 |
+| `aie-taskvalid-review` | 保留比例的反面 in the budget formula is unclear (inverse of the share kept?) | 2026-12-27 |
+| `aie-comparative-eval-ranking` | says three bottlenecks, lists four | 2026-12-27 |
 
 ## Settled
 
