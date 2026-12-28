@@ -414,6 +414,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `security-signed-key-rotation` | says the overlap should be shorter than the maximum token lifetime; at least that long | 2026-12-27 |
 | `runtime-go-http-transport-reuse` | says close or fully read resp.Body; both are needed | 2026-12-27 |
 | `delivery-vpc-drawn-once` | says a NAT gateway lives in one AZ; AWS has a regional NAT gateway since late 2025 (check) | 2026-12-27 |
+| `tr-triage-bisect-script` | says "one failure doesn't mean bad", then "judge bad on any failure"; should say one pass doesn't mean good | 2026-12-27 |
+| `tr-triage-bisect-culprit-finding` | if the environment broke every commit, bisection names the first commit of the batch, not the first point tested | 2026-12-27 |
+| `tr-metrics-release-quality-dora` | DORA now puts failed deployment recovery time under throughput, change fail rate and rework rate under instability (check) | 2026-12-27 |
+| `tr-triage-build-failures-phases, tr-triage-build-failures-causes-build` | say provisioning an integration fails in the deploy step after a green build; the sources of tr-triage-build-failures-stop-rules say before the build | 2026-12-27 |
+| `tr-test-infra-environments-hw-ladder` | "slow to fast" puts the functional simulator before RTL simulation; RTL is normally much slower | 2026-12-27 |
+| `tr-test-infra-results-failure` | says CI takes pytest exit code 5 for success; it is non-zero | 2026-12-27 |
 
 ## Settled
 
