@@ -182,6 +182,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `quality-fitness-function-allowlist` | the code scans src, the allowlist entries are under scripts/, so they never match | 2026-12-27 |
 | `patterns-state-explosion` | states × events grows as a product, not exponentially; only added dimensions explode | 2026-12-27 |
 | `problems-cricinfo-derive-not-maintain` | "a few hundred balls at most" is too low for Test innings | 2026-12-27 |
+| `pay-cross-border-multi-currency-pricing-failure-price-table` | 毛利被一次性吃掉近一成: 9.1% is a share of the price, not of the margin | 2026-12-27 |
+| `pay-payouts-rails-ach-wire, pay-payouts-failures-returns-return` | the 60-day window for unauthorized disputes applies to ACH debits; payouts are credits (check the Nacha rules) | 2026-12-27 |
+| `pay-payouts-marketplace-split-failure-chargeback` | a 10% reserve on USD 300 of orders as about 30; by the card's own rule (seller's share) about 26 and a gap of 274 | 2026-12-27 |
 
 ## Settled
 
