@@ -245,6 +245,9 @@ class EvictionPolicy(Protocol[K]):
 
 ```python
 with self._lock:
+    entry = self._store.get(key)
+    if entry is not None and not entry.is_expired(self._clock()):
+        continue        # 再查一次：等锁时领跑者可能刚写好
     waiter = self._inflight.get(key)
     leader = waiter is None
     if leader:
@@ -262,7 +265,8 @@ finally:
     done.set()
 ```
 
-三个细节值得说出口：顺序必须是"先 `put` 再 `set`"，否则后来者醒来还是未命中，
+四个细节值得说出口：拿到锁先再查一次缓存，否则「未命中之后、拿到锁之前」领跑者刚好写完，
+这个线程会当成新的领跑者再回源一次（`test_a_late_miss_does_not_load_again` 盯着这条）；顺序必须是"先 `put` 再 `set`"，否则后来者醒来还是未命中，
 又会选出一个新的领跑者，踩踏只是推迟了；`pop` 写在 `finally` 里，因为回源失败时
 也必须把标记摘掉，否则后来者永远等下去（`test_a_failing_loader_releases_the_key` 盯着这条）；
 而 `_inflight` 本身也是一个**会增长的容器**，`finally` 里的 `pop` 就是它的回收，
@@ -684,6 +688,9 @@ class TTLCache(Generic[K, V]):
             except KeyError:
                 pass
             with self._lock:
+                entry = self._store.get(key)
+                if entry is not None and not entry.is_expired(self._clock()):
+                    continue                        # 再查一次：等锁时领跑者可能刚写好
                 waiter = self._inflight.get(key)
                 leader = waiter is None
                 if leader:

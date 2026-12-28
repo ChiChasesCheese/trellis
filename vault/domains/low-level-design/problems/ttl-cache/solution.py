@@ -373,6 +373,9 @@ class TTLCache(Generic[K, V]):
             except KeyError:
                 pass
             with self._lock:
+                entry = self._store.get(key)
+                if entry is not None and not entry.is_expired(self._clock()):
+                    continue                        # 再查一次：等锁时领跑者可能刚写好
                 waiter = self._inflight.get(key)
                 leader = waiter is None
                 if leader:
