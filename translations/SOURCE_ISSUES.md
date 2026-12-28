@@ -64,15 +64,6 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-detonate-the-maximum-bombs` | says reachable sets in a directed graph don't contain one another; if i reaches j, i's contains j's | 2026-12-27 |
 | `lct-minimum-jumps-to-reach-home` | "past max(x, largest forbidden) another forward jump can't come back": one backward jump is still allowed, so the reason for the bound is wrong | 2026-12-27 |
 | `lct-all-paths-from-source-lead-to-destination` | "meeting any visited vertex in an undirected graph is a cycle": the parent must be excluded | 2026-12-27 |
-| `hi-pt-online-chess-platform-11-leaderboard` | a leaderboard of 100 million users takes "a few GB" in one and about 10 GB in the other; at 100 B each 10 GB is right | 2026-12-27 |
-| `hi-c-sd-online-auction-x05-push-vs-poll-cost` | 50,000 merged pushes/s "even fewer than polling", but the card's own polling figure is about 16,700/s | 2026-12-27 |
-| `hi-sdx-fu-auction-soft-close-cap` | 20 windows × 60 s ≈ 1200 s is wrong: each bid resets the countdown early; expected (e³ − 1) ÷ 0.05 ≈ 382 s, about 6 minutes | 2026-12-27 |
-| `hi-c-sd-instagram-x09-key-design, hi-c-sd-instagram-x10-cursor` | a ZSET score is a double (53 exact bits): a 64-bit Snowflake ID loses precision, a 128-bit ULID can't be a score | 2026-12-27 |
-| `hi-sdx-fu-dcache-slot-granularity` | with 16384 fixed slots a slot's share of the key space does not change, only the slots per node fall | 2026-12-27 |
-| `hi-c-sd-yelp-n08-no-queue, hi-ov-yelp-1-map, hi-c-sd-yelp-x06-read-qps` | about 1 write/s (also n01, 3-when, x01) against 11.6/s | 2026-12-27 |
-| `hi-c-sd-strava-x09-shard-key` | friends' activities are "on a few shards", then the list visits every friend's shard | 2026-12-27 |
-| `bagu-link-instagram-1-map` | opens with 读多写多; the rest of the topic says read-heavy, write-light | 2026-12-27 |
-| `hi-c-sd-camelcamelcamel-x07-chart-granularity` | 720 hourly points for 30 days, but the data has one point every 3 hours (240) | 2026-12-27 |
 | `lct-minimum-time-to-complete-all-deliveries` | without the total check [1,3],[2,2] gives 5, not 6 (run); T - T//r1 - T//r2 + T//lcm counts hours when both are free, not at least one | 2026-12-27 |
 | `lct-find-minimum-in-rotated-sorted-array-ii` | left += 1 on [1,3,3] gives 1 in the card's open-interval code; 3 needs the closed interval (run) | 2026-12-27 |
 | `lct-closest-prime-numbers-in-range` | leaving 0 and 1 uncleared still gives [2,3]: the loop starts at 2 (run) | 2026-12-27 |
@@ -83,17 +74,6 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-random-pick-index` | in the wrong order randrange(0) raises an error; not "never chosen" | 2026-12-27 |
 | `lct-minimize-the-maximum-value-of-gcd-connected-array` | 公倍数 should be a number sharing a factor | 2026-12-27 |
 | `lct-find-the-winner-of-an-array-game` | 最大值赢不了就是它不败 is garbled (the English says "the maximum never loses") | 2026-12-27 |
-| `hi-pt-crowdfunding-share-purchase-10-fairness-lottery` | the title says 供大于求, the body means 供不应求 (demand far above supply) | 2026-12-27 |
-| `hi-c-sd-google-docs-n13-dd-storage` | 数十亿篇 × 50KB = 50TB holds only for 1 billion documents | 2026-12-27 |
-| `hi-pt-merchant-product-listings-5-bulk-pipeline, hi-qb-merchant-product-listings` | a 500-row slice is one Kafka message keyed by productId, but a slice holds many products, so one key can't keep per-product order | 2026-12-27 |
-| `hi-pt-nearby-restaurants-app-5-open-now` | openNow from the time at the user's location; should use the restaurant's stored time zone | 2026-12-27 |
-| `hi-sdx-sg-no-all-pairs` | 300⁴ ≈ 81 亿 is called 接近全体用户, but the question has 100 million users: far beyond all of them | 2026-12-27 |
-| `hi-sdx-fu-calendar-10x-rsvp-sharding` | shards Attendee by event ID, yet says the per-user free/busy index goes "in the same direction"; contradicts hi-sdx-cal-rsvp-shard-key (by user) | 2026-12-27 |
-| `hi-sdx-fu-obj-tombstone-compaction-gc` | 67 PB a year from 5 million deletes a day at 1.4x implies 26 MB objects; with the 256 KB of hi-sdx-s3-metadata-shards about 0.67 PB | 2026-12-27 |
-| `hi-sdx-et-05-storage-retention` | 同分区同日到期 is wrong: the partition is toMonday(timestamp), its rows expire over a week | 2026-12-27 |
-| `pay-landscape-money-vs-info-problem` | UPI under RTGS with no chargebacks; it credits at once but banks settle net in batches, and has a dispute process (check) | 2026-12-27 |
-| `hi-sdx-et-02-sdk-ingest` | a 24-hour dedup window "covers" resends at next start; an app may be reopened days later | 2026-12-27 |
-| `hi-sdx-tp-05-hermetic` | clearing on-chip memory before every shard seems to undo the "model already loaded" affinity of hi-sdx-tp-03-priority-scheduler (minor) | 2026-12-27 |
 | `lct-largest-rectangle-in-histogram` | with the left[st.pop()] = i bug, [2,4] still gives 4, not 8 (run) | 2026-12-27 |
 | `lct-count-submatrices-with-all-ones` | popping with > does not double count; same results (run) | 2026-12-27 |
 | `lct-minimum-cost-tree-from-leaf-values` | < instead of <= gives the same results (run) | 2026-12-27 |
@@ -104,12 +84,6 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-length-of-last-word` | without i >= 0 "Hello" raises IndexError, not a miscount or endless loop | 2026-12-27 |
 | `lct-learn-string-10` | with numRows = 1 the row index goes out of range; the direction doesn't keep flipping | 2026-12-27 |
 | `lct-number-of-visible-people-in-a-queue` | the repeated-heights follow-up is garbled; popping equals and then adding 1 overcounts | 2026-12-27 |
-| `pay-ledger-double-entry-failure-missing-leg` | the merchants hit are "rate 0", yet should have received 97.10, not 100; at rate 0, 100 is right. The branch must have caught merchants who pay a fee | 2026-12-27 |
-| `bagu-ledger-design-1-double-entry` | the 500-coin gap came from editing the balance field with no entry, yet the fix appends reversing entries; rebuild the field from the entries | 2026-12-27 |
-| `pay-correctness-webhooks-events-failure-lost-callback` | the outage runs 04:00–04:40, but events from about 03:50 would have been delivered; retries last about 1 hour, longer than the outage | 2026-12-27 |
-| `pay-reconciliation-three-way-failure-short-deposit` | step 1 blames the channel's calculation, step 3 finds our own books missed a chargeback | 2026-12-27 |
-| `pay-reconciliation-settlement-cash-flow` | cost is proportional to the days paid early, not the days promised, as its own formula says | 2026-12-27 |
-| `pay-cross-border-multi-currency-pricing-three-currencies` | 12,000 ÷ 162 is 74.07, not 74.00 (minor) | 2026-12-27 |
 | `quality-raise-from` | a plain raise inside except does not lose the original: Python sets __context__ and shows both; `from exc` marks it as the direct cause | 2026-12-27 |
 | `oop-self-use-override-trap` | UserList.extend calls self.data.extend, not self.append; the text and the diagram's edge are both wrong | 2026-12-27 |
 | `oop-default-methods` | a Protocol can carry concrete methods; classes that inherit from it explicitly get them | 2026-12-27 |
@@ -119,14 +93,6 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `quality-fitness-function-allowlist` | the code scans src, the allowlist entries are under scripts/, so they never match | 2026-12-27 |
 | `patterns-state-explosion` | states × events grows as a product, not exponentially; only added dimensions explode | 2026-12-27 |
 | `problems-cricinfo-derive-not-maintain` | "a few hundred balls at most" is too low for Test innings | 2026-12-27 |
-| `pay-cross-border-multi-currency-pricing-failure-price-table` | 毛利被一次性吃掉近一成: 9.1% is a share of the price, not of the margin | 2026-12-27 |
-| `pay-payouts-rails-ach-wire, pay-payouts-failures-returns-return` | the 60-day window for unauthorized disputes applies to ACH debits; payouts are credits (check the Nacha rules) | 2026-12-27 |
-| `pay-payouts-marketplace-split-failure-chargeback` | a 10% reserve on USD 300 of orders as about 30; by the card's own rule (seller's share) about 26 and a gap of 274 | 2026-12-27 |
-| `bagu-epoll-io-models-1-io-models, bagu-epoll-io-models-3-epoll` | epoll does not report a regular file as always ready: epoll_ctl refuses it with EPERM; select/poll report it ready | 2026-12-27 |
-| `bagu-shell-log-3-reliable-bash` | with the variable empty, rm -rf "$WORKDIIR/"* expands to /*: it deletes from the root, not 当前目录 | 2026-12-27 |
-| `bagu-shell-log-2-grep-sed-xargs` | a file name cannot contain / either; the claim is true of paths | 2026-12-27 |
-| `bagu-k8s-pod-3-oomkilled-evicted` | raising only the limit does not let more Pods fit (scheduling counts requests), it increases overcommit; and "eviction deletes the Pod" against its own example (kept as Failed) | 2026-12-27 |
-| `bagu-llm-basics-1-token-sampling-hallucination` | the question asks about Top-P, the answer never explains it | 2026-12-27 |
 | `fluency-time-monotonic-vs-wall` | says // 1_000_000 truncates toward 0; Python's // rounds down | 2026-12-27 |
 | `data-invariants-conservation, data-invariants-concurrency` | transfer debits src before it touches dst: an unknown dst raises KeyError after the debit and the money is lost; check dst first (run) | 2026-12-27 |
 | `api-error-contract-retryable` | the heading "4xx: don't retry" is too broad: 429 is retriable two bullets later, 408 usually too | 2026-12-27 |

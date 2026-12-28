@@ -61,7 +61,7 @@ kubectl get pod <pod> -o jsonpath='{.status.qosClass}'   # Guaranteed / Burstabl
 ```
 **容易错。**
 - **看到 137 就以为一定是内存超限：** 137 只说明被 SIGKILL，停止时超过优雅退出时间被强杀也是 137，要看 Reason。
-- **只调大 limit：** limit 调大而 requests 不变，节点上能放的 Pod 更多、实际更挤，可能从 OOMKilled 变成整个节点被驱逐。
-- **以为驱逐会重启容器：** 驱逐是把 Pod 删除，换节点重建；OOMKilled 才是原地重启容器。
+- **只调大 limit：** limit 调大而 requests 不变，调度只看 requests，放的 Pod 数不变，但超卖更多、高峰时更挤，可能从 OOMKilled 变成整个节点被驱逐。
+- **以为驱逐会重启容器：** 驱逐是终止整个 Pod（记录留着，状态 `Failed`），由控制器另建一个；OOMKilled 才是原地重启容器。
 - **不设 requests 和 limits：** 成为 BestEffort，节点一紧张最先被驱逐，而且可能挤占别人的内存。
 **业务场景。** 转码服务在活动期间上传量翻倍，单 Pod 并发任务变多、峰值内存超 limit，反复 OOMKilled；同节点没设 requests 的离线任务被驱逐。处理：限制单 Pod 并发、按峰值设 limit，离线任务带上 requests 并调度到单独节点池。

@@ -45,7 +45,7 @@ flowchart LR
    排序键以 `project_id` 开头，查询总带项目和时间范围，只读相关数据块；`ReplacingMergeTree` 后台合并时按排序键去掉重复 `event_id`。
 3. **原始事件：** 键 `events/{project_id}/{date}/{event_id}`，压缩 JSON，详情页按 `event_id` 直接取。
 4. **批量写：** 每次插入生成一个 part，小批频繁插入会让后台合并跟不上；消费者攒上万行或几秒再插，或开 `async_insert`。
-5. **保留与隐私删除：** 分区键带 `retention_days`，同分区同日到期，表设 `ttl_only_drop_parts = 1` 只丢整个 part 不重写，对象存储前缀按保留期分开，`last_seen` 过期的 issue 由定时任务清理。用户删除请求逐行删很贵，先在查询层按删除表过滤立即不可见，再后台批量 `DELETE` 变更或等分区过期。
+5. **保留与隐私删除：** 分区键带 `retention_days`，同分区的行保留期相同、一周内陆续到期，表设 `ttl_only_drop_parts = 1` 等 part 里全部到期后整个丢掉、不重写，对象存储前缀按保留期分开，`last_seen` 过期的 issue 由定时任务清理。用户删除请求逐行删很贵，先在查询层按删除表过滤立即不可见，再后台批量 `DELETE` 变更或等分区过期。
 
 **故障。**
 - **ClickHouse 慢或宕机：** 消费者停在当前 offset，事件积压在 Kafka（保留几天），issue 计数路径独立不受影响。

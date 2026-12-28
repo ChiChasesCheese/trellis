@@ -11,7 +11,7 @@ step: 3
 
 ## A
 **基本回答。** 开头写 `set -euo pipefail`，所有变量加双引号，必填参数用 `${1:?说明}` 检查，临时目录用 `mktemp -d` 创建并用 `trap '...' EXIT` 清理，用退出码表达结果，最后用 `shellcheck` 检查一遍。
-`set -u`：拼错的 `$WORKDIIR` 不再被当空串，否则 `rm -rf "$WORKDIIR/"*` 会删当前目录。`pipefail`：管道退出码默认只看最后一个命令，`false | true` 算成功。允许失败要写明：`cmd || true`，或 `if ! grep -q ...; then`。`trap` 在正常结束、出错、Ctrl-C 时都会清理。`shellcheck` 查漏引号、空变量把 `rm -rf $dir/*` 变成 `rm -rf /*` 之类的错。
+`set -u`：拼错的 `$WORKDIIR` 不再被当空串，否则 `rm -rf "$WORKDIIR/"*` 会展开成 `/*`，从根目录删起。`pipefail`：管道退出码默认只看最后一个命令，`false | true` 算成功。允许失败要写明：`cmd || true`，或 `if ! grep -q ...; then`。`trap` 在正常结束、出错、Ctrl-C 时都会清理。`shellcheck` 查漏引号、空变量把 `rm -rf $dir/*` 变成 `rm -rf /*` 之类的错。
 **举个例子。** 一个统计失败用例数的脚本：
 1. **没传参数：** `./ok.sh` 打印 `usage: ok.sh <log>`，退出码 1。
 2. **有失败：** `./ok.sh "logs/run 2.log"` 打印 `1 failed`，退出码 1，CI 据此把这一步标红；文件名带空格也没问题，因为变量都加了引号。

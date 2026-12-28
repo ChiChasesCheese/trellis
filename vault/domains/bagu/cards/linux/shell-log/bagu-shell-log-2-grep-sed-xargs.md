@@ -37,7 +37,7 @@ grep 常用开关：`-r` 递归、`-l` 只列文件名、`-c` 计数、`-o` 只�
 <text x="81" y="195" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">按错误类型计数</text>
 <text x="168" y="179.5" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">2 TimeoutError</text>
 <text x="168" y="195.5" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">1 AssertionError</text>
-<text x="6" y="232" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">\0 是空字节：文件名里唯一不可能出现的字符</text>
+<text x="6" y="232" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">\0 是空字节：路径里唯一不可能出现的字符</text>
 </svg>
 从上往下是一条管道，右边写每一步的作用；蓝色那步得到最终计数。
 **举个例子。** 目录里有 `run1.log` 和 `run 2.log`：
