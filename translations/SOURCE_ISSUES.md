@@ -217,6 +217,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `sparser-hashtable-hurts-iteration, dict-sparse-tradeoff` | since 3.6 iteration walks the dense entries array | 2026-12-27 |
 | `getrefcount-plus-one` | "always +1" no longer holds in 3.14 | 2026-12-27 |
 | `gc-generations-thresholds, gc-full-collection-cost` | 3.14's incremental GC changed this (check: it was reverted in a later 3.14 release?) | 2026-12-27 |
+| `parsing-io-tokenizer-whitespace` | calls \x0b 换页符 (text and code comment); it is the vertical tab, \x0c is the form feed | 2026-12-27 |
+| `debugging-heisenbugs-hash-order` | ten local runs are ten processes with ten salts, so "one pytest run is one process" does not explain ten greens | 2026-12-27 |
+| `reading-mindiff-smallest` | the question says non-pro plans are charged 1 yuan too much, but the fix raises the price from 5 to 6 | 2026-12-27 |
+| `parsing-io-regex-grammar-before-float` | 0 < r < 1000 is simply False for nan, so it is rejected; only the negated form lets it through | 2026-12-27 |
 
 ## Settled
 
