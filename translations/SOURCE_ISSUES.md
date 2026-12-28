@@ -77,57 +77,28 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-sd-cassandra-x09-ring-math` | a new vnode takes its range from the next node clockwise (the successor); the text calls those nodes 前驱 | 2026-12-27 |
 | `hi-sdx-zk-multi-region` | "with two regions a cut makes the ensemble unwritable" holds only for an even split; with 3+2 the side with 3 still writes | 2026-12-27 |
 | `hi-c-sd-zookeeper-n07-watches` | a watch on /chat-app/users does not fire when a child's data changes; needs a watch per child or a persistent recursive one (3.6+) | 2026-12-27 |
-| `hi-c-sd-zookeeper-x08-choose-tool, hi-c-sd-zookeeper-n18-modern-usage, hi-ov-zookeeper-1-map` | ClickHouse no longer needs ZooKeeper: ClickHouse Keeper replaces it (check the docs) | 2026-12-27 |
-| `hi-c-sd-flink-b01-backends-modern` | "only two state backends left"; Flink 2.x adds ForSt (check the docs) | 2026-12-27 |
-| `hi-c-sd-flink-n07-watermarks` | 2026 highlight: fast partitions do not push the operator watermark ahead (it is the minimum over inputs); state grows because their data is buffered | 2026-12-27 |
-| `hi-c-sd-change-data-capture-b05-other-databases` | says MongoDB has no WAL; WiredTiger has a journal, change streams use the oplog | 2026-12-27 |
 | `lct-minimum-ascii-delete-sum-for-two-strings` | second follow-up: if only s1 may be deleted from, s2 must itself be a subsequence of s1, else no answer; "the same table" is loose | 2026-12-27 |
 | `lct-allocate-mailboxes` | last follow-up says a monotone split point gives O(k·n); divide and conquer gives O(k·n log n), O(k·n) needs SMAWK | 2026-12-27 |
 | `lct-extra-characters-in-a-string` | first pitfall's only example (leetcode / leet + code) is one where greedy works | 2026-12-27 |
-| `hi-sdx-url-scale-evolution` | calls 5,800 QPS the redirect peak; hi-pt-url-shortener-design-1-scale and hi-sdx-url-async-clicks call it the average, with a peak near 60,000 | 2026-12-27 |
-| `hi-ov-dropbox-1-map` | 50 GB in 5 MiB parts exceeds 10,000 parts only for 50 GiB (10,240); 50 GB is about 9,537 (minor) | 2026-12-27 |
-| `hi-sdx-fu-ticket-hold-vs-decrement` | the question spreads 1 million buyers over a minute, the answer divides by 10 seconds without saying why | 2026-12-27 |
-| `hi-ans-fb-news-feed-04-hybrid` | the threshold steps are numbered 1, 2, 4; step 3 is missing | 2026-12-27 |
 | `lct-minimum-score-triangulation-of-polygon` | says nothing faster than O(n^3) is known; Hu–Shing solves this form in O(n log n) | 2026-12-27 |
 | `lct-maximum-length-of-subarray-with-positive-product` | ③ says 四个数组压成两个变量, but ② has two arrays, pos and neg | 2026-12-27 |
 | `lct-maximize-score-after-n-operations` | says passing the operation number doubles the states; mask determines it, so it is only redundant | 2026-12-27 |
 | `lct-learn-dp-8-1, lct-longest-palindromic-subsequence, lct-valid-palindrome-iii, lct-minimum-insertion-steps-to-make-a-string-palindrome` | ③ calls f[i+1][j-1] 左上角; the picture has it at the lower left (the English says "diagonal cell") | 2026-12-27 |
-| `hi-sdx-fu-chat-sync-vs-async-fanout` | the limit is about 40 targets, yet the switch point is "lower, on the order of a hundred" | 2026-12-27 |
-| `hi-sdx-fu-chat-group-storage-model` | "about 8 times" leaves out the one stored body (2.25 billion × 200 B ≈ 450 GB/day); with it the saving is about 4 times | 2026-12-27 |
-| `hi-ans-distributed-rate-limiter-04-scale-hot, hi-ans-distributed-rate-limiter-05-failure-region` | a 故障。 heading with nothing under it | 2026-12-27 |
-| `hi-qb-top-k-counts, hi-pt-top-k-counts-2-first-questions` | 滚动窗口 means sliding here (against 对齐窗口), tumbling elsewhere | 2026-12-27 |
-| `hi-c-sd-payment-system-n02-requirements` | 顾客不用商户自建支付基础设施 is garbled | 2026-12-27 |
-| `hi-c-sd-uber-n08-location-problem, hi-sd-uber-4-location-store, hi-c-sd-uber-b01-cost-shards, hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
-| `hi-c-sd-payment-system-b04-token-vault` | a token has no relation to the card number "or uses format-preserving encryption": FPE output is derived from the card number with a key | 2026-12-27 |
-| `hi-pt-payment-batch-processing-4-unknown-timeout` | tells the merchant "failed, please retry" on an unknown timeout, against its own title and hi-c-sd-payment-system-x03 | 2026-12-27 |
-| `hi-sdx-fu-flash-redis-vs-db-roles` | 100,000/s is "approaching" the database ceiling, given as a few thousand/s | 2026-12-27 |
+| `hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
 | `lct-maximum-number-of-operations-to-move-ones-to-the-end` | second pitfall and follow-up say move the right-hand 1s first; it is left first: on 1010 left first gives 3 (the maximum), right first 2 | 2026-12-27 |
 | `lct-minimum-deletions-to-make-character-frequencies-unique` | second pitfall and first follow-up say going from large to small saves deletions; the order makes no difference (50,000 random cases) | 2026-12-27 |
 | `lct-non-decreasing-array` | second pitfall says adjacent descents may be fixed by one change; two descents never can. Counting is not enough because one descent may be unfixable, e.g. [3,4,2,3] | 2026-12-27 |
-| `hi-c-sd-ad-click-aggregator-n01-whole-answer` | 在线外 should be 范围外 (the English is right) | 2026-12-27 |
-| `hi-ans-job-scheduler-03-dispatch` | recovery resends Runs ENQUEUED over 60 s, but DelaySeconds keeps them so for up to 5 min; measure from scheduled_for | 2026-12-27 |
-| `hi-ans-job-scheduler-05-run-states-retry` | the table says the max-th claim fails, the steps say the (max+1)-th | 2026-12-27 |
-| `hi-c-sd-job-scheduler-n06-monitoring` | calls storing user_id in the base table worse than a GSI, but that GSI needs user_id on the items | 2026-12-27 |
-| `hi-sdx-fu-job-scheduler-lazy-expansion` | garbled 补到 K把下一批 | 2026-12-27 |
-| `hi-qb-notification-system-scale, hi-pt-notification-system-scale-6-at-least-once-dedup` | SET NX before sending, yet "crash after send, before claim" duplicates; that order cannot happen, the real risk is loss, as n14 says | 2026-12-27 |
-| `bagu-link-web-crawler-restricted-communication-1-map` | Bloom filter, "rather miss a page", contradicts the hard requirement to download everything | 2026-12-27 |
-| `hi-qb-web-crawler-design, hi-pt-web-crawler-design-12-single-site-limit` | 31 against 32 years (31.7); a stray "，。" after 查询参数个数上限 in the first | 2026-12-27 |
 | `lct-wiggle-sort-ii` | last follow-up: equal numbers end up 最多相隔一个位置, 不会相邻; reversing the halves puts them far apart | 2026-12-27 |
 | `lct-learn-grid-1` | first pitfall: [[1,0,1]] 应得 2 is LC 200's island count; the card's code is max_area (LC 695), right answer 1. Name the problem | 2026-12-27 |
 | `lct-broken-calculator` | second pitfall: the loop does not 一直加 1, it alternates +1 and ÷2 (1→2→1) | 2026-12-27 |
 | `lct-points-that-intersect-with-cars` | follow-up: code span `start +1` should be `start` 处 `+1` | 2026-12-27 |
-| `hi-pt-metrics-monitoring-alerts-2-capacity` | 1M points/s is 86.4 billion a day, not 8.64 billion (86.4 亿); storage is ten times too small: about 130GB a day, 2TB for 15 days, 6TB with three replicas | 2026-12-27 |
-| `hi-ans-metrics-monitoring-06-cardinality` | the step list jumps from 4 to 6 | 2026-12-27 |
-| `hi-c-sd-metrics-monitoring-x08-alert-state-machine` | for: 3m with 1-minute evaluation fires at minute 7, not at the third evaluation at minute 6 (check, minor) | 2026-12-27 |
-| `hi-c-sd-leetcode-n05-code-execution-options` | 提交量波动不大 contradicts the contest spikes of n10 and n11 | 2026-12-27 |
 | `lct-candy-crush` | space given as O(mn); the code marks in place, O(1) extra | 2026-12-27 |
 | `lct-keys-and-rooms` | the picture text is backwards: a room can't be opened when none of its keys are in reachable rooms | 2026-12-27 |
 | `lct-learn-graph-3-1` | LC 1631's key given as the maximum height on the path; that is LC 778, 1631 uses the maximum adjacent difference | 2026-12-27 |
 | `lct-detonate-the-maximum-bombs` | says reachable sets in a directed graph don't contain one another; if i reaches j, i's contains j's | 2026-12-27 |
 | `lct-minimum-jumps-to-reach-home` | "past max(x, largest forbidden) another forward jump can't come back": one backward jump is still allowed, so the reason for the bound is wrong | 2026-12-27 |
 | `lct-all-paths-from-source-lead-to-destination` | "meeting any visited vertex in an undirected graph is a cycle": the parent must be excluded | 2026-12-27 |
-| `hi-qb-key-value-store, hi-pt-key-value-store-8-big-value` | 2 GB in 8 MB chunks is 250 blocks in one and 256 in the other | 2026-12-27 |
-| `hi-qb-online-chess-platform, hi-pt-online-chess-platform-11-leaderboard` | a leaderboard of 100 million users takes "a few GB" in one and about 10 GB in the other; at 100 B each 10 GB is right | 2026-12-27 |
+| `hi-pt-online-chess-platform-11-leaderboard` | a leaderboard of 100 million users takes "a few GB" in one and about 10 GB in the other; at 100 B each 10 GB is right | 2026-12-27 |
 | `hi-c-sd-online-auction-x05-push-vs-poll-cost` | 50,000 merged pushes/s "even fewer than polling", but the card's own polling figure is about 16,700/s | 2026-12-27 |
 | `hi-sdx-fu-auction-soft-close-cap` | 20 windows × 60 s ≈ 1200 s is wrong: each bid resets the countdown early; expected (e³ − 1) ÷ 0.05 ≈ 382 s, about 6 minutes | 2026-12-27 |
 | `hi-c-sd-instagram-x09-key-design, hi-c-sd-instagram-x10-cursor` | a ZSET score is a double (53 exact bits): a 64-bit Snowflake ID loses precision, a 128-bit ULID can't be a score | 2026-12-27 |
