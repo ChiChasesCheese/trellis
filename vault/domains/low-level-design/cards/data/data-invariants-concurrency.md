@@ -26,6 +26,7 @@ class Bank:
         with self._lock:                      # 检查与两次写在同一个临界区
             if n <= 0 or self._bal[src] < n:
                 raise ValueError("bad transfer")
+            if dst not in self._bal: raise KeyError(dst)
             self._bal[src] -= n
             self._bal[dst] += n
     def total(self):
