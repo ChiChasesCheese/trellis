@@ -256,6 +256,13 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `craft-id-generation-2-formatting-is-not-a-limit` | BETWEEN 'PNR0001' AND 'PNR9999' does include PNR10000 as a string; only numbers such as PNR99990 are missed | 2026-12-27 |
 | `craft-sentinels-3-poison-pill-priority` | a duplicate seq doesn't reach an uncomparable field here (name has compare=False); it applies to plain tuples | 2026-12-27 |
 | `craft-dunder-protocols-that-pay-3-call-makes-objects-observers` | says passing the class also passes the type check; callable() does, a static checker should reject it (minor) | 2026-12-27 |
+| `pl-types-strong-weak-best-practice` | Java "x" + a + b is about left associativity (grouping), not 求值顺序 | 2026-12-27 |
+| `pl-foundations-tradeoff-axes-mechanism` | an out-of-bounds read in C cannot reach another process's private memory | 2026-12-27 |
+| `pl-foundations-design-philosophy-unique-zen` | gofmt is a separate tool; the compiler does not enforce its format | 2026-12-27 |
+| `pl-binding-evaluation-strategy-best-practice, pl-binding-evaluation-strategy-pitfall-eager-default` | clippy's or_fun_call is in the nursery group, off by default (check) | 2026-12-27 |
+| `pl-binding-evaluation-order-philosophy-determinism` | Java's floating-point semantics were fully fixed only from Java 17 | 2026-12-27 |
+| `pl-binding-calling-convention-philosophy-no-tail-calls` | "deep recursion does not overflow" in Go contradicts the 1 GB stack limit of the sibling cards | 2026-12-27 |
+| `pl-types-null-safety-history-evolution` | typo: 向 `Option` 那样 should be 像 | 2026-12-27 |
 
 ## Settled
 
