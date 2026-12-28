@@ -396,6 +396,7 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `k8s-ssa-notes` | the diagram has the HPA doing an apply; it updates replicas through the scale subresource | 2026-12-27 |
 | `k8s-traffic-routing-notes, k8s-traffic-distribution-beyond` | topology-aware-hints was replaced by service.kubernetes.io/topology-mode in v1.27 (check) | 2026-12-27 |
 | `k8s-pod-container-exam` | asks "can they scale independently?" but wants the answer "must" (the English is right already) | 2026-12-27 |
+| `mk-carry-rates-fx-5` | 抛补利率平价(UIP) should be 非抛补 | 2026-12-27 |
 
 ## Settled
 
