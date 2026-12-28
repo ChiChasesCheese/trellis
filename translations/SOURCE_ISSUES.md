@@ -346,6 +346,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `uth-storage-lsm-3-amplification` | says leveled has high read and write amplification and universal is the opposite with high read too; leveled is the lower one for reads | 2026-12-27 |
 | `uth-ai-autograd-2-dependency-count` | the question says 上图里, but the picture is on uth-ai-autograd-1-record-replay | 2026-12-27 |
 | `uth-storage-bloom-3-bits-vs-fp` | 收益递减 is loose: the formula multiplies by a constant 0.62 per bit (minor) | 2026-12-27 |
+| `uth-compose-spring-bean-registry-5-interview` | code comment 依赖在前、被依赖者在后 contradicts itself: 依赖者在后 (the English is right already) | 2026-12-27 |
+| `uth-compose-caffeine-5-ttl-lru` | claims amortized O(1) for get and put; put does heappush, so O(log n) | 2026-12-27 |
+| `tlc-patterns-hashing-6-pitfalls` | item 8: each hash of a long string is O(len); CPython caches a str's hash, only the first costs that | 2026-12-27 |
+| `tlc-patterns-signals-1-n-to-complexity` | 规模暗示不是范围上限：只看一维 n is unclear | 2026-12-27 |
 
 ## Settled
 
