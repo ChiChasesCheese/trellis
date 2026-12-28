@@ -146,6 +146,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-random-pick-index` | in the wrong order randrange(0) raises an error; not "never chosen" | 2026-12-27 |
 | `lct-minimize-the-maximum-value-of-gcd-connected-array` | 公倍数 should be a number sharing a factor | 2026-12-27 |
 | `lct-find-the-winner-of-an-array-game` | 最大值赢不了就是它不败 is garbled (the English says "the maximum never loses") | 2026-12-27 |
+| `hi-pt-crowdfunding-share-purchase-10-fairness-lottery` | the title says 供大于求, the body means 供不应求 (demand far above supply) | 2026-12-27 |
+| `hi-c-sd-google-docs-n13-dd-storage` | 数十亿篇 × 50KB = 50TB holds only for 1 billion documents | 2026-12-27 |
+| `hi-pt-merchant-product-listings-5-bulk-pipeline, hi-qb-merchant-product-listings` | a 500-row slice is one Kafka message keyed by productId, but a slice holds many products, so one key can't keep per-product order | 2026-12-27 |
+| `hi-pt-nearby-restaurants-app-5-open-now` | openNow from the time at the user's location; should use the restaurant's stored time zone | 2026-12-27 |
 
 ## Settled
 
