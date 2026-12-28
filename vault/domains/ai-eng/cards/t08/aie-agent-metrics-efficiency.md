@@ -40,6 +40,6 @@ flowchart TD
 
 <details class="pt" markdown="1"><summary>出处</summary>
 
-每次成功的成本、步数与时间只统计成功 trial 的口径及示例数字来自 Vercel 博客《Agents are users, so your software needs evals》（vercel.com/blog/agent-evals，2026-12-15 读，表中数字为该文示意值）；其余指标分类为通用做法
+每次成功的成本、步数与时间只统计成功 trial 的口径及示例数字来自 Vercel 博客《Agents are users, so your software needs evals》（vercel.com/blog/agent-evals，2026-12-15 读，算例和对比的数字为该文示意值）；其余指标分类为通用做法
 
 </details>

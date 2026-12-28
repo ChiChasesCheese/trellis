@@ -28,6 +28,6 @@ print(heapq.nsmallest(2, [(3, "x"), (1, "y"), (2, "z")]))   # [(1, 'y'), (2, 'z'
 | `k` 接近 `n` | `sorted(...)[:k]` | `O(n log n)` |
 | 只要第 `k` 个，不要顺序 | quickselect | 平均 `O(n)`，最坏 `O(n^2)` |
 
-- 实现里 `k == 1` 直接走 `min` / `max`；`k` 接近 `n` 时库内部会自己改用排序，所以不用手动判断。
+- 实现里 `k == 1` 直接走 `min` / `max`；`k >= n` 时库内部改用排序；`k` 只是接近 `n` 时它仍走堆，要自己写 `sorted`。
 - LC 347 前 K 个高频元素：`heapq.nlargest(k, count, key=count.get)`；LC 215 第 K 大：`heapq.nlargest(k, nums)[-1]`。
 - **坑**：每次调用都重新扫描整个输入；数据在不断追加、要随时回答时，自己维护一个定长大小为 `k` 的堆，每来一个数 `heappushpop`。

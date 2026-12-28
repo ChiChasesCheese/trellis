@@ -11,7 +11,7 @@ step: 1
 
 ## A
 **基本回答。** 联合索引 `(a, b, c)` 在 B+ 树里先按 a 排序，a 相同再按 b 排，b 也相同再按 c 排。只有从最左开始、连续的列才能用来定位，这就是最左前缀原则：`a=`、`a= and b=`、`a= and b= and c=`、`a=` 加 `b` 范围都能用；只写 `b=` 或 `c=` 不能定位。范围条件之后的列也不能再定位，`a=1 and b>5 and c=3` 里的 c 只能靠索引下推（ICP）在索引里过滤。
-例外：MySQL 8.0.13 起最左列不同值很少时有跳跃扫描（Extra `Using index for skip scan`），只是机会性优化，别依赖；PostgreSQL 18 也有 skip scan，前导列基数高时仍会全表扫描。`key_len` 速算：bigint 8、tinyint 1、datetime 5，允许 NULL 再加 1，把用到的列加起来就知道用了几列。
+例外：MySQL 8.0.13 起最左列不同值很少时有跳跃扫描（Extra `Using index for skip scan`），只是机会性优化，别依赖。`key_len` 速算：bigint 8、tinyint 1、datetime 5，允许 NULL 再加 1，把用到的列加起来就知道用了几列。
 **2026 亮点。** PostgreSQL 18 的 B 树也支持 skip scan，思路同 MySQL：前导列不同值很少时，只带后列的查询可能用上联合索引；前导列基数高时仍多半全表扫描，所以列序仍按「等值、高选择性在前」设计，不靠 skip scan 救场。
 **先看图。**
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 216">

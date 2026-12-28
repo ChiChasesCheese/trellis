@@ -16,8 +16,8 @@ agent 调用 `create_refund(order_id, amount)`，请求超时了，不知道到�
 **做法：幂等键（idempotency key）。**
 
 ```python
-# 调用方：同一个业务动作用同一个 key，重试时不变
-key = f"refund:{order_id}:{amount}"
+# 调用方：同一个业务动作用同一个 key，重试时不变；refund_seq = 这个订单的第几笔退款
+key = f"refund:{order_id}:{refund_seq}"
 create_refund(order_id, amount, idempotency_key=key)
 
 # 服务端：见到同一个 key，不再执行，返回第一次的结果
@@ -38,7 +38,7 @@ flowchart TD
 ```
 
 **要点：**
-- key 由**业务动作**决定（哪个订单、哪笔金额），不是每次重试随机生成；
+- key 由**业务动作**决定（哪个订单、第几笔退款），不是每次重试随机生成；只拼金额的话，合法的第二笔同额退款会被当成重复；
 - "检查 key 是否见过"和"执行"要原子地做，不然两个并发重试仍会各执行一次；
 - 对天然不幂等的动作（发邮件）先查再发，或把动作改成"幂等地设置状态"；
 - 配合上一张卡：不可逆的高风险动作，还要人工确认。

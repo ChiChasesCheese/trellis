@@ -66,7 +66,7 @@ class OrderValidator:
                 self._users[p].add(s)
 
     def validate(self, order: Order) -> tuple[bool, str | None]:
-        for name in TopologicalSorter(self._deps).static_order():   # 依赖在前、被依赖者在后
+        for name in TopologicalSorter(self._deps).static_order():   # 被依赖的在前、依赖者在后
             if not self._rules[name](order):
                 return False, name                 # 任一规则失败：订单不通过，并说明是哪条
         return True, None

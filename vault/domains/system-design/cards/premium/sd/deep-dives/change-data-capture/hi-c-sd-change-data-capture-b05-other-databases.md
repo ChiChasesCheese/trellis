@@ -7,7 +7,7 @@ step: 5
 ## Q
 **变更数据捕获 · 拓展：别的数据库怎么做变更流**｜拓展 · 加分
 
-如果主库是 DynamoDB 或 MongoDB，没有 WAL，怎么做 CDC？
+如果主库是 DynamoDB 或 MongoDB，没有 PostgreSQL 那样可以订阅的 WAL，怎么做 CDC？
 
 ## A
 - **DynamoDB Streams：** 开启后，表的每次写入变更会按分片有序记录在流里，保留 24 小时，可以用 Lambda 或 Kinesis 适配器消费。24 小时意味着消费者停摆超过一天就会丢变更，要预留重建手段。

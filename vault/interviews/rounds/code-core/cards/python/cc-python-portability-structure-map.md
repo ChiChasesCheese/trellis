@@ -16,7 +16,7 @@ Your solution uses `dict`, `set`, `defaultdict(list)`, `deque`, `heapq` and `Cou
 | `Counter` | `map.merge(k, 1, Integer::sum)` | `m[k]++` (zero value) | `Map<K, number>` |
 
 - Go's zero value on a missing key makes `defaultdict` free; its heap costs the most boilerplate of the four.
-- Neither Go, Java nor TypeScript has Python's tuple keys — build a composite string key with a separator you have proved cannot occur in the data.
+- For Python's tuple keys, declare a small `struct` in Go or a `record` in Java: both compare by value and work as map keys. TypeScript has neither — build a composite string key with a separator you have proved cannot occur in the data.
 
 ## Q zh
 你的方案用了 `dict`、`set`、`defaultdict(list)`、`deque`、`heapq` 和 `Counter`。说出它们在 Java、Go 和 TypeScript 里的直接对应物。
@@ -31,4 +31,4 @@ Your solution uses `dict`, `set`, `defaultdict(list)`, `deque`, `heapq` and `Cou
 | `Counter` | `map.merge(k, 1, Integer::sum)` | `m[k]++`（零值） | `Map<K, number>` |
 
 - Go 对缺失键返回零值，等于白送 `defaultdict`；而它的堆是四者中样板代码最多的。
-- Go、Java、TypeScript 都没有 Python 的元组键 —— 用一个你已确认不会出现在数据里的分隔符拼出复合字符串键。
+- Python 的元组键，在 Go 里声明一个小 `struct`、在 Java 里声明一个 `record` 就行，两者都按值比较，可以当 map 键。TypeScript 两样都没有 —— 用一个你已确认不会出现在数据里的分隔符拼出复合字符串键。

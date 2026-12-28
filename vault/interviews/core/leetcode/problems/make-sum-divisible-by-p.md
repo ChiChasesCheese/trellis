@@ -29,14 +29,14 @@ def min_subarray(nums, p):
         j = last.get((cur - need) % p)
         if j is not None:
             ans = min(ans, i - j)
-        last[cur] = i            # 先查再存，保证最近
+        last[cur] = i            # 覆盖旧下标，保证最近
     return -1 if ans == len(nums) else ans
 ```
 
 **复杂度。** 时间 `O(n)`，空间 `O(n)`。
 
 **易错点。**
-- 先存 `last[cur]` 再查：`need` 为 `0` 的特例外，会把空段当成答案。
+- 漏了 `need == 0` 的特判：本来就整除，应得 `0`；`[1,2,3]`、`p = 3` 会得 `1`。
 - 答案等于 `n`：删掉整个数组不允许，要返回 `-1`。
 - `(cur - need)` 不取模：Python 之外的语言里余数会出现负数。
 

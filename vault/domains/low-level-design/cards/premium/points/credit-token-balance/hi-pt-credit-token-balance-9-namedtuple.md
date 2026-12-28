@@ -12,4 +12,4 @@ step: 9
 ## A
 **选择。** `NamedTuple`：`Allocation(grant_id, amount)`。
 
-**为什么。** 既能像元组一样比较、拆包（`for gid, amount in allocations`），又有字段名；普通元组让调用方记位置，数据类又要多写比较。
+**为什么。** 既能像元组一样比较、拆包（`for gid, amount in allocations`），又有字段名；普通元组让调用方记位置，数据类能比较，但不能直接拆包。

@@ -25,7 +25,8 @@ class Wallet:
     def derived(self, who): return sum(d for w, d in self.entries if w == who)
     def move(self, src, dst, n):
         s, d = self.acct[src], self.acct[dst]
-        with s.lock, d.lock:                              # 账本与缓存在同一个持锁区里一起改
+        first, second = (self.acct[k] for k in sorted((src, dst)))   # 按名字固定加锁顺序，防死锁
+        with first.lock, second.lock:                     # 账本与缓存在同一个持锁区里一起改
             self.entries += [(src, -n), (dst, n)]
             s.balance -= n; d.balance += n
     def reconcile(self, who) -> bool:

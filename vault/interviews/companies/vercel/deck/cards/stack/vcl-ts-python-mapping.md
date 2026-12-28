@@ -17,7 +17,7 @@ step: 2
 | `Promise.all([a(), b()])` | `asyncio.gather(a(), b())` |
 | `for await (x of stream)` | `async for x in stream` |
 | `try { } catch (e) { }`，用 `e instanceof X` 收窄类型 | `try / except X` |
-| `a?.b ?? c` | `a.b if a else c`（可选链加空值合并） |
+| `a?.b ?? c` | `a.b if a is not None and a.b is not None else c`（可选链加空值合并；只看空值，0 和空串不算） |
 | 解构 `const { text } = r` | `text = r.text` |
 | 类型标注 `x: string`、泛型 `Foo<T>`（如 `StopCondition<typeof tools>`、`defineHook<{...}>`） | 类型提示 `x: str`、`Foo[T]`；只在编译期，运行时不存在 |
 | `import { a } from 'x'` | `from x import a` |

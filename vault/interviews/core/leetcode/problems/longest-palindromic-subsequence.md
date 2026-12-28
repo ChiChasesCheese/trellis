@@ -41,7 +41,7 @@ def longest_palindrome_subseq(s):
     return f[0][n - 1]
 ```
 
-**③ 空间优化。** 只读上一行（`i + 1`）和本行左边，压成一行；左上角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
+**③ 空间优化。** 只读上一行（`i + 1`）和本行左边，压成一行；左下角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
 
 ```python
 def longest_palindrome_subseq(s):
@@ -51,7 +51,7 @@ def longest_palindrome_subseq(s):
         f[i] = 1
         pre = 0                          # f[i+1][j-1]；j = i + 1 时是 f[i+1][i] = 0
         for j in range(i + 1, n):
-            tmp = f[j]                   # f[i+1][j]，下一格的左上角
+            tmp = f[j]                   # f[i+1][j]，下一格的左下角
             if s[i] == s[j]:
                 f[j] = pre + 2
             else:
@@ -66,7 +66,7 @@ def longest_palindrome_subseq(s):
 - 当成回文子串（要连续）：`"bbbab"` 得 `3`，应为 `4`。
 - ① 漏掉 `i == j`：`"a"` 的 `dfs(0, 0)` 走相等分支得 `2`，应为 `1`。
 - ① 漏掉 `i > j`：`"aa"` 的 `dfs(1, 0)` 继续往下读 `s[2]`，`IndexError`。
-- ③ 用 `f[j - 1]` 代替 `pre` 当左上角：`"cbbd"` 得 `3`，应为 `2`。
+- ③ 用 `f[j - 1]` 代替 `pre` 当左下角：`"cbbd"` 得 `3`，应为 `2`。
 - ① 递归深度：`n = 2000` 的随机字符串会让 `dfs` 报 `RecursionError`，提交时用 ②。
 
 **追问。**

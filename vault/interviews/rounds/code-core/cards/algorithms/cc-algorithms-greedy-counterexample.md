@@ -7,7 +7,7 @@ type: qa
 To settle debts, greedily match the largest surplus with the largest deficit. Does that minimise the number of transfers?
 
 ## A
-**No.** It produces a valid settlement and a useful upper bound, but not the minimum count. With balances +5, +5, −10 a pairing that splits the deficit takes 2 transfers; a largest-first pass that first drains one surplus against part of the deficit can take 3.
+**No.** It produces a valid settlement and a useful upper bound, but not the minimum count. With balances +4, +3, −3, −2, −2 the best is 3 transfers (3 pays off −3, 4 covers the two −2s); largest-first matches 4 with −3, breaks both groups and takes 4.
 
 - Minimising the *number of operations* is combinatorial — it is a partition into zero-sum subsets and needs search ([[cc-algorithms-settlement-min-transfers]]).
 - When the objective is *total amount moved*, or merely *feasibility*, the greedy is optimal and is the right answer.
@@ -18,7 +18,7 @@ To settle debts, greedily match the largest surplus with the largest deficit. Do
 为了清账，贪心地把最大盈余与最大缺口配对。这能让转账次数最少吗？
 
 ## A zh
-**不能。** 它给出一个合法的清账方案和一个有用的上界，但不是最少次数。余额为 +5、+5、−10 时，把缺口拆开配对只要 2 次转账；而先把一个盈余对着部分缺口清空的「从大到小」做法可能要 3 次。
+**不能。** 它给出一个合法的清账方案和一个有用的上界，但不是最少次数。余额为 +4、+3、−3、−2、−2 时，最少只要 3 次转账（3 对 −3，4 对两个 −2）；而「从大到小」先拿 4 配 −3，拆散了这两组，要 4 次。
 
 - 最小化*操作次数*是组合问题 —— 它是划分成零和子集，需要搜索（[[cc-algorithms-settlement-min-transfers]]）。
 - 当目标是*资金总流动量*、或仅仅是*可行性*时，贪心是最优的，也正是正确答案。

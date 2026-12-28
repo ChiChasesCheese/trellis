@@ -8,17 +8,16 @@ step: 2
 DORA 指标是什么？各指标怎么定义？它们和测试团队的工作有什么关系？
 
 ## A
-DORA（DevOps Research and Assessment）是一个长期研究软件交付表现的项目，最有名的是它的"四个关键指标"，分成两组：
+DORA（DevOps Research and Assessment）是一个长期研究软件交付表现的项目，最有名的是它的"四个关键指标"，近年加到五个，分成两组：
 
 **吞吐（throughput）**：
 - **变更前置时间（change lead time）**：一个改动从提交到版本控制，到在生产环境运行，花了多长时间。
 - **部署频率（deployment frequency）**：多久部署一次到生产环境。
-
-**稳定性（instability）**：
-- **变更失败率（change fail rate）**：部署中需要立即干预（回滚、紧急修复）的比例。
 - **失败部署恢复时间（failed deployment recovery time）**：一次失败的部署之后，恢复到正常状态花了多长时间。早期叫"恢复服务时间"，常和 MTTR 对应。
 
-近年的版本又加了第五个：**部署返工率（deployment rework rate）**，即因为线上问题而进行的计划外部署所占的比例。
+**不稳定性（instability）**：
+- **变更失败率（change fail rate）**：部署中需要立即干预（回滚、紧急修复）的比例。
+- **部署返工率（deployment rework rate）**：近年加的第五个，因为线上问题而进行的计划外部署所占的比例。
 
 **核心结论**：吞吐和稳定性不是此消彼长。研究发现表现好的团队两者同时更好：小批量、频繁地发布，每次风险更小、出问题更容易定位和恢复。
 

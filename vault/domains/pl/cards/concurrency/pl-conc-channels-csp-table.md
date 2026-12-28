@@ -13,7 +13,7 @@ Go、Rust、Java、Python、C++ 把「消息传递」放在语言还是库里？
 | Go | 语法级 `chan`、`select` | 零容量（同步碰头）；`close` 是结束信号 | `select` 内置 | 把 CSP 当作程序结构的骨架，代价是运行时和语法更重 |
 | Rust | 标准库 `mpsc`（多发单收） | `channel()` 无界；所有发送端丢弃即结束 | 标准库没有，用 crossbeam / `tokio::select!` | 库级；所有权随消息移动，代价是默认无界、功能最小 |
 | Java | `BlockingQueue` 系列 | 容量由实现决定；无关闭语义，要毒丸 | 无 | 队列是线程安全的数据结构，不是通信哲学 |
-| Python | `queue.Queue` | `maxsize=0` 即无界；无关闭，要哨兵值 | 无；asyncio 里用 `wait` | 同上，简单够用 |
+| Python | `queue.Queue` | `maxsize=0` 即无界；3.13 起有 `shutdown()`，之前要哨兵值 | 无；asyncio 里用 `wait` | 同上，简单够用 |
 | C++ | 标准库没有通道；用 `std::queue` 加 `std::mutex` 和条件变量自己搭，或用 Asio、folly 等库的队列 | 容量、关闭都自己定义（标志位或哨兵） | 无 | 只给底层原语，不规定通信风格；`std::move` 搬走的对象仍可被误用 |
 
 背后的逻辑：

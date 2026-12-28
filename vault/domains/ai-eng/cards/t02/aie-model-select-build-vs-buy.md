@@ -15,7 +15,7 @@ tags: [考点]
 
 | 轴 | 要点 |
 |---|---|
-| Data privacy | 严格隐私政策下，外部托管的 API 直接排除；还要担心 API 方的条款变化（Zoom 2023 年 8 月悄悄改了服务条款，允许用用户数据训练模型） |
+| Data privacy | 严格隐私政策下，外部托管的 API 直接排除；还要担心 API 方的条款变化（Zoom 2023 年 3 月改了服务条款，允许用用户数据训练模型，8 月才被用户发现） |
 | Data lineage、copyright | 模型训练数据不透明，IP 法律仍在演变；商业合同有时能转移部分风险 |
 | Performance | 开源与闭源的差距在缩小，但最强的模型通常放在 API 后面；很多场景不需要最强的 |
 | Functionality | API 开箱提供 scalability、function calling（让模型调用外部工具）、structured outputs、guardrails；但可能没有 logprobs（模型给每个 token 的概率）或 finetuning |

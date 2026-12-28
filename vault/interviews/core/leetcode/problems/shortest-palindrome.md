@@ -33,7 +33,7 @@ def shortest_palindrome(s):
     return s[fail[-1]:][::-1] + s      # fail[-1]：最长回文前缀长度
 ```
 
-**对比解法。** 不用 KMP：从最长的前缀往短试，第一个回文前缀就是最长的。最坏 `O(n²)`，例如 `s = "aaa…ab"`。
+**对比解法。** 不用 KMP：从最长的前缀往短试，第一个回文前缀就是最长的。最坏 `O(n²)`，例如 `s = "abbb…b"`。
 
 ```python
 def shortest_palindrome(s):

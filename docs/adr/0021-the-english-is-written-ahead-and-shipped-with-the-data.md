@@ -17,7 +17,7 @@ with one press, or with none. The interface already had both languages.
 
 ## Decision
 
-- Translations are written ahead (by agents on `research/atlas-en/TRANSLATOR.md`, checked by `scripts/atlas_english.py`) and
+- Translations are written ahead (by agents on `translations/en/GUIDE.md`, checked by `scripts/translate.py`) and
   kept in `translations/en/<domain>.jsonl`, **outside the vault**: Chi studies in Chinese.
 - **Each line carries the hash of its Chinese.** Change the Chinese and its English is no longer shown until it is redone.
 - `trellis export` writes them as an overlay, `en/`; `atlas/app/src/english.ts` lays it over the loader. No part of the page
@@ -28,6 +28,6 @@ with one press, or with none. The interface already had both languages.
 
 ## Consequences
 
-- New or changed cards need a translation run: `scripts/atlas_english.py status` says how many.
+- New or changed cards need a translation run: `scripts/translate.py status` says how many.
 - Switching remakes the page in the other language; the place is in the address and stays.
 - A Chinese reader without Chinese in the browser's list sees English, and presses 中文 once.

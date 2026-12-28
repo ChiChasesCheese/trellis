@@ -21,7 +21,7 @@ while chunk := data[:2]:          # 切到空列表时是假值，循环自然�
     print(chunk)                  # [1, 2] / [3, 4] / [5, 6]
 ```
 
-- 经典用法：`while (node := stack.pop()) ...`、正则 `if (m := re.match(p, s)):`、推导式里避免重复计算：
+- 经典用法：逐行读文件 `while (line := f.readline()):`、正则 `if (m := re.match(p, s)):`、推导式里避免重复计算：
 
 ```python
 res = [y for x in range(6) if (y := x * x) > 5]   # [9, 16, 25]：y 算一次，既过滤又收集

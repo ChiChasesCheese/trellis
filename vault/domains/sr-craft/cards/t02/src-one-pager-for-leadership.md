@@ -42,6 +42,6 @@ flowchart TD
 
 **适合配哪类故事：** 你用一页简洁的文档争取到了一个技术项目的批准或资源的经历。
 
-**出处：** Orosz《The Software Engineer's Guidebook》ch18 §4 "Keep Them in the Loop"（定期更新邮件包含进度、风险与缓解、时间线变化；作为 source of truth）；ch16 §5。四要素结构是对这一原则的通用整理，该书没有单独的 "one-pager" 模板。
+**出处：** Orosz《The Software Engineer's Guidebook》ch18 §4 "Keep Them in the Loop"（定期更新邮件包含进度、风险与缓解、时间线变化；作为 source of truth）；ch16 §5。
 
 </details>

@@ -7,7 +7,7 @@ slug: serialize-and-deserialize-n-ary-tree
 把 N 叉树转成字符串，再还原成原树，格式自定，算法必须无状态（不能用成员变量保存状态）。
 
 ## A
-**一句话。** 先序遍历，每个结点连写两个数「值，孩子个数」，读时 `val, k = next(it), next(it)`，再递归建 `k` 棵子树，不需要分隔符或空标记。
+**一句话。** 先序遍历，每个结点连写两个数「值，孩子个数」，读时 `val, k = next(it), next(it)`，再递归建 `k` 棵子树，不需要括号或空标记。
 
 ```python
 class Codec:
@@ -34,7 +34,7 @@ class Codec:
 
 **易错点。**
 - 只存先序的值：`1→[2,3]` 与 `1→2→3` 都是 `1 2 3`，不可逆，要加孩子个数。
-- 空树不判空：`"".split()` 为空，`next(tokens)` 抛 `StopIteration`。
+- 空树不判空：`"".split()` 为空，`next(it)` 抛 `StopIteration`。
 - 把迭代器 `it` 存进 `self`：题面禁止，两次调用会互相污染。
 
 **追问。**

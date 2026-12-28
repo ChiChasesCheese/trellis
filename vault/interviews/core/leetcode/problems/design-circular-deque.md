@@ -64,7 +64,7 @@ class MyCircularDeque:
 
 **易错点。**
 - 用 `front` 与 `rear` 两个下标判空满：相等时分不清是空还是满，存个数 `size` 最省事。
-- 往前插时 `front - 1` 不取模：Python 里负下标不报错却写到数组末尾以外的错位置，须 `% k`。
+- 往前插时 `front - 1` 不取模：Python 里 `a[-1]` 碰巧是对的格子，但 `front` 一直减，到 `-k - 1` 就抛 `IndexError`，须 `% k`。
 - 队尾下标用 `front + size`：取最后一个元素是 `front + size - 1`，别混。
 
 **追问。**

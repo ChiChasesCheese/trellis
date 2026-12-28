@@ -38,7 +38,7 @@ stateDiagram-v2
 | 可重试异常（超时、5xx、限流） | worker 捕获 | 写 `RETRY_WAIT`、延后消息 |
 | 参数、权限错误 | worker 按错误类型 | 直接 `DEAD`，删消息，告警所有者 |
 | 崩溃、卡死、掉线 | 可见性超时到期 | 下一个收到消息的 worker，`attempt` 围栏加 `run_id` 幂等 |
-| 毒任务（每次弄崩 worker） | 每次崩溃 `attempt` 加一 | 第 max 次认领条件失败，写 `DEAD` |
+| 毒任务（每次弄崩 worker） | 每次崩溃 `attempt` 加一 | 第 max+1 次认领条件失败，写 `DEAD` |
 | 消息本身坏了 | 认领都做不了 | `maxReceiveCount` 进死信，对账发现并标 `DEAD` |
 | 下游宕机 | 失败率突增 | 熔断该任务类别，退避加抖动 |
 

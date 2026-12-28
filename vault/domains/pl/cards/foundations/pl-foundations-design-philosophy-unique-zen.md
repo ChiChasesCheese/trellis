@@ -24,4 +24,4 @@ There should be one-- and preferably only one --obvious way to do it.
 - 「明确胜于隐含」解释了为什么 `self` 必须显式写在方法参数里，为什么字符串和数字不会被隐式转换。
 - 「最好只有一种明显的做法」是对 Perl「做法不止一种」的反动。
 
-但最后一条在现实里也最常被打破：遍历有 `for`、推导式、`map`、生成器，格式化有 `%`、`str.format`、f-string。这说明哲学是倾向而不是法律，Go 把「只有一种做法」做成了编译器强制的规则（`gofmt`、无 `while`），Python 只把它留作口号。
+但最后一条在现实里也最常被打破：遍历有 `for`、推导式、`map`、生成器，格式化有 `%`、`str.format`、f-string。这说明哲学是倾向而不是法律，Go 把「只有一种做法」做进了语言和工具（没有 `while`，格式统一由 `gofmt` 决定），Python 只把它留作口号。

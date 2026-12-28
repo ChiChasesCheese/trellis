@@ -10,31 +10,33 @@ step: 6
 计费引擎里“剩下的规则没有一个能先跑”就是依赖成环。LeetCode 的 Course Schedule、构建系统的依赖解析、数据库的死锁检测是同一件事吗？
 
 ## A
-**要点。** 是同一个判据：每一轮只取“没有未满足依赖”的节点，取完还有剩下的，剩下的节点互相等待，即有环。LLD 里是反复 `next(…, None)` 找 ready，O(n²)，规模小、代码短；LeetCode 里用入度数组和队列（Kahn 算法）做到 O(V+E)，判断 `done == n`。
+**要点。** 是同一个判据：每一轮只取“没有未满足依赖”的节点，取完还有剩下的，剩下的节点互相等待，即有环。LLD 里是反复 `next(…, None)` 找 ready，O(n²)，规模小、代码短；LeetCode 里用入度数组和队列（Kahn 算法）做到 O(V+E)，判断 `done` 是否装下了全部节点。
 
 ```python
-db = sqlite3.connect(":memory:")
-db.execute("CREATE TABLE idem (k TEXT PRIMARY KEY, owner TEXT)")
+from collections import deque
 
-def claim(key: str, who: str) -> bool:
-    cur = db.execute("INSERT INTO idem VALUES (?, ?) ON CONFLICT(k) DO NOTHING", (key, who))
-    return cur.rowcount == 1          # 1 = 我占到了；0 = 已有人占
+def order(needs: dict[str, list[str]]) -> tuple[list[str], list[str]]:
+    left = {n: len(deps) for n, deps in needs.items()}    # 入度：还差几个依赖
+    users = {n: [] for n in needs}                        # 谁依赖 n
+    for n, deps in needs.items():
+        for d in deps: users[d].append(n)
+    ready, done = deque(n for n in needs if left[n] == 0), []
+    while ready:
+        n = ready.popleft(); done.append(n)
+        for u in users[n]:
+            left[u] -= 1
+            if left[u] == 0: ready.append(u)              # 最后一个依赖刚满足
+    return done, [n for n in needs if left[n] > 0]        # 后者非空就是有环
 
-def cas_offer(driver: str, offer: str) -> bool:
-    cur = db.execute("UPDATE drivers SET status='OFFERED', held_by=? "
-                     "WHERE id=? AND status='AVAILABLE'", (offer, driver))
-    return cur.rowcount == 1          # WHERE 里的旧状态就是比较，rowcount 就是交换是否成功
-
-db.execute("CREATE TABLE drivers (id TEXT PRIMARY KEY, status TEXT, held_by TEXT)")
-db.execute("INSERT INTO drivers VALUES ('d1','AVAILABLE',NULL)")
-print(claim("pay-42", "worker-1"), claim("pay-42", "worker-2"))
-print(cas_offer("d1", "offer-A"), cas_offer("d1", "offer-B"))
+print(order({"税": ["折扣"], "折扣": ["基价"], "基价": []}))
+print(order({"基价": [], "折扣": ["税"], "税": ["折扣"], "合计": ["税"]}))
 ```
 
 实际输出：
 
 ```
-True False
+(['基价', '折扣', '税'], [])
+(['基价'], ['折扣', '税', '合计'])
 ```
 
 **变化。** 规模从几条规则到几万个任务，要从“每轮重新扫描”换成“入度计数 + 就绪队列”：谁变成就绪只在依赖被满足的那一刻发生，不再反复扫描。构建系统（Bazel、Make）、工作流调度（Airflow）、数据库的等待图死锁检测，都是在有向图上找环，只是节点换成任务、事务。

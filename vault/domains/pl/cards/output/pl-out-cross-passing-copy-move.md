@@ -63,12 +63,13 @@ fn main() {
 **Rust**
 ```
 error[E0382]: borrow of moved value: `a`
-```（编译失败，没有输出）
+```
+编译失败，没有输出。
 
 **为什么。**
 - Python 的 `b = a` 只复制引用，两个名字指向同一个列表，`a` 看到追加的 2。Go 的切片 `t := s` 同理共享底层数组，所以 `s` 变成 `[9 2]`。
 - C++ 的 `auto b = a` 拷贝整个 `vector`，两个独立，`a` 的 size 仍是 1；Go 的数组是值类型，`b := a` 也是复制，`a` 仍是 `[1 2]`。
-- Rust 的 `let b = a` 把所有权移动（move）给 `b`，`a` 随即失效，再使用就编译失败：`error[E0382]: borrow of moved value: `a``。
+- Rust 的 `let b = a` 把所有权移动（move）给 `b`，`a` 随即失效，再使用就编译失败：``error[E0382]: borrow of moved value: `a` ``。
 
 **语言为什么这样设计。**
 - 有垃圾回收的语言（Python、Java、Go 切片）让别名安全：多个引用放心共享，回收由 GC 管。C++ 默认值语义，要共享得显式用指针或引用；Rust 规定每个值只有一个主人，没有 GC 也能安全释放，代价是你必须想清楚谁拥有。

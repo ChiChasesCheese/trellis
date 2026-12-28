@@ -17,7 +17,7 @@ for (int i = 0; i < 200; i++) keep.add(new byte[1 << 20]);   // 200 MB live
 for (int i = 0; i < 2000; i++) sink = new byte[1 << 20];     // 2 GB of garbage
 ```
 - `java Live`（默认参数）：峰值 RSS 约 2176 MB；
-- `java -Xmx300m Live`：约 201 MB；
+- `java -Xmx512m Live`：约 366 MB；
 - Go 同样的负载：默认约 510 MB；`GOMEMLIMIT=250MiB` 约 243 MB。
 
 默认的堆上限是物理内存（或容器限额）的 1/4：本机 16 GB 内存，所以允许长到 4 GB，垃圾在回收前一直占着。在 512 MB 的容器里默认堆上限只有约 128 MB，活跃数据 200 MB 放不下，直接 `OutOfMemoryError`；于是很多人把 `-Xmx` 调到接近容器限额（比如 `-Xmx512m`），再叠加堆外内存，就越过限额被内核杀掉。

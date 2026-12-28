@@ -16,7 +16,7 @@ tags: [摘要]
 | `internalTrafficPolicy: Local` | **硬规则**：只转给**同一 node** 的后端 | 对该 node 上的 Pod，Service 表现得像**没有后端**，连接失败 |
 | `trafficDistribution: PreferSameZone` | **偏好**：优先同 zone | 回退到其他 zone 的后端 |
 | `trafficDistribution: PreferSameNode` | **偏好**：优先同 node | 回退到远端后端 |
-| `service.kubernetes.io/topology-aware-hints: Auto`（旧办法） | 给 EndpointSlice 的端点加 **hints**（`forZones`），kube-proxy 据此选择 | 需要足够多的端点才生效 |
+| `service.kubernetes.io/topology-mode: Auto`（旧办法；v1.27 前叫 `topology-aware-hints`） | 给 EndpointSlice 的端点加 **hints**（`forZones`），kube-proxy 据此选择 | 需要足够多的端点才生效 |
 
 ```yaml
 apiVersion: v1

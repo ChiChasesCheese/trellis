@@ -11,7 +11,7 @@ step: 3
 
 ## A
 **基本回答。** ISR（in-sync replicas，同步副本集合）是与 leader 保持同步的副本集合，包含 leader。follower 超过 `replica.lag.time.max.ms`（默认 30 秒）没追上就被踢出。`acks=all` 的真实含义是写入当前 ISR 的所有副本，不是全部副本。
-`unclean.leader.election.enable=false`（默认）时只有 ISR 里的副本能当新 leader。Kafka 4.1 起新集群默认启用 ELR：ISR 低于 min.insync.replicas 时高水位不再推进，controller 记录不在 ISR 但仍安全的副本，选主按 ISR、ELR、最后已知 leader 的顺序，减少为恢复可用性而开 unclean 选举的需要（4.0 只是预览）。
+`unclean.leader.election.enable=false`（默认）时只有 ISR 里的副本能当新 leader。
 **2026 亮点。** Kafka 4.1 起新集群默认启用 ELR：ISR 低于 min.insync.replicas 时高水位不再推进，controller 记录「不在 ISR 但仍安全」的副本，选主按 ISR、ELR、最后已知 leader 的顺序，减少为恢复可用性而开 unclean 选举的需要；4.0 里只是预览且默认关闭。
 **先看图。**
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 238">

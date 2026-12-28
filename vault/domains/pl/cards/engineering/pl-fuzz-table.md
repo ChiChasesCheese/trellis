@@ -11,7 +11,7 @@ Go、Java、Rust、Python、C++ 的模糊测试各有什么特点？它们分别
 | 语言 | 工具 | 「崩溃」的含义 | 最擅长找什么 |
 |---|---|---|---|
 | Go | 标准库 `testing.F`，`go test -fuzz` | panic、`fatal error`、超时 | 解析与解码里的越界、空指针、死循环；无需额外安装 |
-| Java | Jazzer（基于 libFuzzer，字节码插桩），可接入 JUnit 5 | 未捕获异常、内置检测器触发的漏洞 | 反序列化、注入、递归与资源耗尽等逻辑和安全问题 |
+| Java | Jazzer（基于 libFuzzer，字节码插桩），可接入 JUnit | 未捕获异常、内置检测器触发的漏洞 | 反序列化、注入、递归与资源耗尽等逻辑和安全问题 |
 | Rust | `cargo-fuzz`（libFuzzer），也有 AFL | panic、abort；配合 ASan 看 `unsafe` 的内存错误 | `unsafe` 与 C 依赖里的内存破坏；安全代码里的 panic 和溢出 |
 | Python | Atheris（基于 libFuzzer，字节码插桩） | 未处理异常、超时 | 纯 Python 解析逻辑里的异常；与 ASan 一起测 C 扩展 |
 | C++ | libFuzzer（LLVM 内置，`-fsanitize=fuzzer`）、AFL++、honggfuzz；Google 的 OSS-Fuzz 持续运行 | sanitizer 报告（越界、释放后使用、UB）、崩溃、超时 | 解析器、解码器、协议栈里的内存破坏，这是模糊测试最初的、也最丰厚的战场 |

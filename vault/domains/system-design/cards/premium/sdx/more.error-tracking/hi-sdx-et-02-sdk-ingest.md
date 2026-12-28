@@ -24,15 +24,15 @@ sequenceDiagram
   participant K as Kafka
   A->>D: 崩溃时同步落盘
   A->>A: 下次启动读出，攒批 gzip
-  A->>R: POST envelope（多个事件）
+  A->>R: POST 一批事件
   R->>R: 校验 DSN 与大小
   R->>Q: 扣配额令牌
   Q-->>R: 剩余额度
-  R->>K: 写 ingest-events（acks=all）
+  R->>K: 写入，acks=all
   K-->>R: 已确认
   R-->>A: 200
   A->>D: 删除已发事件
-  R-->>A: 超额时 429 加 Retry-After
+  R-->>A: 超额时回 429
 ```
 
 **步骤。**
@@ -54,4 +54,4 @@ sequenceDiagram
 - 不在崩溃时尝试网络发送：进程状态已坏，可能死锁或二次崩溃，落盘是唯一可靠动作。
 - 限流不放处理层：那时字节已进 Kafka 占了带宽存储，越靠前丢越便宜。
 
-**数字。** 入口平均约 500 MB/s、峰值约 1.5 GB/s，Relay 每实例按几千请求/秒估、横向扩；去重窗口 24 小时，覆盖 SDK 重试和下次启动重发。
+**数字。** 入口平均约 500 MB/s、峰值约 1.5 GB/s，Relay 每实例按几千请求/秒估、横向扩；去重窗口 24 小时，覆盖 SDK 重试和一天内的启动重发；隔几天才打开 App 的重发靠列式库按 `event_id` 兜底。

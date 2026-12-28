@@ -16,7 +16,7 @@ from datetime import date as _date, timedelta
 from importlib import resources
 from pathlib import Path
 
-from .english import overlay
+from .translations import languages, overlay
 from .atlas import PublishedDomain, denied_words
 from .hold import MATURE_DAYS, MIN_SEEN, SEALS_AT, WEAK_BELOW, LeafStanding, bearing
 from .sanitize import clean_markdown, clean_tags, outside_code
@@ -374,11 +374,12 @@ def export(published: dict[str, PublishedDomain], snapshots: list[dict], out: st
     for kind in SCHEMA_KINDS:
         files[f"schema/{kind}.schema.json"] = schema_text(kind)
     files["llms.txt"] = _llms(index_rows)
-    if root:                                     # what has been translated (ADR 0021); scanned with everything else
-        extra = overlay(files, Path(root), lambda t: clean_markdown(plain_markdown(t)))
-        files.update(extra)
-        if extra:
-            files.put_json("site.json", {**json.loads(files["site.json"]), "translations": ["en"]})
+    if root:                                     # what has been translated (ADR 0021, 0022); scanned with everything else
+        done = {x: overlay(files, Path(root), x, lambda t: clean_markdown(plain_markdown(t))) for x in languages(Path(root))}
+        for extra in done.values():
+            files.update(extra)
+        if any(done.values()):
+            files.put_json("site.json", {**json.loads(files["site.json"]), "translations": [x for x in done if done[x]]})
     scan_private(files, load_private_pattern() if private is _AUTO else private, require=require_scan)
     prepare_out(out, Path(root) if root else None)
     for rel, text in sorted(files.items()):

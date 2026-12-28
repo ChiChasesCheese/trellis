@@ -22,4 +22,4 @@ def incr():
 threads = [threading.Thread(target=incr) for _ in range(4)]
 ```
 
-修法和其他复合操作一样：用 `threading.Lock` 把"读-改-写"整体包起来，或者用 `itertools.count()`/`multiprocessing.Value` 这类专门设计过的原子计数器。
+修法和其他复合操作一样：用 `threading.Lock` 把"读-改-写"整体包起来，或者用 `itertools.count()`，在有 GIL 的 CPython 里每次 `next()` 不会被打断。`multiprocessing.Value` 不是原子计数器：对它的 `.value` 做 `+=` 同样会丢更新，要先拿 `get_lock()`。

@@ -1,0 +1,116 @@
+original	translation	note
+幂等	idempotent
+首领	leader
+跟随者	follower
+副本	replica	copying is replication
+分区	partition
+分片	shard
+偏移量	offset
+位点	offset
+消费者群组	consumer group
+再均衡	rebalance
+延迟	latency	滞后 is lag
+滞后	lag
+吞吐	throughput
+水平扩展	scale out
+限流	rate limiting
+降级	graceful degradation
+熔断	circuit breaker
+削峰	absorb bursts
+对账	reconciliation
+灰度	canary
+兜底	fallback
+口述	say it aloud
+追问	follow-up
+考点	what is being tested
+一句话	in one sentence
+误区	misconception
+八股	stock questions
+叶子	leaf
+高频题	frequently asked question
+题单	problem list
+前缀和	prefix sum
+差分	difference array
+滑动窗口	sliding window
+同向双指针	two pointers moving the same way
+相向双指针	two pointers moving inward
+二分答案	binary search on the answer
+单调栈	monotonic stack
+单调队列	monotonic queue
+并查集	union-find
+字典树	trie
+树状数组	Fenwick tree
+线段树	segment tree
+懒标记	lazy propagation
+回溯	backtracking
+剪枝	pruning
+记忆化	memoization
+动态规划	dynamic programming
+状态转移	state transition
+背包	knapsack
+贪心	greedy
+拓扑排序	topological sort
+最短路	shortest path
+哨兵	sentinel
+循环不变量	loop invariant
+子串	substring
+子数组	subarray
+子序列	subsequence
+滚动数组	rolling array
+写放大	write amplification
+读放大	read amplification
+热点	hot spot	a hot key or hot partition when it is one
+预写日志	write-ahead log
+主键	primary key
+二级索引	secondary index
+回表	lookup back to the clustered index
+覆盖索引	covering index
+脏读	dirty read
+不可重复读	non-repeatable read
+幻读	phantom read
+乐观锁	optimistic locking
+悲观锁	pessimistic locking
+分布式锁	distributed lock
+两阶段提交	two-phase commit
+最终一致	eventual consistency
+强一致	strong consistency
+线性一致	linearizable
+扇出	fan-out
+背压	backpressure
+死信	dead letter
+缓存穿透	cache penetration	lookups of keys that don't exist
+缓存击穿	hot key stampede
+缓存雪崩	cache avalanche	many keys expiring together
+收单	acquiring	of card payments; 收单行 is the acquirer
+发卡行	issuer
+清算	clearing
+结算	settlement
+拒付	chargeback
+复式记账	double-entry bookkeeping
+逃逸分析	escape analysis
+垃圾回收	garbage collection
+协程	coroutine	goroutine in Go
+闭包	closure
+装饰器	decorator	the design pattern: Decorator
+多态	polymorphism
+组合优于继承	composition over inheritance
+策略模式	Strategy pattern
+观察者模式	Observer pattern
+单例	singleton
+状态机	state machine
+竞态	race condition
+死锁	deadlock
+活锁	livelock
+做市	market making
+订单簿	order book
+撮合	matching
+滑点	slippage
+词元	token
+提示词	prompt
+微调	fine-tuning
+蒸馏	distillation
+量化	quantization	in ML; 量化交易 is quantitative trading
+幻觉	hallucination
+召回	retrieval	the pipeline stage; recall when it is the metric
+精排	ranking	the full-ranking stage
+粗排	pre-ranking

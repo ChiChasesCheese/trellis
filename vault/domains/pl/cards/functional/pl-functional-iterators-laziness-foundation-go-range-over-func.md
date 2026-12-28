@@ -8,7 +8,7 @@ step: 5
 Go 1.23 的 range-over-func 和 `iter.Seq`、`iter.Pull` 是什么？为什么 Go 选择了推送式而不是 `Iterator` 接口？
 
 ## A
-Go 1.23 允许 `for ... range` 作用于**函数**：一个形如 `func(yield func(T) bool)` 的函数，就是一个迭代序列（类型别名 `iter.Seq[T]`）。函数内部调用 `yield(v)` 把每个值交给循环体；`yield` 返回 `false` 表示循环体 `break` 了，函数应当尽快返回。
+Go 1.23 允许 `for ... range` 作用于**函数**：一个形如 `func(yield func(T) bool)` 的函数，就是一个迭代序列（标准库把它定义为类型 `iter.Seq[T]`）。函数内部调用 `yield(v)` 把每个值交给循环体；`yield` 返回 `false` 表示循环体 `break` 了，函数应当尽快返回。
 
 ```go
 func Evens(n int) iter.Seq[int] {

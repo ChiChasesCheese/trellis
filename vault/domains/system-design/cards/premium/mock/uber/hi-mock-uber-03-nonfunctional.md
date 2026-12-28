@@ -17,7 +17,7 @@ step: 3
 - **匹配强一致：** 「同一个司机同一时刻不能被派两单；一个订单同一时刻也只问一位司机。」
 - **高吞吐：** 「活动散场时，同一地点可能一次来 10 万个叫车请求，一个都不能丢。」
 - **先算位置写入：** 「1000 万司机 ÷ 5 秒 = 每秒 200 万次位置更新。」
-- **再算成本：** 「每条约 100 字节：200 万 × 100 字节 ≈ 每秒 200 MB。每天 200 万 × 86400 ≈ 1728 亿次写入，按托管键值库每百万次写 1.25 美元，约 21.6 万美元一天。所以位置不能直接写进普通数据库。」
+- **再算成本：** 「每条约 100 字节：200 万 × 100 字节 ≈ 每秒 200 MB。每天 200 万 × 86400 ≈ 1728 亿次写入，按托管键值库每百万次写 0.625 美元，约 10.8 万美元一天。所以位置不能直接写进普通数据库。」
 - **再算能问几位：** 「每位司机 10 秒内决定：60 秒 ÷ 10 秒 = 最多问 6 位。名单排好序，问完没人接，就明确告诉乘客失败。」
 - **线外：** 「隐私合规（GDPR）、容灾、监控、持续发布，我只提一句，不展开。」
 **白板。**
@@ -34,13 +34,13 @@ step: 3
 <rect x="8" y="166" width="324" height="62" rx="6" stroke-width="1.2" style="fill:var(--chip,rgba(59,111,212,0.12));stroke:var(--accent,#3b6fd4)"/>
 <text x="18" y="186" text-anchor="start" font-size="12" font-family="sans-serif" font-weight="bold" fill="currentColor">高吞吐①：司机位置上报</text>
 <text x="18" y="201" text-anchor="start" font-size="12" font-family="sans-serif" fill="currentColor">1000 万 ÷ 5 秒 = 200 万次写/秒</text>
-<text x="18" y="216" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">→ 约 21.6 万美元/天，不能直接写库（深入一）</text>
+<text x="18" y="216" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">→ 约 10.8 万美元/天，不能直接写库（深入一）</text>
 <rect x="8" y="236" width="324" height="62" rx="6" stroke-width="1.2" style="fill:var(--chip,rgba(59,111,212,0.12));stroke:var(--accent,#3b6fd4)"/>
 <text x="18" y="256" text-anchor="start" font-size="12" font-family="sans-serif" font-weight="bold" fill="currentColor">高吞吐②：活动散场同地点 10 万请求</text>
 <text x="18" y="271" text-anchor="start" font-size="12" font-family="sans-serif" fill="currentColor">请求不能丢，实例崩溃也不能丢</text>
 <text x="18" y="286" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">→ 队列 + 分片（深入三）</text>
 <text x="8" y="314" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">写入量：200 万 × 100 字节 ≈ 200 MB/秒</text>
-<text x="8" y="332" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">每天 1728 亿次 × 1.25 美元/百万次</text>
+<text x="8" y="332" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">每天 1728 亿次 × 0.625 美元/百万次</text>
 <text x="8" y="350" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">线外：隐私合规、容灾、监控、持续发布</text>
 </svg>
 白板上新增：四张便签，每张三行：需求、数字、它逼出的设计。后面的深入问题就从这四张里选。

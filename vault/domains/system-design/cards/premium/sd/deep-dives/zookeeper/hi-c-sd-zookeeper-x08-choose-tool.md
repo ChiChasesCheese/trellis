@@ -12,6 +12,6 @@ step: 7
 ## A
 - **(a) Kubernetes 自带：** 底层就是 etcd，用 Service 做服务发现，用 ConfigMap 放配置，不需要再装 ZooKeeper。
 - **(b) 云原生配置服务：** AWS 用 Parameter Store，托管、几乎零运维。
-- **(c) ZooKeeper：** 这些系统需要它做复制协调、元数据，是依赖，不是可选项。
+- **(c) HBase 用 ZooKeeper，ClickHouse 用自带的 Keeper：** HBase 靠 ZooKeeper 做协调，是依赖，不是可选项；ClickHouse 的复制协调由 ClickHouse Keeper 承担，它兼容 ZooKeeper 的客户端协议，不必再装 ZooKeeper。
 - **(d) KRaft：** Kafka 新版本用自带共识替代 ZooKeeper，少部署一套组件。
 - **一般原则：** 优先平台自带或系统内置的方案；只有系统本身要求它，或在设计深层基础设施时才主动引入 ZooKeeper。

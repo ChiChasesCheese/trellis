@@ -24,8 +24,8 @@ CPython 的 `list.extend` 是 C 层实现，直接操作底层数组，并不会
 flowchart TB
     E["CountingList().extend([1, 2, 3])"] --> L["list.extend（C 层）"]
     L --> A["直接写底层数组"]
-    L -.->|"不回调"| P["self.append：added += 1"]
-    U["UserList.extend"] --> P
+    L -.->|"不回调"| P["self.append"]
+    U["MutableSequence"] --> P
 ```
 
-如果确实需要"覆盖一个方法、所有路径都生效"的语义：改为继承 `collections.UserList`（纯 Python 实现，方法之间彼此调用，self-use 有保证），或者用组合——包一个 `list`，自己去转发和记录每个操作。
+如果确实需要"覆盖一个方法、所有路径都生效"的语义：改为继承 `collections.abc.MutableSequence`（自己实现五个基本方法，它的 `extend` 会逐个调用 `self.append`；`collections.UserList` 不行，它的 `extend` 直接转给内部的 `list`），或者用组合——包一个 `list`，自己去转发和记录每个操作。

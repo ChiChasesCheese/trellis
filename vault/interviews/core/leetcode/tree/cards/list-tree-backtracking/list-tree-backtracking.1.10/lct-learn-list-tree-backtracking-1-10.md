@@ -95,7 +95,7 @@ class LRUCache:                      # LC 146，OrderedDict 版
 ```
 
 **要点。**
-- 手写双向链表怎么做？：节点存 `key, val, prev, next`，哨兵环 `root.next` 最新、`root.prev` 最旧；`remove(x)` 与 `push_front(x)` 各改四个指针，逐出末尾时靠节点里的 `key` 反查并删表。
+- 手写双向链表怎么做？：节点存 `key, val, prev, next`，哨兵环 `root.next` 最新、`root.prev` 最旧；`remove(x)` 改两个指针，`push_front(x)` 改四个，逐出末尾时靠节点里的 `key` 反查并删表。
 - 为什么必须双向？：摘下中间节点要把前驱接到后继，单向链表得遍历才找到前驱；堆做不到 `O(1)` 摘走任意元素。
 - LC 460、LC 432 怎么改？：元素从「键」变成「桶」：460 是 `freq → 有序字典` 加 `min_freq`（新键置 `1`，仅当旧桶变空且等于 `min_freq` 才加一）；432 是按计数升序串起的桶链表，`inc/dec` 只在相邻桶间搬，最大最小在两端。
 - LC 1171 怎么做？：不是设计题，前缀和加哈希：第一遍记每个前缀和**最后一次**出现的节点，第二遍让 `node.next = last[s].next`，哨兵兜住头被删。

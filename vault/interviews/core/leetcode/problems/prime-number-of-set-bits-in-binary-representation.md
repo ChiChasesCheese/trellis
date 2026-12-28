@@ -7,7 +7,7 @@ slug: prime-number-of-set-bits-in-binary-representation
 给整数区间 `[left, right]`，统计其中有多少个数的二进制表示里 `1` 的个数是质数。
 
 ## A
-**一句话。** 数值不超过 `10⁶`（不到 20 位），置位数最多 19，把 20 以内的质数存成集合，逐个数查 `popcount` 是否在里面。
+**一句话。** 数值不超过 `10⁶`（最多 20 位），置位数最多 19，把 20 以内的质数存成集合，逐个数查 `popcount` 是否在里面。
 
 ```python
 def count_prime_set_bits(left, right):
