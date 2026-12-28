@@ -403,6 +403,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `qi-backtest-overfitting-multiple-testing-2` | the prop team screens 200 signals, the answer says 5000 | 2026-12-27 |
 | `anki-1787522037708` | the -55% Nasdaq figure is from Shumway and Warther (1999), not Shumway (1997) | 2026-12-27 |
 | `anki-1787522037768` | Tokyo closes at 15:30 since November 2024; it closes before New York opens, not 进行到一半时 (which quant card: check the domain) | 2026-12-27 |
+| `aii-capex-gw-cost` | 7330 ÷ 38 mixes units; ÷ 380 (the English is right) | 2026-12-27 |
+| `aii-chain-money-flow-exam` | chips are upstream, not 下游 | 2026-12-27 |
+| `aii-dc-financing` | the closing line is reversed: debt outlasting the equipment is the mismatch (aii-valuation-bubble) | 2026-12-27 |
+| `aii-china-chips-checkpoints` | says three things, lists four | 2026-12-27 |
 
 ## Settled
 
