@@ -274,6 +274,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `craft-thin-service-fat-domain-1-service-holds-no-inventory` | the comment 服务锁只保护目录，立刻放开 stands on the instance's own lock, which protects sold | 2026-12-27 |
 | `craft-command-event-fact-3-state-from-facts` | says 四种生命周期事件 but lists three | 2026-12-27 |
 | `craft-order-side-effects-by-reversibility-1-irreversible-last` | the question asks about 三种顺序, the answer runs two | 2026-12-27 |
+| `pl-memory-substructural-types-table` | lists -race among leak detection tools; it is a data race detector | 2026-12-27 |
+| `pl-errors-panics-table` | says unwinding across an FFI boundary in Rust is undefined behavior; since Rust 1.81 extern "C" aborts, extern "C-unwind" allows it (check) | 2026-12-27 |
+| `pl-conc-green-threads-evolution` | says the early green threads of Java and Rust were N:1; Rust's libgreen was M:N | 2026-12-27 |
+| `pl-conc-async-await-best-practice` | says tokio's JoinSet cancels the others when one fails; it aborts only when dropped or told to | 2026-12-27 |
+| `pl-memory-memory-safety-foundation-bounds-ub, pl-memory-memory-safety-principle` | 第 5 个元素 where index 5 is meant (minor) | 2026-12-27 |
 
 ## Settled
 
