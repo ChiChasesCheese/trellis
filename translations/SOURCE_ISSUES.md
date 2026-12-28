@@ -237,6 +237,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `craft-effective-dated-versions-3-append-only-or-backfill` | the demo says issued bills changed, but ts=150 had no price before the backfill | 2026-12-27 |
 | `craft-conservation-invariant-reconcile-2-cache-reconcile-under-lock` | move locks in parameter order, so opposite transfers can deadlock | 2026-12-27 |
 | `craft-make-unmake-undo-log-1-mutate-then-restore` | the output labels 46656 as nodes; that is the number of leaves | 2026-12-27 |
+| `hi-c-lld-parking-lot-b01-py-money-time` | says / converts to float first; int / int gives a correctly rounded quotient, the loss is in the float result | 2026-12-27 |
+| `hi-c-lld-elevator-n19-ext-concurrency, hi-c-lld-elevator-b03-py-inbox` | the queue is said to need no lock at all, but two calls can still pick the same idle elevator, as b03 admits | 2026-12-27 |
+| `hi-c-lld-scarcity-b01-py-pool-ctx` | "always returned on an exception": _ok and _make run after get but before the try, so an exception there loses a slot | 2026-12-27 |
+| `hi-c-lld-coordination-n13-bursty` | calls the spike 100x; the card's own numbers (10,000/s against 100 workers at 10/s) give 10x | 2026-12-27 |
+| `hi-c-lld-bookmyshow-n11-atomic-book, hi-c-lld-bookmyshow-x04-duplicate-seats` | the first validates seat ids inside the lock, the second says to finish validation before locking | 2026-12-27 |
 
 ## Settled
 
