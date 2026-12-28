@@ -15,14 +15,14 @@ design 定好了，要让 agent 动手。`tasks.md`（任务拆解）里的一�
 
 ```markdown
 ### Task 3: 实现 GitHub 采集模块
-**描述**：调用 API 取 commit，返回 CommitRecord 列表
+**描述**：调用 API 取 commit，返回 CollectResult（是否成功 + CommitRecord 列表）
 **输入**：design.md §3（数据模型）、§4.1（接口契约）
 **输出**：collector/github.py + tests/test_github.py
 **依赖**：Task 2
 **验收标准**：
 - [ ] collect() 签名符合 design.md §4.1
 - [ ] 每个 CommitRecord 含全部 7 个字段且类型正确
-- [ ] 超时重试 3 次（间隔 5s），仍失败返回空列表 + 错误日志
+- [ ] 超时重试 3 次（间隔 5s），仍失败返回 success=False + 错误日志
 - [ ] mock 数据的单元测试全部通过
 ```
 

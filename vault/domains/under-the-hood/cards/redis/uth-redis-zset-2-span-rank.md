@@ -61,15 +61,15 @@ step: 2
 <text x="4" y="80" text-anchor="start" font-size="9" font-family="sans-serif" style="fill:var(--dim,#6b7280)">L1</text>
 <text x="4" y="54" text-anchor="start" font-size="9" font-family="sans-serif" style="fill:var(--dim,#6b7280)">L2</text>
 <text x="8" y="128" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">查 d: 头 → b (L2, span 2), b → d (L1, span 2)</text>
-<text x="8" y="146" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">把走过的 span 加起来: 2 + 2 = 4, d 排第 4</text>
-<text x="8" y="172" text-anchor="start" font-size="11" font-family="sans-serif" fill="currentColor">ZRANK = 沿查找路径累加每次向右走的 span</text>
+<text x="8" y="146" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">把走过的 span 加起来: 2 + 2 = 4, d 排第 4, ZRANK 返回 3</text>
+<text x="8" y="172" text-anchor="start" font-size="11" font-family="sans-serif" fill="currentColor">ZRANK = 沿查找路径累加向右走的 span, 再减 1</text>
 <text x="8" y="190" text-anchor="start" font-size="11" font-family="sans-serif" fill="currentColor">ZRANGE 按排名取元素, 也沿 span 跳, 不必逐个数</text>
 <text x="8" y="208" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--dim,#6b7280)">升层概率 1/4: 模拟一百万次平均层数约 1.33, P = 1/2 约 2</text>
 </svg>
 
 **细节。**
 
-- 查找路径上，把每次“向右走”的 span 累加，就是目标的排名
+- 查找路径上，把每次“向右走”的 span 累加，就是目标排第几；`ZRANK` 从 0 数，返回它减 1
 - 反过来，`ZRANGE` 按排名取元素，也是沿着 span 跳，不必逐个数
 - 升层概率 1/4，模拟一百万次平均层数约 1.33，P = 1/2 则约 2
 

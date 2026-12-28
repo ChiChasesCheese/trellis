@@ -28,7 +28,7 @@ flowchart TD
   A -.-> D["对话里蒸发"]
 ```
 
-**计分：** 共 12 题，答"是"0–3 个为重度 vibe coding，4–7 中度，8–11 轻度，12 个说明你已经在做 SDD。
+**计分：** 完整清单共 12 题（上表列了 7 题），答"是"0–3 个为重度 vibe coding，4–7 中度，8–11 轻度，12 个说明你已经在做 SDD。
 
 <details class="pt" markdown="1"><summary>出处</summary>
 

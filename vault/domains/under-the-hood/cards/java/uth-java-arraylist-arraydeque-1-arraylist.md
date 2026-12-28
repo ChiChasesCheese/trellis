@@ -12,7 +12,7 @@ step: 1
 ## A
 **背景。** 想按下标秒取，又要随时往后添加：数据得放在一整块连续内存里，可这一块放满后没法原地变大，只能搬到更大的新块，复制全部旧数据。如果每加一个就搬一次，太贵；所以搬家时多要一些空位。
 
-**结构。** 一个 `Object[] elementData` 加一个 `size`；满了就 `Arrays.copyOf` 到更大的新数组。例：容量 10 的数组放满，再 `add` 一个，搬进容量 15 的新数组（复制 10 个），之后 5 次 `add` 都不用搬。
+**结构。** 一个 `Object[] elementData` 加一个 `size`；满了就 `Arrays.copyOf` 到更大的新数组。例：容量 10 的数组放满，再 `add` 一个，搬进容量 15 的新数组（复制 10 个），之后 4 次 `add` 都不用搬。
 
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 190">
 <text x="20" y="20" text-anchor="start" font-size="12" font-family="sans-serif" style="fill:var(--dim,#6b7280)">旧数组 容量 10 已满</text>

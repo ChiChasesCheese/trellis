@@ -5,47 +5,8 @@ against primary sources, mend the card, then redo its English (the hash asks for
 
 | card or node | what looks wrong | reported |
 |---|---|---|
-| `aid-pr-open-by-agent` | the line "一个 PR 混多件事…" has lost its label (probably 常见错法): mistakes read as advice | 2026-12-27 |
-| `aid-sdd-urgent-bug` | "30-60-30 的一小时" does not fit the drawing (10 / 30–40 / 10–20 minutes) nor add up to an hour | 2026-12-27 |
-| `aid-skills-activation` | says a wrongly injected skill only costs tokens and changes no behaviour; aid-skills-routing says the body is instructions the agent follows | 2026-12-27 |
-| `aid-ctxfile-prune` | "六行剩两行", but line 6 is marked 改, not deleted | 2026-12-27 |
-| `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
-| `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
 | `hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
-| `aie-hybrid-search-rrf` | A and C are both rank 1 in the keyword list; with C at rank 2 its score is 1/62, the order stays | 2026-12-27 |
-| `aie-model-select-build-vs-buy` | Zoom's terms: the change came earlier in 2023, the outcry in August (check) | 2026-12-27 |
-| `aie-model-licenses-checklist` | Llama's license on training with its output: 3.1 and later allow it with conditions (check) | 2026-12-27 |
-| `aie-tool-idempotency-retry` | the key refund:{order_id}:{amount} blocks a legitimate second refund of the same amount, as aie-tool-unknown-outcome-reconcile and aie-tool-side-effect-answer warn | 2026-12-27 |
-| `aie-embedding-dedup-cluster` | the opening paragraph says the same thing twice | 2026-12-27 |
-| `aie-reuse-past-session` | lists SWE-ContextBench as a source, but never uses it | 2026-12-27 |
-| `aie-regression-noise` | says 200 examples tell apart a gap of 10% or more; by its own table 100 give 10%, so 200 give about 7% | 2026-12-27 |
-| `aie-sandbox-iso-linux-primitives` | says both escapes have nothing to do with configuration; the runc one (CVE-2019-5736) is blocked by user namespaces, and runc is a user-space runtime | 2026-12-27 |
-| `aie-mcp-server-bounded-tested, aie-mcp-python-server-two-tools` | says to page with a cursor, not an offset; the server it tests uses a plain list offset as its cursor | 2026-12-27 |
-| `aie-investigation-eval-scoring` | "unsupported" is defined as cited evidence that doesn't support the cause; the code counts only hypotheses with no evidence | 2026-12-27 |
-| `aie-taskvalid-review` | 保留比例的反面 in the budget formula is unclear (inverse of the share kept?) | 2026-12-27 |
-| `aie-comparative-eval-ranking` | says three bottlenecks, lists four | 2026-12-27 |
-| `aie-agent-run-latency` | says the saving is not the file reading but 3 model calls; of 15 s, 11.4 are model calls and 3.6 reads: "mostly" | 2026-12-27 |
-| `aie-agent-metrics-efficiency` | the Sources mention numbers in the table; the example numbers are in the paragraph | 2026-12-27 |
-| `aie-genui-answer` | last bullet of the cut list (客户端决定数据含义 … 不省) is garbled; the metrics table has no blank line before it | 2026-12-27 |
-| `tlc-python-heapq-3-nlargest` | says the library switches to sorting when k is close to n; heapq calls sorted only when k >= n | 2026-12-27 |
-| `tlc-python-collections-4-deque` | says middle-index access is not supported, then O(n); it is supported, only slicing is not | 2026-12-27 |
-| `tlc-python-idioms-4-walrus` | while (node := stack.pop()) as a classic use: pop() on an empty list raises IndexError | 2026-12-27 |
-| `tlc-python-idioms-7-strings` | gives LC 165 as the contrast of split() and split(" "); 165 splits on "." | 2026-12-27 |
-| `uth-python-dunder-protocols-4-lt-tuple` | implies max uses only <; CPython's max compares with > and works through reflection (minor) | 2026-12-27 |
-| `uth-java-sort-3-timsort-contract` | BROKEN: bare p<q cuts the text off (read as a tag); write p < q, then translate again | 2026-12-27 |
-| `tlc-python-dp-space-compression-5-diagonal` | says left and top-left are 相邻的两格; they are the same slot dp[j-1], new value against old | 2026-12-27 |
-| `uth-java-arraylist-arraydeque-1-arraylist` | says the next 5 adds need no move after the 11th; 4, as its drawing says | 2026-12-27 |
-| `uth-go-rust-go-scheduler-2-steal` | the drawing shows the back half (g4-g6) stolen; runqgrab takes the oldest half from the head (check) | 2026-12-27 |
-| `uth-redis-zset-2-span-rank` | the span sum is a 1-based rank (4); ZRANK returns it minus 1 (3) | 2026-12-27 |
-| `tlc-python-itertools-functools-6-cache` | "fastest when maxsize is a power of 2" is no longer in the docs (check) | 2026-12-27 |
-| `uth-storage-lsm-3-amplification` | says leveled has high read and write amplification and universal is the opposite with high read too; leveled is the lower one for reads | 2026-12-27 |
-| `uth-ai-autograd-2-dependency-count` | the question says 上图里, but the picture is on uth-ai-autograd-1-record-replay | 2026-12-27 |
-| `uth-storage-bloom-3-bits-vs-fp` | 收益递减 is loose: the formula multiplies by a constant 0.62 per bit (minor) | 2026-12-27 |
-| `uth-compose-spring-bean-registry-5-interview` | code comment 依赖在前、被依赖者在后 contradicts itself: 依赖者在后 (the English is right already) | 2026-12-27 |
-| `uth-compose-caffeine-5-ttl-lru` | claims amortized O(1) for get and put; put does heappush, so O(log n) | 2026-12-27 |
-| `tlc-patterns-hashing-6-pitfalls` | item 8: each hash of a long string is O(len); CPython caches a str's hash, only the first costs that | 2026-12-27 |
-| `tlc-patterns-signals-1-n-to-complexity` | 规模暗示不是范围上限：只看一维 n is unclear | 2026-12-27 |
-| `hft-fees-tick-size-tick, hft-fees-tick-size-tick-change, hft-queue-position-why-race` | tick and queue are reversed: a relatively large tick (low price) gives a 1-tick spread and long queues | 2026-12-27 |
+| `hft-queue-position-why-race` | tick and queue are reversed: a relatively large tick (low price) gives a 1-tick spread and long queues | 2026-12-27 |
 | `hft-moldudp64-heartbeat` | the heartbeat carries the next number: 5000 with 4999 received means nothing is missing; should say 4998 | 2026-12-27 |
 | `hft-itch-messages-overview` | only A, E, X, D, U change the book: omits F and C | 2026-12-27 |
 | `hft-halts-luld` | the doubled band after the open was removed in 2020; before the close still covers Tier 1 (check) | 2026-12-27 |

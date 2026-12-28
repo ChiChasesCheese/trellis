@@ -58,7 +58,7 @@ if __name__ == "__main__":
 - **声明清楚：** 名字、描述、带类型的入参；描述标出 `READ`/`WRITE`；返回有类型（`Page`），客户端才拿到结构化内容，返回裸 `dict` 时只有文本；
 - **错误当错误返回，不要当传输故障抛：** 预料之内的失败用 `ToolError`，SDK 把它变成 `is_error=True` 的**工具结果**，消息原文给模型读，模型可以改正再调用。其他异常按"崩溃"处理，模型只看到 `Error executing tool <name>`。协议级错误（JSON-RPC error）留给协议本身出问题的情形；
 - **写 tool 要幂等：** `close_ticket` 要求 `request_id`，重试返回同一结果；
-- **输出要有界：** 返回列表的 tool 必须有服务端强制的条数上限和游标（示例里 `min(limit, 3)` 加 `next_cursor`），因为 tool 输出原样进入模型窗口。
+- **输出要有界：** 返回列表的 tool 必须有服务端强制的条数上限和游标（示例里 `min(limit, 3)` 加 `next_cursor`），因为 tool 输出原样进入模型窗口。示例的游标只是列表下标，翻页途中关掉一张工单就会漏一行；生产里用上次最后一条的 id 做游标。
 
 ```mermaid
 flowchart TD
