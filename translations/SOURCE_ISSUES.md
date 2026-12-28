@@ -294,6 +294,13 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aie-tool-idempotency-retry` | the key refund:{order_id}:{amount} blocks a legitimate second refund of the same amount, as aie-tool-unknown-outcome-reconcile and aie-tool-side-effect-answer warn | 2026-12-27 |
 | `aie-embedding-dedup-cluster` | the opening paragraph says the same thing twice | 2026-12-27 |
 | `aie-reuse-past-session` | lists SWE-ContextBench as a source, but never uses it | 2026-12-27 |
+| `pl-data-strings-intro-go` | says concatenation costs nothing; slicing doesn't copy, concatenation does (pl-data-strings-mechanism) | 2026-12-27 |
+| `pl-rt-ffi-principle, pl-rt-ffi-found-go` | say Go's GC may move objects or strings; its heap GC doesn't move, only stacks do | 2026-12-27 |
+| `pl-rt-ffi-mechanism-cost` | "about 3 to 26 times" doesn't match its own table (Rust is 2 times) | 2026-12-27 |
+| `pl-data-arrays-mechanism` | blames memory layout for the whole gap; for the pure Python loop interpretation is a main cause (pl-rt-perf cards) | 2026-12-27 |
+| `pl-rt-opt-table` | says Python has no type specialization; CPython has had it since 3.11 | 2026-12-27 |
+| `pl-rt-startup-mechanism-footprint, pl-rt-startup-best-practice, pl-rt-startup-pitfall-container-heap` | Java about 201 MB RSS with 200 MB live and a 40 MB baseline doesn't add up; measure again | 2026-12-27 |
+| `pl-meta-dynamic-philosophy-consenting-adults` | 编译器是不可信任的代理人 calls the compiler untrustworthy; meant: an agent that takes nothing on trust | 2026-12-27 |
 
 ## Settled
 
