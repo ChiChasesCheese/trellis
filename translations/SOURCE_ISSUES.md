@@ -224,6 +224,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bank-log-processing-bad-lines` | 延伸: in an ordinary for loop the consumer's errors never enter the generator, wherever yield is; it matters only with gen.throw() | 2026-12-27 |
 | `lcp-keyword-user-blocklists-reflection-appeals-audit, lcp-keyword-user-blocklists-contract-rules` | "the ledger interface is unchanged", but add(user, matches) takes an extra argument while check calls add(user); the sample EventLedger has no exhausted | 2026-12-27 |
 | `ai-decomposition-red-for-right-reason` | the last bullet ends with a semicolon | 2026-12-27 |
+| `money-naive-aware-datetime-mix-typeerror` | says comparing naive with aware raises TypeError; == gives False and != True without an error | 2026-12-27 |
+| `craft-lazy-expiry-settle-on-access-2-settle-in-decorator` | 5 件库存，预留了 3 件 doesn't fit the output (5, then 8): 8 in stock, 3 reserved, 5 free | 2026-12-27 |
+| `craft-per-key-and-sharded-locks-1-lock-per-object` | with a 0.1 s critical section the timings are about 0.2 s and 0.1 s, not 0.32 and 0.20 (run) | 2026-12-27 |
+| `craft-saga-idempotent-compensation-2-compensate-the-failed-step` | the text says the money is taken first and recorded after; the code sets charged before it deducts | 2026-12-27 |
 
 ## Settled
 

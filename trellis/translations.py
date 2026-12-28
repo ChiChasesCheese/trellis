@@ -88,6 +88,7 @@ _NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\d.]*(?:\s*[–—~～到
 
 def _plain(text: str) -> str:
     """without the difference between Chinese and English punctuation"""
+    text = re.sub(r"[,，、]?\s*(?:…+|\.\.\.)", "...", text)
     return re.sub(r"\s", "", text.translate(str.maketrans("，、；：（）！？“”‘’", ",,;:()!?\"\"''")))
 
 
