@@ -30,7 +30,7 @@ flowchart LR
     H --> H1["ZAB：多数确认才提交"]
     H --> H2["写经领导者，读走本地"]
     H --> H3["会话过期删临时节点"]
-    N --> N1["etcd、Consul、KRaft"]
+    N --> N1["etcd、KRaft 等"]
 ```
 
 **关键直觉。**

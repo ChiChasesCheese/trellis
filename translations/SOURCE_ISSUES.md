@@ -6,46 +6,7 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | card or node | what looks wrong | reported |
 |---|---|---|
 | `hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
-| `hft-queue-position-why-race` | tick and queue are reversed: a relatively large tick (low price) gives a 1-tick spread and long queues | 2026-12-27 |
-| `hft-moldudp64-heartbeat` | the heartbeat carries the next number: 5000 with 4999 received means nothing is missing; should say 4998 | 2026-12-27 |
-| `hft-itch-messages-overview` | only A, E, X, D, U change the book: omits F and C | 2026-12-27 |
-| `hft-halts-luld` | the doubled band after the open was removed in 2020; before the close still covers Tier 1 (check) | 2026-12-27 |
-| `hft-os-network-page-faults-mlock-vs-pretouch` | mlock and mlockall also fault pages in; "locking alone, first access still faults" is false | 2026-12-27 |
-| `hft-machine-cache-lines-java-boxed-objects` | a Long is 24 bytes on a default JVM, not 16; hft-order-index-primitive-map says 24 (check: 16 with compressed class pointers) | 2026-12-27 |
-| `hft-os-network-page-faults-pretouch` | 8 GB of huge pages still has to be zeroed, not almost instant | 2026-12-27 |
-| `hft-fix-format` | 9=70 does not match the body length (48) | 2026-12-27 |
 | `hft fat-finger, stale-reference-data, PnL cards` | 元 beside $ amounts | 2026-12-27 |
-| `hft-java-object-layout-soa` | 32-byte orders: a line holds 2, a price sum uses 16 of 64 bytes = 1/4 of the bandwidth, not 1/8 | 2026-12-27 |
-| `hft-measurement-budget-method-amdahl` | the path is 6 µs, the stages add up to 5.7 | 2026-12-27 |
-| `hft-measurement-budget-method-use` | 空转比 is given as the share of polls that find data; it is the share that find nothing | 2026-12-27 |
-| `hft-measurement-timestamps-overhead-and-skew` | 200-300 ns on 6 µs is 3.3%-5%, not 4%-5% | 2026-12-27 |
-| `hft-measurement-benchmarking-warmup-fork, hft-java-jit-tiered` | C2 threshold about 10,000 calls vs about 5000 after C1: say which mode each means | 2026-12-27 |
-| `car-bands-geo-adjustments` | step 3 seems reversed: raises depend on promotion near the top of the band, not the bottom | 2026-12-27 |
-| `car-pivoting-specialties` | the second common mistake calls giving up the title a mistake, then says the title often has to give way | 2026-12-27 |
-| `car-in-convex-ladder` | says the percentage steps are about equal, Meta +52-62%; its table gives E6→E7 +85% | 2026-12-27 |
-| `car-in-level-value-by-company` | Microsoft 63 以下每级 8-14% should be 64 | 2026-12-27 |
-| `car-in-google-front-loaded` | 衰减到 10%-22% mixes two schedules; under 38/32/20/10 it is 10-20% | 2026-12-27 |
-| `car-in-google-signon-to-equity` | 第 3、4 年股权前段更少 is garbled (less equity vests in years 3 and 4) | 2026-12-27 |
-| `car-in-rsu-withholding-gap` | says withholding may exceed the tax owed if the stock falls below the grant price; income and withholding both use the vesting-day price | 2026-12-27 |
-| `car-rl-roy-lee-cluely` | dates the LinkedIn post about the Amazon interview to early 2024; it was early 2025 (check) | 2026-12-27 |
-| `car-rl-levandowski-waymo` | 「$1.79 亿照付」 overstates: bankruptcy, later settled with Uber paying a large part (check; the English says "was still owed") | 2026-12-27 |
-| `car-in-private-rsu-double-trigger` | ties tax on the exercise spread to AMT for all options; ISOs only, NSO spread is ordinary income | 2026-12-27 |
-| `car-rl-meta-gag-arbitration` | 9 U.S.C. §402 covers only sexual assault and harassment disputes; the shortened name reads as a general ban | 2026-12-27 |
-| `cc-input-num-decimal-to-cents, cc-rules-money-float-symptom` | int(7.35*100) is 735, not 734 (run); 4.35 gives 434 | 2026-12-27 |
-| `cc-rules-money-max-digits-overflow` | int64 is about 7 orders of magnitude above 12 digits, not 10 | 2026-12-27 |
-| `cc-rules-round-x-xx5-table` | only odd multiples of 500 land on .5 | 2026-12-27 |
-| `cc-chrono-windows-no-midnight-wrap` | 00:10 is 23 h 20 min before 23:30, not 20 min | 2026-12-27 |
-| `cc-output-formatting-fixed-width` | 4242429999999999 is below 2^53, not above | 2026-12-27 |
-| `cc-toolbox-hash-counter` | most_common's tie order is documented since Python 3.7 | 2026-12-27 |
-| `cc-rules-grp-once-per-group` | the readings give 3 against 1, not a factor of five | 2026-12-27 |
-| `cc-algorithms-greedy-counterexample` | greedy on +5, +5, -10 never needs 3 transfers | 2026-12-27 |
-| `cc-performance-budget-small-n-unlocks` | 5000² = 2.5e7 exceeds 2 s at the deck's own 1e7/s | 2026-12-27 |
-| `cc-python-classes-slots` | a 3-field tuple is larger than a slots object (64 against 56 bytes, run) | 2026-12-27 |
-| `cc-python-portability-structure-map, cc-python-portability-language-cost` | Go structs and Java records work as compound keys | 2026-12-27 |
-| `dag-push-vs-volcano-pull` | upstream and downstream are swapped in the pull sentence: the consumer (downstream) calls the producer's next() | 2026-12-27 |
-| `attrib-warehouse-to-query` | says the gap is exactly the idle cost right after saying cloud services and serverless are missing too; serverless isn't in warehouse metering | 2026-12-27 |
-| `multi-region-no-on-prem-deployment` | 自托管服务 should be 自管理服务 (the English says self-managed) | 2026-12-27 |
-| `flatten-nested-and-row-explosion` | the row count is the sum of the inner array lengths, a product only if all are equally long | 2026-12-27 |
 | `pruning-depth-definition` | 取值为 1 或更大的整数（含小数平均值） contradicts itself | 2026-12-27 |
 | `k8s-volume-resize-exam` | says the file system grows only after the Pod restarts; online expansion is GA since v1.24 (check) | 2026-12-27 |
 | `k8s-probes-beyond` | ties the probe host ban to restricted only; the standards list it under Baseline (check) | 2026-12-27 |

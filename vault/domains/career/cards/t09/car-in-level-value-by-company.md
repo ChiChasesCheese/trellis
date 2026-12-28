@@ -11,7 +11,7 @@ tags: [内幕]
 手上两个 offer，Meta E5 和 Microsoft 63，都叫 Senior。在 Microsoft 争 61→62 的一次晋升，和在 Meta 争 E4→E5，价值差多少？
 
 ## A
-**结论：** Meta、Google 每升一级中位 TC 涨 40–62%；Microsoft 63 以下每级只涨 8–14%。
+**结论：** Meta、Google 在 E6 / L6 以下每升一级中位 TC 涨 40–62%；Microsoft 64 以下每级只涨 8–14%。
 
 **数字：** 美国中位 TC（total compensation，总包）的涨幅，levels.fyi 2026。
 

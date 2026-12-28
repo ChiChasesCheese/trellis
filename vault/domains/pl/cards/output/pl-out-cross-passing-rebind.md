@@ -74,7 +74,7 @@ int main() {
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 320}, "themeVariables": {"fontSize": "18px"}}}%%
-flowchart LR
+flowchart TB
 A["调用者的 a"] --> L["列表 [1]"]
 B["形参 a"] --> L
 B -. "a = [9]" .-> N["新列表 [9]"]

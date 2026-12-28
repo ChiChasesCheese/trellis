@@ -24,11 +24,11 @@ sequenceDiagram
   participant K as Kafka
   A->>D: 崩溃时同步落盘
   A->>A: 下次启动读出，攒批 gzip
-  A->>R: POST envelope（多个事件）
+  A->>R: POST 一批事件
   R->>R: 校验 DSN 与大小
   R->>Q: 扣配额令牌
   Q-->>R: 剩余额度
-  R->>K: 写 ingest-events（acks=all）
+  R->>K: 写入，acks=all
   K-->>R: 已确认
   R-->>A: 200
   A->>D: 删除已发事件

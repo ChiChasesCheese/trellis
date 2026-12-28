@@ -16,7 +16,7 @@ $15.00 x 1/8      = 1.875  -> 1.88 (a two-step tie)
 2.1% of 99        = 2.079  -> 2    (well below the half)
 ```
 
-Construct one deliberately: find the amount that makes the fee end in `.5` (here, any multiple of 500 cents). One exact-tie case, one just below and one just above is a complete test of a rounding rule, and it takes a minute.
+Construct one deliberately: find the amount that makes the fee end in `.5` (here, any odd multiple of 500 cents). One exact-tie case, one just below and one just above is a complete test of a rounding rule, and it takes a minute.
 
 ## Q zh
 提交之前，你要对着取整规则手工核对哪些算例？
@@ -31,4 +31,4 @@ $15.00 x 1/8      = 1.875  -> 1.88 (a two-step tie)
 2.1% of 99        = 2.079  -> 2    (well below the half)
 ```
 
-自己刻意构造一个：找出让手续费恰好以 `.5` 结尾的金额（这里是 500 分的任意倍数）。一个恰好平局、一个略低、一个略高，就构成对取整规则的完整测试，而且只要一分钟。
+自己刻意构造一个：找出让手续费恰好以 `.5` 结尾的金额（这里是 500 分的奇数倍）。一个恰好平局、一个略低、一个略高，就构成对取整规则的完整测试，而且只要一分钟。

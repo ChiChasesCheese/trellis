@@ -14,8 +14,8 @@ step: 5
 
 **写入路径。**
 ```mermaid
-flowchart LR
-  K["Kafka grouped-events"] --> W1["事件写入消费者"]
+flowchart TB
+  K["Kafka 已归组事件"] --> W1["事件写入消费者"]
   W1 -->|"批量 1 万行以上"| CH[("ClickHouse 事件表")]
   W1 -->|"按 event_id 写对象"| OS[("对象存储 原始事件")]
   K --> W2["计数消费者"]

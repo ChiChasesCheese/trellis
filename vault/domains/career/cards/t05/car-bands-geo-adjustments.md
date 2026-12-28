@@ -27,7 +27,7 @@ flowchart TD
 **怎么做：**
 1. 问："Could you tell me how location affects the band for this role, and which location band I'd be in?"
 2. 问你在 band 的哪个位置："Where would this offer sit within the band for the level?"
-3. 接 offer 后你在 band 里越靠近底部，之后涨幅越多取决于晋升。
+3. 接 offer 后你在 band 里越靠近顶部，之后涨幅越多取决于晋升。
 4. 搬家或转远程之后，问薪酬是否会重新定位。
 
 **常见错法：** 只比数字，不比 band 位置；不知道换地区会降薪；用别的城市的数据当筹码，对方的 band 不看它。
