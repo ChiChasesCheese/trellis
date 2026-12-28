@@ -265,6 +265,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-types-null-safety-history-evolution` | typo: 向 `Option` 那样 should be 像 | 2026-12-27 |
 | `craft-error-boundaries-and-failure-taxonomy-4-name-every-outcome` | the code has six members incl. DUPLICATE, the text says cut to five and the output has no duplicate line; the last print's line is missing too | 2026-12-27 |
 | `craft-source-of-truth-and-derived-caches-4-two-authorities` | the key point leaves the remote half until last, but the order given has the bank in the middle | 2026-12-27 |
+| `pl-abstraction-pattern-matching-pitfall-python-name-capture` | says the capture overwrites the module's RED; inside a function only a local RED is bound (run). 前面没有别的分支时 is probably 后面 | 2026-12-27 |
+| `pl-abstraction-typeclasses-foundation-haskell-dictionary` | says read "5" :: Int takes no argument; read takes a string | 2026-12-27 |
+| `pl-abstraction-generics-foundation-java-generics` | type parameters after the method name; in a Java declaration they come before the return type | 2026-12-27 |
+| `pl-types-gradual-typing-unique-annotations-data` | says Java generic information cannot be obtained at runtime; signatures of classes, fields and methods are kept | 2026-12-27 |
+| `pl-abstraction-interfaces-traits-history-evolution` | Java 1.0 dated 1995; announced 1995, JDK 1.0 shipped January 1996 | 2026-12-27 |
+| `pl-types-type-conversions-unique-rust-tiers` | output may be TryFromIntError(()), not TryFromIntError(PosOverflow) (run it) | 2026-12-27 |
 
 ## Settled
 
