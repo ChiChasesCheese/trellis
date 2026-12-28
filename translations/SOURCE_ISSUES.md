@@ -221,6 +221,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `debugging-heisenbugs-hash-order` | ten local runs are ten processes with ten salts, so "one pytest run is one process" does not explain ten greens | 2026-12-27 |
 | `reading-mindiff-smallest` | the question says non-pro plans are charged 1 yuan too much, but the fix raises the price from 5 to 6 | 2026-12-27 |
 | `parsing-io-regex-grammar-before-float` | 0 < r < 1000 is simply False for nan, so it is rejected; only the negated form lets it through | 2026-12-27 |
+| `bank-log-processing-bad-lines` | 延伸: in an ordinary for loop the consumer's errors never enter the generator, wherever yield is; it matters only with gen.throw() | 2026-12-27 |
+| `lcp-keyword-user-blocklists-reflection-appeals-audit, lcp-keyword-user-blocklists-contract-rules` | "the ledger interface is unchanged", but add(user, matches) takes an extra argument while check calls add(user); the sample EventLedger has no exhausted | 2026-12-27 |
+| `ai-decomposition-red-for-right-reason` | the last bullet ends with a semicolon | 2026-12-27 |
 
 ## Settled
 

@@ -54,6 +54,7 @@ already exists and passes, skip it.
    The path in a card's header uses the titles of the tree as they stand in `translations/en/leetcode-tree.jsonl`.
    Mock interviews: 你说 What you say; 白板 Whiteboard; 白板上新增 New on the whiteboard; 为什么这样说 Why say it this way; 面试官可能接着问 What the interviewer may ask next; 常见失分 Common ways to lose points.
    知识点 Concepts; 延伸 Going further.
+   评分点 Scoring points; 参考答案 Reference answer; 核心重构手法 Core Refactorings; 并发模式 Concurrency Patterns.
    In every LeetCode card: 一句话 In one sentence; 图解 Picture; 复杂度 Complexity; 易错点 Pitfalls; 追问 Follow-ups; 同模式 Same
    pattern.
 3. **No doubled glosses.** 「幂等（idempotent）」 is just "idempotent"; 「首领（leader，负责写入）」 is "leader (takes the
