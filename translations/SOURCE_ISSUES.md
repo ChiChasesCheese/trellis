@@ -101,6 +101,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-sd-payment-system-b04-token-vault` | a token has no relation to the card number "or uses format-preserving encryption": FPE output is derived from the card number with a key | 2026-12-27 |
 | `hi-pt-payment-batch-processing-4-unknown-timeout` | tells the merchant "failed, please retry" on an unknown timeout, against its own title and hi-c-sd-payment-system-x03 | 2026-12-27 |
 | `hi-sdx-fu-flash-redis-vs-db-roles` | 100,000/s is "approaching" the database ceiling, given as a few thousand/s | 2026-12-27 |
+| `lct-maximum-number-of-operations-to-move-ones-to-the-end` | second pitfall and follow-up say move the right-hand 1s first; it is left first: on 1010 left first gives 3 (the maximum), right first 2 | 2026-12-27 |
+| `lct-minimum-deletions-to-make-character-frequencies-unique` | second pitfall and first follow-up say going from large to small saves deletions; the order makes no difference (50,000 random cases) | 2026-12-27 |
+| `lct-non-decreasing-array` | second pitfall says adjacent descents may be fixed by one change; two descents never can. Counting is not enough because one descent may be unfixable, e.g. [3,4,2,3] | 2026-12-27 |
 
 ## Settled
 
