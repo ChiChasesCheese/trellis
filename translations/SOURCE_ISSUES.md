@@ -150,6 +150,13 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-sd-google-docs-n13-dd-storage` | 数十亿篇 × 50KB = 50TB holds only for 1 billion documents | 2026-12-27 |
 | `hi-pt-merchant-product-listings-5-bulk-pipeline, hi-qb-merchant-product-listings` | a 500-row slice is one Kafka message keyed by productId, but a slice holds many products, so one key can't keep per-product order | 2026-12-27 |
 | `hi-pt-nearby-restaurants-app-5-open-now` | openNow from the time at the user's location; should use the restaurant's stored time zone | 2026-12-27 |
+| `hi-sdx-sg-no-all-pairs` | 300⁴ ≈ 81 亿 is called 接近全体用户, but the question has 100 million users: far beyond all of them | 2026-12-27 |
+| `hi-sdx-fu-calendar-10x-rsvp-sharding` | shards Attendee by event ID, yet says the per-user free/busy index goes "in the same direction"; contradicts hi-sdx-cal-rsvp-shard-key (by user) | 2026-12-27 |
+| `hi-sdx-fu-obj-tombstone-compaction-gc` | 67 PB a year from 5 million deletes a day at 1.4x implies 26 MB objects; with the 256 KB of hi-sdx-s3-metadata-shards about 0.67 PB | 2026-12-27 |
+| `hi-sdx-et-05-storage-retention` | 同分区同日到期 is wrong: the partition is toMonday(timestamp), its rows expire over a week | 2026-12-27 |
+| `pay-landscape-money-vs-info-problem` | UPI under RTGS with no chargebacks; it credits at once but banks settle net in batches, and has a dispute process (check) | 2026-12-27 |
+| `hi-sdx-et-02-sdk-ingest` | a 24-hour dedup window "covers" resends at next start; an app may be reopened days later | 2026-12-27 |
+| `hi-sdx-tp-05-hermetic` | clearing on-chip memory before every shard seems to undo the "model already loaded" affinity of hi-sdx-tp-03-priority-scheduler (minor) | 2026-12-27 |
 
 ## Settled
 
