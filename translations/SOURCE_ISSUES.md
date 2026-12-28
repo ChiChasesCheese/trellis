@@ -247,6 +247,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `craft-deterministic-tie-break-3-heap-sequence` | alphabetical order is build, docs, lint, not docs, build, lint | 2026-12-27 |
 | `craft-heapq-tuple-ordering-2-max-heap, craft-heapq-tuple-ordering-5-across-problems` | "heapq has only a min-heap": Python 3.14 added heappush_max, heappop_max and others (check) | 2026-12-27 |
 | `craft-context-managers-for-invariants-6-scales-transaction-lease` | a thread that dies holding a lock doesn't release it; it stays locked until the process exits | 2026-12-27 |
+| `hi-qb-api-circuit-breaker, hi-pt-api-circuit-breaker-11-with-retry-timeout` | the first has retry innermost, the second retry outside the breaker | 2026-12-27 |
+| `hi-pt-api-circuit-breaker-6-failure-detection` | consecutive failures "suit low-traffic calls", then low traffic is named as a weakness | 2026-12-27 |
+| `hi-qb-battleship-game-design` | says two of the four started/finished combinations are meaningless; only one is | 2026-12-27 |
+| `hi-pt-credit-token-balance-9-namedtuple` | says a data class needs extra code for comparison; @dataclass generates __eq__. What it lacks is tuple unpacking | 2026-12-27 |
 
 ## Settled
 
