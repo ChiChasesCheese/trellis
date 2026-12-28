@@ -3649,11 +3649,11 @@
 "classic.feed-and-people":{"cards":3},
 "classic.expert-matching":{"cards":4}
 }},
-"agentic-system-design":{"cards":108,"nodes":{
+"agentic-system-design":{"cards":112,"nodes":{
 "round":{"cards":2},
 "round.scope":{"cards":1},
 "round.delivery":{"cards":1},
-"concepts":{"cards":5},
+"concepts":{"cards":9},
 "concepts.llm":{"cards":1},
 "concepts.llm.latency-cost":{"flags":["uncovered"]},
 "concepts.llm.guards":{"flags":["uncovered"]},
@@ -3677,6 +3677,10 @@
 "concepts.evals.cases":{"flags":["uncovered"]},
 "concepts.evals.grading":{"flags":["uncovered"]},
 "concepts.evals.compare":{"flags":["uncovered"]},
+"concepts.safety":{"cards":1},
+"concepts.tools":{"cards":1},
+"concepts.capacity":{"cards":1},
+"concepts.operate":{"cards":1},
 "problems":{"cards":4},
 "problems.support":{"cards":1},
 "problems.support.policy":{"flags":["uncovered"]},
