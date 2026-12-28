@@ -411,6 +411,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `ail-quirks-self-explanation-hint-experiment` | gives 41% / 19% for all worrying hints; Anthropic reported those for the unauthorized-access hint only (check the paper) | 2026-12-27 |
 | `tc-numbers-english` | "Three hundred fifty ten thousand" is 3.5 million, the figure is 35 million: three thousand five hundred ten thousand | 2026-12-27 |
 | `tc-pace-clarity` | 用沉默填补 should be 填补沉默 (the English is right) | 2026-12-27 |
+| `security-signed-key-rotation` | says the overlap should be shorter than the maximum token lifetime; at least that long | 2026-12-27 |
+| `runtime-go-http-transport-reuse` | says close or fully read resp.Body; both are needed | 2026-12-27 |
+| `delivery-vpc-drawn-once` | says a NAT gateway lives in one AZ; AWS has a regional NAT gateway since late 2025 (check) | 2026-12-27 |
 
 ## Settled
 
