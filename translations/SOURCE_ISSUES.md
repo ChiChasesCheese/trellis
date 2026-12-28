@@ -128,6 +128,14 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-all-paths-from-source-lead-to-destination` | "meeting any visited vertex in an undirected graph is a cycle": the parent must be excluded | 2026-12-27 |
 | `hi-qb-key-value-store, hi-pt-key-value-store-8-big-value` | 2 GB in 8 MB chunks is 250 blocks in one and 256 in the other | 2026-12-27 |
 | `hi-qb-online-chess-platform, hi-pt-online-chess-platform-11-leaderboard` | a leaderboard of 100 million users takes "a few GB" in one and about 10 GB in the other; at 100 B each 10 GB is right | 2026-12-27 |
+| `hi-c-sd-online-auction-x05-push-vs-poll-cost` | 50,000 merged pushes/s "even fewer than polling", but the card's own polling figure is about 16,700/s | 2026-12-27 |
+| `hi-sdx-fu-auction-soft-close-cap` | 20 windows × 60 s ≈ 1200 s is wrong: each bid resets the countdown early; expected (e³ − 1) ÷ 0.05 ≈ 382 s, about 6 minutes | 2026-12-27 |
+| `hi-c-sd-instagram-x09-key-design, hi-c-sd-instagram-x10-cursor` | a ZSET score is a double (53 exact bits): a 64-bit Snowflake ID loses precision, a 128-bit ULID can't be a score | 2026-12-27 |
+| `hi-sdx-fu-dcache-slot-granularity` | with 16384 fixed slots a slot's share of the key space does not change, only the slots per node fall | 2026-12-27 |
+| `hi-c-sd-yelp-n08-no-queue, hi-ov-yelp-1-map, hi-c-sd-yelp-x06-read-qps` | about 1 write/s (also n01, 3-when, x01) against 11.6/s | 2026-12-27 |
+| `hi-c-sd-strava-x09-shard-key` | friends' activities are "on a few shards", then the list visits every friend's shard | 2026-12-27 |
+| `bagu-link-instagram-1-map` | opens with 读多写多; the rest of the topic says read-heavy, write-light | 2026-12-27 |
+| `hi-c-sd-camelcamelcamel-x07-chart-granularity` | 720 hourly points for 30 days, but the data has one point every 3 hours (240) | 2026-12-27 |
 
 ## Settled
 
