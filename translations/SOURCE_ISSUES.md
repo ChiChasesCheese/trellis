@@ -375,6 +375,17 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `car-rl-levandowski-waymo` | 「$1.79 亿照付」 overstates: bankruptcy, later settled with Uber paying a large part (check; the English says "was still owed") | 2026-12-27 |
 | `car-in-private-rsu-double-trigger` | ties tax on the exercise spread to AMT for all options; ISOs only, NSO spread is ordinary income | 2026-12-27 |
 | `car-rl-meta-gag-arbitration` | 9 U.S.C. §402 covers only sexual assault and harassment disputes; the shortened name reads as a general ban | 2026-12-27 |
+| `cc-input-num-decimal-to-cents, cc-rules-money-float-symptom` | int(7.35*100) is 735, not 734 (run); 4.35 gives 434 | 2026-12-27 |
+| `cc-rules-money-max-digits-overflow` | int64 is about 7 orders of magnitude above 12 digits, not 10 | 2026-12-27 |
+| `cc-rules-round-x-xx5-table` | only odd multiples of 500 land on .5 | 2026-12-27 |
+| `cc-chrono-windows-no-midnight-wrap` | 00:10 is 23 h 20 min before 23:30, not 20 min | 2026-12-27 |
+| `cc-output-formatting-fixed-width` | 4242429999999999 is below 2^53, not above | 2026-12-27 |
+| `cc-toolbox-hash-counter` | most_common's tie order is documented since Python 3.7 | 2026-12-27 |
+| `cc-rules-grp-once-per-group` | the readings give 3 against 1, not a factor of five | 2026-12-27 |
+| `cc-algorithms-greedy-counterexample` | greedy on +5, +5, -10 never needs 3 transfers | 2026-12-27 |
+| `cc-performance-budget-small-n-unlocks` | 5000² = 2.5e7 exceeds 2 s at the deck's own 1e7/s | 2026-12-27 |
+| `cc-python-classes-slots` | a 3-field tuple is larger than a slots object (64 against 56 bytes, run) | 2026-12-27 |
+| `cc-python-portability-structure-map, cc-python-portability-language-cost` | Go structs and Java records work as compound keys | 2026-12-27 |
 
 ## Settled
 

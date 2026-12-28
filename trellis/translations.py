@@ -118,7 +118,8 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
         if lost:
             out.append(f"{k}: code lost or changed: {lost[:5]}")
         # up to twelve may be spelled out
-        gone = sorted(n for n in _numbers(bare_zh) - _numbers(en) if not (n.isdigit() and int(n) <= 12))
+        spaced = _numbers(re.sub(r"(?<=\d) (?=\d{3}\b)", "", bare_zh))  # 50 000 is 50,000 in English
+        gone = sorted(n for n in min(_numbers(bare_zh) - _numbers(en), spaced - _numbers(en), key=len) if not (n.isdigit() and int(n) <= 12))
         if gone:
             out.append(f"{k}: numbers lost: {gone[:8]}")
     return out
