@@ -391,6 +391,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `multi-region-no-on-prem-deployment` | 自托管服务 should be 自管理服务 (the English says self-managed) | 2026-12-27 |
 | `flatten-nested-and-row-explosion` | the row count is the sum of the inner array lengths, a product only if all are equally long | 2026-12-27 |
 | `pruning-depth-definition` | 取值为 1 或更大的整数（含小数平均值） contradicts itself | 2026-12-27 |
+| `k8s-volume-resize-exam` | says the file system grows only after the Pod restarts; online expansion is GA since v1.24 (check) | 2026-12-27 |
+| `k8s-probes-beyond` | ties the probe host ban to restricted only; the standards list it under Baseline (check) | 2026-12-27 |
+| `k8s-ssa-notes` | the diagram has the HPA doing an apply; it updates replicas through the scale subresource | 2026-12-27 |
+| `k8s-traffic-routing-notes, k8s-traffic-distribution-beyond` | topology-aware-hints was replaced by service.kubernetes.io/topology-mode in v1.27 (check) | 2026-12-27 |
+| `k8s-pod-container-exam` | asks "can they scale independently?" but wants the answer "must" (the English is right already) | 2026-12-27 |
 
 ## Settled
 
