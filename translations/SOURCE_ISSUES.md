@@ -407,6 +407,8 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aii-chain-money-flow-exam` | chips are upstream, not 下游 | 2026-12-27 |
 | `aii-dc-financing` | the closing line is reversed: debt outlasting the equipment is the mismatch (aii-valuation-bubble) | 2026-12-27 |
 | `aii-china-chips-checkpoints` | says three things, lists four | 2026-12-27 |
+| `ail-agents-reliability-compounding-errors` | calls 95%^20 an upper bound; errors can be corrected, so the real rate can be higher | 2026-12-27 |
+| `ail-quirks-self-explanation-hint-experiment` | gives 41% / 19% for all worrying hints; Anthropic reported those for the unauthorized-access hint only (check the paper) | 2026-12-27 |
 
 ## Settled
 

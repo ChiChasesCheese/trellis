@@ -83,7 +83,7 @@ _PATH = re.compile(r"`[^`\n]*[/.][^`\n]*`|[^\s`，、]*/[^\s`，、]*\.\w+")    
 _CODE = re.compile(r"`([^`\n]+)`")
 _TAG = re.compile(r"</?(?:details|summary|svg|rect|line|polygon|polyline|circle|path|g|text|br|table|tr|td|th|ul|ol|li|b|i|sup|sub)\b", re.I)
 # 3 万, 1.2 亿 and 15 秒 are written another way in English; a bare number is not
-_NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\d.]*(?:\s*[–—~～到-]\s*\d[\d.]*)?\s*[万亿千百])")
+_NUMBER = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?(?![\d.]*(?:\s*[–—~～到-]\s*\d[\d.]*)?\s*多?\s*[万亿千百])")
 
 
 def _plain(text: str) -> str:
@@ -99,7 +99,7 @@ def _numbers(text: str) -> set[str]:
 def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> list[str]:
     """What a machine can tell is wrong with a translation. It says nothing about whether it reads well."""
     out = []
-    big = {n.replace(",", "") for n in re.findall(r"(\d[\d,.]*)\s*[万亿]", "\n".join(source.values()))}  # 1050 亿 is $105 billion, in a formula too
+    big = {n.replace(",", "") for n in re.findall(r"(\d[\d,.]*)\s*多?\s*[万亿]", "\n".join(source.values()))}  # 1050 亿 is $105 billion, in a formula too
     for k, zh in source.items():
         en = done.get(k, "")
         if zh.strip() and not en.strip():
