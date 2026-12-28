@@ -15,6 +15,7 @@ def test_faults_finds_what_a_machine_can():
     assert tr.faults({"t": "题"}, {}, "en") == ["t: missing"]
     assert tr.faults({"a": "依次 `2x、3x`"}, {"a": "In turn `2x, 3x`"}, "en") == []
     assert tr.faults({"a": "约 100–200 万，重试 30 次"}, {"a": "1 to 2 million, 30 retries"}, "en") == []
+    assert tr.faults({"a": "输出 `一万零三`"}, {"a": "Prints `一万零三`"}, "en") == []
     path = "`week1/02-四层金字塔.md`"                              # a file's name is not a leftover
     assert tr.faults({"a": f"见 {path}"}, {"a": f"See {path}"}, "en") == []
     assert tr.faults({"a": "见 `别的/文件.md`"}, {"a": f"See {path}"}, "en") != []

@@ -103,7 +103,8 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
         if zh.strip() and not en.strip():
             out.append(f"{k}: missing")
             continue
-        left = len(CJK.findall(_PATH.sub(lambda m: "" if m[0] in zh else m[0], en)))
+        kept = _PATH.sub(lambda m: "" if m[0] in zh else m[0], en)
+        left = sum(c not in _NUMERALS for c in CJK.findall(kept))  # a card may be about Chinese numerals
         if lang not in HAN and left > max(4, 0.03 * len(CJK.findall(zh))):
             out.append(f"{k}: {left} Chinese characters left")
         if len(_FENCE.findall(zh)) != len(_FENCE.findall(en)):
@@ -124,6 +125,7 @@ def faults(source: Mapping[str, str], done: Mapping[str, str], lang: str) -> lis
 
 # What a translator never touches: code blocks and drawings. In a piece each stands as ⟦n⟧, with only its words inside.
 _PART = re.compile(r"^(?P<f>```|~~~).*?^(?P=f)[ \t]*$|<svg\b.*?</svg>", re.M | re.S)
+_NUMERALS = "零一二三四五六七八九十百千万亿两"
 _WORDS = re.compile(r"(?<=>)(?:(?!</?[a-zA-Z]).)+(?=</?[a-zA-Z])", re.S)     # the words of a drawing, bare < and > too
 _SLOT = re.compile(r"⟦(\d+)⟧(?:\n(.*?)\n?⟦/\1⟧)?", re.S)
 _LINE = re.compile(r"^(\d+)> ?(.*)$", re.M)
