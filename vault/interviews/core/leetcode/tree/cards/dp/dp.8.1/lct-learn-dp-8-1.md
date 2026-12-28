@@ -93,7 +93,7 @@ def longest_palindrome_subseq(s):
     return f[0][n - 1]
 ```
 
-**③ 空间优化。** 只读上一行（`i + 1`）和本行左边，压成一行；左上角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
+**③ 空间优化。** 只读上一行（`i + 1`）和本行左边，压成一行；左下角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
 
 ```python
 def longest_palindrome_subseq(s):
@@ -103,7 +103,7 @@ def longest_palindrome_subseq(s):
         f[i] = 1
         pre = 0                          # f[i+1][j-1]；j = i + 1 时是 f[i+1][i] = 0
         for j in range(i + 1, n):
-            tmp = f[j]                   # f[i+1][j]，下一格的左上角
+            tmp = f[j]                   # f[i+1][j]，下一格的左下角
             if s[i] == s[j]:
                 f[j] = pre + 2
             else:
@@ -121,6 +121,6 @@ def longest_palindrome_subseq(s):
 - 子序列与子串混淆：两端不等时子串是 `0`，子序列要继续取较大者。
 - ② 循环顺序错：`i` 正序会读到还没算的 `f[i+1][j-1]`，必须 `i` 从大到小。
 - ① 边界漏掉 `i > j`：`"aa"` 中 `dfs(1, 0)` 要返回 `0`，`dfs(i+1, j-1) + 2` 才得 `2`。
-- ③ 用 `f[j - 1]` 代替 `pre` 当左上角：它已经是本行的 `f[i][j-1]`，`"cbbd"` 得 `3`，应为 `2`。
+- ③ 用 `f[j - 1]` 代替 `pre` 当左下角：它已经是本行的 `f[i][j-1]`，`"cbbd"` 得 `3`，应为 `2`。
 
 **对应题目。** LC 516 最长回文子序列、LC 1216 验证回文串 III

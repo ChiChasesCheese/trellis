@@ -11,42 +11,7 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aid-ctxfile-prune` | "六行剩两行", but line 6 is marked 改, not deleted | 2026-12-27 |
 | `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
 | `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
-| `lct-maximize-score-after-n-operations` | says passing the operation number doubles the states; mask determines it, so it is only redundant | 2026-12-27 |
-| `lct-learn-dp-8-1, lct-longest-palindromic-subsequence, lct-valid-palindrome-iii, lct-minimum-insertion-steps-to-make-a-string-palindrome` | ③ calls f[i+1][j-1] 左上角; the picture has it at the lower left (the English says "diagonal cell") | 2026-12-27 |
 | `hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
-| `lct-maximum-number-of-operations-to-move-ones-to-the-end` | second pitfall and follow-up say move the right-hand 1s first; it is left first: on 1010 left first gives 3 (the maximum), right first 2 | 2026-12-27 |
-| `lct-minimum-deletions-to-make-character-frequencies-unique` | second pitfall and first follow-up say going from large to small saves deletions; the order makes no difference (50,000 random cases) | 2026-12-27 |
-| `lct-non-decreasing-array` | second pitfall says adjacent descents may be fixed by one change; two descents never can. Counting is not enough because one descent may be unfixable, e.g. [3,4,2,3] | 2026-12-27 |
-| `lct-wiggle-sort-ii` | last follow-up: equal numbers end up 最多相隔一个位置, 不会相邻; reversing the halves puts them far apart | 2026-12-27 |
-| `lct-learn-grid-1` | first pitfall: [[1,0,1]] 应得 2 is LC 200's island count; the card's code is max_area (LC 695), right answer 1. Name the problem | 2026-12-27 |
-| `lct-broken-calculator` | second pitfall: the loop does not 一直加 1, it alternates +1 and ÷2 (1→2→1) | 2026-12-27 |
-| `lct-points-that-intersect-with-cars` | follow-up: code span `start +1` should be `start` 处 `+1` | 2026-12-27 |
-| `lct-candy-crush` | space given as O(mn); the code marks in place, O(1) extra | 2026-12-27 |
-| `lct-keys-and-rooms` | the picture text is backwards: a room can't be opened when none of its keys are in reachable rooms | 2026-12-27 |
-| `lct-learn-graph-3-1` | LC 1631's key given as the maximum height on the path; that is LC 778, 1631 uses the maximum adjacent difference | 2026-12-27 |
-| `lct-detonate-the-maximum-bombs` | says reachable sets in a directed graph don't contain one another; if i reaches j, i's contains j's | 2026-12-27 |
-| `lct-minimum-jumps-to-reach-home` | "past max(x, largest forbidden) another forward jump can't come back": one backward jump is still allowed, so the reason for the bound is wrong | 2026-12-27 |
-| `lct-all-paths-from-source-lead-to-destination` | "meeting any visited vertex in an undirected graph is a cycle": the parent must be excluded | 2026-12-27 |
-| `lct-minimum-time-to-complete-all-deliveries` | without the total check [1,3],[2,2] gives 5, not 6 (run); T - T//r1 - T//r2 + T//lcm counts hours when both are free, not at least one | 2026-12-27 |
-| `lct-find-minimum-in-rotated-sorted-array-ii` | left += 1 on [1,3,3] gives 1 in the card's open-interval code; 3 needs the closed interval (run) | 2026-12-27 |
-| `lct-closest-prime-numbers-in-range` | leaving 0 and 1 uncleared still gives [2,3]: the loop starts at 2 (run) | 2026-12-27 |
-| `lct-prime-number-of-set-bits-in-binary-representation` | 10⁶ needs exactly 20 bits, not under 20 | 2026-12-27 |
-| `lct-elimination-game` | the g(n) formula is wrong (n=2 gives 2, should be 1): the right side is f(n), g(n) = n + 1 - f(n) | 2026-12-27 |
-| `lct-learn-math-7-10` | [1,1,5] behaves the same with > and >=, so it shows nothing | 2026-12-27 |
-| `lct-learn-math-7-8` | k=3, [1,2,3] leaves no candidates, so >= returns [], not all three | 2026-12-27 |
-| `lct-random-pick-index` | in the wrong order randrange(0) raises an error; not "never chosen" | 2026-12-27 |
-| `lct-minimize-the-maximum-value-of-gcd-connected-array` | 公倍数 should be a number sharing a factor | 2026-12-27 |
-| `lct-find-the-winner-of-an-array-game` | 最大值赢不了就是它不败 is garbled (the English says "the maximum never loses") | 2026-12-27 |
-| `lct-largest-rectangle-in-histogram` | with the left[st.pop()] = i bug, [2,4] still gives 4, not 8 (run) | 2026-12-27 |
-| `lct-count-submatrices-with-all-ones` | popping with > does not double count; same results (run) | 2026-12-27 |
-| `lct-minimum-cost-tree-from-leaf-values` | < instead of <= gives the same results (run) | 2026-12-27 |
-| `lct-final-prices-with-a-special-discount-in-a-shop` | in [10,1,1,6] the first 1 becomes 0, not the second | 2026-12-27 |
-| `lct-learn-monotonic-stack-3` | with these boundaries arr[i] is the rightmost minimum, not the leftmost (check) | 2026-12-27 |
-| `lct-shortest-palindrome` | "aaa…ab" is not an O(n²) case: the second prefix tried is already a palindrome | 2026-12-27 |
-| `lct-learn-string-our-number-text` | with (4,"IV") before (5,"V") 4 is still IV; 5 and 8 break | 2026-12-27 |
-| `lct-length-of-last-word` | without i >= 0 "Hello" raises IndexError, not a miscount or endless loop | 2026-12-27 |
-| `lct-learn-string-10` | with numRows = 1 the row index goes out of range; the direction doesn't keep flipping | 2026-12-27 |
-| `lct-number-of-visible-people-in-a-queue` | the repeated-heights follow-up is garbled; popping equals and then adding 1 overcounts | 2026-12-27 |
 | `quality-raise-from` | a plain raise inside except does not lose the original: Python sets __context__ and shows both; `from exc` marks it as the direct cause | 2026-12-27 |
 | `oop-self-use-override-trap` | UserList.extend calls self.data.extend, not self.append; the text and the diagram's edge are both wrong | 2026-12-27 |
 | `oop-default-methods` | a Protocol can carry concrete methods; classes that inherit from it explicitly get them | 2026-12-27 |

@@ -38,7 +38,7 @@ def is_valid_palindrome(s, k):
     return f[0][n - 1] <= k
 ```
 
-**③ 空间优化。** 只读上一行和本行左边，压成一行；左上角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
+**③ 空间优化。** 只读上一行和本行左边，压成一行；左下角 `f[i+1][j-1]` 在被覆盖前用 `pre` 记住。
 
 ```python
 def is_valid_palindrome(s, k):
@@ -47,7 +47,7 @@ def is_valid_palindrome(s, k):
     for i in range(n - 1, -1, -1):
         pre = 0                          # f[i+1][j-1]；j = i + 1 时是 f[i+1][i] = 0
         for j in range(i + 1, n):
-            tmp = f[j]                   # f[i+1][j]，下一格的左上角
+            tmp = f[j]                   # f[i+1][j]，下一格的左下角
             if s[i] == s[j]:
                 f[j] = pre
             else:
@@ -62,7 +62,7 @@ def is_valid_palindrome(s, k):
 - 两端不同写成 `1 + dfs(i+1, j-1)`：一次删掉两端，`"abc"`、`k = 1` 会得 `True`，应为 `False`。
 - ① 漏掉 `i >= j`：`"ab"` 的 `dfs(1, 1)` 走相等分支读 `s[2]`，`IndexError`。
 - ① 漏掉 `@cache`：同一区间反复展开成指数级，实际只有 `O(n²)` 个状态。
-- ③ 用 `f[j - 1]` 代替 `pre` 当左上角：它已经是本行的值，`"mbadm"`、`k = 2` 得 `False`，应为 `True`。
+- ③ 用 `f[j - 1]` 代替 `pre` 当左下角：它已经是本行的值，`"mbadm"`、`k = 2` 得 `False`，应为 `True`。
 
 **追问。**
 - 要输出删了哪些字符？：记录每个状态的决策，从 `(0, n-1)` 倒推。

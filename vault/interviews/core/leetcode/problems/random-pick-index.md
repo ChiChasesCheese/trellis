@@ -28,7 +28,7 @@ class Solution:
 
 **易错点。**
 - 概率写成 `1/n` 或固定概率：必须随已见个数变成 `1/cnt`，这样每个位置最终被选中的概率都是 `1/总数`。
-- 先 `cnt += 1` 再抽：`randrange(cnt)` 里 `cnt` 已是含本次的个数，顺序反了第一个位置永远选不上。
+- 先 `cnt += 1` 再抽：`randrange(cnt)` 里 `cnt` 已是含本次的个数，顺序反了，第一次就是 `randrange(0)`，报 `ValueError`。
 - 把 `random.randrange(cnt) == 0` 换成 `randint(0, cnt)`：多一个取值，概率变成 `1/(cnt+1)`。
 
 **追问。**
