@@ -324,6 +324,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-cpp-raii-ownership-found-rule-of-zero-five` | says the fix saves 8 lines, the class shown has 6 | 2026-12-27 |
 | `pl-cpp-templates-concepts-found-sfinae` | implies C++98 code used std::enable_if, which came in C++11 (Boost's before) | 2026-12-27 |
 | `pl-cpp-philosophy-mechanism-pay-for-use` | std::string is 24 bytes only in libc++ (32 in libstdc++); copying a short string allocates nothing | 2026-12-27 |
+| `pl-out-cross-passing-rebind` | BROKEN: bare vector<int> in the bold labels cuts the text off; put the type in backticks, then translate again | 2026-12-27 |
+| `pl-out-cross-passing-copy-move` | BROKEN: the closing fence has text on its line, so the block swallows what follows; move the note to its own line, then translate again | 2026-12-27 |
+| `pl-out-cross-numbers-divmod` | div_euclid / rem_euclid do not always round down: 7.div_euclid(-2) is -3, floor is -4 | 2026-12-27 |
+| `pl-out-cross-equality-containers` | "Java 21 的 record": record is final since Java 16 | 2026-12-27 |
+| `pl-sig-java-intro-virtual-threads, pl-sig-java-best-practice` | synchronized pinning is largely fixed since JDK 24 (JEP 491); the advice applies to 21, not 25 | 2026-12-27 |
 
 ## Settled
 
