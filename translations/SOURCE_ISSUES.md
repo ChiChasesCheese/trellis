@@ -386,6 +386,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `cc-performance-budget-small-n-unlocks` | 5000² = 2.5e7 exceeds 2 s at the deck's own 1e7/s | 2026-12-27 |
 | `cc-python-classes-slots` | a 3-field tuple is larger than a slots object (64 against 56 bytes, run) | 2026-12-27 |
 | `cc-python-portability-structure-map, cc-python-portability-language-cost` | Go structs and Java records work as compound keys | 2026-12-27 |
+| `dag-push-vs-volcano-pull` | upstream and downstream are swapped in the pull sentence: the consumer (downstream) calls the producer's next() | 2026-12-27 |
+| `attrib-warehouse-to-query` | says the gap is exactly the idle cost right after saying cloud services and serverless are missing too; serverless isn't in warehouse metering | 2026-12-27 |
+| `multi-region-no-on-prem-deployment` | 自托管服务 should be 自管理服务 (the English says self-managed) | 2026-12-27 |
+| `flatten-nested-and-row-explosion` | the row count is the sum of the inner array lengths, a product only if all are equally long | 2026-12-27 |
+| `pruning-depth-definition` | 取值为 1 或更大的整数（含小数平均值） contradicts itself | 2026-12-27 |
 
 ## Settled
 
