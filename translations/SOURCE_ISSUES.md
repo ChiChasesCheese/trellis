@@ -126,6 +126,8 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-detonate-the-maximum-bombs` | says reachable sets in a directed graph don't contain one another; if i reaches j, i's contains j's | 2026-12-27 |
 | `lct-minimum-jumps-to-reach-home` | "past max(x, largest forbidden) another forward jump can't come back": one backward jump is still allowed, so the reason for the bound is wrong | 2026-12-27 |
 | `lct-all-paths-from-source-lead-to-destination` | "meeting any visited vertex in an undirected graph is a cycle": the parent must be excluded | 2026-12-27 |
+| `hi-qb-key-value-store, hi-pt-key-value-store-8-big-value` | 2 GB in 8 MB chunks is 250 blocks in one and 256 in the other | 2026-12-27 |
+| `hi-qb-online-chess-platform, hi-pt-online-chess-platform-11-leaderboard` | a leaderboard of 100 million users takes "a few GB" in one and about 10 GB in the other; at 100 B each 10 GB is right | 2026-12-27 |
 
 ## Settled
 
