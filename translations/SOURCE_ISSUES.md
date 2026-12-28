@@ -420,6 +420,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `tr-triage-build-failures-phases, tr-triage-build-failures-causes-build` | say provisioning an integration fails in the deploy step after a green build; the sources of tr-triage-build-failures-stop-rules say before the build | 2026-12-27 |
 | `tr-test-infra-environments-hw-ladder` | "slow to fast" puts the functional simulator before RTL simulation; RTL is normally much slower | 2026-12-27 |
 | `tr-test-infra-results-failure` | says CI takes pytest exit code 5 for success; it is non-zero | 2026-12-27 |
+| `src-pf-autonomy-metric` | "about three more weeks at the current pace" doesn't fit 20 cases in two weeks: 100 cases take about 8 more weeks, and a 90% lower bound at 95% needs about 200 (compute) | 2026-12-27 |
+| `src-software-project-physics` | option B says the date is unchanged and also a week later | 2026-12-27 |
+| `src-async-remote, src-working-backwards-pr-faq, src-one-pager-for-leadership, src-design-review-as-reviewer` | the Sources section talks about how the card was made (a 404, "not in the library", how the list was put together): keep only the citation | 2026-12-27 |
 
 ## Settled
 
