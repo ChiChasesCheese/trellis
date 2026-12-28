@@ -88,6 +88,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-ov-dropbox-1-map` | 50 GB in 5 MiB parts exceeds 10,000 parts only for 50 GiB (10,240); 50 GB is about 9,537 (minor) | 2026-12-27 |
 | `hi-sdx-fu-ticket-hold-vs-decrement` | the question spreads 1 million buyers over a minute, the answer divides by 10 seconds without saying why | 2026-12-27 |
 | `hi-ans-fb-news-feed-04-hybrid` | the threshold steps are numbered 1, 2, 4; step 3 is missing | 2026-12-27 |
+| `lct-minimum-score-triangulation-of-polygon` | says nothing faster than O(n^3) is known; Hu–Shing solves this form in O(n log n) | 2026-12-27 |
+| `lct-maximum-length-of-subarray-with-positive-product` | ③ says 四个数组压成两个变量, but ② has two arrays, pos and neg | 2026-12-27 |
+| `lct-maximize-score-after-n-operations` | says passing the operation number doubles the states; mask determines it, so it is only redundant | 2026-12-27 |
+| `lct-learn-dp-8-1, lct-longest-palindromic-subsequence, lct-valid-palindrome-iii, lct-minimum-insertion-steps-to-make-a-string-palindrome` | ③ calls f[i+1][j-1] 左上角; the picture has it at the lower left (the English says "diagonal cell") | 2026-12-27 |
 
 ## Settled
 
