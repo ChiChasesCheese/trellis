@@ -167,6 +167,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-length-of-last-word` | without i >= 0 "Hello" raises IndexError, not a miscount or endless loop | 2026-12-27 |
 | `lct-learn-string-10` | with numRows = 1 the row index goes out of range; the direction doesn't keep flipping | 2026-12-27 |
 | `lct-number-of-visible-people-in-a-queue` | the repeated-heights follow-up is garbled; popping equals and then adding 1 overcounts | 2026-12-27 |
+| `pay-ledger-double-entry-failure-missing-leg` | the merchants hit are "rate 0", yet should have received 97.10, not 100; at rate 0, 100 is right. The branch must have caught merchants who pay a fee | 2026-12-27 |
+| `bagu-ledger-design-1-double-entry` | the 500-coin gap came from editing the balance field with no entry, yet the fix appends reversing entries; rebuild the field from the entries | 2026-12-27 |
+| `pay-correctness-webhooks-events-failure-lost-callback` | the outage runs 04:00–04:40, but events from about 03:50 would have been delivered; retries last about 1 hour, longer than the outage | 2026-12-27 |
+| `pay-reconciliation-three-way-failure-short-deposit` | step 1 blames the channel's calculation, step 3 finds our own books missed a chargeback | 2026-12-27 |
+| `pay-reconciliation-settlement-cash-flow` | cost is proportional to the days paid early, not the days promised, as its own formula says | 2026-12-27 |
+| `pay-cross-border-multi-currency-pricing-three-currencies` | 12,000 ÷ 162 is 74.07, not 74.00 (minor) | 2026-12-27 |
 
 ## Settled
 
