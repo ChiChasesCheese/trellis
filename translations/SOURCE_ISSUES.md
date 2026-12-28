@@ -190,6 +190,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `bagu-shell-log-2-grep-sed-xargs` | a file name cannot contain / either; the claim is true of paths | 2026-12-27 |
 | `bagu-k8s-pod-3-oomkilled-evicted` | raising only the limit does not let more Pods fit (scheduling counts requests), it increases overcommit; and "eviction deletes the Pod" against its own example (kept as Failed) | 2026-12-27 |
 | `bagu-llm-basics-1-token-sampling-hallucination` | the question asks about Top-P, the answer never explains it | 2026-12-27 |
+| `fluency-time-monotonic-vs-wall` | says // 1_000_000 truncates toward 0; Python's // rounds down | 2026-12-27 |
+| `data-invariants-conservation, data-invariants-concurrency` | transfer debits src before it touches dst: an unknown dst raises KeyError after the debit and the money is lost; check dst first (run) | 2026-12-27 |
+| `api-error-contract-retryable` | the heading "4xx: don't retry" is too broad: 429 is retriable two bullets later, 408 usually too | 2026-12-27 |
 
 ## Settled
 
