@@ -231,6 +231,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-x-money-value-objects-rounding-2-compare` | 整数 micro 单位（万分之一金币）: micro is one millionth; either the name or the fraction is off | 2026-12-27 |
 | `hi-c-lld-intro-x02-lost-update` | "可低至 2" and then "no guarantee of at least anything" contradict each other | 2026-12-27 |
 | `hi-c-lld-delivery-x06-map-extension` | `Game` 只调用 `makeMove` looks reversed: makeMove is Game's method (the English says it "only gets calls to") | 2026-12-27 |
+| `craft-dependency-graph-cycle-detection-4-recalc-once` | users, naive and both prints appear twice in the code, the output shows them once | 2026-12-27 |
+| `craft-single-flight-coalescing-1-cache-stampede, craft-single-flight-coalescing-2-order-and-handoff` | the cache isn't rechecked inside the lock: a thread that missed earlier can become a second leader, so "1 load" isn't guaranteed | 2026-12-27 |
+| `craft-retry-backoff-dead-letter-5-across-problems-and-scales` | 27 requests means 3 attempts per layer; 3 retries per layer would give 64 | 2026-12-27 |
+| `craft-effective-dated-versions-3-append-only-or-backfill` | the demo says issued bills changed, but ts=150 had no price before the backfill | 2026-12-27 |
+| `craft-conservation-invariant-reconcile-2-cache-reconcile-under-lock` | move locks in parameter order, so opposite transfers can deadlock | 2026-12-27 |
+| `craft-make-unmake-undo-log-1-mutate-then-restore` | the output labels 46656 as nodes; that is the number of leaves | 2026-12-27 |
 
 ## Settled
 
