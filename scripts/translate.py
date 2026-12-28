@@ -103,7 +103,7 @@ def cut(files: Folder, domain: str, a: argparse.Namespace) -> None:
     print(f"{domain}: {n} texts in {len(pieces) if n else 0} pieces" + (f"; {waiting} have no current {a.via} yet" if waiting else ""))
 
 
-def take(files: Folder, path: Path, keep: bool) -> int:
+def take(files: Folder, path: Path, keep: bool, accept: frozenset[str] = frozenset()) -> int:
     m = PIECE.match(path.name)
     if not m:
         raise SystemExit(f"{path.name}: expected <domain>-<n>.<lang>.md")
@@ -118,7 +118,7 @@ def take(files: Folder, path: Path, keep: bool) -> int:
     wrong = {k: ["not translated"] for k in asked if k not in got} | {k: ["not asked for"] for k in got if k not in asked}
     wrong |= {k: ["its source has changed: cut again"] for k in asked if k in got and k not in base}
     wrong |= {k: f for k in asked if k in got and k in base
-              and (f := [f"{n}: {x}" for n, (_, b) in put[k].items() for x in b] + tr.faults(base[k], got[k], lang))}
+              and (f := [f"{n}: {x}" for n, (_, b) in put[k].items() for x in b] + ([] if k in accept else tr.faults(base[k], got[k], lang)))}
     for k, f in wrong.items():
         print(f"{path.name} {k}: {'; '.join(f)}")
     if keep:
@@ -148,6 +148,7 @@ def main() -> int:
     ap.add_argument("--from", dest="via")
     ap.add_argument("--names", action="store_true")
     ap.add_argument("--cards", action="store_true")
+    ap.add_argument("--accept", action="append", default=[], metavar="ID", help="import this text although the check complains: you read it")
     ap.add_argument("--chars", type=int, default=14000)
     ap.add_argument("-o", "--out", type=Path)
     a = ap.parse_args()
@@ -156,7 +157,7 @@ def main() -> int:
     if a.do in ("cut", "pairs") and not a.out:
         ap.error("-o DIR is needed")
     if a.do in ("check", "import"):
-        return 1 if sum([take(files, Path(name), a.do == "import") for name in a.what]) else 0
+        return 1 if sum([take(files, Path(name), a.do == "import", frozenset(a.accept)) for name in a.what]) else 0
     if a.do == "status":
         status(files, domains, a.lang)
     elif a.do == "cut":
