@@ -14,7 +14,7 @@ Java 的 `BlockingQueue` 和 Python 的 `queue.Queue` 是什么？有界队列�
 
 **有界队列**：创建时指定容量（Java `new ArrayBlockingQueue<>(2)`，Python `Queue(maxsize=2)`）。生产者比消费者快时，队列满了生产者被阻塞，这就是**背压**（backpressure）：下游慢，自动让上游慢下来，内存不会无限增长。
 
-**结束信号**：它们没有“关闭”的概念，惯例是放一个特殊值作为**毒丸**（poison pill）/哨兵：消费者取到它就退出。
+**结束信号**：`BlockingQueue` 没有“关闭”的概念，惯例是放一个特殊值作为**毒丸**（poison pill）/哨兵：消费者取到它就退出。Python 也这样写；3.13 起还可以调用 `q.shutdown()`，队列取空后 `get()` 抛 `queue.ShutDown`。
 
 Java 实验（容量 2，生产者放 5 个数再放一个毒丸 `-1`，主线程睡 100 毫秒后才开始消费）：
 ```java

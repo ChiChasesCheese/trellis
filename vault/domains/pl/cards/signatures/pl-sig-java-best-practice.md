@@ -13,7 +13,7 @@ step: 8
 2. **用 `record` 和 `sealed` 建模数据**：不可变、`equals`/`hashCode`/`toString` 自带；`switch` 表达式不写 `default`，让编译器检查穷尽性。
 3. **默认不可变**：`final` 字段、不可变集合（`List.of`、`Map.of`），共享时不需要防御性拷贝。
 4. **用组合和接口，少用继承**；框架（Spring）的魔法集中在配置和边界，业务代码保持朴素 Java。
-5. **并发**：I/O 密集用虚拟线程；CPU 密集用固定大小线程池或 `ForkJoinPool`；不要手写锁，优先用 `java.util.concurrent` 的结构；避免 `synchronized` 内阻塞 I/O。
+5. **并发**：I/O 密集用虚拟线程；CPU 密集用固定大小线程池或 `ForkJoinPool`；不要手写锁，优先用 `java.util.concurrent` 的结构；在 21 上用虚拟线程时避免 `synchronized` 内阻塞 I/O（会钉住载体线程，24 起已解决）。
 6. **JVM 参数少而精**：容器里设置 `-XX:MaxRAMPercentage`，让堆随容器内存调整；默认 G1，延迟敏感才评估 ZGC；先测量再调优，不要复制来路不明的参数清单。
 7. **可观测性**：开启 GC 日志（`-Xlog:gc`），在生产使用 JFR 持续录制，监控堆、GC 暂停、线程数、类加载。
 8. **预热与压测**：服务上线前用接近真实的流量预热；基准测试用 JMH。

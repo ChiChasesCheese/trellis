@@ -256,79 +256,23 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `craft-id-generation-2-formatting-is-not-a-limit` | BETWEEN 'PNR0001' AND 'PNR9999' does include PNR10000 as a string; only numbers such as PNR99990 are missed | 2026-12-27 |
 | `craft-sentinels-3-poison-pill-priority` | a duplicate seq doesn't reach an uncomparable field here (name has compare=False); it applies to plain tuples | 2026-12-27 |
 | `craft-dunder-protocols-that-pay-3-call-makes-objects-observers` | says passing the class also passes the type check; callable() does, a static checker should reject it (minor) | 2026-12-27 |
-| `pl-types-strong-weak-best-practice` | Java "x" + a + b is about left associativity (grouping), not 求值顺序 | 2026-12-27 |
-| `pl-foundations-tradeoff-axes-mechanism` | an out-of-bounds read in C cannot reach another process's private memory | 2026-12-27 |
-| `pl-foundations-design-philosophy-unique-zen` | gofmt is a separate tool; the compiler does not enforce its format | 2026-12-27 |
-| `pl-binding-evaluation-strategy-best-practice, pl-binding-evaluation-strategy-pitfall-eager-default` | clippy's or_fun_call is in the nursery group, off by default (check) | 2026-12-27 |
-| `pl-binding-evaluation-order-philosophy-determinism` | Java's floating-point semantics were fully fixed only from Java 17 | 2026-12-27 |
-| `pl-binding-calling-convention-philosophy-no-tail-calls` | "deep recursion does not overflow" in Go contradicts the 1 GB stack limit of the sibling cards | 2026-12-27 |
-| `pl-types-null-safety-history-evolution` | typo: 向 `Option` 那样 should be 像 | 2026-12-27 |
 | `craft-error-boundaries-and-failure-taxonomy-4-name-every-outcome` | the code has six members incl. DUPLICATE, the text says cut to five and the output has no duplicate line; the last print's line is missing too | 2026-12-27 |
 | `craft-source-of-truth-and-derived-caches-4-two-authorities` | the key point leaves the remote half until last, but the order given has the bank in the middle | 2026-12-27 |
-| `pl-abstraction-pattern-matching-pitfall-python-name-capture` | says the capture overwrites the module's RED; inside a function only a local RED is bound (run). 前面没有别的分支时 is probably 后面 | 2026-12-27 |
-| `pl-abstraction-typeclasses-foundation-haskell-dictionary` | says read "5" :: Int takes no argument; read takes a string | 2026-12-27 |
-| `pl-abstraction-generics-foundation-java-generics` | type parameters after the method name; in a Java declaration they come before the return type | 2026-12-27 |
-| `pl-types-gradual-typing-unique-annotations-data` | says Java generic information cannot be obtained at runtime; signatures of classes, fields and methods are kept | 2026-12-27 |
-| `pl-abstraction-interfaces-traits-history-evolution` | Java 1.0 dated 1995; announced 1995, JDK 1.0 shipped January 1996 | 2026-12-27 |
-| `pl-types-type-conversions-unique-rust-tiers` | output may be TryFromIntError(()), not TryFromIntError(PosOverflow) (run it) | 2026-12-27 |
 | `craft-thin-service-fat-domain-1-service-holds-no-inventory` | the comment 服务锁只保护目录，立刻放开 stands on the instance's own lock, which protects sold | 2026-12-27 |
 | `craft-command-event-fact-3-state-from-facts` | says 四种生命周期事件 but lists three | 2026-12-27 |
 | `craft-order-side-effects-by-reversibility-1-irreversible-last` | the question asks about 三种顺序, the answer runs two | 2026-12-27 |
-| `pl-memory-substructural-types-table` | lists -race among leak detection tools; it is a data race detector | 2026-12-27 |
-| `pl-errors-panics-table` | says unwinding across an FFI boundary in Rust is undefined behavior; since Rust 1.81 extern "C" aborts, extern "C-unwind" allows it (check) | 2026-12-27 |
-| `pl-conc-green-threads-evolution` | says the early green threads of Java and Rust were N:1; Rust's libgreen was M:N | 2026-12-27 |
-| `pl-conc-async-await-best-practice` | says tokio's JoinSet cancels the others when one fails; it aborts only when dropped or told to | 2026-12-27 |
-| `pl-memory-memory-safety-foundation-bounds-ub, pl-memory-memory-safety-principle` | 第 5 个元素 where index 5 is meant (minor) | 2026-12-27 |
-| `pl-conc-iomodels-pitfall-writable-spin` | 只读不收的客户端 makes no sense; probably 只发不收 | 2026-12-27 |
-| `pl-conc-iomodels-evolution` | 连接数增长得比线程便宜得多的速度更快 is garbled | 2026-12-27 |
-| `pl-conc-iomodels-best-practice` | HttpClient.timeout does not exist: HttpRequest.Builder.timeout, and the client's connectTimeout | 2026-12-27 |
-| `pl-conc-channels-csp-found-queues, pl-conc-channels-csp-table, pl-conc-channels-csp-best-practice` | say Python queues have no close; queue.Queue.shutdown() exists since 3.13 | 2026-12-27 |
-| `pl-conc-iomodels-table, pl-conc-ioruntimes-found-rust` | async-std is offered as a choice; discontinued in 2025 (check) | 2026-12-27 |
-| `pl-functional-first-class-functions-unique-rust-closure-per-type` | Function and UnaryOperator called incompatible, but UnaryOperator<T> extends Function<T,T> | 2026-12-27 |
-| `pl-functional-iterators-laziness-foundation-go-range-over-func` | iter.Seq is a defined type, not an alias | 2026-12-27 |
-| `pl-functional-recursion-tco-foundation-call-stack` | cites the JVM security manager, disabled for good since JDK 24 | 2026-12-27 |
-| `pl-functional-iterators-laziness-mechanism, pl-functional-iterators-laziness-table` | the same measurement is "about 3 times" in one and "about 2.7 times" in the other | 2026-12-27 |
 | `aie-hybrid-search-rrf` | A and C are both rank 1 in the keyword list; with C at rank 2 its score is 1/62, the order stays | 2026-12-27 |
 | `aie-model-select-build-vs-buy` | Zoom's terms: the change came earlier in 2023, the outcry in August (check) | 2026-12-27 |
 | `aie-model-licenses-checklist` | Llama's license on training with its output: 3.1 and later allow it with conditions (check) | 2026-12-27 |
 | `aie-tool-idempotency-retry` | the key refund:{order_id}:{amount} blocks a legitimate second refund of the same amount, as aie-tool-unknown-outcome-reconcile and aie-tool-side-effect-answer warn | 2026-12-27 |
 | `aie-embedding-dedup-cluster` | the opening paragraph says the same thing twice | 2026-12-27 |
 | `aie-reuse-past-session` | lists SWE-ContextBench as a source, but never uses it | 2026-12-27 |
-| `pl-data-strings-intro-go` | says concatenation costs nothing; slicing doesn't copy, concatenation does (pl-data-strings-mechanism) | 2026-12-27 |
-| `pl-rt-ffi-principle, pl-rt-ffi-found-go` | say Go's GC may move objects or strings; its heap GC doesn't move, only stacks do | 2026-12-27 |
-| `pl-rt-ffi-mechanism-cost` | "about 3 to 26 times" doesn't match its own table (Rust is 2 times) | 2026-12-27 |
-| `pl-data-arrays-mechanism` | blames memory layout for the whole gap; for the pure Python loop interpretation is a main cause (pl-rt-perf cards) | 2026-12-27 |
-| `pl-rt-opt-table` | says Python has no type specialization; CPython has had it since 3.11 | 2026-12-27 |
-| `pl-rt-startup-mechanism-footprint, pl-rt-startup-best-practice, pl-rt-startup-pitfall-container-heap` | Java about 201 MB RSS with 200 MB live and a 40 MB baseline doesn't add up; measure again | 2026-12-27 |
-| `pl-meta-dynamic-philosophy-consenting-adults` | 编译器是不可信任的代理人 calls the compiler untrustworthy; meant: an agent that takes nothing on trust | 2026-12-27 |
-| `pl-trends-safety-table` | says Go's memory model leaves racy programs undefined; it bounds the outcomes, only multiword races can corrupt memory | 2026-12-27 |
-| `pl-trends-safety-philosophy-unsafe-explicit, pl-trends-safety-pitfall-escape-hatch` | Go's runtime is not C/C++: Go plus assembly | 2026-12-27 |
-| `pl-trends-conc-intro-async` | a JavaScript async function runs at once up to its first await; async-std is discontinued | 2026-12-27 |
-| `pl-trends-conc-intro-green, pl-trends-conc-mechanism` | since JDK 24 synchronized no longer pins virtual threads | 2026-12-27 |
-| `pl-eco-compat-mechanism` | from __future__ import annotations never became the default; 3.14 uses deferred evaluation (PEP 649) | 2026-12-27 |
-| `pl-eco-tooling-mechanism` | gofmt output does depend on input layout: it keeps many line breaks and blank lines | 2026-12-27 |
-| `pl-eco-modules-best-practice` | module-info does not encapsulate a library on the classpath | 2026-12-27 |
-| `pl-data-serialization-table` | Jackson supports other formats through modules | 2026-12-27 |
-| `pl-eco-tooling-intro-java` | JUnit 6 is out (2025) (check) | 2026-12-27 |
-| `pl-eco-modules-evolution-boundaries` | Go modules became the default everywhere in 1.16, not 1.13 (check) | 2026-12-27 |
-| `pl-trends-convergence-pitfall-weak-guarantee` | newer Go may allow type parameters on methods (check) | 2026-12-27 |
 | `aie-regression-noise` | says 200 examples tell apart a gap of 10% or more; by its own table 100 give 10%, so 200 give about 7% | 2026-12-27 |
 | `aie-sandbox-iso-linux-primitives` | says both escapes have nothing to do with configuration; the runc one (CVE-2019-5736) is blocked by user namespaces, and runc is a user-space runtime | 2026-12-27 |
 | `aie-mcp-server-bounded-tested, aie-mcp-python-server-two-tools` | says to page with a cursor, not an offset; the server it tests uses a plain list offset as its cursor | 2026-12-27 |
 | `aie-investigation-eval-scoring` | "unsupported" is defined as cited evidence that doesn't support the cause; the code counts only hypotheses with no evidence | 2026-12-27 |
 | `aie-taskvalid-review` | 保留比例的反面 in the budget formula is unclear (inverse of the share kept?) | 2026-12-27 |
 | `aie-comparative-eval-ranking` | says three bottlenecks, lists four | 2026-12-27 |
-| `pl-trends-conc-table, pl-trends-conc-philosophy-keep-the-model, pl-trends-conc-best-practice, pl-trends-conc-pitfall-blocking` | synchronized no longer pins virtual threads since JDK 24 (JEP 491); stated without a version | 2026-12-27 |
-| `pl-trends-conc-evolution-consensus` | free-threaded Python is officially supported, still optional, since 3.14 (PEP 779) | 2026-12-27 |
-| `pl-cpp-compile-time-table` | the question asks about Python, the table has no Python row | 2026-12-27 |
-| `pl-cpp-raii-ownership-found-rule-of-zero-five` | says the fix saves 8 lines, the class shown has 6 | 2026-12-27 |
-| `pl-cpp-templates-concepts-found-sfinae` | implies C++98 code used std::enable_if, which came in C++11 (Boost's before) | 2026-12-27 |
-| `pl-cpp-philosophy-mechanism-pay-for-use` | std::string is 24 bytes only in libc++ (32 in libstdc++); copying a short string allocates nothing | 2026-12-27 |
-| `pl-out-cross-passing-rebind` | BROKEN: bare vector<int> in the bold labels cuts the text off; put the type in backticks, then translate again | 2026-12-27 |
-| `pl-out-cross-passing-copy-move` | BROKEN: the closing fence has text on its line, so the block swallows what follows; move the note to its own line, then translate again | 2026-12-27 |
-| `pl-out-cross-numbers-divmod` | div_euclid / rem_euclid do not always round down: 7.div_euclid(-2) is -3, floor is -4 | 2026-12-27 |
-| `pl-out-cross-equality-containers` | "Java 21 的 record": record is final since Java 16 | 2026-12-27 |
-| `pl-sig-java-intro-virtual-threads, pl-sig-java-best-practice` | synchronized pinning is largely fixed since JDK 24 (JEP 491); the advice applies to 21, not 25 | 2026-12-27 |
 | `aie-agent-run-latency` | says the saving is not the file reading but 3 model calls; of 15 s, 11.4 are model calls and 3.6 reads: "mostly" | 2026-12-27 |
 | `aie-agent-metrics-efficiency` | the Sources mention numbers in the table; the example numbers are in the paragraph | 2026-12-27 |
 | `aie-genui-answer` | last bullet of the cut list (客户端决定数据含义 … 不省) is garbled; the metrics table has no blank line before it | 2026-12-27 |

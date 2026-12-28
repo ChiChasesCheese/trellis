@@ -11,7 +11,7 @@ Java 的工具链为什么由多家工具拼成？JUnit、格式化器、Checkst
 **事实**：JDK 只提供编译器 `javac`、运行时和少数工具（`jshell`、`javadoc`、`jfr`），**没有官方的格式化器、测试框架、统一的静态检查器**。这些都是社区和厂商生态。
 
 **常见的组合**：
-- **JUnit**（目前是 JUnit 5，又称 Jupiter）：事实标准的测试框架，用 `@Test` 注解标记测试方法，配合 Mockito（模拟对象）和 AssertJ（断言库）。运行通常通过 Maven 或 Gradle。
+- **JUnit**（目前是 JUnit 6，写测试用的 API 叫 Jupiter）：事实标准的测试框架，用 `@Test` 注解标记测试方法，配合 Mockito（模拟对象）和 AssertJ（断言库）。运行通常通过 Maven 或 Gradle。
 - **格式化器**：`google-java-format`、Spotless（Maven/Gradle 插件，把格式化接入构建）、IDE 内置格式化。没有唯一标准，每个团队选一个。
 - **Checkstyle**：基于规则检查代码规范（命名、长度、Javadoc）。
 - **SpotBugs**：分析**字节码**找 bug 模式（空指针、资源泄漏）。

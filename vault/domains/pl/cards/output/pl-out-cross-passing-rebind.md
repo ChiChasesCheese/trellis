@@ -27,7 +27,7 @@ public class Main {
     }
 }
 ```
-**C++（参数 vector<int> a）**
+**C++（参数 `vector<int> a`）**
 ```cpp
 void f(vector<int> a) { a.push_back(1); a = {9}; }
 int main() {
@@ -36,7 +36,7 @@ int main() {
     cout << a.size() << endl;
 }
 ```
-**C++（参数 vector<int>& a）**
+**C++（参数 `vector<int>& a`）**
 ```cpp
 void f(vector<int>& a) { a.push_back(1); a = {9}; }
 int main() {
@@ -58,11 +58,11 @@ int main() {
 ```
 [1]
 ```
-**C++（vector<int> a）**
+**C++（`vector<int> a`）**
 ```
 0
 ```
-**C++（vector<int>& a）**
+**C++（`vector<int>& a`）**
 ```
 9 1
 ```

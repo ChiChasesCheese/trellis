@@ -30,4 +30,4 @@ for e in events.iter() { println!("token={:?} readable={}", e.token(), e.is_read
 
 实测（一次测量）：5000 个空闲连接，每个连接一个 tokio 任务，OS 线程固定为 13（工作线程数由核数决定），内存从 2 MB 增到 10 MB，约 1.6 KB 每连接：任务只是一个状态机对象，没有独立的栈。
 
-**设计后果**：运行时是库，所以可以选（tokio、async-std、smol，嵌入式用 embassy）；也因此生态要和某个运行时绑定，库的 API 里常常出现 `tokio::` 类型。
+**设计后果**：运行时是库，所以可以选（tokio、smol，嵌入式用 embassy）；也因此生态要和某个运行时绑定，库的 API 里常常出现 `tokio::` 类型。

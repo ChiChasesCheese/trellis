@@ -15,7 +15,7 @@ step: 8
 4. **CPU 密集的工作不属于 I/O 模型**：单独的线程池或进程池，不要放进事件循环线程。
 
 **必须配置的三样东西**（任何模型下都一样）：
-- **超时**：连接超时、读写超时、整体请求截止时间（Go 的 `context` 和 `http.Server` 超时，Java 的 `HttpClient.timeout`，tokio 的 `timeout`，asyncio 的 `wait_for`）。没有超时的网络调用迟早会让你的连接池被一个卡住的下游耗尽。
+- **超时**：连接超时、读写超时、整体请求截止时间（Go 的 `context` 和 `http.Server` 超时，Java `HttpClient` 的 `connectTimeout` 和 `HttpRequest` 的 `timeout`，tokio 的 `timeout`，asyncio 的 `wait_for`）。没有超时的网络调用迟早会让你的连接池被一个卡住的下游耗尽。
 - **限流与背压**（backpressure）：限制并发数和排队长度；读得比写得快，缓冲区会无限增长。
 - **优雅关闭**：停止接收新连接，等进行中的请求做完或超时，再退出。
 

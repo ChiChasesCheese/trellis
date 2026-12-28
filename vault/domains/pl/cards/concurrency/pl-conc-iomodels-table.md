@@ -12,7 +12,7 @@ Go、Java、Rust、Python、C++ 的标准库分别默认提供哪种 I/O 模型�
 |---|---|---|---|---|
 | Go | 阻塞风格（`conn.Read`） | 非阻塞 fd + 运行时内置的 epoll/kqueue 轮询器 | 代码顺序易读，上万 goroutine 无压力 | 隐藏了调度与内存成本，阻塞型系统调用需要运行时特殊处理 |
 | Java | 经典 `java.io` 阻塞；`NIO` 的 `Selector`（就绪）；JDK 21 起虚拟线程 | 平台线程阻塞，或 Selector + epoll；虚拟线程由 JDK 内部轮询线程唤醒 | 三代 API 共存，生态最大（Netty 做事件驱动，Tomcat 现在可用虚拟线程） | 历史包袱重，要选对 API |
-| Rust | 标准库只有阻塞；异步靠 `Future` + 第三方运行时（tokio、async-std） | mio 封装 epoll/kqueue/IOCP，tokio 在其上调度任务 | 零成本、可控，状态机很小 | 需要选运行时；`async` 的函数着色、取消语义复杂 |
+| Rust | 标准库只有阻塞；异步靠 `Future` + 第三方运行时（tokio、smol） | mio 封装 epoll/kqueue/IOCP，tokio 在其上调度任务 | 零成本、可控，状态机很小 | 需要选运行时；`async` 的函数着色、取消语义复杂 |
 | Python | 阻塞 socket；`asyncio` 事件循环 | `selectors`（epoll/kqueue）；Windows 默认 IOCP | 一个线程撑上万并发；标准库自带 | 单线程跑 Python 代码，不 `await` 的耗时操作会卡住所有任务 |
 | C++ | 标准库没有网络和事件循环，只有阻塞的 iostream；实际用系统调用或 Boost.Asio（事实标准，完成模型的封装） | Asio 在 Windows 用 IOCP，Linux 用 epoll（可选 io_uring） | 想要哪个模型就拿哪个，没有隐含成本 | 没有默认答案，每个项目自己选库；Asio 学习曲线陡 |
 

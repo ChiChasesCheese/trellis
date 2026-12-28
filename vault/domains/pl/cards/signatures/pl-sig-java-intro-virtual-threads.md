@@ -28,7 +28,7 @@ try (var ex = Executors.newVirtualThreadPerTaskExecutor()) {
 **使用要点**：
 1. **不要池化**虚拟线程，每个任务一个新的，它们廉价。
 2. **限制对下游的并发**用 `Semaphore`，而不是靠线程池大小。
-3. **避免在 `synchronized` 内做阻塞 I/O**：JDK 21 里会钉住（pin）载体线程，吞吐退化；用 `ReentrantLock`。（新版本的 JDK 在改进这点。）
+3. **避免在 `synchronized` 内做阻塞 I/O**：JDK 21 里会钉住（pin）载体线程，吞吐退化；用 `ReentrantLock`。JDK 24 起 `synchronized` 不再钉住，这条只针对旧版本。
 4. 线程局部变量（`ThreadLocal`）要少用，因为数量巨大。
 
 **要记住的一点**：虚拟线程是 Java “保持编程模型，替换底层实现”哲学的代表，也是它在云时代保持竞争力的关键一步。

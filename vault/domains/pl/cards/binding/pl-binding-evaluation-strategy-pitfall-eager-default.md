@@ -40,4 +40,4 @@ Python 的日志有同样的坑，只是形式不同：`logging.debug(f"v={obj}"
 
 后果：吞吐和延迟被「不会用到的缺省值」拖累；更糟的是缺省值有副作用时（写日志、发请求、创建连接）会产生莫名其妙的行为，比如缓存命中却仍然查了一次数据库。
 
-对策：缺省值的构造不便宜、不纯，就用延迟版本：`orElseGet`、`unwrap_or_else`，或者直接写成 `if` 分支。用 linter 兜底：Rust 的 clippy `or_fun_call`，Python 的 ruff `G004`（日志中使用 f-string）。
+对策：缺省值的构造不便宜、不纯，就用延迟版本：`orElseGet`、`unwrap_or_else`，或者直接写成 `if` 分支。用 linter 兜底：Rust 的 clippy `or_fun_call`（默认关闭，要手动打开），Python 的 ruff `G004`（日志中使用 f-string）。

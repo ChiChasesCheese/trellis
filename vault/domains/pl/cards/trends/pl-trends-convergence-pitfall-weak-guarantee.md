@@ -34,7 +34,7 @@ case _ as unreachable:
 在没有这一行时，`mypy` 对上面的函数也能指出 `Missing return statement`（真实输出），前提是你运行了它。
 
 **其他同类陷阱**：
-- **Go 泛型**：类型参数不能用在方法上，也没有特化，`Map` 这样的函数能写，但 `slice.Map(...)` 这种链式方法不行；对期待 Java Stream 风格的人是意外。
+- **Go 泛型**：类型参数到 1.27 才能用在方法上，接口方法至今不行，也没有特化；`Map` 这样的函数能写，但内置切片没有 `slice.Map(...)` 这种链式方法；对期待 Java Stream 风格的人是意外。
 - **Python 类型注解**：写错类型，运行时完全不受影响，只在检查器里出错。
 - **Java 的 `var`**：仍是静态类型，但编译器得出的类型可能和预期不同（如 `var list = new ArrayList<>()` 得到的是 `ArrayList<Object>`）。
 
