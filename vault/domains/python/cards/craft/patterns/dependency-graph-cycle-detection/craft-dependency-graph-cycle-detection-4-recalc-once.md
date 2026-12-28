@@ -20,13 +20,6 @@ def naive(c, count):                  # 朴素：每改一格，递归地把下�
     for u in users[c]:
         naive(u, count)
 
-users = {"A": ["B", "C"], "B": ["D"], "C": ["D"], "D": []}   # 谁读了谁；菱形 A -> B, C -> D
-
-def naive(c, count):                  # 朴素：每改一格，递归地把下游全部重算一遍
-    count[c] = count.get(c, 0) + 1
-    for u in users[c]:
-        naive(u, count)
-
 def topo(changed):
     order, seen = [], set()
     def visit(c):
@@ -36,9 +29,6 @@ def topo(changed):
         order.append(c)               # 后序：所有下游都已入列
     visit(changed)
     return order[::-1]                # 反转：自己在前，下游在后
-
-n = {}; naive("A", n); print("朴素递归的重算次数：", n)
-print("拓扑序：", topo("A"), "每格一次")
 
 n = {}; naive("A", n); print("朴素递归的重算次数：", n)
 print("拓扑序：", topo("A"), "每格一次")

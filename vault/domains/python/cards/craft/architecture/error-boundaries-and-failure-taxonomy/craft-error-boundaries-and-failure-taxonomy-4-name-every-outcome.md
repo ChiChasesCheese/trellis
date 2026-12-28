@@ -34,17 +34,19 @@ def next_action(s: Status) -> str:
 
 for s in Status:
     print(f"{s.value:16} -> {next_action(s)}")
-print("只有一个 FAILED 时，上面四种结果的决策都要从日志里猜")
+print("只有一个 FAILED 时，上面四种没发出去的决策都要从日志里猜")
 ```
 
-（枚举还有 `DUPLICATE` 等成员，这里精简到五个，`for s in Status` 逐个打印。）实际输出：
+（真实的枚举成员更多，这里精简到六个，`for s in Status` 逐个打印。）实际输出：
 
 ```
 sent             -> 无需处理
+duplicate        -> 无需处理
 retry_scheduled  -> 稍后重试，不打扰用户
 dead_lettered    -> 告警，人工看死信
 quiet_hours      -> 稍后重试，不打扰用户
 no_address       -> 提示用户补充联系方式
+只有一个 FAILED 时，上面四种没发出去的决策都要从日志里猜
 ```
 
 **为什么。** 被抑制（suppressed）不是失败：用户关了渠道是正常的业务结果，返回值就行，不是异常；调用方 bug、依赖挂了才抛。

@@ -34,9 +34,9 @@ class Pool(Generic[T]):
             conn = self._q.get(timeout=timeout)
         except queue.Empty:
             raise TimeoutError("pool exhausted") from None
-        if not self._ok(conn):                                  # 取出时校验，失效就换新的
-            conn = self._make()
-        try:
+        try:                                                    # 取出后立刻进 try：校验、重建抛异常也归还
+            if not self._ok(conn):                              # 取出时校验，失效就换新的
+                conn = self._make()
             yield conn
         finally:                                                # 异常也一定归还
             self._q.put_nowait(conn)                            # 满了抛 queue.Full，暴露重复归还

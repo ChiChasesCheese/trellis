@@ -24,6 +24,7 @@ class Cache:
         while True:
             if key in self.d: return self.d[key]
             with self.lock:
+                if key in self.d: return self.d[key]       # 再查一次：等锁时可能刚写好
                 waiter = self.inflight.get(key)
                 leader = waiter is None
                 if leader: waiter = self.inflight[key] = threading.Event()

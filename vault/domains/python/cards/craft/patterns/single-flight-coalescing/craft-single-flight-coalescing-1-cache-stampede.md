@@ -10,7 +10,7 @@ step: 1
 缓存的典型读法：命中就返回，未命中就调 `loader()` 回源、写回缓存。一个热点 key 刚过期，8 个线程在同一时刻读它。这个最朴素的写法发生了什么？单飞（single-flight，同一个 key 同时只有一个请求真正回源，其他的等它）怎么写？
 
 ## A
-**要点。** 朴素写法里「没命中」和「写回」之间有一段回源的时间，这段时间里所有到达的线程都看到「没命中」，各自回源。这叫缓存踩踏（cache stampede）。单飞：用一张「正在回源」的表 `inflight`，key → `Event`。第一个到的线程在锁内登记成领跑者（leader），其他线程在 `Event` 上等；领跑者回源、写缓存，然后唤醒大家，大家醒来重新查缓存，命中。
+**要点。** 朴素写法里「没命中」和「写回」之间有一段回源的时间，这段时间里所有到达的线程都看到「没命中」，各自回源。这叫缓存踩踏（cache stampede）。单飞：用一张「正在回源」的表 `inflight`，key → `Event`。拿到锁先再查一次缓存，仍没有时，第一个到的线程登记成领跑者（leader），其他线程在 `Event` 上等；领跑者回源、写缓存，然后唤醒大家，大家醒来重新查缓存，命中。
 
 ```python
 import threading, time
@@ -29,6 +29,7 @@ class Cache:
         while True:
             if key in self.d: return self.d[key]
             with self.lock:                               # 谁是领跑者，要在锁内决定
+                if key in self.d: return self.d[key]      # 再查一次：等锁时可能刚写好
                 waiter = self.inflight.get(key)
                 leader = waiter is None
                 if leader: waiter = self.inflight[key] = threading.Event()

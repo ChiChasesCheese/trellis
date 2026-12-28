@@ -45,7 +45,7 @@ print("同时可选时的顺序:", [names[heapq.heappop(ready)] for _ in range(l
 同时可选时的顺序: ['build', 'lint', 'docs']
 ```
 
-**为什么。** 最后一行：声明顺序是 build、lint、test、docs；test 依赖 build，所以开始时就绪的是 build、lint、docs，输出按声明顺序，而不是按字母序（docs、build、lint）。把序号而不是名字放进堆，比较是整数比较，既快又确定；输出顺序与图的写法一致，测试可以断言整条序列。TTL 缓存的到期堆里 `(deadline, seq, key)` 也是同一个理由：key 可能不可比较，序号同时给同一时刻到期的条目一个稳定的先后。
+**为什么。** 最后一行：声明顺序是 build、lint、test、docs；test 依赖 build，所以开始时就绪的是 build、lint、docs，输出按声明顺序，而不是按字母序（build、docs、lint）。把序号而不是名字放进堆，比较是整数比较，既快又确定；输出顺序与图的写法一致，测试可以断言整条序列。TTL 缓存的到期堆里 `(deadline, seq, key)` 也是同一个理由：key 可能不可比较，序号同时给同一时刻到期的条目一个稳定的先后。
 
 **代价。** 一个计数器，几乎免费。需要"取消/更新"堆中条目时，序号还能当作版本号区分新旧条目（见 lazy-deletion-heap 那一叶）。
 

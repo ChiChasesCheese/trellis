@@ -14,7 +14,7 @@ ContentGate 上线后，被误伤的用户要申诉：审核通过就撤销那�
 - **违规事件**：`Violation(id, user, matches, 时间, 配置版本)`，只追加，不改不删
 - **撤销是新事件**：`void(violation_id)`，带审核人和时间；原违规记录原样保留
 - **次数是查询**：未被撤销的违规数；被封仍是 `手动名单 或 次数 ≥ 3`
-- **接口不变**：账本的 `count`、`exhausted`、`add` 换实现，`check` 和 `state` 一行不改
+- **接口几乎不变**：账本的 `count`、`exhausted`、`add` 换实现；`add` 多收一个 `matches`，`check` 只改这一处调用，`state` 不改
 - **内容怎么存**：存命中的词和内容哈希，不存原文；原文另放，按规定限期保留
 - **并发**：读次数和追加事件在同一个事务或同一把锁里，否则会漏封或多封
 
@@ -29,12 +29,14 @@ flowchart TB
 
 ```python
 class EventLedger:
-    def __init__(self):
-        self._events = []                        # 只追加
+    def __init__(self, limit=3):
+        self._limit, self._events = limit, []    # 事件只追加
     def count(self, user):
         voided = {e[1] for e in self._events if e[0] == "void"}
         return sum(1 for e in self._events
                    if e[0] == "violation" and e[2] == user and e[1] not in voided)
+    def exhausted(self, user):
+        return self.count(user) >= self._limit
     def add(self, user, matches):
         self._events.append(("violation", len(self._events), user, matches))
         return self.count(user)

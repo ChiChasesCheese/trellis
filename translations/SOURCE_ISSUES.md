@@ -12,45 +12,6 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
 | `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
 | `hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |
-| `lcp-keyword-user-blocklists-reflection-appeals-audit, lcp-keyword-user-blocklists-contract-rules` | "the ledger interface is unchanged", but add(user, matches) takes an extra argument while check calls add(user); the sample EventLedger has no exhausted | 2026-12-27 |
-| `ai-decomposition-red-for-right-reason` | the last bullet ends with a semicolon | 2026-12-27 |
-| `money-naive-aware-datetime-mix-typeerror` | says comparing naive with aware raises TypeError; == gives False and != True without an error | 2026-12-27 |
-| `craft-lazy-expiry-settle-on-access-2-settle-in-decorator` | 5 件库存，预留了 3 件 doesn't fit the output (5, then 8): 8 in stock, 3 reserved, 5 free | 2026-12-27 |
-| `craft-per-key-and-sharded-locks-1-lock-per-object` | with a 0.1 s critical section the timings are about 0.2 s and 0.1 s, not 0.32 and 0.20 (run) | 2026-12-27 |
-| `craft-saga-idempotent-compensation-2-compensate-the-failed-step` | the text says the money is taken first and recorded after; the code sets charged before it deducts | 2026-12-27 |
-| `hi-x-money-value-objects-rounding-2-compare` | 整数 micro 单位（万分之一金币）: micro is one millionth; either the name or the fraction is off | 2026-12-27 |
-| `hi-c-lld-intro-x02-lost-update` | "可低至 2" and then "no guarantee of at least anything" contradict each other | 2026-12-27 |
-| `hi-c-lld-delivery-x06-map-extension` | `Game` 只调用 `makeMove` looks reversed: makeMove is Game's method (the English says it "only gets calls to") | 2026-12-27 |
-| `craft-dependency-graph-cycle-detection-4-recalc-once` | users, naive and both prints appear twice in the code, the output shows them once | 2026-12-27 |
-| `craft-single-flight-coalescing-1-cache-stampede, craft-single-flight-coalescing-2-order-and-handoff` | the cache isn't rechecked inside the lock: a thread that missed earlier can become a second leader, so "1 load" isn't guaranteed | 2026-12-27 |
-| `craft-retry-backoff-dead-letter-5-across-problems-and-scales` | 27 requests means 3 attempts per layer; 3 retries per layer would give 64 | 2026-12-27 |
-| `craft-effective-dated-versions-3-append-only-or-backfill` | the demo says issued bills changed, but ts=150 had no price before the backfill | 2026-12-27 |
-| `craft-conservation-invariant-reconcile-2-cache-reconcile-under-lock` | move locks in parameter order, so opposite transfers can deadlock | 2026-12-27 |
-| `craft-make-unmake-undo-log-1-mutate-then-restore` | the output labels 46656 as nodes; that is the number of leaves | 2026-12-27 |
-| `hi-c-lld-parking-lot-b01-py-money-time` | says / converts to float first; int / int gives a correctly rounded quotient, the loss is in the float result | 2026-12-27 |
-| `hi-c-lld-elevator-n19-ext-concurrency, hi-c-lld-elevator-b03-py-inbox` | the queue is said to need no lock at all, but two calls can still pick the same idle elevator, as b03 admits | 2026-12-27 |
-| `hi-c-lld-scarcity-b01-py-pool-ctx` | "always returned on an exception": _ok and _make run after get but before the try, so an exception there loses a slot | 2026-12-27 |
-| `hi-c-lld-coordination-n13-bursty` | calls the spike 100x; the card's own numbers (10,000/s against 100 workers at 10/s) give 10x | 2026-12-27 |
-| `hi-c-lld-bookmyshow-n11-atomic-book, hi-c-lld-bookmyshow-x04-duplicate-seats` | the first validates seat ids inside the lock, the second says to finish validation before locking | 2026-12-27 |
-| `craft-boundary-slicing-and-marginal-tiers-3-round-once` | says both 30-second pieces round up to 1 cent; they round to 1 and 3 (total 4) | 2026-12-27 |
-| `craft-predicate-algebra-three-valued-3-not-in-null-trap` | IS NULL isn't the only predicate that never returns unknown: IS NOT NULL and EXISTS too | 2026-12-27 |
-| `craft-deterministic-tie-break-3-heap-sequence` | alphabetical order is build, docs, lint, not docs, build, lint | 2026-12-27 |
-| `craft-heapq-tuple-ordering-2-max-heap, craft-heapq-tuple-ordering-5-across-problems` | "heapq has only a min-heap": Python 3.14 added heappush_max, heappop_max and others (check) | 2026-12-27 |
-| `craft-context-managers-for-invariants-6-scales-transaction-lease` | a thread that dies holding a lock doesn't release it; it stays locked until the process exits | 2026-12-27 |
-| `hi-qb-api-circuit-breaker, hi-pt-api-circuit-breaker-11-with-retry-timeout` | the first has retry innermost, the second retry outside the breaker | 2026-12-27 |
-| `hi-pt-api-circuit-breaker-6-failure-detection` | consecutive failures "suit low-traffic calls", then low traffic is named as a weakness | 2026-12-27 |
-| `hi-qb-battleship-game-design` | says two of the four started/finished combinations are meaningless; only one is | 2026-12-27 |
-| `hi-pt-credit-token-balance-9-namedtuple` | says a data class needs extra code for comparison; @dataclass generates __eq__. What it lacks is tuple unpacking | 2026-12-27 |
-| `craft-default-forms-6-scales-cycle-detection` | the code block and output are SQLite idempotency / CAS code, unrelated to the card's cycle detection | 2026-12-27 |
-| `craft-dunder-protocols-that-pay-2-operators-for-composition` | says a & b == c compares b == c first; in Python & binds tighter: (a & b) == c (run) | 2026-12-27 |
-| `craft-id-generation-2-formatting-is-not-a-limit` | BETWEEN 'PNR0001' AND 'PNR9999' does include PNR10000 as a string; only numbers such as PNR99990 are missed | 2026-12-27 |
-| `craft-sentinels-3-poison-pill-priority` | a duplicate seq doesn't reach an uncomparable field here (name has compare=False); it applies to plain tuples | 2026-12-27 |
-| `craft-dunder-protocols-that-pay-3-call-makes-objects-observers` | says passing the class also passes the type check; callable() does, a static checker should reject it (minor) | 2026-12-27 |
-| `craft-error-boundaries-and-failure-taxonomy-4-name-every-outcome` | the code has six members incl. DUPLICATE, the text says cut to five and the output has no duplicate line; the last print's line is missing too | 2026-12-27 |
-| `craft-source-of-truth-and-derived-caches-4-two-authorities` | the key point leaves the remote half until last, but the order given has the bank in the middle | 2026-12-27 |
-| `craft-thin-service-fat-domain-1-service-holds-no-inventory` | the comment 服务锁只保护目录，立刻放开 stands on the instance's own lock, which protects sold | 2026-12-27 |
-| `craft-command-event-fact-3-state-from-facts` | says 四种生命周期事件 but lists three | 2026-12-27 |
-| `craft-order-side-effects-by-reversibility-1-irreversible-last` | the question asks about 三种顺序, the answer runs two | 2026-12-27 |
 | `aie-hybrid-search-rrf` | A and C are both rank 1 in the keyword list; with C at rank 2 its score is 1/62, the order stays | 2026-12-27 |
 | `aie-model-select-build-vs-buy` | Zoom's terms: the change came earlier in 2023, the outcry in August (check) | 2026-12-27 |
 | `aie-model-licenses-checklist` | Llama's license on training with its output: 3.1 and later allow it with conditions (check) | 2026-12-27 |

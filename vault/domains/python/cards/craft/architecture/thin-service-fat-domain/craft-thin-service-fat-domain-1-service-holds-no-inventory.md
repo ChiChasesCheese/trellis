@@ -18,7 +18,7 @@ class Instance:                                    # 胖领域对象：库存和
         self.lock = threading.Lock()
         self.sold = 0
     def book(self) -> None:
-        with self.lock:                 # 服务锁只保护目录，立刻放开
+        with self.lock:                 # 实例自己的锁，保护库存
             self.sold += 1
 
 class FatService:                       # 库存在服务里，一把锁管全部航班
