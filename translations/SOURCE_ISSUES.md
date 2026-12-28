@@ -157,6 +157,16 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pay-landscape-money-vs-info-problem` | UPI under RTGS with no chargebacks; it credits at once but banks settle net in batches, and has a dispute process (check) | 2026-12-27 |
 | `hi-sdx-et-02-sdk-ingest` | a 24-hour dedup window "covers" resends at next start; an app may be reopened days later | 2026-12-27 |
 | `hi-sdx-tp-05-hermetic` | clearing on-chip memory before every shard seems to undo the "model already loaded" affinity of hi-sdx-tp-03-priority-scheduler (minor) | 2026-12-27 |
+| `lct-largest-rectangle-in-histogram` | with the left[st.pop()] = i bug, [2,4] still gives 4, not 8 (run) | 2026-12-27 |
+| `lct-count-submatrices-with-all-ones` | popping with > does not double count; same results (run) | 2026-12-27 |
+| `lct-minimum-cost-tree-from-leaf-values` | < instead of <= gives the same results (run) | 2026-12-27 |
+| `lct-final-prices-with-a-special-discount-in-a-shop` | in [10,1,1,6] the first 1 becomes 0, not the second | 2026-12-27 |
+| `lct-learn-monotonic-stack-3` | with these boundaries arr[i] is the rightmost minimum, not the leftmost (check) | 2026-12-27 |
+| `lct-shortest-palindrome` | "aaa…ab" is not an O(n²) case: the second prefix tried is already a palindrome | 2026-12-27 |
+| `lct-learn-string-our-number-text` | with (4,"IV") before (5,"V") 4 is still IV; 5 and 8 break | 2026-12-27 |
+| `lct-length-of-last-word` | without i >= 0 "Hello" raises IndexError, not a miscount or endless loop | 2026-12-27 |
+| `lct-learn-string-10` | with numRows = 1 the row index goes out of range; the direction doesn't keep flipping | 2026-12-27 |
+| `lct-number-of-visible-people-in-a-queue` | the repeated-heights follow-up is garbled; popping equals and then adding 1 overcounts | 2026-12-27 |
 
 ## Settled
 
