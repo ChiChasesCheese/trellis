@@ -301,6 +301,17 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-rt-opt-table` | says Python has no type specialization; CPython has had it since 3.11 | 2026-12-27 |
 | `pl-rt-startup-mechanism-footprint, pl-rt-startup-best-practice, pl-rt-startup-pitfall-container-heap` | Java about 201 MB RSS with 200 MB live and a 40 MB baseline doesn't add up; measure again | 2026-12-27 |
 | `pl-meta-dynamic-philosophy-consenting-adults` | 编译器是不可信任的代理人 calls the compiler untrustworthy; meant: an agent that takes nothing on trust | 2026-12-27 |
+| `pl-trends-safety-table` | says Go's memory model leaves racy programs undefined; it bounds the outcomes, only multiword races can corrupt memory | 2026-12-27 |
+| `pl-trends-safety-philosophy-unsafe-explicit, pl-trends-safety-pitfall-escape-hatch` | Go's runtime is not C/C++: Go plus assembly | 2026-12-27 |
+| `pl-trends-conc-intro-async` | a JavaScript async function runs at once up to its first await; async-std is discontinued | 2026-12-27 |
+| `pl-trends-conc-intro-green, pl-trends-conc-mechanism` | since JDK 24 synchronized no longer pins virtual threads | 2026-12-27 |
+| `pl-eco-compat-mechanism` | from __future__ import annotations never became the default; 3.14 uses deferred evaluation (PEP 649) | 2026-12-27 |
+| `pl-eco-tooling-mechanism` | gofmt output does depend on input layout: it keeps many line breaks and blank lines | 2026-12-27 |
+| `pl-eco-modules-best-practice` | module-info does not encapsulate a library on the classpath | 2026-12-27 |
+| `pl-data-serialization-table` | Jackson supports other formats through modules | 2026-12-27 |
+| `pl-eco-tooling-intro-java` | JUnit 6 is out (2025) (check) | 2026-12-27 |
+| `pl-eco-modules-evolution-boundaries` | Go modules became the default everywhere in 1.16, not 1.13 (check) | 2026-12-27 |
+| `pl-trends-convergence-pitfall-weak-guarantee` | newer Go may allow type parameters on methods (check) | 2026-12-27 |
 
 ## Settled
 
