@@ -112,6 +112,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-qb-notification-system-scale, hi-pt-notification-system-scale-6-at-least-once-dedup` | SET NX before sending, yet "crash after send, before claim" duplicates; that order cannot happen, the real risk is loss, as n14 says | 2026-12-27 |
 | `bagu-link-web-crawler-restricted-communication-1-map` | Bloom filter, "rather miss a page", contradicts the hard requirement to download everything | 2026-12-27 |
 | `hi-qb-web-crawler-design, hi-pt-web-crawler-design-12-single-site-limit` | 31 against 32 years (31.7); a stray "，。" after 查询参数个数上限 in the first | 2026-12-27 |
+| `lct-wiggle-sort-ii` | last follow-up: equal numbers end up 最多相隔一个位置, 不会相邻; reversing the halves puts them far apart | 2026-12-27 |
+| `lct-learn-grid-1` | first pitfall: [[1,0,1]] 应得 2 is LC 200's island count; the card's code is max_area (LC 695), right answer 1. Name the problem | 2026-12-27 |
+| `lct-broken-calculator` | second pitfall: the loop does not 一直加 1, it alternates +1 and ÷2 (1→2→1) | 2026-12-27 |
+| `lct-points-that-intersect-with-cars` | follow-up: code span `start +1` should be `start` 处 `+1` | 2026-12-27 |
 
 ## Settled
 
