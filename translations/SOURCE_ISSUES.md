@@ -185,6 +185,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pay-cross-border-multi-currency-pricing-failure-price-table` | 毛利被一次性吃掉近一成: 9.1% is a share of the price, not of the margin | 2026-12-27 |
 | `pay-payouts-rails-ach-wire, pay-payouts-failures-returns-return` | the 60-day window for unauthorized disputes applies to ACH debits; payouts are credits (check the Nacha rules) | 2026-12-27 |
 | `pay-payouts-marketplace-split-failure-chargeback` | a 10% reserve on USD 300 of orders as about 30; by the card's own rule (seller's share) about 26 and a gap of 274 | 2026-12-27 |
+| `bagu-epoll-io-models-1-io-models, bagu-epoll-io-models-3-epoll` | epoll does not report a regular file as always ready: epoll_ctl refuses it with EPERM; select/poll report it ready | 2026-12-27 |
+| `bagu-shell-log-3-reliable-bash` | with the variable empty, rm -rf "$WORKDIIR/"* expands to /*: it deletes from the root, not 当前目录 | 2026-12-27 |
+| `bagu-shell-log-2-grep-sed-xargs` | a file name cannot contain / either; the claim is true of paths | 2026-12-27 |
+| `bagu-k8s-pod-3-oomkilled-evicted` | raising only the limit does not let more Pods fit (scheduling counts requests), it increases overcommit; and "eviction deletes the Pod" against its own example (kept as Failed) | 2026-12-27 |
+| `bagu-llm-basics-1-token-sampling-hallucination` | the question asks about Top-P, the answer never explains it | 2026-12-27 |
 
 ## Settled
 
