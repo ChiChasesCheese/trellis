@@ -14,7 +14,7 @@ against primary sources, mend the card, then redo its English (the hash asks for
   million), `kafka-reliability-lag-timeouts-tuning` and the LoRA card (right as they were).
 - The same day: four questions of `AI 测验` that repeated a mended number (116 MB of SRAM, e^90, $1,600, 20% injected). When a source
   card is mended, look for its questions too: notes tagged `from::<card id>`.
-- 2026-12-28: every other row, about 430 cards of all the remaining subjects, plus the same slips where they turned up elsewhere.
-  Checked by agents against primary sources or by running the code, read by the orchestrator. About one suspicion in thirty did not
-  hold, and a dozen were wrong in another way than reported. What came up most: numbers that no longer followed from the card's own
+- 2026-12-28: every other row, 510 cards of all the remaining subjects, plus the same slips where they turned up elsewhere.
+  Checked by agents against primary sources or by running the code, read by the orchestrator. Fourteen suspicions did not
+  hold, and some cards were wrong in another way than reported. What came up most: numbers that no longer followed from the card's own
   assumptions, two cards of one problem that disagreed, and pitfalls whose example does not show the bug.

@@ -34,7 +34,7 @@ exit 0                                          # 10 次都通过：判好
 ```mermaid
 flowchart TB
   B{"make build 成功?"} -->|否| S["exit 125 跳过"]
-  B -->|是| R["跑一次目标测试<br/>timeout 600"]
+  B -->|是| R["跑一次目标测试"]
   R --> C{"返回码"}
   C -->|124 超时| BAD["exit 1 判坏"]
   C -->|4 或 5 没收集到| S
