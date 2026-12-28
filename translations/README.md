@@ -24,6 +24,8 @@ You need not read Chinese: work from the English.
        uv run python scripts/translate.py check  work/kafka-*.es.md
        uv run python scripts/translate.py import work/kafka-*.es.md
 
+   The check can be wrong (a card that quotes the original language on purpose): read the text, then `import --accept <id>`.
+
 5. Drawings: `uv run --with playwright python scripts/fit_drawings.py --lang es kafka` measures the labels in Chrome and makes
    the long ones smaller. It lists those that need shorter words.
 6. `uv run python scripts/translate.py status --lang es` says what is left and what has gone out of date.
