@@ -45,7 +45,7 @@ slug: count-negative-numbers-in-a-sorted-matrix
 <rect x="116" y="114" width="30" height="30" rx="1" style="fill:var(--accent,#3b6fd4);fill-opacity:0.45" stroke="currentColor" stroke-width="1.2"/>
 <text x="131.0" y="132.6" text-anchor="middle" font-size="12" font-family="sans-serif" fill="currentColor">-3</text>
 <text x="16" y="158" text-anchor="start" font-size="11" font-family="sans-serif" fill="currentColor">深色是负数：每行一段，在右侧</text>
-<text x="16" y="176" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">分界列 j：3 → 3 → 2 → 0，只左移</text>
+<text x="16" y="176" text-anchor="start" font-size="11" font-family="sans-serif" style="fill:var(--accent,#3b6fd4)">末个非负列 j：2 → 2 → 1 → -1</text>
 <text x="16" y="194" text-anchor="start" font-size="11" font-family="sans-serif" fill="currentColor" font-weight="600">答案 1+1+2+4 = 8</text>
 </svg>
 

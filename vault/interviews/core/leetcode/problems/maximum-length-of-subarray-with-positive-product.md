@@ -85,7 +85,7 @@ def get_max_len(nums):
     return max(pos)
 ```
 
-**③ 空间优化。** 每格只读前一格，四个数组压成两个变量，同时更新。
+**③ 空间优化。** 每格只读前一格，两个数组压成两个变量，同时更新。
 
 ```python
 def get_max_len(nums):

@@ -9,7 +9,7 @@ slug: range-sum-query-mutable
 ## A
 **一句话。** 树状数组（Fenwick tree）：`t[i]` 管 `lowbit(i)` 个数，更新沿 `i += lowbit` 往上，前缀和沿 `i -= lowbit` 往下，都只走 `O(log n)` 步。
 
-**图解。** `n = 8`：改下标 3（树状数组里是 3）走 3→4→8；查前 7 个走 7→6→4。
+**图解。** `n = 8`：改下标 2（树状数组里是 3）走 3→4→8；查前 7 个走 7→6→4。
 
 ```mermaid
 flowchart TB

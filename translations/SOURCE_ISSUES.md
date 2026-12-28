@@ -5,49 +5,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 
 | card or node | what looks wrong | reported |
 |---|---|---|
-| `lct-analyze-user-website-visit-pattern` | visits a,b,a,b give four different triples, nothing is counted twice; a,b,b,b would show the repeat | 2026-12-27 |
-| `lct-minimum-absolute-difference-between-elements-with-constraint` | the example [5,3,2,10,15], x=1 doesn't show the pitfall: 3 is the successor of 2, so checking successors alone gives 1 too | 2026-12-27 |
-| `lct-find-pivot-index` | says O(1) space but the code builds a prefix list, O(n) | 2026-12-27 |
-| `lct-make-sum-divisible-by-p` | the "empty segment" pitfall is false: need == 0 returns early, else storing first is harmless | 2026-12-27 |
-| `lct-learn-data-structures-1-5` | without a reset after add(0) getProduct meets 0 // 0, not a non-zero value | 2026-12-27 |
-| `lct-my-calendar-iii` | ends before starts at the same moment is right for [start, end); the card calls it the error | 2026-12-27 |
-| `lct-find-the-highest-altitude` | wording of gain[i]: it is the change from point i to i+1 | 2026-12-27 |
 | `aid-pr-open-by-agent` | the line "一个 PR 混多件事…" has lost its label (probably 常见错法): mistakes read as advice | 2026-12-27 |
 | `aid-sdd-urgent-bug` | "30-60-30 的一小时" does not fit the drawing (10 / 30–40 / 10–20 minutes) nor add up to an hour | 2026-12-27 |
 | `aid-skills-activation` | says a wrongly injected skill only costs tokens and changes no behaviour; aid-skills-routing says the body is instructions the agent follows | 2026-12-27 |
 | `aid-ctxfile-prune` | "六行剩两行", but line 6 is marked 改, not deleted | 2026-12-27 |
 | `aid-sdd-vibe-five-traps` | scores 12 questions, shows 7 | 2026-12-27 |
 | `aid-sdd-task-skeleton` | task 3 returns an empty list on failure, the defect that aid-sdd-adr-collect-result mends; not marked as superseded | 2026-12-27 |
-| `lct-design-circular-deque` | pitfall: without % k, front - 1 "writes to a wrong position beyond the end"; in Python a[-1] is the right cell, the fault is an IndexError once front goes below -k | 2026-12-27 |
-| `lct-valid-number` | the state diagram has no path for `.5` (start or sign to point) or `4.e5` (point to e), though text and regex accept both | 2026-12-27 |
-| `lct-learn-data-structures-our-hashing` | the pitfall "字母异位词不比长度" uses s="a", t="ab", which returns false correctly; should be s="ab", t="a" | 2026-12-27 |
-| `lct-redundant-connection` | the picture shows fa[2]=3, root 3; the code attaches the smaller set to the larger: fa[3]=2, root 2 | 2026-12-27 |
-| `lct-learn-data-structures-6-2` | LC 440 pitfall says cut off with min(n, hi); lct-k-th-smallest-in-lexicographical-order calls that the bug and uses min(n + 1, hi) | 2026-12-27 |
-| `lct-range-sum-query-mutable` | picture says 改下标 3（树状数组里是 3）; with the 0-based update index 3 is tree position 4, the path 3→4→8 belongs to index 2 | 2026-12-27 |
-| `lct-redundant-connection-ii` | last follow-up says O(n) 次检查 with two candidates; it is at most two checks of O(n) each | 2026-12-27 |
-| `lct-count-good-nodes-in-binary-tree` | with the card's code (mx = root.val) `>` on [3,3,null,4,2] gives 1, not 2; 2 only if mx starts at -inf | 2026-12-27 |
-| `lct-learn-list-tree-backtracking-1-10` | says remove(x) and push_front(x) each change four pointers; remove changes two | 2026-12-27 |
-| `lct-learn-list-tree-backtracking-1-8` | says CPython's x_add allocates an extra digit only when the highest may carry; probably always size_a + 1, then normalizes (check the source) | 2026-12-27 |
-| `lct-learn-list-tree-backtracking-1-6` | c is two things in one card: meeting point to entry in the drawing, cycle length in the key points | 2026-12-27 |
-| `lct-two-sum-iv-input-is-a-bst` | pitfall 1 says a node matches itself when 2k = val; should be k = 2·val | 2026-12-27 |
-| `lct-largest-bst-subtree` | pitfall 2 says without (-inf, inf) an ancestor is judged valid; the code also checks lok and rok, so it is not | 2026-12-27 |
-| `lct-smallest-subtree-with-all-the-deepest-nodes` | pitfall 3 says an empty depth of -1 or 1 breaks the comparison; any constant used consistently works | 2026-12-27 |
-| `lct-find-bottom-left-tree-value` | pitfall 2 is headed "the deepest leaf", its reason is about left children | 2026-12-27 |
-| `lct-learn-list-tree-backtracking-2-15` | says names may hold any character without delimiter, but the code splits on spaces and parses ints | 2026-12-27 |
-| `lct-serialize-and-deserialize-n-ary-tree` | pitfall 2 says next(tokens); the variable is `it` | 2026-12-27 |
-| `lct-longest-substring-with-at-most-two-distinct-characters` | without deleting the key "eceba" is said to give 2; the card's code raises IndexError | 2026-12-27 |
-| `lct-count-complete-subarrays-in-an-array` | without deleting the key [1,3,1,2,2] is said to give 10; the code raises IndexError | 2026-12-27 |
-| `lct-expression-add-operators` | the follow-up says drop `expr`; the variable is `path` | 2026-12-27 |
-| `lct-count-the-number-of-good-subarrays` | the second pitfall's heading (先减计数再减对数) states the correct order, not the mistake | 2026-12-27 |
-| `lct-rotate-array` | the rotate-left follow-up says to split at k; the code already does, rotating left needs n - k | 2026-12-27 |
-| `lct-learn-dp-2-2` | says health 不能掉到 0 以下; in LC 174 it must stay at least 1, as the card's code says | 2026-12-27 |
-| `lct-count-negative-numbers-in-a-sorted-matrix` | the drawing gives j as 3, 3, 2, 0 (first negative column); the code's j is the last non-negative one: 2, 2, 1, -1 | 2026-12-27 |
-| `lct-learn-sliding-window-4-1, lct-learn-dp-1-2` | a stray 的 in "LC 1570：的稀疏向量" and "LC 213：的位置围成一圈" | 2026-12-27 |
-| `lct-minimum-ascii-delete-sum-for-two-strings` | second follow-up: if only s1 may be deleted from, s2 must itself be a subsequence of s1, else no answer; "the same table" is loose | 2026-12-27 |
-| `lct-allocate-mailboxes` | last follow-up says a monotone split point gives O(k·n); divide and conquer gives O(k·n log n), O(k·n) needs SMAWK | 2026-12-27 |
-| `lct-extra-characters-in-a-string` | first pitfall's only example (leetcode / leet + code) is one where greedy works | 2026-12-27 |
-| `lct-minimum-score-triangulation-of-polygon` | says nothing faster than O(n^3) is known; Hu–Shing solves this form in O(n log n) | 2026-12-27 |
-| `lct-maximum-length-of-subarray-with-positive-product` | ③ says 四个数组压成两个变量, but ② has two arrays, pos and neg | 2026-12-27 |
 | `lct-maximize-score-after-n-operations` | says passing the operation number doubles the states; mask determines it, so it is only redundant | 2026-12-27 |
 | `lct-learn-dp-8-1, lct-longest-palindromic-subsequence, lct-valid-palindrome-iii, lct-minimum-insertion-steps-to-make-a-string-palindrome` | ③ calls f[i+1][j-1] 左上角; the picture has it at the lower left (the English says "diagonal cell") | 2026-12-27 |
 | `hi-mock-uber-03, hi-mock-uber-08, hi-c-sd-uber-n01` | DynamoDB on-demand writes at $1.25 per million: about $0.625 since November 2024, so the daily costs halve (check the price page) | 2026-12-27 |

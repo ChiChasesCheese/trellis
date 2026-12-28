@@ -13,9 +13,9 @@ slug: redundant-connection
 
 ```mermaid
 flowchart TB
-    n1["1"] -->|"边 1-2：fa[1]=2"| n2["2"]
-    n2 -->|"边 1-3：fa[2]=3"| n3["3 · 根"]
-    e["边 2-3<br>两端的根都是 3"] -.->|已连通 → 冗余| n3
+    n1["1"] -->|"边 1-2：fa[1]=2"| n2["2 · 根"]
+    n3["3"] -->|"边 1-3：fa[3]=2"| n2
+    e["边 2-3<br>两端的根都是 2"] -.->|已连通 → 冗余| n2
     classDef hot fill:#dbe7fb,stroke:#3b6fd4,color:#1a1a1a
     class e hot
 ```
