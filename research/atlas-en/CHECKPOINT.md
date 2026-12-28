@@ -1,6 +1,8 @@
 # English for the rest of the Atlas (asked for by Chi, 2026-12-27)
 
-State: `uv run python scripts/translate.py status` on a fresh export. What is imported is done; nothing else counts.
+State (2026-12-28): done, every text of every published subject, and every slip the translators reported is settled
+(`translations/SOURCE_ISSUES.md`). `uv run python scripts/translate.py status` on a fresh export says what a later change to
+the Chinese has made stale.
 
 How it runs: `cut` writes pieces, a translator (opus, at most three at once, 8 to 10 pieces each, about 10 minutes and
 270k tokens) writes the English on `translations/en/GUIDE.md`, the main session reads a sample against the Chinese, imports
