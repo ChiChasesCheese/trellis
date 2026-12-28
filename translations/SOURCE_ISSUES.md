@@ -318,6 +318,12 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aie-investigation-eval-scoring` | "unsupported" is defined as cited evidence that doesn't support the cause; the code counts only hypotheses with no evidence | 2026-12-27 |
 | `aie-taskvalid-review` | 保留比例的反面 in the budget formula is unclear (inverse of the share kept?) | 2026-12-27 |
 | `aie-comparative-eval-ranking` | says three bottlenecks, lists four | 2026-12-27 |
+| `pl-trends-conc-table, pl-trends-conc-philosophy-keep-the-model, pl-trends-conc-best-practice, pl-trends-conc-pitfall-blocking` | synchronized no longer pins virtual threads since JDK 24 (JEP 491); stated without a version | 2026-12-27 |
+| `pl-trends-conc-evolution-consensus` | free-threaded Python is officially supported, still optional, since 3.14 (PEP 779) | 2026-12-27 |
+| `pl-cpp-compile-time-table` | the question asks about Python, the table has no Python row | 2026-12-27 |
+| `pl-cpp-raii-ownership-found-rule-of-zero-five` | says the fix saves 8 lines, the class shown has 6 | 2026-12-27 |
+| `pl-cpp-templates-concepts-found-sfinae` | implies C++98 code used std::enable_if, which came in C++11 (Boost's before) | 2026-12-27 |
+| `pl-cpp-philosophy-mechanism-pay-for-use` | std::string is 24 bytes only in libc++ (32 in libstdc++); copying a short string allocates nothing | 2026-12-27 |
 
 ## Settled
 
