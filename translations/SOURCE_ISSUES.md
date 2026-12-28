@@ -271,6 +271,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pl-types-gradual-typing-unique-annotations-data` | says Java generic information cannot be obtained at runtime; signatures of classes, fields and methods are kept | 2026-12-27 |
 | `pl-abstraction-interfaces-traits-history-evolution` | Java 1.0 dated 1995; announced 1995, JDK 1.0 shipped January 1996 | 2026-12-27 |
 | `pl-types-type-conversions-unique-rust-tiers` | output may be TryFromIntError(()), not TryFromIntError(PosOverflow) (run it) | 2026-12-27 |
+| `craft-thin-service-fat-domain-1-service-holds-no-inventory` | the comment 服务锁只保护目录，立刻放开 stands on the instance's own lock, which protects sold | 2026-12-27 |
+| `craft-command-event-fact-3-state-from-facts` | says 四种生命周期事件 but lists three | 2026-12-27 |
+| `craft-order-side-effects-by-reversibility-1-irreversible-last` | the question asks about 三种顺序, the answer runs two | 2026-12-27 |
 
 ## Settled
 
