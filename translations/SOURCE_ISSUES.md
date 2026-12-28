@@ -332,6 +332,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `aie-agent-run-latency` | says the saving is not the file reading but 3 model calls; of 15 s, 11.4 are model calls and 3.6 reads: "mostly" | 2026-12-27 |
 | `aie-agent-metrics-efficiency` | the Sources mention numbers in the table; the example numbers are in the paragraph | 2026-12-27 |
 | `aie-genui-answer` | last bullet of the cut list (客户端决定数据含义 … 不省) is garbled; the metrics table has no blank line before it | 2026-12-27 |
+| `tlc-python-heapq-3-nlargest` | says the library switches to sorting when k is close to n; heapq calls sorted only when k >= n | 2026-12-27 |
+| `tlc-python-collections-4-deque` | says middle-index access is not supported, then O(n); it is supported, only slicing is not | 2026-12-27 |
+| `tlc-python-idioms-4-walrus` | while (node := stack.pop()) as a classic use: pop() on an empty list raises IndexError | 2026-12-27 |
+| `tlc-python-idioms-7-strings` | gives LC 165 as the contrast of split() and split(" "); 165 splits on "." | 2026-12-27 |
+| `uth-python-dunder-protocols-4-lt-tuple` | implies max uses only <; CPython's max compares with > and works through reflection (minor) | 2026-12-27 |
 
 ## Settled
 
