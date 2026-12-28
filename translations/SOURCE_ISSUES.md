@@ -371,6 +371,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `psy-self-habit` | the drawing says 平均 66 天, the text 中位数 66 天; the median is right | 2026-12-27 |
 | `psy-career-interview-validity` | 各项下调 0.10 到 0.20 doesn't match its table: structured interviews 0.09, work samples 0.21 | 2026-12-27 |
 | `psy-judge-simpson` | calls A a 新药; in the 1986 kidney stone data treatment A was open surgery | 2026-12-27 |
+| `vcl-wf-say-replay` | says time and random numbers can only go in steps, but its point 4 and vcl-wf-replay-determinism say Date and Math.random are fixed on replay and safe in the workflow (check the docs) | 2026-12-27 |
+| `vcl-ts-python-mapping` | a?.b ?? c is not a.b if a else c: TS also gives c when a.b is null, and if a is false for 0 or empty values | 2026-12-27 |
+| `vcl-loop-likely-families` | dates the Aced account 2026-06, vcl-loop-known-unknown says 2026-09; a token bucket can let through close to double in one window (full bucket plus refill) | 2026-12-27 |
+| `vcl-lessons-d0` | tokens 102k to 61k is about 40% fewer, not 37% (perhaps Vercel's own figure: check) | 2026-12-27 |
+| `vcl-obs-runtime-logs` | **早期的行** is nested inside a bold sentence, so the bold breaks (both languages) | 2026-12-27 |
 
 ## Settled
 
