@@ -730,7 +730,7 @@ demo——开两个账户、转账、开一笔定时支付、合并账户、最�
   分级机考题型的公开题面纲要，把"每一关只在提交上一关后解锁"这个机考特有的节奏讲得很
   清楚，本文"需求与分级"一节的框架参考了它。**分歧**：题面本身不涉及具体实现，本文的
   事件日志表示、懒惰结算的时间点选择都是独立设计的。
-- <https://docs.python.org/3/library/heapq.html> — `heapq` 只有小顶堆，`_due` 用
+- <https://docs.python.org/3/library/heapq.html> — `heapq` 默认是小顶堆，`_due` 用
   `(matures_at, seq, payment_id)` 的三元组既维持了"最早到期的排最前"，又用第二个字段
   的递增序号避免了极少数到期时间相同时比较字符串 id 的开销。
 - <https://docs.python.org/3/library/dataclasses.html> — `Event` 用
