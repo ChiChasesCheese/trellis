@@ -228,6 +228,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `craft-lazy-expiry-settle-on-access-2-settle-in-decorator` | 5 件库存，预留了 3 件 doesn't fit the output (5, then 8): 8 in stock, 3 reserved, 5 free | 2026-12-27 |
 | `craft-per-key-and-sharded-locks-1-lock-per-object` | with a 0.1 s critical section the timings are about 0.2 s and 0.1 s, not 0.32 and 0.20 (run) | 2026-12-27 |
 | `craft-saga-idempotent-compensation-2-compensate-the-failed-step` | the text says the money is taken first and recorded after; the code sets charged before it deducts | 2026-12-27 |
+| `hi-x-money-value-objects-rounding-2-compare` | 整数 micro 单位（万分之一金币）: micro is one millionth; either the name or the fraction is off | 2026-12-27 |
+| `hi-c-lld-intro-x02-lost-update` | "可低至 2" and then "no guarantee of at least anything" contradict each other | 2026-12-27 |
+| `hi-c-lld-delivery-x06-map-extension` | `Game` 只调用 `makeMove` looks reversed: makeMove is Game's method (the English says it "only gets calls to") | 2026-12-27 |
 
 ## Settled
 
