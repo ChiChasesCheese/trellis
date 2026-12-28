@@ -242,6 +242,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-c-lld-scarcity-b01-py-pool-ctx` | "always returned on an exception": _ok and _make run after get but before the try, so an exception there loses a slot | 2026-12-27 |
 | `hi-c-lld-coordination-n13-bursty` | calls the spike 100x; the card's own numbers (10,000/s against 100 workers at 10/s) give 10x | 2026-12-27 |
 | `hi-c-lld-bookmyshow-n11-atomic-book, hi-c-lld-bookmyshow-x04-duplicate-seats` | the first validates seat ids inside the lock, the second says to finish validation before locking | 2026-12-27 |
+| `craft-boundary-slicing-and-marginal-tiers-3-round-once` | says both 30-second pieces round up to 1 cent; they round to 1 and 3 (total 4) | 2026-12-27 |
+| `craft-predicate-algebra-three-valued-3-not-in-null-trap` | IS NULL isn't the only predicate that never returns unknown: IS NOT NULL and EXISTS too | 2026-12-27 |
+| `craft-deterministic-tie-break-3-heap-sequence` | alphabetical order is build, docs, lint, not docs, build, lint | 2026-12-27 |
+| `craft-heapq-tuple-ordering-2-max-heap, craft-heapq-tuple-ordering-5-across-problems` | "heapq has only a min-heap": Python 3.14 added heappush_max, heappop_max and others (check) | 2026-12-27 |
+| `craft-context-managers-for-invariants-6-scales-transaction-lease` | a thread that dies holding a lock doesn't release it; it stays locked until the process exits | 2026-12-27 |
 
 ## Settled
 
