@@ -251,6 +251,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hi-pt-api-circuit-breaker-6-failure-detection` | consecutive failures "suit low-traffic calls", then low traffic is named as a weakness | 2026-12-27 |
 | `hi-qb-battleship-game-design` | says two of the four started/finished combinations are meaningless; only one is | 2026-12-27 |
 | `hi-pt-credit-token-balance-9-namedtuple` | says a data class needs extra code for comparison; @dataclass generates __eq__. What it lacks is tuple unpacking | 2026-12-27 |
+| `craft-default-forms-6-scales-cycle-detection` | the code block and output are SQLite idempotency / CAS code, unrelated to the card's cycle detection | 2026-12-27 |
+| `craft-dunder-protocols-that-pay-2-operators-for-composition` | says a & b == c compares b == c first; in Python & binds tighter: (a & b) == c (run) | 2026-12-27 |
+| `craft-id-generation-2-formatting-is-not-a-limit` | BETWEEN 'PNR0001' AND 'PNR9999' does include PNR10000 as a string; only numbers such as PNR99990 are missed | 2026-12-27 |
+| `craft-sentinels-3-poison-pill-priority` | a duplicate seq doesn't reach an uncomparable field here (name has compare=False); it applies to plain tuples | 2026-12-27 |
+| `craft-dunder-protocols-that-pay-3-call-makes-objects-observers` | says passing the class also passes the type check; callable() does, a static checker should reject it (minor) | 2026-12-27 |
 
 ## Settled
 
