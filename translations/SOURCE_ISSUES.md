@@ -359,6 +359,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `hft-os-network-page-faults-pretouch` | 8 GB of huge pages still has to be zeroed, not almost instant | 2026-12-27 |
 | `hft-fix-format` | 9=70 does not match the body length (48) | 2026-12-27 |
 | `hft fat-finger, stale-reference-data, PnL cards` | 元 beside $ amounts | 2026-12-27 |
+| `hft-java-object-layout-soa` | 32-byte orders: a line holds 2, a price sum uses 16 of 64 bytes = 1/4 of the bandwidth, not 1/8 | 2026-12-27 |
+| `hft-measurement-budget-method-amdahl` | the path is 6 µs, the stages add up to 5.7 | 2026-12-27 |
+| `hft-measurement-budget-method-use` | 空转比 is given as the share of polls that find data; it is the share that find nothing | 2026-12-27 |
+| `hft-measurement-timestamps-overhead-and-skew` | 200-300 ns on 6 µs is 3.3%-5%, not 4%-5% | 2026-12-27 |
+| `hft-measurement-benchmarking-warmup-fork, hft-java-jit-tiered` | C2 threshold about 10,000 calls vs about 5000 after C1: say which mode each means | 2026-12-27 |
 
 ## Settled
 
