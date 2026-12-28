@@ -343,6 +343,9 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `uth-go-rust-go-scheduler-2-steal` | the drawing shows the back half (g4-g6) stolen; runqgrab takes the oldest half from the head (check) | 2026-12-27 |
 | `uth-redis-zset-2-span-rank` | the span sum is a 1-based rank (4); ZRANK returns it minus 1 (3) | 2026-12-27 |
 | `tlc-python-itertools-functools-6-cache` | "fastest when maxsize is a power of 2" is no longer in the docs (check) | 2026-12-27 |
+| `uth-storage-lsm-3-amplification` | says leveled has high read and write amplification and universal is the opposite with high read too; leveled is the lower one for reads | 2026-12-27 |
+| `uth-ai-autograd-2-dependency-count` | the question says 上图里, but the picture is on uth-ai-autograd-1-record-replay | 2026-12-27 |
+| `uth-storage-bloom-3-bits-vs-fp` | 收益递减 is loose: the formula multiplies by a constant 0.62 per bit (minor) | 2026-12-27 |
 
 ## Settled
 
