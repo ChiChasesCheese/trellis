@@ -204,6 +204,19 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `concurrency-depth-chunking` | 几百纳秒 and 几万倍 against its own figures: about 15 ns and 3,200 times (the question's 几千倍 is right) | 2026-12-27 |
 | `errors-retry-backoff-jitter` | the 10th wait is 十几分钟 for a base of 1 s; the code uses 0.1 s, about 100 s | 2026-12-27 |
 | `concurrency-depth-lock-scope-remote-call` | reserve-then-settle is called 乐观并发; only the version-check variant is | 2026-12-27 |
+| `await-task-vs-await-coroutine-cede-control` | other tasks do run if the awaited coroutine suspends inside (run) | 2026-12-27 |
+| `except-as-name-deleted-to-break-refcycle` | only e is deleted; the exception saved under another name survives, no NameError (run) | 2026-12-27 |
+| `post-init-when-called` | InitVars go into __init__ in declaration order, not after the other fields (run) | 2026-12-27 |
+| `contextmanager-cm-is-single-use` | a second `with cm:` raises AttributeError, not "generator didn't yield" (run on 3.14) | 2026-12-27 |
+| `datetime-naive-vs-aware` | == returns False; only ordering raises (run) | 2026-12-27 |
+| `executor-submit-vs-map` | the "earlier task finishes first" example is backwards | 2026-12-27 |
+| `containers-timsort-minrun` | minrun is not itself a power of 2; n/minrun is close to one | 2026-12-27 |
+| `containers-timsort-natural-runs` | descending runs must be strictly descending | 2026-12-27 |
+| `compiling-numba-object-mode-fallback` | nopython mode supports str and typed dicts (check the docs) | 2026-12-27 |
+| `dict-three-part-data-layout, dict-data-layout-three-parts` | only split tables have a separate values array | 2026-12-27 |
+| `sparser-hashtable-hurts-iteration, dict-sparse-tradeoff` | since 3.6 iteration walks the dense entries array | 2026-12-27 |
+| `getrefcount-plus-one` | "always +1" no longer holds in 3.14 | 2026-12-27 |
+| `gc-generations-thresholds, gc-full-collection-cost` | 3.14's incremental GC changed this (check: it was reverted in a later 3.14 release?) | 2026-12-27 |
 
 ## Settled
 
