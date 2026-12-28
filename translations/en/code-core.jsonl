@@ -76,7 +76,7 @@
 {"id": "@toolbox.heap", "h": "76b4ccbbf19a", "t": "Heaps and top-K", "s": "`heapq` for least-loaded and top-k selection, tuple keys for tie-breaks, max-heaps by negation, and lazy invalidation of stale entries."}
 {"id": "@toolbox.prefix-trees", "h": "46d44986c8f0", "t": "Tries and prefix structures", "s": "Trie construction and lookup, when a sorted list plus `bisect` is enough, and prefix aggregation over a fixed alphabet."}
 {"id": "@toolbox.sorted", "h": "64b2a65ec8eb", "t": "Sorting and binary search structures", "s": "`sorted` with a key, `bisect` for insertion points and range counts, and keeping a list sorted versus re-sorting."}
-{"id": "@toolbox.union-find", "h": "8b304ba86277", "t": "Union-find", "s": "Disjoint-set union with path compression and union by size, connected components, and modelling \"shared identifier\" links as edges."}
+{"id": "@toolbox.union-find", "h": "8b304ba86277", "t": "Union-find", "s": "Disjoint-set union with path compression and union by size, connected components, and modeling \"shared identifier\" links as edges."}
 {"id": "@verification", "h": "f24b516443b1", "t": "Correctness discipline", "s": "Convincing yourself the code is right before a grader tells you it is not."}
 {"id": "@verification.determinism", "h": "567fc9c1a7a3", "t": "Determinism and reproducibility", "s": "Seeded randomness, stable hashing for percentage rollouts, iteration order you can rely on, and output that does not depend on dict insertion luck."}
 {"id": "@verification.edge-catalog", "h": "5fbe644bfd71", "t": "The universal edge catalog", "s": "Empty, single, duplicate, out-of-order, zero, negative, exactly-at-threshold, maximum — the list you run against every part."}
