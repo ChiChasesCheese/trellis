@@ -350,6 +350,15 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `uth-compose-caffeine-5-ttl-lru` | claims amortized O(1) for get and put; put does heappush, so O(log n) | 2026-12-27 |
 | `tlc-patterns-hashing-6-pitfalls` | item 8: each hash of a long string is O(len); CPython caches a str's hash, only the first costs that | 2026-12-27 |
 | `tlc-patterns-signals-1-n-to-complexity` | 规模暗示不是范围上限：只看一维 n is unclear | 2026-12-27 |
+| `hft-fees-tick-size-tick, hft-fees-tick-size-tick-change, hft-queue-position-why-race` | tick and queue are reversed: a relatively large tick (low price) gives a 1-tick spread and long queues | 2026-12-27 |
+| `hft-moldudp64-heartbeat` | the heartbeat carries the next number: 5000 with 4999 received means nothing is missing; should say 4998 | 2026-12-27 |
+| `hft-itch-messages-overview` | only A, E, X, D, U change the book: omits F and C | 2026-12-27 |
+| `hft-halts-luld` | the doubled band after the open was removed in 2020; before the close still covers Tier 1 (check) | 2026-12-27 |
+| `hft-os-network-page-faults-mlock-vs-pretouch` | mlock and mlockall also fault pages in; "locking alone, first access still faults" is false | 2026-12-27 |
+| `hft-machine-cache-lines-java-boxed-objects` | a Long is 24 bytes on a default JVM, not 16; hft-order-index-primitive-map says 24 (check: 16 with compressed class pointers) | 2026-12-27 |
+| `hft-os-network-page-faults-pretouch` | 8 GB of huge pages still has to be zeroed, not almost instant | 2026-12-27 |
+| `hft-fix-format` | 9=70 does not match the body length (48) | 2026-12-27 |
+| `hft fat-finger, stale-reference-data, PnL cards` | 元 beside $ amounts | 2026-12-27 |
 
 ## Settled
 
