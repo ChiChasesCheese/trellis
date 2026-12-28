@@ -173,6 +173,15 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `pay-reconciliation-three-way-failure-short-deposit` | step 1 blames the channel's calculation, step 3 finds our own books missed a chargeback | 2026-12-27 |
 | `pay-reconciliation-settlement-cash-flow` | cost is proportional to the days paid early, not the days promised, as its own formula says | 2026-12-27 |
 | `pay-cross-border-multi-currency-pricing-three-currencies` | 12,000 ÷ 162 is 74.07, not 74.00 (minor) | 2026-12-27 |
+| `quality-raise-from` | a plain raise inside except does not lose the original: Python sets __context__ and shows both; `from exc` marks it as the direct cause | 2026-12-27 |
+| `oop-self-use-override-trap` | UserList.extend calls self.data.extend, not self.append; the text and the diagram's edge are both wrong | 2026-12-27 |
+| `oop-default-methods` | a Protocol can carry concrete methods; classes that inherit from it explicitly get them | 2026-12-27 |
+| `concurrency-augmented-assignment-not-atomic` | multiprocessing.Value is not an atomic counter; += on it needs get_lock() | 2026-12-27 |
+| `concurrency-threadpool-future` | an exception nobody retrieves leaves no log at all; only errors raised inside callbacks are logged | 2026-12-27 |
+| `problems-cricinfo-wide-noball-simplification` | "giving a bye extra runs raises" should be bat runs (test_cricinfo.py line 106) | 2026-12-27 |
+| `quality-fitness-function-allowlist` | the code scans src, the allowlist entries are under scripts/, so they never match | 2026-12-27 |
+| `patterns-state-explosion` | states × events grows as a product, not exponentially; only added dimensions explode | 2026-12-27 |
+| `problems-cricinfo-derive-not-maintain` | "a few hundred balls at most" is too low for Test innings | 2026-12-27 |
 
 ## Settled
 
