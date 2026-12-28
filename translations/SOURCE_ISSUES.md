@@ -199,6 +199,11 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `problems-ride-sharing-match-policy-is-a-function` | 市中心那位永远抢不到单 looks reversed: with nearest first, the driver far from the center starves | 2026-12-27 |
 | `problems-social-network-fanout-write-vs-read` | 远超写扩散省下来的那部分 is unclear (the English gives the likely meaning) | 2026-12-27 |
 | `problems-thread-pool-cpu-vs-io` | the GIL claim holds for the default build only; free-threaded CPython since 3.13 | 2026-12-27 |
+| `testing-partitioning-equivalence-boundaries` | testing only 1 and 4096 does catch > 4096 written as >= 4096; a miss would be > 4097 | 2026-12-27 |
+| `testing-partitioning-white-box` | says 四条路 but lists three, and only three exist | 2026-12-27 |
+| `concurrency-depth-chunking` | 几百纳秒 and 几万倍 against its own figures: about 15 ns and 3,200 times (the question's 几千倍 is right) | 2026-12-27 |
+| `errors-retry-backoff-jitter` | the 10th wait is 十几分钟 for a base of 1 s; the code uses 0.1 s, about 100 s | 2026-12-27 |
+| `concurrency-depth-lock-scope-remote-call` | reserve-then-settle is called 乐观并发; only the version-check variant is | 2026-12-27 |
 
 ## Settled
 
