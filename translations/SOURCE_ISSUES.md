@@ -116,6 +116,10 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-learn-grid-1` | first pitfall: [[1,0,1]] 应得 2 is LC 200's island count; the card's code is max_area (LC 695), right answer 1. Name the problem | 2026-12-27 |
 | `lct-broken-calculator` | second pitfall: the loop does not 一直加 1, it alternates +1 and ÷2 (1→2→1) | 2026-12-27 |
 | `lct-points-that-intersect-with-cars` | follow-up: code span `start +1` should be `start` 处 `+1` | 2026-12-27 |
+| `hi-pt-metrics-monitoring-alerts-2-capacity` | 1M points/s is 86.4 billion a day, not 8.64 billion (86.4 亿); storage is ten times too small: about 130GB a day, 2TB for 15 days, 6TB with three replicas | 2026-12-27 |
+| `hi-ans-metrics-monitoring-06-cardinality` | the step list jumps from 4 to 6 | 2026-12-27 |
+| `hi-c-sd-metrics-monitoring-x08-alert-state-machine` | for: 3m with 1-minute evaluation fires at minute 7, not at the third evaluation at minute 6 (check, minor) | 2026-12-27 |
+| `hi-c-sd-leetcode-n05-code-execution-options` | 提交量波动不大 contradicts the contest spikes of n10 and n11 | 2026-12-27 |
 
 ## Settled
 
