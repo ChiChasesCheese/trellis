@@ -104,6 +104,14 @@ against primary sources, mend the card, then redo its English (the hash asks for
 | `lct-maximum-number-of-operations-to-move-ones-to-the-end` | second pitfall and follow-up say move the right-hand 1s first; it is left first: on 1010 left first gives 3 (the maximum), right first 2 | 2026-12-27 |
 | `lct-minimum-deletions-to-make-character-frequencies-unique` | second pitfall and first follow-up say going from large to small saves deletions; the order makes no difference (50,000 random cases) | 2026-12-27 |
 | `lct-non-decreasing-array` | second pitfall says adjacent descents may be fixed by one change; two descents never can. Counting is not enough because one descent may be unfixable, e.g. [3,4,2,3] | 2026-12-27 |
+| `hi-c-sd-ad-click-aggregator-n01-whole-answer` | 在线外 should be 范围外 (the English is right) | 2026-12-27 |
+| `hi-ans-job-scheduler-03-dispatch` | recovery resends Runs ENQUEUED over 60 s, but DelaySeconds keeps them so for up to 5 min; measure from scheduled_for | 2026-12-27 |
+| `hi-ans-job-scheduler-05-run-states-retry` | the table says the max-th claim fails, the steps say the (max+1)-th | 2026-12-27 |
+| `hi-c-sd-job-scheduler-n06-monitoring` | calls storing user_id in the base table worse than a GSI, but that GSI needs user_id on the items | 2026-12-27 |
+| `hi-sdx-fu-job-scheduler-lazy-expansion` | garbled 补到 K把下一批 | 2026-12-27 |
+| `hi-qb-notification-system-scale, hi-pt-notification-system-scale-6-at-least-once-dedup` | SET NX before sending, yet "crash after send, before claim" duplicates; that order cannot happen, the real risk is loss, as n14 says | 2026-12-27 |
+| `bagu-link-web-crawler-restricted-communication-1-map` | Bloom filter, "rather miss a page", contradicts the hard requirement to download everything | 2026-12-27 |
+| `hi-qb-web-crawler-design, hi-pt-web-crawler-design-12-single-site-limit` | 31 against 32 years (31.7); a stray "，。" after 查询参数个数上限 in the first | 2026-12-27 |
 
 ## Settled
 
