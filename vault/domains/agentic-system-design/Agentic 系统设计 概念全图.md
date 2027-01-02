@@ -1,0 +1,170 @@
+# Agentic 系统设计 概念全图
+
+- 面试怎么考、怎么答 · 2
+  - [考什么：五个考点](cards/round/asd-ov-scope.md)
+  - [答题框架：六步与时间](cards/round/asd-ov-delivery.md)
+- 核心概念 · 9
+  - [大模型调用：延迟、费用与四个兜底](cards/concepts/asd-ov-llm.md) <!-- markmap: fold -->
+    - 延迟与费用从哪来
+    - 程序必须兜住的四件事
+  - [上下文工程](cards/concepts/asd-ov-context.md) <!-- markmap: fold -->
+    - 预先放还是现查
+    - 保住缓存前缀
+    - 压缩与隔离
+    - 证据在却答错
+  - [Agent 循环与 harness](cards/concepts/asd-ov-harness.md) <!-- markmap: fold -->
+    - 循环与停止
+    - 三道权限边界
+    - 崩溃恢复
+    - 提速与分工
+  - [检索增强（RAG）](cards/concepts/asd-ov-rag.md) <!-- markmap: fold -->
+    - 切块与补上下文
+    - 混合检索与重排
+    - 关系检索与 agentic RAG
+    - 新鲜度、删除与权限
+  - [评测（Evals）](cards/concepts/asd-ov-evals.md) <!-- markmap: fold -->
+    - 定标准与一票否决
+    - 用例集与留出集
+    - 三种评分
+    - 重复运行与上线回流
+  - [提示注入与权限隔离](cards/concepts/asd-ov-safety.md)
+  - [工具设计与编排模式](cards/concepts/asd-ov-tools.md)
+  - [容量、限额与多租户](cards/concepts/asd-ov-capacity.md)
+  - [故障降级与线上监控](cards/concepts/asd-ov-operate.md)
+- 设计题 · 4
+  - [客服 agent](cards/problems/asd-ov-support.md) <!-- markmap: fold -->
+    - 政策越来越多
+    - 退款不越权
+    - 退款发出后崩溃
+    - 长对话的费用
+    - 转人工与控制权
+  - [代码审查 agent](cards/problems/asd-ov-code-review.md) <!-- markmap: fold -->
+    - 找到相关代码
+    - 压低误报
+    - 时间与费用
+  - [事故排查 agent](cards/problems/asd-ov-incident.md) <!-- markmap: fold -->
+    - 知道去哪查
+    - 多条线索
+    - 不报错根因
+    - 五分钟内给结论
+    - 用历史事故评测
+  - [个人助理 agent](cards/problems/asd-ov-assistant.md) <!-- markmap: fold -->
+    - 用户隔离与批准
+    - 一段对话多个任务
+    - 外部动作结果未知
+    - 长期记忆
+- 完整设计题库 · 97
+  - 设计一个生产事故排查 agent：告警一响，几分钟内给出根因 · 8 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-investigation-overview.md)
+    - [触发、去重与授权](cards/agents/msd-agents-investigation-trigger.md)
+    - [排查循环与只读工具](cards/agents/msd-agents-investigation-loop.md)
+    - [流式输出与证据](cards/agents/msd-agents-investigation-output.md)
+    - [避免编造根因](cards/agents/msd-agents-investigation-grounding.md)
+    - [告警风暴与限速](cards/agents/msd-agents-investigation-scale.md)
+    - [安全与回放评测](cards/agents/msd-agents-investigation-safety-eval.md)
+    - [口述与追问](cards/agents/msd-agents-investigation-interview.md)
+  - 设计一个 AI code review bot：每天几百万个 PR · 8 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-code-review-overview.md)
+    - [模型额度与准入](cards/agents/msd-agents-code-review-capacity.md)
+    - [事件去重与取消](cards/agents/msd-agents-code-review-intake.md)
+    - [代码切片与沙箱验证](cards/agents/msd-agents-code-review-pipeline.md)
+    - [评论发布与限流](cards/agents/msd-agents-code-review-posting.md)
+    - [预算与精确率](cards/agents/msd-agents-code-review-quality-cost.md)
+    - [客户代码保护](cards/agents/msd-agents-code-review-data-policy.md)
+    - [口述与追问](cards/agents/msd-agents-code-review-interview.md)
+  - 设计一个沙箱服务：替成千上万客户的 agent 跑不可信代码 · 5 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-sandbox-service-overview.md)
+    - [网络与凭据隔离](cards/agents/msd-agents-sandbox-service-network.md)
+    - [快照、预热与调度](cards/agents/msd-agents-sandbox-service-lifecycle.md)
+    - [计量与计费](cards/agents/msd-agents-sandbox-service-metering.md)
+    - [口述与追问](cards/agents/msd-agents-sandbox-service-interview.md)
+  - 设计一个持久工作流引擎：给要跑几小时、几天的 agent 用 · 4 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-durable-workflow-overview.md)
+    - [版本、历史与取消](cards/agents/msd-agents-durable-workflow-versioning.md)
+    - [运行记录与访问控制](cards/agents/msd-agents-durable-workflow-governance.md)
+    - [口述与追问](cards/agents/msd-agents-durable-workflow-interview.md)
+  - 设计一个同时跑在控制台、Slack 和 CLI 里的 agent · 6 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-multi-surface-overview.md)
+    - [各入口的适配器](cards/agents/msd-agents-multi-surface-adapters.md)
+    - [流式传输与断线续传](cards/agents/msd-agents-multi-surface-streaming.md)
+    - [跨入口交接](cards/agents/msd-agents-multi-surface-conversation.md)
+    - [灰度与共用评测](cards/agents/msd-agents-multi-surface-rollout.md)
+    - [口述与追问](cards/agents/msd-agents-multi-surface-interview.md)
+  - 设计运行时技能注入：不重新部署就学会新技能，按需加载 · 6 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-skill-runtime-overview.md)
+    - [存储与版本发布](cards/agents/msd-agents-skill-runtime-store.md)
+    - [可见范围与授权](cards/agents/msd-agents-skill-runtime-scope.md)
+    - [激活与提示缓存](cards/agents/msd-agents-skill-runtime-activation.md)
+    - [审核、评测与回滚](cards/agents/msd-agents-skill-runtime-governance.md)
+    - [口述与追问](cards/agents/msd-agents-skill-runtime-interview.md)
+  - 设计一个能自己解决大多数工单的客服 agent · 5 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-support-overview.md)
+    - [取证与检索](cards/agents/msd-agents-support-grounding.md)
+    - [何时转人工](cards/agents/msd-agents-support-escalation.md)
+    - [解决率与答错率](cards/agents/msd-agents-support-loop-metrics.md)
+    - [口述与追问](cards/agents/msd-agents-support-interview.md)
+  - 设计一套工具和技能，教 agent 理解一个部署平台 · 4 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-platform-toolset-overview.md)
+    - [只读工具与输出限制](cards/agents/msd-agents-platform-toolset-read-tools.md)
+    - [技能与写入审批](cards/agents/msd-agents-platform-toolset-skills-writes.md)
+    - [口述与追问](cards/agents/msd-agents-platform-toolset-interview.md)
+  - 设计一个后台编码 agent：接下任务，在云上跑几小时，最后开 PR · 6 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-background-coding-overview.md)
+    - [任务入口与沙箱](cards/agents/msd-agents-background-coding-intake.md)
+    - [上下文和检查点恢复](cards/agents/msd-agents-background-coding-loop.md)
+    - [网络、凭据与合并权限](cards/agents/msd-agents-background-coding-policy.md)
+    - [评测与任务成本](cards/agents/msd-agents-background-coding-evals.md)
+    - [口述与追问](cards/agents/msd-agents-background-coding-interview.md)
+  - 设计评测机队的调度器：批量作业不能挡住交付作业 · 9 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-evalfleet-overview.md)
+    - [三条准入规则](cards/agents/msd-agents-evalfleet-rules.md)
+    - [优先级、抢占与公平](cards/agents/msd-agents-evalfleet-pinning-fairness.md)
+    - [口述与追问](cards/agents/msd-agents-evalfleet-interview.md)
+    - [容器等待诊断](cards/agents/msd-agents-evalfleet-diagnose.md)
+    - [作业队列与网关队列](cards/agents/msd-agents-evalfleet-missing-queue.md)
+    - [动态并发上限](cards/agents/msd-agents-evalfleet-feedback-loop.md)
+    - [固定分配的代价](cards/agents/msd-agents-evalfleet-static-lanes.md)
+    - [Kubernetes 公平共享](cards/agents/msd-agents-evalfleet-kueue-analogue.md)
+  - 设计 RL rollout 的沙箱机队：一步训练同时起上万个沙箱 · 6 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-rollout-overview.md)
+    - [尾延迟与突发创建](cards/agents/msd-agents-rollout-bottlenecks.md)
+    - [预热、加载与回收](cards/agents/msd-agents-rollout-fixes.md)
+    - [崩溃轨迹如何计入训练](cards/agents/msd-agents-rollout-failed-rollouts.md)
+    - [复用与隔离](cards/agents/msd-agents-rollout-recycle-isolation.md)
+    - [口述与追问](cards/agents/msd-agents-rollout-interview.md)
+  - 设计一条合成任务流水线：把真实仓库变成成千上万个经过验证的编码任务 · 10 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-tasksyn-overview.md)
+    - [选仓库与建环境](cards/agents/msd-agents-tasksyn-environment.md)
+    - [构造缺陷与测试验证](cards/agents/msd-agents-tasksyn-bugs-validate.md)
+    - [生成任务与估算成本](cards/agents/msd-agents-tasksyn-issue-cost.md)
+    - [人工注入与真实缺陷](cards/agents/msd-agents-tasksyn-recipes.md)
+    - [口述与追问](cards/agents/msd-agents-tasksyn-interview.md)
+    - [交付前的质量检查](cards/agents/msd-agents-tasksyn-qa-gates.md)
+    - [难度校准](cards/agents/msd-agents-tasksyn-calibration.md)
+    - [去重与人审](cards/agents/msd-agents-tasksyn-dedup-human.md)
+    - [合格任务的单位成本](cards/agents/msd-agents-tasksyn-cost-accepted.md)
+  - 设计专家出题的审核与质检系统：状态机、自动关卡、返工与抽检 · 7 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-taskqc-overview.md)
+    - [自动检查与返工](cards/agents/msd-agents-taskqc-gates-routing.md)
+    - [评审分配与数据模型](cards/agents/msd-agents-taskqc-assign-model.md)
+    - [评审人数](cards/agents/msd-agents-taskqc-efforts.md)
+    - [评审一致性](cards/agents/msd-agents-taskqc-agreement.md)
+    - [抽检与敷衍评审识别](cards/agents/msd-agents-taskqc-audit-stamp.md)
+    - [口述与追问](cards/agents/msd-agents-taskqc-interview.md)
+  - 设计一个让人来打标签、打分的任务平台：任务、分配、答案与 schema 版本 · 4 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-humantask-overview.md)
+    - [标签变更与独立作答](cards/agents/msd-agents-humantask-schema-independence.md)
+    - [任务分配与积压](cards/agents/msd-agents-humantask-routing-backlog.md)
+    - [口述与追问](cards/agents/msd-agents-humantask-interview.md)
+  - 设计一个抓作弊的系统：专家众包工人与 AI 评分 · 3 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-fraud-overview.md)
+    - [评分器受到攻击时](cards/agents/msd-agents-fraud-grader-attack.md)
+    - [信任分、处置与申诉](cards/agents/msd-agents-fraud-actions.md)
+  - 设计一条自动面试与评分流水线：简历、AI 面试官、可信分数 · 4 <!-- markmap: fold -->
+    - [全景](cards/agents/msd-agents-interviewscore-overview.md)
+    - [面试预算与评分波动](cards/agents/msd-agents-interviewscore-agent-runtime.md)
+    - [校准与公平](cards/agents/msd-agents-interviewscore-calibration-fairness.md)
+    - [作弊、复核与申诉](cards/agents/msd-agents-interviewscore-cheating-review.md)
+  - 企业部署场景：先做客户发现，再给方案与第一周计划 · 2 <!-- markmap: fold -->
+    - [需求澄清与首周范围](cards/agents/msd-agents-deployscope-discovery.md)
+    - [三个场景的开场问题](cards/agents/msd-agents-deployscope-scenarios.md)
